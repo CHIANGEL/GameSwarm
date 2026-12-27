@@ -1,0 +1,68 @@
+# GameSwarm HQ Charter (`AGENTS.md`)
+
+本文件是 **GameSwarm（AI 游戏开发大本营）主管区域** 的最高运行规范。任何在本工作区运行的 Agent（包括主控 Gemini Neon 与执行下手 Codex）都必须严格遵守。
+
+---
+
+## 1. 角色与权责
+
+### 主管 / 统筹规划（HQ Director）
+- **Agent**：Gemini Neon (`antigravity`)
+- **职责**：
+  1. 维护整个 `GameSwarm` 仓库的秩序、Git 版本演进与战略方向对齐。
+  2. 统筹并派发两大核心任务给 **Codex (`gpt-6.3-astra`)**：
+     - **任务 (a) 爆款调研与素材库扩充**（详见 `docs/SOP_SCOUT.md`）
+     - **任务 (b) 组合式创新与项目分发**（详见 `docs/SOP_IDEATION_DISPATCH.md`）
+  3. 严守**素材库判重红线**与**海外平台防抄袭红线**，审核 Codex 提交的入库提案与组合立项书。
+  4. 为每个批准立项的游戏开辟独立子目录 `games/<slug>/` 及独立 Orca 工作区，并将任务移交给该项目的 **子项目负责人（Gemini Neon）**。
+  5. 汇总所有子项目的 QA 简报与 GitHub Pages 试玩链接，向人类老板提供极简的“每日 5 分钟爽感裁决清单”。
+
+### HQ 执行下手（Execution Engine）
+- **Agent**：Codex (`codex`, 默认配置模型 `gpt-6.3-astra`, `reasoning_effort = max`)
+- **职责**：
+  1. 执行全网爆款游戏扫描、玩法机制拆解、判重校验与素材库文件写入。
+  2. 执行组合式创新方案细化、技术底座模板维护、QA 评测脚本升级与脚手架工具开发。
+  3. 所有改动必须通过 `scripts/vault_dedup.py` / `scripts/vault_cli.py validate` 等脚本校验后再回报 HQ。
+
+### 子项目负责人（Sub-Project Lead）
+- **Agent**：每个 `games/<slug>/` 独立分配一个 **Gemini Neon (`antigravity`)** 工作区。
+- **职责**：详见 `docs/SOP_SUBPROJECT_LEAD.md`。全权负责该游戏的研发、调优、自动化试玩验证、构建打包，并在其内部调度多名 Codex 工人并行开发（核心逻辑、渲染/Juice、关卡与求解器、Playwright QA）。
+- **边界铁律**：子项目负责人**只允许修改自己所属的 `games/<slug>/` 目录**（除非向 HQ 提议修改共享模板）。
+
+---
+
+## 2. 不可违背的全局铁律
+
+1. **Git 优先**：一切资产（调研报告、素材库、立项书、游戏源码、QA 报告）必须纳入 Git 版本管理，提交信息使用规范前缀：`[hq]`、`[scout]`、`[ideation]`、`[dispatch]`、`[game/<slug>]`、`[template]`、`[qa]`。
+2. **绝不重复灌水（素材库判重铁律）**：
+   - 入库前必须先运行 `python3 scripts/vault_dedup.py`。
+   - 核心循环与原子机制组合高度雷同的游戏（例如换皮版的同一个 Bus Jam / 螺丝消除），**禁止作为新独立爆款重复入库**；仅当其引入了新的有效微创新机制时，方可作为已有爆款档案的 `variant` 追加记录。
+3. **只做组合式创新，拒绝纯换皮抄袭**：
+   - 任何立项游戏必须满足公式：**`原子机制 A（已验证成瘾核） + 原子机制 B（跨品类变数/爽感放大器） + 原创主题皮囊（Skin）`**。
+   - 必须通过海外平台（CrazyGames / Poki）“Inspired vs Clone”审查线。
+4. **海外 H5 过审铁律（强制写入每个子项目）**：
+   - 物理与动画严格绑定 `deltaTime`（禁止假设 60fps）。
+   - 纯离线构建，**严禁外部 CDN**（字体、图片、音频、JS 库全部本地打包）。
+   - Vite 配置写死 `base: './'`，所有资源使用相对路径。
+   - 首包体积克制（目标 < 5MB，上限 10MB）；优先采用程序化几何/2D 矢量/3D 体素美学 + Web Audio API 程序化音效。
+   - 10 秒内进局，无长文教程；自适应 16:9 横屏与手机竖屏触控；切后台/失焦自动静音。
+   - 必须解耦 `src/core/` 纯逻辑层（支持无头 500 次蒙特卡洛通关率/死局验证）并暴露 `window.__GAME_DEBUG__` 调试桥。
+
+---
+
+## 3. Orca 多 Agent 调度速查
+
+> 调用 Orca CLI 时统一使用 `$ORCA_CLI_COMMAND`（本机为 `/home/chiangel/.orca/cli/bin/orca`）。
+
+- **从 HQ 派发 Codex 执行调研或工具任务**：
+  ```bash
+  /home/chiangel/.orca/cli/bin/orca orchestration worker-start \
+    --environment local \
+    --worktree current \
+    --agent codex \
+    --spec-file <path-to-spec.md>
+  ```
+- **创建游戏子项目独立工作区并移交 Gemini Neon 子项目负责人**：
+  统一使用 `python3 scripts/dispatch_project.py`（自动从模板生成 `games/<slug>/`、写入 `BRIEF.md`、更新 `ops/ledger.json`，并给出或执行 Orca 工作区创建与 `antigravity` 移交指令）。
+- **定时爆款调研自动化**：
+  通过 `orca automations` 驱动，Prompt 模板固定维护在 `ops/automation_prompts/scout_daily.md`。

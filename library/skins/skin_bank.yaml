@@ -1,0 +1,66 @@
+# 皮囊与题材创意池 (Skin & Theme Bank)
+# 用于组合式创新中的“换壳/创意包装”，区分出海主线与国内热梗储备。
+
+skins:
+  - id: S001
+    slug: sky-hangar-drones
+    name: 霓虹空港飞行器 (Sky Hangar & Micro-Drones)
+    target_market: global
+    visual_style: Clean procedural vector / bright toy-like 3D voxel
+    audio_vibe: Crisp pneumatic whoosh + glossy synth chimes
+    replaces: 汽车/停车场/巴士
+    why_it_works: 零文化壁垒，欧美玩家对航站楼/科幻小飞船/无人机接受度极高，且易用纯几何程序化绘制出高级质感。
+
+  - id: S002
+    slug: sushi-conveyor-cats
+    name: 喵星回转寿司工坊 (Kawaii Sushi Conveyor Cats)
+    target_market: global
+    visual_style: Soft pastel flat vector + plump geometric sushi & cat ears
+    audio_vibe: Wooden clack + cute pop + happy bell ding
+    replaces: 颜色方块/通用排队小人
+    why_it_works: 全球通吃的治愈系题材（CrazyGames / Poki 高点击率封面），色彩区分天然极强（三文鱼橙、抹茶绿、玉子黄、金枪鱼红）。
+
+  - id: S003
+    slug: voxel-monster-forge
+    name: 体素积木怪兽拆解工厂 (Voxel Toy Monster Factory)
+    target_market: global
+    visual_style: Three.js glossy matte voxel blocks with soft directional light
+    audio_vibe: Crunchy LEGO snap + rapid bassy pop + confetti burst
+    replaces: 静态像素画/单调色块
+    why_it_works: 纯程序化 3D 体素无需美术贴图，包体 < 2MB 即可达到极高视觉统一性，极易通过 CrazyGames/Poki QA。
+
+  - id: S004
+    slug: alchemy-potion-lab
+    name: 炼金流体魔药台 (Neon Alchemy Fluid Lab)
+    target_market: global
+    visual_style: Dark slate workbench + glowing neon liquid/sand particles in glass tubes
+    audio_vibe: Bubbly glass clink + liquid pour ASMR + crystal chime
+    replaces: 塑料色块/管道
+    why_it_works: 与“流沙/流体灌注”机制天作之合，暗色桌面衬托高饱和发光流体，截图封面辨识度极强。
+
+  - id: S005
+    slug: orbital-cargo-pods
+    name: 太空站货运舱调度 (Orbital Cargo Pods)
+    target_market: global
+    visual_style: Minimalist clean sci-fi (Monument Valley / Mini Motorways palette)
+    audio_vibe: Mechanical click + futuristic harmonic chords
+    replaces: 停车场/传送带
+    why_it_works: 极简高雅风格在欧美独立游戏圈与 H5 站评分极高，程序化线条与发光轨道代码量极小。
+
+  - id: S006
+    slug: cozy-bakery-jam
+    name: 治愈系果酱烘焙铺 (Cozy Bakery & Frosting Jam)
+    target_market: global
+    visual_style: Warm cream palette + glossy frosting/macaron geometric shapes
+    audio_vibe: Soft squish + crisp biscuit snap + cheerful marimba
+    replaces: 普通消除方块
+    why_it_works: 强 ASMR 触感联想，在欧美休闲女性向与全年龄段玩家中留存表现优异。
+
+  - id: S007
+    slug: viral-meme-dragon-chibi
+    name: 魔性萌龙热梗皮肤 (Domestic Viral Chibi Dragon / Meme Pack)
+    target_market: domestic_optional
+    visual_style: High-contrast bouncy cartoon silhouette (original chibi mascot, copyright-safe)
+    audio_vibe: Comedic boing + hyper-energetic combo chimes
+    replaces: 普通炮台/角色
+    why_it_works: 适配国内抖音/微信短视频传播语境（类似“奶龙”类魔性憨萌吉祥物风格；注意必须做原创角色设计，严禁直接侵权商用 IP）。

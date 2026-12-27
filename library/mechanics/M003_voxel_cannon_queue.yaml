@@ -1,0 +1,29 @@
+id: M003
+slug: voxel-cannon-queue
+name: 顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)
+role: juicy_clear_engine
+source_hits:
+  - H003
+core_rule: >
+  上方展示由彩色像素或 3D 体素构成的目标造型；下方提供带颜色和固定弹药数（如 8/12/20 发）的炮台队列。
+  玩家点击可用炮台送入有限发射槽，炮台自动锁定并连射轰碎上方模型最外层暴露的同色体素，弹药打空即撤离腾槽；
+  若外层已无对应颜色，半满炮台会滞留占槽，所有发射槽堵死则失败。
+dopamine_triggers:
+  - 极高射速“哒哒哒”连发射击 + 逐颗飞散的体素碎片物理表现
+  - 3D 体素雕像被一排排整齐削薄、最终炸成满屏彩块的强迫症巅峰爽感
+  - 音高随连击渐升的 Web Audio 打击音阶
+tension_levers:
+  - 发射槽容量受限（通常 5 槽）
+  - 外层颜色遮挡内层颜色的“剥洋葱依赖图”
+  - 炮台弹药数与当前暴露同色块数量不匹配导致的卡槽风险
+combinatorial_hooks:
+  can_receive_from:
+    - M001 (从排堵/传送带中解放炮台)
+    - M002 (通过华容道推块灌满能量槽来发射炮击)
+  can_be_combined_with:
+    - 特殊穿透弹/范围炸弹/彩虹万能弹
+    - Boss 倒计时反击或缓慢下压（引入轻度塔防紧张感）
+h5_implementation_notes:
+  renderer: Three.js (InstancedMesh 渲染数千体素轻松 60-144fps，极小包体) 或 2.5D Isometric Canvas
+  solver_friendly: true
+  notes: 体素暴露面可精确计算为有向依赖图，非常适合用纯 TS 求解器反向生成保证 100% 可解的炮台序列！

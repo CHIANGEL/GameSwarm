@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-27",
+  "mechanics": [
+    {
+      "id": "M001",
+      "slug": "color-slot-jam",
+      "name": "有限槽位排堵匹配 (Color Slot Jam)",
+      "role": "core_constraint",
+      "description": "从空间受阻或有方向限制的阵列中选出带颜色属性的单位，送入有限暂存槽/传送带，凑齐同色需求后触发批量清空。",
+      "tags": ["color-match", "limited-slots", "spatial-unblock", "queue-sorting"],
+      "h5_tech": "Canvas 2D / PixiJS",
+      "file": "library/mechanics/M001_color_slot_jam.yaml"
+    },
+    {
+      "id": "M002",
+      "slug": "sliding-block-sand-fill",
+      "name": "华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)",
+      "role": "spatial_puzzle_plus_juice",
+      "description": "在网格中拖动异形色块突破冰块/卷帘门/钥匙锁障碍，贴合对应颜色出口后触发高解压物理流沙或液体灌注至 100% 消除。",
+      "tags": ["sliding-block", "klotski", "color-exit", "sand-fill-juice", "obstacle-unlock", "countdown"],
+      "h5_tech": "Canvas 2D + Particle/Fluid Shader",
+      "file": "library/mechanics/M002_sliding_block_sand_fill.yaml"
+    },
+    {
+      "id": "M003",
+      "slug": "voxel-cannon-queue",
+      "name": "顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)",
+      "role": "juicy_clear_engine",
+      "description": "下方按序选取带颜色与弹药数的炮台进入有限发射槽，自动扫射上方像素画或 3D 体素模型的最外层同色方块，形成剥洋葱式成片爆碎爽感。",
+      "tags": ["color-match", "limited-slots", "cannon-shooter", "voxel-destruction", "layer-peeling", "ammo-budget"],
+      "h5_tech": "Three.js (3D Voxel) / Canvas 2D (Pixel)",
+      "file": "library/mechanics/M003_voxel_cannon_queue.yaml"
+    }
+  ],
+  "hits": [
+    {
+      "id": "H001",
+      "slug": "bus-car-jam",
+      "title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+      "aliases": ["Bus Jam", "Car Jam", "Bus Escape", "Parking Jam Sort", "停车场排堵消除"],
+      "platforms": ["appstore", "googleplay", "douyin", "wechat"],
+      "region_origin": "overseas",
+      "genre": "hybrid-casual-puzzle",
+      "mechanics": ["M001"],
+      "tags": ["color-match", "limited-slots", "spatial-unblock", "queue-sorting", "vehicle-theme"],
+      "core_loop_fingerprint": "点击无遮挡方向箭头车辆驶入有限候车槽，按上方排队乘客颜色依次装满发车并腾出场地与槽位",
+      "juice_hooks": ["丝滑驶出动画", "连续装满发车节奏", "场地逐步清空的秩序解压感"],
+      "tension_hooks": ["有限暂存槽溢满即失败", "前后车辆路线互相阻挡", "后排乘客/车辆颜色隐藏(盲盒)"],
+      "h5_feasibility": "high",
+      "variants": [
+        "抖音小车传送带变体：用环形传送带替代静态候车位，增加动态时机与视觉流动性"
+      ],
+      "file": "library/hits/H001_bus_car_jam.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H002",
+      "slug": "color-block-sand-jam",
+      "title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+      "aliases": ["Color Block Jam", "流沙华容道", "色块管道流沙消除"],
+      "platforms": ["appstore", "googleplay", "douyin", "wechat"],
+      "region_origin": "overseas",
+      "genre": "hybrid-casual-puzzle",
+      "mechanics": ["M002"],
+      "tags": ["sliding-block", "klotski", "color-exit", "sand-fill-juice", "obstacle-unlock", "countdown"],
+      "core_loop_fingerprint": "在紧凑棋盘内滑动不同形状色块避开障碍，对齐边界同色管道口后持续灌注流沙至100%消除，在倒计时结束前清空棋盘",
+      "juice_hooks": ["物理流沙涌入与100%填满进度条", "冰块碎裂与钥匙解锁清脆反馈", "色块消融腾出巨大空间的豁然开朗感"],
+      "tension_hooks": ["全局倒计时压迫感", "卷帘门/冰块/钥匙锁多层解锁顺序", "大块互相卡死造成一念之差"],
+      "h5_feasibility": "high",
+      "variants": [
+        "抖音微创新变体：将原版瞬时碎裂改为管道口灌流沙到 100%，大幅拉升 ASMR 视觉解压与停留爽感"
+      ],
+      "file": "library/hits/H002_color_block_sand_jam.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H003",
+      "slug": "pixel-flow-voxel-cannon",
+      "title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+      "aliases": ["Pixel Flow!", "Pixel Flow", "小猪炮台像素消除", "3D体素炮台消除"],
+      "platforms": ["appstore", "googleplay", "douyin", "wechat"],
+      "region_origin": "overseas",
+      "genre": "hybrid-casual-puzzle",
+      "mechanics": ["M003"],
+      "tags": ["color-match", "limited-slots", "cannon-shooter", "voxel-destruction", "layer-peeling", "ammo-budget"],
+      "core_loop_fingerprint": "从下方阵列选择有弹药计数的同色炮台进入有限发射槽，自动连射轰碎上方像素或3D体素模型的外露同色块，逐层剥离直至全清",
+      "juice_hooks": ["高射速哒哒哒连发打击感", "体素方块成片崩塌炸裂", "3D模型被逐层剥光清空的强迫症极度满足"],
+      "tension_hooks": ["炮台弹药未打完时会占死槽位", "内层颜色被外层遮挡导致槽位卡死", "下层炮台互相遮挡需要提前规划出牌顺序"],
+      "h5_feasibility": "high",
+      "variants": [
+        "抖音 3D 体素升级版：将 2D 像素画升级为可旋转/立体感的 3D 体素模型，增强空间剥离与碎裂冲击力"
+      ],
+      "file": "library/hits/H003_pixel_flow_voxel_cannon.md",
+      "added_at": "2026-12-27"
+    }
+  ]
+}

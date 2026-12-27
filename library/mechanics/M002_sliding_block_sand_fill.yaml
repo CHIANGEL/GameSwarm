@@ -1,0 +1,27 @@
+id: M002
+slug: sliding-block-sand-fill
+name: 华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)
+role: spatial_puzzle_plus_juice
+source_hits:
+  - H002
+core_rule: >
+  玩家在有限网格内自由拖拽不同几何形状的彩色方块，绕过或按顺序解开冰块、卷帘门、钥匙锁等机制障碍，
+  将色块贴靠到棋盘边缘对应颜色的管道/出口处；接触后色块以流沙/液体物理颗粒效果被快速吸走或灌注至 100% 消除。
+dopamine_triggers:
+  - ASMR 级流沙颗粒倾泻与 0%->100% 进度满格的视觉听觉双解压
+  - 狭小空间挪腾后大块骤然消失带来的大面积空间释放
+  - 冰块破碎/解锁连锁反馈
+tension_levers:
+  - 全局倒计时
+  - 多层障碍（需先消 N 块才能破冰、需先拿钥匙开锁）
+  - 异形 L/T/十字块造成空间周转极度紧张
+combinatorial_hooks:
+  can_be_input_for:
+    - M003 (色块灌满管道后为对应颜色炮台充能并自动开火轰碎上方3D体素Boss/雕塑)
+  can_be_combined_with:
+    - 传送带动态变色出口
+    - 多阶段波次/无尽积分挑战
+h5_implementation_notes:
+  renderer: Canvas 2D (粒子流沙模拟极其轻量，无需重引擎)
+  solver_friendly: true
+  notes: 网格占据矩阵 + 出口匹配校验；可用 A*/IDA* 或启发式模拟验证最小步数与死局率。

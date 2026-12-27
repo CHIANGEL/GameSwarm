@@ -1,0 +1,33 @@
+# Dependencies & Builds
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# QA / Playtest transient artifacts (keep curated reports in reports/)
+qa/artifacts/
+test-results/
+playwright-report/
+*.png
+*.webm
+!library/**/*.png
+!docs/**/*.png
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Secrets & local overrides
+.env
+.env.local
+*.secret

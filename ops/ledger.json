@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-27T17:00:00Z",
+  "hq": {
+    "director": "Gemini Neon (antigravity)",
+    "executor": "Codex (gpt-6.3-astra)",
+    "workspace": "/NAS2020/Workspaces/DMGroup/chiangel/GameSwarm"
+  },
+  "scout_runs": [],
+  "projects": []
+}

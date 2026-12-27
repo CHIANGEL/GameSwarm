@@ -1,0 +1,28 @@
+id: M001
+slug: color-slot-jam
+name: 有限槽位排堵匹配 (Color Slot Jam)
+role: core_constraint
+source_hits:
+  - H001
+core_rule: >
+  场地内分布多个带朝向/遮挡约束的彩色单位。玩家点击当前通路未被阻挡的单位，
+  使其进入有限容量的暂存槽/传送带；当槽位内单位与当前激活的目标颜色需求匹配时自动消费并腾出槽位；
+  若所有暂存槽被无匹配单位塞满则失败。
+dopamine_triggers:
+  - 堵塞空间突然打通后的连续点击爆发
+  - 槽位瞬间清空腾出呼吸空间的危机解除感
+  - 清晰的颜色-数量对齐反馈
+tension_levers:
+  - 槽位数量（通常 4~7 格）
+  - 隐藏/盲盒单位（移开前排才暴露颜色）
+  - 双向/单向通路锁死
+combinatorial_hooks:
+  can_be_input_for:
+    - M003 (将送出的同色单位转化为炮台弹药/能量)
+  can_be_combined_with:
+    - 物理流沙/液体蓄能表现 (M002)
+    - 肉鸽三选一临时增益（如“颜色转换器”“临时加1槽”）
+h5_implementation_notes:
+  renderer: Canvas 2D / PixiJS
+  solver_friendly: true
+  notes: 纯离散图/网格状态机，极易在 src/core/ 中用 BFS/启发式 500x 模拟验证 100% 可解性。

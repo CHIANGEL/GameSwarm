@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-27",
+  "candidates": [
+    {
+      "id": "C001",
+      "slug": "001-alchemy-cannon-jam",
+      "working_title": "Alchemy Cannon Jam (魔药流沙炮台)",
+      "formula": {
+        "mechanic_a": "M002 (华容道推块 + 流沙灌注)",
+        "mechanic_b": "M003 (体素炮台连射剥离)",
+        "skin": "S003 + S004 (炼金流体充能 + 3D/2.5D 体素怪兽拆解)"
+      },
+      "pitch": "下方是紧凑的华容道色块盘，拖动色块贴合边界魔药管，触发流沙灌注充能至 100%；充能完毕后对应颜色炮台自动开火“哒哒哒”轰碎上方体素怪兽的外露同色装甲，逐层剥离通关。",
+      "anti_clone_notes": "将两款爆款无缝耦合成上下双屏因果闭环：不再是单纯推块消块，也不再是单纯点炮台进槽，而是用空间解谜直接驱动高频连射爽感。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 5,
+        "total": 24
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C002",
+      "slug": "002-sushi-drone-conveyor",
+      "working_title": "Sky Sushi Dispatch (空港回转寿司调度)",
+      "formula": {
+        "mechanic_a": "M001 (有限槽位排堵匹配)",
+        "mechanic_b": "M003 (外露层剥离依赖)",
+        "skin": "S002 + S001 (喵星回转寿司 + 迷你无人机送餐)"
+      },
+      "pitch": "上方是 3D 堆叠的彩色食材塔（仅外层可取），下方是方向受阻的迷你无人机停机坪；放飞无遮挡的同色无人机进入 5 格回转轨道，自动抓取匹配外层食材装盘起飞，兼顾排堵规划与剥层连击爽感。",
+      "anti_clone_notes": "将 Bus Jam 的平面停车排堵与 Pixel Flow 的外露层剥离结合，并用回转轨道+无人机送餐替换汽车题材。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 4,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 5,
+        "total": 24
+      },
+      "status": "candidate"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""
+GameSwarm Project Dispatcher (`scripts/dispatch_project.py`)
+
+Scaffolds a new game sub-project inside `games/<slug>/` from `templates/h5-game-starter/`,
+injects the approved Brief, records the dispatch in `ops/ledger.json`, and optionally
+creates a dedicated Orca workspace + launches a Gemini Neon (`antigravity`) Sub-Project Lead.
+
+Usage:
+  python3 scripts/dispatch_project.py \
+    --slug 001-alchemy-cannon-jam \
+    --title "Alchemy Cannon Jam" \
+    --brief ideation/briefs/001-alchemy-cannon-jam.md \
+    --dry-run
+"""
+
+import argparse
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from typing import Dict, List, Optional
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+TEMPLATE_DIR = os.path.join(ROOT_DIR, "templates", "h5-game-starter")
+GAMES_DIR = os.path.join(ROOT_DIR, "games")
+LEDGER_PATH = os.path.join(ROOT_DIR, "ops", "ledger.json")
+ORCA_BIN = os.environ.get("ORCA_CLI_COMMAND", "/home/chiangel/.orca/cli/bin/orca")
+
+
+def validate_slug(slug: str) -> bool:
+    return bool(re.match(r"^[0-9a-z][0-9a-z-]{2,48}$", slug))
+
+
+def detect_orca_repo_kind() -> Optional[Dict]:
+    if not os.path.exists(ORCA_BIN):
+        return None
+    try:
+        proc = subprocess.run(
+            [ORCA_BIN, "repo", "list", "--json"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        if proc.returncode != 0:
+            return None
+        data = json.loads(proc.stdout)
+        for repo in data.get("result", {}).get("repos", []):
+            if os.path.realpath(repo.get("path", "")) == os.path.realpath(ROOT_DIR):
+                return repo
+    except Exception:
+        return None
+    return None
+
+
+def build_sublead_prompt(slug: str, title: str, hq_session: str) -> str:
+    rel_game = f"games/{slug}"
+    lines = [
+        f"你是 GameSwarm 子游戏项目「{title}」({slug}) 的 Sub-Project Lead（Gemini Neon）。",
+        f"请先阅读以下文件：{rel_game}/BRIEF.md、{rel_game}/AGENTS.md、docs/SOP_SUBPROJECT_LEAD.md、docs/CRAZYGAMES_QA_CHECKLIST.md。",
+        f"文件边界：你和你的 Codex (gpt-6.3-astra) 工人仅允许修改 {rel_game}/ 目录内的文件。",
+        "请按照 SOP_SUBPROJECT_LEAD.md 的 5 阶段流水线，组织 Codex 工人并行实现：核心解耦逻辑(src/core/) + 500x 无头关卡求解器验证 + 程序化高质感渲染与合成音效 + window.__GAME_DEBUG__ 调试桥 + 静态预检与 Playwright 试玩截图审片。",
+        f"交付时请在 {rel_game}/DELIVERY_REPORT.md 汇总数值、构建体积、试玩日志与视觉审片结论，并提交当前分支。",
+    ]
+    if hq_session:
+        lines.append(
+            f"里程碑完成后请用 `{ORCA_BIN} orchestration send --to {hq_session} --type merge_ready --subject '[{slug}] Playable Prototype Ready' --body '<摘要与报告路径>' --json` 通知 HQ。"
+        )
+    return " ".join(lines)
+
+
+def update_ledger(entry: Dict) -> None:
+    if os.path.isfile(LEDGER_PATH):
+        with open(LEDGER_PATH, "r", encoding="utf-8") as f:
+            ledger = json.load(f)
+    else:
+        ledger = {"schema_version": "1.0", "scout_runs": [], "projects": []}
+
+    ledger.setdefault("projects", [])
+    ledger["projects"] = [p for p in ledger["projects"] if p.get("slug") != entry["slug"]]
+    ledger["projects"].append(entry)
+    ledger["updated_at"] = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    with open(LEDGER_PATH, "w", encoding="utf-8") as f:
+        json.dump(ledger, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Dispatch a new GameSwarm sub-project.")
+    parser.add_argument("--slug", required=True, help="Project slug (e.g. 001-alchemy-cannon-jam)")
+    parser.add_argument("--title", required=True, help="Human-readable game title")
+    parser.add_argument("--brief", required=True, help="Path to approved Brief markdown file")
+    parser.add_argument("--hq-session", default="", help="Optional HQ orca_session_id:<uuid> for merge_ready callback")
+    parser.add_argument(
+        "--workspace-mode",
+        choices=["auto", "worktree", "folder"],
+        default="auto",
+        help="Orca workspace strategy for the sub-project",
+    )
+    parser.add_argument("--launch-orca", action="store_true", help="Actually execute Orca workspace creation & launch")
+    parser.add_argument("--dry-run", action="store_true", help="Preview actions without modifying files")
+    args = parser.parse_args()
+
+    if not validate_slug(args.slug):
+        print(f"ERROR: Invalid slug '{args.slug}'. Use lowercase alphanumeric + hyphens (e.g. 001-voxel-jam).", file=sys.stderr)
+        return 2
+
+    brief_path = args.brief if os.path.isabs(args.brief) else os.path.join(ROOT_DIR, args.brief)
+    if not os.path.isfile(brief_path):
+        print(f"ERROR: Brief file not found: {brief_path}", file=sys.stderr)
+        return 2
+
+    target_dir = os.path.join(GAMES_DIR, args.slug)
+    if os.path.exists(target_dir):
+        print(f"ERROR: Target game directory already exists: {target_dir}", file=sys.stderr)
+        return 1
+
+    repo_info = detect_orca_repo_kind()
+    mode = args.workspace_mode
+    if mode == "auto":
+        mode = "worktree" if (repo_info and repo_info.get("kind") == "git") else "folder"
+
+    sublead_prompt = build_sublead_prompt(args.slug, args.title, args.hq_session)
+
+    if mode == "worktree":
+        repo_sel = f"id:{repo_info['id']}" if repo_info else f"path:{ROOT_DIR}"
+        orca_cmds: List[List[str]] = [
+            [
+                ORCA_BIN,
+                "worktree",
+                "create",
+                "--repo",
+                repo_sel,
+                "--name",
+                args.slug,
+                "--branch",
+                f"game/{args.slug}",
+                "--agent",
+                "antigravity",
+                "--comment",
+                f"Sub-Project Lead: {args.title}",
+                "--prompt",
+                sublead_prompt,
+                "--json",
+            ]
+        ]
+    else:
+        orca_cmds = [
+            [ORCA_BIN, "repo", "add", "--path", target_dir, "--kind", "folder", "--json"],
+            [
+                ORCA_BIN,
+                "agent",
+                "launch",
+                "--agent",
+                "antigravity",
+                "--worktree",
+                f"path:{target_dir}",
+                "--prompt",
+                sublead_prompt,
+                "--json",
+            ],
+        ]
+
+    print("=== GameSwarm Project Dispatch Plan ===")
+    print(f"Slug           : {args.slug}")
+    print(f"Title          : {args.title}")
+    print(f"Brief          : {os.path.relpath(brief_path, ROOT_DIR)}")
+    print(f"Target Dir     : {os.path.relpath(target_dir, ROOT_DIR)}")
+    print(f"Workspace Mode : {mode}")
+    print(f"Dry Run        : {args.dry_run}")
+    print("Planned Orca Commands:")
+    for cmd in orca_cmds:
+        print("  $", " ".join(repr(c) if " " in c else c for c in cmd))
+
+    if args.dry_run:
+        return 0
+
+    # 1. Copy starter template
+    shutil.copytree(TEMPLATE_DIR, target_dir)
+
+    # 2. Inject BRIEF.md
+    shutil.copyfile(brief_path, os.path.join(target_dir, "BRIEF.md"))
+
+    # 3. Update package.json & index.html
+    pkg_path = os.path.join(target_dir, "package.json")
+    with open(pkg_path, "r", encoding="utf-8") as f:
+        pkg = json.load(f)
+    pkg["name"] = f"gameswarm-{args.slug}"
+    with open(pkg_path, "w", encoding="utf-8") as f:
+        json.dump(pkg, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    html_path = os.path.join(target_dir, "index.html")
+    with open(html_path, "r", encoding="utf-8") as f:
+        html = f.read()
+    html = re.sub(r"<title>.*?</title>", f"<title>{args.title}</title>", html)
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    # 4. Write GAME_META.json for portal builder
+    meta = {
+        "slug": args.slug,
+        "title": args.title,
+        "status": "dispatched",
+        "created_at": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+        "brief": os.path.relpath(brief_path, ROOT_DIR),
+        "verdict": "PENDING",
+    }
+    with open(os.path.join(target_dir, "GAME_META.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+    # 5. Update ops/ledger.json
+    ledger_entry = {
+        "slug": args.slug,
+        "title": args.title,
+        "path": f"games/{args.slug}",
+        "brief": os.path.relpath(brief_path, ROOT_DIR),
+        "workspace_mode": mode,
+        "status": "dispatched",
+        "verdict": "PENDING",
+        "dispatched_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    update_ledger(ledger_entry)
+    print(f"\nScaffolded games/{args.slug}/ and updated ops/ledger.json.")
+
+    if args.launch_orca:
+        print("\nExecuting Orca workspace provisioning...")
+        for cmd in orca_cmds:
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            print(proc.stdout)
+            if proc.returncode != 0:
+                print(proc.stderr, file=sys.stderr)
+                return proc.returncode
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
