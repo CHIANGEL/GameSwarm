@@ -82,6 +82,7 @@ def run(cmd, cwd=None, check=True):
 
 
 def ensure_stage_repo(stage_dir: str, repo_url: str) -> None:
+    run(["git", "config", "--global", "--add", "safe.directory", stage_dir], check=False)
     if not os.path.isdir(os.path.join(stage_dir, ".git")):
         os.makedirs(stage_dir, exist_ok=True)
         proc = run(["git", "clone", repo_url, stage_dir], check=False)
@@ -158,6 +159,7 @@ def main() -> int:
             else "[publish] initialize GameSwarm public playtest arcade portal"
         )
         run(["git", "commit", "-m", msg], cwd=args.stage_dir)
+        run(["git", "branch", "-M", "main"], cwd=args.stage_dir)
         run(["git", "push", "-u", "origin", "main"], cwd=args.stage_dir)
         print("Published cleanly to CHIANGEL/games (https://linjianghao.com/games/).")
     else:
