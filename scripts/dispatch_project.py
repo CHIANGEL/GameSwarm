@@ -94,7 +94,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Dispatch a new GameSwarm sub-project.")
     parser.add_argument("--slug", required=True, help="Project slug (e.g. 001-alchemy-cannon-jam)")
     parser.add_argument("--title", required=True, help="Human-readable game title")
-    parser.add_argument("--brief", required=True, help="Path to approved Brief markdown file")
+    parser.add_argument("--brief", default="", help="Path to approved Brief markdown file (or auto-resolved from --pitch-dir)")
+    parser.add_argument("--pitch-dir", default="", help="Path to approved Greenlight pitch folder (ideation/pitches/<slug>)")
     parser.add_argument("--hq-session", default="", help="Optional HQ orca_session_id:<uuid> for merge_ready callback")
     parser.add_argument(
         "--workspace-mode",
@@ -110,7 +111,46 @@ def main() -> int:
         print(f"ERROR: Invalid slug '{args.slug}'. Use lowercase alphanumeric + hyphens (e.g. 001-voxel-jam).", file=sys.stderr)
         return 2
 
-    brief_path = args.brief if os.path.isabs(args.brief) else os.path.join(ROOT_DIR, args.brief)
+    # Enforce Greenlight Gate (unless dry-run explicitly inspecting a template)
+    pitch_dir = ""
+    if args.pitch_dir:
+        pitch_dir = args.pitch_dir if os.path.isabs(args.pitch_dir) else os.path.join(ROOT_DIR, args.pitch_dir)
+    else:
+        default_pitch = os.path.join(ROOT_DIR, "ideation", "pitches", args.slug)
+        if os.path.isdir(default_pitch):
+            pitch_dir = default_pitch
+
+    if not args.dry_run:
+        if not pitch_dir or not os.path.isfile(os.path.join(pitch_dir, "pitch.json")):
+            print(
+                f"ERROR: Greenlight Gate blocked! Missing approved pitch package at ideation/pitches/{args.slug}/pitch.json. "
+                "Complete Greenlight Pitch + concept art + boss approval first (see docs/SOP_IDEATION_DISPATCH.md).",
+                file=sys.stderr,
+            )
+            return 3
+        with open(os.path.join(pitch_dir, "pitch.json"), "r", encoding="utf-8") as f:
+            pitch_meta = json.load(f)
+        if pitch_meta.get("greenlight_status") != "APPROVED":
+            print(
+                f"ERROR: Greenlight Gate blocked! greenlight_status is '{pitch_meta.get('greenlight_status')}', must be 'APPROVED' by boss.",
+                file=sys.stderr,
+            )
+            return 3
+        if not os.path.isfile(os.path.join(pitch_dir, "pitch.html")):
+            print("ERROR: Greenlight Gate blocked! Missing visual pitch.html.", file=sys.stderr)
+            return 3
+        assets_dir = os.path.join(pitch_dir, "assets")
+        if not os.path.isdir(assets_dir) or not any(fn.endswith((".png", ".jpg", ".webp")) for fn in os.listdir(assets_dir)):
+            print("ERROR: Greenlight Gate blocked! Missing generated concept art in pitch assets/.", file=sys.stderr)
+            return 3
+
+    if args.brief:
+        brief_path = args.brief if os.path.isabs(args.brief) else os.path.join(ROOT_DIR, args.brief)
+    elif pitch_dir and os.path.isfile(os.path.join(pitch_dir, "PITCH.md")):
+        brief_path = os.path.join(pitch_dir, "PITCH.md")
+    else:
+        print("ERROR: Provide --brief or --pitch-dir containing PITCH.md", file=sys.stderr)
+        return 2
     if not os.path.isfile(brief_path):
         print(f"ERROR: Brief file not found: {brief_path}", file=sys.stderr)
         return 2
@@ -187,8 +227,10 @@ def main() -> int:
     # 1. Copy starter template
     shutil.copytree(TEMPLATE_DIR, target_dir)
 
-    # 2. Inject BRIEF.md
+    # 2. Inject BRIEF.md and reference concept art (if pitch_dir exists)
     shutil.copyfile(brief_path, os.path.join(target_dir, "BRIEF.md"))
+    if pitch_dir and os.path.isdir(os.path.join(pitch_dir, "assets")):
+        shutil.copytree(os.path.join(pitch_dir, "assets"), os.path.join(target_dir, "concept_art"))
 
     # 3. Update package.json & index.html
     pkg_path = os.path.join(target_dir, "package.json")

@@ -48,6 +48,15 @@
    - 首包体积克制（目标 < 5MB，上限 10MB）；优先采用程序化几何/2D 矢量/3D 体素美学 + Web Audio API 程序化音效。
    - 10 秒内进局，无长文教程；自适应 16:9 横屏与手机竖屏触控；切后台/失焦自动静音。
    - 必须解耦 `src/core/` 纯逻辑层（支持无头 500 次蒙特卡洛通关率/死局验证）并暴露 `window.__GAME_DEBUG__` 调试桥。
+5. **图文并茂调研与结构化媒体库铁律**：
+   - 调研数据后台必须结构化沉淀在 `library/index.json` + `library/media/Hxxx/`（保存来源链接、封面/实机截图、在线试玩链接、演示视频链接）。
+   - 每轮调研必须通过 `scripts/build_scout_html.py` 生成**图文并茂的可视化 HTML 调研报告**（`library/reports/<date>_scout_*.html`），支持老板直接看图、看演示视频、点原站试玩。
+6. **目标平台生态空缺优先（White-Space First）**：
+   - 组合式创新严禁盲目追红海热点！每次调研与立项都必须对照 `library/platform_landscape.json`（覆盖 CrazyGames、Poki、itch.io、YouTube Playables、TikTok Mini Games 的饱和度矩阵），**优先切入“跨平台已被验证成瘾，但目标 H5 站仍明显空缺（`WHITE_SPACE` / `EMERGING`）”的结构性机会**。
+7. **完备前置立项与生图评审铁律（Greenlight Gate）**：
+   - **禁止仅凭一段文字立项或派发开发！**
+   - 每个拟立项游戏必须先交付完整的 **Greenlight 立项包**（`ideation/pitches/<slug>/`）：包含目标平台空缺论证、组合机制拆解图、前 30 秒分镜、关卡与商业化/投入产出拆账（Economy & ROI Split）、**AI 生成的概念主视觉/实机模拟图/核心素材表（`assets/*.png`）**，以及可交互审阅的 **`pitch.html`**。
+   - **必须获得人类老板明确批准（`greenlight_status: "APPROVED"`）后**，HQ 方可调用 `scripts/dispatch_project.py` 开辟子工作区并下发开发任务。
 
 ---
 

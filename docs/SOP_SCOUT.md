@@ -52,15 +52,18 @@ python3 scripts/vault_dedup.py \
 ## 4. 产出物清单与验收标准
 
 每次定时调研运行完成后，必须产出并提交以下内容：
-1. 若有 `ACCEPT_NEW`：新增 `library/hits/Hxxx_<slug>.md` 及对应 `library/mechanics/Mxxx_<slug>.yaml`（如有新机制），并更新 `library/index.json`。
-2. 若有 `MERGE_VARIANT`：更新已有 Hit 档案的变体记录与 `library/index.json`。
-3. 顺手补充有价值的皮囊灵感（如有）到 `library/skins/skin_bank.yaml`。
-4. 生成当次调研报告 `library/reports/YYYY-MM-DD_scout_<run>.md`，明确列出：
-   - 本次扫描信源与候选总数
-   - 新入库（Accepted）、合并变体（Merged）、判重拦截（Rejected）明细
-   - 顺手推荐的 1~2 个跨机制组合火花（供任务 (b) 参考）
-5. 运行校验命令确认零报错：
+1. **结构化媒体沉淀**：为每款新收录或更新的爆款抓取/保存真实封面图与实机截图至 `library/media/Hxxx/`，并在 `library/index.json` 的 `media` 字段结构化记录：`cover_image`、`screenshots[]`、`playable_url`（可直接点开试玩的原站/网页链接）、`demo_video_url`（演示视频或 YouTube/B站实机视频链接）与 `sources[]`。
+2. **目标平台生态空缺更新（White-Space Audit）**：更新 `library/platform_landscape.json`，标注每个原子机制（`Mxxx`）在 **CrazyGames / Poki / itch.io / YouTube Playables / TikTok Mini Games** 上的竞争饱和度（`SATURATED` / `EMERGING` / `WHITE_SPACE`）与代表竞品，明确指出当前最大的错位切入机会。
+3. 若有 `ACCEPT_NEW`：新增 `library/hits/Hxxx_<slug>.md` 及对应 `library/mechanics/Mxxx_<slug>.yaml`（如有新机制），并更新 `library/index.json`。
+4. 若有 `MERGE_VARIANT`：更新已有 Hit 档案的变体记录与 `library/index.json`。
+5. 顺手补充有价值的皮囊灵感（如有）到 `library/skins/skin_bank.yaml`。
+6. 生成 Markdown 报告 `library/reports/YYYY-MM-DD_scout_<run>.md`，并运行：
+   ```bash
+   python3 scripts/build_scout_html.py --report library/reports/YYYY-MM-DD_scout_<run>.md
+   ```
+   产出**图文并茂的可交互 HTML 调研展示页**（含目标平台空缺热力矩阵、实机大图画廊、一键跳转试玩/视频演示、判重审核表）。
+7. 运行校验命令确认零报错：
    ```bash
    python3 scripts/vault_cli.py validate
    ```
-6. 更新 `ops/ledger.json` 的 `scout_runs` 记录并提交 Git（前缀 `[scout]`）。
+8. 更新 `ops/ledger.json` 的 `scout_runs` 记录并提交 Git（前缀 `[scout]`）。
