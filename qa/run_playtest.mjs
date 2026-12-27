@@ -129,6 +129,9 @@ async function runViewportTest(browser, baseUrl, outDir, label, viewport, steps)
 
 async function main() {
   const args = parseArgs(process.argv);
+  if (!process.env.PLAYWRIGHT_BROWSERS_PATH) {
+    process.env.PLAYWRIGHT_BROWSERS_PATH = '/NAS2020/Workspaces/DMGroup/chiangel/.gameswarm-toolchain/ms-playwright';
+  }
   let playwright;
   try {
     playwright = await import('playwright');

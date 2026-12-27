@@ -18,7 +18,8 @@
   5. 汇总所有子项目的 QA 简报与 GitHub Pages 试玩链接，向人类老板提供极简的“每日 5 分钟爽感裁决清单”。
 
 ### HQ 执行下手（Execution Engine）
-- **Agent**：Codex (`codex`, 默认配置模型 `gpt-6.3-astra`, `reasoning_effort = max`)
+- **Agent**：Codex (`codex`, 模型 `gpt-6.3-astra`, 思考强度 `ultra` / 研发按需 `max`~`ultra`, 速度模式 `default` 普通模式)
+- **启动模式铁律**：**所有 Codex 智能体必须以非终端的聊天模式（Chat Mode / Structured Agent Session）启动，严禁以终端（Terminal）模式开启！**
 - **职责**：
   1. 执行全网爆款游戏扫描、玩法机制拆解、判重校验与素材库文件写入。
   2. 执行组合式创新方案细化、技术底座模板维护、QA 评测脚本升级与脚手架工具开发。
@@ -53,16 +54,31 @@
 ## 3. Orca 多 Agent 调度速查
 
 > 调用 Orca CLI 时统一使用 `$ORCA_CLI_COMMAND`（本机为 `/home/chiangel/.orca/cli/bin/orca`）。
+> **聊天模式铁律**：所有 Codex 智能体严禁使用终端模式，必须通过聊天模式（`--surface chat` 或 Orca 结构化 Chat Worker）启动；速度模式维持默认普通模式（`service_tier = "default"`，不开 Fast）。
 
-- **从 HQ 派发 Codex 执行调研或工具任务**：
+- **从 HQ 派发 Codex 执行调研任务（Ultra 思考 + 非终端聊天模式）**：
   ```bash
   /home/chiangel/.orca/cli/bin/orca orchestration worker-start \
     --environment local \
     --worktree current \
     --agent codex \
+    --model gpt-6.3-astra \
+    --effort ultra \
     --spec-file <path-to-spec.md>
   ```
+  或显式指定 Chat 界面启动：
+  ```bash
+  /home/chiangel/.orca/cli/bin/orca agent launch \
+    --agent codex \
+    --worktree current \
+    --surface chat \
+    --model gpt-6.3-astra \
+    --effort ultra \
+    --prompt '<brief>' --json
+  ```
 - **创建游戏子项目独立工作区并移交 Gemini Neon 子项目负责人**：
-  统一使用 `python3 scripts/dispatch_project.py`（自动从模板生成 `games/<slug>/`、写入 `BRIEF.md`、更新 `ops/ledger.json`，并给出或执行 Orca 工作区创建与 `antigravity` 移交指令）。
-- **定时爆款调研自动化**：
-  通过 `orca automations` 驱动，Prompt 模板固定维护在 `ops/automation_prompts/scout_daily.md`。
+  统一使用 `python3 scripts/dispatch_project.py`（自动从模板生成 `games/<slug>/`、写入 `BRIEF.md`、更新 `ops/ledger.json`，并以 `--surface chat` 创建 Orca 工作区与移交 `antigravity`）。
+- **定时爆款调研自动化（每周一次）**：
+  Prompt 模板固定维护在 `ops/automation_prompts/scout_weekly.md`（并保留 `scout_daily.md` 兼容指引）。
+- **共享开发环境**：
+  执行 Node.js / npm / Playwright 命令前加载 `source scripts/env.sh`（已写入 `~/.bashrc`，工具链位于 `/NAS2020/Workspaces/DMGroup/chiangel/.gameswarm-toolchain`）。
