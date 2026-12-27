@@ -56,17 +56,8 @@
 > 调用 Orca CLI 时统一使用 `$ORCA_CLI_COMMAND`（本机为 `/home/chiangel/.orca/cli/bin/orca`）。
 > **聊天模式铁律**：所有 Codex 智能体严禁使用终端模式，必须通过聊天模式（`--surface chat` 或 Orca 结构化 Chat Worker）启动；速度模式维持默认普通模式（`service_tier = "default"`，不开 Fast）。
 
-- **从 HQ 派发 Codex 执行调研任务（Ultra 思考 + 非终端聊天模式）**：
-  ```bash
-  /home/chiangel/.orca/cli/bin/orca orchestration worker-start \
-    --environment local \
-    --worktree current \
-    --agent codex \
-    --model gpt-6.3-astra \
-    --effort ultra \
-    --spec-file <path-to-spec.md>
-  ```
-  或显式指定 Chat 界面启动：
+- **从 HQ 派发 Codex 执行调研或工具任务（强制非终端聊天模式 `--surface chat` + Ultra 思考 + 普通速度）**：
+  > 注意：本机 `orca orchestration worker-start` 当前默认会走终端模式，因此**统一使用 `orca agent launch --surface chat`** 启动所有 Codex 智能体，确保 100% 非终端聊天模式，并通过 `orca orchestration send` 向 HQ 会话回传状态。
   ```bash
   /home/chiangel/.orca/cli/bin/orca agent launch \
     --agent codex \
@@ -74,7 +65,8 @@
     --surface chat \
     --model gpt-6.3-astra \
     --effort ultra \
-    --prompt '<brief>' --json
+    --prompt '请阅读并严格执行 ops/specs/<task>.md，完成后使用 orca orchestration send 汇报 HQ。' \
+    --json
   ```
 - **创建游戏子项目独立工作区并移交 Gemini Neon 子项目负责人**：
   统一使用 `python3 scripts/dispatch_project.py`（自动从模板生成 `games/<slug>/`、写入 `BRIEF.md`、更新 `ops/ledger.json`，并以 `--surface chat` 创建 Orca 工作区与移交 `antigravity`）。

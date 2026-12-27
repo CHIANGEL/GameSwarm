@@ -23,16 +23,17 @@
   2. **Worker B（渲染器 + 爽感 Juice + 合成音效）**：实现程序化高质感画面（Canvas 2D / PixiJS / Three.js 体素）、粒子/震屏/弹性缓动（全部绑定 `deltaTime`）及 `src/audio/synth.ts` 清脆合成音效。
   3. **Worker C（调试桥 + UI 适配 + 自动化试玩）**：完善 `window.__GAME_DEBUG__`、横竖屏自适应、10 秒进局、失焦自动静音，并跑通 `qa/run_playtest.mjs` 与 `qa/check_bundle.py`。
 
-### 阶段 2：向 Codex 工人派活（Orca Orchestration · 非终端聊天模式）
-使用 Orca 在本工作区启动 Codex 工人（**严禁使用终端模式**，统一使用 Chat 模式 + 普通速度）：
+### 阶段 2：向 Codex 工人派活（强制非终端聊天模式 `--surface chat`）
+使用 `orca agent launch --surface chat` 在本工作区启动 Codex 工人（**严禁使用终端模式**，统一使用 Chat 模式 + 普通速度；请把你自己的 HQ/Sub-Lead `orca_session_id` 写入 spec 方便回传）：
 ```bash
-/home/chiangel/.orca/cli/bin/orca orchestration worker-start \
-  --environment local \
-  --worktree current \
+/home/chiangel/.orca/cli/bin/orca agent launch \
   --agent codex \
+  --worktree current \
+  --surface chat \
   --model gpt-6.3-astra \
   --effort max \
-  --spec-file games/<slug>/specs/worker_core.md
+  --prompt '请阅读并执行 games/<slug>/specs/worker_core.md，完成后通过 orca orchestration send 汇报 Sub-Project Lead。' \
+  --json
 ```
 - 复杂架构或高难算法/求解器任务可将 `--effort` 提升至 `ultra`。
 - 并行派发互不冲突的模块（例如 Core 与 Audio/Visual 设计）；有依赖的模块分阶段派发。

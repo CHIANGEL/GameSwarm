@@ -24,5 +24,14 @@
    - 更新 `ops/ledger.json` 的 `scout_runs` 数组。
    - 使用 `git add` + `git commit -m "[scout] round 1 viral game research, deduped vault expansion, and combo seeds"` 提交你的改动（不要执行 `git push`）。
    - 向 HQ 汇报：覆盖信源、新增 `Hxxx`/`Mxxx`/`Sxxx` 列表、拦截重复项列表、`vault_cli.py validate` 结果，以及 Top 3 组合式创新推荐。
+   - **回执通知 HQ（必须执行）**：任务全部完成并提交 Git 后，运行以下命令通知 HQ Gemini Neon：
+     ```bash
+     /home/chiangel/.orca/cli/bin/orca orchestration send \
+       --to orca_session_id:8b96f149-f050-4444-bd4f-050e53495b85 \
+       --type status \
+       --subject '[scout-r1] Viral Game Scout Complete' \
+       --body '<简要汇总：新增Hxxx/Mxxx/Sxxx数量、拦截重复数、vault校验结果、调研报告路径与Top3组合建议>' \
+       --json
+     ```
 
 Placement: this machine (local), the user requested it.

@@ -129,8 +129,19 @@ async function runViewportTest(browser, baseUrl, outDir, label, viewport, steps)
 
 async function main() {
   const args = parseArgs(process.argv);
+  const toolchain = '/NAS2020/Workspaces/DMGroup/chiangel/.gameswarm-toolchain';
   if (!process.env.PLAYWRIGHT_BROWSERS_PATH) {
-    process.env.PLAYWRIGHT_BROWSERS_PATH = '/NAS2020/Workspaces/DMGroup/chiangel/.gameswarm-toolchain/ms-playwright';
+    process.env.PLAYWRIGHT_BROWSERS_PATH = `${toolchain}/ms-playwright`;
+  }
+  const sysLibs = [
+    `${toolchain}/sysroot/usr/lib/x86_64-linux-gnu`,
+    `${toolchain}/sysroot/lib/x86_64-linux-gnu`,
+    `${toolchain}/sysroot/usr/lib/x86_64-linux-gnu/nss`,
+  ].join(':');
+  if (!process.env.LD_LIBRARY_PATH || !process.env.LD_LIBRARY_PATH.includes(toolchain)) {
+    process.env.LD_LIBRARY_PATH = process.env.LD_LIBRARY_PATH
+      ? `${sysLibs}:${process.env.LD_LIBRARY_PATH}`
+      : sysLibs;
   }
   let playwright;
   try {
