@@ -1,0 +1,24 @@
+id: M011
+slug: single-stroke
+name: 一笔画完所有边
+role: path_constraint
+source_hits:
+  - H011
+core_rule: >
+  沿给定无向图连续移动，已走边立即封闭，所有必经边须恰好走一次。可重访节点，停在无可用出边且仍有未走边的位置时本次路径失败。
+dopamine_triggers:
+  - 沿线逐段点亮
+  - 最后一笔补全图形
+tension_levers:
+  - 起点自由度
+  - 桥边的位置
+  - 分叉与回路数量
+combinatorial_hooks:
+  can_be_input_for:
+    - M010 (节点访问顺序生成加成序列)
+  can_be_combined_with:
+    - M004 (走完指定支线解除支点)
+h5_implementation_notes:
+  renderer: Canvas 2D / graph traversal
+  solver_friendly: true
+  notes: 对无向连通图检查非孤立顶点连通性与奇度点。零个奇点可从任意非孤立点起笔，两个奇点须从其一出发。加入计分门槛后还需搜索可达分数。

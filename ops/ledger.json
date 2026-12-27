@@ -1,11 +1,74 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-27T17:00:00Z",
+  "updated_at": "2026-12-27T22:50:16Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
     "workspace": "/NAS2020/Workspaces/DMGroup/chiangel/GameSwarm"
   },
-  "scout_runs": [],
+  "scout_runs": [
+    {
+      "id": "2026-12-27_scout_round1",
+      "date": "2026-12-27",
+      "report": "library/reports/2026-12-27_scout_round1.md",
+      "candidate_count": 12,
+      "accepted_hits": [
+        "H004",
+        "H005",
+        "H006",
+        "H007",
+        "H008",
+        "H009",
+        "H010",
+        "H011"
+      ],
+      "new_mechanics": [
+        "M004",
+        "M005",
+        "M006",
+        "M007",
+        "M008",
+        "M009",
+        "M010",
+        "M011"
+      ],
+      "new_skins": [
+        "S008",
+        "S009",
+        "S010",
+        "S011"
+      ],
+      "merged_variants": [
+        {
+          "title": "Suika Game Planet",
+          "hit_id": "H007",
+          "score": 0.53
+        },
+        {
+          "title": "Block Champ",
+          "hit_id": "H008",
+          "score": 0.613
+        }
+      ],
+      "rejected": [
+        {
+          "title": "Bus Escape: Traffic Jam",
+          "hit_id": "H001",
+          "score": 0.828
+        },
+        {
+          "title": "Cats Drop",
+          "hit_id": "H007",
+          "score": 0.751
+        }
+      ],
+      "backlog_candidates": [
+        "C003",
+        "C004",
+        "C005"
+      ],
+      "validation": "VALIDATION OK: 11 mechanics, 11 hits, 11 skins verified."
+    }
+  ],
   "projects": []
 }

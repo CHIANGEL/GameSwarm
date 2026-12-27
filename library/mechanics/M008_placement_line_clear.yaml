@@ -1,0 +1,24 @@
+id: M008
+slug: placement-line-clear
+name: 摆块清除整行整列
+role: spatial_puzzle
+source_hits:
+  - H008
+core_rule: >
+  从候选集合取一个固定形状，平移放入盘内空格。以落位后同一快照识别完整行列并清除并集。无尽模式用尽本批后先补发，仍有候选却全部无法放置时结束。
+dopamine_triggers:
+  - 交点双线同时清空
+  - 腾出恰好能摆下一块的空间
+tension_levers:
+  - 连续空区的形状
+  - 候选块的覆盖面积
+  - 连消激励
+combinatorial_hooks:
+  can_be_input_for:
+    - M004 (清线解除沿线支点)
+  can_be_combined_with:
+    - M010 (行列组合按序计分)
+h5_implementation_notes:
+  renderer: Canvas 2D / row bitmasks
+  solver_friendly: true
+  notes: 小盘每行用一个整数表示。先收集行列掩码，再统一结算交叉格。枚举候选顺序和落点，区别当前块放不下与全部无解。

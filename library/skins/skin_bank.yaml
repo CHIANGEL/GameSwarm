@@ -64,3 +64,39 @@ skins:
     audio_vibe: Comedic boing + hyper-energetic combo chimes
     replaces: 普通炮台/角色
     why_it_works: 适配国内抖音/微信短视频传播语境（类似“奶龙”类魔性憨萌吉祥物风格；注意必须做原创角色设计，严禁直接侵权商用 IP）。
+
+  - id: S008
+    slug: aurora-glasshouse
+    name: 极光花房 (Aurora Glasshouse)
+    target_market: global
+    visual_style: 靛蓝窗格、薄荷色棱镜、带刻痕的黄铜铰链，遮板翻开后用径向花瓣铺出暖色花床
+    audio_vibe: 玻璃轻碰、插销滑脱、连续绽放的短促气声
+    replaces: 实色方块与螺丝板
+    why_it_works: 取 H008 的整线贯通和 H004 的揭层瞬间。缩成封面仍能看清暗窗翻成花床的变化，格线、铰链和花瓣可用二维路径重复绘制。
+
+  - id: S009
+    slug: tidepool-nursery
+    name: 潮池育珠场 (Tidepool Nursery)
+    target_market: global
+    visual_style: 青绿浅池、弧形白浪、带环纹的渐变贝珠与珊瑚色软堤，阶数同时用纹路和大小表示
+    audio_vibe: 弹性水滴、浪头拍岸、开贝脆响
+    replaces: 杯装水果与蜂群
+    why_it_works: 取 H007 的同阶相撞和 H009 的一笔避险。圆形高光和一道弧线即可表现珠子滚向缺口的险情，波纹按圆弧扩散。
+
+  - id: S010
+    slug: firefly-canals
+    name: 萤河灯市 (Firefly Canals)
+    target_market: global
+    visual_style: 藏蓝河网、琥珀纸灯与白色萤火，桥头以加号和倍数环区分效果，亮边保留倒影
+    audio_vibe: 木桨触水、纸灯轻响、成排点灯时密集的拨片声
+    replaces: 单色连线图与扑克牌计分区
+    why_it_works: 取 H011 的轨迹显形和 H010 的依次触发。折线、圆角矩形与低透明度倒影即可画出点亮前后的河岸，运算符无需翻译。
+
+  - id: S011
+    slug: night-market-cart
+    name: 下班出摊车 (After-work Night Market)
+    target_market: domestic_optional
+    visual_style: 搪瓷盘、格纹台布、蒸汽与手写风价签，用圆角几何和点阵笔画构成夜市小摊
+    audio_vibe: 竹筐翻料、铁盘落台、收摊铃
+    replaces: 杂物堆与战斗背包
+    why_it_works: 把 H005 的翻找动作放进夜市备料场景。乱筐和齐整餐盘可同屏对比，适合短视频展示装盘前后，不依赖现成吉祥物。

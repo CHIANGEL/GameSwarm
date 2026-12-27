@@ -1,0 +1,24 @@
+id: M005
+slug: shake-and-collect
+name: 翻找堆叠物品凑三件
+role: search_and_match
+source_hits:
+  - H005
+core_rule: >
+  玩家可主动翻动堆叠物，改变可见次序而保留物件总量。仅可取当前可触及的物件。托盘中任三同类立即移除，无法消组且满盘则失败。
+dopamine_triggers:
+  - 遮挡反转找到缺件
+  - 集三瞬间退还多个槽位
+tension_levers:
+  - 类别数量
+  - 单次翻动的覆盖范围
+  - 托盘上限与近似轮廓比例
+combinatorial_hooks:
+  can_be_input_for:
+    - M006 (成组物件成为可装载模块)
+  can_be_combined_with:
+    - M010 (连续完成指定类别触发倍率)
+h5_implementation_notes:
+  renderer: Canvas 2D / depth sorting
+  solver_friendly: false
+  notes: 用带种子的排列与独立深度序列模拟翻动，渲染层只插值。先消组再判满。测试翻动前后物件守恒、底层可见率和长期找不到缺件的比例。

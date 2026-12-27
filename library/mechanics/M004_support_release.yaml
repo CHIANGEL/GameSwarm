@@ -1,0 +1,24 @@
+id: M004
+slug: support-release
+name: 移除支点揭开遮板
+role: spatial_unlock
+source_hits:
+  - H004
+core_rule: >
+  每个遮挡件绑定一组支点。仅允许移除外露且符合条件的支点。最后一个支点解除时整件退出，更新被遮挡区域的可操作集合。
+dopamine_triggers:
+  - 最后一击带走大块遮挡
+  - 同时显露多个新选择
+tension_levers:
+  - 支点分散度
+  - 同一目标被覆盖的层数
+  - 暂存容量与可见支点数
+combinatorial_hooks:
+  can_be_input_for:
+    - M006 (释放额外装载格)
+  can_be_combined_with:
+    - M008 (行列清除触发拆点)
+h5_implementation_notes:
+  renderer: Canvas 2D / bitsets
+  solver_friendly: true
+  notes: 记录每片支点集合和每格遮挡计数。一次事件批量去重后移除支点，遮挡计数归零才开放格子。可枚举小盘状态，检查循环依赖与无合法拆点的局面。

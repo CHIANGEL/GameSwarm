@@ -1,0 +1,24 @@
+id: M009
+slug: drawn-barrier
+name: 画线限时防护
+role: physics_constraint
+source_hits:
+  - H009
+core_rule: >
+  将玩家绘制的有限长度折线转为屏障。释放后模拟来袭物与边界的相交或偏转，在给定时间内目标未被触及即通过，线长可影响评价或下轮预算。
+dopamine_triggers:
+  - 手迹立即变成挡板
+  - 险些漏过的冲击被弹走
+tension_levers:
+  - 可用线长
+  - 来袭角度与持续时间
+  - 边界缺口
+combinatorial_hooks:
+  can_be_input_for:
+    - M007 (屏障同时作为合成物的导轨)
+  can_be_combined_with:
+    - M006 (装载配置决定每波可用线长)
+h5_implementation_notes:
+  renderer: Canvas 2D / polyline collisions
+  solver_friendly: false
+  notes: 逻辑层保存简化折线和线宽，固定步进做扫掠检测，检查端点缝隙。用有限种模板和小幅坐标扰动采样成功率，不能据此断言所有自由曲线有解。

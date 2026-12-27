@@ -4,6 +4,7 @@ name: 有限槽位排堵匹配 (Color Slot Jam)
 role: core_constraint
 source_hits:
   - H001
+  - H004
 core_rule: >
   场地内分布多个带朝向/遮挡约束的彩色单位。玩家点击当前通路未被阻挡的单位，
   使其进入有限容量的暂存槽/传送带；当槽位内单位与当前激活的目标颜色需求匹配时自动消费并腾出槽位；

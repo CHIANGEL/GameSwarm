@@ -43,6 +43,69 @@
         "total": 24
       },
       "status": "candidate"
+    },
+    {
+      "id": "C003",
+      "slug": "003-aurora-glasshouse",
+      "working_title": "Aurora Glasshouse (极光花房)",
+      "formula": {
+        "mechanic_a": "M008 (摆块清除整行整列)",
+        "mechanic_b": "M004 (移除支点揭开遮板)",
+        "skin": "S008 (极光花房)"
+      },
+      "pitch": "在温室亮起的格子里拼彩玻璃。填满一行或一列，光沿线滑到窗框，弹开正对的锁扣。最后一扣松开，窗板翻成花床并开放一片新格。用给定的玻璃打开全部窗板。",
+      "anti_clone_notes": "要选清线方向来决定哪片空间先开放，过早扩大盘面也会拉长之后的行列。窗扣只能靠光线间接开启，花床从暗处向外生长，取代点钉入盒和固定棋盘冲分。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 4,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 5,
+        "total": 24
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C004",
+      "slug": "004-pearl-tide",
+      "working_title": "Pearl Tide (潮池育珠)",
+      "formula": {
+        "mechanic_a": "M007 (碰撞合成升级)",
+        "mechanic_b": "M009 (画线限时防护)",
+        "skin": "S009 (潮池育珠场)"
+      },
+      "pitch": "在潮池里画一段短堤，再放下一颗珠子。短堤引导同阶珠子相撞合大，也要挡住随后一波潮水。退潮后旧堤消失，每潮保底能画一笔，本潮合成能给下一笔加长。守住贝床并养成目标珍珠。",
+      "anti_clone_notes": "同一笔必须兼顾引珠与挡浪，封死入口会切断合成，追求连锁又可能让浪涌入。画面在退潮滚珠和涨潮冲堤之间切换，线长预算由上一潮的合成决定。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 3,
+        "crazygames_fit": 5,
+        "total": 23
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C005",
+      "slug": "005-firefly-canals",
+      "working_title": "Firefly Canals (萤河灯市)",
+      "formula": {
+        "mechanic_a": "M011 (一笔画完所有边)",
+        "mechanic_b": "M010 (按序加成与分数门槛)",
+        "skin": "S010 (萤河灯市)"
+      },
+      "pitch": "划船一笔走完所有水道，每座灯桥首次经过时给灯火加点或翻倍。走完时亮度达标才能点亮全城，下一夜可选择加强一类灯桥。",
+      "anti_clone_notes": "同一河网的可行路线会因过桥顺序产生不同亮度。玩家直接用航线编排加成，沿岸灯火随船扩散，省去抽牌、扑克判型和商店。",
+      "scores": {
+        "clarity_3s": 4,
+        "juice_ceiling": 4,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "total": 22
+      },
+      "status": "candidate"
     }
   ]
 }

@@ -1,0 +1,24 @@
+id: M007
+slug: drop-pair-merge
+name: 碰撞合成升级
+role: physics_merge
+source_hits:
+  - H007
+core_rule: >
+  选位置投放单位，相同等级接触后消耗两件并在接触处生成更大一级的单位。新单位继续参与运动，可再次合成。堆积越过容器安全边界时结算。
+dopamine_triggers:
+  - 一次投放多次合成
+  - 堆顶回落解除溢出危机
+tension_levers:
+  - 阶差与半径增长
+  - 容器轮廓
+  - 判定出界前的容错时间
+combinatorial_hooks:
+  can_be_input_for:
+    - M009 (合成返还可画屏障的长度)
+  can_be_combined_with:
+    - M004 (脱板改变滚动路径)
+h5_implementation_notes:
+  renderer: Canvas 2D / fixed-step circles
+  solver_friendly: false
+  notes: 由帧间时间累积固定物理步，限定每个对象每步至多合成一次。按稳定编号裁决三体接触，用相同投放序列跨帧率回放，检查越界和重复计分。

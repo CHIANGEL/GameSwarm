@@ -1,0 +1,24 @@
+id: M010
+slug: ordered-modifiers
+name: 按序加成与分数门槛
+role: score_engine
+source_hits:
+  - H010
+core_rule: >
+  限定出手次数与目标值。根据本手满足的条件确定基础分，按已知顺序应用可保留的加法或乘法修正。达到门槛后可调整修正再迎接更高目标。
+dopamine_triggers:
+  - 连续加成推动分数越线
+  - 同样输入重排后收益翻转
+tension_levers:
+  - 出手余量
+  - 常驻效果槽数
+  - 即时加分与长期成长的取舍
+combinatorial_hooks:
+  can_be_input_for:
+    - M006 (得分档位决定扩格奖励)
+  can_be_combined_with:
+    - M011 (经过节点的先后决定修正顺序)
+h5_implementation_notes:
+  renderer: Canvas 2D / ordered events
+  solver_friendly: true
+  notes: 以整数记录有序事件并输出逐项结算轨迹。对小规模组合穷举顺序验证分数上界，重点检查加乘先后、一次触发和重复计分。

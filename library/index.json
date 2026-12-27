@@ -31,6 +31,86 @@
       "tags": ["color-match", "limited-slots", "cannon-shooter", "voxel-destruction", "layer-peeling", "ammo-budget"],
       "h5_tech": "Three.js (3D Voxel) / Canvas 2D (Pixel)",
       "file": "library/mechanics/M003_voxel_cannon_queue.yaml"
+    },
+    {
+      "id": "M004",
+      "slug": "support-release",
+      "name": "移除支点揭开遮板",
+      "role": "spatial_unlock",
+      "description": "每个遮挡件绑定一组支点。仅允许移除外露且符合条件的支点。最后一个支点解除时整件退出，更新被遮挡区域的可操作集合。",
+      "tags": ["support-release", "occlusion", "layer-peeling"],
+      "h5_tech": "Canvas 2D / bitsets",
+      "file": "library/mechanics/M004_support_release.yaml"
+    },
+    {
+      "id": "M005",
+      "slug": "shake-and-collect",
+      "name": "翻找堆叠物品凑三件",
+      "role": "search_and_match",
+      "description": "玩家可主动翻动堆叠物，改变可见次序而保留物件总量。仅可取当前可触及的物件。托盘中任三同类立即移除，无法消组且满盘则失败。",
+      "tags": ["hidden-object", "shake", "occlusion", "triple-match", "limited-slots"],
+      "h5_tech": "Canvas 2D / depth sorting",
+      "file": "library/mechanics/M005_shake_and_collect.yaml"
+    },
+    {
+      "id": "M006",
+      "slug": "inventory-defense",
+      "name": "背包装备与波次防守",
+      "role": "loadout_strategy",
+      "description": "每波前将不同占地的模块装入有限空间，仅已装模块产生该波攻防。允许兼容副本合并升级。守住后得到扩容或改装机会，再应对更高压力。",
+      "tags": ["inventory-packing", "merge-upgrade", "wave-defense", "loadout"],
+      "h5_tech": "Canvas 2D / grid simulation",
+      "file": "library/mechanics/M006_inventory_defense.yaml"
+    },
+    {
+      "id": "M007",
+      "slug": "drop-pair-merge",
+      "name": "碰撞合成升级",
+      "role": "physics_merge",
+      "description": "选位置投放单位，相同等级接触后消耗两件并在接触处生成更大一级的单位。新单位继续参与运动，可再次合成。堆积越过容器安全边界时结算。",
+      "tags": ["physics-merge", "drop-aim", "pair-upgrade", "overflow", "chain-reaction"],
+      "h5_tech": "Canvas 2D / fixed-step circles",
+      "file": "library/mechanics/M007_drop_pair_merge.yaml"
+    },
+    {
+      "id": "M008",
+      "slug": "placement-line-clear",
+      "name": "摆块清除整行整列",
+      "role": "spatial_puzzle",
+      "description": "从候选集合取一个固定形状，平移放入盘内空格。以落位后同一快照识别完整行列并清除并集。无尽模式用尽本批后先补发，仍有候选却全部无法放置时结束。",
+      "tags": ["polyomino", "grid-placement", "line-clear", "space-management", "combo"],
+      "h5_tech": "Canvas 2D / row bitmasks",
+      "file": "library/mechanics/M008_placement_line_clear.yaml"
+    },
+    {
+      "id": "M009",
+      "slug": "drawn-barrier",
+      "name": "画线限时防护",
+      "role": "physics_constraint",
+      "description": "将玩家绘制的有限长度折线转为屏障。释放后模拟来袭物与边界的相交或偏转，在给定时间内目标未被触及即通过，线长可影响评价或下轮预算。",
+      "tags": ["freehand-draw", "physics-barrier", "survival-timer", "ink-budget"],
+      "h5_tech": "Canvas 2D / polyline collisions",
+      "file": "library/mechanics/M009_drawn_barrier.yaml"
+    },
+    {
+      "id": "M010",
+      "slug": "ordered-modifiers",
+      "name": "按序加成与分数门槛",
+      "role": "score_engine",
+      "description": "限定出手次数与目标值。根据本手满足的条件确定基础分，按已知顺序应用可保留的加法或乘法修正。达到门槛后可调整修正再迎接更高目标。",
+      "tags": ["pattern-scoring", "modifier-stack", "score-threshold", "hand-budget"],
+      "h5_tech": "Canvas 2D / ordered events",
+      "file": "library/mechanics/M010_ordered_modifiers.yaml"
+    },
+    {
+      "id": "M011",
+      "slug": "single-stroke",
+      "name": "一笔画完所有边",
+      "role": "path_constraint",
+      "description": "沿给定无向图连续移动，已走边立即封闭，所有必经边须恰好走一次。可重访节点，停在无可用出边且仍有未走边的位置时本次路径失败。",
+      "tags": ["one-stroke", "edge-cover", "no-retrace", "path-planning"],
+      "h5_tech": "Canvas 2D / graph traversal",
+      "file": "library/mechanics/M011_single_stroke.yaml"
     }
   ],
   "hits": [
@@ -92,6 +172,158 @@
         "抖音 3D 体素升级版：将 2D 像素画升级为可旋转/立体感的 3D 体素模型，增强空间剥离与碎裂冲击力"
       ],
       "file": "library/hits/H003_pixel_flow_voxel_cannon.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H004",
+      "slug": "screw-unbox",
+      "title": "打个螺丝",
+      "aliases": ["打个螺丝（微信小游戏）"],
+      "platforms": ["wechat"],
+      "region_origin": "domestic",
+      "genre": "layered-screw-puzzle",
+      "mechanics": ["M001", "M004"],
+      "tags": ["color-match", "limited-slots", "layer-peeling", "support-release", "triple-match"],
+      "core_loop_fingerprint": "拆除外露紧固件按色集三或暂存，移除最后支点令整板脱落，露出下一批可选件",
+      "juice_hooks": ["同色集齐封盒", "最后一枚支点释放整板", "成片新选项显露"],
+      "tension_hooks": ["异色件占用暂存孔", "目标件藏在板下", "保盒与拆板顺序冲突"],
+      "h5_feasibility": "high",
+      "variants": [],
+      "file": "library/hits/H004_screw_unbox.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H005",
+      "slug": "catch-the-goose",
+      "title": "抓大鹅",
+      "aliases": ["抓大鹅小游戏"],
+      "platforms": ["wechat", "douyin"],
+      "region_origin": "domestic",
+      "genre": "hidden-object-triple-match",
+      "mechanics": ["M005"],
+      "tags": ["limited-slots", "triple-match", "hidden-object", "shake", "occlusion"],
+      "core_loop_fingerprint": "翻动叠堆改变遮挡，点取可见物进入有限托盘，任三同物腾格，满盘无消则败",
+      "juice_hooks": ["翻出最后一件", "三件齐消腾格", "杂物堆逐渐见底"],
+      "tension_hooks": ["不成组的物件分占托盘", "翻动会重新掩埋目标", "轮廓相近难辨"],
+      "h5_feasibility": "medium",
+      "variants": [],
+      "file": "library/hits/H005_catch_the_goose.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H006",
+      "slug": "fingertip-phantom",
+      "title": "指尖幻影",
+      "aliases": ["指尖幻影小游戏"],
+      "platforms": ["douyin"],
+      "region_origin": "domestic",
+      "genre": "inventory-tower-defense",
+      "mechanics": ["M006"],
+      "tags": ["inventory-packing", "merge-upgrade", "wave-defense", "roguelite", "loadout"],
+      "core_loop_fingerprint": "在有限格内排布或合并装备，以装载组合抵御波次，局中选增益，波间扩容再编排",
+      "juice_hooks": ["合成升阶腾位", "武器联动清波", "背包扩格"],
+      "tension_hooks": ["异形装备争格", "刷新花费与当波强度", "增益选择依赖现有装备"],
+      "h5_feasibility": "medium",
+      "variants": [],
+      "file": "library/hits/H006_fingertip_phantom.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H007",
+      "slug": "watermelon-drop",
+      "title": "Watermelon Drop",
+      "aliases": ["Watermelon Drop by yeqwep"],
+      "platforms": ["poki"],
+      "region_origin": "overseas",
+      "genre": "physics-merge",
+      "mechanics": ["M007"],
+      "tags": ["physics-merge", "drop-aim", "pair-upgrade", "overflow", "chain-reaction"],
+      "core_loop_fingerprint": "选横向落点投放物体，同阶接触合大并滚动触发连锁，堆积越界则结束",
+      "juice_hooks": ["碰撞膨大", "滚落连锁合成", "堆顶骤降"],
+      "tension_hooks": ["异阶夹层", "斜面改变落点", "大件越过杯沿"],
+      "h5_feasibility": "medium",
+      "variants": [
+        "Suika Game Planet（Steam）沿球面 360° 选投放角度，限时续合可延长奖励，越界后短时回落仍能继续。保留同阶碰撞合大的核心。"
+      ],
+      "file": "library/hits/H007_watermelon_drop.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H008",
+      "slug": "block-blast",
+      "title": "Block Blast!",
+      "aliases": ["Block Blast"],
+      "platforms": ["appstore", "googleplay"],
+      "region_origin": "overseas",
+      "genre": "block-placement-puzzle",
+      "mechanics": ["M008"],
+      "tags": ["polyomino", "grid-placement", "line-clear", "space-management", "combo"],
+      "core_loop_fingerprint": "在空格中自由放置异形块，填满整行或整列得分腾空，余下空间放不进候选块则结束",
+      "juice_hooks": ["横纵同时贯通", "连消续分", "大片空位复原"],
+      "tension_hooks": ["空格碎片化", "大块无处放置", "当下清线与未来占位冲突"],
+      "h5_feasibility": "high",
+      "variants": [
+        "Block Champ（CrazyGames）冰格需二次清线，同线两枚闪电可提前清线。两者只改变局部清除条件。"
+      ],
+      "file": "library/hits/H008_block_blast.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H009",
+      "slug": "save-the-pets",
+      "title": "Save The Pets",
+      "aliases": [
+        "Save The Pets (Bravestars Games)"
+      ],
+      "platforms": ["tiktok", "googleplay"],
+      "region_origin": "overseas",
+      "genre": "draw-to-protect",
+      "mechanics": ["M009"],
+      "tags": ["freehand-draw", "physics-barrier", "survival-timer", "ink-budget"],
+      "core_loop_fingerprint": "手绘屏障改变来袭物的路径，在限定时长内守住目标，缩短线长提高评价",
+      "juice_hooks": ["画线即成防具", "密集撞击被弹开", "短线守住拿星"],
+      "tension_hooks": ["小缝漏入", "支撑不稳", "长度评价与防护冲突"],
+      "h5_feasibility": "medium",
+      "variants": [],
+      "file": "library/hits/H009_save_the_pets.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H010",
+      "slug": "balatro",
+      "title": "Balatro",
+      "aliases": ["小丑牌"],
+      "platforms": ["steam"],
+      "region_origin": "overseas",
+      "genre": "roguelike-deckbuilder",
+      "mechanics": ["M010"],
+      "tags": ["deck-building", "pattern-scoring", "modifier-stack", "score-threshold", "hand-budget"],
+      "core_loop_fingerprint": "以有限出手机会拼出计分组合，叠加常驻修正跨过分数门槛，再改造牌组迎接更高要求",
+      "juice_hooks": ["效果逐项触发", "倍率跳升", "末手越过门槛"],
+      "tension_hooks": ["手数与弃牌有限", "改造成本", "针对性关卡限制"],
+      "h5_feasibility": "high",
+      "variants": [],
+      "file": "library/hits/H010_balatro.md",
+      "added_at": "2026-12-27"
+    },
+    {
+      "id": "H011",
+      "slug": "single-line-drawing-puzzle",
+      "title": "Single Line Drawing Puzzle",
+      "aliases": [
+        "Single Line Drawing Puzzle by Bravestars"
+      ],
+      "platforms": ["youtube", "playgama"],
+      "region_origin": "overseas",
+      "genre": "one-stroke-puzzle",
+      "mechanics": ["M011"],
+      "tags": ["one-stroke", "edge-cover", "no-retrace", "path-planning"],
+      "core_loop_fingerprint": "选择起点连续描完图形，每条边仅能走一次，提前走断剩余路径就要重试",
+      "juice_hooks": ["沿途点亮轮廓", "末边闭合或收笔", "无回描完成复杂图案"],
+      "tension_hooks": ["起点陷阱", "过早切断桥边", "剩余边无法接续"],
+      "h5_feasibility": "high",
+      "variants": [],
+      "file": "library/hits/H011_single_line_drawing_puzzle.md",
       "added_at": "2026-12-27"
     }
   ]

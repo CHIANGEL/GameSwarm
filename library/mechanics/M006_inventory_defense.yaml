@@ -1,0 +1,24 @@
+id: M006
+slug: inventory-defense
+name: 背包装备与波次防守
+role: loadout_strategy
+source_hits:
+  - H006
+core_rule: >
+  每波前将不同占地的模块装入有限空间，仅已装模块产生该波攻防。允许兼容副本合并升级。守住后得到扩容或改装机会，再应对更高压力。
+dopamine_triggers:
+  - 合并同时腾格和提升强度
+  - 刚组好的装备立刻清波
+tension_levers:
+  - 形状与可用空间
+  - 刷新成本
+  - 波次对攻守的需求变化
+combinatorial_hooks:
+  can_be_input_for:
+    - M003 (装载方案决定各色炮台的备弹量)
+  can_be_combined_with:
+    - M005 (翻堆集齐装备来源)
+h5_implementation_notes:
+  renderer: Canvas 2D / grid simulation
+  solver_friendly: false
+  notes: 用占位掩码检查重叠和边界，分开结算波内伤害与波间刷新。固定补给种子比较贪心合成与保留副本两种策略的存活波数。
