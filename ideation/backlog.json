@@ -11,78 +11,16 @@
         "mechanic_b": "M003 (体素炮台连射剥离)",
         "skin": "S003 + S004 (炼金流体充能 + 3D/2.5D 体素怪兽拆解)"
       },
-      "pitch": "下方是紧凑的华容道色块盘，拖动色块贴合边界魔药管，触发流沙灌注充能至 100%；充能完毕后对应颜色炮台自动开火“哒哒哒”轰碎上方体素怪兽的外露同色装甲，逐层剥离通关。",
-      "anti_clone_notes": "将两款爆款无缝耦合成上下双屏因果闭环：不再是单纯推块消块，也不再是单纯点炮台进槽，而是用空间解谜直接驱动高频连射爽感。",
+      "pitch": "拖动下方色块接通同色魔药管。流沙灌至 100% 时，对应炮台连射，击碎上方体素怪兽外露的同色装甲。每剥掉一层，新露出的颜色就会改变下一手该推哪块。",
+      "anti_clone_notes": "Poki 的 Sand Block Fill 已能拖槽灌满，M003 尚未找到同构作品。CrazyGames 有 Pixel Blast、Pixel Pop，M002 仍缺。让外露甲色反过来决定先推哪一块，比较两条可行路径能否打出不同的破甲连锁。",
       "scores": {
         "clarity_3s": 5,
         "juice_ceiling": 5,
         "anti_clone_distance": 5,
         "h5_procedural_fit": 4,
         "crazygames_fit": 5,
-        "total": 24
-      },
-      "status": "candidate"
-    },
-    {
-      "id": "C002",
-      "slug": "002-sushi-drone-conveyor",
-      "working_title": "Sky Sushi Dispatch (空港回转寿司调度)",
-      "formula": {
-        "mechanic_a": "M001 (有限槽位排堵匹配)",
-        "mechanic_b": "M003 (外露层剥离依赖)",
-        "skin": "S002 + S001 (喵星回转寿司 + 迷你无人机送餐)"
-      },
-      "pitch": "上方是 3D 堆叠的彩色食材塔（仅外层可取），下方是方向受阻的迷你无人机停机坪；放飞无遮挡的同色无人机进入 5 格回转轨道，自动抓取匹配外层食材装盘起飞，兼顾排堵规划与剥层连击爽感。",
-      "anti_clone_notes": "将 Bus Jam 的平面停车排堵与 Pixel Flow 的外露层剥离结合，并用回转轨道+无人机送餐替换汽车题材。",
-      "scores": {
-        "clarity_3s": 5,
-        "juice_ceiling": 4,
-        "anti_clone_distance": 5,
-        "h5_procedural_fit": 5,
-        "crazygames_fit": 5,
-        "total": 24
-      },
-      "status": "candidate"
-    },
-    {
-      "id": "C003",
-      "slug": "003-aurora-glasshouse",
-      "working_title": "Aurora Glasshouse (极光花房)",
-      "formula": {
-        "mechanic_a": "M008 (摆块清除整行整列)",
-        "mechanic_b": "M004 (移除支点揭开遮板)",
-        "skin": "S008 (极光花房)"
-      },
-      "pitch": "在温室亮起的格子里拼彩玻璃。填满一行或一列，光沿线滑到窗框，弹开正对的锁扣。最后一扣松开，窗板翻成花床并开放一片新格。用给定的玻璃打开全部窗板。",
-      "anti_clone_notes": "要选清线方向来决定哪片空间先开放，过早扩大盘面也会拉长之后的行列。窗扣只能靠光线间接开启，花床从暗处向外生长，取代点钉入盒和固定棋盘冲分。",
-      "scores": {
-        "clarity_3s": 5,
-        "juice_ceiling": 5,
-        "anti_clone_distance": 4,
-        "h5_procedural_fit": 5,
-        "crazygames_fit": 5,
-        "total": 24
-      },
-      "status": "candidate"
-    },
-    {
-      "id": "C004",
-      "slug": "004-pearl-tide",
-      "working_title": "Pearl Tide (潮池育珠)",
-      "formula": {
-        "mechanic_a": "M007 (碰撞合成升级)",
-        "mechanic_b": "M009 (画线限时防护)",
-        "skin": "S009 (潮池育珠场)"
-      },
-      "pitch": "在潮池里画一段短堤，再放下一颗珠子。短堤引导同阶珠子相撞合大，也要挡住随后一波潮水。退潮后旧堤消失，每潮保底能画一笔，本潮合成能给下一笔加长。守住贝床并养成目标珍珠。",
-      "anti_clone_notes": "同一笔必须兼顾引珠与挡浪，封死入口会切断合成，追求连锁又可能让浪涌入。画面在退潮滚珠和涨潮冲堤之间切换，线长预算由上一潮的合成决定。",
-      "scores": {
-        "clarity_3s": 5,
-        "juice_ceiling": 5,
-        "anti_clone_distance": 5,
-        "h5_procedural_fit": 3,
-        "crazygames_fit": 5,
-        "total": 23
+        "platform_whitespace": 4,
+        "total": 28
       },
       "status": "candidate"
     },
@@ -96,16 +34,89 @@
         "skin": "S010 (萤河灯市)"
       },
       "pitch": "划船一笔走完所有水道，每座灯桥首次经过时给灯火加点或翻倍。走完时亮度达标才能点亮全城，下一夜可选择加强一类灯桥。",
-      "anti_clone_notes": "同一河网的可行路线会因过桥顺序产生不同亮度。玩家直接用航线编排加成，沿岸灯火随船扩散，省去抽牌、扑克判型和商店。",
+      "anti_clone_notes": "CrazyGames、Poki、YouTube Playables 均有 M011，一笔画样本未见 M010 的常驻加乘改序。让航线承担排序，先加后乘才能过灯火门槛。用岔口预览解释同图异分，避开 itch.io 已有的牌组与倍率组合。",
       "scores": {
         "clarity_3s": 4,
         "juice_ceiling": 4,
         "anti_clone_distance": 5,
         "h5_procedural_fit": 5,
         "crazygames_fit": 4,
-        "total": 22
+        "platform_whitespace": 5,
+        "total": 27
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C003",
+      "slug": "003-aurora-glasshouse",
+      "working_title": "Aurora Glasshouse (极光花房)",
+      "formula": {
+        "mechanic_a": "M008 (摆块清除整行整列)",
+        "mechanic_b": "M004 (移除支点揭开遮板)",
+        "skin": "S008 (极光花房)"
+      },
+      "pitch": "在温室亮起的格子里拼彩玻璃。填满一行或一列，光沿线滑到窗框，弹开正对的锁扣。最后一扣松开，窗板翻成花床并开放一片新格。用给定的玻璃打开全部窗板。",
+      "anti_clone_notes": "CrazyGames、Poki 上 M008 和 M004 都已饱和，Block Champ 已有局部清除变体，Screw Jam Puzzle 也已有玻璃遮挡。仅保留“清线方向决定开哪扇窗、开窗反过来拉长下条线”的双向约束。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 4,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 5,
+        "platform_whitespace": 2,
+        "total": 26
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C004",
+      "slug": "004-pearl-tide",
+      "working_title": "Pearl Tide (潮池育珠)",
+      "formula": {
+        "mechanic_a": "M007 (碰撞合成升级)",
+        "mechanic_b": "M009 (画线限时防护)",
+        "skin": "S009 (潮池育珠场)"
+      },
+      "pitch": "在潮池里画一段短堤，再放下一颗珠子。短堤引导同阶珠子相撞合大，也要挡住随后一波潮水。退潮后旧堤消失，每潮保底能画一笔，本潮合成能给下一笔加长。守住贝床并养成目标珍珠。",
+      "anti_clone_notes": "Poki 的 Watermelon Drop、Cats Drop 使 M007 竞争激烈，M009 有 Save Dogogo。仍有空间让同一笔短堤先导珠再防浪，合成决定下轮线长。CrazyGames 两项均拥挤，且触控误差会影响两段物理结果。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 3,
+        "crazygames_fit": 5,
+        "platform_whitespace": 3,
+        "total": 26
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C002",
+      "slug": "002-sushi-drone-conveyor",
+      "working_title": "Sky Sushi Dispatch (空港回转寿司调度)",
+      "formula": {
+        "mechanic_a": "M001 (有限槽位排堵匹配)",
+        "mechanic_b": "M003 (外露层剥离依赖)",
+        "skin": "S002 + S001 (喵星回转寿司 + 迷你无人机送餐)"
+      },
+      "pitch": "上方是 3D 堆叠的彩色食材塔（仅外层可取），下方是方向受阻的迷你无人机停机坪；放飞无遮挡的同色无人机进入 5 格回转轨道，自动抓取匹配外层食材装盘起飞，兼顾排堵规划与剥层连击爽感。",
+      "anti_clone_notes": "CrazyGames 的 Pixel Jam Bus Puzzle 已把有限车位、派车顺序与像素图外缘同色取客连起来，M001 饱和且 M003 已出现。Poki 的炮台空缺不足以抵消这组重合。若无人机航线和装盘顺序不改变取材决策，暂缓评审。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 4,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 5,
+        "platform_whitespace": 1,
+        "total": 25
       },
       "status": "candidate"
     }
-  ]
+  ],
+  "top_recommendation": {
+    "id": "C001",
+    "slug": "001-alchemy-cannon-jam",
+    "next_step": "首个完整 Greenlight Pitch 与 AI 概念图评审",
+    "reason": "首看 Poki，次看 CrazyGames。玩家拖块接通管道，一手触发灌满、连射和破甲。用二维网格判定命中，粒子表现流沙，控制 H5 成本。评审先看玩家能否根据外甲颜色选对管道。"
+  }
 }

@@ -2,7 +2,7 @@
 """
 GameSwarm Interactive Visual Scout & Platform Gap HTML Generator (`scripts/build_scout_html.py`)
 
-Reads structured vault data (`library/index.json`, `library/platform_landscape.json`,
+Reads structured vault data (`library/index.json`, `library/platform_landscape.json`, `ops/ledger.json`,
 `library/skins/skin_bank.yaml`, `ideation/backlog.json`, and local cached images under
 `library/media/`) and compiles a magazine-grade interactive HTML dashboard for the founder.
 
@@ -24,6 +24,7 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 INDEX_PATH = os.path.join(ROOT_DIR, "library", "index.json")
 LANDSCAPE_PATH = os.path.join(ROOT_DIR, "library", "platform_landscape.json")
 BACKLOG_PATH = os.path.join(ROOT_DIR, "ideation", "backlog.json")
+LEDGER_PATH = os.path.join(ROOT_DIR, "ops", "ledger.json")
 SKIN_BANK_PATH = os.path.join(ROOT_DIR, "library", "skins", "skin_bank.yaml")
 DEFAULT_OUT = os.path.join(ROOT_DIR, "library", "reports", "2026-12-27_scout_round1.html")
 
@@ -73,11 +74,81 @@ def extract_youtube_id(url: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
+def evidence_html(note: str) -> str:
+    """Only recognize HTTPS citations in the plain-text matrix notes."""
+    return re.sub(
+        r"\[([^\]\n]+)\]\((https://[^\s)]+)\)",
+        r'<a target="_blank" rel="noopener" href="\2">\1 ↗</a>',
+        html.escape(note),
+    )
+
+
+def render_audit(run: Dict, out_path: str, backlog: Dict) -> str:
+    audit = run.get("platform_audit", {})
+    spot = audit.get("spot_check", {})
+    lead = backlog.get("top_recommendation", {})
+    candidate = next((c for c in backlog.get("candidates", []) if c["id"] == lead.get("id")), None)
+    esc = html.escape
+    sections = []
+    if candidate:
+        sections.append(f"""
+          <div class="lead">
+            <span class="badge-green">TOP 1 · {esc(candidate['id'])} · {candidate['scores']['total']}/30</span>
+            <h2>{esc(candidate['working_title'])}</h2>
+            <p>{esc(lead['reason'])}</p>
+            <a href="#candidates">建议进入{esc(lead['next_step'])} →</a>
+            <p class="muted">仍为候选，尚未批准开发。</p>
+          </div>""")
+    if spot:
+        figures = "".join(
+            f'<figure><img class="zoomable" src="{esc(rel_from_report(img["path"], out_path))}" '
+            f'alt="{esc(img["caption"])}"><figcaption>{esc(img["caption"])}</figcaption></figure>'
+            for img in spot["images"]
+        )
+        sections.append(f"""
+          <div class="spot">
+            <a href="{esc(spot['source'])}" target="_blank" rel="noopener">{esc(spot['title'])} ↗</a>
+            <div class="pair">{figures}</div>
+            <p>{esc(spot['observation'])}</p>
+          </div>""")
+    return '<section class="audit">' + "".join(sections) + '</section>' if sections else ""
+
+
+def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
+    if not run:
+        return ""
+    titles = {h["id"]: h["title"] for h in hits}
+    rows = []
+    for hid in run.get("accepted_hits", []):
+        rows.append((titles.get(hid, hid), "新收录", hid, "—"))
+    for key, label in [("merged_variants", "合并变体"), ("rejected", "重复拦截")]:
+        for item in run.get(key, []):
+            rows.append((item["title"], label, item["hit_id"], f'{item["score"]:.3f}'))
+    body = "".join(
+        f'<tr><td>{html.escape(name)}</td><td>{label}</td><td>{html.escape(hid)}</td><td>{score}</td></tr>'
+        for name, label, hid, score in rows
+    )
+    report = html.escape(rel_from_report(run["report"], out_path))
+    return f"""
+    <section id="decisions">
+      <h2>判重记录</h2>
+      <p class="sec-note">本轮共核查 {len(rows)} 项。补图沿用已有档案，未重复入库。
+        <a href="{report}">查阅原始评分、信源及判重依据 ↗</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>合并或拦截相似度</th></tr></thead>
+        <tbody>{body}</tbody>
+      </table></div>
+    </section>"""
+
+
 def build_html(out_path: str) -> str:
     index = load_json(INDEX_PATH, {"mechanics": [], "hits": []})
     landscape = load_json(LANDSCAPE_PATH, {})
     backlog = load_json(BACKLOG_PATH, {"candidates": []})
     skins = parse_skin_bank(SKIN_BANK_PATH)
+    runs = load_json(LEDGER_PATH, {}).get("scout_runs", [])
+    run = next((r for r in runs if r["id"] == os.path.splitext(os.path.basename(out_path))[0]), {})
+    sampling_note = run.get("platform_audit", {}).get("sampling_note", "")
 
     hits = index.get("hits", [])
     mechs = index.get("mechanics", [])
@@ -117,17 +188,21 @@ def build_html(out_path: str) -> str:
                 "EMERGING": "刚冒头",
                 "SATURATED": "红海饱和",
             }.get(sat, "待核查")
-            note = html.escape(cell.get("evidence_note", ""))
-            examples = ", ".join(cell.get("top_existing_examples", [])[:2])
-            tip = f"{examples} — {note}" if examples and note else (examples or note or "暂无记录")
+            note = cell.get("evidence_note", "")
+            examples = " · ".join(cell.get("top_existing_examples", []))
+            tip = note.split(" [")[0] or "暂无记录"
+            subject = f"{mid} · {platform_labels.get(p, p)} · {label_cn}"
             cells.append(
-                f'<td class="sat-cell {cls}" title="{html.escape(tip)}">'
+                f'<td class="sat-cell {cls}"><button class="evidence" title="{html.escape(tip)}" '
+                f'aria-label="{html.escape(subject)}，查看依据" aria-haspopup="dialog">'
                 f'<span class="sat-pill">{label_cn}</span>'
-                f'<div class="sat-sub">{html.escape(examples or "无强竞品")}</div>'
-                f"</td>"
+                f'<span class="sat-sub">{html.escape(examples or ("低置信 · 待复核" if "低置信" in note else "未见同构样本"))}</span></button>'
+                f'<template><div class="proof"><h3>{html.escape(subject)}</h3>'
+                f'<strong>{html.escape(m.get("name", ""))}</strong><p>{html.escape(examples)}</p>'
+                f'<div>{evidence_html(note)}</div></div></template></td>'
             )
         heatmap_rows.append(
-            f"<tr>"
+            f'<tr id="{html.escape(mid)}">'
             f'<td class="mech-col"><strong>{html.escape(mid)}</strong><div class="mech-name">{html.escape(m.get("name", ""))}</div></td>'
             f'{"".join(cells)}'
             f'<td class="ws-score"><strong>{ws_count}/{len(platforms)}</strong></td>'
@@ -141,12 +216,13 @@ def build_html(out_path: str) -> str:
             f"""
         <div class="opp-card">
           <div class="opp-head">
-            <span class="badge-green">WHITE SPACE</span>
-            <span class="opp-mechs">{html.escape(", ".join(opp.get("mechanics", [])))}</span>
+            <span class="badge-green">机会 {opp["rank"]:02}</span>
+            <span class="opp-mechs">{" · ".join(f'<a href="#{html.escape(mid)}">{html.escape(mid)}</a>' for mid in opp.get("mechanics", []))}</span>
           </div>
           <h3>{html.escape(opp.get("title", ""))}</h3>
           <p>{html.escape(opp.get("thesis", ""))}</p>
-          <div class="opp-platforms">目标空缺平台：{html.escape(", ".join(platform_labels.get(p, p) for p in opp.get("target_platforms", [])))}</div>
+          <p class="trap">{html.escape(opp.get("avoid_trap", ""))}</p>
+          <div class="opp-platforms">{html.escape(" · ".join(platform_labels.get(p, p) for p in opp.get("target_platforms", [])))}</div>
         </div>"""
         )
 
@@ -172,31 +248,31 @@ def build_html(out_path: str) -> str:
         thumbs_html = ""
         if screenshots:
             imgs = "".join(
-                f'<img class="thumb zoomable" src="{html.escape(s)}" alt="screenshot" loading="lazy" />'
-                for s in screenshots[:4]
+                f'<img class="thumb zoomable" src="{html.escape(s)}" alt="{html.escape(h["title"])} · 图 {n}" loading="lazy" />'
+                for n, s in enumerate(screenshots[:4], 1)
             )
             thumbs_html = f'<div class="thumb-strip">{imgs}</div>'
 
         actions = []
         if playable_url:
+            label = "在线试玩" if any(p in h["platforms"] for p in ("poki", "playgama", "crazygames")) else "原站 / 商店"
             actions.append(
-                f'<a class="btn btn-play" href="{html.escape(playable_url)}" target="_blank" rel="noopener">▶ 点开试玩 / 源站</a>'
+                f'<a class="btn btn-play" href="{html.escape(playable_url)}" target="_blank" rel="noopener">{label} ↗</a>'
             )
         if video_url:
             if yt_id:
                 actions.append(
-                    f'<button class="btn btn-video" data-yt="{html.escape(yt_id)}" data-title="{html.escape(h["title"])}">🎬 观看演示视频</button>'
+                    f'<button class="btn btn-video" data-yt="{html.escape(yt_id)}" data-title="{html.escape(h["title"])}">▶ 页内播放</button>'
                 )
-            else:
-                actions.append(
-                    f'<a class="btn btn-video" href="{html.escape(video_url)}" target="_blank" rel="noopener">🎬 实机视频</a>'
-                )
-        for src in media.get("sources", [])[:2]:
+            actions.append(
+                f'<a class="btn btn-video" href="{html.escape(video_url)}" target="_blank" rel="noopener">演示原片 ↗</a>'
+            )
+        for src in media.get("sources", []):
             s_url = src.get("url", "")
             s_lbl = src.get("label", "信源")
             if s_url:
                 actions.append(
-                    f'<a class="btn btn-ghost" href="{html.escape(s_url)}" target="_blank" rel="noopener">🔗 {html.escape(s_lbl)}</a>'
+                    f'<a class="btn btn-ghost" href="{html.escape(s_url)}" target="_blank" rel="noopener">{html.escape(s_lbl)} ↗</a>'
                 )
 
         mech_badges = "".join(
@@ -217,7 +293,7 @@ def build_html(out_path: str) -> str:
         data_plats = " ".join(h.get("platforms", []))
         hit_cards.append(
             f"""
-        <article class="hit-card" data-region="{html.escape(region)}" data-platforms="{html.escape(data_plats)}">
+        <article class="hit-card" id="{html.escape(hid)}" data-region="{html.escape(region)}" data-platforms="{html.escape(data_plats)}">
           <div class="hit-media">
             {hero_html}
             <div class="hit-id-tag">{html.escape(hid)} · {html.escape(region.upper())}</div>
@@ -226,14 +302,14 @@ def build_html(out_path: str) -> str:
           <div class="hit-body">
             <div class="chip-row">{mech_badges}{plat_badges}</div>
             <h3>{html.escape(h["title"])}</h3>
-            <p class="loop"><strong>核心循环：</strong>{html.escape(h.get("core_loop_fingerprint", ""))}</p>
+            <p class="loop">{html.escape(h.get("core_loop_fingerprint", ""))}</p>
             <div class="two-col">
               <div>
-                <div class="mini-head juice">⚡ 爽点 (Juice)</div>
+                <div class="mini-head juice">爽点</div>
                 <ul>{juice_list}</ul>
               </div>
               <div>
-                <div class="mini-head tension">🔥 卡点 (Tension)</div>
+                <div class="mini-head tension">卡点</div>
                 <ul>{tension_list}</ul>
               </div>
             </div>
@@ -245,7 +321,7 @@ def build_html(out_path: str) -> str:
 
     # Candidate Backlog Cards (with link to pitch.html if exists)
     cand_cards = []
-    for c in backlog.get("candidates", []):
+    for rank, c in enumerate(backlog.get("candidates", []), 1):
         slug = c.get("slug", "")
         pitch_html_abs = os.path.join(ROOT_DIR, "ideation", "pitches", slug, "pitch.html")
         pitch_btn = ""
@@ -259,9 +335,9 @@ def build_html(out_path: str) -> str:
         formula = c.get("formula", {})
         cand_cards.append(
             f"""
-        <div class="cand-card">
+        <div class="cand-card" id="{html.escape(c["id"])}">
           <div class="cand-top">
-            <span class="chip chip-mech">{html.escape(c.get("id", ""))}</span>
+            <span class="chip chip-mech">#{rank} · {html.escape(c.get("id", ""))}</span>
             <span class="score-pill">总分 {total}/{max_total} · 空缺分 {ws_val}</span>
           </div>
           <h3>{html.escape(c.get("working_title", ""))}</h3>
@@ -270,8 +346,9 @@ def build_html(out_path: str) -> str:
             <span><strong>+ B:</strong> {html.escape(formula.get("mechanic_b", ""))}</span>
             <span><strong>+ 皮:</strong> {html.escape(formula.get("skin", ""))}</span>
           </div>
+          <small>易懂 {scores.get("clarity_3s", "-")} · 爽感 {scores.get("juice_ceiling", "-")} · 独创 {scores.get("anti_clone_distance", "-")} · H5 {scores.get("h5_procedural_fit", "-")} · 平台 {scores.get("crazygames_fit", "-")} · 空缺 {ws_val}</small>
           <p>{html.escape(c.get("pitch", ""))}</p>
-          <p class="anti-clone"><strong>防抄袭与空缺差异：</strong>{html.escape(c.get("anti_clone_notes", ""))}</p>
+          <p class="anti-clone">{html.escape(c.get("anti_clone_notes", ""))}</p>
           <div class="action-row">{pitch_btn}</div>
         </div>"""
         )
@@ -293,7 +370,7 @@ def build_html(out_path: str) -> str:
         </div>"""
         )
 
-    updated = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    updated = html.escape(landscape.get("updated_at") or datetime.date.today().isoformat())
     plat_headers = "".join(f"<th>{html.escape(platform_labels.get(p, p))}</th>" for p in platforms)
 
     return f"""<!doctype html>
@@ -318,6 +395,21 @@ def build_html(out_path: str) -> str:
     .kpi {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; min-width: 110px; }}
     .kpi .num {{ font-size: 1.4rem; font-weight: 800; color: var(--accent); }}
     .kpi .lbl {{ font-size: 0.78rem; color: var(--muted); }}
+    a {{ color: var(--accent); text-underline-offset: 3px; }}
+    button {{ font: inherit; }}
+    :focus-visible {{ outline: 2px solid var(--amber); outline-offset: 2px; }}
+    nav {{ display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0 0 18px; font-size: 0.9rem; }}
+    nav a {{ text-decoration: none; }}
+    .audit {{ display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: center;
+      padding: 22px; border-radius: 16px; background: linear-gradient(120deg,#0d2e35,#111b2e 70%); border: 1px solid var(--border); margin-bottom: 28px; }}
+    .audit h2 {{ margin: 12px 0 0; font-size: 1.55rem; }}
+    .audit p {{ color: #d1ddeb; margin: 10px 0; }}
+    .audit .muted, .spot p, figcaption {{ color: #aabbd1; font-size: .85rem; margin-bottom: 0; }}
+    .pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }}
+    figure {{ margin: 0; }}
+    .pair img {{ width: 100%; display: block; border-radius: 8px; cursor: zoom-in; }}
+    figcaption {{ margin-top: 5px; }}
+    .lead, .spot, figure {{ min-width: 0; }}
     section {{ margin-bottom: 44px; }}
     h2 {{ font-size: 1.35rem; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }}
     .sec-note {{ color: var(--muted); font-size: 0.9rem; margin: -6px 0 16px; }}
@@ -326,19 +418,26 @@ def build_html(out_path: str) -> str:
     table {{ width: 100%; border-collapse: collapse; font-size: 0.86rem; }}
     th, td {{ padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }}
     th {{ background: var(--surface2); color: var(--muted); font-weight: 600; white-space: nowrap; }}
-    .mech-col {{ min-width: 200px; }}
+    .mech-col, #whitespace th:first-child {{ width: 190px; min-width: 160px; position: sticky; left: 0; background: var(--surface2); }}
     .mech-name {{ color: var(--muted); font-size: 0.8rem; }}
-    .sat-cell {{ min-width: 130px; }}
+    .sat-cell {{ width: 16%; min-width: 142px; padding: 0; }}
+    .evidence {{ display: block; padding: 10px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }}
+    .evidence:hover, .evidence:focus-visible {{ background: var(--surface2); }}
+    .sat-pill::after {{ content: " ＋"; }}
+    .proof {{ width: min(480px, 82vw); font-size: .95rem; line-height: 1.75; padding: 16px; }}
+    .proof a {{ display: inline-block; padding: 4px 5px; }}
+    .proof p {{ color: #c5d2e0; }}
     .sat-pill {{ display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }}
     .sat-white .sat-pill {{ background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }}
     .sat-emerging .sat-pill {{ background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }}
     .sat-saturated .sat-pill {{ background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }}
     .sat-unknown .sat-pill {{ background: rgba(148, 163, 184, 0.15); color: var(--muted); }}
-    .sat-sub {{ font-size: 0.75rem; color: var(--muted); margin-top: 4px; }}
+    .sat-sub {{ display: block; font-size: 0.78rem; color: #abbdd2; margin-top: 6px; overflow-wrap: anywhere; }}
     .ws-score {{ text-align: center; color: var(--green); font-size: 0.95rem; }}
     /* Opp cards */
-    .opp-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; }}
-    .opp-card {{ background: linear-gradient(145deg, #10242c, #111b2e); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 14px; padding: 16px; }}
+    .opp-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 20px; }}
+    .opp-card {{ display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }}
+    .opp-card .trap {{ margin-top: auto; color: #f5d192; }}
     .opp-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }}
     .badge-green {{ background: rgba(52, 211, 153, 0.2); color: var(--green); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }}
     .opp-mechs {{ font-size: 0.78rem; color: var(--accent); font-weight: 700; }}
@@ -352,13 +451,15 @@ def build_html(out_path: str) -> str:
     /* Hit cards */
     .hit-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 20px; }}
     .hit-card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }}
-    .hit-media {{ position: relative; background: #090f1d; }}
-    .hit-cover {{ width: 100%; height: 210px; object-fit: cover; display: block; cursor: zoom-in; }}
+    .hit-media {{ position: relative; display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; padding: 12px; background: #090f1d; }}
+    .hit-cover {{ width: 100%; height: 200px; object-fit: contain; display: block; cursor: zoom-in; }}
     .hit-cover.placeholder {{ display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); background: linear-gradient(135deg, #16233d, #0d1629); cursor: default; }}
     .hit-cover.placeholder span {{ font-size: 1.8rem; font-weight: 800; color: var(--accent); }}
     .hit-id-tag {{ position: absolute; top: 10px; left: 10px; background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px); padding: 3px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.12); }}
-    .thumb-strip {{ display: flex; gap: 6px; padding: 8px 10px; background: #0c1424; overflow-x: auto; }}
-    .thumb {{ width: 76px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; flex-shrink: 0; }}
+    .thumb-strip {{ display: flex; gap: 6px; min-width: 0; }}
+    .thumb {{ flex: 1; min-width: 0; width: 100%; height: 200px; object-fit: contain; cursor: zoom-in; }}
+    .thumb-strip.wide {{ flex-direction: column; }}
+    .wide .thumb {{ height: 0; min-height: 0; }}
     .hit-body {{ padding: 16px; display: flex; flex-direction: column; flex: 1; }}
     .chip-row {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }}
     .chip {{ font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }}
@@ -377,9 +478,11 @@ def build_html(out_path: str) -> str:
     .btn {{ display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; }}
     .btn-play {{ background: var(--accent); color: #041220; }}
     .btn-video {{ background: rgba(167, 139, 250, 0.2); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }}
-    .btn-ghost {{ background: var(--surface2); color: #cbd5e1; border: 1px solid var(--border); }}
+    .btn-ghost {{ width: 100%; color: #b4c7df; font-weight: 400; padding: 2px 0; }}
     /* Candidates & Skins */
-    .cand-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }}
+    .cand-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }}
+    .cand-card p {{ margin: 5px 0; }}
+    .cand-card small {{ color: #b8c8dd; }}
     .cand-card, .skin-card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }}
     .cand-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }}
     .score-pill {{ font-size: 0.78rem; font-weight: 700; color: var(--green); background: rgba(52, 211, 153, 0.14); padding: 3px 9px; border-radius: 999px; }}
@@ -389,21 +492,35 @@ def build_html(out_path: str) -> str:
     .skin-card h4 {{ margin: 0 0 6px; font-size: 0.98rem; }}
     .skin-card p {{ margin: 0 0 6px; font-size: 0.82rem; color: #cbd5e1; }}
     /* Modal */
-    .modal {{ position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }}
-    .modal.open {{ display: flex; }}
-    .modal-inner {{ max-width: 92vw; max-height: 90vh; position: relative; }}
-    .modal img {{ max-width: 90vw; max-height: 86vh; border-radius: 12px; display: block; }}
-    .modal iframe {{ width: min(900px, 90vw); height: min(506px, 56vw); border: none; border-radius: 12px; background: #000; }}
-    .modal-close {{ position: absolute; top: -38px; right: 0; background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 4px 12px; cursor: pointer; font-weight: 700; }}
-    @media (max-width: 640px) {{ .hit-grid {{ grid-template-columns: 1fr; }} .two-col {{ grid-template-columns: 1fr; }} }}
+    dialog {{ color: var(--text); background: var(--surface); padding: 10px; border: 1px solid var(--border); border-radius: 12px; }}
+    dialog::backdrop {{ background: rgba(0,0,0,.85); }}
+    dialog img {{ max-width: 86vw; max-height: 76vh; display: block; }}
+    dialog iframe {{ width: min(900px, 86vw); aspect-ratio: 16/9; border: 0; display: block; margin-bottom: 10px; }}
+    .modal-close {{ display: block; margin: 0 0 6px auto; width: auto; padding: 5px 12px; background: var(--surface2); color: var(--text); }}
+    @media (max-width: 840px) {{ .audit {{ grid-template-columns: 1fr; gap: 16px; }} }}
+    @media (max-width: 640px) {{
+      .wrap {{ padding: 16px 12px 50px; }}
+      .audit {{ padding: 14px; }}
+      h1 {{ font-size: clamp(1rem, 5vw, 1.4rem); }}
+      nav {{ gap: 8px 12px; font-size: .78rem; }}
+      .lead h2 {{ text-wrap: balance; }}
+      h2, .audit h2 {{ font-size: 1.18rem; }}
+      .hit-grid, .two-col {{ grid-template-columns: 1fr; }}
+      .hit-cover, .thumb {{ height: 156px; }}
+      .kpi-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }}
+      .kpi {{ min-width: 0; padding: 6px; }}
+      .kpi .lbl {{ font-size: .69rem; }}
+      .mech-col, #whitespace th:first-child {{ min-width: 104px; max-width: 110px; padding: 8px; }}
+      .mech-name {{ font-size: .72rem; overflow-wrap: anywhere; }}
+    }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div>
-        <h1>GameSwarm 爆款侦察 &amp; 目标平台空缺看板</h1>
-        <p class="subtitle">结构化爆款库 · 图文与视频试玩直达 · CrazyGames / Poki / itch.io / YouTube / TikTok 空缺矩阵 · 更新于 {updated}</p>
+        <h1>GameSwarm · 爆款侦察与平台空缺</h1>
+        <p class="subtitle">{updated} 调研快照 · {len(platforms)} 个目标平台 · {len(ws_cards)} 个优先机会</p>
       </div>
       <div class="kpi-row">
         <div class="kpi"><div class="num">{len(hits)}</div><div class="lbl">去重爆款档案</div></div>
@@ -413,19 +530,27 @@ def build_html(out_path: str) -> str:
       </div>
     </header>
 
+    <nav aria-label="报告目录">
+      <a href="#whitespace">平台空缺</a><a href="#candidates">候选排名</a>
+      <a href="#hits">实机与视频</a><a href="#skins">视觉主题</a>
+      {'<a href="#decisions">判重记录</a>' if run else ''}
+    </nav>
+    {render_audit(run, out_path, backlog)}
     <section id="whitespace">
-      <h2>🎯 目标平台生态空缺分析（White-Space Opportunity Matrix）</h2>
-      <p class="sec-note">拒绝盲目追红海热点：优先挖掘“移动端 / 国内小游戏 / Steam 已验证强成瘾，但海外 H5 目标站仍明显空缺”的结构性机会。悬停色块可查看代表竞品与证据。</p>
+      <h2>优先机会</h2>
       <div class="opp-grid">
         {"".join(ws_cards) if ws_cards else '<div class="opp-card"><h3>等待平台空缺数据填充</h3><p>运行平台空缺侦察后将在此展示高价值切入点。</p></div>'}
       </div>
+      <h2>平台空缺矩阵</h2>
+      <p class="sec-note">点格子查看证据与原站。绿色表示样本中未核实完整机制，黄色表示已有少量作品或近邻，红色表示相近玩法反复出现。票数、启动量和下载档各自独立。</p>
+      <p class="sec-note">{html.escape(sampling_note)}</p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>原子机制</th>
               {plat_headers}
-              <th>空缺平台数</th>
+              <th>样本空缺</th>
             </tr>
           </thead>
           <tbody>
@@ -436,7 +561,8 @@ def build_html(out_path: str) -> str:
     </section>
 
     <section id="hits">
-      <h2>🔥 爆款游戏图文拆解库（点击图片放大 · 直达原站试玩 / 演示视频）</h2>
+      <h2>实机与视频</h2>
+      <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
       <div class="filters">
         <button class="filter-btn active" data-filter="all">全部 ({len(hits)})</button>
         <button class="filter-btn" data-filter="overseas">海外原型</button>
@@ -450,23 +576,26 @@ def build_html(out_path: str) -> str:
     </section>
 
     <section id="candidates">
-      <h2>🧪 组合式创新候选池（进入 Greenlight 立项评审前）</h2>
+      <h2>候选排名</h2>
+      <p class="sec-note">保留初筛五项评分，补入平台空缺度，每项 5 分。同分优先考虑 H5 实现。竞品重合风险以本次复核说明为准。</p>
       <div class="cand-grid">
         {"".join(cand_cards)}
       </div>
     </section>
 
     <section id="skins">
-      <h2>🎨 原创视觉皮囊库（Skin Bank）</h2>
+      <h2>原创视觉主题</h2>
       <div class="skin-grid">
         {"".join(skin_cards)}
       </div>
     </section>
+    {render_dedup(run, out_path, hits)}
   </div>
 
-  <div class="modal" id="lightbox">
-    <div class="modal-inner" id="modal-content"></div>
-  </div>
+  <dialog id="lightbox" aria-label="调研详情">
+    <button class="btn btn-ghost modal-close" id="close-modal" autofocus>✕ 关闭</button>
+    <div id="modal-content"></div>
+  </dialog>
 
   <script>
     const btns = document.querySelectorAll('.filter-btn');
@@ -480,7 +609,7 @@ def build_html(out_path: str) -> str:
         const plats = c.dataset.platforms || '';
         let show = true;
         if (f === 'overseas') show = reg === 'overseas';
-        else if (f === 'domestic') show = reg === 'domestic' || plats.includes('douyin') || plats.includes('wechat');
+        else if (f === 'domestic') show = reg === 'domestic';
         else if (f === 'poki') show = plats.includes('poki') || plats.includes('crazygames');
         else if (f === 'steam') show = plats.includes('steam');
         c.style.display = show ? '' : 'none';
@@ -489,25 +618,42 @@ def build_html(out_path: str) -> str:
 
     const modal = document.getElementById('lightbox');
     const modalContent = document.getElementById('modal-content');
-    function openModal(innerHtml) {{
-      modalContent.innerHTML = '<button class="modal-close" id="close-modal">✕ 关闭</button>' + innerHtml;
-      modal.classList.add('open');
-      document.getElementById('close-modal').onclick = closeModal;
+    function openModal(...items) {{
+      modalContent.replaceChildren(...items);
+      modal.showModal();
     }}
-    function closeModal() {{
-      modal.classList.remove('open');
-      modalContent.innerHTML = '';
-    }}
-    modal.addEventListener('click', (e) => {{ if (e.target === modal) closeModal(); }});
-    document.addEventListener('keydown', (e) => {{ if (e.key === 'Escape') closeModal(); }});
+    document.getElementById('close-modal').onclick = () => modal.close();
+    modal.addEventListener('close', () => modalContent.replaceChildren());
+    modal.addEventListener('click', (e) => {{ if (e.target === modal) modal.close(); }});
+    document.querySelectorAll('.evidence').forEach(btn => {{
+      btn.onclick = () => openModal(btn.nextElementSibling.content.cloneNode(true));
+    }});
 
     document.querySelectorAll('.zoomable').forEach(img => {{
-      img.addEventListener('click', () => openModal('<img src="' + img.src + '" alt="" />'));
+      if (img.classList.contains('thumb')) {{
+        const orient = () => img.parentElement.classList.toggle('wide', img.naturalWidth > img.naturalHeight);
+        if (img.complete) orient();
+        else img.addEventListener('load', orient, {{once:true}});
+      }}
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.onkeydown = e => {{
+        if (e.key === 'Enter' || e.key === ' ') {{ e.preventDefault(); img.click(); }}
+      }};
+      img.onclick = () => {{
+        const photo = new Image();
+        photo.src = img.src;
+        photo.alt = img.alt;
+        openModal(photo);
+      }};
     }});
     document.querySelectorAll('.btn-video[data-yt]').forEach(btn => {{
       btn.addEventListener('click', () => {{
-        const id = btn.dataset.yt;
-        openModal('<iframe src="https://www.youtube.com/embed/' + id + '?autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>');
+        const player = document.createElement('iframe');
+        player.src = 'https://www.youtube.com/embed/' + btn.dataset.yt + '?autoplay=1';
+        player.title = btn.dataset.title;
+        player.allow = 'autoplay; encrypted-media; fullscreen';
+        openModal(player, btn.nextElementSibling.cloneNode(true));
       }});
     }});
   </script>
@@ -523,10 +669,10 @@ def main() -> int:
 
     out_abs = args.out if os.path.isabs(args.out) else os.path.join(ROOT_DIR, args.out)
     os.makedirs(os.path.dirname(out_abs), exist_ok=True)
-    html_text = build_html(out_abs)
+    html_text = "\n".join(line.rstrip() for line in build_html(out_abs).splitlines()) + "\n"
     with open(out_abs, "w", encoding="utf-8") as f:
         f.write(html_text)
-    print(f"Generated interactive visual scout report: {out_abs} ({len(html_text):,} bytes)")
+    print(f"Generated interactive visual scout report: {out_abs} ({len(html_text.encode('utf-8')):,} bytes)")
     return 0
 
 

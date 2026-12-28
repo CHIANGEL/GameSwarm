@@ -131,6 +131,21 @@
       "variants": [
         "抖音小车传送带变体：用环形传送带替代静态候车位，增加动态时机与视觉流动性"
       ],
+      "media": {
+        "cover_image": "library/media/H001/cover.jpg",
+        "screenshots": [
+          "library/media/H001/screen_1.jpg",
+          "library/media/H001/screen_2.jpg"
+        ],
+        "playable_url": "https://play.google.com/store/apps/details?id=com.car.parking.bus.mania.traffic.jam",
+        "demo_video_url": "https://www.youtube.com/watch?v=MwACoChe-U0",
+        "sources": [
+          {
+            "label": "Google Play · Joymaster《Bus Jam: Car Parking Games》固定车位版",
+            "url": "https://play.google.com/store/apps/details?id=com.car.parking.bus.mania.traffic.jam"
+          }
+        ]
+      },
       "file": "library/hits/H001_bus_car_jam.md",
       "added_at": "2026-12-27"
     },
@@ -151,6 +166,21 @@
       "variants": [
         "抖音微创新变体：将原版瞬时碎裂改为管道口灌流沙到 100%，大幅拉升 ASMR 视觉解压与停留爽感"
       ],
+      "media": {
+        "cover_image": "library/media/H002/cover.jpg",
+        "screenshots": [
+          "library/media/H002/screen_1.jpg",
+          "library/media/H002/screen_2.jpg"
+        ],
+        "playable_url": "https://play.google.com/store/apps/details?id=com.GybeGames.ColorBlockJam",
+        "demo_video_url": "https://www.youtube.com/watch?v=bS3Kjyi5dx0",
+        "sources": [
+          {
+            "label": "Google Play · Rollic Games 同色出口原版（未展示流沙变体）",
+            "url": "https://play.google.com/store/apps/details?id=com.GybeGames.ColorBlockJam"
+          }
+        ]
+      },
       "file": "library/hits/H002_color_block_sand_jam.md",
       "added_at": "2026-12-27"
     },
@@ -171,6 +201,21 @@
       "variants": [
         "抖音 3D 体素升级版：将 2D 像素画升级为可旋转/立体感的 3D 体素模型，增强空间剥离与碎裂冲击力"
       ],
+      "media": {
+        "cover_image": "library/media/H003/cover.jpg",
+        "screenshots": [
+          "library/media/H003/screen_1.jpg",
+          "library/media/H003/screen_2.jpg"
+        ],
+        "playable_url": "https://play.google.com/store/apps/details?id=com.loomgames.pixelflow",
+        "demo_video_url": "https://www.youtube.com/watch?v=7dHsFWxaZBI",
+        "sources": [
+          {
+            "label": "Google Play · Loom Games 像素轨道原版（未展示立体雕塑变体）",
+            "url": "https://play.google.com/store/apps/details?id=com.loomgames.pixelflow"
+          }
+        ]
+      },
       "file": "library/hits/H003_pixel_flow_voxel_cannon.md",
       "added_at": "2026-12-27"
     },
@@ -189,6 +234,29 @@
       "tension_hooks": ["异色件占用暂存孔", "目标件藏在板下", "保盒与拆板顺序冲突"],
       "h5_feasibility": "high",
       "variants": [],
+      "media": {
+        "cover_image": "library/media/H004/cover.jpg",
+        "screenshots": [
+          "library/media/H004/screen_1.jpg",
+          "library/media/H004/screen_2.jpg"
+        ],
+        "playable_url": "https://game.xiaomi.com/game/62424850",
+        "demo_video_url": "https://www.bilibili.com/video/BV1FxKKzHEZb/",
+        "sources": [
+          {
+            "label": "小米游戏中心 · 广州尊悦安卓版封面与图 1",
+            "url": "https://game.xiaomi.com/game/62424850"
+          },
+          {
+            "label": "MomoRank · 微信小游戏原版图 2",
+            "url": "https://www.momorank.com/games/146"
+          },
+          {
+            "label": "B 站 · 微信版第 1–11 关（索引已核对，访问返回 412，未验证播放）",
+            "url": "https://www.bilibili.com/video/BV1FxKKzHEZb/"
+          }
+        ]
+      },
       "file": "library/hits/H004_screw_unbox.md",
       "added_at": "2026-12-27"
     },
@@ -207,6 +275,25 @@
       "tension_hooks": ["不成组的物件分占托盘", "翻动会重新掩埋目标", "轮廓相近难辨"],
       "h5_feasibility": "medium",
       "variants": [],
+      "media": {
+        "cover_image": "library/media/H005/cover.jpg",
+        "screenshots": [
+          "library/media/H005/screen_1.jpg",
+          "library/media/H005/screen_2.jpg"
+        ],
+        "playable_url": "https://apps.apple.com/cn/app/%E6%8A%93%E5%A4%A7%E9%B9%85/id6475341440",
+        "demo_video_url": "https://www.youtube.com/watch?v=mh9yW9zoD4U",
+        "sources": [
+          {
+            "label": "App Store · 蓝飞 iOS 图标与图 2 宣传截图",
+            "url": "https://apps.apple.com/cn/app/%E6%8A%93%E5%A4%A7%E9%B9%85/id6475341440"
+          },
+          {
+            "label": "TapTap · 玩家青提涩实机图 1",
+            "url": "https://www.taptap.cn/review/48812705"
+          }
+        ]
+      },
       "file": "library/hits/H005_catch_the_goose.md",
       "added_at": "2026-12-27"
     },
@@ -225,6 +312,29 @@
       "tension_hooks": ["异形装备争格", "刷新花费与当波强度", "增益选择依赖现有装备"],
       "h5_feasibility": "medium",
       "variants": [],
+      "media": {
+        "cover_image": "library/media/H006/cover.jpg",
+        "screenshots": [
+          "library/media/H006/screen_1.jpg",
+          "library/media/H006/screen_2.jpg"
+        ],
+        "playable_url": "https://www.taptap.cn/app/742233",
+        "demo_video_url": "https://www.douyin.com/video/7439685736527383846",
+        "sources": [
+          {
+            "label": "TapTap · 异界科技官方客户端与图标",
+            "url": "https://www.taptap.cn/app/742233"
+          },
+          {
+            "label": "TapTap · 官方主线攻略，背包与波次实机图",
+            "url": "https://www.taptap.cn/moment/664513579789059972"
+          },
+          {
+            "label": "抖音 · 第 19 关激光棒实战（索引已核对，动态页未验证播放）",
+            "url": "https://www.douyin.com/video/7439685736527383846"
+          }
+        ]
+      },
       "file": "library/hits/H006_fingertip_phantom.md",
       "added_at": "2026-12-27"
     },
@@ -245,6 +355,21 @@
       "variants": [
         "Suika Game Planet（Steam）沿球面 360° 选投放角度，限时续合可延长奖励，越界后短时回落仍能继续。保留同阶碰撞合大的核心。"
       ],
+      "media": {
+        "cover_image": "library/media/H007/cover.jpg",
+        "screenshots": [
+          "library/media/H007/screen_1.jpg",
+          "library/media/H007/screen_2.jpg"
+        ],
+        "playable_url": "https://poki.com/en/g/watermelon-drop",
+        "demo_video_url": "https://www.youtube.com/watch?v=etzVad32w_o",
+        "sources": [
+          {
+            "label": "Poki · yeqwep 原作封面与浏览器实机截屏",
+            "url": "https://poki.com/en/g/watermelon-drop"
+          }
+        ]
+      },
       "file": "library/hits/H007_watermelon_drop.md",
       "added_at": "2026-12-27"
     },
@@ -265,6 +390,21 @@
       "variants": [
         "Block Champ（CrazyGames）冰格需二次清线，同线两枚闪电可提前清线。两者只改变局部清除条件。"
       ],
+      "media": {
+        "cover_image": "library/media/H008/cover.jpg",
+        "screenshots": [
+          "library/media/H008/screen_1.jpg",
+          "library/media/H008/screen_2.jpg"
+        ],
+        "playable_url": "https://play.google.com/store/apps/details?id=com.block.juggle",
+        "demo_video_url": "https://www.youtube.com/watch?v=7euAZSBJoGU",
+        "sources": [
+          {
+            "label": "Google Play · Hungry Studio《Block Blast!》商店配图",
+            "url": "https://play.google.com/store/apps/details?id=com.block.juggle"
+          }
+        ]
+      },
       "file": "library/hits/H008_block_blast.md",
       "added_at": "2026-12-27"
     },
@@ -285,6 +425,25 @@
       "tension_hooks": ["小缝漏入", "支撑不稳", "长度评价与防护冲突"],
       "h5_feasibility": "medium",
       "variants": [],
+      "media": {
+        "cover_image": "library/media/H009/cover.jpg",
+        "screenshots": [
+          "library/media/H009/screen_1.jpg",
+          "library/media/H009/screen_2.jpg"
+        ],
+        "playable_url": "https://play.google.com/store/apps/details?id=com.bravestars.savethedog.drawgame",
+        "demo_video_url": "https://www.youtube.com/watch?v=3S258oWKh9w",
+        "sources": [
+          {
+            "label": "Google Play · 安卓版封面及图 2，视频为 iOS 版",
+            "url": "https://play.google.com/store/apps/details?id=com.bravestars.savethedog.drawgame"
+          },
+          {
+            "label": "Ecomdy · TikTok Mini Games 投放案例与图 1",
+            "url": "https://ecomdymedia.com/casestudy/save-the-pets-tiktok-mini-games"
+          }
+        ]
+      },
       "file": "library/hits/H009_save_the_pets.md",
       "added_at": "2026-12-27"
     },
@@ -303,6 +462,25 @@
       "tension_hooks": ["手数与弃牌有限", "改造成本", "针对性关卡限制"],
       "h5_feasibility": "high",
       "variants": [],
+      "media": {
+        "cover_image": "library/media/H010/cover.jpg",
+        "screenshots": [
+          "library/media/H010/screen_1.jpg",
+          "library/media/H010/screen_2.jpg"
+        ],
+        "playable_url": "https://store.steampowered.com/app/2379780/Balatro/",
+        "demo_video_url": "https://www.youtube.com/watch?v=2n9pkiuSZLU",
+        "sources": [
+          {
+            "label": "Steam · 商店封面与实机截图，视频为发行预告",
+            "url": "https://store.steampowered.com/app/2379780/Balatro/"
+          },
+          {
+            "label": "Playstack · 发行商销量公告",
+            "url": "https://www.playstack.com/news/balatro-5-million-copies-sold/"
+          }
+        ]
+      },
       "file": "library/hits/H010_balatro.md",
       "added_at": "2026-12-27"
     },
@@ -323,6 +501,25 @@
       "tension_hooks": ["起点陷阱", "过早切断桥边", "剩余边无法接续"],
       "h5_feasibility": "high",
       "variants": [],
+      "media": {
+        "cover_image": "library/media/H011/cover.jpg",
+        "screenshots": [
+          "library/media/H011/screen_1.jpg",
+          "library/media/H011/screen_2.jpg"
+        ],
+        "playable_url": "https://playgama.com/game/single-line-drawing-puzzle",
+        "demo_video_url": "https://www.youtube.com/watch?v=bhdSe-wD-uI",
+        "sources": [
+          {
+            "label": "Playgama · 官方封面、玩法截图和演示视频",
+            "url": "https://playgama.com/game/single-line-drawing-puzzle"
+          },
+          {
+            "label": "Playables Radar · YouTube 版记录",
+            "url": "https://playablesradar.com/game/single-line-drawing-puzzle"
+          }
+        ]
+      },
       "file": "library/hits/H011_single_line_drawing_puzzle.md",
       "added_at": "2026-12-27"
     }

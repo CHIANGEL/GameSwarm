@@ -1,8 +1,42 @@
 # GameSwarm 首轮爆款侦察 · 2026-12-27
 
-**12 款进入正式判重，8 款新收录、2 个变体、2 款拦截。** 库内游戏和机制各从 3 增至 11，皮囊从 7 增至 11。[候选池](../../ideation/backlog.json)仅追加 C003–C005，全部为 `candidate`。本轮止于调研，未创建项目。
+**首推 C001《魔药流沙炮台》，28/30。** 建议进入首个完整 Greenlight 立项包与概念图评审。首看 Poki，次看 CrazyGames。评审先比较同一棋盘的两手棋，检查玩家能否看外甲颜色决定先接哪根管。全部五项候选仍为 `candidate`，未批准或派发开发。
 
-**优先审阅 C003《极光花房》。** 同一块玻璃，补完横排能打开侧窗，填在别处则能保留较短的行，方便下次清除。玩家一手就能看见取舍。另两款分别验证手绘物理和路线计分，三者不依赖同一套解法。
+[打开图文报告](2026-12-27_scout_round1.html) · [55 格机制证据](../platform_landscape.json) · [候选池](../../ideation/backlog.json) · [媒体索引](../index.json)
+
+12 款进入正式判重，8 款新收录、2 个变体、2 款拦截。游戏与机制各从 3 增至 11，皮囊从 7 增至 11。补图前对 11 个原有标题、机制、标签和循环复跑判重，均命中自身，只补原档。每款一封面、两张截图、一个试玩或商店入口和一条演示。9 条 YouTube 视频核对了 oEmbed 标题。[打个螺丝第 1–11 关](https://www.bilibili.com/video/BV1FxKKzHEZb/)和[指尖幻影第 19 关](https://www.douyin.com/video/7439685736527383846)可查到原站索引，前者返回 HTTP 412，后者依赖动态加载，未验证播放。
+
+## 平台复核与六项排名
+
+| 顺位 | 候选 | 原五项 | 空缺 | 总分 | 决定顺位的证据 |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1 | C001 魔药流沙炮台 | 24 | 4 | **28** | Poki 已能滑槽接沙，CrazyGames 已有[轨道炮](https://www.crazygames.com/game/pixel-blast)。两站未核实由灌注顺序控制剥甲的作品。 |
+| 2 | C005 萤河灯市 | 22 | 5 | 27 | 三个优先站均有一笔画，M010 的加乘改序仍少见。H5 容易实现，首手解释得分取舍的难度较高。 |
+| 3 | C003 极光花房 | 24 | 2 | 26 | 两站的拼块与拆板均拥挤。清线扩盘仍有差异，H5 易实现。 |
+| 4 | C004 潮池育珠 | 23 | 3 | 26 | Poki 有[画线挡蜂](https://poki.com/en/g/save-dogogo)，未见同笔导珠再防潮，碰撞稳定性仍需验证。 |
+| 5 | C002 空港回转寿司调度 | 24 | 1 | 25 | [Pixel Jam Bus Puzzle](https://www.crazygames.com/game/pixel-jam-bus-puzzle)已经连起有限车位、调度顺序与图边同色取客。暂缓。 |
+
+沿用原五项。空缺分综合 CrazyGames、Poki、YouTube Playables 的规则重合度，1 分表示已有直接近邻，2 分表示两核普遍拥挤，3 分表示局部仍有空间，4 分表示两站各缺一环，5 分表示三个优先站都缺同一关键机制且另一环有可核样本。同分看 H5 实现度。itch.io 用来观察原型密度，TikTok 未确证的缺口不加分。市场信号不能替代留存或送审结果。
+
+### 三个切入点
+
+1. **拖块灌沙 → 按色破甲。** [Color Block Jam](https://play.google.com/store/apps/details?id=com.GybeGames.ColorBlockJam) 与 [Pixel Flow!](https://play.google.com/store/apps/details?id=com.loomgames.pixelflow) 各达 Google Play 千万下载档。H002、H003 的商店配图展示移动原版。另在 [Poki 的 Sand Block Fill](https://poki.com/en/g/sand-block-fill) 实测首关，比较[拖动前](2026-12-27_evidence/poki_sand_start.jpg)和[灌满后](2026-12-27_evidence/poki_sand_filled.jpg)可见橙槽从 0% 到 100%。Poki 的 [Pixel Pop](https://poki.com/en/g/pixel-pop) 是节奏切水果，不能按同名计入 [CrazyGames 的环线坦克](https://www.crazygames.com/game/pixel-pop-thr)。C001 要让新露出的甲色改变下一手。
+2. **一笔行船 → 先加后乘。** [发行商披露的销量](https://www.playstack.com/news/balatro-5-million-copies-sold/)和 [YouTube 一笔画启动量](https://playablesradar.com/game/single-line-drawing-puzzle)分别支撑两个方向。C005 把顺序交给路线，避免照搬 [itch.io 同类](https://itch.io/games/html5/tag-balatro-like)的扑克界面。
+3. **翻堆集三 → 装包守波。** 《抓大鹅》和《指尖幻影》的榜单依据见下节。[限槽取牌](https://poki.com/en/g/tiles-master)与[背包守波](https://www.crazygames.com/game/bag-defense)分别可见，主动翻堆仍缺。S011 要先证明背包空位会改变玩家想翻找的第三件，保留观察。
+
+### 如何读矩阵
+
+按 12 月 27 日取样。先查标题，再查规则页的输入、限制、反馈与失败条件。每格均有原站或榜单链接。红色表示多款直接或高度相近的供给且有成熟代表，黄色表示少量直接实现或关键步骤已有近邻，绿色表示公开样本未核实完整机制。颜色是编辑判断，未统计全站市场份额。近邻、同名误判和仅有直链的游戏在格内标注。
+
+| 目标平台与取样范围 | 饱和 | 刚冒头 | 样本空缺 |
+| --- | ---: | ---: | ---: |
+| [CrazyGames 英文地图](https://www.crazygames.com/en/sitemap)筛出 5,112 条游戏路径，按玩法查详情与评价数 | 5 | 3 | 3 |
+| [Poki 目录](https://poki.com/en/all-games)20 页，补查[匹配分类](https://poki.com/en/matching)及原站实机 | 3 | 5 | 3 |
+| [itch.io](https://itch.io/games/html5)按规则和标签查作品页，优先浏览器可玩项目 | 4 | 5 | 2 |
+| [Playables Radar](https://playablesradar.com/about)统计 3,457 个页面，其中 1,031 个在 YouTube 主列表，直链也计入供给 | 5 | 4 | 2 |
+| [GameHot](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)当日公开页面数据含前 200 项，与[引力日榜](https://rank.gravity-engine.com/tiktok/day/)同源，另看[月榜](https://rank.gravity-engine.com/tiktok/month/)和[投放案例](https://www.thepaper.cn/newsDetail_forward_33434613) | 0 | 5 | 6 |
+
+TikTok 题材与规则最容易混淆。比如 [Melon Loop](https://gamehot.makegame.store/en/minigames/tiktok/mgwfct0spf3f1we3) 归为迷宫，不能据瓜名推断碰撞合成。该列的六个空缺均为低置信，平台选择前需在目标地区客户端复核。国内抖音、海外 TikTok 短视频及滤镜不计为 Mini Games。
 
 ## 1. 取样与信源
 
@@ -89,9 +123,9 @@
 | Bus Escape: Traffic Jam | M001 | `color-match,limited-slots,spatial-unblock,queue-sorting,vehicle-theme` | 点击前路畅通的单向车辆驶入有限车位，按乘客颜色装车驶离，解除后车阻挡 |
 | Cats Drop | M007 | `physics-merge,drop-aim,pair-upgrade,overflow,chain-reaction` | 选择落点把猫投进杯中，同类相碰合成更大的猫，争取高分并防止装满 |
 
-## 3. 组合建议与原创皮囊
+## 3. 原五项初筛与原创皮囊（历史记录）
 
-按[组合评分标准](../../docs/SOP_IDEATION_DISPATCH.md)顺序列出三秒易懂度、爽感上限、防抄袭距离、H5 适配、海外适配，每项 1–5 分。[皮囊库](../skins/skin_bank.yaml)新增三套全球主题及一套国内备选。主题只借用前后状态的视觉反差，未验证点击率。以下为设计初筛，仍需 HQ 决定是否立项。
+以下保留新增提案的初筛记录，按三秒易懂度、爽感上限、防抄袭距离、H5 适配、海外适配列分。当时优先 C003。[现行六项评审](../../docs/SOP_IDEATION_DISPATCH.md)以文首复核结果为准。[皮囊库](../skins/skin_bank.yaml)新增三套全球主题及一套国内备选，未验证点击率。
 
 | 顺位 | 机制 A + 机制 B + 原创皮囊 | 五项分数 | 合计 | 处置 |
 | --- | --- | --- | ---: | --- |

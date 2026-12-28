@@ -1,0 +1,476 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-27",
+  "target_platforms": [
+    "crazygames",
+    "poki",
+    "itch",
+    "youtube_playables",
+    "tiktok_mini_games"
+  ],
+  "mechanic_matrix": {
+    "M001": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Car OUT! Jam Parking Puzzle",
+          "Pixel Jam Bus Puzzle",
+          "Bus Escape: Clear Jam"
+        ],
+        "evidence_note": "前两作都要保留空车位、匹配乘客，后者甚至按像素图边缘取客。C002 已有直接近邻。 [Car OUT!](https://www.crazygames.com/game/car-out-jam-parking-puzzle) [Pixel Jam](https://www.crazygames.com/game/pixel-jam-bus-puzzle) [Bus Escape](https://www.crazygames.com/game/bus-escape-clear-jam)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "World of Screw",
+          "Shopping Cat Jam"
+        ],
+        "evidence_note": "World of Screw 有外露件、同色盒和满位失败。购物猫有通路与颜色需求，车场排堵页则未写同色接客。跨题材有供给。 [螺丝盒](https://poki.com/en/g/world-of-screw) [购物猫](https://poki.com/en/g/shopping-cat-jam) [车场](https://poki.com/en/g/car-parking-jam)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Bus Jam Party",
+          "Bus Fiesta"
+        ],
+        "evidence_note": "两款浏览器游戏都有开路、停靠、同色上车。能找到直接样本，未据此推断榜单份额。 [Party](https://gamians.itch.io/bus-jam-party) [Fiesta](https://cluebell.itch.io/bus-fiesta)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Bus Boarding Rush",
+          "Bus Sort Jam",
+          "Unscrew Drop: Satisfying Puzzle"
+        ],
+        "evidence_note": "已有排堵接客与限槽装盒两种表达。Bus Sort Jam 有直链记录，未在主列表展示。 [接客](https://playablesradar.com/game/bus-boarding-rush) [配色](https://playablesradar.com/game/bus-sort-jam) [限槽](https://playablesradar.com/game/unscrew-drop-satisfying-puzzle)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Color Cars",
+          "Car Queue",
+          "Who Boards First"
+        ],
+        "evidence_note": "低置信。12 月 27 日 Color Cars、Car Queue 分列第 117、133，题材和分类与上车匹配相邻。榜面无法确认车位上限和移动方向。 [车辆](https://gamehot.makegame.store/en/minigames/tiktok/mgyyi66puok76d42) [队列](https://gamehot.makegame.store/en/minigames/tiktok/mg02o2h17qqlw0i2) [上车](https://gamehot.makegame.store/en/minigames/tiktok/mgump2st020p2nki)"
+      }
+    },
+    "M002": {
+      "crazygames": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "同色门滑块约 1747 票，落块化沙清线约 7158 票。未见把盘内滑块对准出口、灌满才腾位的完整规则。 [滑块](https://www.crazygames.com/game/block-puzzle-slide---block-jam) [落沙](https://www.crazygames.com/game/sand-blocks)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Sand Block Fill"
+        ],
+        "evidence_note": "页面有 187 票。实测第 1 关，拖动橙槽接同色沙，进度从 0% 到 100%。Blocky Out 则是同色出门。前者已覆盖灌注，未见用其调度剥层炮。 [灌沙原站](https://poki.com/en/g/sand-block-fill) [同色门](https://poki.com/en/g/blocky-out)"
+      },
+      "itch": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Jamloom 的滑块有同色门、钥匙和路障，TuyenTran 的是配色消块。两页均未说明沙量累积或灌满腾位。 [Jamloom](https://jamloomgames.itch.io/color-block-jam) [TuyenTran](https://tuyentran.itch.io/color-block-jam)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Arrowpour: Sand Sort",
+          "Sand Loop"
+        ],
+        "evidence_note": "已有点箭头放沙、传送带配桶和收沙画。与滑块对接出口相邻，未确认两个动作在同一盘内完成。 [配桶](https://playablesradar.com/game/arrowpour-sand-sort) [沙画](https://playablesradar.com/game/sand-loop) [滑块](https://playablesradar.com/game/block-slide-jam)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "低置信。月榜有 sand spill，但榜面只给出益智分类，无法据标题确认滑块、同色口与灌满条件。 [引力月榜](https://rank.gravity-engine.com/tiktok/month/) [引力周榜](https://rank.gravity-engine.com/tiktok/week/)"
+      }
+    },
+    "M003": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Pixel Blast",
+          "Pixel Pop"
+        ],
+        "evidence_note": "同色炮配传送带约 7405 票，环线坦克清像素约 327 票。公开说明主要呈现平面射击，推块决定弹药的结构未见。 [炮台](https://www.crazygames.com/game/pixel-blast) [坦克](https://www.crazygames.com/game/pixel-pop-thr)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Poki 的 Pixel Pop 是节奏切水果，同名不能计入。Tap Out 按箭头抽块，Bubble Shots 靠瞄准，均缺限槽选炮和同色外层自动连射。 [同名核查](https://poki.com/en/g/pixel-pop) [抽块](https://poki.com/en/g/tap-out-block-escape) [瞄准](https://poki.com/en/g/bubble-shots)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Pixel Flow – Conveyor Color Cannon Puzzle",
+          "Pixel Flow Clone"
+        ],
+        "evidence_note": "有五位停泊、余弹回队，也有只清最近可见同色块的试玩。普通轨道炮已有可玩实现。 [五槽](https://deeplearnerlcb.itch.io/pixel-flow) [回队](https://kuro1726.itch.io/pixel-flow-clone)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Pixel Color Flow",
+          "Pixel Shoot!"
+        ],
+        "evidence_note": "前者明确为传送带投放与像素立方体配色，约 100 万次启动。后者为点炮配色的直链近邻，未确认余弹规则。 [传送带](https://playablesradar.com/game/pixel-color-flow) [点炮](https://playablesradar.com/game/pixel-shoot)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "低置信。Ammo Pack 标为塔防，Bullet Rush 标为武器模拟。未找到限槽上炮与同色像素剥离的正面证据。 [塔防](https://gamehot.makegame.store/en/minigames/tiktok/mgln0be9k0chfsxu) [武器](https://gamehot.makegame.store/en/minigames/tiktok/mgd0oj04ckwrdpp4)"
+      }
+    },
+    "M004": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Unscrew Jam 3D",
+          "Screw Out: Bolts and Nuts",
+          "Screw Match Three"
+        ],
+        "evidence_note": "隐钉、有限孔位和分色集三形成多套拆件规则。另做点钉收盒很难区分。 [隐钉](https://www.crazygames.com/game/unscrew-jam-3d) [分盒](https://www.crazygames.com/game/screw-out-bolts-and-nuts) [集三](https://www.crazygames.com/game/screw-match-three)"
+      },
+      "poki": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Screw Jam Puzzle",
+          "Nuts And Bolts - Screwing Puzzle",
+          "World of Screw"
+        ],
+        "evidence_note": "玻璃阻挡、叠压铁板和旋转物体分盒均有专门作品。差异应落在如何解除支点。 [玻璃](https://poki.com/en/g/screw-jam-puzzle) [铁板](https://poki.com/en/g/nuts-and-bolts-screwing-puzzle) [分盒](https://poki.com/en/g/world-of-screw)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Unbolted",
+          "Bolt Out"
+        ],
+        "evidence_note": "两作均描述叠板、外露钉和拆除先后。一个强调遮挡关系，另一个加入颜色收集。 [Unbolted](https://playbolt.itch.io/unbolted) [Bolt Out](https://handygames-studio.itch.io/bolt-out)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Screw Match: Nuts and Bolts",
+          "Unscrew It",
+          "Screw Jam - Bolts Nuts Puzzle"
+        ],
+        "evidence_note": "分色叠板、卸板显图和逐件松脱均已出现。第三例属直链记录。 [分色](https://playablesradar.com/game/screw-match-nuts-and-bolts) [显图](https://playablesradar.com/game/unscrew-it) [松脱](https://playablesradar.com/game/screw-jam-bolts-nuts-puzzle)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Flower Match",
+          "Screw Solver",
+          "Screw Out"
+        ],
+        "evidence_note": "DataEye 将 Flower Match 归为拧螺丝，12 月 27 日榜另见两款拆钉题材。未确认末钉落板细节，后两者仅作邻例。 [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613) [第 120](https://gamehot.makegame.store/en/minigames/tiktok/mgp5wlirmx9m046t) [第 186](https://gamehot.makegame.store/en/minigames/tiktok/mgydgk6lql9sbvor)"
+      }
+    },
+    "M005": {
+      "crazygames": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "已有桌面拖三件和堆物找同类。检视说明未见可反复主动翻堆、使第三件重新暴露的操作。 [Goods Triple](https://www.crazygames.com/game/goods-triple-match-3d) [Pop Match](https://www.crazygames.com/game/pop-match-3d)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Tiles Master 有顶层取牌与限位集三，Market Sort 以货架移物排序。均未见主动翻动整堆来改写可见集合。 [叠牌](https://poki.com/en/g/tiles-master) [货架](https://poki.com/en/g/market-sort)"
+      },
+      "itch": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Matchapalooza 的七槽托盘和顶层取物最接近。Picnic Pile 也能点外露食物，属下载版旁证，两作说明未列自由翻堆。 [浏览器](https://cluebell.itch.io/matchapalooza) [下载版](https://crystllabs.itch.io/picnicpile)"
+      },
+      "youtube_playables": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Triple Tap 3D 提到限时从堆中集三，Match Triple 3D 提到三消。两者有直链记录，均未证实主动颠动改序。 [堆物](https://playablesradar.com/game/triple-tap-3d) [三消](https://playablesradar.com/game/match-triple-3d)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "低置信。月榜 Happy Cat Match、Tidy ASMR 2 只提示匹配与整理题材，未确认翻动、遮挡、限槽集三的组合。 [引力月榜](https://rank.gravity-engine.com/tiktok/month/) [引力日榜](https://rank.gravity-engine.com/tiktok/day/)"
+      }
+    },
+    "M006": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Bag Defense",
+          "Robots Backpack"
+        ],
+        "evidence_note": "Bag Defense 明确有限背包内配装抵御连续怪波，机器人版可入槽合并。Backpack Battles 的对战仅作参照。 [守波](https://www.crazygames.com/game/bag-defense) [合并](https://www.crazygames.com/game/robots-backpack-mech-ops) [对战](https://www.crazygames.com/game/backpack-battles)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Elf Backpack",
+          "Claw Defense"
+        ],
+        "evidence_note": "精灵背包能合并、摆装和战斗。抓取守城则从抓机取枪再合成，未确认异形格装载。 [装包](https://poki.com/en/g/elf-backpack) [守城](https://poki.com/en/g/claw-defense)"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Backpack Barricade",
+          "Bagline Defense",
+          "Backpack Legend 2026"
+        ],
+        "evidence_note": "三款各自围绕背包占格与自动守波，其中可见扩容、同装合并与波间规划。 [街垒](https://zingzic96.itch.io/backpack-barricade) [格位](https://xiaozhu602.itch.io/bagline-defense) [守波](https://cjlucky2026.itch.io/backpack-legend-2026)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Bag Fight"
+        ],
+        "evidence_note": "Voodoo 明确以背包管理驱动单局构筑，未核实波间扩容。Bag Match 只是配对行李，排除。 [背包](https://playablesradar.com/game/bag-fight) [行李](https://playablesradar.com/game/bag-match)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Pocket Beast Defense"
+        ],
+        "evidence_note": "6 月热投周报将榜首归为背包与塔防结合的产品。投放素材量反映买量活动，无法对应活跃人数。 [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613)"
+      }
+    },
+    "M007": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Fruit Merge: Juicy Drop Game",
+          "Watermelon Fruit Merge Saga"
+        ],
+        "evidence_note": "两款均在容器内控制落点并将同类合大，分别约 1.20 万、7880 票，纯落果已有重复供给。 [Juicy Drop](https://www.crazygames.com/game/fruit-merge-juicy-drop-game-nyf) [Watermelon](https://www.crazygames.com/game/watermelon-fruit-merge-saga)"
+      },
+      "poki": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Watermelon Drop",
+          "Cats Drop"
+        ],
+        "evidence_note": "两作分别约 68.8 万、32.3 万票。换成猫仍保留杯口投放、接触升阶和堆满失败。 [水果](https://poki.com/en/g/watermelon-drop) [猫咪](https://poki.com/en/g/cats-drop)"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Jelly Fruits",
+          "Fruit Merge",
+          "Suika Game Demake"
+        ],
+        "evidence_note": "相同果实接触膨大、容器上限和不同投放方式已有多款浏览器作品。 [软体](https://rkna.itch.io/jelly-fruits) [果罐](https://yuki1019.itch.io/fruit-merge) [单键](https://spoike.itch.io/suika-game-demake)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Merge Fruit",
+          "Watermelon Fusion",
+          "Fruit Merge Reloaded"
+        ],
+        "evidence_note": "投果进罐、同类变大、堆高越界均有复数实现。三例可通过直链打开，Radar 未列入主列表，推荐位竞争仍待核。 [果罐](https://playablesradar.com/game/merge-fruit) [越界](https://playablesradar.com/game/watermelon-fusion) [堆叠](https://playablesradar.com/game/fruit-merge-reloaded)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "低置信。Melon Loop 标为迷宫，Fruity Mayhem 是塔防。日厂披露的 Mathphabet 为格上字母合成，均未证明投落碰撞二合。 [迷宫](https://gamehot.makegame.store/en/minigames/tiktok/mgwfct0spf3f1we3) [塔防](https://gamehot.makegame.store/en/minigames/tiktok/mg2dlzpf1zvdj12v) [发行说明](https://re-dinc.co.jp/news_detail.php?No=202)"
+      }
+    },
+    "M008": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Block Blaster",
+          "Block Champ"
+        ],
+        "evidence_note": "8×8 摆块与 10×10 冰格、闪电版分别约 17 万、1.64 万票。局部道具已有成熟供给。 [8×8](https://www.crazygames.com/game/block-puzzle-master) [冰格](https://www.crazygames.com/game/block-champ)"
+      },
+      "poki": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Blocky Blast Puzzle",
+          "Blocks 8"
+        ],
+        "evidence_note": "自由摆放整线清除已有头部和简化版，前者约 81.8 万票。只改变盘面大小很难突出。 [头部](https://poki.com/en/g/blocky-blast-puzzle) [简版](https://poki.com/en/g/blocks-8)"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Block Blast (sanzal)",
+          "Block Blast (vietchan)"
+        ],
+        "evidence_note": "不同作者的 8×8 行列消除可直接试玩，另有 LevelUp 版。三个项目沿用固定棋盘摆块。 [sanzal](https://sanzal.itch.io/block-blast) [vietchan](https://vietchan.itch.io/block-blast) [LevelUp](https://leveluptechlabs.itch.io/block-blast)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Puzzle Blocks Classic",
+          "Block Master: Super Puzzle",
+          "Wood Block Puzzle"
+        ],
+        "evidence_note": "前两作说明均明确拖块、清线、加分，另有木块版本。同名 Block Blast 的发行信息与 H008 不同。 [Classic](https://playablesradar.com/game/puzzle-blocks-classic) [Master](https://playablesradar.com/game/block-master-super-puzzle) [木块](https://playablesradar.com/game/wood-block-puzzle)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "低置信。样本中 Brick Break 是动作类，Merge Six 列为迷宫。未核实自由摆异形块、同时消行列的原生小游戏。 [动作](https://gamehot.makegame.store/en/minigames/tiktok/mg89xa84yonchkor) [迷宫](https://gamehot.makegame.store/en/minigames/tiktok/mgxvoky9x8w2imyr) [GameHot 日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)"
+      }
+    },
+    "M009": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Save My Pets",
+          "Save the Capybara"
+        ],
+        "evidence_note": "画挡墙防蜂袭已有狗与水豚版本，分别约 6 万和 1.70 万票。后者需坚持 5 秒。 [护宠](https://www.crazygames.com/game/save-my-pets) [水豚](https://www.crazygames.com/game/save-the-capybara)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Save Dogogo"
+        ],
+        "evidence_note": "明确借地形画屏障抵御蜂群 10 秒，约 3.69 万票。绘制的线还承担合成导流的作品未见。 [十秒防蜂](https://poki.com/en/g/save-dogogo)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Draw to Protect"
+        ],
+        "evidence_note": "可玩页列出手绘实体防线、蜂群、落石和风等威胁。已出现多种受力条件。 [画线](https://dimasadicahya.itch.io/draw-to-protect)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Save The Pets",
+          "Doge Rescue - Save The Dog",
+          "Save the Dog-Puzzle game"
+        ],
+        "evidence_note": "SUN.STUDIO 版约 4100 万次启动，另有十秒防蜂版和画线护狗版。与 H009 的 Bravestars 分开计算。 [同名作](https://playablesradar.com/game/save-the-pets) [防蜂](https://playablesradar.com/game/doge-rescue-save-the-dog) [画线](https://playablesradar.com/game/save-the-dog-puzzle-game)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Save The Pets"
+        ],
+        "evidence_note": "Ecomdy 的 Bravestars 投放案例确认该游戏进入 TikTok Mini Games。报告为广告回报对照，未给活跃排名。 [投放案例](https://ecomdymedia.com/casestudy/save-the-pets-tiktok-mini-games)"
+      }
+    },
+    "M010": {
+      "crazygames": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Poker Quest 用牌对敌，Dungeon Deck 以牌探索地下城。未见有限出手内按顺序叠常驻加乘、跨过逐轮分数线的对应玩法。 [用牌战斗](https://www.crazygames.com/game/poker-quest) [地下城](https://www.crazygames.com/game/dungeon-deck)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Royal Card Clash 按数值打败王室牌，Card Hog 主打地牢战斗。未见把常驻加乘排序作为跨轮过线核心。 [对战](https://poki.com/en/g/royal-card-clash) [地牢](https://poki.com/en/g/card-hog)"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Open Poker",
+          "Combo Deck",
+          "PuzzleTro"
+        ],
+        "evidence_note": "HTML5 的 balatro-like 标签检出 39 项，含非同构作品。单独核实可重排加成、限手达标、消珠叠倍率等不同表达，卡牌方向竞争强。 [标签](https://itch.io/games/html5/tag-balatro-like) [重排](https://alexis-labs.itch.io/open-poker) [限手](https://stacklab0.itch.io/combo-deck-demo) [消珠](https://lyingdragon.itch.io/puzzletro)"
+      },
+      "youtube_playables": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "Poker House 为扑克对局，Dice Combo 主打合骰追高分。样本未核实有限步数、持续加乘改序和递增门槛的组合。 [扑克](https://playablesradar.com/game/poker-house) [合骰](https://playablesradar.com/game/dice-combo)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "evidence_note": "低置信。查阅公开榜及投放案例，未找到能确认按顺序触发常驻加乘、限手过分数线的游戏。 [GameHot 日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [引力月榜](https://rank.gravity-engine.com/tiktok/month/) [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613)"
+      }
+    },
+    "M011": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Single Line: Drawing Puzzle",
+          "Draw One Line: Drawing Puzzle"
+        ],
+        "evidence_note": "前者约 8.75 万票，后者约 318 票。已有成熟一笔画和小体量跟进作，未见由过边次序触发加乘。 [一笔画](https://www.crazygames.com/game/single-line-drawing-puzzle) [跟进作](https://www.crazygames.com/game/draw-one-line-drawing-puzzle)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "One Line Draw"
+        ],
+        "evidence_note": "约 2.02 万票，要求连续描图且不能重描。Line Connect 则是挪线避交，不能一并计算。 [一笔画](https://poki.com/en/g/one-line-draw) [挪线](https://poki.com/en/g/line-connect)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "One Stroke"
+        ],
+        "evidence_note": "明确每边只用一次、检查奇偶性并提示死路。有可玩的程序生成版本。 [图论关卡](https://brainboxgames.itch.io/one-stroke)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Single Line Drawing Puzzle",
+          "One line only : dot to dot"
+        ],
+        "evidence_note": "Bravestars 作品约 990 万次启动，规则明确不抬笔、不重描。另一款只确认连续连点，属直链近邻。 [描边](https://playablesradar.com/game/single-line-drawing-puzzle) [连点](https://playablesradar.com/game/one-line-only-dot-to-dot)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Ink Trace Quest"
+        ],
+        "evidence_note": "低置信。12 月 27 日列第 21，标为 Line-Saga，仅确认连线题材。是否每边恰走一次仍需端内核验。 [连线](https://gamehot.makegame.store/en/minigames/tiktok/mg5f9v649liopf1p) [GameHot 日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)"
+      }
+    }
+  },
+  "top_whitespace_opportunities": [
+    {
+      "rank": 1,
+      "title": "让灌沙顺序决定下一轮破甲",
+      "mechanics": [
+        "M002",
+        "M003"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ],
+      "thesis": "Google Play 的 Color Block Jam 与 Pixel Flow! 均达千万下载档。Poki 已能拖槽接沙，尚未找到限槽同色炮。CrazyGames 有轨道炮，缺滑块灌注。让玩家先看外甲颜色，再决定哪条管道先充满，打掉一层便要重选颜色。",
+      "avoid_trap": "避开自动循环炮和只改粒子效果的推块。评审时用两种灌注顺序展示不同破甲结果。"
+    },
+    {
+      "rank": 2,
+      "title": "用一笔航线安排加分与翻倍",
+      "mechanics": [
+        "M011",
+        "M010"
+      ],
+      "target_platforms": [
+        "crazygames",
+        "poki",
+        "youtube_playables"
+      ],
+      "thesis": "Balatro 发行商披露全平台销量超 500 万份，YouTube 的一笔画样本约 990 万次启动。三个目标站都有一笔画，样本中都缺可改序的加乘门槛。用点灯路线把两者连起来，同图走完也能有不同得分。",
+      "avoid_trap": "避开扑克牌、商店和原作界面。岔口直接预显两条路的亮度，防止画完仍差分让人误判。"
+    },
+    {
+      "rank": 3,
+      "title": "把翻堆集三变成下一波配装",
+      "mechanics": [
+        "M005",
+        "M006"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ],
+      "thesis": "抓大鹅登过抖音热门榜首，指尖幻影进入抖音畅销周榜前五。两站都有背包装备或堆物配对近邻，未见能主动翻动整堆寻找第三件、再按空余格选择装备的循环。先检验剩余格形能否改变玩家的翻找目标。",
+      "avoid_trap": "避免固定货架三消接独立战斗。翻动应改变可见件，且不凭空生成缺件。两次操作才见回报，暂留观察。"
+    }
+  ]
+}

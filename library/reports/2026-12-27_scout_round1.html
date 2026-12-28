@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameSwarm 爆款侦察与平台空缺可视化报告</title>
+  <style>
+    :root {
+      --bg: #070d1a; --surface: #111b2e; --surface2: #17233b; --border: #253554;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --rose: #fb7185; --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 80px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .kpi-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; min-width: 110px; }
+    .kpi .num { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0 0 18px; font-size: 0.9rem; }
+    nav a { text-decoration: none; }
+    .audit { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: center;
+      padding: 22px; border-radius: 16px; background: linear-gradient(120deg,#0d2e35,#111b2e 70%); border: 1px solid var(--border); margin-bottom: 28px; }
+    .audit h2 { margin: 12px 0 0; font-size: 1.55rem; }
+    .audit p { color: #d1ddeb; margin: 10px 0; }
+    .audit .muted, .spot p, figcaption { color: #aabbd1; font-size: .85rem; margin-bottom: 0; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    figure { margin: 0; }
+    .pair img { width: 100%; display: block; border-radius: 8px; cursor: zoom-in; }
+    figcaption { margin-top: 5px; }
+    .lead, .spot, figure { min-width: 0; }
+    section { margin-bottom: 44px; }
+    h2 { font-size: 1.35rem; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .sec-note { color: var(--muted); font-size: 0.9rem; margin: -6px 0 16px; }
+    /* Heatmap */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface2); color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .mech-col, #whitespace th:first-child { width: 190px; min-width: 160px; position: sticky; left: 0; background: var(--surface2); }
+    .mech-name { color: var(--muted); font-size: 0.8rem; }
+    .sat-cell { width: 16%; min-width: 142px; padding: 0; }
+    .evidence { display: block; padding: 10px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+    .evidence:hover, .evidence:focus-visible { background: var(--surface2); }
+    .sat-pill::after { content: " ＋"; }
+    .proof { width: min(480px, 82vw); font-size: .95rem; line-height: 1.75; padding: 16px; }
+    .proof a { display: inline-block; padding: 4px 5px; }
+    .proof p { color: #c5d2e0; }
+    .sat-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .sat-white .sat-pill { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .sat-emerging .sat-pill { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .sat-saturated .sat-pill { background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .sat-unknown .sat-pill { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .sat-sub { display: block; font-size: 0.78rem; color: #abbdd2; margin-top: 6px; overflow-wrap: anywhere; }
+    .ws-score { text-align: center; color: var(--green); font-size: 0.95rem; }
+    /* Opp cards */
+    .opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 20px; }
+    .opp-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .opp-card .trap { margin-top: auto; color: #f5d192; }
+    .opp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge-green { background: rgba(52, 211, 153, 0.2); color: var(--green); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .opp-mechs { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+    .opp-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .opp-card p { margin: 0 0 10px; font-size: 0.87rem; color: #cbd5e1; }
+    .opp-platforms { font-size: 0.78rem; color: var(--green); }
+    /* Filter bar */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 600; }
+    .filter-btn.active { background: var(--accent); color: #041220; border-color: var(--accent); }
+    /* Hit cards */
+    .hit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 20px; }
+    .hit-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .hit-media { position: relative; display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; padding: 12px; background: #090f1d; }
+    .hit-cover { width: 100%; height: 200px; object-fit: contain; display: block; cursor: zoom-in; }
+    .hit-cover.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); background: linear-gradient(135deg, #16233d, #0d1629); cursor: default; }
+    .hit-cover.placeholder span { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+    .hit-id-tag { position: absolute; top: 10px; left: 10px; background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px); padding: 3px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.12); }
+    .thumb-strip { display: flex; gap: 6px; min-width: 0; }
+    .thumb { flex: 1; min-width: 0; width: 100%; height: 200px; object-fit: contain; cursor: zoom-in; }
+    .thumb-strip.wide { flex-direction: column; }
+    .wide .thumb { height: 0; min-height: 0; }
+    .hit-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .chip-mech { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .chip-plat { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .hit-body h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    .loop { margin: 0 0 12px; font-size: 0.86rem; color: #cbd5e1; background: var(--surface2); padding: 10px 12px; border-radius: 10px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; font-size: 0.82rem; }
+    .two-col ul { margin: 4px 0 0; padding-left: 16px; color: #cbd5e1; }
+    .mini-head { font-weight: 700; font-size: 0.78rem; }
+    .mini-head.juice { color: var(--green); }
+    .mini-head.tension { color: var(--amber); }
+    .variants { font-size: 0.8rem; color: #cbd5e1; background: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; }
+    .variants ul { margin: 4px 0 0; padding-left: 16px; }
+    .action-row { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; }
+    .btn-play { background: var(--accent); color: #041220; }
+    .btn-video { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }
+    .btn-ghost { width: 100%; color: #b4c7df; font-weight: 400; padding: 2px 0; }
+    /* Candidates & Skins */
+    .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+    .cand-card p { margin: 5px 0; }
+    .cand-card small { color: #b8c8dd; }
+    .cand-card, .skin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+    .cand-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .score-pill { font-size: 0.78rem; font-weight: 700; color: var(--green); background: rgba(52, 211, 153, 0.14); padding: 3px 9px; border-radius: 999px; }
+    .formula { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: var(--accent); background: var(--surface2); padding: 8px 10px; border-radius: 9px; margin-bottom: 10px; }
+    .anti-clone { font-size: 0.82rem; color: var(--muted); }
+    .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .skin-card h4 { margin: 0 0 6px; font-size: 0.98rem; }
+    .skin-card p { margin: 0 0 6px; font-size: 0.82rem; color: #cbd5e1; }
+    /* Modal */
+    dialog { color: var(--text); background: var(--surface); padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+    dialog::backdrop { background: rgba(0,0,0,.85); }
+    dialog img { max-width: 86vw; max-height: 76vh; display: block; }
+    dialog iframe { width: min(900px, 86vw); aspect-ratio: 16/9; border: 0; display: block; margin-bottom: 10px; }
+    .modal-close { display: block; margin: 0 0 6px auto; width: auto; padding: 5px 12px; background: var(--surface2); color: var(--text); }
+    @media (max-width: 840px) { .audit { grid-template-columns: 1fr; gap: 16px; } }
+    @media (max-width: 640px) {
+      .wrap { padding: 16px 12px 50px; }
+      .audit { padding: 14px; }
+      h1 { font-size: clamp(1rem, 5vw, 1.4rem); }
+      nav { gap: 8px 12px; font-size: .78rem; }
+      .lead h2 { text-wrap: balance; }
+      h2, .audit h2 { font-size: 1.18rem; }
+      .hit-grid, .two-col { grid-template-columns: 1fr; }
+      .hit-cover, .thumb { height: 156px; }
+      .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+      .kpi { min-width: 0; padding: 6px; }
+      .kpi .lbl { font-size: .69rem; }
+      .mech-col, #whitespace th:first-child { min-width: 104px; max-width: 110px; padding: 8px; }
+      .mech-name { font-size: .72rem; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>GameSwarm · 爆款侦察与平台空缺</h1>
+        <p class="subtitle">2026-12-27 调研快照 · 5 个目标平台 · 3 个优先机会</p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="num">11</div><div class="lbl">去重爆款档案</div></div>
+        <div class="kpi"><div class="num">11</div><div class="lbl">原子机制卡</div></div>
+        <div class="kpi"><div class="num">11</div><div class="lbl">原创视觉皮囊</div></div>
+        <div class="kpi"><div class="num">5</div><div class="lbl">组合立项候选</div></div>
+      </div>
+    </header>
+
+    <nav aria-label="报告目录">
+      <a href="#whitespace">平台空缺</a><a href="#candidates">候选排名</a>
+      <a href="#hits">实机与视频</a><a href="#skins">视觉主题</a>
+      <a href="#decisions">判重记录</a>
+    </nav>
+    <section class="audit">
+          <div class="lead">
+            <span class="badge-green">TOP 1 · C001 · 28/30</span>
+            <h2>Alchemy Cannon Jam (魔药流沙炮台)</h2>
+            <p>首看 Poki，次看 CrazyGames。玩家拖块接通管道，一手触发灌满、连射和破甲。用二维网格判定命中，粒子表现流沙，控制 H5 成本。评审先看玩家能否根据外甲颜色选对管道。</p>
+            <a href="#candidates">建议进入首个完整 Greenlight Pitch 与 AI 概念图评审 →</a>
+            <p class="muted">仍为候选，尚未批准开发。</p>
+          </div>
+          <div class="spot">
+            <a href="https://poki.com/en/g/sand-block-fill" target="_blank" rel="noopener">Poki 实测 · Sand Block Fill ↗</a>
+            <div class="pair"><figure><img class="zoomable" src="2026-12-27_evidence/poki_sand_start.jpg" alt="移动前 · 两槽均为 0%"><figcaption>移动前 · 两槽均为 0%</figcaption></figure><figure><img class="zoomable" src="2026-12-27_evidence/poki_sand_filled.jpg" alt="接通后 · 橙槽 100%"><figcaption>接通后 · 橙槽 100%</figcaption></figure></div>
+            <p>第 1 关把橙槽拖到同色沙口下，橙槽从 0% 灌到 100%，蓝槽仍空。原站已验证灌注动作，炮击联动是候选设计。</p>
+          </div></section>
+    <section id="whitespace">
+      <h2>优先机会</h2>
+      <div class="opp-grid">
+
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 01</span>
+            <span class="opp-mechs"><a href="#M002">M002</a> · <a href="#M003">M003</a></span>
+          </div>
+          <h3>让灌沙顺序决定下一轮破甲</h3>
+          <p>Google Play 的 Color Block Jam 与 Pixel Flow! 均达千万下载档。Poki 已能拖槽接沙，尚未找到限槽同色炮。CrazyGames 有轨道炮，缺滑块灌注。让玩家先看外甲颜色，再决定哪条管道先充满，打掉一层便要重选颜色。</p>
+          <p class="trap">避开自动循环炮和只改粒子效果的推块。评审时用两种灌注顺序展示不同破甲结果。</p>
+          <div class="opp-platforms">Poki · CrazyGames</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 02</span>
+            <span class="opp-mechs"><a href="#M011">M011</a> · <a href="#M010">M010</a></span>
+          </div>
+          <h3>用一笔航线安排加分与翻倍</h3>
+          <p>Balatro 发行商披露全平台销量超 500 万份，YouTube 的一笔画样本约 990 万次启动。三个目标站都有一笔画，样本中都缺可改序的加乘门槛。用点灯路线把两者连起来，同图走完也能有不同得分。</p>
+          <p class="trap">避开扑克牌、商店和原作界面。岔口直接预显两条路的亮度，防止画完仍差分让人误判。</p>
+          <div class="opp-platforms">CrazyGames · Poki · YouTube Playables</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 03</span>
+            <span class="opp-mechs"><a href="#M005">M005</a> · <a href="#M006">M006</a></span>
+          </div>
+          <h3>把翻堆集三变成下一波配装</h3>
+          <p>抓大鹅登过抖音热门榜首，指尖幻影进入抖音畅销周榜前五。两站都有背包装备或堆物配对近邻，未见能主动翻动整堆寻找第三件、再按空余格选择装备的循环。先检验剩余格形能否改变玩家的翻找目标。</p>
+          <p class="trap">避免固定货架三消接独立战斗。翻动应改变可见件，且不凭空生成缺件。两次操作才见回报，暂留观察。</p>
+          <div class="opp-platforms">Poki · CrazyGames</div>
+        </div>
+      </div>
+      <h2>平台空缺矩阵</h2>
+      <p class="sec-note">点格子查看证据与原站。绿色表示样本中未核实完整机制，黄色表示已有少量作品或近邻，红色表示相近玩法反复出现。票数、启动量和下载档各自独立。</p>
+      <p class="sec-note">核对 CrazyGames 英文站点地图、Poki 20 页目录与分类页、itch.io 浏览器作品及 Playables Radar 的主列表和直链记录。TikTok 取引力引擎榜单、GameHot 同源前 200 名及投放案例，部分只能核到题材，空缺判断置信度低，不参与首选加分。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>原子机制</th>
+              <th>CrazyGames</th><th>Poki</th><th>itch.io</th><th>YouTube Playables</th><th>TikTok Mini Games</th>
+              <th>样本空缺</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="M001"><td class="mech-col"><strong>M001</strong><div class="mech-name">有限槽位排堵匹配 (Color Slot Jam)</div></td><td class="sat-cell sat-saturated"><button class="evidence" title="前两作都要保留空车位、匹配乘客，后者甚至按像素图边缘取客。C002 已有直接近邻。" aria-label="M001 · CrazyGames · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Car OUT! Jam Parking Puzzle · Pixel Jam Bus Puzzle · Bus Escape: Clear Jam</span></button><template><div class="proof"><h3>M001 · CrazyGames · 红海饱和</h3><strong>有限槽位排堵匹配 (Color Slot Jam)</strong><p>Car OUT! Jam Parking Puzzle · Pixel Jam Bus Puzzle · Bus Escape: Clear Jam</p><div>前两作都要保留空车位、匹配乘客，后者甚至按像素图边缘取客。C002 已有直接近邻。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/car-out-jam-parking-puzzle">Car OUT! ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/pixel-jam-bus-puzzle">Pixel Jam ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/bus-escape-clear-jam">Bus Escape ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="World of Screw 有外露件、同色盒和满位失败。购物猫有通路与颜色需求，车场排堵页则未写同色接客。跨题材有供给。" aria-label="M001 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">World of Screw · Shopping Cat Jam</span></button><template><div class="proof"><h3>M001 · Poki · 刚冒头</h3><strong>有限槽位排堵匹配 (Color Slot Jam)</strong><p>World of Screw · Shopping Cat Jam</p><div>World of Screw 有外露件、同色盒和满位失败。购物猫有通路与颜色需求，车场排堵页则未写同色接客。跨题材有供给。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/world-of-screw">螺丝盒 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/shopping-cat-jam">购物猫 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/car-parking-jam">车场 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="两款浏览器游戏都有开路、停靠、同色上车。能找到直接样本，未据此推断榜单份额。" aria-label="M001 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Bus Jam Party · Bus Fiesta</span></button><template><div class="proof"><h3>M001 · itch.io · 刚冒头</h3><strong>有限槽位排堵匹配 (Color Slot Jam)</strong><p>Bus Jam Party · Bus Fiesta</p><div>两款浏览器游戏都有开路、停靠、同色上车。能找到直接样本，未据此推断榜单份额。 <a target="_blank" rel="noopener" href="https://gamians.itch.io/bus-jam-party">Party ↗</a> <a target="_blank" rel="noopener" href="https://cluebell.itch.io/bus-fiesta">Fiesta ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="已有排堵接客与限槽装盒两种表达。Bus Sort Jam 有直链记录，未在主列表展示。" aria-label="M001 · YouTube Playables · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Bus Boarding Rush · Bus Sort Jam · Unscrew Drop: Satisfying Puzzle</span></button><template><div class="proof"><h3>M001 · YouTube Playables · 红海饱和</h3><strong>有限槽位排堵匹配 (Color Slot Jam)</strong><p>Bus Boarding Rush · Bus Sort Jam · Unscrew Drop: Satisfying Puzzle</p><div>已有排堵接客与限槽装盒两种表达。Bus Sort Jam 有直链记录，未在主列表展示。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/bus-boarding-rush">接客 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/bus-sort-jam">配色 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/unscrew-drop-satisfying-puzzle">限槽 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="低置信。12 月 27 日 Color Cars、Car Queue 分列第 117、133，题材和分类与上车匹配相邻。榜面无法确认车位上限和移动方向。" aria-label="M001 · TikTok Mini Games · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Color Cars · Car Queue · Who Boards First</span></button><template><div class="proof"><h3>M001 · TikTok Mini Games · 刚冒头</h3><strong>有限槽位排堵匹配 (Color Slot Jam)</strong><p>Color Cars · Car Queue · Who Boards First</p><div>低置信。12 月 27 日 Color Cars、Car Queue 分列第 117、133，题材和分类与上车匹配相邻。榜面无法确认车位上限和移动方向。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgyyi66puok76d42">车辆 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mg02o2h17qqlw0i2">队列 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgump2st020p2nki">上车 ↗</a></div></div></template></td><td class="ws-score"><strong>0/5</strong></td></tr><tr id="M002"><td class="mech-col"><strong>M002</strong><div class="mech-name">华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)</div></td><td class="sat-cell sat-white"><button class="evidence" title="同色门滑块约 1747 票，落块化沙清线约 7158 票。未见把盘内滑块对准出口、灌满才腾位的完整规则。" aria-label="M002 · CrazyGames · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M002 · CrazyGames · 空缺机会</h3><strong>华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)</strong><p></p><div>同色门滑块约 1747 票，落块化沙清线约 7158 票。未见把盘内滑块对准出口、灌满才腾位的完整规则。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/block-puzzle-slide---block-jam">滑块 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/sand-blocks">落沙 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="页面有 187 票。实测第 1 关，拖动橙槽接同色沙，进度从 0% 到 100%。Blocky Out 则是同色出门。前者已覆盖灌注，未见用其调度剥层炮。" aria-label="M002 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Sand Block Fill</span></button><template><div class="proof"><h3>M002 · Poki · 刚冒头</h3><strong>华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)</strong><p>Sand Block Fill</p><div>页面有 187 票。实测第 1 关，拖动橙槽接同色沙，进度从 0% 到 100%。Blocky Out 则是同色出门。前者已覆盖灌注，未见用其调度剥层炮。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/sand-block-fill">灌沙原站 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/blocky-out">同色门 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Jamloom 的滑块有同色门、钥匙和路障，TuyenTran 的是配色消块。两页均未说明沙量累积或灌满腾位。" aria-label="M002 · itch.io · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M002 · itch.io · 空缺机会</h3><strong>华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)</strong><p></p><div>Jamloom 的滑块有同色门、钥匙和路障，TuyenTran 的是配色消块。两页均未说明沙量累积或灌满腾位。 <a target="_blank" rel="noopener" href="https://jamloomgames.itch.io/color-block-jam">Jamloom ↗</a> <a target="_blank" rel="noopener" href="https://tuyentran.itch.io/color-block-jam">TuyenTran ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="已有点箭头放沙、传送带配桶和收沙画。与滑块对接出口相邻，未确认两个动作在同一盘内完成。" aria-label="M002 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Arrowpour: Sand Sort · Sand Loop</span></button><template><div class="proof"><h3>M002 · YouTube Playables · 刚冒头</h3><strong>华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)</strong><p>Arrowpour: Sand Sort · Sand Loop</p><div>已有点箭头放沙、传送带配桶和收沙画。与滑块对接出口相邻，未确认两个动作在同一盘内完成。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/arrowpour-sand-sort">配桶 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/sand-loop">沙画 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/block-slide-jam">滑块 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。月榜有 sand spill，但榜面只给出益智分类，无法据标题确认滑块、同色口与灌满条件。" aria-label="M002 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M002 · TikTok Mini Games · 空缺机会</h3><strong>华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)</strong><p></p><div>低置信。月榜有 sand spill，但榜面只给出益智分类，无法据标题确认滑块、同色口与灌满条件。 <a target="_blank" rel="noopener" href="https://rank.gravity-engine.com/tiktok/month/">引力月榜 ↗</a> <a target="_blank" rel="noopener" href="https://rank.gravity-engine.com/tiktok/week/">引力周榜 ↗</a></div></div></template></td><td class="ws-score"><strong>3/5</strong></td></tr><tr id="M003"><td class="mech-col"><strong>M003</strong><div class="mech-name">顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="同色炮配传送带约 7405 票，环线坦克清像素约 327 票。公开说明主要呈现平面射击，推块决定弹药的结构未见。" aria-label="M003 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Pixel Blast · Pixel Pop</span></button><template><div class="proof"><h3>M003 · CrazyGames · 刚冒头</h3><strong>顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)</strong><p>Pixel Blast · Pixel Pop</p><div>同色炮配传送带约 7405 票，环线坦克清像素约 327 票。公开说明主要呈现平面射击，推块决定弹药的结构未见。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/pixel-blast">炮台 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/pixel-pop-thr">坦克 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Poki 的 Pixel Pop 是节奏切水果，同名不能计入。Tap Out 按箭头抽块，Bubble Shots 靠瞄准，均缺限槽选炮和同色外层自动连射。" aria-label="M003 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M003 · Poki · 空缺机会</h3><strong>顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)</strong><p></p><div>Poki 的 Pixel Pop 是节奏切水果，同名不能计入。Tap Out 按箭头抽块，Bubble Shots 靠瞄准，均缺限槽选炮和同色外层自动连射。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/pixel-pop">同名核查 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/tap-out-block-escape">抽块 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/bubble-shots">瞄准 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="有五位停泊、余弹回队，也有只清最近可见同色块的试玩。普通轨道炮已有可玩实现。" aria-label="M003 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Pixel Flow – Conveyor Color Cannon Puzzle · Pixel Flow Clone</span></button><template><div class="proof"><h3>M003 · itch.io · 刚冒头</h3><strong>顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)</strong><p>Pixel Flow – Conveyor Color Cannon Puzzle · Pixel Flow Clone</p><div>有五位停泊、余弹回队，也有只清最近可见同色块的试玩。普通轨道炮已有可玩实现。 <a target="_blank" rel="noopener" href="https://deeplearnerlcb.itch.io/pixel-flow">五槽 ↗</a> <a target="_blank" rel="noopener" href="https://kuro1726.itch.io/pixel-flow-clone">回队 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="前者明确为传送带投放与像素立方体配色，约 100 万次启动。后者为点炮配色的直链近邻，未确认余弹规则。" aria-label="M003 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Pixel Color Flow · Pixel Shoot!</span></button><template><div class="proof"><h3>M003 · YouTube Playables · 刚冒头</h3><strong>顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)</strong><p>Pixel Color Flow · Pixel Shoot!</p><div>前者明确为传送带投放与像素立方体配色，约 100 万次启动。后者为点炮配色的直链近邻，未确认余弹规则。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/pixel-color-flow">传送带 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/pixel-shoot">点炮 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。Ammo Pack 标为塔防，Bullet Rush 标为武器模拟。未找到限槽上炮与同色像素剥离的正面证据。" aria-label="M003 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M003 · TikTok Mini Games · 空缺机会</h3><strong>顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)</strong><p></p><div>低置信。Ammo Pack 标为塔防，Bullet Rush 标为武器模拟。未找到限槽上炮与同色像素剥离的正面证据。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgln0be9k0chfsxu">塔防 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgd0oj04ckwrdpp4">武器 ↗</a></div></div></template></td><td class="ws-score"><strong>2/5</strong></td></tr><tr id="M004"><td class="mech-col"><strong>M004</strong><div class="mech-name">移除支点揭开遮板</div></td><td class="sat-cell sat-saturated"><button class="evidence" title="隐钉、有限孔位和分色集三形成多套拆件规则。另做点钉收盒很难区分。" aria-label="M004 · CrazyGames · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Unscrew Jam 3D · Screw Out: Bolts and Nuts · Screw Match Three</span></button><template><div class="proof"><h3>M004 · CrazyGames · 红海饱和</h3><strong>移除支点揭开遮板</strong><p>Unscrew Jam 3D · Screw Out: Bolts and Nuts · Screw Match Three</p><div>隐钉、有限孔位和分色集三形成多套拆件规则。另做点钉收盒很难区分。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/unscrew-jam-3d">隐钉 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/screw-out-bolts-and-nuts">分盒 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/screw-match-three">集三 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="玻璃阻挡、叠压铁板和旋转物体分盒均有专门作品。差异应落在如何解除支点。" aria-label="M004 · Poki · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Screw Jam Puzzle · Nuts And Bolts - Screwing Puzzle · World of Screw</span></button><template><div class="proof"><h3>M004 · Poki · 红海饱和</h3><strong>移除支点揭开遮板</strong><p>Screw Jam Puzzle · Nuts And Bolts - Screwing Puzzle · World of Screw</p><div>玻璃阻挡、叠压铁板和旋转物体分盒均有专门作品。差异应落在如何解除支点。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/screw-jam-puzzle">玻璃 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/nuts-and-bolts-screwing-puzzle">铁板 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/world-of-screw">分盒 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="两作均描述叠板、外露钉和拆除先后。一个强调遮挡关系，另一个加入颜色收集。" aria-label="M004 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Unbolted · Bolt Out</span></button><template><div class="proof"><h3>M004 · itch.io · 刚冒头</h3><strong>移除支点揭开遮板</strong><p>Unbolted · Bolt Out</p><div>两作均描述叠板、外露钉和拆除先后。一个强调遮挡关系，另一个加入颜色收集。 <a target="_blank" rel="noopener" href="https://playbolt.itch.io/unbolted">Unbolted ↗</a> <a target="_blank" rel="noopener" href="https://handygames-studio.itch.io/bolt-out">Bolt Out ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="分色叠板、卸板显图和逐件松脱均已出现。第三例属直链记录。" aria-label="M004 · YouTube Playables · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Screw Match: Nuts and Bolts · Unscrew It · Screw Jam - Bolts Nuts Puzzle</span></button><template><div class="proof"><h3>M004 · YouTube Playables · 红海饱和</h3><strong>移除支点揭开遮板</strong><p>Screw Match: Nuts and Bolts · Unscrew It · Screw Jam - Bolts Nuts Puzzle</p><div>分色叠板、卸板显图和逐件松脱均已出现。第三例属直链记录。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/screw-match-nuts-and-bolts">分色 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/unscrew-it">显图 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/screw-jam-bolts-nuts-puzzle">松脱 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="DataEye 将 Flower Match 归为拧螺丝，12 月 27 日榜另见两款拆钉题材。未确认末钉落板细节，后两者仅作邻例。" aria-label="M004 · TikTok Mini Games · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Flower Match · Screw Solver · Screw Out</span></button><template><div class="proof"><h3>M004 · TikTok Mini Games · 刚冒头</h3><strong>移除支点揭开遮板</strong><p>Flower Match · Screw Solver · Screw Out</p><div>DataEye 将 Flower Match 归为拧螺丝，12 月 27 日榜另见两款拆钉题材。未确认末钉落板细节，后两者仅作邻例。 <a target="_blank" rel="noopener" href="https://www.thepaper.cn/newsDetail_forward_33434613">DataEye 6 月投放周报 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgp5wlirmx9m046t">第 120 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgydgk6lql9sbvor">第 186 ↗</a></div></div></template></td><td class="ws-score"><strong>0/5</strong></td></tr><tr id="M005"><td class="mech-col"><strong>M005</strong><div class="mech-name">翻找堆叠物品凑三件</div></td><td class="sat-cell sat-white"><button class="evidence" title="已有桌面拖三件和堆物找同类。检视说明未见可反复主动翻堆、使第三件重新暴露的操作。" aria-label="M005 · CrazyGames · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M005 · CrazyGames · 空缺机会</h3><strong>翻找堆叠物品凑三件</strong><p></p><div>已有桌面拖三件和堆物找同类。检视说明未见可反复主动翻堆、使第三件重新暴露的操作。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/goods-triple-match-3d">Goods Triple ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/pop-match-3d">Pop Match ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Tiles Master 有顶层取牌与限位集三，Market Sort 以货架移物排序。均未见主动翻动整堆来改写可见集合。" aria-label="M005 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M005 · Poki · 空缺机会</h3><strong>翻找堆叠物品凑三件</strong><p></p><div>Tiles Master 有顶层取牌与限位集三，Market Sort 以货架移物排序。均未见主动翻动整堆来改写可见集合。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/tiles-master">叠牌 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/market-sort">货架 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Matchapalooza 的七槽托盘和顶层取物最接近。Picnic Pile 也能点外露食物，属下载版旁证，两作说明未列自由翻堆。" aria-label="M005 · itch.io · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M005 · itch.io · 空缺机会</h3><strong>翻找堆叠物品凑三件</strong><p></p><div>Matchapalooza 的七槽托盘和顶层取物最接近。Picnic Pile 也能点外露食物，属下载版旁证，两作说明未列自由翻堆。 <a target="_blank" rel="noopener" href="https://cluebell.itch.io/matchapalooza">浏览器 ↗</a> <a target="_blank" rel="noopener" href="https://crystllabs.itch.io/picnicpile">下载版 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Triple Tap 3D 提到限时从堆中集三，Match Triple 3D 提到三消。两者有直链记录，均未证实主动颠动改序。" aria-label="M005 · YouTube Playables · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M005 · YouTube Playables · 空缺机会</h3><strong>翻找堆叠物品凑三件</strong><p></p><div>Triple Tap 3D 提到限时从堆中集三，Match Triple 3D 提到三消。两者有直链记录，均未证实主动颠动改序。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/triple-tap-3d">堆物 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/match-triple-3d">三消 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。月榜 Happy Cat Match、Tidy ASMR 2 只提示匹配与整理题材，未确认翻动、遮挡、限槽集三的组合。" aria-label="M005 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M005 · TikTok Mini Games · 空缺机会</h3><strong>翻找堆叠物品凑三件</strong><p></p><div>低置信。月榜 Happy Cat Match、Tidy ASMR 2 只提示匹配与整理题材，未确认翻动、遮挡、限槽集三的组合。 <a target="_blank" rel="noopener" href="https://rank.gravity-engine.com/tiktok/month/">引力月榜 ↗</a> <a target="_blank" rel="noopener" href="https://rank.gravity-engine.com/tiktok/day/">引力日榜 ↗</a></div></div></template></td><td class="ws-score"><strong>5/5</strong></td></tr><tr id="M006"><td class="mech-col"><strong>M006</strong><div class="mech-name">背包装备与波次防守</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="Bag Defense 明确有限背包内配装抵御连续怪波，机器人版可入槽合并。Backpack Battles 的对战仅作参照。" aria-label="M006 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Bag Defense · Robots Backpack</span></button><template><div class="proof"><h3>M006 · CrazyGames · 刚冒头</h3><strong>背包装备与波次防守</strong><p>Bag Defense · Robots Backpack</p><div>Bag Defense 明确有限背包内配装抵御连续怪波，机器人版可入槽合并。Backpack Battles 的对战仅作参照。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/bag-defense">守波 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/robots-backpack-mech-ops">合并 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/backpack-battles">对战 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="精灵背包能合并、摆装和战斗。抓取守城则从抓机取枪再合成，未确认异形格装载。" aria-label="M006 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Elf Backpack · Claw Defense</span></button><template><div class="proof"><h3>M006 · Poki · 刚冒头</h3><strong>背包装备与波次防守</strong><p>Elf Backpack · Claw Defense</p><div>精灵背包能合并、摆装和战斗。抓取守城则从抓机取枪再合成，未确认异形格装载。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/elf-backpack">装包 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/claw-defense">守城 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="三款各自围绕背包占格与自动守波，其中可见扩容、同装合并与波间规划。" aria-label="M006 · itch.io · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Backpack Barricade · Bagline Defense · Backpack Legend 2026</span></button><template><div class="proof"><h3>M006 · itch.io · 红海饱和</h3><strong>背包装备与波次防守</strong><p>Backpack Barricade · Bagline Defense · Backpack Legend 2026</p><div>三款各自围绕背包占格与自动守波，其中可见扩容、同装合并与波间规划。 <a target="_blank" rel="noopener" href="https://zingzic96.itch.io/backpack-barricade">街垒 ↗</a> <a target="_blank" rel="noopener" href="https://xiaozhu602.itch.io/bagline-defense">格位 ↗</a> <a target="_blank" rel="noopener" href="https://cjlucky2026.itch.io/backpack-legend-2026">守波 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="Voodoo 明确以背包管理驱动单局构筑，未核实波间扩容。Bag Match 只是配对行李，排除。" aria-label="M006 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Bag Fight</span></button><template><div class="proof"><h3>M006 · YouTube Playables · 刚冒头</h3><strong>背包装备与波次防守</strong><p>Bag Fight</p><div>Voodoo 明确以背包管理驱动单局构筑，未核实波间扩容。Bag Match 只是配对行李，排除。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/bag-fight">背包 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/bag-match">行李 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="6 月热投周报将榜首归为背包与塔防结合的产品。投放素材量反映买量活动，无法对应活跃人数。" aria-label="M006 · TikTok Mini Games · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Pocket Beast Defense</span></button><template><div class="proof"><h3>M006 · TikTok Mini Games · 刚冒头</h3><strong>背包装备与波次防守</strong><p>Pocket Beast Defense</p><div>6 月热投周报将榜首归为背包与塔防结合的产品。投放素材量反映买量活动，无法对应活跃人数。 <a target="_blank" rel="noopener" href="https://www.thepaper.cn/newsDetail_forward_33434613">DataEye 6 月投放周报 ↗</a></div></div></template></td><td class="ws-score"><strong>0/5</strong></td></tr><tr id="M007"><td class="mech-col"><strong>M007</strong><div class="mech-name">碰撞合成升级</div></td><td class="sat-cell sat-saturated"><button class="evidence" title="两款均在容器内控制落点并将同类合大，分别约 1.20 万、7880 票，纯落果已有重复供给。" aria-label="M007 · CrazyGames · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Fruit Merge: Juicy Drop Game · Watermelon Fruit Merge Saga</span></button><template><div class="proof"><h3>M007 · CrazyGames · 红海饱和</h3><strong>碰撞合成升级</strong><p>Fruit Merge: Juicy Drop Game · Watermelon Fruit Merge Saga</p><div>两款均在容器内控制落点并将同类合大，分别约 1.20 万、7880 票，纯落果已有重复供给。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/fruit-merge-juicy-drop-game-nyf">Juicy Drop ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/watermelon-fruit-merge-saga">Watermelon ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="两作分别约 68.8 万、32.3 万票。换成猫仍保留杯口投放、接触升阶和堆满失败。" aria-label="M007 · Poki · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Watermelon Drop · Cats Drop</span></button><template><div class="proof"><h3>M007 · Poki · 红海饱和</h3><strong>碰撞合成升级</strong><p>Watermelon Drop · Cats Drop</p><div>两作分别约 68.8 万、32.3 万票。换成猫仍保留杯口投放、接触升阶和堆满失败。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/watermelon-drop">水果 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/cats-drop">猫咪 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="相同果实接触膨大、容器上限和不同投放方式已有多款浏览器作品。" aria-label="M007 · itch.io · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Jelly Fruits · Fruit Merge · Suika Game Demake</span></button><template><div class="proof"><h3>M007 · itch.io · 红海饱和</h3><strong>碰撞合成升级</strong><p>Jelly Fruits · Fruit Merge · Suika Game Demake</p><div>相同果实接触膨大、容器上限和不同投放方式已有多款浏览器作品。 <a target="_blank" rel="noopener" href="https://rkna.itch.io/jelly-fruits">软体 ↗</a> <a target="_blank" rel="noopener" href="https://yuki1019.itch.io/fruit-merge">果罐 ↗</a> <a target="_blank" rel="noopener" href="https://spoike.itch.io/suika-game-demake">单键 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="投果进罐、同类变大、堆高越界均有复数实现。三例可通过直链打开，Radar 未列入主列表，推荐位竞争仍待核。" aria-label="M007 · YouTube Playables · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Merge Fruit · Watermelon Fusion · Fruit Merge Reloaded</span></button><template><div class="proof"><h3>M007 · YouTube Playables · 红海饱和</h3><strong>碰撞合成升级</strong><p>Merge Fruit · Watermelon Fusion · Fruit Merge Reloaded</p><div>投果进罐、同类变大、堆高越界均有复数实现。三例可通过直链打开，Radar 未列入主列表，推荐位竞争仍待核。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/merge-fruit">果罐 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/watermelon-fusion">越界 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/fruit-merge-reloaded">堆叠 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。Melon Loop 标为迷宫，Fruity Mayhem 是塔防。日厂披露的 Mathphabet 为格上字母合成，均未证明投落碰撞二合。" aria-label="M007 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M007 · TikTok Mini Games · 空缺机会</h3><strong>碰撞合成升级</strong><p></p><div>低置信。Melon Loop 标为迷宫，Fruity Mayhem 是塔防。日厂披露的 Mathphabet 为格上字母合成，均未证明投落碰撞二合。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgwfct0spf3f1we3">迷宫 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mg2dlzpf1zvdj12v">塔防 ↗</a> <a target="_blank" rel="noopener" href="https://re-dinc.co.jp/news_detail.php?No=202">发行说明 ↗</a></div></div></template></td><td class="ws-score"><strong>1/5</strong></td></tr><tr id="M008"><td class="mech-col"><strong>M008</strong><div class="mech-name">摆块清除整行整列</div></td><td class="sat-cell sat-saturated"><button class="evidence" title="8×8 摆块与 10×10 冰格、闪电版分别约 17 万、1.64 万票。局部道具已有成熟供给。" aria-label="M008 · CrazyGames · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Block Blaster · Block Champ</span></button><template><div class="proof"><h3>M008 · CrazyGames · 红海饱和</h3><strong>摆块清除整行整列</strong><p>Block Blaster · Block Champ</p><div>8×8 摆块与 10×10 冰格、闪电版分别约 17 万、1.64 万票。局部道具已有成熟供给。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/block-puzzle-master">8×8 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/block-champ">冰格 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="自由摆放整线清除已有头部和简化版，前者约 81.8 万票。只改变盘面大小很难突出。" aria-label="M008 · Poki · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Blocky Blast Puzzle · Blocks 8</span></button><template><div class="proof"><h3>M008 · Poki · 红海饱和</h3><strong>摆块清除整行整列</strong><p>Blocky Blast Puzzle · Blocks 8</p><div>自由摆放整线清除已有头部和简化版，前者约 81.8 万票。只改变盘面大小很难突出。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/blocky-blast-puzzle">头部 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/blocks-8">简版 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="不同作者的 8×8 行列消除可直接试玩，另有 LevelUp 版。三个项目沿用固定棋盘摆块。" aria-label="M008 · itch.io · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Block Blast (sanzal) · Block Blast (vietchan)</span></button><template><div class="proof"><h3>M008 · itch.io · 红海饱和</h3><strong>摆块清除整行整列</strong><p>Block Blast (sanzal) · Block Blast (vietchan)</p><div>不同作者的 8×8 行列消除可直接试玩，另有 LevelUp 版。三个项目沿用固定棋盘摆块。 <a target="_blank" rel="noopener" href="https://sanzal.itch.io/block-blast">sanzal ↗</a> <a target="_blank" rel="noopener" href="https://vietchan.itch.io/block-blast">vietchan ↗</a> <a target="_blank" rel="noopener" href="https://leveluptechlabs.itch.io/block-blast">LevelUp ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="前两作说明均明确拖块、清线、加分，另有木块版本。同名 Block Blast 的发行信息与 H008 不同。" aria-label="M008 · YouTube Playables · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Puzzle Blocks Classic · Block Master: Super Puzzle · Wood Block Puzzle</span></button><template><div class="proof"><h3>M008 · YouTube Playables · 红海饱和</h3><strong>摆块清除整行整列</strong><p>Puzzle Blocks Classic · Block Master: Super Puzzle · Wood Block Puzzle</p><div>前两作说明均明确拖块、清线、加分，另有木块版本。同名 Block Blast 的发行信息与 H008 不同。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/puzzle-blocks-classic">Classic ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/block-master-super-puzzle">Master ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/wood-block-puzzle">木块 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。样本中 Brick Break 是动作类，Merge Six 列为迷宫。未核实自由摆异形块、同时消行列的原生小游戏。" aria-label="M008 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M008 · TikTok Mini Games · 空缺机会</h3><strong>摆块清除整行整列</strong><p></p><div>低置信。样本中 Brick Break 是动作类，Merge Six 列为迷宫。未核实自由摆异形块、同时消行列的原生小游戏。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mg89xa84yonchkor">动作 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgxvoky9x8w2imyr">迷宫 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">GameHot 日榜 ↗</a></div></div></template></td><td class="ws-score"><strong>1/5</strong></td></tr><tr id="M009"><td class="mech-col"><strong>M009</strong><div class="mech-name">画线限时防护</div></td><td class="sat-cell sat-saturated"><button class="evidence" title="画挡墙防蜂袭已有狗与水豚版本，分别约 6 万和 1.70 万票。后者需坚持 5 秒。" aria-label="M009 · CrazyGames · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Save My Pets · Save the Capybara</span></button><template><div class="proof"><h3>M009 · CrazyGames · 红海饱和</h3><strong>画线限时防护</strong><p>Save My Pets · Save the Capybara</p><div>画挡墙防蜂袭已有狗与水豚版本，分别约 6 万和 1.70 万票。后者需坚持 5 秒。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/save-my-pets">护宠 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/save-the-capybara">水豚 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="明确借地形画屏障抵御蜂群 10 秒，约 3.69 万票。绘制的线还承担合成导流的作品未见。" aria-label="M009 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Save Dogogo</span></button><template><div class="proof"><h3>M009 · Poki · 刚冒头</h3><strong>画线限时防护</strong><p>Save Dogogo</p><div>明确借地形画屏障抵御蜂群 10 秒，约 3.69 万票。绘制的线还承担合成导流的作品未见。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/save-dogogo">十秒防蜂 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="可玩页列出手绘实体防线、蜂群、落石和风等威胁。已出现多种受力条件。" aria-label="M009 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Draw to Protect</span></button><template><div class="proof"><h3>M009 · itch.io · 刚冒头</h3><strong>画线限时防护</strong><p>Draw to Protect</p><div>可玩页列出手绘实体防线、蜂群、落石和风等威胁。已出现多种受力条件。 <a target="_blank" rel="noopener" href="https://dimasadicahya.itch.io/draw-to-protect">画线 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="SUN.STUDIO 版约 4100 万次启动，另有十秒防蜂版和画线护狗版。与 H009 的 Bravestars 分开计算。" aria-label="M009 · YouTube Playables · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Save The Pets · Doge Rescue - Save The Dog · Save the Dog-Puzzle game</span></button><template><div class="proof"><h3>M009 · YouTube Playables · 红海饱和</h3><strong>画线限时防护</strong><p>Save The Pets · Doge Rescue - Save The Dog · Save the Dog-Puzzle game</p><div>SUN.STUDIO 版约 4100 万次启动，另有十秒防蜂版和画线护狗版。与 H009 的 Bravestars 分开计算。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/save-the-pets">同名作 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/doge-rescue-save-the-dog">防蜂 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/save-the-dog-puzzle-game">画线 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="Ecomdy 的 Bravestars 投放案例确认该游戏进入 TikTok Mini Games。报告为广告回报对照，未给活跃排名。" aria-label="M009 · TikTok Mini Games · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Save The Pets</span></button><template><div class="proof"><h3>M009 · TikTok Mini Games · 刚冒头</h3><strong>画线限时防护</strong><p>Save The Pets</p><div>Ecomdy 的 Bravestars 投放案例确认该游戏进入 TikTok Mini Games。报告为广告回报对照，未给活跃排名。 <a target="_blank" rel="noopener" href="https://ecomdymedia.com/casestudy/save-the-pets-tiktok-mini-games">投放案例 ↗</a></div></div></template></td><td class="ws-score"><strong>0/5</strong></td></tr><tr id="M010"><td class="mech-col"><strong>M010</strong><div class="mech-name">按序加成与分数门槛</div></td><td class="sat-cell sat-white"><button class="evidence" title="Poker Quest 用牌对敌，Dungeon Deck 以牌探索地下城。未见有限出手内按顺序叠常驻加乘、跨过逐轮分数线的对应玩法。" aria-label="M010 · CrazyGames · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M010 · CrazyGames · 空缺机会</h3><strong>按序加成与分数门槛</strong><p></p><div>Poker Quest 用牌对敌，Dungeon Deck 以牌探索地下城。未见有限出手内按顺序叠常驻加乘、跨过逐轮分数线的对应玩法。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/poker-quest">用牌战斗 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/dungeon-deck">地下城 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Royal Card Clash 按数值打败王室牌，Card Hog 主打地牢战斗。未见把常驻加乘排序作为跨轮过线核心。" aria-label="M010 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M010 · Poki · 空缺机会</h3><strong>按序加成与分数门槛</strong><p></p><div>Royal Card Clash 按数值打败王室牌，Card Hog 主打地牢战斗。未见把常驻加乘排序作为跨轮过线核心。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/royal-card-clash">对战 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/card-hog">地牢 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="HTML5 的 balatro-like 标签检出 39 项，含非同构作品。单独核实可重排加成、限手达标、消珠叠倍率等不同表达，卡牌方向竞争强。" aria-label="M010 · itch.io · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Open Poker · Combo Deck · PuzzleTro</span></button><template><div class="proof"><h3>M010 · itch.io · 红海饱和</h3><strong>按序加成与分数门槛</strong><p>Open Poker · Combo Deck · PuzzleTro</p><div>HTML5 的 balatro-like 标签检出 39 项，含非同构作品。单独核实可重排加成、限手达标、消珠叠倍率等不同表达，卡牌方向竞争强。 <a target="_blank" rel="noopener" href="https://itch.io/games/html5/tag-balatro-like">标签 ↗</a> <a target="_blank" rel="noopener" href="https://alexis-labs.itch.io/open-poker">重排 ↗</a> <a target="_blank" rel="noopener" href="https://stacklab0.itch.io/combo-deck-demo">限手 ↗</a> <a target="_blank" rel="noopener" href="https://lyingdragon.itch.io/puzzletro">消珠 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Poker House 为扑克对局，Dice Combo 主打合骰追高分。样本未核实有限步数、持续加乘改序和递增门槛的组合。" aria-label="M010 · YouTube Playables · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M010 · YouTube Playables · 空缺机会</h3><strong>按序加成与分数门槛</strong><p></p><div>Poker House 为扑克对局，Dice Combo 主打合骰追高分。样本未核实有限步数、持续加乘改序和递增门槛的组合。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/poker-house">扑克 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/dice-combo">合骰 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。查阅公开榜及投放案例，未找到能确认按顺序触发常驻加乘、限手过分数线的游戏。" aria-label="M010 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M010 · TikTok Mini Games · 空缺机会</h3><strong>按序加成与分数门槛</strong><p></p><div>低置信。查阅公开榜及投放案例，未找到能确认按顺序触发常驻加乘、限手过分数线的游戏。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">GameHot 日榜 ↗</a> <a target="_blank" rel="noopener" href="https://rank.gravity-engine.com/tiktok/month/">引力月榜 ↗</a> <a target="_blank" rel="noopener" href="https://www.thepaper.cn/newsDetail_forward_33434613">DataEye 6 月投放周报 ↗</a></div></div></template></td><td class="ws-score"><strong>4/5</strong></td></tr><tr id="M011"><td class="mech-col"><strong>M011</strong><div class="mech-name">一笔画完所有边</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="前者约 8.75 万票，后者约 318 票。已有成熟一笔画和小体量跟进作，未见由过边次序触发加乘。" aria-label="M011 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Single Line: Drawing Puzzle · Draw One Line: Drawing Puzzle</span></button><template><div class="proof"><h3>M011 · CrazyGames · 刚冒头</h3><strong>一笔画完所有边</strong><p>Single Line: Drawing Puzzle · Draw One Line: Drawing Puzzle</p><div>前者约 8.75 万票，后者约 318 票。已有成熟一笔画和小体量跟进作，未见由过边次序触发加乘。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/single-line-drawing-puzzle">一笔画 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/draw-one-line-drawing-puzzle">跟进作 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="约 2.02 万票，要求连续描图且不能重描。Line Connect 则是挪线避交，不能一并计算。" aria-label="M011 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">One Line Draw</span></button><template><div class="proof"><h3>M011 · Poki · 刚冒头</h3><strong>一笔画完所有边</strong><p>One Line Draw</p><div>约 2.02 万票，要求连续描图且不能重描。Line Connect 则是挪线避交，不能一并计算。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/one-line-draw">一笔画 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/line-connect">挪线 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="明确每边只用一次、检查奇偶性并提示死路。有可玩的程序生成版本。" aria-label="M011 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">One Stroke</span></button><template><div class="proof"><h3>M011 · itch.io · 刚冒头</h3><strong>一笔画完所有边</strong><p>One Stroke</p><div>明确每边只用一次、检查奇偶性并提示死路。有可玩的程序生成版本。 <a target="_blank" rel="noopener" href="https://brainboxgames.itch.io/one-stroke">图论关卡 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="Bravestars 作品约 990 万次启动，规则明确不抬笔、不重描。另一款只确认连续连点，属直链近邻。" aria-label="M011 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Single Line Drawing Puzzle · One line only : dot to dot</span></button><template><div class="proof"><h3>M011 · YouTube Playables · 刚冒头</h3><strong>一笔画完所有边</strong><p>Single Line Drawing Puzzle · One line only : dot to dot</p><div>Bravestars 作品约 990 万次启动，规则明确不抬笔、不重描。另一款只确认连续连点，属直链近邻。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/single-line-drawing-puzzle">描边 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/one-line-only-dot-to-dot">连点 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="低置信。12 月 27 日列第 21，标为 Line-Saga，仅确认连线题材。是否每边恰走一次仍需端内核验。" aria-label="M011 · TikTok Mini Games · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Ink Trace Quest</span></button><template><div class="proof"><h3>M011 · TikTok Mini Games · 刚冒头</h3><strong>一笔画完所有边</strong><p>Ink Trace Quest</p><div>低置信。12 月 27 日列第 21，标为 Line-Saga，仅确认连线题材。是否每边恰走一次仍需端内核验。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mg5f9v649liopf1p">连线 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">GameHot 日榜 ↗</a></div></div></template></td><td class="ws-score"><strong>0/5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hits">
+      <h2>实机与视频</h2>
+      <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">全部 (11)</button>
+        <button class="filter-btn" data-filter="overseas">海外原型</button>
+        <button class="filter-btn" data-filter="domestic">国内小游戏</button>
+        <button class="filter-btn" data-filter="poki">Poki / CrazyGames</button>
+        <button class="filter-btn" data-filter="steam">Steam 降维源</button>
+      </div>
+      <div class="hit-grid">
+
+        <article class="hit-card" id="H001" data-region="overseas" data-platforms="appstore googleplay douyin wechat">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H001/cover.jpg" alt="Bus Jam / Car Jam (小车传送带排堵消除)" loading="lazy" />
+            <div class="hit-id-tag">H001 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H001/screen_1.jpg" alt="Bus Jam / Car Jam (小车传送带排堵消除) · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H001/screen_2.jpg" alt="Bus Jam / Car Jam (小车传送带排堵消除) · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="有限槽位排堵匹配 (Color Slot Jam)">M001</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span><span class="chip chip-plat">douyin</span><span class="chip chip-plat">wechat</span></div>
+            <h3>Bus Jam / Car Jam (小车传送带排堵消除)</h3>
+            <p class="loop">点击无遮挡方向箭头车辆驶入有限候车槽，按上方排队乘客颜色依次装满发车并腾出场地与槽位</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>丝滑驶出动画</li><li>连续装满发车节奏</li><li>场地逐步清空的秩序解压感</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>有限暂存槽溢满即失败</li><li>前后车辆路线互相阻挡</li><li>后排乘客/车辆颜色隐藏(盲盒)</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体：</strong><ul><li>抖音小车传送带变体：用环形传送带替代静态候车位，增加动态时机与视觉流动性</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.car.parking.bus.mania.traffic.jam" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="MwACoChe-U0" data-title="Bus Jam / Car Jam (小车传送带排堵消除)">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=MwACoChe-U0" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.car.parking.bus.mania.traffic.jam" target="_blank" rel="noopener">Google Play · Joymaster《Bus Jam: Car Parking Games》固定车位版 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H002" data-region="overseas" data-platforms="appstore googleplay douyin wechat">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H002/cover.jpg" alt="Color Block Jam (华容道色块 + 流沙灌注变体)" loading="lazy" />
+            <div class="hit-id-tag">H002 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H002/screen_1.jpg" alt="Color Block Jam (华容道色块 + 流沙灌注变体) · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H002/screen_2.jpg" alt="Color Block Jam (华容道色块 + 流沙灌注变体) · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="华容道推块 + 物理流沙灌注 (Sliding Block Sand Fill)">M002</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span><span class="chip chip-plat">douyin</span><span class="chip chip-plat">wechat</span></div>
+            <h3>Color Block Jam (华容道色块 + 流沙灌注变体)</h3>
+            <p class="loop">在紧凑棋盘内滑动不同形状色块避开障碍，对齐边界同色管道口后持续灌注流沙至100%消除，在倒计时结束前清空棋盘</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>物理流沙涌入与100%填满进度条</li><li>冰块碎裂与钥匙解锁清脆反馈</li><li>色块消融腾出巨大空间的豁然开朗感</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>全局倒计时压迫感</li><li>卷帘门/冰块/钥匙锁多层解锁顺序</li><li>大块互相卡死造成一念之差</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体：</strong><ul><li>抖音微创新变体：将原版瞬时碎裂改为管道口灌流沙到 100%，大幅拉升 ASMR 视觉解压与停留爽感</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.GybeGames.ColorBlockJam" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="bS3Kjyi5dx0" data-title="Color Block Jam (华容道色块 + 流沙灌注变体)">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=bS3Kjyi5dx0" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.GybeGames.ColorBlockJam" target="_blank" rel="noopener">Google Play · Rollic Games 同色出口原版（未展示流沙变体） ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H003" data-region="overseas" data-platforms="appstore googleplay douyin wechat">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H003/cover.jpg" alt="Pixel Flow! (3D 体素炮台轰碎消除)" loading="lazy" />
+            <div class="hit-id-tag">H003 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H003/screen_1.jpg" alt="Pixel Flow! (3D 体素炮台轰碎消除) · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H003/screen_2.jpg" alt="Pixel Flow! (3D 体素炮台轰碎消除) · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="顺序槽位炮台 + 体素阵列轰碎 (Voxel Cannon Queue)">M003</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span><span class="chip chip-plat">douyin</span><span class="chip chip-plat">wechat</span></div>
+            <h3>Pixel Flow! (3D 体素炮台轰碎消除)</h3>
+            <p class="loop">从下方阵列选择有弹药计数的同色炮台进入有限发射槽，自动连射轰碎上方像素或3D体素模型的外露同色块，逐层剥离直至全清</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>高射速哒哒哒连发打击感</li><li>体素方块成片崩塌炸裂</li><li>3D模型被逐层剥光清空的强迫症极度满足</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>炮台弹药未打完时会占死槽位</li><li>内层颜色被外层遮挡导致槽位卡死</li><li>下层炮台互相遮挡需要提前规划出牌顺序</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体：</strong><ul><li>抖音 3D 体素升级版：将 2D 像素画升级为可旋转/立体感的 3D 体素模型，增强空间剥离与碎裂冲击力</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.loomgames.pixelflow" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="7dHsFWxaZBI" data-title="Pixel Flow! (3D 体素炮台轰碎消除)">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=7dHsFWxaZBI" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.loomgames.pixelflow" target="_blank" rel="noopener">Google Play · Loom Games 像素轨道原版（未展示立体雕塑变体） ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H004" data-region="domestic" data-platforms="wechat">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H004/cover.jpg" alt="打个螺丝" loading="lazy" />
+            <div class="hit-id-tag">H004 · DOMESTIC</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H004/screen_1.jpg" alt="打个螺丝 · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H004/screen_2.jpg" alt="打个螺丝 · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="有限槽位排堵匹配 (Color Slot Jam)">M001</span><span class="chip chip-mech" title="移除支点揭开遮板">M004</span><span class="chip chip-plat">wechat</span></div>
+            <h3>打个螺丝</h3>
+            <p class="loop">拆除外露紧固件按色集三或暂存，移除最后支点令整板脱落，露出下一批可选件</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>同色集齐封盒</li><li>最后一枚支点释放整板</li><li>成片新选项显露</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>异色件占用暂存孔</li><li>目标件藏在板下</li><li>保盒与拆板顺序冲突</li></ul>
+              </div>
+            </div>
+
+            <div class="action-row"><a class="btn btn-play" href="https://game.xiaomi.com/game/62424850" target="_blank" rel="noopener">原站 / 商店 ↗</a><a class="btn btn-video" href="https://www.bilibili.com/video/BV1FxKKzHEZb/" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://game.xiaomi.com/game/62424850" target="_blank" rel="noopener">小米游戏中心 · 广州尊悦安卓版封面与图 1 ↗</a><a class="btn btn-ghost" href="https://www.momorank.com/games/146" target="_blank" rel="noopener">MomoRank · 微信小游戏原版图 2 ↗</a><a class="btn btn-ghost" href="https://www.bilibili.com/video/BV1FxKKzHEZb/" target="_blank" rel="noopener">B 站 · 微信版第 1–11 关（索引已核对，访问返回 412，未验证播放） ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H005" data-region="domestic" data-platforms="wechat douyin">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H005/cover.jpg" alt="抓大鹅" loading="lazy" />
+            <div class="hit-id-tag">H005 · DOMESTIC</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H005/screen_1.jpg" alt="抓大鹅 · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H005/screen_2.jpg" alt="抓大鹅 · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="翻找堆叠物品凑三件">M005</span><span class="chip chip-plat">wechat</span><span class="chip chip-plat">douyin</span></div>
+            <h3>抓大鹅</h3>
+            <p class="loop">翻动叠堆改变遮挡，点取可见物进入有限托盘，任三同物腾格，满盘无消则败</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>翻出最后一件</li><li>三件齐消腾格</li><li>杂物堆逐渐见底</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>不成组的物件分占托盘</li><li>翻动会重新掩埋目标</li><li>轮廓相近难辨</li></ul>
+              </div>
+            </div>
+
+            <div class="action-row"><a class="btn btn-play" href="https://apps.apple.com/cn/app/%E6%8A%93%E5%A4%A7%E9%B9%85/id6475341440" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="mh9yW9zoD4U" data-title="抓大鹅">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=mh9yW9zoD4U" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://apps.apple.com/cn/app/%E6%8A%93%E5%A4%A7%E9%B9%85/id6475341440" target="_blank" rel="noopener">App Store · 蓝飞 iOS 图标与图 2 宣传截图 ↗</a><a class="btn btn-ghost" href="https://www.taptap.cn/review/48812705" target="_blank" rel="noopener">TapTap · 玩家青提涩实机图 1 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H006" data-region="domestic" data-platforms="douyin">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H006/cover.jpg" alt="指尖幻影" loading="lazy" />
+            <div class="hit-id-tag">H006 · DOMESTIC</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H006/screen_1.jpg" alt="指尖幻影 · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H006/screen_2.jpg" alt="指尖幻影 · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="背包装备与波次防守">M006</span><span class="chip chip-plat">douyin</span></div>
+            <h3>指尖幻影</h3>
+            <p class="loop">在有限格内排布或合并装备，以装载组合抵御波次，局中选增益，波间扩容再编排</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>合成升阶腾位</li><li>武器联动清波</li><li>背包扩格</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>异形装备争格</li><li>刷新花费与当波强度</li><li>增益选择依赖现有装备</li></ul>
+              </div>
+            </div>
+
+            <div class="action-row"><a class="btn btn-play" href="https://www.taptap.cn/app/742233" target="_blank" rel="noopener">原站 / 商店 ↗</a><a class="btn btn-video" href="https://www.douyin.com/video/7439685736527383846" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://www.taptap.cn/app/742233" target="_blank" rel="noopener">TapTap · 异界科技官方客户端与图标 ↗</a><a class="btn btn-ghost" href="https://www.taptap.cn/moment/664513579789059972" target="_blank" rel="noopener">TapTap · 官方主线攻略，背包与波次实机图 ↗</a><a class="btn btn-ghost" href="https://www.douyin.com/video/7439685736527383846" target="_blank" rel="noopener">抖音 · 第 19 关激光棒实战（索引已核对，动态页未验证播放） ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H007" data-region="overseas" data-platforms="poki">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H007/cover.jpg" alt="Watermelon Drop" loading="lazy" />
+            <div class="hit-id-tag">H007 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H007/screen_1.jpg" alt="Watermelon Drop · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H007/screen_2.jpg" alt="Watermelon Drop · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="碰撞合成升级">M007</span><span class="chip chip-plat">poki</span></div>
+            <h3>Watermelon Drop</h3>
+            <p class="loop">选横向落点投放物体，同阶接触合大并滚动触发连锁，堆积越界则结束</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>碰撞膨大</li><li>滚落连锁合成</li><li>堆顶骤降</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>异阶夹层</li><li>斜面改变落点</li><li>大件越过杯沿</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体：</strong><ul><li>Suika Game Planet（Steam）沿球面 360° 选投放角度，限时续合可延长奖励，越界后短时回落仍能继续。保留同阶碰撞合大的核心。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://poki.com/en/g/watermelon-drop" target="_blank" rel="noopener">在线试玩 ↗</a><button class="btn btn-video" data-yt="etzVad32w_o" data-title="Watermelon Drop">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=etzVad32w_o" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://poki.com/en/g/watermelon-drop" target="_blank" rel="noopener">Poki · yeqwep 原作封面与浏览器实机截屏 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H008" data-region="overseas" data-platforms="appstore googleplay">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H008/cover.jpg" alt="Block Blast!" loading="lazy" />
+            <div class="hit-id-tag">H008 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H008/screen_1.jpg" alt="Block Blast! · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H008/screen_2.jpg" alt="Block Blast! · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="摆块清除整行整列">M008</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span></div>
+            <h3>Block Blast!</h3>
+            <p class="loop">在空格中自由放置异形块，填满整行或整列得分腾空，余下空间放不进候选块则结束</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>横纵同时贯通</li><li>连消续分</li><li>大片空位复原</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>空格碎片化</li><li>大块无处放置</li><li>当下清线与未来占位冲突</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体：</strong><ul><li>Block Champ（CrazyGames）冰格需二次清线，同线两枚闪电可提前清线。两者只改变局部清除条件。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.block.juggle" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="7euAZSBJoGU" data-title="Block Blast!">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=7euAZSBJoGU" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.block.juggle" target="_blank" rel="noopener">Google Play · Hungry Studio《Block Blast!》商店配图 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H009" data-region="overseas" data-platforms="tiktok googleplay">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H009/cover.jpg" alt="Save The Pets" loading="lazy" />
+            <div class="hit-id-tag">H009 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H009/screen_1.jpg" alt="Save The Pets · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H009/screen_2.jpg" alt="Save The Pets · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="画线限时防护">M009</span><span class="chip chip-plat">tiktok</span><span class="chip chip-plat">googleplay</span></div>
+            <h3>Save The Pets</h3>
+            <p class="loop">手绘屏障改变来袭物的路径，在限定时长内守住目标，缩短线长提高评价</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>画线即成防具</li><li>密集撞击被弹开</li><li>短线守住拿星</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>小缝漏入</li><li>支撑不稳</li><li>长度评价与防护冲突</li></ul>
+              </div>
+            </div>
+
+            <div class="action-row"><a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.bravestars.savethedog.drawgame" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="3S258oWKh9w" data-title="Save The Pets">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=3S258oWKh9w" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.bravestars.savethedog.drawgame" target="_blank" rel="noopener">Google Play · 安卓版封面及图 2，视频为 iOS 版 ↗</a><a class="btn btn-ghost" href="https://ecomdymedia.com/casestudy/save-the-pets-tiktok-mini-games" target="_blank" rel="noopener">Ecomdy · TikTok Mini Games 投放案例与图 1 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H010" data-region="overseas" data-platforms="steam">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H010/cover.jpg" alt="Balatro" loading="lazy" />
+            <div class="hit-id-tag">H010 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H010/screen_1.jpg" alt="Balatro · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H010/screen_2.jpg" alt="Balatro · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="按序加成与分数门槛">M010</span><span class="chip chip-plat">steam</span></div>
+            <h3>Balatro</h3>
+            <p class="loop">以有限出手机会拼出计分组合，叠加常驻修正跨过分数门槛，再改造牌组迎接更高要求</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>效果逐项触发</li><li>倍率跳升</li><li>末手越过门槛</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>手数与弃牌有限</li><li>改造成本</li><li>针对性关卡限制</li></ul>
+              </div>
+            </div>
+
+            <div class="action-row"><a class="btn btn-play" href="https://store.steampowered.com/app/2379780/Balatro/" target="_blank" rel="noopener">原站 / 商店 ↗</a><button class="btn btn-video" data-yt="2n9pkiuSZLU" data-title="Balatro">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=2n9pkiuSZLU" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://store.steampowered.com/app/2379780/Balatro/" target="_blank" rel="noopener">Steam · 商店封面与实机截图，视频为发行预告 ↗</a><a class="btn btn-ghost" href="https://www.playstack.com/news/balatro-5-million-copies-sold/" target="_blank" rel="noopener">Playstack · 发行商销量公告 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H011" data-region="overseas" data-platforms="youtube playgama">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H011/cover.jpg" alt="Single Line Drawing Puzzle" loading="lazy" />
+            <div class="hit-id-tag">H011 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H011/screen_1.jpg" alt="Single Line Drawing Puzzle · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H011/screen_2.jpg" alt="Single Line Drawing Puzzle · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="一笔画完所有边">M011</span><span class="chip chip-plat">youtube</span><span class="chip chip-plat">playgama</span></div>
+            <h3>Single Line Drawing Puzzle</h3>
+            <p class="loop">选择起点连续描完图形，每条边仅能走一次，提前走断剩余路径就要重试</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>沿途点亮轮廓</li><li>末边闭合或收笔</li><li>无回描完成复杂图案</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>起点陷阱</li><li>过早切断桥边</li><li>剩余边无法接续</li></ul>
+              </div>
+            </div>
+
+            <div class="action-row"><a class="btn btn-play" href="https://playgama.com/game/single-line-drawing-puzzle" target="_blank" rel="noopener">在线试玩 ↗</a><button class="btn btn-video" data-yt="bhdSe-wD-uI" data-title="Single Line Drawing Puzzle">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=bhdSe-wD-uI" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://playgama.com/game/single-line-drawing-puzzle" target="_blank" rel="noopener">Playgama · 官方封面、玩法截图和演示视频 ↗</a><a class="btn btn-ghost" href="https://playablesradar.com/game/single-line-drawing-puzzle" target="_blank" rel="noopener">Playables Radar · YouTube 版记录 ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="candidates">
+      <h2>候选排名</h2>
+      <p class="sec-note">保留初筛五项评分，补入平台空缺度，每项 5 分。同分优先考虑 H5 实现。竞品重合风险以本次复核说明为准。</p>
+      <div class="cand-grid">
+
+        <div class="cand-card" id="C001">
+          <div class="cand-top">
+            <span class="chip chip-mech">#1 · C001</span>
+            <span class="score-pill">总分 28/30 · 空缺分 4</span>
+          </div>
+          <h3>Alchemy Cannon Jam (魔药流沙炮台)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M002 (华容道推块 + 流沙灌注)</span>
+            <span><strong>+ B:</strong> M003 (体素炮台连射剥离)</span>
+            <span><strong>+ 皮:</strong> S003 + S004 (炼金流体充能 + 3D/2.5D 体素怪兽拆解)</span>
+          </div>
+          <small>易懂 5 · 爽感 5 · 独创 5 · H5 4 · 平台 5 · 空缺 4</small>
+          <p>拖动下方色块接通同色魔药管。流沙灌至 100% 时，对应炮台连射，击碎上方体素怪兽外露的同色装甲。每剥掉一层，新露出的颜色就会改变下一手该推哪块。</p>
+          <p class="anti-clone">Poki 的 Sand Block Fill 已能拖槽灌满，M003 尚未找到同构作品。CrazyGames 有 Pixel Blast、Pixel Pop，M002 仍缺。让外露甲色反过来决定先推哪一块，比较两条可行路径能否打出不同的破甲连锁。</p>
+          <div class="action-row"></div>
+        </div>
+        <div class="cand-card" id="C005">
+          <div class="cand-top">
+            <span class="chip chip-mech">#2 · C005</span>
+            <span class="score-pill">总分 27/30 · 空缺分 5</span>
+          </div>
+          <h3>Firefly Canals (萤河灯市)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M011 (一笔画完所有边)</span>
+            <span><strong>+ B:</strong> M010 (按序加成与分数门槛)</span>
+            <span><strong>+ 皮:</strong> S010 (萤河灯市)</span>
+          </div>
+          <small>易懂 4 · 爽感 4 · 独创 5 · H5 5 · 平台 4 · 空缺 5</small>
+          <p>划船一笔走完所有水道，每座灯桥首次经过时给灯火加点或翻倍。走完时亮度达标才能点亮全城，下一夜可选择加强一类灯桥。</p>
+          <p class="anti-clone">CrazyGames、Poki、YouTube Playables 均有 M011，一笔画样本未见 M010 的常驻加乘改序。让航线承担排序，先加后乘才能过灯火门槛。用岔口预览解释同图异分，避开 itch.io 已有的牌组与倍率组合。</p>
+          <div class="action-row"></div>
+        </div>
+        <div class="cand-card" id="C003">
+          <div class="cand-top">
+            <span class="chip chip-mech">#3 · C003</span>
+            <span class="score-pill">总分 26/30 · 空缺分 2</span>
+          </div>
+          <h3>Aurora Glasshouse (极光花房)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M008 (摆块清除整行整列)</span>
+            <span><strong>+ B:</strong> M004 (移除支点揭开遮板)</span>
+            <span><strong>+ 皮:</strong> S008 (极光花房)</span>
+          </div>
+          <small>易懂 5 · 爽感 5 · 独创 4 · H5 5 · 平台 5 · 空缺 2</small>
+          <p>在温室亮起的格子里拼彩玻璃。填满一行或一列，光沿线滑到窗框，弹开正对的锁扣。最后一扣松开，窗板翻成花床并开放一片新格。用给定的玻璃打开全部窗板。</p>
+          <p class="anti-clone">CrazyGames、Poki 上 M008 和 M004 都已饱和，Block Champ 已有局部清除变体，Screw Jam Puzzle 也已有玻璃遮挡。仅保留“清线方向决定开哪扇窗、开窗反过来拉长下条线”的双向约束。</p>
+          <div class="action-row"></div>
+        </div>
+        <div class="cand-card" id="C004">
+          <div class="cand-top">
+            <span class="chip chip-mech">#4 · C004</span>
+            <span class="score-pill">总分 26/30 · 空缺分 3</span>
+          </div>
+          <h3>Pearl Tide (潮池育珠)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M007 (碰撞合成升级)</span>
+            <span><strong>+ B:</strong> M009 (画线限时防护)</span>
+            <span><strong>+ 皮:</strong> S009 (潮池育珠场)</span>
+          </div>
+          <small>易懂 5 · 爽感 5 · 独创 5 · H5 3 · 平台 5 · 空缺 3</small>
+          <p>在潮池里画一段短堤，再放下一颗珠子。短堤引导同阶珠子相撞合大，也要挡住随后一波潮水。退潮后旧堤消失，每潮保底能画一笔，本潮合成能给下一笔加长。守住贝床并养成目标珍珠。</p>
+          <p class="anti-clone">Poki 的 Watermelon Drop、Cats Drop 使 M007 竞争激烈，M009 有 Save Dogogo。仍有空间让同一笔短堤先导珠再防浪，合成决定下轮线长。CrazyGames 两项均拥挤，且触控误差会影响两段物理结果。</p>
+          <div class="action-row"></div>
+        </div>
+        <div class="cand-card" id="C002">
+          <div class="cand-top">
+            <span class="chip chip-mech">#5 · C002</span>
+            <span class="score-pill">总分 25/30 · 空缺分 1</span>
+          </div>
+          <h3>Sky Sushi Dispatch (空港回转寿司调度)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M001 (有限槽位排堵匹配)</span>
+            <span><strong>+ B:</strong> M003 (外露层剥离依赖)</span>
+            <span><strong>+ 皮:</strong> S002 + S001 (喵星回转寿司 + 迷你无人机送餐)</span>
+          </div>
+          <small>易懂 5 · 爽感 4 · 独创 5 · H5 5 · 平台 5 · 空缺 1</small>
+          <p>上方是 3D 堆叠的彩色食材塔（仅外层可取），下方是方向受阻的迷你无人机停机坪；放飞无遮挡的同色无人机进入 5 格回转轨道，自动抓取匹配外层食材装盘起飞，兼顾排堵规划与剥层连击爽感。</p>
+          <p class="anti-clone">CrazyGames 的 Pixel Jam Bus Puzzle 已把有限车位、派车顺序与像素图外缘同色取客连起来，M001 饱和且 M003 已出现。Poki 的炮台空缺不足以抵消这组重合。若无人机航线和装盘顺序不改变取材决策，暂缓评审。</p>
+          <div class="action-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skins">
+      <h2>原创视觉主题</h2>
+      <div class="skin-grid">
+
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S001</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>霓虹空港飞行器 (Sky Hangar &amp; Micro-Drones)</h4>
+          <p><strong>风格：</strong>Clean procedural vector / bright toy-like 3D voxel</p>
+          <p><strong>卖点：</strong>零文化壁垒，欧美玩家对航站楼/科幻小飞船/无人机接受度极高，且易用纯几何程序化绘制出高级质感。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S002</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>喵星回转寿司工坊 (Kawaii Sushi Conveyor Cats)</h4>
+          <p><strong>风格：</strong>Soft pastel flat vector + plump geometric sushi &amp; cat ears</p>
+          <p><strong>卖点：</strong>全球通吃的治愈系题材（CrazyGames / Poki 高点击率封面），色彩区分天然极强（三文鱼橙、抹茶绿、玉子黄、金枪鱼红）。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S003</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>体素积木怪兽拆解工厂 (Voxel Toy Monster Factory)</h4>
+          <p><strong>风格：</strong>Three.js glossy matte voxel blocks with soft directional light</p>
+          <p><strong>卖点：</strong>纯程序化 3D 体素无需美术贴图，包体 &lt; 2MB 即可达到极高视觉统一性，极易通过 CrazyGames/Poki QA。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S004</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>炼金流体魔药台 (Neon Alchemy Fluid Lab)</h4>
+          <p><strong>风格：</strong>Dark slate workbench + glowing neon liquid/sand particles in glass tubes</p>
+          <p><strong>卖点：</strong>与“流沙/流体灌注”机制天作之合，暗色桌面衬托高饱和发光流体，截图封面辨识度极强。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S005</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>太空站货运舱调度 (Orbital Cargo Pods)</h4>
+          <p><strong>风格：</strong>Minimalist clean sci-fi (Monument Valley / Mini Motorways palette)</p>
+          <p><strong>卖点：</strong>极简高雅风格在欧美独立游戏圈与 H5 站评分极高，程序化线条与发光轨道代码量极小。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S006</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>治愈系果酱烘焙铺 (Cozy Bakery &amp; Frosting Jam)</h4>
+          <p><strong>风格：</strong>Warm cream palette + glossy frosting/macaron geometric shapes</p>
+          <p><strong>卖点：</strong>强 ASMR 触感联想，在欧美休闲女性向与全年龄段玩家中留存表现优异。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S007</span>
+            <span class="chip chip-plat">domestic_optional</span>
+          </div>
+          <h4>魔性萌龙热梗皮肤 (Domestic Viral Chibi Dragon / Meme Pack)</h4>
+          <p><strong>风格：</strong>High-contrast bouncy cartoon silhouette (original chibi mascot, copyright-safe)</p>
+          <p><strong>卖点：</strong>适配国内抖音/微信短视频传播语境（类似“奶龙”类魔性憨萌吉祥物风格；注意必须做原创角色设计，严禁直接侵权商用 IP）。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S008</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>极光花房 (Aurora Glasshouse)</h4>
+          <p><strong>风格：</strong>靛蓝窗格、薄荷色棱镜、带刻痕的黄铜铰链，遮板翻开后用径向花瓣铺出暖色花床</p>
+          <p><strong>卖点：</strong>取 H008 的整线贯通和 H004 的揭层瞬间。缩成封面仍能看清暗窗翻成花床的变化，格线、铰链和花瓣可用二维路径重复绘制。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S009</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>潮池育珠场 (Tidepool Nursery)</h4>
+          <p><strong>风格：</strong>青绿浅池、弧形白浪、带环纹的渐变贝珠与珊瑚色软堤，阶数同时用纹路和大小表示</p>
+          <p><strong>卖点：</strong>取 H007 的同阶相撞和 H009 的一笔避险。圆形高光和一道弧线即可表现珠子滚向缺口的险情，波纹按圆弧扩散。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S010</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>萤河灯市 (Firefly Canals)</h4>
+          <p><strong>风格：</strong>藏蓝河网、琥珀纸灯与白色萤火，桥头以加号和倍数环区分效果，亮边保留倒影</p>
+          <p><strong>卖点：</strong>取 H011 的轨迹显形和 H010 的依次触发。折线、圆角矩形与低透明度倒影即可画出点亮前后的河岸，运算符无需翻译。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S011</span>
+            <span class="chip chip-plat">domestic_optional</span>
+          </div>
+          <h4>下班出摊车 (After-work Night Market)</h4>
+          <p><strong>风格：</strong>搪瓷盘、格纹台布、蒸汽与手写风价签，用圆角几何和点阵笔画构成夜市小摊</p>
+          <p><strong>卖点：</strong>把 H005 的翻找动作放进夜市备料场景。乱筐和齐整餐盘可同屏对比，适合短视频展示装盘前后，不依赖现成吉祥物。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <h2>判重记录</h2>
+      <p class="sec-note">本轮共核查 12 项。补图沿用已有档案，未重复入库。
+        <a href="2026-12-27_scout_round1.md">查阅原始评分、信源及判重依据 ↗</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>合并或拦截相似度</th></tr></thead>
+        <tbody><tr><td>打个螺丝</td><td>新收录</td><td>H004</td><td>—</td></tr><tr><td>抓大鹅</td><td>新收录</td><td>H005</td><td>—</td></tr><tr><td>指尖幻影</td><td>新收录</td><td>H006</td><td>—</td></tr><tr><td>Watermelon Drop</td><td>新收录</td><td>H007</td><td>—</td></tr><tr><td>Block Blast!</td><td>新收录</td><td>H008</td><td>—</td></tr><tr><td>Save The Pets</td><td>新收录</td><td>H009</td><td>—</td></tr><tr><td>Balatro</td><td>新收录</td><td>H010</td><td>—</td></tr><tr><td>Single Line Drawing Puzzle</td><td>新收录</td><td>H011</td><td>—</td></tr><tr><td>Suika Game Planet</td><td>合并变体</td><td>H007</td><td>0.530</td></tr><tr><td>Block Champ</td><td>合并变体</td><td>H008</td><td>0.613</td></tr><tr><td>Bus Escape: Traffic Jam</td><td>重复拦截</td><td>H001</td><td>0.828</td></tr><tr><td>Cats Drop</td><td>重复拦截</td><td>H007</td><td>0.751</td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <dialog id="lightbox" aria-label="调研详情">
+    <button class="btn btn-ghost modal-close" id="close-modal" autofocus>✕ 关闭</button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.hit-card');
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(c => {
+        const reg = c.dataset.region || '';
+        const plats = c.dataset.platforms || '';
+        let show = true;
+        if (f === 'overseas') show = reg === 'overseas';
+        else if (f === 'domestic') show = reg === 'domestic';
+        else if (f === 'poki') show = plats.includes('poki') || plats.includes('crazygames');
+        else if (f === 'steam') show = plats.includes('steam');
+        c.style.display = show ? '' : 'none';
+      });
+    }));
+
+    const modal = document.getElementById('lightbox');
+    const modalContent = document.getElementById('modal-content');
+    function openModal(...items) {
+      modalContent.replaceChildren(...items);
+      modal.showModal();
+    }
+    document.getElementById('close-modal').onclick = () => modal.close();
+    modal.addEventListener('close', () => modalContent.replaceChildren());
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+    document.querySelectorAll('.evidence').forEach(btn => {
+      btn.onclick = () => openModal(btn.nextElementSibling.content.cloneNode(true));
+    });
+
+    document.querySelectorAll('.zoomable').forEach(img => {
+      if (img.classList.contains('thumb')) {
+        const orient = () => img.parentElement.classList.toggle('wide', img.naturalWidth > img.naturalHeight);
+        if (img.complete) orient();
+        else img.addEventListener('load', orient, {once:true});
+      }
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); img.click(); }
+      };
+      img.onclick = () => {
+        const photo = new Image();
+        photo.src = img.src;
+        photo.alt = img.alt;
+        openModal(photo);
+      };
+    });
+    document.querySelectorAll('.btn-video[data-yt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const player = document.createElement('iframe');
+        player.src = 'https://www.youtube.com/embed/' + btn.dataset.yt + '?autoplay=1';
+        player.title = btn.dataset.title;
+        player.allow = 'autoplay; encrypted-media; fullscreen';
+        openModal(player, btn.nextElementSibling.cloneNode(true));
+      });
+    });
+  </script>
+</body>
+</html>

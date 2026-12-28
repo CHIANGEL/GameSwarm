@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-27T22:50:16Z",
+  "updated_at": "2026-12-28T00:02:34Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -67,7 +67,39 @@
         "C004",
         "C005"
       ],
-      "validation": "VALIDATION OK: 11 mechanics, 11 hits, 11 skins verified."
+      "validation": "VALIDATION OK: 11 mechanics, 11 hits, 11 skins verified.",
+      "html_report": "library/reports/2026-12-27_scout_round1.html",
+      "platform_audit": {
+        "matrix": "library/platform_landscape.json",
+        "cells": 55,
+        "opportunities": 3,
+        "covers": 11,
+        "screenshots": 22,
+        "demos": 11,
+        "reranked_candidates": [
+          "C001",
+          "C005",
+          "C003",
+          "C004",
+          "C002"
+        ],
+        "sampling_note": "核对 CrazyGames 英文站点地图、Poki 20 页目录与分类页、itch.io 浏览器作品及 Playables Radar 的主列表和直链记录。TikTok 取引力引擎榜单、GameHot 同源前 200 名及投放案例，部分只能核到题材，空缺判断置信度低，不参与首选加分。",
+        "spot_check": {
+          "title": "Poki 实测 · Sand Block Fill",
+          "source": "https://poki.com/en/g/sand-block-fill",
+          "observation": "第 1 关把橙槽拖到同色沙口下，橙槽从 0% 灌到 100%，蓝槽仍空。原站已验证灌注动作，炮击联动是候选设计。",
+          "images": [
+            {
+              "path": "library/reports/2026-12-27_evidence/poki_sand_start.jpg",
+              "caption": "移动前 · 两槽均为 0%"
+            },
+            {
+              "path": "library/reports/2026-12-27_evidence/poki_sand_filled.jpg",
+              "caption": "接通后 · 橙槽 100%"
+            }
+          ]
+        }
+      }
     }
   ],
   "projects": []
