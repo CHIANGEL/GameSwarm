@@ -333,7 +333,10 @@
       "workspace_mode": "worktree",
       "status": "dispatched",
       "verdict": "PENDING",
-      "dispatched_at": "2026-12-28T07:43:16Z"
+      "dispatched_at": "2026-12-28T07:43:16Z",
+      "branch": "game/006-pinwheel-harvest",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/006-pinwheel-harvest",
+      "sublead_session_id": "orca_session_id:c1b42f6e-26c2-4ef8-bb7a-2dff1ed3cf31"
     }
   ]
 }
