@@ -1,7 +1,7 @@
 # Greenlight 立项书：`001-alchemy-cannon-jam` — Alchemy Cannon Jam（魔药流沙炮台）
 
 - **Candidate ID**: `C001`
-- **Greenlight Status**: `PENDING_REVIEW`（需创始人明确批准为 `APPROVED` 后方可下发开发）
+- **Greenlight Status**: `APPROVED`（2026-12-28 创始人已批准立项并下发至独立工作区 `game/001-alchemy-cannon-jam`）
 - **综合立项分**: **28 / 30**（目标平台空缺 `4` · 3秒易懂 `5` · 爽感上限 `5` · 防抄袭 `5` · H5程序化 `4` · 海外变现 `5`）
 - **交互式图文评审版**: [pitch.html](pitch.html)
 - **AI 概念视觉资产**: [key_art.jpg](assets/key_art.jpg) · [mockup_gameplay.jpg](assets/mockup_gameplay.jpg) · [asset_sheet.jpg](assets/asset_sheet.jpg)

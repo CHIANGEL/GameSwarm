@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T00:02:34Z",
+  "updated_at": "2026-12-28T00:23:47Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -102,5 +102,16 @@
       }
     }
   ],
-  "projects": []
+  "projects": [
+    {
+      "slug": "001-alchemy-cannon-jam",
+      "title": "Alchemy Cannon Jam",
+      "path": "games/001-alchemy-cannon-jam",
+      "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-28T00:23:47Z"
+    }
+  ]
 }
