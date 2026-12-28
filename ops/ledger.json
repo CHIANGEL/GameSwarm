@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T03:46:43Z",
+  "updated_at": "2026-12-28T05:04:49Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -109,8 +109,8 @@
       "path": "games/001-alchemy-cannon-jam",
       "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "playtest_certified_live",
-      "verdict": "READY_FOR_BOSS",
+      "status": "upgrade_3d_rotatable_voxels",
+      "verdict": "ITERATE_3D_VOXEL",
       "dispatched_at": "2026-12-28T00:23:47Z",
       "branch": "game/001-alchemy-cannon-jam",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam",
