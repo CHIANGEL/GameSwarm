@@ -1,10 +1,12 @@
 {
   "slug": "001-alchemy-cannon-jam",
-  "title": "Alchemy Cannon Jam",
-  "status": "playable",
+  "title": "Juicy Critter Jam",
+  "status": "playtest_certified",
   "created_at": "2026-12-28",
   "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
-  "verdict": "PENDING_BOSS_PLAYTEST",
-  "playtest_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/",
-  "bundle_kb": 75.5
+  "verdict": "READY_FOR_BOSS",
+  "internal_playtest_score": 8.71,
+  "playtest_rounds": 3,
+  "bundle_kb": 104.5,
+  "playtest_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/"
 }

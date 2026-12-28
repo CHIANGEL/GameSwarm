@@ -1,10 +1,11 @@
-import { ALCHEMY_PALETTE, WORKSHOP, type ThemeColorKey } from './theme';
+import { ALCHEMY_PALETTE, CAFE, WOOD, type AlchemyPalette, type ThemeColorKey } from './theme';
 
 type Ctx = CanvasRenderingContext2D;
 type Paint = string | CanvasGradient;
 const TAU = Math.PI * 2;
-const [gold, brass, bronze, umber] = WORKSHOP.brass;
-const glint = '#FFF2BE';
+const [maple, honey, caramel, bark] = WOOD;
+const { ink, inkSoft } = CAFE;
+const white = '#FFFFFF';
 const clamp01 = (n: number) => Math.max(0, Math.min(n, 1));
 
 export interface CrystalTileOptions {
@@ -21,7 +22,7 @@ export interface CannonOptions {
   ammo?: number;
   state?: 'charging' | 'firing' | 'waiting';
   crowded?: boolean;
-  /** Elapsed simulation seconds, for the warning pulse. */
+  /** Elapsed simulation seconds for breathing, charging and the crowded rail. */
   pulseTime?: number;
 }
 
@@ -71,24 +72,42 @@ function ramp(ctx: Ctx, x: number, y: number, x2: number, y2: number,
   return g;
 }
 
-function metal(ctx: Ctx, x: number, y: number, x2: number, y2: number): CanvasGradient {
-  const g = ctx.createLinearGradient(x, y, x2, y2);
-  g.addColorStop(0, bronze);
-  g.addColorStop(0.19, gold);
-  g.addColorStop(0.29, glint);
-  g.addColorStop(0.46, brass);
-  g.addColorStop(0.84, bronze);
-  g.addColorStop(1, umber);
-  return g;
+function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number,
+              paint: Paint, edge?: Paint, width = 1, angle = 0): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, angle, 0, TAU);
+  fill(ctx, paint, edge, width);
 }
 
-function rivet(ctx: Ctx, x: number, y: number, r: number): void {
-  disc(ctx, x, y + r * 0.25, r * 1.15, umber);
-  disc(ctx, x, y, r, ramp(ctx, x, y - r, x, y + r, glint, brass, bronze));
-  disc(ctx, x - r * 0.24, y - r * 0.42, r * 0.25, '#FFFAED');
+// The fruit and character silhouettes are fixed. Parse them only on first use,
+// keeping module imports safe on a host without a Canvas implementation.
+const paths = new Map<string, Path2D>();
+function shape(ctx: Ctx, data: string, paint: Paint | null, edge?: Paint, width = 1): void {
+  let path = paths.get(data);
+  if (!path) {
+    path = new Path2D(data);
+    paths.set(data, path);
+  }
+  if (paint) {
+    ctx.fillStyle = paint;
+    ctx.fill(path);
+  }
+  if (edge) {
+    ctx.strokeStyle = edge;
+    ctx.lineWidth = width;
+    ctx.stroke(path);
+  }
 }
 
-// Workshop lettering also works in a webview with no system fonts.
+function sparkle(ctx: Ctx, x: number, y: number, r: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(r, r);
+  shape(ctx, 'M0 -1 Q.09 -.06 .85 0 Q.09 .06 0 1 Q-.09 .06 -.85 0 Q-.09 -.06 0 -1Z', white);
+  ctx.restore();
+}
+
+// Rounded lettering also works in a webview with no system fonts.
 // Each polyline is a sequence of x,y pairs on an 8 × 12 grid.
 const marks: Record<string, number[][]> = {
   '0': [[2,0, 6,0, 8,2, 8,10, 6,12, 2,12, 0,10, 0,2, 2,0]],
@@ -102,7 +121,8 @@ const marks: Record<string, number[][]> = {
   '8': [[2,6, 0,4, 0,2, 2,0, 6,0, 8,2, 8,4, 6,6, 2,6, 0,8, 0,10, 2,12, 6,12, 8,10, 8,8, 6,6]],
   '9': [[1,12, 4,12, 8,7, 8,2, 6,0, 2,0, 0,2, 0,5, 2,7, 5,7, 8,5]],
   '+': [[0,6, 8,6], [4,2, 4,10]],
-  '%': [[0,12, 8,0], [0,1, 1,2], [7,10, 8,11]],
+  '%': [[0,12, 8,0], [0,1, 0.35,1.5], [7.65,10.5, 8,11]],
+  '?': [[0,2, 2,0, 6,0, 8,2, 8,4, 4,7, 4,8], [4,11.5, 4,12]],
   A: [[0,12, 0,5, 3,0, 5,0, 8,5, 8,12], [0,7, 8,7]],
   B: [[0,0, 6,0, 8,2, 8,4, 6,6, 0,6], [6,6, 8,8, 8,10, 6,12, 0,12, 0,0]],
   C: [[8,2, 6,0, 2,0, 0,2, 0,10, 2,12, 6,12, 8,10]],
@@ -138,12 +158,14 @@ const marks: Record<string, number[][]> = {
   '!': [[4,0, 4,7], [4,11, 4,12]],
 };
 marks.O = marks['0'];
+marks['×'] = marks.X;
 for (const key of Object.keys(marks)) marks[key.toLowerCase()] = marks[key];
 
-/** Centered, engraved small caps for labels and popups. Other scripts use native text. */
+/** Centered small caps for labels and popups. Other scripts use native text. */
 export function drawAlchemyLabel(ctx: Ctx, text: string, x: number, y: number, height: number,
                                  paint: Paint, edge?: Paint, maxWidth = Infinity): void {
-  if (!text || height <= 0) return;
+  if (!text || height <= 0 || maxWidth <= 0) return;
+  if (edge === undefined && paint !== ink && paint !== inkSoft) edge = ink;
   ctx.save();
   ctx.lineJoin = ctx.lineCap = 'round';
   const unit = Math.min(height / 15, maxWidth / (text.length * 12));
@@ -175,68 +197,72 @@ export function drawAlchemyLabel(ctx: Ctx, text: string, x: number, y: number, h
       }
     }
   }
-  if (edge) stroke(ctx, edge, unit * 5.4);
-  stroke(ctx, paint, unit * 2.7);
+  if (edge) stroke(ctx, edge, unit * 5.65);
+  stroke(ctx, paint, unit * 2.85);
   ctx.restore();
 }
 
-function numberBadge(ctx: Ctx, x: number, y: number, r: number, count: number, edge: string): void {
-  disc(ctx, x, y + r * 0.08, r * 1.12, '#091223');
-  disc(ctx, x, y, r, ramp(ctx, x, y - r, x, y + r, '#415676', '#132138'), edge, r * 0.11);
-  drawAlchemyLabel(ctx, String(count), x, y, r * 1.14, '#FFFFFF', undefined, r * 1.65);
+function numberBadge(ctx: Ctx, x: number, y: number, r: number, count: number): void {
+  const text = String(count);
+  const w = r * (text.length > 1 ? 2.34 : 1.95);
+  panel(ctx, x - w / 2, y - r * 0.86, w, r * 1.92, r * 0.73, '#C67932', ink, r * 0.16);
+  panel(ctx, x - w * 0.48, y - r * 0.86, w * 0.96, r * 1.65, r * 0.66,
+    ramp(ctx, x, y - r, x, y + r, '#FFFFCF', '#FFDB66', '#FFAB32'));
+  drawAlchemyLabel(ctx, text, x, y - r * 0.04, r * 1.2, ink, undefined, w * 0.85);
 }
 
 export function drawAlchemyRune(ctx: Ctx, colorKey: ThemeColorKey, cx: number, cy: number,
                                 size: number, alpha = 1): void {
+  if (size <= 0 || alpha <= 0) return;
   const p = ALCHEMY_PALETTE[colorKey];
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(size / 100, size / 100);
   ctx.globalAlpha *= clamp01(alpha);
   ctx.lineJoin = ctx.lineCap = 'round';
-  const enamel = ramp(ctx, 0, -45, 0, 48, '#FFFFFF', p.light);
-  ctx.beginPath();
-  switch (p.rune) {
-    case 'diamond':
-      for (const r of [46, 21]) {
-        ctx.moveTo(0, -r);
-        ctx.lineTo(r * 0.89, 0);
-        ctx.lineTo(0, r);
-        ctx.lineTo(-r * 0.89, 0);
-        ctx.closePath();
+  switch (colorKey) {
+    case 'red':
+      ctx.rotate(0.38);
+      shape(ctx, 'M0 -28 C-35 -38 -54 -10 -24 30 Q0 66 24 30 C54 -10 35 -38 0 -28Z',
+        ramp(ctx, -20, -27, 17, 40, '#FFB5AB', '#FF5360', '#DF223E'), p.deep, 5.8);
+      shape(ctx, 'M-28 -7 Q-26 -17 -18 -18', null, '#FFF5E2', 5);
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3 - row; col++) {
+          oval(ctx, (col - 1 + row / 2) * 16, row * 14, 2.8, 4.3, '#FFE7D7');
+        }
       }
-      stroke(ctx, p.deep, 15);
-      stroke(ctx, enamel, 7);
+      shape(ctx, 'M-2 -32 Q-12 -57 -18 -46 Q-20 -42 -12 -35 Q-37 -41 -31 -32 Q-27 -24 -14 -23 Q-21 -12 -12 -13 Q-3 -14 2 -23 Q17 -13 24 -19 Q27 -22 17 -29 Q37 -37 27 -40 Q16 -43 4 -34Z',
+        ramp(ctx, 0, -45, 0, -16, '#D8FD6F', '#55B535'), '#355921', 4.8);
       break;
-    case 'leaf':
-      ctx.moveTo(-30, 30);
-      ctx.bezierCurveTo(-52, -17, -9, -37, 43, -43);
-      ctx.bezierCurveTo(39, 12, 18, 47, -30, 30);
-      fill(ctx, enamel, p.deep, 6);
-      ctx.beginPath();
-      ctx.moveTo(-40, 44);
-      ctx.quadraticCurveTo(-18, 8, 22, -21);
-      stroke(ctx, p.deep, 6);
-      break;
-    case 'droplet':
-      ctx.moveTo(0, -47);
-      ctx.bezierCurveTo(9, -26, 35, -6, 35, 12);
-      ctx.bezierCurveTo(35, 58, -35, 58, -35, 12);
-      ctx.bezierCurveTo(-35, -6, -9, -26, 0, -47);
-      fill(ctx, enamel, p.deep, 6);
-      ctx.beginPath();
-      ctx.moveTo(-19, 13);
-      ctx.quadraticCurveTo(-16, 29, 1, 29);
-      stroke(ctx, p.dark, 6);
-      disc(ctx, 12, 4, 8, '#FFFFFF');
-      break;
-    case 'star':
-      for (let i = 0; i < 16; i++) {
-        const r = i % 2 ? 22 : i % 4 ? 37 : 51;
-        ctx.lineTo(Math.cos(i * TAU / 16) * r, Math.sin(i * TAU / 16) * r);
+    case 'green':
+      ctx.rotate(0.58);
+      oval(ctx, 0, 0, 39, 46, '#84D737', p.deep, 5.4);
+      oval(ctx, 0, 0, 32, 39, ramp(ctx, 0, -38, 0, 39, '#EBFD99', '#B4E64F'));
+      for (let i = 0; i < 12; i++) {
+        const a = i * TAU / 12;
+        oval(ctx, Math.cos(a) * 21, Math.sin(a) * 26, 4.8, 2.5, ink, undefined, 1, a);
       }
-      ctx.closePath();
-      fill(ctx, enamel, p.deep, 6);
+      oval(ctx, 0, 0, 13, 17, '#FFFBC1');
+      shape(ctx, 'M-31 -13 Q-27 -27 -16 -32', null, '#FFFFFFA6', 4.2);
+      break;
+    case 'blue':
+      ctx.rotate(-0.24);
+      oval(ctx, 0, 4, 42, 41, ramp(ctx, -14, -32, 14, 42, '#ADD9FF', '#5484EC', '#3440B8'), p.deep, 5.4);
+      shape(ctx, 'M-22 -19 Q-27 -27 -13 -28 L-10 -37 Q-9 -44 1 -38 L8 -35 Q26 -43 23 -30 L21 -25 Q36 -14 20 -13 L12 -13 Q5 -1 -3 -12 L-6 -16Z',
+        '#3965BB', p.deep, 4.4);
+      oval(ctx, 3, -25, 9, 5, p.deep);
+      oval(ctx, -24, -4, 5.1, 9, '#F5FCFF', undefined, 1, 0.46);
+      disc(ctx, -15, -12, 2.5, white);
+      shape(ctx, 'M7 34 Q21 32 29 20', null, '#729BFF', 4);
+      break;
+    case 'amber':
+      shape(ctx, 'M-33 17 C-27 6 -36 -16 -15 -28 C2 -39 32 -29 36 -6 C41 26 9 48 -25 41 Q-51 34 -33 17Z',
+        ramp(ctx, -20, -30, 20, 36, '#FFF697', '#FFD12D', '#FF9E14'), p.deep, 5.5);
+      shape(ctx, 'M4 -29 Q-1 -43 -8 -43', null, inkSoft, 5.2);
+      shape(ctx, 'M4 -30 Q24 -56 43 -30 Q24 -18 4 -30Z',
+        ramp(ctx, 10, -42, 28, -24, '#C6F469', '#58C549'), '#3E6119', 4.8);
+      shape(ctx, 'M-22 -3 Q-21 -16 -9 -19', null, '#FFFFDE', 5.6);
+      sparkle(ctx, 12, 9, 12);
       break;
   }
   ctx.restore();
@@ -249,47 +275,68 @@ export function drawCrystalTile(ctx: Ctx, x: number, y: number, size: number,
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 100, size / 100);
+  ctx.lineCap = ctx.lineJoin = 'round';
 
-  // Extend connected bevels past the clip. Only the exterior contour gets a rim.
-  const left = opts.connectLeft ? -16 : 3;
-  const top = opts.connectTop ? -16 : 3;
-  const right = opts.connectRight ? 116 : 97;
-  const bottom = opts.connectBottom ? 120 : 97;
-  const w = right - left;
-  const h = bottom - top;
+  // A shared edge runs past the clip, including the entire corner radius.
+  // Both faces reach the same solid hue at the join, even in a vertical stack.
+  const line = Math.min(6, 180 / size);
+  const inset = line * 0.5 + 0.68;
+  const left = opts.connectLeft ? -30 : inset;
+  const top = opts.connectTop ? -30 : inset;
+  const right = opts.connectRight ? 130 : 100 - inset;
+  const bottom = opts.connectBottom ? 130 : 100 - inset;
+  const w = right - left, h = bottom - top;
+  // Let perpendicular outlines meet at the inside corner of an L or T.
+  const bleed = inset + line / 2;
+  const x0 = opts.connectLeft ? -bleed : 0, y0 = opts.connectTop ? -bleed : 0;
   ctx.beginPath();
-  const bleed = Math.min(4, 100 / size);
-  ctx.rect(-bleed, -bleed, 100 + bleed * 2, 100 + bleed * 2);
+  // The union is a cross. Never paint into an empty diagonal cell.
+  ctx.rect(x0, 0, 100 - x0 + (opts.connectRight ? bleed : 0), 100);
+  ctx.rect(0, y0, 100, 100 - y0 + (opts.connectBottom ? bleed : 0));
   ctx.clip();
-  panel(ctx, left, top + 3, w, h - 1, 14, p.deep, '#09111F', 2);
-  panel(ctx, left, top, w, h - 6, 13, ramp(ctx, 0, top, 0, bottom - 5, p.light, p.main, p.dark), p.deep, 2);
-  const face = ramp(ctx, 0, 8, 0, 84, opts.connectTop ? p.main : p.light, p.main,
-    opts.connectBottom ? p.main : p.dark);
-  panel(ctx, left + 6, top + 6, w - 12, h - 19, 8, face, 'rgba(255,255,255,0.23)', 1.5);
+  drawRoundedRect(ctx, left, top, w, h, 19);
+  // Only the rim needs the extra reach. Avoid stacking two translucent
+  // faces in the overlap, which would leave a visible stripe at every join.
+  stroke(ctx, ink, line);
+  ctx.beginPath();
+  ctx.rect(-0.4, -0.4, 100.8, 100.8);
+  ctx.clip();
+  drawRoundedRect(ctx, left + line / 2, top + line / 2, w - line, h - line, 19 - line / 2);
+  fill(ctx, p.main + 'F3');
+  // Keep the glow local to each cell. It fades out at connected edges even
+  // when only one neighbor has an exposed top or bottom.
+  ctx.save();
+  ctx.clip();
   if (!opts.connectTop) {
-    ctx.beginPath();
-    ctx.moveTo(left + 5, 12);
-    ctx.quadraticCurveTo(left + 7, 5, left + 15, 5);
-    ctx.lineTo(right - 13, 5);
-    stroke(ctx, 'rgba(255,255,255,0.78)', 2.8);
-    if (!opts.connectLeft) {
-      ctx.beginPath();
-      ctx.moveTo(7, 14);
-      ctx.lineTo(15, 6);
-      ctx.lineTo(39, 7);
-      ctx.lineTo(11, 31);
-      fill(ctx, 'rgba(255,255,255,0.34)');
-    }
+    const light = ctx.createRadialGradient(50, 0, 1, 50, 0, 50);
+    light.addColorStop(0, p.light);
+    light.addColorStop(1, p.light + '00');
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, 100, 50);
   }
-  if (!opts.connectBottom && !opts.connectRight) {
-    ctx.beginPath();
-    ctx.moveTo(right - 3, 73);
-    ctx.lineTo(right - 4, 85);
-    ctx.lineTo(right - 12, 91);
-    ctx.lineTo(right - 34, 91);
-    fill(ctx, 'rgba(255,255,255,0.14)');
+  if (!opts.connectBottom) {
+    const shade = ctx.createRadialGradient(50, 100, 1, 50, 100, 50);
+    shade.addColorStop(0, p.dark);
+    shade.addColorStop(1, p.dark + '00');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 50, 100, 50);
   }
-  if (opts.showRune !== false) drawAlchemyRune(ctx, colorKey, 50, opts.connectBottom ? 50 : 47, 50, 0.94);
+  ctx.restore();
+  drawRoundedRect(ctx, left + 3.6, top + 3, w - 7.2, h - 11, 15.5);
+  stroke(ctx, '#FFFFFF57', 2.6);
+  const core = ctx.createRadialGradient(50, 49, 2, 50, 49, 45);
+  core.addColorStop(0, '#FFFBE98C');
+  core.addColorStop(1, '#FFFFFF00');
+  disc(ctx, 50, 49, 45, core);
+  if (!opts.connectTop && !opts.connectLeft) {
+    shape(ctx, 'M11 26 Q11 11 26 11 L37 11', null, '#FFFFFFEB', 6.3);
+    disc(ctx, 46, 11, 2.7, white);
+  }
+  if (!opts.connectBottom) {
+    shape(ctx, 'M8 79 Q50 90 92 79 C83 95 17 95 8 79Z', '#FFFFFF43');
+    if (!opts.connectRight) shape(ctx, 'M76 87 Q87 87 88 78', null, '#FFFFFF8C', 3.8);
+  }
+  if (opts.showRune !== false) drawAlchemyRune(ctx, colorKey, 50, 49, 61);
   ctx.restore();
 }
 
@@ -306,8 +353,8 @@ function fracture(ctx: Ctx, x: number, y: number, angle: number, length: number)
   ctx.moveTo(length * 0.35, 3);
   ctx.lineTo(length * 0.44, 12);
   ctx.lineTo(length * 0.59, 17);
-  stroke(ctx, 'rgba(9,44,77,0.58)', 4.5);
-  stroke(ctx, '#EBFFFF', 2);
+  stroke(ctx, ink, 5.2);
+  stroke(ctx, '#FFFDED', 1.9);
   ctx.restore();
 }
 
@@ -316,27 +363,40 @@ export function drawIceOverlay(ctx: Ctx, x: number, y: number, size: number, ice
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 100, size / 100);
-  const ice = ramp(ctx, 12, 0, 88, 100, '#D6FAFFEB', '#69C2EB8C', '#BDECFEE0');
-  panel(ctx, 3, 3, 94, 94, 14, ice, '#D1F9FF', 4);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  panel(ctx, 3, 3, 94, 94, 17,
+    ramp(ctx, 8, 0, 92, 100, '#E3FDFFAB', '#A0EFFF49', '#86DEFF8C'), '#358EC2', 4);
+  panel(ctx, 7, 7, 86, 86, 13, '#00000000', '#E2FFFFED', 3.6);
   ctx.save();
   ctx.clip();
-  ctx.beginPath();
-  ctx.moveTo(-8, 56);
-  ctx.lineTo(64, -8);
-  ctx.lineTo(91, -8);
-  ctx.lineTo(-8, 80);
-  fill(ctx, 'rgba(255,255,255,0.3)');
-  ctx.beginPath();
-  ctx.moveTo(9, 91);
-  ctx.lineTo(93, 14);
-  stroke(ctx, '#E8FDFF7A', 4);
-  drawRoundedRect(ctx, 10, 10, 80, 80, 9);
-  stroke(ctx, '#FFFFFF96', 1.6);
-  fracture(ctx, 16, 1, 1.04, 54);
-  fracture(ctx, 99, 28, 2.88, 48);
-  fracture(ctx, 27, 97, -1.16, 52);
+  shape(ctx, 'M0 6H62L22 17L7 55Z M102 1V64L84 24L64 5Z M4 97V56L19 83L44 96Z', '#D9FBFFDD');
+  shape(ctx, 'M7 86L19 71L15 60L27 48M19 71L32 68M89 11L74 22L78 31L72 37', null, '#F5FFFFDF', 2.6);
+  shape(ctx, 'M13 41L43 11H54L11 54Z', '#FFFFFF42');
+  sparkle(ctx, 82, 17, 12);
+  sparkle(ctx, 16, 78, 8);
   ctx.restore();
-  numberBadge(ctx, 79, 79, 21, iceCount, '#BDEBFF');
+  disc(ctx, 81, 81, 16.5, '#146298', '#E9FFFF', 3.4);
+  drawAlchemyLabel(ctx, String(iceCount), 81, 81, 20, white, '#084872');
+  ctx.restore();
+}
+
+export function drawAxisLock(ctx: Ctx, cx: number, cy: number, cell: number, vertical: boolean): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (vertical) ctx.rotate(Math.PI / 2);
+  ctx.scale(cell / 100, cell / 100);
+  ctx.lineJoin = 'round';
+  for (const side of [-1, 1]) {
+    // Keep the broad ends clear of the ammo and frost counters in opposite corners.
+    const offset = vertical ? side * 5 : 0;
+    ctx.beginPath();
+    ctx.moveTo(47 * side, offset);
+    ctx.lineTo(29 * side, offset - 13);
+    ctx.lineTo(32 * side, offset);
+    ctx.lineTo(29 * side, offset + 13);
+    ctx.closePath();
+    fill(ctx, '#FFF5DA', ink, 3);
+  }
   ctx.restore();
 }
 
@@ -345,20 +405,20 @@ export function drawKeyBadge(ctx: Ctx, cx: number, cy: number, radius: number): 
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(radius / 50, radius / 50);
-  disc(ctx, 0, 3, 49, umber, '#231826', 4);
-  disc(ctx, 0, 0, 48, metal(ctx, -25, -36, 20, 47), glint, 3);
-  disc(ctx, 0, 0, 39, ramp(ctx, 0, -39, 0, 39, bronze, brass), umber, 2);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  disc(ctx, 0, 1, 47, ramp(ctx, 0, -45, 0, 47, '#FFFCD1', '#FFE374', '#F39D29'), ink, 6);
+  disc(ctx, 0, 0, 39, '#FFF7CB', '#E59D34', 3);
   ctx.rotate(Math.PI / 4);
-  ctx.lineJoin = ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.arc(0, -16, 13, 0, TAU);
   ctx.moveTo(0, -3);
-  ctx.lineTo(0, 30);
-  ctx.lineTo(12, 30);
-  ctx.moveTo(0, 17);
-  ctx.lineTo(9, 17);
-  stroke(ctx, umber, 14);
-  stroke(ctx, glint, 8);
+  ctx.lineTo(0, 29);
+  ctx.lineTo(13, 29);
+  ctx.moveTo(0, 15);
+  ctx.lineTo(10, 15);
+  stroke(ctx, ink, 16);
+  stroke(ctx, '#FFA51C', 8.5);
+  shape(ctx, 'M-9 -18 Q-6 -28 4 -26 M-1 1 V26', null, '#FFF899', 3.5);
   ctx.restore();
 }
 
@@ -367,53 +427,55 @@ export function drawPadlockBadge(ctx: Ctx, cx: number, cy: number, radius: numbe
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(radius / 50, radius / 50);
-  ctx.beginPath();
-  ctx.moveTo(-23, -1);
-  ctx.lineTo(-23, -22);
-  ctx.arc(0, -22, 23, Math.PI, TAU);
-  ctx.lineTo(23, -1);
-  stroke(ctx, '#1B1720', 19);
-  stroke(ctx, metal(ctx, -30, 0, 30, 0), 12);
-  panel(ctx, -41, -8, 82, 56, 10, umber, '#1B1720', 5);
-  panel(ctx, -40, -10, 80, 53, 8, ramp(ctx, -10, -10, 8, 43, glint, brass, bronze), gold, 3);
-  disc(ctx, 0, 10, 10, '#322333');
-  ctx.beginPath();
-  ctx.moveTo(0, 6);
-  ctx.lineTo(9, 32);
-  ctx.lineTo(-9, 32);
-  fill(ctx, '#322333');
+  shape(ctx, 'M-23 0 V-17 C-23 -50 23 -50 23 -17 V0', null, ink, 19);
+  shape(ctx, 'M-23 0 V-17 C-23 -50 23 -50 23 -17 V0', null,
+    ramp(ctx, -23, -29, 23, 0, '#FFF9D9', '#FFC04A', '#E29034'), 10);
+  panel(ctx, -42, -10, 84, 56, 15,
+    ramp(ctx, 0, -10, 0, 46, '#FFF0A6', '#FFB73C', '#D97727'), ink, 6);
+  panel(ctx, -32, -3, 30, 6, 3, '#FFFEDA');
+  disc(ctx, 0, 14, 10, ink);
+  panel(ctx, -6, 14, 12, 20, 4, ink);
   ctx.restore();
 }
 
-/** The outside of the frame follows the supplied rectangle. */
+/** The outside of the tray follows the supplied rectangle. Keep its center clear. */
 export function drawBrassFrame(ctx: Ctx, x: number, y: number, w: number, h: number, thickness: number): void {
   const t = Math.min(thickness, w / 6, h / 6);
   if (t <= 0) return;
   ctx.save();
   ctx.translate(x, y);
-  drawRoundedRect(ctx, t / 2, t / 2, w - t, h - t, t * 0.95);
-  stroke(ctx, umber, t);
-  stroke(ctx, ramp(ctx, 0, 0, 0, h, gold, bronze, brass), t * 0.8);
-  drawRoundedRect(ctx, t * 0.25, t * 0.25, w - t * 0.5, h - t * 0.5, t * 1.2);
-  stroke(ctx, '#FFF0BCA8', t * 0.1);
-  drawRoundedRect(ctx, t * 0.87, t * 0.87, w - t * 1.74, h - t * 1.74, t * 0.58);
-  stroke(ctx, bronze, t * 0.13);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const rim = (inset: number, width: number, paint: Paint, dy = 0) => {
+    const d = inset * t;
+    drawRoundedRect(ctx, d, d + dy * t, w - d * 2, h - d * 2, 1.84 * t - d);
+    stroke(ctx, paint, t * width);
+  };
+  rim(0.5, 1.06, '#9147263D', 0.42);
+  rim(0.5, 0.98, bark, 0.2);
+  rim(0.5, 0.8, ramp(ctx, 0, 0, 0, h, honey, caramel), 0.21);
+  rim(0.5, 1, bark);
+  rim(0.5, 0.78, ramp(ctx, 0, 0, 0, h, '#FFF1C7', maple, honey));
+  rim(0.77, 0.22, '#BE764461');
+  rim(0.69, 0.08, '#FFF9DEB5');
+  rim(0.21, 0.12, '#FFFBE4D9');
 
-  for (let i = 0; i < 4; i++) {
+  // Small, interrupted grain lines follow the rails of the carved wood.
+  for (let side = 0; side < 4; side++) {
     ctx.save();
-    ctx.translate(i & 1 ? w : 0, i & 2 ? h : 0);
-    ctx.scale(i & 1 ? -t : t, i & 2 ? -t : t);
-    ctx.beginPath();
-    ctx.moveTo(0.61, 2.75);
-    ctx.lineTo(0.61, 1.54);
-    ctx.arcTo(0.61, 0.61, 1.54, 0.61, 0.93);
-    ctx.lineTo(2.75, 0.61);
-    stroke(ctx, '#241E29', 1.22);
-    stroke(ctx, '#443742', 1.04);
-    stroke(ctx, metal(ctx, 0, 0, 1.3, 1.3), 0.78);
-    rivet(ctx, 0.9, 0.9, 0.25);
-    rivet(ctx, 2.28, 0.59, 0.18);
-    rivet(ctx, 0.59, 2.28, 0.18);
+    ctx.translate(side === 1 || side === 2 ? w : 0, side >= 2 ? h : 0);
+    ctx.rotate(side * Math.PI / 2);
+    const span = (side % 2 ? h : w) / t - 4;
+    ctx.translate(2 * t, 0);
+    ctx.scale(t, t);
+    for (let dx = 0; dx + 1.7 < span; dx += 5.4) {
+      const length = Math.min(span - dx, 4.6);
+      ctx.beginPath();
+      ctx.moveTo(dx, 0.49);
+      ctx.bezierCurveTo(dx + length * 0.34, 0.31, dx + length * 0.38, 0.67, dx + length, 0.44);
+      ctx.moveTo(dx + length * 0.32, 0.38);
+      ctx.quadraticCurveTo(dx + length * 0.49, 0.32, dx + length * 0.77, 0.43);
+      stroke(ctx, '#AC633740', 0.052);
+    }
     ctx.restore();
   }
   ctx.restore();
@@ -424,7 +486,13 @@ const py = (p: PipePoint) => 'y' in p ? p.y : p[1];
 
 // Use the same rounded centerline for length, liquid meniscus and badge placement.
 // Truncate the last segment precisely, including when the head is inside a bend.
-function pipePath(points: readonly PipePoint[], radius: number, limit = Infinity) {
+function pipePath(points: readonly PipePoint[], radius: number, limit = Infinity,
+                  fizz?: { width: number; time: number; rings: Path2D; foam: Path2D }) {
+  const maxBubbles = 160;
+  const phase = fizz ? fizz.time * 3 : 0;
+  const spacing = fizz ? Math.max(fizz.width * 0.52, limit / maxBubbles) : 0;
+  const first = Math.ceil(-phase);
+  let emitted = 0;
   const path = new Path2D();
   let x = px(points[0]);
   let y = py(points[0]);
@@ -434,8 +502,27 @@ function pipePath(points: readonly PipePoint[], radius: number, limit = Infinity
     const distance = Math.hypot(tx - x, ty - y);
     if (!distance || length >= limit) return;
     const step = Math.min(limit - length, distance);
-    x += (tx - x) * step / distance;
-    y += (ty - y) * step / distance;
+    const dx = (tx - x) / distance, dy = (ty - y) / distance;
+    if (fizz) {
+      // Advance along arc length, offsetting across the local tube normal.
+      // Each bubble keeps its own size and lane as it rounds a corner.
+      const { width, time, rings, foam } = fizz;
+      const end = (length + step) / spacing - phase;
+      for (; emitted < maxBubbles && first + emitted <= end; emitted++) {
+        const index = first + emitted;
+        const offset = (phase + index) * spacing - length;
+        const side = Math.sin(index * 4.13 + time * 2) * width * 0.21;
+        const r = width * (0.067 + 0.026 * Math.sin(index * 1.46));
+        if (length + offset < r || length + offset + r > limit) continue;
+        const cx = x + dx * offset - dy * side;
+        const cy = y + dy * offset + dx * side;
+        const bubbles = index % 3 ? foam : rings;
+        bubbles.moveTo(cx + r, cy);
+        bubbles.arc(cx, cy, r, 0, TAU);
+      }
+    }
+    x += dx * step;
+    y += dy * step;
     length += step;
     path.lineTo(x, y);
   }
@@ -467,29 +554,22 @@ function collar(ctx: Ctx, p: PipePoint, other: PipePoint, width: number): void {
   ctx.translate(px(p), py(p));
   ctx.rotate(Math.atan2(py(other) - py(p), px(other) - px(p)));
   ctx.scale(width / 20, width / 20);
-  panel(ctx, -5, -13, 12, 26, 4, metal(ctx, 0, -13, 0, 13), umber, 1.6);
-  panel(ctx, -3, -12, 2, 24, 1, '#FFF0BD80');
-  panel(ctx, 4, -11, 2, 22, 1, '#5B3E1680');
+  panel(ctx, -4.5, -12.7, 10, 25.4, 4.1,
+    ramp(ctx, 0, -13, 0, 13, '#FFF1B9', maple, caramel), bark, 1.5);
+  panel(ctx, -2.4, -10.5, 2, 12.6, 1, '#FFFBE6DE');
   ctx.restore();
 }
 
 function fullBadge(ctx: Ctx, x: number, y: number, width: number): void {
   ctx.save();
   ctx.translate(x, y);
-  const scale = Math.max(0.66, width / 19);
+  ctx.rotate(0.095);
+  const scale = Math.max(0.72, Math.min(1.35, width / 19));
   ctx.scale(scale, scale);
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-27, -12);
-  ctx.lineTo(27, -12);
-  ctx.lineTo(34, 0);
-  ctx.lineTo(27, 12);
-  ctx.lineTo(-27, 12);
-  ctx.lineTo(-34, 0);
-  ctx.closePath();
-  fill(ctx, ramp(ctx, 0, -12, 0, 12, '#F05F42', '#8B1825'), umber, 6);
-  stroke(ctx, metal(ctx, 0, -14, 0, 14), 3.8);
-  drawAlchemyLabel(ctx, '100%', 0, 0, 14, glint, '#68182A');
+  panel(ctx, -29, -13, 58, 27, 9, '#D87B27', ink, 2);
+  panel(ctx, -28, -12, 56, 23.5, 8, ramp(ctx, 0, -12, 0, 11, '#FFF3A0', '#FFD350', '#FFB042'));
+  panel(ctx, -23, -10, 20, 2, 1, '#FFFFDF');
+  drawAlchemyLabel(ctx, '100%', 0, -0.4, 14.8, white, ink);
   ctx.restore();
 }
 
@@ -510,38 +590,38 @@ export function drawGlassPipe(ctx: Ctx, points: readonly PipePoint[], width: num
     ctx.strokeStyle = color;
     ctx.stroke(path);
   };
-  stripe(tube.path, '#060E1FD9', 1.16);
-  stripe(tube.path, '#BDDDF093', 1.02);
-  stripe(tube.path, '#112841AC', 0.87);
-  stripe(tube.path, '#C8E8F329', 0.62);
+  stripe(tube.path, '#31516EBD', 1.12);
+  stripe(tube.path, '#DBF5FEAF', 0.96);
+  stripe(tube.path, '#8BB3CE77', 0.76);
+  stripe(tube.path, '#F4FCFFB8', 0.56);
   if (ratio > 0) {
-    const liquid = ratio === 1 ? tube : pipePath(points, bend, tube.length * ratio);
+    const rings = new Path2D(), foam = new Path2D();
+    const liquid = pipePath(points, bend, tube.length * ratio, { width, time: pulseTime, rings, foam });
     ctx.save();
-    if (isLocked) ctx.globalAlpha *= 0.4;
-    ctx.shadowColor = p.glow;
-    ctx.shadowBlur = width * (0.72 + 0.15 * Math.sin(pulseTime * 6));
-    stripe(liquid.path, p.dark, 0.78);
-    stripe(liquid.path, p.main, 0.6);
-    ctx.shadowBlur = 0;
-    stripe(liquid.path, p.light, 0.28);
-    ctx.setLineDash([width * 0.04, width * 0.61]);
-    ctx.lineDashOffset = -width * pulseTime * 3;
-    ctx.lineCap = 'round';
-    stripe(liquid.path, '#FFFCEBD9', 0.12);
-    if (ratio < 1) disc(ctx, liquid.x, liquid.y, width * 0.29, '#FCFFF1');
+    ctx.globalAlpha *= isLocked ? 0.4 : 0.93;
+    stripe(liquid.path, p.dark, 0.81);
+    stripe(liquid.path, p.main, 0.69);
+    stripe(liquid.path, p.light + '91', 0.4);
+    stripe(rings, '#FFFCF3E8', 0.045);
+    ctx.fillStyle = '#FFFFFFD9';
+    ctx.fill(foam);
+    if (ratio < 1) {
+      disc(ctx, liquid.x, liquid.y, width * 0.35, p.light, p.dark, width * 0.04);
+      disc(ctx, liquid.x - width * 0.12, liquid.y - width * 0.12, width * 0.09, white);
+    }
     ctx.restore();
   }
   ctx.save();
-  ctx.translate(-0.23 * width, -0.23 * width);
-  stripe(tube.path, '#FFFFFF96', 0.09);
+  ctx.translate(-0.24 * width, -0.24 * width);
+  stripe(tube.path, '#FFFFFFC7', 0.105);
   ctx.translate(0.55 * width, 0.55 * width);
-  stripe(tube.path, '#E4F9FF50', 0.045);
+  stripe(tube.path, '#FFFFFF96', 0.05);
   ctx.restore();
 
   const last = points.length - 1;
   collar(ctx, points[0], points[1], width);
   collar(ctx, points[last], points[last - 1], width);
-  if (isLocked || (showFullBadge && ratio === 1 && tube.length > width * 3.5)) {
+  if (isLocked || (showFullBadge && ratio === 1)) {
     const mid = pipePath(points, bend, tube.length / 2);
     if (isLocked) drawPadlockBadge(ctx, mid.x, mid.y, Math.max(10, width * 0.85));
     else fullBadge(ctx, mid.x, mid.y, width);
@@ -549,104 +629,202 @@ export function drawGlassPipe(ctx: Ctx, points: readonly PipePoint[], width: num
   ctx.restore();
 }
 
-/** The carriage is 52 px wide at scale 1. Aiming uses atan2(dy, dx) from the pivot. */
+function saucer(ctx: Ctx, p: AlchemyPalette): void {
+  oval(ctx, 0, 16, 32.5, 13.3, '#93471738');
+  oval(ctx, 0, 13, 31.2, 14.8, ramp(ctx, -30, 13, 30, 13, p.dark, p.main, p.dark), ink, 1.6);
+  oval(ctx, 0, 9.6, 31.2, 14.2, ramp(ctx, 0, -4, 0, 24, p.main, p.light, p.main), p.deep, 1.3);
+  oval(ctx, 0, 8.8, 26.6, 11.4, ramp(ctx, 0, 5, 0, 21, p.deep, p.dark), p.dark);
+  shape(ctx, 'M-28 12 Q-24 19 -10 20.8 M-6 21.3 L-3 21.5', null, '#FFFFFFAB', 1.5);
+}
+
+// The mouth of the spout is always at (0, 0) in this local frame. Breathing,
+// cheek squash and the crowded-rail wobble must never move the aiming pivot.
+function spout(ctx: Ctx, p: AlchemyPalette, charge: number, time: number): void {
+  shape(ctx, 'M-10 1 Q-8 13 -14 26 L14 26 Q8 13 10 1Z',
+    ramp(ctx, -12, 0, 12, 0, p.light, p.light + 'B8', p.dark), ink, 1.45);
+  if (charge > 0) {
+    const level = 23 * (1 - charge);
+    ctx.save();
+    drawRoundedRect(ctx, -9, level, 18, 24 - level, 2);
+    ctx.clip();
+    ctx.fillStyle = ramp(ctx, -9, 0, 9, 0, p.light, p.main, p.dark);
+    ctx.fillRect(-9, level, 18, 24);
+    oval(ctx, 0, level + 1.5, 9, 1.5, '#FFFFFF91');
+    for (let i = 0; i < 5; i++) {
+      disc(ctx, 4.6 * Math.sin(i * 7.9), 22 - (i * 4.8 + time * 14) % 22, 0.74, '#FFFFFFC4');
+    }
+    ctx.restore();
+  }
+  shape(ctx, 'M-6 4 Q-5 10 -7 17', null, '#FFFFFFB8', 2.2);
+}
+
+function spoutLip(ctx: Ctx, p: AlchemyPalette, flash: number): void {
+  oval(ctx, 0, 1.6, 12.4, 5.2, p.dark, ink, 1.4);
+  oval(ctx, 0, 0, 12.2, 4.9, ramp(ctx, 0, -5, 0, 5, p.light, p.main), ink, 1.15);
+  oval(ctx, 0, 0, 8.1, 2.8, ramp(ctx, 0, -2, 0, 3, p.deep, p.dark), p.deep, 0.85);
+  shape(ctx, 'M-10 0 Q-9 -3 -3 -3.4', null, '#FFFFFFE3', 1.2);
+  if (flash > 0) {
+    ctx.globalAlpha *= flash;
+    oval(ctx, 0, -0.7, 7.6, 4.8, ramp(ctx, 0, -5, 0, 4, white, p.light, p.main));
+    sparkle(ctx, -6, -4, 4.1);
+    sparkle(ctx, 7, -7, 2.5);
+  }
+}
+
+function eyes(ctx: Ctx, x: number, y: number, size: number): void {
+  for (const side of [-1, 1]) {
+    const cx = x * side;
+    oval(ctx, cx, y, size, size * 1.19, '#38212B');
+    oval(ctx, cx, y + size * 0.61, size * 0.68, size * 0.34, '#865047');
+    disc(ctx, cx - size * 0.28, y - size * 0.46, size * 0.39, white);
+    disc(ctx, cx + size * 0.38, y + size * 0.32, size * 0.16, '#FFF6CF');
+  }
+}
+
+function blush(ctx: Ctx, x: number, y: number, puff: number, blushColor = '#FF8D98'): void {
+  for (const side of [-1, 1]) {
+    oval(ctx, x * side, y, 4.1 + puff, 2.55 + puff, blushColor, undefined, 1, side * -0.12);
+    oval(ctx, x * side - 1.4, y - 0.85, 1.1, 0.52, '#FFF7E5AB');
+  }
+}
+
+function ears(ctx: Ctx, key: 'red' | 'amber', aim: number): void {
+  for (const side of [-1, 1]) {
+    ctx.save();
+    ctx.scale(side, 1);
+    if (key === 'red') {
+      shape(ctx, 'M6 -17 Q14 -28 20 -27 Q25 -26 21 -5Z',
+        ramp(ctx, 11, -28, 18, -7, '#FFADAD', '#FF5465'), ink, 1.5);
+      shape(ctx, 'M12 -18 Q18 -25 19 -23 Q21 -22 19 -13Z', '#FFB0BD', '#CC374F', 0.9);
+    } else {
+      // Fold the near ear away from the spout as it swings overhead.
+      const fold = Math.max(0, Math.cos(aim) * side * 0.46 - Math.sin(aim) * 0.888) ** 10;
+      ctx.translate(9, -13);
+      ctx.rotate(fold * (0.42 - Math.cos(aim) * side) * 2);
+      ctx.scale(1, 1 - Math.sqrt(fold) * 0.44);
+      ctx.translate(-9, 13);
+      oval(ctx, 12.4, -24.3, 6.65, 14.6, ramp(ctx, 10, -37, 14, -14, '#FFE893', '#FFB032'), ink, 1.5, 0.25);
+      oval(ctx, 12.7, -25.1, 3.45, 10.3, '#FF99A8', '#DD6555', 0.72, 0.25);
+      oval(ctx, 11.8, -30.7, 0.86, 2.4, '#FFE0CA', undefined, 1, 0.25);
+    }
+    ctx.restore();
+  }
+}
+
+const COATS: Record<ThemeColorKey, [string, string, string]> = {
+  red: ['#FFB6AF', '#FF727D', '#E63B54'],
+  green: ['#D5F986', '#8ED947', '#459B43'],
+  blue: ['#ADDFFF', '#599FF6', '#3064CE'],
+  amber: ['#FFF3AC', '#FFCA52', '#F79023'],
+};
+
+function critter(ctx: Ctx, key: ThemeColorKey, recoil: number, firing: boolean, aim: number): void {
+  if (key === 'red' || key === 'amber') ears(ctx, key, aim);
+  const coat = ctx.createRadialGradient(-8, -15, 1.4, -3, -7, 28);
+  const [light, mid, shade] = COATS[key];
+  coat.addColorStop(0, light);
+  coat.addColorStop(0.68, mid);
+  coat.addColorStop(1, shade);
+  const head = key === 'green'
+    ? 'M-22 -9 C-26 -23 -16 -31 -6 -21 Q0 -22 6 -21 C16 -31 26 -23 22 -9 C34 26 -34 26 -22 -9Z'
+    : 'M-24 1 C-24 -13 -14 -22 0 -22 C14 -22 24 -13 24 1 C24 23 -24 23 -24 1Z';
+  shape(ctx, head, coat, ink, 1.55);
+  shape(ctx, 'M-17 9 Q-4 19 12 12 Q-4 22 -17 9Z', '#FFFFFF31');
+
+  switch (key) {
+    case 'red':
+      shape(ctx, 'M-1 -22 Q-6 -29 -3 -30 Q0 -31 2 -23 Q9 -25 10 -21 Q8 -19 4 -20 Q7 -14 3 -15 L0 -18 Q-4 -14 -6 -15 Q-8 -16 -5 -20 Q-11 -18 -10 -21 Q-8 -24 -1 -22Z',
+        ramp(ctx, 0, -28, 0, -16, '#D7F567', '#61BD37'), '#3D5427', 1.3);
+      for (const side of [-1, 1]) {
+        oval(ctx, side * 12.2, -12, 0.78, 1.4, '#FFEDC8', undefined, 1, -0.4 * side);
+        oval(ctx, side * 17.7, -8, 0.72, 1.3, '#FFE7C3', undefined, 1, -0.25 * side);
+      }
+      blush(ctx, 13, 1.6, recoil, '#F64465');
+      if (firing) eyes(ctx, 8.7, -4.6, 3.05);
+      else shape(ctx, 'M-13 -3 Q-9 -9 -5 -3 M5 -3 Q9 -9 13 -3', null, ink, 2.15);
+      shape(ctx, 'M-6 1 Q-4 6 0 2 Q4 6 6 1 M0 2 V0 M-17 1 L-24 -1 M-17 4 L-23 6 M17 1 L24 -1 M17 4 L23 6', null, ink, 1.36);
+      shape(ctx, 'M-2.6 -1.2 Q0 -3 2.6 -1.2 Q0 3 -2.6 -1.2Z', ink);
+      break;
+    case 'green':
+      oval(ctx, 0, 9.6, 12.4, 6.15, ramp(ctx, 0, 3, 0, 16, '#F3F8A7', '#C9E269'));
+      for (const side of [-1, 1]) {
+        disc(ctx, 13.8 * side, -15.6, 6.9, '#FFFEEC', '#47752B', 1.1);
+        disc(ctx, 2.3 * side, -7.7, 0.75, '#406227');
+      }
+      eyes(ctx, 13.5, -15.8, 4.15);
+      blush(ctx, 15.5, -2.2, recoil);
+      shape(ctx, 'M-10 -3 Q0 5.4 10 -3', null, ink, 1.65);
+      break;
+    case 'blue':
+      shape(ctx, 'M-9 -18 Q-15 -29 -4 -23 Q-1 -32 4 -23 Q14 -30 8 -18 Q0 -21 -9 -18Z',
+        ramp(ctx, 0, -27, 0, -17, '#80C5FF', '#3375DD'), '#223F80', 1.45);
+      eyes(ctx, 10.5, -5.2, 3.15);
+      blush(ctx, 15, 1.7, recoil);
+      shape(ctx, 'M-10 3 Q0 15 10 3Z', '#FF8A22', ink, 1.3);
+      shape(ctx, 'M-10 2 Q-5 0 -3 -2 Q0 -4 3 -2 Q5 0 10 2 Q12 6 0 5 Q-12 6 -10 2Z',
+        ramp(ctx, 0, -3, 0, 5, '#FFF19B', '#FFB220'), ink, 1.25);
+      shape(ctx, 'M-4 1 Q-2 -1 0 -1', null, '#FFFBE0', 1.1);
+      break;
+    case 'amber':
+      eyes(ctx, 10, -5, 3.35);
+      blush(ctx, 15, 2.6, recoil);
+      oval(ctx, 0, 3.9, 8.9, 5.65, '#FFF3D4');
+      shape(ctx, 'M-4 3 Q-2 7 0 3 Q2 7 4 3 M0 3 V1', null, ink, 1.25);
+      shape(ctx, 'M-2.8 -.5 Q0 -2.4 2.8 -.5 Q2 2 0 2.4 Q-2 2 -2.8 -.5Z', '#FC8493', '#AC5050', 0.9);
+      break;
+  }
+  if (key !== 'green') {
+    oval(ctx, -14.6, -12.2, 2.7, 1.13, '#FFFFFF9C', undefined, 1, -0.73);
+    disc(ctx, -18, -9, 0.92, '#FFFFFFA1');
+  }
+}
+
 export function drawAlchemyCannon(ctx: Ctx, cx: number, cy: number, scale: number, angleRad: number,
                                   colorKey: ThemeColorKey, opts: CannonOptions = {}): void {
   if (scale <= 0) return;
   const p = ALCHEMY_PALETTE[colorKey];
   const charge = clamp01(opts.chargeProgress ?? (opts.state === 'charging' ? 0 : 1));
   const recoil = clamp01(opts.recoil ?? 0);
-  const pulse = Math.sin((opts.pulseTime ?? 0) * 7);
-  const warning = opts.state === 'waiting' && opts.crowded;
+  const time = opts.pulseTime ?? 0;
+  const breath = Math.sin(time * 3.2);
+  const crowded = opts.state === 'waiting' && opts.crowded;
+  const wobble = crowded ? Math.sin(time * 7.6) : 0;
+  const reach = 40 - 6 * recoil;
+  const firing = opts.state === 'firing';
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
-  if (warning) {
-    ctx.shadowColor = 'rgba(255,184,39,0.55)';
-    ctx.shadowBlur = (13 + 5 * pulse) * scale;
-  }
-  panel(ctx, -26, -11, 52, 34, 5, p.deep, '#0B1020', 2);
-  panel(ctx, -26, -14, 52, 32, 5, ramp(ctx, 0, -14, 0, 18, p.light, p.main, p.dark),
-    warning ? glint : p.deep, 1.5);
-  ctx.shadowBlur = 0;
-  panel(ctx, -24, 16, 48, 1.4, 0.7, '#FFFFFF72');
-  disc(ctx, 0, 2, 18, '#0F192BB0');
-  for (let side = -1; side <= 1; side += 2) {
-    rivet(ctx, 21 * side, 12, 2);
-    rivet(ctx, 21 * side, -9, 2);
-  }
-
-  // Only the barrel assembly follows the target. Trunnions and ammo stay on the rail.
+  ctx.lineJoin = ctx.lineCap = 'round';
+  saucer(ctx, p);
   ctx.save();
   ctx.rotate(angleRad + Math.PI / 2);
-  ctx.translate(0, 6 * recoil);
-  panel(ctx, -10, -40, 20, 43, 6, ramp(ctx, -10, 0, 10, 0, '#ACBCCA', '#475774', '#1F2739'), '#1E1726', 2);
-  panel(ctx, -12, -30, 24, 34, 7, ramp(ctx, -12, 0, 12, 0, '#C5DFE5', '#263B50', '#8098AA'), umber, 1.8);
-  if (charge > 0) {
-    ctx.save();
-    drawRoundedRect(ctx, -10.5, -29, 21, 30, 6);
-    ctx.clip();
-    const level = 1 - 29 * charge;
-    ctx.fillStyle = ramp(ctx, -10, 0, 10, 0, p.main, p.light, p.dark);
-    ctx.fillRect(-11, level, 22, 30);
-    ctx.fillStyle = '#FFFEDAC9';
-    ctx.fillRect(-11, level, 22, 1.5);
-    ctx.beginPath();
-    ctx.moveTo(-7, 0);
-    ctx.bezierCurveTo(8, -8, -10, -15, 8, -24);
-    stroke(ctx, '#FFFFFF8F', 2.2);
-    for (let i = 0; i < 8; i++) {
-      disc(ctx, Math.sin(i * 4) * 7.5, -((i * 9 + charge * 24) % 27), 0.75, '#FFFFFF');
-    }
-    ctx.restore();
-  }
-  panel(ctx, -8.5, -36, 3.2, 33, 1.5, '#FFFFFF87');
-  panel(ctx, 7, -36, 1.5, 35, 0.7, '#FFFFFF3D');
-  const band = metal(ctx, -14, 0, 14, 0);
-  panel(ctx, -13, -32, 26, 6, 2, band, umber, 1.2);
-  panel(ctx, -12, -44, 24, 7, 3, band, umber, 1.4);
-  ctx.beginPath();
-  ctx.ellipse(0, -43, 10.5, 4.4, 0, 0, TAU);
-  fill(ctx, '#392939', glint, 1.4);
-  ctx.beginPath();
-  ctx.ellipse(0, -43, 7, 2.8, 0, 0, TAU);
-  fill(ctx, charge > 0 ? p.glow : '#131E30');
-
-  if (opts.state === 'firing') {
-    const reach = 16 + recoil * 16;
-    const flare = ctx.createRadialGradient(0, -44, 1, 0, -44, reach);
-    flare.addColorStop(0, '#FFFFE8');
-    flare.addColorStop(0.23, glint);
-    flare.addColorStop(0.5, p.glow);
-    flare.addColorStop(1, 'rgba(255,184,96,0)');
-    disc(ctx, 0, -44, reach, flare);
-    ctx.beginPath();
-    ctx.moveTo(0, -44 - reach);
-    ctx.lineTo(3.5, -49);
-    ctx.lineTo(11, -54);
-    ctx.lineTo(5, -42);
-    ctx.lineTo(-5, -42);
-    ctx.lineTo(-11, -52);
-    ctx.lineTo(-3.5, -49);
-    fill(ctx, '#FFFCE1');
-  }
+  ctx.translate(0, -reach);
+  spout(ctx, p, charge, time);
   ctx.restore();
 
-  for (let side = -1; side <= 1; side += 2) {
-    const x = 16 * side;
-    panel(ctx, x - 3.6, -9, 7.2, 20, 3, metal(ctx, x - 4, 0, x + 4, 0), umber, 1.3);
-    rivet(ctx, x, 0, 2.2);
-  }
-  disc(ctx, 0, 1, 14, metal(ctx, -10, -10, 10, 14), umber, 1.4);
-  disc(ctx, 0, 1, 10.4, ramp(ctx, 0, -9, 0, 11, p.light, p.main, p.deep), umber, 1.2);
-  drawAlchemyRune(ctx, colorKey, 0, 1, 15);
-  if (warning) {
+  // Anchor the squash at the saucer. The ears follow the face but the rim
+  // stays above them, even when the bunny aims straight up.
+  ctx.save();
+  ctx.translate(0, 16);
+  ctx.rotate(wobble * 0.065);
+  ctx.scale(1 + 0.14 * recoil - 0.014 * breath, 1 - 0.18 * recoil + 0.031 * breath);
+  ctx.translate(0, -16);
+  critter(ctx, colorKey, recoil, firing, angleRad);
+  ctx.restore();
+  ctx.save();
+  ctx.rotate(angleRad + Math.PI / 2);
+  ctx.translate(0, -reach);
+  spoutLip(ctx, p, firing ? recoil : 0);
+  ctx.restore();
+  if (opts.state === 'waiting') {
     ctx.save();
-    ctx.globalAlpha *= 0.65 + pulse * 0.35;
-    panel(ctx, -11, 17, 22, 4, 2, '#FFE778', bronze);
+    ctx.translate(Math.cos(angleRad) > 0 ? -24 : 24, -17 - 2 * wobble);
+    shape(ctx, 'M0 -7 C-1 -4 -5 0 -4 3 C-3 8 4 7 4 2 Q4 -1 0 -7Z',
+      ramp(ctx, 0, -6, 0, 6, '#DDFBFF', '#40B6FF'), '#265D9C', 1.1);
+    oval(ctx, -1.5, 1.9, 0.85, 1.7, white);
     ctx.restore();
   }
-  if (opts.ammo !== undefined) numberBadge(ctx, 17, 14, 9.5, opts.ammo, gold);
+  if (opts.ammo !== undefined) numberBadge(ctx, 19.6, 15.8, 9.5, opts.ammo);
   ctx.restore();
 }
 
@@ -661,85 +839,29 @@ export function drawIsoVoxel(ctx: Ctx, cx: number, cy: number, size: number,
   ctx.scale(size / 100, size / 100);
   ctx.lineJoin = ctx.lineCap = 'round';
 
-  // Rounded outer facets. Overlap the three fills underneath the polished seams.
-  ctx.beginPath();
-  ctx.moveTo(-48, -22);
-  ctx.lineTo(0, -47);
-  ctx.lineTo(48, -22);
-  ctx.lineTo(48, 21);
-  ctx.quadraticCurveTo(48, 25, 43, 28);
-  ctx.lineTo(4, 48);
-  ctx.quadraticCurveTo(0, 50, -4, 48);
-  ctx.lineTo(-43, 28);
-  ctx.quadraticCurveTo(-48, 25, -48, 21);
-  ctx.closePath();
-  fill(ctx, lit ? ramp(ctx, -46, -17, -17, 44, p.main, p.main, p.dark) : p.dark, p.deep, 4);
-
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(48, -24);
-  ctx.lineTo(48, 21);
-  ctx.quadraticCurveTo(48, 25, 43, 28);
-  ctx.lineTo(4, 48);
-  ctx.lineTo(0, 49);
-  fill(ctx, lit ? ramp(ctx, 0, 0, 48, 36, p.main, p.dark, p.deep) : p.deep);
-  ctx.beginPath();
-  ctx.moveTo(-46, -27);
-  ctx.lineTo(-4, -48);
-  ctx.quadraticCurveTo(0, -50, 4, -48);
-  ctx.lineTo(46, -27);
-  ctx.quadraticCurveTo(50, -24, 46, -21);
-  ctx.lineTo(4, 1);
-  ctx.quadraticCurveTo(0, 3, -4, 1);
-  ctx.lineTo(-46, -21);
-  ctx.quadraticCurveTo(-50, -24, -46, -27);
-  ctx.closePath();
-  fill(ctx, lit ? ramp(ctx, -20, -44, 17, -4, p.light, p.main, p.light) : p.main, p.deep, 2.6);
+  // Keep the three face seams on the renderer's projection grid. The bright
+  // bevel catches the light only on exposed pieces of the toy.
+  const cube = 'M-48 -22 L0 -47 L48 -22 V21 Q48 25 43 28 L4 48 Q0 50 -4 48 L-43 28 Q-48 25 -48 21Z';
+  const top = 'M-46 -27 L-4 -48 Q0 -50 4 -48 L46 -27 Q50 -24 46 -21 L4 1 Q0 3 -4 1 L-46 -21 Q-50 -24 -46 -27Z';
+  shape(ctx, cube, lit ? ramp(ctx, -34, -16, -28, 44, p.light, p.main, p.main) : p.dark);
+  shape(ctx, 'M0 0 L48 -24 V21 Q48 25 43 28 L4 48 L0 49Z',
+    lit ? ramp(ctx, 0, 0, 28, 42, p.main, p.dark) : ramp(ctx, 0, 0, 44, 36, p.dark, p.deep));
+  shape(ctx, cube, null, p.deep, 3.6);
+  shape(ctx, top, lit ? ramp(ctx, -30, -46, 29, -4, '#FFF7DC', p.light, p.main)
+    : ramp(ctx, 0, -48, 0, 0, p.dark, p.main), p.deep, 3);
   if (lit) {
-    ctx.beginPath();
-    ctx.moveTo(-39, -25);
-    ctx.lineTo(-2, -44);
-    ctx.lineTo(16, -35);
-    ctx.lineTo(-27, -19);
-    fill(ctx, '#FFFFFF45');
-    ctx.beginPath();
-    ctx.moveTo(-44, -15);
-    ctx.lineTo(-15, 0);
-    ctx.lineTo(-41, 22);
-    fill(ctx, '#FFFFFF20');
-    ctx.beginPath();
-    ctx.moveTo(4, 5);
-    ctx.lineTo(43, -16);
-    ctx.lineTo(8, 28);
-    fill(ctx, '#FFFFFF1C');
-    ctx.beginPath();
-    ctx.moveTo(-46, 18);
-    ctx.lineTo(-46, -23);
-    ctx.lineTo(0, -47);
-    ctx.lineTo(44, -25);
-    stroke(ctx, p.light, 3);
+    shape(ctx, 'M-44 -16 L-15 -1 L-41 21Z M4 6 L42 -14 L8 28Z', '#FFFFFF2F');
+    shape(ctx, 'M-45 -21 L0 2 L45 -21 M0 2 V45', null, '#FFFCE691', 3.4);
+    shape(ctx, 'M-35 -26 L-4 -42 Q0 -44 5 -42 L10 -39', null, '#FFFDF1E0', 4.3);
+    shape(ctx, 'M-43 10 V-9', null, '#FFFFFF83', 3.4);
+    sparkle(ctx, -27, -29, 10);
+    disc(ctx, -12, -29, 2.1, white);
   } else {
-    ctx.globalAlpha *= 0.48;
-  }
-  ctx.beginPath();
-  ctx.moveTo(-45, -22);
-  ctx.lineTo(0, 1);
-  ctx.lineTo(45, -22);
-  ctx.moveTo(0, 1);
-  ctx.lineTo(0, 45);
-  stroke(ctx, p.light, 4);
-  if (lit) {
-    ctx.beginPath();
-    ctx.moveTo(-15, -7);
-    ctx.lineTo(0, 1);
-    ctx.lineTo(14, -6);
-    ctx.moveTo(0, 1);
-    ctx.lineTo(0, 13);
-    stroke(ctx, '#FFFDF1CF', 2.3);
-    disc(ctx, -41, -25, 3.5, '#FFFFFFB8');
+    shape(ctx, 'M-46 -21 L0 2 L46 -21 M0 2 V46', null, p.deep, 4.8);
+    shape(ctx, cube, '#56312934');
   }
   if (opts.cracked) {
-    fracture(ctx, -44, -5, 0.49, 47);
+    fracture(ctx, -44, -6, 0.49, 48);
     fracture(ctx, 0, 18, -0.57, 46);
     fracture(ctx, 0, 18, 1.21, 23);
   }

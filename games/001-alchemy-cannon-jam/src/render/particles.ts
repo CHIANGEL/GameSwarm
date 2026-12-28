@@ -1,20 +1,20 @@
 import { drawAlchemyLabel } from './primitives';
-import { ALCHEMY_PALETTE, type AlchemyPalette, type ThemeColorKey } from './theme';
+import { ALCHEMY_PALETTE, CAFE, type AlchemyPalette, type ThemeColorKey } from './theme';
 
 export const MAX_PARTICLES = 400;
 export const MAX_BEAMS = 24;
 export const MAX_POPUPS = 32;
 
 const TAU = Math.PI * 2;
-const BEAM_SECONDS = 0.16;
+const BEAM_SECONDS = 0.19;
 const POPUP_SECONDS = 0.84;
 const COLORS: readonly ThemeColorKey[] = ['red', 'green', 'blue', 'amber'];
 const ICE: AlchemyPalette = {
-  ...ALCHEMY_PALETTE.blue, main: '#BEEFFF', light: '#F5FFFF', dark: '#66BCE5',
+  ...ALCHEMY_PALETTE.blue, main: '#BEEFFF', light: '#F5FFFF', dark: '#66BCE5', deep: '#377EA7',
 };
 
 type Ctx = CanvasRenderingContext2D;
-type Kind = 'sand' | 'shard' | 'spark' | 'ice' | 'star' | 'confetti';
+type Kind = 'juice' | 'foam' | 'cube' | 'splash' | 'spark' | 'ice' | 'star' | 'confetti';
 
 class Effect {
   age = 0;
@@ -33,7 +33,7 @@ class Effect {
 }
 
 class Particle extends Effect {
-  kind: Kind = 'sand';
+  kind: Kind = 'juice';
   originX = 0;
   originY = 0;
   vx = 0;
@@ -84,21 +84,22 @@ export class VfxPool {
     const length = Math.hypot(dx, dy) || 1;
     const amount = Math.min(MAX_PARTICLES, Math.floor(count));
     for (let i = 0; i < amount; i++) {
-      const p = this.spawn('sand', fromX + Math.random() * 12 - 6, fromY + Math.random() * 12 - 6,
-        ALCHEMY_PALETTE[colorKey], 0.18 + Math.random() * 0.04);
-      // Stagger grain release to match the cannon's 0.32 s charge.
-      p.age = -0.1 * i / amount;
+      const foam = i % 3 === 1;
+      const p = this.spawn(foam ? 'foam' : 'juice', fromX + Math.random() * 12 - 6, fromY + Math.random() * 12 - 6,
+        ALCHEMY_PALETTE[colorKey], 0.17 + Math.random() * 0.04);
+      // A staggered arc of soda droplets reaches the straw during the 0.32 s pour.
+      p.age = -0.11 * i / amount;
       p.vx = toX - p.x;
       p.vy = toY - p.y;
-      const bend = (Math.min(44, length * 0.22) + Math.random() * 10 - 5) / length;
+      const bend = (Math.min(40, length * 0.25) + Math.random() * 14 - 7) / length;
       p.bendX = -dy * bend;
       p.bendY = dx * bend;
-      p.size = 0.55 + Math.random() * 1.45;
+      p.size = foam ? 1.25 + Math.random() * 1.6 : 2 + Math.random() * 3.5;
     }
   }
 
   emitVoxelShatter(x: number, y: number, colorKey: ThemeColorKey, count = 14): void {
-    this.burst(x, y, ALCHEMY_PALETTE[colorKey], count, 'shard');
+    this.burst(x, y, ALCHEMY_PALETTE[colorKey], count, 'cube');
   }
 
   emitIceBurst(x: number, y: number): void {
@@ -110,29 +111,32 @@ export class VfxPool {
   }
 
   private burst(x: number, y: number, color: AlchemyPalette, count: number,
-                kind: 'shard' | 'ice' | 'star'): void {
+                kind: 'cube' | 'ice' | 'star'): void {
     const amount = Math.min(MAX_PARTICLES, Math.floor(count));
     const phase = Math.random() * TAU;
     for (let i = 0; i < amount; i++) {
       const spark = i % 3 === 1;
+      const splash = kind === 'cube' && i % 3 === 2;
       const angle = phase + (i + Math.random() * 0.65) * TAU / amount;
-      const speed = (spark ? 240 : 108) + Math.random() * 170;
-      const p = this.spawn(spark ? 'spark' : kind, x, y, color,
-        (spark ? 0.12 : 0.34) + Math.random() * 0.25);
+      const speed = (spark ? 185 : 94) + Math.random() * 146;
+      const p = this.spawn(spark ? 'spark' : splash ? 'splash' : kind, x, y, color,
+        (spark ? 0.135 : splash ? 0.2 : 0.31) + Math.random() * 0.2);
       p.vx = Math.cos(angle) * speed;
       p.vy = Math.sin(angle) * speed - (spark ? 0 : 70);
       p.gravity = spark || kind === 'star' ? 92 : 670;
       p.drag = spark ? 4.6 : 2.8;
-      p.size = spark ? 0.7 + Math.random() : 2.6 + Math.random() * 4.6;
+      p.size = spark ? 3 + Math.random() * 4 : splash ? 2 + Math.random() * 2.5 : 4 + Math.random() * 4.2;
       p.spin = Math.random() * 20 - 10;
     }
   }
 
   emitVictoryBurst(cx: number, cy: number, width: number, height: number): void {
     for (let i = 0; i < 144; i++) {
-      const angle = (Math.random() - 0.5) * Math.PI * 1.18;
+      // Launch from both sides so the toy's smile stays visible on the reveal.
+      const side = i % 2 ? 1 : -1;
+      const angle = side * (Math.random() * 1.1 - 0.19);
       const power = 0.38 + Math.random() * 0.76;
-      const p = this.spawn(i % 5 === 0 ? 'star' : 'confetti', cx, cy,
+      const p = this.spawn(i % 5 === 0 ? 'star' : 'confetti', cx + side * width * 0.31, cy + height * 0.15,
         ALCHEMY_PALETTE[COLORS[i % COLORS.length]], 1.05 + Math.random() * 0.85);
       p.age = -(i % 3) * 0.085;
       p.vx = Math.sin(angle) * power * width * 0.87;
@@ -168,7 +172,7 @@ export class VfxPool {
       if (p.age >= p.life) continue;
       p.age += step;
       if (p.age < 0 || p.age >= p.life) continue;
-      if (p.kind === 'sand') {
+      if (p.kind === 'juice' || p.kind === 'foam') {
         const t = p.age / p.life;
         const u = t * (0.6 + 0.4 * t);
         const curve = 4 * u * (1 - u);
@@ -198,12 +202,12 @@ export class VfxPool {
     ctx.save();
     ctx.lineCap = ctx.lineJoin = 'round';
     const alpha = ctx.globalAlpha;
-    ctx.globalCompositeOperation = 'lighter';
+    // Saturated juice and white gloss must stay distinct on the cream tabletop.
+    ctx.globalCompositeOperation = 'source-over';
     for (let i = 0; i < MAX_BEAMS; i++) {
       const b = this.beams[i];
       if (b.age < b.life) drawBeam(ctx, b, alpha);
     }
-    ctx.globalCompositeOperation = 'source-over';
     for (let i = 0; i < MAX_PARTICLES; i++) {
       const p = this.particles[i];
       if (p.age >= 0 && p.age < p.life) drawParticle(ctx, p, alpha);
@@ -230,129 +234,196 @@ export class VfxPool {
 function star(ctx: Ctx, r: number, color: string): void {
   ctx.beginPath();
   ctx.moveTo(0, -r);
-  ctx.lineTo(r * 0.19, -r * 0.2);
-  ctx.lineTo(r * 0.85, 0);
-  ctx.lineTo(r * 0.19, r * 0.2);
-  ctx.lineTo(0, r);
-  ctx.lineTo(-r * 0.19, r * 0.2);
-  ctx.lineTo(-r * 0.85, 0);
-  ctx.lineTo(-r * 0.19, -r * 0.2);
+  ctx.quadraticCurveTo(r * 0.09, -r * 0.09, r * 0.85, 0);
+  ctx.quadraticCurveTo(r * 0.09, r * 0.09, 0, r);
+  ctx.quadraticCurveTo(-r * 0.09, r * 0.09, -r * 0.85, 0);
+  ctx.quadraticCurveTo(-r * 0.09, -r * 0.09, 0, -r);
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
 }
 
+function dot(ctx: Ctx, x: number, y: number, r: number, color: string): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** Light from the upper left and a second reflection through the juice. */
+function bubble(ctx: Ctx, x: number, y: number, r: number, color: AlchemyPalette): void {
+  dot(ctx, x, y, r, color.dark);
+  dot(ctx, x, y - 0.045 * r, r * 0.9, color.main);
+  dot(ctx, x - r * 0.17, y - r * 0.23, r * 0.63, color.light);
+  dot(ctx, x - r * 0.36, y - r * 0.44, r * 0.235, '#FFFFFF');
+  if (r < 4) return;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.72, 0.42, 1.36);
+  ctx.lineWidth = r * 0.14;
+  ctx.strokeStyle = '#FFFFFFB8';
+  ctx.stroke();
+}
+
+function splash(ctx: Ctx, x: number, y: number, angle: number, r: number, color: AlchemyPalette): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(r, r);
+  ctx.beginPath();
+  ctx.moveTo(-2.2, 0);
+  ctx.bezierCurveTo(-1, -0.4, 0.43, -1.7, 1.07, -0.53);
+  ctx.bezierCurveTo(1.75, 0.85, -0.01, 1.32, -2.2, 0);
+  ctx.fillStyle = color.main;
+  ctx.fill();
+  ctx.strokeStyle = color.dark;
+  ctx.lineWidth = 0.18;
+  ctx.stroke();
+  dot(ctx, 0.37, -0.39, 0.26, '#FFF7EE');
+  ctx.restore();
+}
+
 function drawBeam(ctx: Ctx, b: Beam, alpha: number): void {
   const t = b.age / b.life;
-  const fade = alpha * (1 - t) ** 1.5;
-  const width = 1 - t * 0.68;
-  ctx.beginPath();
-  ctx.moveTo(b.x, b.y);
-  ctx.lineTo(b.toX, b.toY);
-  ctx.globalAlpha = fade * 0.28;
-  ctx.strokeStyle = b.color.glow;
-  ctx.lineWidth = width * 19;
-  ctx.stroke();
-  ctx.globalAlpha = fade * 0.55;
-  ctx.strokeStyle = b.color.main;
-  ctx.lineWidth = width * 9;
-  ctx.stroke();
-  ctx.globalAlpha = fade;
-  ctx.strokeStyle = '#FFFEEF';
-  ctx.lineWidth = width * 3.5;
-  ctx.stroke();
+  const fade = alpha * Math.min(1, (1 - t) * 1.65);
+  const width = 1 - t * 0.61;
+  const dx = b.toX - b.x, dy = b.toY - b.y;
+  const length = Math.hypot(dx, dy);
+  const bend = Math.min(0.078, 12 / (length || 1));
+  const ax = -dy * bend, ay = dx * bend;
+  const color = b.color;
+  if (length > 0) {
+    ctx.beginPath();
+    ctx.moveTo(b.x, b.y);
+    ctx.quadraticCurveTo(b.x + dx * 0.5 + 2 * ax, b.y + dy * 0.5 + 2 * ay, b.toX, b.toY);
+    ctx.globalAlpha = fade * 0.42;
+    ctx.strokeStyle = color.glow;
+    ctx.lineWidth = width * 18;
+    ctx.stroke();
+    ctx.globalAlpha = fade * 0.76;
+    ctx.strokeStyle = color.main;
+    ctx.lineWidth = width * 9;
+    ctx.stroke();
+    ctx.strokeStyle = color.light;
+    ctx.lineWidth = width * 4.8;
+    ctx.stroke();
+
+    // The beads follow the same quadratic as the liquid. Their speed depends
+    // on elapsed time, and their radius tapers near the ends of the stream.
+    const count = Math.max(2, Math.min(12, Math.ceil(length / 29)));
+    ctx.globalAlpha = fade;
+    for (let i = 0; i < count; i++) {
+      const u = ((i + 0.25) / count + t * 1.14) % 1;
+      const arc = 4 * u * (1 - u);
+      const x = b.x + dx * u + ax * arc, y = b.y + dy * u + ay * arc;
+      const r = (3.6 + arc * 5 + Math.sin(u * 15 - 8 * t)) * width;
+      bubble(ctx, x, y, r, color);
+      dot(ctx, x - (dx * 9 + dy * 2) / length, y - (dy * 9 - dx * 2) / length, width * 1.3, '#FFFDEF');
+    }
+  }
   ctx.save();
+  ctx.globalAlpha = fade;
   ctx.translate(b.toX, b.toY);
-  ctx.rotate(t * 0.9);
-  const radius = 19 + Math.sin(t * Math.PI) * 18;
-  star(ctx, radius, b.color.light);
-  ctx.rotate(Math.PI / 4);
-  star(ctx, radius * 0.74, '#FFFFFF');
+  const reach = 9 + 26 * t;
+  for (let i = 0; i < 5; i++) {
+    const angle = i * TAU / 5 + 0.38;
+    splash(ctx, Math.cos(angle) * reach, Math.sin(angle) * reach, angle, width * (3.4 + i % 2), color);
+  }
+  ctx.rotate(0.17 + t * 0.62);
+  const radius = 14 + Math.sin(t * Math.PI) * 13;
+  star(ctx, radius * 1.15, color.main);
+  star(ctx, radius, '#FFDE72');
+  star(ctx, radius * 0.78, '#FFFFFF');
   ctx.restore();
+}
+
+// Tiny tumbling candy pieces use only flat facets, avoiding gradients per frame.
+function cube(ctx: Ctx, color: AlchemyPalette): void {
+  ctx.beginPath();
+  ctx.moveTo(-1, -0.5);
+  ctx.lineTo(0, -1);
+  ctx.lineTo(1, -0.5);
+  ctx.lineTo(1, 0.54);
+  ctx.lineTo(0, 1);
+  ctx.lineTo(-1, 0.54);
+  ctx.closePath();
+  ctx.fillStyle = color.main;
+  ctx.fill();
+  ctx.lineWidth = 0.22;
+  ctx.strokeStyle = color.deep;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-1, -0.5);
+  ctx.lineTo(0, -1);
+  ctx.lineTo(1, -0.5);
+  ctx.lineTo(0, 0);
+  ctx.fillStyle = color.light;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(1, -0.5);
+  ctx.lineTo(1, 0.54);
+  ctx.lineTo(0, 1);
+  ctx.fillStyle = color.dark;
+  ctx.fill();
+  star(ctx, 0.45, '#FFF9E8');
 }
 
 function drawParticle(ctx: Ctx, p: Particle, alpha: number): void {
   const t = p.age / p.life;
-  const r = p.size;
   const color = p.color;
-  if (p.kind === 'sand') {
-    const light = Math.sin(p.angle + t * 13);
-    ctx.globalAlpha = alpha * (0.65 + light * 0.35) * Math.min(1, (1 - t) * 7);
-    ctx.fillStyle = color.glow;
-    ctx.fillRect(p.x - 1.55 * r, p.y - 1.55 * r, 3.1 * r, 3.1 * r);
-    ctx.fillStyle = light > 0.63 ? '#FFFDED' : color.light;
-    ctx.fillRect(p.x - r * 0.67, p.y - r * 0.67, 1.34 * r, 1.34 * r);
+  const r = p.size;
+  ctx.globalAlpha = alpha * Math.min(1, (1 - t) * 3.2);
+  if (p.kind === 'juice' || p.kind === 'foam') {
+    const radius = r * (0.91 + Math.sin(p.angle + t * 12) * 0.09);
+    if (p.kind === 'juice') bubble(ctx, p.x, p.y, radius, color);
+    else {
+      dot(ctx, p.x, p.y, radius, '#FFFFFFCA');
+      ctx.lineWidth = 0.75;
+      ctx.strokeStyle = color.main;
+      ctx.stroke();
+    }
     return;
   }
-  if (p.kind === 'spark') {
-    const tail = 0.05 * (1 - t);
-    ctx.globalAlpha = alpha * (1 - t) ** 1.4;
-    ctx.beginPath();
-    ctx.moveTo(p.x - p.vx * tail, p.y - p.vy * tail);
-    ctx.lineTo(p.x, p.y);
-    ctx.lineWidth = r * 2.3;
-    ctx.strokeStyle = color.glow;
-    ctx.stroke();
-    ctx.lineWidth = r;
-    ctx.strokeStyle = '#FFF9E4';
-    ctx.stroke();
+  if (p.kind === 'splash') {
+    const angle = Math.atan2(p.y - p.originY, p.x - p.originX);
+    splash(ctx, p.x, p.y, angle, r * (1 - 0.5 * t), color);
     return;
   }
   const angle = p.angle + p.age * p.spin;
-  ctx.globalAlpha = alpha * Math.min(1, (1 - t) * 3.2);
   ctx.save();
   ctx.translate(p.x, p.y);
-  ctx.rotate(angle);
-  if (p.kind === 'star') {
-    star(ctx, r * (1.3 + 0.35 * Math.sin(t * 14)), color.main);
-    star(ctx, r * 0.74, '#FFFEEC');
+  if (p.kind === 'spark' || p.kind === 'star') {
+    const spark = p.kind === 'spark';
+    const size = r * (spark ? Math.sin(t * Math.PI) * 1.5 : 1.3 + 0.35 * Math.sin(t * 14));
+    ctx.rotate(angle * 0.25);
+    star(ctx, size, spark ? color.light : color.main);
+    star(ctx, size * 0.72, '#FFFFFF');
   } else {
-    const tilt = 0.32 + Math.abs(Math.sin(angle * 1.4)) * 0.68;
+    ctx.rotate(angle);
+    const tilt = 0.42 + Math.abs(Math.sin(angle * 1.4)) * 0.58;
     ctx.scale(tilt * r, r);
     if (p.kind === 'confetti') {
       ctx.fillStyle = Math.cos(angle) > 0 ? color.main : color.light;
       ctx.fillRect(-0.62, -1, 1.24, 2);
       ctx.fillStyle = color.light;
       ctx.fillRect(-0.62, -1, 0.25, 2);
-    } else {
-      // A dark cut edge, bright face and glint stay visible during the tumble.
-      const tip = p.kind === 'ice' ? 0 : 0.85;
-      ctx.beginPath();
-      ctx.moveTo(-1, -0.65);
-      ctx.lineTo(tip, -1);
-      ctx.lineTo(1, 0.58);
-      ctx.lineTo(0.52, 1);
-      ctx.lineTo(-0.84, 0.84);
-      ctx.closePath();
-      ctx.fillStyle = color.dark;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-1, -0.65);
-      ctx.lineTo(tip, -1);
-      ctx.lineTo(0.52, 0.52);
-      ctx.lineTo(-0.84, 0.84);
-      ctx.closePath();
-      ctx.fillStyle = color.main;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-1, -0.65);
-      ctx.lineTo(tip, -1);
-      ctx.lineTo(-0.82, -0.08);
-      ctx.fillStyle = color.light;
-      ctx.fill();
-    }
+    } else cube(ctx, color);
   }
   ctx.restore();
 }
 
 function drawPopup(ctx: Ctx, popup: Popup, alpha: number): void {
   const t = popup.age / popup.life;
-  const scale = 1 - 0.75 * Math.exp(-12 * t) * Math.cos(26 * t);
+  const scale = 1 - 0.64 * Math.exp(-11 * t) * Math.cos(26 * t);
   ctx.save();
   ctx.globalAlpha = alpha * Math.min(1, (1 - t) * 2.5);
   ctx.translate(popup.x, popup.y - 57 * (2 * t - t * t));
   ctx.rotate(popup.tilt);
   ctx.scale(scale, scale);
-  drawAlchemyLabel(ctx, popup.text, 0, 0, 22, popup.color.light, popup.color.deep);
+  const candy = ctx.createLinearGradient(0, -11, 0, 11);
+  candy.addColorStop(0, '#FFFBE8');
+  candy.addColorStop(0.54, popup.color.light);
+  candy.addColorStop(1, popup.color.main);
+  drawAlchemyLabel(ctx, popup.text, 0, 0, 23, candy, CAFE.ink);
   ctx.restore();
 }

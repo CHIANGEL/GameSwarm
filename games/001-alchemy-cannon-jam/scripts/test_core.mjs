@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { core } from './load_core.mjs';
 
-const { LEVELS, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo } = core;
+const { LEVELS, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo, meltTarget } = core;
 const colors = ['red', 'green', 'blue', 'amber'];
 const silhouettes = new Set();
 let maxHintMs = 0;
@@ -186,3 +186,148 @@ assert.equal(sim.getState().status, 'playing');
 assert.equal(sim.getState().cannons.filter(Boolean).length, 3);
 assert.deepEqual(simulateMonteCarlo(LEVELS[19], 50), simulateMonteCarlo(LEVELS[19], 50));
 console.log('Actions, charge and fire timing, undo, tools, jam detection and repeatability passed.');
+
+function act(action) {
+  assert.ok(sim.applyAction(action).accepted, action);
+}
+
+// Lv18 leaves three waiting critters. The sixth load starts the volley.
+function fillRail() {
+  sim.reset(18);
+  for (const id of '4570b') {
+    act('tap_block:' + id);
+    sim.flushAnimations();
+  }
+  act('tap_block:a');
+  sim.drainEvents();
+}
+fillRail();
+for (const phase of ['charging', 'firing']) {
+  const before = sim.getState();
+  assert.ok(!before.cannons.includes(null) && before.cannons.some(c => c.state === phase));
+  assert.ok(sim.findDrainPath('9'));
+  assert.equal(sim.applyAction('tap_block:9').accepted, false);
+  assert.deepEqual(sim.getState(), before);
+  assert.deepEqual(sim.drainEvents(), []);
+  sim.tick(0.4);
+  sim.drainEvents();
+}
+act('tap_block:9');
+assert.equal(sim.getState().moves, 7);
+assert.ok(sim.drainEvents().some(e => e.type === 'sand_drain' && e.blockId === '9'));
+fillRail();
+act('slide:9:5:3');
+assert.equal(sim.getState().blocks.find(b => b.id === '9').c, 3);
+act('tool:undo');
+assert.equal(sim.getState().moves, 6);
+assert.equal(sim.findDrainPath('2'), null);
+act('tap_block:2');
+assert.ok(sim.drainEvents().some(e => e.type === 'block_moved' && e.blockId === '2'));
+console.log('Full rail: blocked load taps preserve state, deliberate slides and blocked-route nudges still work.');
+
+for (const def of LEVELS) {
+  sim.reset(def.level);
+  const before = sim.getState();
+  assert.deepEqual(JSON.parse(JSON.stringify(before)), before);
+  assert.equal(before.initialBlockCount, def.blocks.length);
+  const gate = before.gates.find(g => g.locked);
+  const ice = Math.max(...before.blocks.map(b => b.iceCount));
+  if (!gate && !ice) {
+    assert.equal(meltTarget(before), null);
+    assert.equal(sim.applyAction('tool:melt').accepted, false);
+    continue;
+  }
+  const frozen = before.blocks.find(b => b.iceCount === ice);
+  assert.deepEqual(meltTarget(before), gate ? { gateId: gate.id } : { blockId: frozen.id });
+  act('tool:melt');
+  const after = sim.getState();
+  assert.equal(after.meltsUsed, 1);
+  assert.equal(after.tools.melt, 0);
+  assert.equal(meltTarget(after), null);
+  assert.equal(sim.applyAction('tool:melt').accepted, false);
+  if (gate) {
+    assert.equal(after.gates.find(g => g.id === gate.id).locked, false);
+    assert.deepEqual(after.blocks, before.blocks);
+  } else assert.equal(after.blocks.find(b => b.id === frozen.id).iceCount, 0);
+
+  act('tool:hint');
+  const hinted = sim.getState();
+  assert.ok(hinted.hintMove);
+  for (let i = 0; i < 3; i++) act('tool:hint');
+  assert.deepEqual(sim.getState(), hinted);
+  act('tool:undo');
+  const restored = sim.getState();
+  assert.deepEqual(restored.gates, before.gates);
+  assert.deepEqual(restored.blocks, before.blocks);
+  assert.deepEqual(restored.tools, { undo: 2, melt: 1, hint: 1 });
+  assert.deepEqual([restored.undosUsed, restored.meltsUsed, restored.hintsUsed], [1, 0, 1]);
+  assert.equal(restored.hintMove, null);
+}
+
+// A hint paid for on the restored board can still pulse for free.
+sim.reset(18);
+act('tool:hint');
+const paidHint = sim.getState().hintMove;
+act('tool:melt');
+act('tool:undo');
+assert.deepEqual(sim.getState().hintMove, paidHint);
+act('tool:hint');
+assert.equal(sim.getState().tools.hint, 1);
+
+// Undoing an intervening move must not refund the earlier Melt.
+sim.reset(18);
+act('tool:melt');
+act('tap_block:4');
+act('tool:undo');
+assert.equal(sim.getState().tools.melt, 0);
+act('tool:undo');
+assert.equal(sim.getState().tools.melt, 1);
+assert.equal(sim.getState().undosUsed, 2);
+
+function mastery(extraSlides, hints, pause = false) {
+  sim.reset(1);
+  if (hints) act('tool:hint');
+  for (let i = 0; i < extraSlides; i++) {
+    act('slide:0:1:' + i % 2);
+    if (!i && hints === 2) act('tool:hint');
+  }
+  for (const id of '012') {
+    assert.equal(sim.getState().starsEarned, 0);
+    act('tap_block:' + id);
+    sim.flushAnimations();
+    if (id === '0' && pause) {
+      assert.equal(sim.getState().idleSinceHitSec, 0);
+      for (let frame = 0; frame < 210; frame++) sim.tick(1 / 60);
+      assert.equal(sim.getState().combo, 6);
+      sim.tick(0.001);
+      assert.equal(sim.getState().combo, 0);
+      assert.equal(sim.getState().maxCombo, 6);
+    }
+  }
+  const won = sim.getState();
+  assert.equal(won.status, 'won');
+  assert.equal(won.hintsUsed, hints);
+  assert.equal(won.moves, 3 + extraSlides);
+  sim.tick(20);
+  assert.deepEqual(sim.getState(), won);
+  assert.deepEqual(sim.drainEvents().filter(e => e.type === 'level_won'),
+    [{ type: 'level_won', level: 1, score: won.score }]);
+  return [won.score, won.efficiencyBonus, won.starsEarned, won.maxCombo];
+}
+assert.deepEqual(mastery(0, 0), [673, 350, 3, 17]);
+assert.deepEqual(mastery(1, 0), [623, 300, 3, 17]);
+assert.deepEqual(mastery(1, 1), [473, 150, 2, 17]);
+assert.deepEqual(mastery(1, 1, true), [407, 150, 2, 11]);
+assert.deepEqual(mastery(5, 2), [423, 100, 1, 17]);
+
+// Charging time does not turn 3.45 seconds of idle time into a broken combo.
+sim.reset(1);
+act('tap_block:0');
+sim.flushAnimations();
+sim.tick(3.45);
+act('tap_block:1');
+sim.tick(0.30);
+assert.equal(sim.getState().combo, 6);
+sim.tick(0.03);
+assert.equal(sim.getState().combo, 7);
+console.log('Hint replay, Melt preview and refunds, mastery stars, bonus and combo decay passed.');

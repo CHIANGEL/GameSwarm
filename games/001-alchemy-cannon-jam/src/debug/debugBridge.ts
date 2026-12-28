@@ -1,11 +1,37 @@
+import type { HapticsLogEntry } from '../audio/haptics';
+import type { AudioLogEntry } from '../audio/synth';
 import type { GameSimulation } from '../core/simulation';
 import type { CoreState, InteractiveTarget } from '../core/types';
 import type { CanvasRenderer } from '../render/canvasRenderer';
 
-export interface GameDebugBridge {
+export interface GameTelemetry {
+  p50FrameMs: number;
+  p95FrameMs: number;
+  sampleCount: number;
+  fpsEstimate: number;
+  dragAttempts: number;
+  dragSuccesses: number;
+  dragMissteps: number;
+  undoCount: number;
+  totalActions: number;
+  firstRewardSec: number | null;
+  audioUnlocked: boolean;
+  hapticsEnabled: boolean;
+  muted: boolean;
+}
+
+interface Diagnostics {
+  getHapticsLog: () => HapticsLogEntry[];
+  getAudioLog: () => AudioLogEntry[];
+  getTelemetry: () => GameTelemetry;
+  setHapticsEnabled: (enabled: boolean) => void;
+}
+
+export interface GameDebugBridge extends Diagnostics {
   version: '1.0';
   getState: () => Readonly<CoreState>;
   getInteractiveTargets: () => InteractiveTarget[];
+  getControls: () => InteractiveTarget[];
   loadLevel: (level: number) => void;
   resetLevel: () => void;
 }
@@ -21,7 +47,8 @@ function targets(sim: GameSimulation, renderer: CanvasRenderer) {
   const controls = renderer.getControls();
   if (renderer.selecting) return controls.filter(b => b.id.startsWith('level:'));
   if (state.status !== 'playing') {
-    return controls.filter(b => b.id === (state.status === 'won' ? 'ui:next' : 'ui:retry'));
+    const primary = state.status === 'lost' ? 'ui:retry' : state.level === state.maxLevels ? 'ui:levels' : 'ui:next';
+    return controls.filter(b => b.id === 'ui:skip' || b.id === primary);
   }
 
   const ready: InteractiveTarget[] = [], drains: InteractiveTarget[] = [], slides: InteractiveTarget[] = [];
@@ -42,14 +69,18 @@ function targets(sim: GameSimulation, renderer: CanvasRenderer) {
 }
 
 export function attachDebugBridge(sim: GameSimulation, renderer: CanvasRenderer,
-                                  canvas: HTMLCanvasElement, loadLevel: (level: number) => void) {
+                                  canvas: HTMLCanvasElement, loadLevel: (level: number) => void,
+                                  diagnostics: Diagnostics) {
+  const onScreen = (items: InteractiveTarget[]) => {
+    const { left, top } = canvas.getBoundingClientRect();
+    return items.map(t => ({ ...t, x: t.x + left, y: t.y + top }));
+  };
   window.__GAME_DEBUG__ = {
+    ...diagnostics,
     version: '1.0',
     getState: () => sim.getState(),
-    getInteractiveTargets: () => {
-      const { left, top } = canvas.getBoundingClientRect();
-      return targets(sim, renderer).map(t => ({ ...t, x: t.x + left, y: t.y + top }));
-    },
+    getInteractiveTargets: () => onScreen(targets(sim, renderer)),
+    getControls: () => onScreen(renderer.getControls()),
     loadLevel,
     resetLevel: () => loadLevel(sim.getState().level),
   };

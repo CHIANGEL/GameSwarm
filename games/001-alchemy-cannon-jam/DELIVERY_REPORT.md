@@ -1,79 +1,54 @@
-# Delivery Report: `001-alchemy-cannon-jam` — Alchemy Cannon Jam (魔药流沙炮台)
+# Delivery Report (v2 · Certified): `001-alchemy-cannon-jam` — Juicy Critter Jam (鲜果萌宠流沙炮)
 
 - **Branch**: `game/001-alchemy-cannon-jam`
+- **Certification Status**: **`PLAYTEST_CERTIFIED`**（Round 3 独立四人群真机认证 **8.71 / 10**，28/28 单项全 ≥ 8.5，**P0 = 0、P1 = 0**）
 - **Sub-Project Lead**: Gemini Neon (`antigravity`)
-- **Execution Squad**: 3 Codex (`gpt-6.3-astra`, Chat Mode) Workers — Worker A (Core Engine & 500x Solver, `ultra`), Worker B (Web Audio Synth & 2.5D Primitives/VFX Pool, `max`), Worker C (Dual-Layout Renderer, Input, HUD & Debug Bridge, `max`)
+- **Execution & Independent QA Squad**: 全部使用 **Codex (`gpt-6.3-astra`, `--surface chat`)**：研发换皮组（Worker R-A, Worker R-B, Worker FIX-R1, Worker FIX-R2）+ 3 任完全独立的四人群真机内测认证官（Round 1, Round 2, Round 3）
 - **Date**: 2026-12-28
-- **Status**: **PLAYABLE PROTOTYPE READY FOR HQ MERGE & DEPLOY**
 
 ---
 
-## 1. 核心玩法与组合式创新摘要
+## 1. 重大换皮升级摘要（对标海外主流休闲审美）
 
-本作完整落地了获批立项书（`C001`, 28/30）的 **双向因果耦合机制**：
-- **机制 A (`M002` 华容道滑块 + 物理流沙灌注)**：5×5（Lv 1–3）至 6×6（Lv 4–20）紧凑棋盘，支持**触屏/鼠标拖拽滑动**与**智能单点滑行入闸**双模式操作；L/T/2×2 异形连体晶石块、冰封倒计时块（每次灌沙解冻 1 层）、钥匙块与带锁玻璃管道、单向滑轨障碍块（水平/垂直限制）渐进解锁。
-- **机制 B (`M003` 4 槽炼金炮台连射 + 2.5D 体素怪兽剥层)**：色块对接同色玻璃管后化作发光流沙充能（0% → 100%），在 4 格黄铜轨道上激活对应炼金炮台高频连射，轰碎上方/右侧晶石体素怪兽当前**外露甲层**；剥落后暴露的新内层颜色即时触发已待命炮台连锁开火，同时动态改写下方华容道下一手最优顺序；误灌无目标颜色塞满 4 格轨道则触发卡槽失败。
-- **原创皮囊 (`S003 + S004`)**：100% 程序化暗岩炼金工坊 × 暖黄铜铆钉边框 × 四色晶石与色盲友好几何符文（红宝菱形 `#FF4D6D` / 翡翠叶片 `#2EE59D` / 蓝宝水滴 `#38BDF8` / 琥珀星芒 `#FBBF24`），并配备内置矢量字形引擎确保无系统字体环境下依然清晰锐利。
-- **辅助工具与体验细节**：底部 3 枚黄铜道具（撤回×3、融冰/解锁扳手×1、求解器提示灯泡×2）、1–20 关选关面板与安全 `localStorage` 通关星标持久化、第 1 关零文字发光虚线箭头 3 秒上手引导、12 种带动态压缩器的 Web Audio 程序化合成音效与失焦/切后台自动静音。
-
----
-
-## 2. 20 关 + 500x 无头求解器数值报告
-
-运行命令：`source ../../scripts/env.sh && node scripts/solve_levels.mjs`  
-详细报告：[qa_report/solver_report.json](qa_report/solver_report.json)
-
-- **精确求解 + 公开接口重放**：**20 / 20 PASS（100% 有解）**，全 20 关逐色弹药与体素总数严格守恒，30/60/120 Hz 事件与轨迹一致；Lv 11/14/19/20 最短解均包含真实华容道腾位挪块。
-- **500x 蒙特卡洛模拟**：`20 × 500 = 10,000` 局（`seed = 42`），总耗时 **708 ms**，卡死/超步数 **0**。
-- **四档难度梯度验收（全档精准命中立项红线）**：
-
-| 关卡区间 | 盘面 & 机制 | 求解器实测胜率 | 立项目标区间 | 验收结果 |
-| :--- | :--- | :---: | :---: | :---: |
-| **Lv 1 – Lv 3** | 5×5，2→3 色无障碍上手 | **100.0%** | 95% – 100% | **PASS** |
-| **Lv 4 – Lv 10** | 6×6，4 色异形块 + 冰封块 | **72.5%** | 65% – 80% | **PASS** |
-| **Lv 11 – Lv 15** | 6×6，钥匙锁管 + 滑轨 + 3 层厚甲 Boss | **45.8%** | 35% – 55% | **PASS** |
-| **Lv 16 – Lv 20** | 6×6，全机制融合终局 Boss 挑战 | **33.1%** | 25% – 40% | **PASS** |
-
-- **浏览器端到端真机回归**：Worker C 额外将全部 20 关求解序列转化为 204 次真实 Chromium 指针点击与拖拽操作，确认 **20 / 20 关浏览器内真实可通关**。
+完全保留原已验证 100% 有解的 20 关核心算法与双向因果闭环，全面换皮升级为面向 **Poki / CrazyGames / YouTube Playables** 主流休闲人群的 **《Juicy Critter Jam（鲜果萌宠流沙炮）》**：
+- **阳光奶油木桌与玩具质感**：彻底去除暗黑深蓝岩板与金属青铜机械元素，采用温暖阳光奶油淡杏背景（`#FFF8EC` → `#FFE3BE`，避开 Poki 浅薄荷绿）、圆润焦糖木质玩具托盘与奶油白顶栏。
+- **4 色果冻鲜果滑块 + 透明气泡果汁流沙**：草莓珊瑚红（`#FF4D6D`）、猕猴桃青绿（`#22C55E`）、蓝莓天蓝（`#3B82F6`）、芒果暖金（`#F59E0B`），半透明果冻高光 + 色盲友好鲜果图标；冰封块采用半透明冰晶罩（底层水果清晰可辨）+ 右下角标 + 点冰反馈。
+- **4 只 Q 弹萌宠卡通炮台**：草莓小猫、猕猴桃小青蛙、蓝莓小鸭、芒果小兔坐在带爪印的圆润木质四槽轨上，带呼吸起伏、鼓颊弹性发射、气泡果汁弹道，以及三槽 `WAIT` + `1 SLOT!` 清晰预警与四槽齐射 `WAIT SLOT!` 保护。
+- **5 章节 2.5D 可爱体素盲盒雕塑**：20 关每 4 关轮换主题雕塑——**柯基纸杯蛋糕（Lv 1–4）、彩虹鲜果圣代（Lv 5–8）、生日奶油蛋糕（Lv 9–12）、浴缸小黄鸭（Lv 13–16）、玩具小恐龙（Lv 17–20）**，清空后展示 0.65 秒完整玩具彩虹纸屑庆祝（支持点击跳过），搭配 1–3 星效率评级、连击衰减、最佳成绩存档与诚实进度终局页。
+- **轻快果汁/马林巴音效 + 分级触觉震动 + 完整遥测**：
+  - `src/audio/synth.ts`：12 种轻快气泡果汁与马林巴/钟琴/风铃三阶段长连击音效，动态压缩器控幅，切后台/失焦 100% 自动静音，暴露 `window.__GAME_DEBUG__.getAudioLog()`。
+  - `src/audio/haptics.ts`：基于 `navigator.vibrate(pattern)` 的优先级合批分级震动引擎（`tap/slide`、`charge`、`hit`、`combo`、`ice_melt`、`unlock`、`warn`、`win`、`fail`），切后台/失焦 0 非零振动，独立 HUD 开关，暴露 `window.__GAME_DEBUG__.getHapticsLog()`。
+  - 交互与性能遥测：`window.__GAME_DEBUG__.getTelemetry()` 实时报告 `p50/p95FrameMs`、`fpsEstimate`、`firstRewardSec`、`dragAttempts/Successes/Missteps`、`undoCount`。
 
 ---
 
-## 3. 打包体积与静态预检 (`check_bundle.py`)
+## 2. 20 关 + 500x 无头求解器（零退化验证）
 
-- **构建命令**：`npm run build`（`tsc --noEmit && vite build`）耗时 `476ms`，0 错误。
-- **首包体积**：`dist/` 共 2 个文件，总计 **77,263 B（75.5 KB，gzip 后 30.0 KB）** —— 远低于 `< 2 MB` 目标与 `< 10 MB` 平台硬上限。
-  - `dist/index.html`: `1.12 kB` (gzip `0.56 kB`)
-  - `dist/assets/index-*.js`: `76.14 kB` (gzip `29.45 kB`)
-- **静态预检**：`python3 ../../qa/check_bundle.py .` → **`RESULT: PASSED (0 errors, 0 warning(s))`**
-  - `vite.config.ts` 保持 `base: './'`；零外部 CDN；零 DOM/浏览器全局侵入 `src/core/`；完整 `deltaTime` 钳位（`≤ 0.05s`）；完整 `visibilitychange`/`blur`/`pagehide` 自动静音；完整 `window.__GAME_DEBUG__`。
-
----
-
-## 4. Playwright 双视口自动化试玩与 VLM 视觉审片
-
-运行命令：`node /NAS2020/Workspaces/DMGroup/chiangel/GameSwarm/qa/run_playtest.mjs --dir games/001-alchemy-cannon-jam/dist --out games/001-alchemy-cannon-jam/qa_report --steps 8`  
-详细日志：[qa_report/playtest_summary.json](qa_report/playtest_summary.json)
-
-| 视口 | 分辨率 | 调试桥 | Console Error | Page Error | 404/请求失败 | 8 步自动操作推进 | 结果 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
-| **Desktop** | `1280×720` | 有 | 0 | 0 | 0 | 通关 Lv 1，推进至 Lv 2（余甲 9/20，得分 176，连击 ×11） | **PASS** |
-| **Mobile** | `390×844` | 有 | 0 | 0 | 0 | 通关 Lv 1，推进至 Lv 2（余甲 8/20，双炮齐射） | **PASS** |
-
-### VLM 多模态视觉审片结论（已人工逐张核验 10 张实机截图）
-审片覆盖全部 6 张官方试玩截图（`qa_report/desktop_00_initial.png`、`desktop_step_03.png`、`desktop_step_08.png`、`mobile_00_initial.png`、`mobile_step_03.png`、`mobile_step_08.png`）及 4 张高难关/选关补充截图（Lv 7 冰块、Lv 14 钥匙锁+滑轨+3层 Boss 横竖屏、Level Select 弹窗）：
-- **美术还原度极高**：暗岩蓝炼金台、暖黄铜铆钉边框、发光流沙玻璃管（含 `100%` 满管标牌）、四色晶石符文、等轴测 2.5D 发光眼罩体素怪兽、激光束与晶石碎裂飘字高度还原已批准的 3 张概念图。
-- **双端排版零裁切零重叠**：桌面 16:9 左盘面 + 中 4 槽竖轨 + 右体素怪兽与符文底座；手机 9:16 上怪兽 + 中横轨 + 下盘面 + 底三道具栏，所有文字/图标清晰可读，无滚动条。
-- **关键截图路径（本地 `qa_report/`）**：
-  - `games/001-alchemy-cannon-jam/qa_report/desktop_00_initial.png`
-  - `games/001-alchemy-cannon-jam/qa_report/desktop_step_08.png`
-  - `games/001-alchemy-cannon-jam/qa_report/mobile_00_initial.png`
-  - `games/001-alchemy-cannon-jam/qa_report/mobile_step_08.png`
+报告：[qa_report/solver_report.json](qa_report/solver_report.json)
+- **精确求解 + 公开接口重放**：**20 / 20 PASS（100% 有解）**，逐色弹药守恒，逐字节零退化。
+- **500x 蒙特卡洛（10,000 局，`seed=42`，0 卡死）**：
+  - **Lv 1–3**：**100.0%**（目标 95%–100%）✅
+  - **Lv 4–10**：**72.5%**（目标 65%–80%）✅
+  - **Lv 11–15**：**45.8%**（目标 35%–55%）✅
+  - **Lv 16–20**：**33.1%**（目标 25%–40%）✅
 
 ---
 
-## 5. 已知局限与下轮可优化点
+## 3. 构建体积、静态预检与标准双端试玩
 
-1. **工具链共享说明（供 HQ 参考）**：子 worktree 下 `qa/` 目录未安装 `node_modules/playwright`，试玩时通过主仓库 `/NAS2020/Workspaces/DMGroup/chiangel/GameSwarm/qa/run_playtest.mjs` 复用了共享 Playwright 1.49.1（未修改公共文件）。建议 HQ 后续在 `scripts/env.sh` 或模板中补充 `NODE_PATH` / 共享 Playwright 探测以方便各子工作区直接调用。
-2. **下一轮可打磨项（如进入 CrazyGames Full Launch 精修）**：
-   - 增加第 16–20 关的“双色分裂块（Dual-Color Split Block）”变体以进一步丰富高阶关卡体验；
-   - 接入 CrazyGames SDK 激励视频钩子（对应底部道具补充与满槽复活）及关卡间自然插屏节流器（≥120s）。
+- **构建体积**：`dist/` 仅 2 个文件，总计 **107,007 B（104.5 KB）** —— 远低于 `< 2 MB` 目标与 `< 10 MB` 平台硬上限。
+- **静态预检**：`python3 ../../qa/check_bundle.py .` → **`RESULT: PASSED (0 errors, 0 warning(s))`**。
+- **官方双视口试玩**（[qa_report/playtest_summary.json](qa_report/playtest_summary.json)）：Desktop (`1280×720`) 与 Mobile (`390×844`) 均 PASS，`consoleErrors = 0`、`pageErrors = 0`、`failedRequests = 0`。
+
+---
+
+## 4. 四人群独立真机 H5 内测认证结论 (`PLAYTEST_CERTIFIED`)
+
+完整内测与三轮整改归档：[qa_report/INTERNAL_PLAYTEST_REPORT.md](qa_report/INTERNAL_PLAYTEST_REPORT.md)
+
+- **三轮闭环演进**：Round 1 (`7.14/10`, P1=12 退回) → 整改 `b61fe26` → Round 2 (`8.44/10`, P1=2 退回) → 整改 `748f8ae` → **Round 3 (`8.71/10`, 28/28 单项全 ≥ 8.5, P0=0, P1=0, `PLAYTEST_CERTIFIED`)**！
+- **Round 3 四类画像均分**：P1 海外新客 **8.74** · P2 手机单手通勤 **8.76** · P3 音画爽感老饕 **8.71** · P4 刁钻 QA 破坏者 **8.63**。
+- **核心量化证据**：
+  - 9,720 条音频峰值 gain `0.2232`（≤0.85），95/95 静音对照零增益；6,474 条触觉请求与 2,310 次非零实调逐笔吻合，失焦/隐藏 0 非零振动；
+  - 桌面/手机首奖 `0.694s / 0.881s`，失败重开 `75.8–134.6ms`（<500ms），Lv 18 无截图实战 p95 `33.4 / 33.3 / 33.4ms`；
+  - 29 个完整归档会话 + 174 张 Round 3 实机截图（`qa_report/round3/`）零报错、禁 `localStorage` 正常通关。

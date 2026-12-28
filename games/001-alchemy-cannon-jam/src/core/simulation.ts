@@ -4,9 +4,23 @@ import { copyState, Engine } from './rules';
 import { computeHintMove } from './solver';
 import type { BoardBlock, CoreActionResult, CoreState, DrainPath, HintMove, Position, SimEvent } from './types';
 
+export function railTemporarilyFull(s: Readonly<CoreState>): boolean {
+  return !s.cannons.includes(null) && s.cannons.some(c => c && c.state !== 'waiting');
+}
+
+/** Preview and application share gate priority and the same board-order tie break. */
+export function meltTarget(s: Readonly<CoreState>): { gateId: string } | { blockId: string } | null {
+  if (!s.tools.melt || s.status !== 'playing') return null;
+  const gate = s.gates.find(g => g.locked);
+  if (gate) return { gateId: gate.id };
+  let frozen: BoardBlock | undefined;
+  for (const b of s.blocks) if (b.iceCount > (frozen?.iceCount ?? 0)) frozen = b;
+  return frozen ? { blockId: frozen.id } : null;
+}
+
 export class GameSimulation {
   private engine: Engine;
-  private readonly history: CoreState[] = [];
+  private readonly history: { state: CoreState; action: 'move' | 'melt' }[] = [];
   private readonly events: SimEvent[] = [];
 
   constructor(level = 1, maxLevels = LEVELS.length) {
@@ -65,21 +79,24 @@ export class GameSimulation {
     return block ? drainPath(s, block, gateId) : null;
   }
 
-  private snapshot() {
+  private snapshot(action: 'move' | 'melt') {
     const s = this.engine.state;
     if (!s.tools.undo) return;
-    this.history.push(copyState(s));
+    this.history.push({ state: copyState(s), action });
     if (this.history.length > s.tools.undo) this.history.shift();
     s.canUndo = true;
   }
 
   private undo(): boolean {
-    const tools = this.engine.state.tools;
-    const previous = this.history.pop();
-    if (!tools.undo || !previous) return false;
-    previous.tools = { ...tools, undo: tools.undo - 1 };
+    const { tools, hintsUsed, undosUsed } = this.engine.state;
+    if (!tools.undo || !this.history.length) return false;
+    const { state: previous, action } = this.history.pop()!;
+    // Hints and Undos remain spent. A reverted Melt restores its charge and usage.
+    previous.tools = { ...tools, undo: tools.undo - 1, melt: tools.melt + (action === 'melt' ? 1 : 0) };
+    previous.hintsUsed = hintsUsed;
+    previous.undosUsed = undosUsed + 1;
     previous.canUndo = previous.tools.undo > 0 && this.history.length > 0;
-    previous.hintMove = null;
+    // This exact board may already have a paid hint. Its snapshot is still valid.
     this.events.length = 0;
     this.engine = new Engine(previous, this.events);
     return true;
@@ -87,19 +104,20 @@ export class GameSimulation {
 
   private melt(): boolean {
     const s = this.engine.state;
-    if (!s.tools.melt) return false;
-    const gate = s.gates.find(g => g.locked);
-    const frozen = s.blocks.filter(b => b.iceCount).sort((a, b) => b.iceCount - a.iceCount)[0];
-    if (!gate && !frozen) return false;
-    this.snapshot();
-    if (gate) {
+    const target = meltTarget(s);
+    if (!target) return false;
+    this.snapshot('melt');
+    if ('gateId' in target) {
+      const gate = s.gates.find(g => g.id === target.gateId)!;
       gate.locked = false;
       this.events.push({ type: 'gate_unlock', gateId: gate.id });
     } else {
+      const frozen = s.blocks.find(b => b.id === target.blockId)!;
       frozen.iceCount = 0;
       this.events.push({ type: 'ice_melt', blockId: frozen.id, remainingIce: 0 });
     }
     s.tools.melt--;
+    s.meltsUsed++;
     s.hintMove = null;
     return true;
   }
@@ -119,8 +137,11 @@ export class GameSimulation {
       const path = drainPath(s, block, a);
       return path && { blockId, ...path };
     } else if (kind === 'tap_block' && a === undefined) {
-      const path = free && drainPath(s, block);
-      if (path) return { blockId, ...path };
+      const path = drainPath(s, block);
+      if (path && free) return { blockId, ...path };
+      // A tap on an open route still means "load". Only an explicit drag may
+      // reposition this block while the previous volley occupies every slot.
+      if (path && railTemporarilyFull(s)) return null;
       target = smartSlide(s, block);
       if (!target) return null;
     } else {
@@ -149,16 +170,18 @@ export class GameSimulation {
     if (before.status !== 'playing') return result(false);
     if (actionId === 'tool:melt') return result(this.melt());
     if (actionId === 'tool:hint') {
+      if (before.hintMove) return result(true);
       if (!before.tools.hint) return result(false);
       const hint = computeHintMove(before);
       if (!hint) return result(false);
       before.hintMove = hint;
       before.tools.hint--;
+      before.hintsUsed++;
       return result(true);
     }
     const move = this.resolveMove(actionId);
     if (!move) return result(false);
-    this.snapshot();
+    this.snapshot('move');
     this.engine.move(move);
     return result(true);
   }

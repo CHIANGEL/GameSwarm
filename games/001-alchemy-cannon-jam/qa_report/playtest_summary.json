@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T01:03:43.317Z",
+  "generatedAt": "2026-12-28T03:13:58.572Z",
   "distDir": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/dist",
   "allPassed": true,
   "results": [
@@ -17,15 +17,23 @@
       "initialState": {
         "level": 1,
         "maxLevels": 20,
-        "levelName": "Ruby Spark",
+        "levelName": "Berry Pup",
         "status": "playing",
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 1.346900001525878,
+        "elapsedSec": 1.3166699999999996,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
+        "initialBlockCount": 3,
+        "hintsUsed": 0,
+        "undosUsed": 0,
+        "meltsUsed": 0,
+        "maxCombo": 0,
+        "idleSinceHitSec": 1.3166699999999996,
+        "efficiencyBonus": 0,
+        "starsEarned": 0,
         "blocks": [
           {
             "id": "0",
@@ -300,32 +308,52 @@
       "finalState": {
         "level": 2,
         "maxLevels": 20,
-        "levelName": "Twin Crucible",
+        "levelName": "Twin Cupcake",
         "status": "playing",
-        "score": 245,
-        "moves": 3,
-        "combo": 14,
-        "elapsedSec": 1.5165999999999995,
+        "score": 135,
+        "moves": 2,
+        "combo": 9,
+        "elapsedSec": 1.1501000000000008,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
+        "initialBlockCount": 4,
+        "hintsUsed": 0,
+        "undosUsed": 0,
+        "meltsUsed": 0,
+        "maxCombo": 9,
+        "idleSinceHitSec": 0,
+        "efficiencyBonus": 0,
+        "starsEarned": 0,
         "blocks": [
           {
-            "id": "2",
+            "id": "0",
             "color": "blue",
-            "r": 2,
-            "c": 0,
+            "r": 1,
+            "c": 2,
             "cells": [
               {
                 "dr": 0,
                 "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
               }
             ],
-            "ammo": 6,
+            "ammo": 5,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "3",
+            "color": "red",
+            "r": 3,
+            "c": 2,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              }
+            ],
+            "ammo": 4,
             "iceCount": 0,
             "hasKey": false,
             "axisLock": null
@@ -351,7 +379,18 @@
         ],
         "cannons": [
           null,
-          null,
+          {
+            "id": "cannon-1",
+            "slotIndex": 1,
+            "color": "red",
+            "ammo": 2,
+            "maxAmmo": 5,
+            "fireCooldown": 0.008299999999999745,
+            "state": "firing",
+            "chargeProgress": 1,
+            "sourceGateId": "bottom",
+            "lastTargetVoxelId": "v10"
+          },
           null,
           null
         ],
@@ -363,8 +402,8 @@
             "gz": 0,
             "part": "head",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v1",
@@ -373,8 +412,8 @@
             "gz": 0,
             "part": "head",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v2",
@@ -393,8 +432,8 @@
             "gz": 0,
             "part": "head",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v4",
@@ -413,8 +452,8 @@
             "gz": 0,
             "part": "head",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v6",
@@ -513,8 +552,8 @@
             "gz": 0,
             "part": "torso",
             "color": "blue",
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "id": "v16",
@@ -543,8 +582,8 @@
             "gz": 0,
             "part": "leg_l",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v19",
@@ -553,16 +592,16 @@
             "gz": 0,
             "part": "leg_r",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           }
         ],
         "totalVoxels": 20,
-        "remainingVoxels": 6,
+        "remainingVoxels": 11,
         "exposedColorCounts": {
-          "red": 0,
+          "red": 6,
           "green": 0,
-          "blue": 6,
+          "blue": 5,
           "amber": 0
         },
         "tools": {
@@ -590,15 +629,23 @@
       "initialState": {
         "level": 1,
         "maxLevels": 20,
-        "levelName": "Ruby Spark",
+        "levelName": "Berry Pup",
         "status": "playing",
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 1.1666,
+        "elapsedSec": 1.1665999999999996,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
+        "initialBlockCount": 3,
+        "hintsUsed": 0,
+        "undosUsed": 0,
+        "meltsUsed": 0,
+        "maxCombo": 0,
+        "idleSinceHitSec": 1.1665999999999996,
+        "efficiencyBonus": 0,
+        "starsEarned": 0,
         "blocks": [
           {
             "id": "0",
@@ -873,32 +920,52 @@
       "finalState": {
         "level": 2,
         "maxLevels": 20,
-        "levelName": "Twin Crucible",
+        "levelName": "Twin Cupcake",
         "status": "playing",
-        "score": 198,
-        "moves": 3,
-        "combo": 12,
-        "elapsedSec": 1.2666999999999993,
+        "score": 98,
+        "moves": 2,
+        "combo": 7,
+        "elapsedSec": 0.9999000000000005,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
+        "initialBlockCount": 4,
+        "hintsUsed": 0,
+        "undosUsed": 0,
+        "meltsUsed": 0,
+        "maxCombo": 7,
+        "idleSinceHitSec": 0,
+        "efficiencyBonus": 0,
+        "starsEarned": 0,
         "blocks": [
           {
-            "id": "2",
+            "id": "0",
             "color": "blue",
-            "r": 2,
-            "c": 0,
+            "r": 1,
+            "c": 2,
             "cells": [
               {
                 "dr": 0,
                 "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
               }
             ],
-            "ammo": 6,
+            "ammo": 5,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "3",
+            "color": "red",
+            "r": 3,
+            "c": 2,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              }
+            ],
+            "ammo": 4,
             "iceCount": 0,
             "hasKey": false,
             "axisLock": null
@@ -923,20 +990,31 @@
           }
         ],
         "cannons": [
-          null,
-          null,
           {
-            "id": "cannon-3",
-            "slotIndex": 2,
+            "id": "cannon-2",
+            "slotIndex": 0,
+            "color": "blue",
+            "ammo": 1,
+            "maxAmmo": 6,
+            "fireCooldown": 0.02829999999999985,
+            "state": "firing",
+            "chargeProgress": 1,
+            "sourceGateId": "top",
+            "lastTargetVoxelId": "v16"
+          },
+          {
+            "id": "cannon-1",
+            "slotIndex": 1,
             "color": "red",
-            "ammo": 2,
-            "maxAmmo": 4,
-            "fireCooldown": 0.05670000000000037,
+            "ammo": 3,
+            "maxAmmo": 5,
+            "fireCooldown": 0.040000000000000105,
             "state": "firing",
             "chargeProgress": 1,
             "sourceGateId": "bottom",
-            "lastTargetVoxelId": "v19"
+            "lastTargetVoxelId": "v14"
           },
+          null,
           null
         ],
         "golemVoxels": [
@@ -947,8 +1025,8 @@
             "gz": 0,
             "part": "head",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v1",
@@ -977,8 +1055,8 @@
             "gz": 0,
             "part": "head",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v4",
@@ -1047,8 +1125,8 @@
             "gz": 0,
             "part": "core",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v11",
@@ -1127,8 +1205,8 @@
             "gz": 0,
             "part": "leg_l",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "id": "v19",
@@ -1137,14 +1215,14 @@
             "gz": 0,
             "part": "leg_r",
             "color": "red",
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           }
         ],
         "totalVoxels": 20,
-        "remainingVoxels": 8,
+        "remainingVoxels": 13,
         "exposedColorCounts": {
-          "red": 2,
+          "red": 7,
           "green": 0,
           "blue": 6,
           "amber": 0

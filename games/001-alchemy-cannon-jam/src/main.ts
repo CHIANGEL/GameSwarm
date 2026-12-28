@@ -1,46 +1,102 @@
+import { HapticsEngine, type HapticEventName } from './audio/haptics';
 import { ProceduralAudio } from './audio/synth';
-import { GameSimulation } from './core/simulation';
+import { GameSimulation, railTemporarilyFull } from './core/simulation';
 import type { BoardBlock, Position, SimEvent } from './core/types';
-import { attachDebugBridge } from './debug/debugBridge';
+import { attachDebugBridge, type GameTelemetry } from './debug/debugBridge';
 import { CanvasRenderer } from './render/canvasRenderer';
 
+const sessionStart = performance.now();
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const sim = new GameSimulation();
 const audio = new ProceduralAudio();
+const haptics = new HapticsEngine();
 let state = sim.getState();
 const renderer = new CanvasRenderer(canvas, state);
-const saveKey = 'alchemy-cannon-jam:completed';
+const saveKey = 'juicy-critter-jam:completed';
 try {
   const saved: unknown = JSON.parse(localStorage.getItem(saveKey) ?? '[]');
-  if (Array.isArray(saved)) {
-    for (const level of saved) if (Number.isInteger(level) && level > 0 && level <= state.maxLevels) renderer.stars.add(level);
+  // Legacy arrays only proved completion. Award one star until the next clear.
+  for (let level = 1; level <= state.maxLevels; level++) {
+    const entry = Array.isArray(saved) ? (saved.includes(level) ? { stars: 1, bestScore: 0 } : null)
+      : saved && typeof saved === 'object' ? (saved as Record<number, unknown>)[level] : null;
+    if (!entry || typeof entry !== 'object') continue;
+    const { stars, bestScore, bestMoves } = entry as Record<string, unknown>;
+    if (typeof stars === 'number' && typeof bestScore === 'number'
+        && Number.isInteger(stars) && stars >= 1 && stars <= 3 && Number.isSafeInteger(bestScore) && bestScore >= 0) {
+      const record = { stars, bestScore };
+      renderer.records[level] = typeof bestMoves === 'number' && Number.isSafeInteger(bestMoves) && bestMoves > 0
+        ? { ...record, bestMoves } : record;
+    }
   }
 } catch { /* Storage may be disabled in embedded games. Keep stars in memory. */ }
 
-function playEvents(events: SimEvent[]) {
-  // Each shot is followed by its own shatter, including simultaneous salvos.
-  let combo = state.combo;
+// Session metrics survive retries and level changes. Sort only when QA reads a snapshot.
+const frameSamplesMs: number[] = [];
+let nextSample = 0;
+let firstRewardSec: number | null = null;
+const actions = { dragAttempts: 0, dragSuccesses: 0, dragMissteps: 0, undoCount: 0, totalActions: 0 };
+
+function getTelemetry(): GameTelemetry {
+  const samples = [...frameSamplesMs].sort((a, b) => a - b);
+  const sampleCount = samples.length;
+  const elapsed = samples.reduce((sum, ms) => sum + ms, 0);
+  const percentile = (p: number) => {
+    if (!sampleCount) return 0;
+    const index = (sampleCount - 1) * p, lo = Math.floor(index);
+    return samples[lo] + (samples[Math.ceil(index)] - samples[lo]) * (index - lo);
+  };
+  return {
+    ...actions, firstRewardSec, sampleCount, p50FrameMs: percentile(0.5), p95FrameMs: percentile(0.95),
+    fpsEstimate: elapsed ? 1000 * sampleCount / elapsed : 0,
+    audioUnlocked: audio.isUnlocked(), hapticsEnabled: haptics.isEnabled(), muted: audio.isMuted(),
+  };
+}
+
+function playEvents(events: SimEvent[], tap: boolean) {
+  if (!events.length && !tap) return;
+  const pulses: HapticEventName[] = [];
+  let combo = state.combo, melts = 0, unlock = false, poured = false, ready = false, warning = false;
   for (const ev of events) {
+    if (firstRewardSec === null && (ev.type === 'sand_drain' || ev.type === 'voxel_shatter')) {
+      firstRewardSec = (performance.now() - sessionStart) / 1000;
+    }
     switch (ev.type) {
-      case 'block_moved': audio.playSlide(); break;
-      case 'sand_drain': audio.playSandPour(0.32); break;
-      case 'cannon_charged': audio.playCannonReady(); break;
+      case 'block_moved': pulses.push('slide'); audio.playSlide(); break;
+      case 'sand_drain': poured = true; pulses.push('charge'); audio.playSandPour(0.32); break;
+      case 'cannon_charged': ready = true; break;
       case 'cannon_fire':
         combo = ev.combo;
+        pulses.push(combo >= 4 ? 'combo' : 'hit');
         audio.playCannonShot(combo);
         break;
       case 'voxel_shatter': audio.playVoxelShatter(combo); break;
-      case 'ice_melt': audio.playIceMelt(); break;
-      case 'gate_unlock': audio.playKeyUnlock(); break;
-      case 'slot_jam_warn': audio.playSlotWarn(); break;
-      case 'level_won':
+      case 'ice_melt': melts++; break;
+      case 'gate_unlock': unlock = true; break;
+      case 'slot_jam_warn': warning = true; break;
+      case 'level_won': {
+        pulses.push('win');
         audio.playWin();
-        renderer.stars.add(ev.level);
-        try { localStorage.setItem(saveKey, JSON.stringify([...renderer.stars])); } catch { /* Session only. */ }
+        const old = renderer.records[ev.level];
+        renderer.records[ev.level] = {
+          stars: Math.max(old?.stars ?? 0, state.starsEarned),
+          bestScore: Math.max(old?.bestScore ?? 0, ev.score),
+          bestMoves: Math.min(old?.bestMoves ?? state.moves, state.moves),
+        };
+        try { localStorage.setItem(saveKey, JSON.stringify(renderer.records)); } catch { /* Session only. */ }
         break;
-      case 'level_lost': audio.playLose(); break;
+      }
+      case 'level_lost': pulses.push('fail'); audio.playLose(); break;
     }
   }
+  if (melts) { pulses.push('ice_melt'); audio.playIceMelt(melts); }
+  if (unlock) { pulses.push('unlock'); audio.playKeyUnlock(poured ? 0.08 : 0); }
+  if (state.status === 'playing') {
+    if (warning) { pulses.push('warn'); audio.playSlotWarn(); }
+    else if (ready) audio.playCannonReady();
+  }
+  // Include the release in the action batch so it cannot mask a stronger pulse.
+  if (tap) pulses.push('tap');
+  haptics.triggerBatch(pulses);
 }
 
 interface Press {
@@ -63,43 +119,67 @@ function release() {
   if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
 }
 
-function paint(dt = 0) {
+function syncSimulation(dt = 0, reset = false, tap = false) {
   const events = sim.drainEvents();
   state = sim.getState();
+  if (reset) renderer.reset(state);
   if (state.status !== 'playing' && renderer.drag) release();
-  playEvents(events);
-  renderer.render(state, dt, events, audio.isMuted());
+  playEvents(events, tap);
+  renderer.update(state, dt, events);
 }
 
 function loadLevel(level: number) {
   release();
   fastForward = false;
   sim.reset(level);
-  renderer.reset(sim.getState());
-  paint();
+  syncSimulation(0, true);
+  renderer.render(audio.isMuted(), haptics.isEnabled());
 }
 
 function action(id: string) {
+  actions.totalActions++;
+  if (id !== 'ui:haptics' && (id.startsWith('ui:') || id.startsWith('level:'))) haptics.trigger('tap');
   if (id.startsWith('level:')) return loadLevel(Number(id.slice(6)));
   if (id === 'ui:next') return loadLevel(state.level === state.maxLevels ? 1 : state.level + 1);
   if (id === 'ui:retry') return loadLevel(state.level);
-  if (id === 'ui:levels' || id === 'ui:close') renderer.selecting = !renderer.selecting;
+  if (id === 'ui:skip') renderer.skipReveal();
+  else if (id === 'ui:levels' || id === 'ui:close') renderer.selecting = !renderer.selecting;
   else if (id === 'ui:mute') audio.toggleMute();
+  else if (id === 'ui:haptics') haptics.toggle();
   else if (id === 'ui:fast') fastForward = true;
   else {
     const result = sim.applyAction(id);
-    if (result.accepted && id.startsWith('tool:')) audio.playToolUse();
-    if (result.accepted && id === 'tool:undo') {
-      fastForward = false;
-      renderer.reset(sim.getState());
+    if (id.startsWith('slide:') || id.startsWith('drain:')) {
+      actions.dragAttempts++;
+      if (result.accepted) actions.dragSuccesses++;
+      else actions.dragMissteps++;
     }
+    if (!result.accepted) {
+      if (id.startsWith('tap_block:') && railTemporarilyFull(state) && sim.findDrainPath(id.slice('tap_block:'.length))) {
+        renderer.waitForSlot();
+        haptics.trigger('warn');
+      }
+      return;
+    }
+    if (id.startsWith('tool:')) audio.playToolUse();
+    if (id === 'tool:hint') renderer.pulseHint();
+    if (id === 'tool:undo') {
+      actions.undoCount++;
+      fastForward = false;
+    }
+    return syncSimulation(0, id === 'tool:undo', true);
   }
-  paint();
+  syncSimulation();
+}
+
+function isOutsideViewport(x: number, y: number, rect: DOMRect): boolean {
+  return x < 0 || y < 0 || x > rect.width || y > rect.height;
 }
 
 function pointerPosition(e: PointerEvent) {
   const rect = canvas.getBoundingClientRect();
-  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  return { x, y, outside: isOutsideViewport(x, y, rect) };
 }
 
 canvas.addEventListener('pointerdown', e => {
@@ -112,7 +192,14 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   const block = button ? undefined : renderer.blockAt(x, y);
-  if (!button && (!block || block.iceCount || block.draining)) return;
+  if (button && !renderer.enabled(button.id)) return;
+  if (!button && (!block || block.draining)) return;
+  if (block?.iceCount) {
+    renderer.knock(block);
+    audio.playIceBlocked();
+    haptics.trigger('warn');
+    return;
+  }
   canvas.setPointerCapture(e.pointerId);
   press = {
     x, y, pointer: e.pointerId, block, button: button?.id, moved: false,
@@ -127,27 +214,29 @@ canvas.addEventListener('pointerdown', e => {
 
 // Consume long pointer jumps one edge at a time. Membership in the flood fill alone
 // cannot prevent crossing a wall when its far side is reachable via a detour.
-function dragTo(e: PointerEvent) {
-  const p = press, drag = renderer.drag;
-  if (!p?.block || !drag || e.pointerId !== p.pointer) return;
+function dragTo(p: Press, { x, y, outside }: ReturnType<typeof pointerPosition>) {
+  const drag = renderer.drag;
+  if (!p.block || !drag) return;
   const { block, anchor } = p;
-  const { x, y } = pointerPosition(e);
+  drag.outside = outside;
+  if (outside) {
+    p.moved = true;
+    drag.readyGateId = undefined;
+    drag.r = anchor.r = block.r;
+    drag.c = anchor.c = block.c;
+    return;
+  }
   const dx = x - p.x, dy = y - p.y;
-  if (!p.moved && Math.hypot(dx, dy) < 10) return;
+  const distance = Math.hypot(dx, dy);
+  if (!p.moved && distance < 10) return;
   p.moved = true;
   const col = block.c + dx / renderer.cell, row = block.r + dy / renderer.cell;
   const valid = (r: number, c: number) => drag.reachable.some(a => a.r === r && a.c === c);
-  const tryDrain = (entered: boolean) => {
-    if (!state.cannons.includes(null)) return false;
-    const gate = sim.findMatchingGateAt(block, anchor.r, anchor.c);
-    if (!gate) return false;
-    const outward = { left: -dx, right: dx, top: -dy, bottom: dy }[gate.side];
-    if (!entered && outward < 10) return false;
-    release();
-    action('drain:' + block.id + ':' + gate.id);
-    return true;
-  };
-  if (tryDrain(false)) return;
+  drag.readyGateId = undefined;
+  if (distance < 10) {
+    anchor.r = block.r;
+    anchor.c = block.c;
+  }
   drag.r = anchor.r;
   drag.c = anchor.c;
   for (;;) {
@@ -164,67 +253,116 @@ function dragTo(e: PointerEvent) {
     }
     anchor[axis] += Math.sign(delta);
     drag[axis] = anchor[axis];
-    if (tryDrain(true)) return;
   }
+
+  const gate = state.cannons.includes(null) && sim.findMatchingGateAt(block, anchor.r, anchor.c);
+  if (!gate) return;
+  const entered = anchor.r !== block.r || anchor.c !== block.c;
+  const outward = { left: -dx, right: dx, top: -dy, bottom: dy }[gate.side];
+  const across = gate.side === 'top' || gate.side === 'bottom' ? col - anchor.c : row - anchor.r;
+  if (entered || (outward >= 10 && Math.abs(across) <= 0.6)) drag.readyGateId = gate.id;
+}
+
+function misstep() {
+  actions.totalActions++;
+  actions.dragAttempts++;
+  actions.dragMissteps++;
 }
 
 canvas.addEventListener('pointermove', e => {
-  if (!press && e.pointerType === 'mouse') {
-    const { x, y } = pointerPosition(e);
+  const pos = pointerPosition(e);
+  const { x, y } = pos;
+  if (press?.pointer === e.pointerId) {
+    if (press.button) renderer.pressed = renderer.controlAt(x, y)?.id === press.button ? press.button : '';
+    else dragTo(press, pos);
+  } else if (!press && e.pointerType === 'mouse') {
     const b = renderer.blockAt(x, y);
-    canvas.style.cursor = renderer.controlAt(x, y) ? 'pointer' : b && !b.iceCount ? 'grab' : 'default';
+    const control = renderer.controlAt(x, y);
+    canvas.style.cursor = control ? (renderer.enabled(control.id) ? 'pointer' : 'default')
+      : b ? (b.iceCount ? 'pointer' : 'grab') : 'default';
   }
-  dragTo(e);
 });
 canvas.addEventListener('pointerup', e => {
   if (press?.pointer !== e.pointerId) return;
-  dragTo(e);
-  if (!press) return; // Drained on the last segment.
+  // Capture can deliver a release outside the canvas without a final move.
+  const pos = pointerPosition(e);
+  if (pos.outside) {
+    if (press.block) misstep();
+    release();
+    return;
+  }
+  dragTo(press, pos);
   const { button, block, anchor, moved } = press;
+  const ready = renderer.drag?.readyGateId;
+  const { x, y } = pos;
   release();
   if (button) {
-    const { x, y } = pointerPosition(e);
-    if (renderer.controlAt(x, y)?.id === button) action(button);
+    if (renderer.controlAt(x, y)?.id === button && renderer.enabled(button)) action(button);
   } else if (block) {
     if (!moved) action('tap_block:' + block.id);
+    else if (ready) action('drain:' + block.id + ':' + ready);
     else if (block.r !== anchor.r || block.c !== anchor.c) action('slide:' + block.id + ':' + anchor.r + ':' + anchor.c);
+    else misstep();
   }
 });
 for (const name of ['pointercancel', 'lostpointercapture'] as const) {
-  canvas.addEventListener(name, e => { if (press?.pointer === e.pointerId) release(); });
+  canvas.addEventListener(name, e => {
+    if (press?.pointer !== e.pointerId) return;
+    if (press.moved) misstep();
+    release();
+  });
 }
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 function autoMute() {
   release();
   audio.setAutoMuted(true);
+  haptics.setAutoSuspended(true);
 }
 function syncMute() {
   if (document.hidden || !document.hasFocus()) autoMute();
-  else audio.setAutoMuted(false);
+  else {
+    audio.setAutoMuted(false);
+    haptics.setAutoSuspended(false);
+  }
 }
 window.addEventListener('pagehide', autoMute);
 window.addEventListener('blur', autoMute);
 window.addEventListener('focus', syncMute);
 window.addEventListener('pageshow', syncMute);
-document.addEventListener('visibilitychange', syncMute);
+let lastTime: number | undefined;
+document.addEventListener('visibilitychange', () => {
+  lastTime = undefined;
+  syncMute();
+});
 window.addEventListener('resize', () => {
   release();
   renderer.resize();
-  paint();
+  syncSimulation();
+  renderer.render(audio.isMuted(), haptics.isEnabled());
 });
 syncMute();
-paint();
-attachDebugBridge(sim, renderer, canvas, loadLevel);
+syncSimulation();
+renderer.render(audio.isMuted(), haptics.isEnabled());
+attachDebugBridge(sim, renderer, canvas, loadLevel, {
+  getHapticsLog: () => haptics.getLog(),
+  getAudioLog: () => audio.getAudioLog(),
+  getTelemetry,
+  setHapticsEnabled: enabled => haptics.setEnabled(enabled),
+});
 
-let lastTime = performance.now();
 function loop(now: number) {
-  const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
-  lastTime = now;
-  if (!renderer.selecting && !document.hidden) {
-    sim.tick(dt);
-    if (fastForward && !state.blocks.length) sim.tick(dt);
+  const raw = lastTime === undefined ? 0 : now - lastTime;
+  if (raw > 0 && !document.hidden) {
+    frameSamplesMs[nextSample] = raw;
+    nextSample = (nextSample + 1) % 120;
   }
-  paint(dt);
+  const dt = Math.min(Math.max(raw / 1000, 0), 0.05);
+  lastTime = now;
+  if (!document.hidden) {
+    if (!renderer.selecting) sim.tick(fastForward && !state.blocks.length ? dt * 2 : dt);
+    syncSimulation(dt);
+    renderer.render(audio.isMuted(), haptics.isEnabled());
+  }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

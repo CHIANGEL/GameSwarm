@@ -1,12 +1,40 @@
+export interface AudioLogEntry {
+  timeMs: number;
+  sound: string;
+  freqHz: number;
+  combo: number;
+  gain: number;
+  muted: boolean;
+  timbre?: 'marimba' | 'bell' | 'chime';
+  accentHz?: number;
+  delaySec?: number;
+  count?: number;
+}
+
+type SoundDetails = Pick<AudioLogEntry, 'timbre' | 'accentHz' | 'delaySec' | 'count'>;
+
 interface ToneOptions {
   wave?: 'sine' | 'triangle';
+  bendHz?: number;
   endHz?: number;
   delay?: number;
   attack?: number;
-  fm?: boolean;
+  hold?: number;
 }
 
 const MASTER_LEVEL = 0.72;
+const LOG_CAPACITY = 300;
+// Keep the rising marimba in the foreground for ten shots. Later hits use
+// a lower register to leave headroom for the bell partials and chime accents.
+const NOTES = [523.25, 587.33, 659.26, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
+function shotNote(combo: number): number {
+  const hit = Math.max(1, Math.floor(combo));
+  if (hit <= 10) return NOTES[hit - 1];
+  if (hit <= 20) return NOTES[1 + (hit - 8) % 6];
+  // Move each group of four up one scale degree against the alternating interval.
+  const n = hit - 21;
+  return NOTES[1 + (n % 4 + Math.floor(n / 4)) % 6];
+}
 
 /** One gesture-unlocked graph. The game forwards focus and visibility via setAutoMuted. */
 export class ProceduralAudio {
@@ -17,6 +45,31 @@ export class ProceduralAudio {
   private userMuted = false;
   private autoMuted = false;
   private resumeFailed = false;
+  private readonly log: AudioLogEntry[] = [];
+  private next = 0;
+  private lastSlideMs = -Infinity;
+
+  getAudioLog(): AudioLogEntry[] {
+    return this.log.slice(this.next).concat(this.log.slice(0, this.next)).map(entry => ({ ...entry }));
+  }
+
+  clearAudioLog(): void {
+    this.next = this.log.length = 0;
+  }
+
+  isUnlocked(): boolean {
+    return this.ctx?.state === 'running' && !this.resumeFailed;
+  }
+
+  // Each patch mixes its voices relative to this gain. Report the event's
+  // post-master gain before compression, including silent playback attempts.
+  private level(sound: string, freqHz: number, peak: number, combo = 0, details?: SoundDetails): number {
+    const muted = this.isMuted();
+    const gain = !this.ctx || this.ctx.state === 'closed' || muted || this.resumeFailed ? 0 : peak;
+    this.log[this.next] = { timeMs: performance.now(), sound, freqHz, combo, gain: gain * MASTER_LEVEL, muted, ...details };
+    this.next = (this.next + 1) % LOG_CAPACITY;
+    return gain;
+  }
 
   unlock(): void {
     if (!this.ctx || this.ctx.state === 'closed') {
@@ -39,7 +92,7 @@ export class ProceduralAudio {
         this.master.connect(compressor);
         compressor.connect(ctx.destination);
 
-        // Share the noise samples across clicks, hisses and fractures.
+        // Reuse the same filtered noise source buffer for fizz, sugar and wood.
         this.whiteNoise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
         const samples = this.whiteNoise.getChannelData(0);
         for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -132,40 +185,30 @@ export class ProceduralAudio {
 
   private tone(hz: number, duration: number, volume: number, opts: ToneOptions = {}): void {
     const ctx = this.ctx;
-    if (!ctx || this.isMuted() || this.resumeFailed) return;
+    if (!ctx || !volume) return;
     const start = ctx.currentTime + (opts.delay ?? 0);
     const end = start + duration;
     const osc = ctx.createOscillator();
     osc.type = opts.wave ?? 'sine';
     osc.frequency.setValueAtTime(hz, start);
+    if (opts.bendHz) osc.frequency.exponentialRampToValueAtTime(opts.bendHz, start + duration * 0.24);
     if (opts.endHz) osc.frequency.exponentialRampToValueAtTime(opts.endHz, end);
-    if (opts.fm) {
-      // The short inharmonic attack decays before the clear bell fundamental.
-      const mod = ctx.createOscillator();
-      const depth = ctx.createGain();
-      mod.frequency.value = hz * 1.43;
-      depth.gain.setValueAtTime(hz * 0.85, start);
-      depth.gain.exponentialRampToValueAtTime(0.01, start + duration * 0.45);
-      mod.connect(depth);
-      depth.connect(osc.frequency);
-      this.schedule(mod, start, end);
-    }
-    osc.connect(this.envelope(ctx, start, duration, volume, opts.attack ?? 0.003));
+    osc.connect(this.envelope(ctx, start, duration, volume, opts.attack ?? 0.004, opts.hold));
     this.schedule(osc, start, end);
   }
 
   private noise(fromHz: number, toHz: number, duration: number, volume: number,
                 delay = 0, pour = false): void {
     const ctx = this.ctx;
-    if (!ctx || this.isMuted() || this.resumeFailed) return;
+    if (!ctx || !volume) return;
     const start = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
     src.buffer = this.whiteNoise;
     src.loop = true;
     src.playbackRate.value = 0.9 + Math.random() * 0.2;
     const filter = ctx.createBiquadFilter();
-    filter.type = pour ? 'highpass' : 'bandpass';
-    filter.Q.value = pour ? 0.5 : 1.2;
+    filter.type = 'bandpass';
+    filter.Q.value = pour ? 0.8 : 1.35;
     filter.frequency.setValueAtTime(fromHz, start);
     filter.frequency.exponentialRampToValueAtTime(toHz, start + duration);
     src.connect(filter);
@@ -174,86 +217,143 @@ export class ProceduralAudio {
     this.schedule(src, start, start + duration);
   }
 
+  /** Soften the highest mallet strikes by folding the transient down an octave. */
+  private mallet(hz: number, gain: number, delay = 0, duration = 0.26, endHz = hz): void {
+    this.tone(hz, duration, gain * 0.86, { delay, endHz, hold: 0.018 });
+    const partial = hz * 4.01 <= 2350 ? hz * 4.01 : hz * 2 <= 2350 ? hz * 2 : hz;
+    this.tone(partial, 0.062, gain * 0.14, { delay, attack: 0.002 });
+  }
+
+  private bell(hz: number, gain: number, delay: number): void {
+    this.tone(hz, 0.48, gain * 0.82, { delay, attack: 0.008, hold: 0.025 });
+    this.tone(hz * 2.01, 0.19, gain * 0.18, { delay });
+  }
+
+  private bubble(hz: number, gain: number, delay = 0): void {
+    this.tone(hz, 0.105, gain, { bendHz: hz * 1.92, endHz: hz * 2.1, delay, hold: 0.009 });
+  }
+
   playPop(combo = 1): void {
-    const hz = 320 * Math.pow(1.06, Math.min(combo, 16));
-    this.tone(hz, 0.12, 0.18, { wave: 'triangle', endHz: hz * 1.45, attack: 0.008 });
+    const hz = shotNote(combo) * 0.5;
+    const gain = this.level('pop', hz, 0.19, combo);
+    this.bubble(hz, gain);
   }
 
   playSlide(): void {
-    this.noise(2100, 580, 0.12, 0.16);
-    this.tone(310, 0.08, 0.14, { wave: 'triangle', endHz: 125, delay: 0.043 });
-    this.noise(3900, 1500, 0.026, 0.12, 0.043);
+    const now = performance.now();
+    if (now - this.lastSlideMs < 55) return;
+    this.lastSlideMs = now;
+    const gain = this.level('slide', 330, 0.26);
+    this.noise(1450, 580, 0.15, gain * 0.29);
+    this.tone(330, 0.14, gain * 0.32, { wave: 'triangle', endHz: 196, attack: 0.012 });
+    this.bubble(245, gain * 0.39, 0.064);
   }
 
   playSandPour(durationSec = 0.32): void {
+    const gain = this.level('sand_pour', NOTES[0], 0.22);
+    if (!gain) return;
     const duration = Number.isFinite(durationSec) ? Math.max(0.05, durationSec) : 0.32;
-    this.noise(1900, 6500, duration, 0.064, 0, true);
-    const grains = Math.min(16, Math.max(2, Math.round(duration * 19)));
-    for (let i = 0; i < grains; i++) {
-      const t = i / (grains - 1);
-      this.tone(930 * Math.pow(2.5, t), 0.105, 0.027 + t * 0.02,
-        { delay: t * duration, fm: i % 2 === 0 });
+    this.noise(1120, 4100, duration, gain * 0.36, 0, true);
+    const drops = Math.min(8, Math.max(2, Math.round(duration * 15)));
+    for (let i = 0; i < drops; i++) {
+      const delay = duration * i / drops;
+      const hz = NOTES[i];
+      this.mallet(hz, gain * 0.36, delay, 0.17);
+      this.bubble(hz * 0.5, gain * 0.28, delay + 0.015);
     }
   }
 
   playCannonReady(): void {
-    this.noise(4200, 720, 0.09, 0.23);
-    this.tone(450, 0.06, 0.19, { wave: 'triangle', endHz: 155, delay: 0.028 });
-    this.tone(1175, 0.29, 0.105, { delay: 0.05, fm: true });
-    this.tone(2350, 0.18, 0.044, { delay: 0.052 });
+    const gain = this.level('cannon_ready', 659.26, 0.27);
+    this.tone(659.26, 0.14, gain * 0.45, { bendHz: 988, endHz: 1174.66, hold: 0.029 });
+    this.mallet(1046.5, gain * 0.55, 0.069);
   }
 
   playCannonShot(combo = 1): void {
-    const pitch = Math.pow(1.045, Math.min(combo, 20));
-    this.noise(4600, 800, 0.045, 0.25);
-    this.tone(215 * pitch, 0.088, 0.34, { wave: 'triangle', endHz: 60 * pitch, attack: 0.001 });
-    this.tone(940 * pitch, 0.132, 0.115, { endHz: 116 * pitch, delay: 0.004 });
+    const hz = shotNote(combo);
+    const timbre = combo <= 10 ? 'marimba' : combo <= 20 ? 'bell' : 'chime';
+    const sparkle = timbre === 'chime' || (timbre === 'bell' && combo % 4 === 0);
+    const octave = timbre === 'chime' ? combo % 2 === 0 : combo % 8 === 0;
+    const accentHz = sparkle ? hz * (octave ? 2 : 1.5) : undefined;
+    const gain = this.level('cannon_shot', hz, hz > 1100 ? 0.205 : 0.24, combo, { timbre, accentHz });
+    if (!gain) return;
+    if (timbre === 'marimba') {
+      this.mallet(hz, gain * 0.62, 0.009, 0.21);
+      this.bubble(hz * 0.38, gain * 0.38);
+      return;
+    }
+    // A short glass attack, then a softer displaced after-ring. Keep the
+    // release short in a dense volley and divide the original voice budget.
+    const chime = timbre === 'chime';
+    this.bubble(hz * 0.38, gain * 0.19);
+    this.tone(hz, chime ? 0.245 : 0.32, gain * (sparkle ? 0.46 : 0.64), { attack: 0.002, hold: 0.012 });
+    this.tone(hz * (chime ? 1.5 : 2), 0.105, gain * 0.17, { attack: 0.002 });
+    if (accentHz) this.tone(accentHz, 0.19, gain * 0.18, { delay: 0.035, hold: 0.01 });
   }
 
   playVoxelShatter(combo = 1): void {
-    const hz = 1410 * Math.pow(1.024, Math.min(combo, 20));
-    this.noise(5700, 2300, 0.054, 0.145);
-    this.tone(hz, 0.115, 0.073, { fm: true, wave: 'triangle' });
-    this.tone(hz * 1.51, 0.085, 0.03, { delay: 0.019 });
+    const note = shotNote(combo);
+    const hz = note < 1050 ? note * 2 : note;
+    const gain = this.level('voxel_shatter', hz, 0.125, combo);
+    this.noise(3700, 1650, 0.057, gain * 0.46);
+    this.tone(hz, 0.135, gain * 0.38, { delay: 0.017 });
+    this.tone(hz * (hz * 1.5 <= 2350 ? 1.5 : 0.75), 0.105, gain * 0.16, { delay: 0.041 });
   }
 
-  playIceMelt(): void {
-    for (let i = 0; i < 5; i++) {
-      const delay = i * (0.023 + i * 0.004);
-      this.noise(7200, 3200, 0.042, 0.135, delay);
-      this.tone(2200 + Math.random() * 1400, 0.094, 0.046, { delay, fm: true });
+  playIceBlocked(): void {
+    const gain = this.level('ice_blocked', 1174.66, 0.17);
+    this.noise(4100, 2000, 0.051, gain * 0.24);
+    this.tone(1174.66, 0.125, gain * 0.54, { attack: 0.002, endHz: 1046.5 });
+    this.tone(2093, 0.08, gain * 0.22, { delay: 0.012 });
+  }
+
+  playIceMelt(count = 1): void {
+    const gain = this.level('ice_melt', 1318.51, 0.18, 0, { count });
+    if (!gain) return;
+    this.noise(5100, 2100, 0.18, gain * 0.3);
+    // More shards lengthen one cascade without multiplying its volume.
+    const notes = [1318.51, 1567.98, 1760, 2093, 2349.32];
+    const steps = Math.min(count + 1, notes.length);
+    for (let i = 0; i < steps; i++) {
+      this.tone(notes[i], 0.18, gain * 0.7 / steps, { delay: 0.038 * i, attack: 0.002, hold: 0.012 });
     }
   }
 
-  playKeyUnlock(): void {
-    this.noise(2800, 880, 0.048, 0.22);
-    this.tone(660, 0.06, 0.13, { wave: 'triangle', endHz: 240, delay: 0.03 });
-    this.tone(880, 0.31, 0.14, { delay: 0.053, fm: true });
-    this.tone(1320, 0.4, 0.12, { delay: 0.148, fm: true });
+  playKeyUnlock(delaySec = 0): void {
+    const gain = this.level('gate_unlock', 783.99, 0.24, 0, { delaySec });
+    this.bell(783.99, gain * 0.48, delaySec);
+    this.bell(1046.5, gain * 0.5, delaySec + 0.085);
+    this.bell(1567.98, gain * 0.48, delaySec + 0.18);
   }
 
   playSlotWarn(): void {
-    for (let i = 0; i < 2; i++) {
-      this.tone(196, 0.22, 0.155, { wave: 'triangle', endHz: 174, attack: 0.024, delay: i * 0.18 });
-    }
+    const gain = this.level('slot_warn', 392, 0.15);
+    this.tone(392, 0.22, gain, { wave: 'triangle', bendHz: 523.25, endHz: 293.66, hold: 0.055 });
+    this.tone(330, 0.26, gain * 0.85,
+      { wave: 'triangle', delay: 0.158, bendHz: 440, endHz: 261.63, hold: 0.065 });
   }
 
   playToolUse(): void {
-    this.tone(587, 0.29, 0.13, { attack: 0.012 });
-    this.tone(880, 0.33, 0.08, { delay: 0.05, fm: true });
-    this.tone(1174, 0.28, 0.052, { delay: 0.1 });
+    const gain = this.level('tool_use', 587.33, 0.25);
+    this.bell(587.33, gain * 0.53, 0);
+    this.bell(880, gain * 0.29, 0.052);
+    this.bell(1174.66, gain * 0.18, 0.096);
   }
 
   playWin(): void {
-    [523.25, 659.25, 783.99, 1046.5].forEach((hz, i) => {
-      this.tone(hz, 0.34, 0.155, { attack: 0.01, delay: i * 0.075, fm: i === 3 });
+    const gain = this.level('win', NOTES[0], 0.31);
+    [0, 2, 3, 4, 5, 7].forEach((index, i) => {
+      const delay = i * 0.084 + (i === 5 ? 0.065 : 0);
+      this.mallet(NOTES[index], gain * 0.57, delay, i === 5 ? 0.52 : 0.34);
+      if (i % 2) this.bell(NOTES[index] * 2, gain * 0.22, delay + 0.012);
     });
+    this.mallet(523.25, gain * 0.34, 0.485, 0.5);
   }
 
   playLose(): void {
-    [392, 311.13, 261.63, 196].forEach((hz, i) => {
-      this.tone(hz, 0.48, 0.155, { wave: 'triangle', attack: 0.028, delay: i * 0.135 });
-      this.tone(hz * 0.5, 0.42, 0.085, { attack: 0.03, delay: i * 0.135 });
-    });
+    const gain = this.level('lose', 523.25, 0.21);
+    this.mallet(523.25, gain, 0, 0.38, 392);
+    this.mallet(392, gain * 0.9, 0.15, 0.4, 330);
+    this.mallet(330, gain * 0.78, 0.32, 0.54, 261.63);
   }
 }

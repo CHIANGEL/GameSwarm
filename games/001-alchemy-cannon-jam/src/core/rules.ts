@@ -3,6 +3,7 @@ import type { AlchemyColor, CannonSlot, CoreState, GolemVoxel, HintMove, LevelDe
 const CHARGE = 0.32;
 const INTERVAL = 0.085;
 const EPSILON = 1e-9;
+const COMBO_IDLE_SECONDS = 3.5;
 
 function emptyCounts(): Record<AlchemyColor, number> {
   return { red: 0, green: 0, blue: 0, amber: 0 };
@@ -60,6 +61,8 @@ export class Engine {
     const engine = new Engine({
       level, maxLevels, levelName: name, status: 'playing',
       score: 0, moves: 0, combo: 0, elapsedSec: 0, rows, cols, maxSlots,
+      initialBlockCount: blocks.length, hintsUsed: 0, undosUsed: 0, meltsUsed: 0,
+      maxCombo: 0, idleSinceHitSec: 0, efficiencyBonus: 0, starsEarned: 0,
       blocks: blocks.map(b => ({ ...b, cells: b.cells.map(cell => ({ ...cell })) })),
       gates: gates.map(g => ({ ...g })),
       cannons: Array(maxSlots).fill(null),
@@ -137,7 +140,9 @@ export class Engine {
     if (next?.alive) s.exposedColorCounts[next.color]++;
     cannon.lastTargetVoxelId = voxel.id;
     cannon.fireCooldown = INTERVAL;
-    const damagePopup = 10 + Math.min(20, ++s.combo);
+    s.idleSinceHitSec = 0;
+    s.maxCombo = Math.max(s.maxCombo, ++s.combo);
+    const damagePopup = 10 + Math.min(20, s.combo);
     s.score += damagePopup;
     if (this.events) {
       const { id: voxelId, gx, gy, gz } = voxel;
@@ -150,6 +155,19 @@ export class Engine {
       s.cannons[slotIndex] = null;
       this.events?.push({ type: 'cannon_empty', slotIndex, color });
     }
+  }
+
+  private win() {
+    const s = this.state;
+    const par = s.initialBlockCount + 2;
+    const assists = s.hintsUsed + s.undosUsed;
+    s.status = 'won';
+    s.starsEarned = assists === 0 && s.moves <= par ? 3
+      : assists <= 1 || s.moves <= par + 2 ? 2 : 1;
+    s.efficiencyBonus = (s.hintsUsed ? 0 : 150) + (s.undosUsed ? 0 : 100)
+      + 50 * Math.max(0, par - s.moves);
+    s.score += s.efficiencyBonus;
+    this.events?.push({ type: 'level_won', level: s.level, score: s.score });
   }
 
   /** Jump to the next charge or shot, preserving fractional time across frame boundaries.
@@ -175,8 +193,7 @@ export class Engine {
         }
       }
       if (!s.remainingVoxels) {
-        s.status = 'won';
-        this.events?.push({ type: 'level_won', level: s.level, score: s.score });
+        this.win();
         return;
       }
       if (fired) continue;
@@ -206,7 +223,14 @@ export class Engine {
       if (budget <= 0) return;
       const dt = Math.min(next, budget);
       if (seconds !== undefined) s.elapsedSec += dt;
-      if (next === Infinity) return;
+      if (next === Infinity) {
+        // Only unused real time counts as idle. Solver flushes have no wall clock.
+        if (seconds !== undefined) {
+          s.idleSinceHitSec += dt;
+          if (s.idleSinceHitSec > COMBO_IDLE_SECONDS + EPSILON) s.combo = 0;
+        }
+        return;
+      }
       for (const cannon of s.cannons) {
         if (cannon?.state === 'charging') cannon.chargeProgress += dt / CHARGE;
         else if (cannon?.state === 'firing') cannon.fireCooldown -= dt;

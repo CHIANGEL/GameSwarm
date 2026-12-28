@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T01:24:52Z",
+  "updated_at": "2026-12-28T03:46:43Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -105,19 +105,22 @@
   "projects": [
     {
       "slug": "001-alchemy-cannon-jam",
-      "title": "Alchemy Cannon Jam",
+      "title": "Juicy Critter Jam (formerly Alchemy Cannon Jam)",
       "path": "games/001-alchemy-cannon-jam",
       "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "rework_reskin_and_internal_qa",
-      "verdict": "REWORK_REQUIRED",
+      "status": "playtest_certified_live",
+      "verdict": "READY_FOR_BOSS",
       "dispatched_at": "2026-12-28T00:23:47Z",
       "branch": "game/001-alchemy-cannon-jam",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam",
       "sublead_session_id": "orca_session_id:41262f13-0a4c-4bd6-97b6-4bc94d399647",
       "playtest_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/",
-      "bundle_kb": 75.5,
-      "merged_at": "2026-12-28T01:07:06Z"
+      "bundle_kb": 104.5,
+      "merged_at": "2026-12-28T01:07:06Z",
+      "internal_playtest_score": 8.71,
+      "playtest_rounds": 3,
+      "certified_at": "2026-12-28T03:46:43Z"
     },
     {
       "slug": "005-firefly-canals",

@@ -9,30 +9,40 @@ export interface AlchemyPalette {
   rune: 'diamond' | 'leaf' | 'droplet' | 'star';
 }
 
-export const WORKSHOP = {
-  background: ['#0B1322', '#132038', '#0A101E'],
-  grid: 'rgba(56, 189, 248, 0.045)',
-  brass: ['#E8C57B', '#D4A359', '#9C7133', '#5B3E16'],
-  floor: '#182336',
-  tile: '#1F2D45',
-  bevel: '#2A3B58',
+export const WOOD = ['#F3D3A6', '#E0B078', '#C48A52', '#8E5A31'] as const;
+
+export const CAFE = {
+  background: ['#FFF8EC', '#FFF1D9', '#FFE3BE'],
+  grid: 'rgba(142, 90, 49, 0.045)',
+  ink: '#4A2C2A',
+  inkSoft: '#7A503C',
+  wood: WOOD,
+  brass: WOOD,
+  floor: '#EED4B1',
+  tile: '#FFF6E6',
+  tileAlt: '#F7E7CE',
+  bevel: '#DFC19A',
+  card: '#FFFDF7',
+  border: '#D7A46E',
 } as const;
+
+export const WORKSHOP = CAFE;
 
 export const ALCHEMY_PALETTE: Record<ThemeColorKey, AlchemyPalette> = {
   red: {
-    main: '#FF4D6D', light: '#FF8FA3', dark: '#A4133C', deep: '#590D22',
-    glow: 'rgba(255, 77, 109, 0.65)', rune: 'diamond',
+    main: '#FF4D6D', light: '#FF9AB0', dark: '#D9264B', deep: '#881337',
+    glow: 'rgba(255, 77, 109, 0.55)', rune: 'diamond',
   },
   green: {
-    main: '#2EE59D', light: '#7BF4C2', dark: '#0E8F5B', deep: '#064E3B',
-    glow: 'rgba(46, 229, 157, 0.65)', rune: 'leaf',
+    main: '#22C55E', light: '#86EFAC', dark: '#15803D', deep: '#14532D',
+    glow: 'rgba(34, 197, 94, 0.55)', rune: 'leaf',
   },
   blue: {
-    main: '#38BDF8', light: '#93DFFF', dark: '#0284C7', deep: '#0C4A6E',
-    glow: 'rgba(56, 189, 248, 0.65)', rune: 'droplet',
+    main: '#3B82F6', light: '#93C5FD', dark: '#1D4ED8', deep: '#1E3A8A',
+    glow: 'rgba(59, 130, 246, 0.55)', rune: 'droplet',
   },
   amber: {
-    main: '#FBBF24', light: '#FDE68A', dark: '#B45309', deep: '#78350F',
-    glow: 'rgba(251, 191, 36, 0.65)', rune: 'star',
+    main: '#F59E0B', light: '#FDE68A', dark: '#D97706', deep: '#92400E',
+    glow: 'rgba(245, 158, 11, 0.55)', rune: 'star',
   },
 };

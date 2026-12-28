@@ -41,7 +41,7 @@
   "levels": [
     {
       "level": 1,
-      "name": "Ruby Spark",
+      "name": "Berry Pup",
       "grid": "5x5",
       "voxels": 17,
       "blocks": 3,
@@ -66,7 +66,7 @@
     },
     {
       "level": 2,
-      "name": "Twin Crucible",
+      "name": "Twin Cupcake",
       "grid": "5x5",
       "voxels": 20,
       "blocks": 4,
@@ -92,7 +92,7 @@
     },
     {
       "level": 3,
-      "name": "Jade Sprout",
+      "name": "Kiwi Corgi",
       "grid": "5x5",
       "voxels": 27,
       "blocks": 6,
@@ -120,7 +120,7 @@
     },
     {
       "level": 4,
-      "name": "Copper Imp",
+      "name": "Honey Paws",
       "grid": "6x6",
       "voxels": 36,
       "blocks": 8,
@@ -152,7 +152,7 @@
     },
     {
       "level": 5,
-      "name": "Frost Sentinel",
+      "name": "Frosty Cone",
       "grid": "6x6",
       "voxels": 34,
       "blocks": 9,
@@ -186,7 +186,7 @@
     },
     {
       "level": 6,
-      "name": "Verdigris Knight",
+      "name": "Mint Parfait",
       "grid": "6x6",
       "voxels": 37,
       "blocks": 9,
@@ -220,7 +220,7 @@
     },
     {
       "level": 7,
-      "name": "Coral Crusher",
+      "name": "Berry Swirl",
       "grid": "6x6",
       "voxels": 38,
       "blocks": 9,
@@ -254,7 +254,7 @@
     },
     {
       "level": 8,
-      "name": "Brass Oracle",
+      "name": "Mango Float",
       "grid": "6x6",
       "voxels": 38,
       "blocks": 10,
@@ -289,7 +289,7 @@
     },
     {
       "level": 9,
-      "name": "Glacier Warden",
+      "name": "Chilly Tart",
       "grid": "6x6",
       "voxels": 40,
       "blocks": 10,
@@ -324,7 +324,7 @@
     },
     {
       "level": 10,
-      "name": "Sunstone Regent",
+      "name": "Sunny Layer",
       "grid": "6x6",
       "voxels": 41,
       "blocks": 10,
@@ -359,7 +359,7 @@
     },
     {
       "level": 11,
-      "name": "Ivory Locksmith",
+      "name": "Candle Wish",
       "grid": "6x6",
       "voxels": 50,
       "blocks": 11,
@@ -398,7 +398,7 @@
     },
     {
       "level": 12,
-      "name": "Cobalt Keeper",
+      "name": "Creamy Crown",
       "grid": "6x6",
       "voxels": 46,
       "blocks": 11,
@@ -437,7 +437,7 @@
     },
     {
       "level": 13,
-      "name": "Garnet Gearsmith",
+      "name": "Berry Duckling",
       "grid": "6x6",
       "voxels": 48,
       "blocks": 11,
@@ -476,7 +476,7 @@
     },
     {
       "level": 14,
-      "name": "Amber Astrologer",
+      "name": "Mango Quack",
       "grid": "6x6",
       "voxels": 53,
       "blocks": 12,
@@ -517,7 +517,7 @@
     },
     {
       "level": 15,
-      "name": "Mossbound Titan",
+      "name": "Splashy Pond",
       "grid": "6x6",
       "voxels": 57,
       "blocks": 12,
@@ -557,7 +557,7 @@
     },
     {
       "level": 16,
-      "name": "Prism Colossus",
+      "name": "Bubble Bath",
       "grid": "6x6",
       "voxels": 54,
       "blocks": 12,
@@ -597,7 +597,7 @@
     },
     {
       "level": 17,
-      "name": "Rosefire Monarch",
+      "name": "Berry Rex",
       "grid": "6x6",
       "voxels": 58,
       "blocks": 13,
@@ -638,7 +638,7 @@
     },
     {
       "level": 18,
-      "name": "Aether Engine",
+      "name": "Kiwi Stego",
       "grid": "6x6",
       "voxels": 58,
       "blocks": 13,
@@ -679,7 +679,7 @@
     },
     {
       "level": 19,
-      "name": "Solar Archon",
+      "name": "Sunny Dino",
       "grid": "6x6",
       "voxels": 60,
       "blocks": 13,
@@ -721,7 +721,7 @@
     },
     {
       "level": 20,
-      "name": "Obsidian Alchemist",
+      "name": "Grand Picnic",
       "grid": "6x6",
       "voxels": 54,
       "blocks": 14,

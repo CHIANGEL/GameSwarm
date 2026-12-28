@@ -85,7 +85,15 @@ export interface CoreState {
   status: GameStatus;
   score: number;
   moves: number;
+  initialBlockCount: number;
+  hintsUsed: number;
+  undosUsed: number;
+  meltsUsed: number;
   combo: number;
+  maxCombo: number;
+  idleSinceHitSec: number;
+  efficiencyBonus: number;
+  starsEarned: 0 | 1 | 2 | 3;
   elapsedSec: number;
   rows: number;
   cols: number;
