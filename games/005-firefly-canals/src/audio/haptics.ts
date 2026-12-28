@@ -6,6 +6,7 @@ export interface HapticEvent {
   pattern: number[];
   supported: boolean;
   reason?: string;
+  edgeId?: string;
 }
 
 const PATTERNS: Record<HapticKind, number[]> = {
@@ -61,6 +62,10 @@ export class HapticsController {
     this.trigger('combo', strongCombo ? [20, 16, 26, 16, 36] : PATTERNS.combo, edgeId);
   }
 
+  triggerDiv(edgeId?: string): void {
+    this.trigger('hit', [14, 18, 12], 'div_whirlpool', edgeId);
+  }
+
   triggerCharmPick(): void {
     this.trigger('combo', [18, 28, 36], 'charm_pick');
   }
@@ -73,26 +78,27 @@ export class HapticsController {
     this.trigger('win', isCrown ? [25, 40, 55, 40, 75] : PATTERNS.win, isCrown ? 'win_crown' : 'win');
   }
 
-  trigger(kind: HapticKind, pattern = PATTERNS[kind], reason?: string): void {
+  trigger(kind: HapticKind, pattern = PATTERNS[kind], reason?: string, edgeId?: string): void {
     if (!this.enabled || this.isAutoMuted()) return this.stop();
-    // A quick pick can arrive while the NEXT tap is still in its quiet period.
+    // A fast drag can reach the dock during the launch tap's quiet period.
+    // Keep at most one deferred crossing. Outcomes and charm picks supersede it.
     const priority = kind === 'win' || kind === 'fail' || reason === 'charm_pick';
     if (priority) this.stop();
     else if (this.pendingPulse !== undefined) return;
     const now = nowMs();
     if (now < this.nextPulseMs) {
-      if (priority) {
-        this.pendingPulse = setTimeout(
-          () => this.trigger(kind, pattern, reason),
-          Math.ceil(this.nextPulseMs - now) + 5,
-        );
+      if (kind !== 'tap') {
+        this.pendingPulse = setTimeout(() => {
+          this.pendingPulse = undefined;
+          this.trigger(kind, pattern, reason, edgeId);
+        }, Math.ceil(this.nextPulseMs - now) + 5);
       }
       return;
     }
     const duration = pattern.reduce((sum, ms) => sum + ms, 0);
     const supported = vibrate(pattern);
     this.nextPulseMs = nowMs() + Math.max(MIN_GAP_MS, duration);
-    this.log.push({ timeMs: Math.round(now), kind, pattern: [...pattern], supported, reason });
+    this.log.push({ timeMs: Math.round(now), kind, pattern: [...pattern], supported, reason, edgeId });
     if (this.log.length > 150) this.log.shift();
   }
 

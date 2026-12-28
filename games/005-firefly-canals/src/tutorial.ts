@@ -2,14 +2,15 @@ import type { CoreState } from './core/types';
 
 const KEY = 'firefly-canals:tutorial:v1';
 const steps = [
-  'STEP 1/3 · DRAG OR CLICK +3 LEFT!',
-  'STEP 2/3 · SWEEP OR CLICK TO CROSS ALL!',
-  'STEP 3/3 · FINISH ON ×2 FOR 18/13+!',
+  'STEP 1/3 · DRAG OTTER LEFT (+3 → 5)!',
+  'STEP 2/3 · KEEP DRAGGING TO CROSS ALL!',
+  'STEP 3/3 · FINISH ON ×2 FOR 18/14!',
 ];
 const debut: Record<number, string> = {
   2: 'FORK AHEAD: PUT BIG + BEFORE ×2!',
-  3: 'CYAN ANCHORS = OPTIONAL START DOCKS!',
-  4: 'NEW! FOLLOW RAPIDS · MULTIPLY BEFORE FOG!',
+  3: 'NEW! FOG (-N) HURTS LESS EARLY · × BEFORE FOG!',
+  6: 'NEW! WHIRLPOOL (÷2) HALVES SCORE · TAKE ÷2 EARLY!',
+  9: 'NEW! ONE-WAY RAPIDS: FOLLOW THE ARROWS!',
 };
 
 // The preferences are separate from campaign checkpoints. Finishing Night 1
@@ -45,11 +46,11 @@ export class Tutorial {
       if (!s.moves && debut[s.level]) return { step: 0, text: debut[s.level] };
       return;
     }
-    if (this.completed) return;
+    if (this.completed || s.startNodeId !== 'A') return;
     const step = Math.min(3, s.moves + 1);
-    // The reverse circuit spends ×2 first and cannot make 13. Never point
+    // The reverse circuit spends ×2 first and cannot make 14. Never point
     // to a spent bridge or promise an unreachable score.
     const back = s.visitedEdgeIds.includes('e4');
-    return { step, text: back ? 'DRAG BACK TO UNDO · SAVE ×2 FOR LAST!' : steps[step - 1], back };
+    return { step, text: back ? '×2 FIRST = LOW SCORE · DRAG BACK TO UNDO!' : steps[step - 1], back };
   }
 }

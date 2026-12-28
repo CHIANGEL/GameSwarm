@@ -18,6 +18,8 @@ type Ctx = CanvasRenderingContext2D;
 type State = Readonly<CoreState>;
 type Box = Point & { w: number; h: number }; // Center and full dimensions.
 const REVEAL_DELAY = 0.26;
+export const DOCK_HOLD_MS = 450;
+const SETTLE_SEC = 0.12;
 const CHARM_WELCOME = 1.6;
 const CHARM_FLIGHT = 0.55;
 const BEAT = 0.14;
@@ -36,7 +38,7 @@ const pulse = (t: number) => (1 + Math.sin(t)) / 2;
 const tint = [P.fireflyGold, P.coralBridge, P.berryLight, P.meadowLight, P.cream];
 
 export function isAlternateDock(s: State, id: string, level: LevelDef) {
-  if (s.level < 2 || s.status !== 'playing' || s.moves || id === s.startNodeId || !s.validStartNodeIds.includes(id)) {
+  if (s.status !== 'playing' || s.moves || id === s.startNodeId || !s.validStartNodeIds.includes(id)) {
     return false;
   }
   // Keep docks reachable in one crossing as sail destinations, consistent with Night 1.
@@ -111,16 +113,22 @@ export class CanalCurve {
   deckT = 0.5;
   get angle() { return this.heading(this.deckT) + Math.PI / 2; }
   private readonly samples: Point[];
+  private readonly arc = [0];
+  readonly length: number;
 
   constructor(readonly edge: CanalEdge, readonly a: Point, readonly ctrl: Point, readonly b: Point) {
     this.path.moveTo(a.x, a.y);
     this.path.quadraticCurveTo(ctrl.x, ctrl.y, b.x, b.y);
+    this.samples = Array.from({ length: 64 }, (_, i) => this.quadratic(i / 63));
+    for (let i = 1; i < this.samples.length; i++) {
+      this.arc.push(this.arc[i - 1] + distance(this.samples[i - 1], this.samples[i]));
+    }
+    this.length = this.arc.at(-1)!;
     this.mid = this.at(0.5);
     this.deck = this.mid;
-    this.samples = Array.from({ length: 25 }, (_, i) => this.at(i / 24));
   }
 
-  at(t: number): Point {
+  private quadratic(t: number): Point {
     const u = 1 - t;
     const { a, ctrl, b } = this;
     return {
@@ -129,7 +137,34 @@ export class CanalCurve {
     };
   }
 
-  heading(t: number) {
+  // Only this lookup converts distance along the water back to a Bézier parameter.
+  private parameter(progress: number) {
+    const px = clamp(progress) * this.length;
+    let lo = 0, hi = this.arc.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.arc[mid] < px) lo = mid;
+      else hi = mid;
+    }
+    return (lo + (px - this.arc[lo]) / (this.arc[hi] - this.arc[lo])) / (this.arc.length - 1);
+  }
+
+  at(progress: number) {
+    return this.quadratic(this.parameter(progress));
+  }
+
+  // De Casteljau subdivision gives the exact wake from either bank to the boat.
+  wake(progress: number, fromEnd: boolean) {
+    const t = this.parameter(progress), p = this.quadratic(t);
+    const start = fromEnd ? this.b : this.a, f = fromEnd ? 1 - t : t;
+    const path = new Path2D();
+    path.moveTo(start.x, start.y);
+    path.quadraticCurveTo(start.x + f * (this.ctrl.x - start.x), start.y + f * (this.ctrl.y - start.y), p.x, p.y);
+    return path;
+  }
+
+  heading(progress: number) {
+    const t = this.parameter(progress);
     const { a, ctrl, b } = this;
     return Math.atan2((1 - t) * (ctrl.y - a.y) + t * (b.y - ctrl.y),
                       (1 - t) * (ctrl.x - a.x) + t * (b.x - ctrl.x));
@@ -144,7 +179,7 @@ export class CanalCurve {
       const d = Math.hypot(p.x - a.x - f * dx, p.y - a.y - f * dy);
       if (d < dist) {
         dist = d;
-        t = (i - 1 + f) / (this.samples.length - 1);
+        t = (this.arc[i - 1] + f * (this.arc[i] - this.arc[i - 1])) / this.length;
       }
     }
     return { dist, progress: this.edge.from === from ? t : 1 - t };
@@ -444,8 +479,11 @@ function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level
   }
   const decks = Object.values(curves).map(({ deck: mid, angle, edge }) => {
     obstacles.push({ x: mid.x, y: mid.y - 39 * bridge, w: 72 * bridge, h: 55 * bridge });
+    if (edge.bridge.kind === 'div_whirlpool') {
+      obstacles.push({ x: mid.x, y: mid.y + 20 * bridge, w: 82 * bridge, h: 54 * bridge });
+    }
     // Keep the first current's direction visible beneath the four launch previews.
-    if (level.level === 4 && edge.directed) {
+    if (level.level === 9 && edge.directed) {
       obstacles.push({ x: mid.x, y: mid.y + 10 * b.unit, w: 50 * b.unit, h: 50 * b.unit });
     }
     return {
@@ -509,7 +547,8 @@ function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level
         }
       }
     }
-    obstacles.push({ ...test, ...pos });
+    // Reserve the speech tail too, so stacked previews don't point at one another.
+    obstacles.push({ ...test, ...pos, h: test.h + size * (crowded && !b.compact ? 2 : 0.75) });
     const tip = contains({ ...pos, w, h }, anchor) ? curve.mid : anchor;
     return { ...pos, anchor: tip, preview, w, h, size };
   });
@@ -666,7 +705,8 @@ function drawBubble(c: Ctx, bubble: Bubble, active: boolean, welcome: number) {
   }
   for (const item of [shape, tip]) paint(c, item, fill);
   drawVectorText(c, preview.deltaText, 0, 0, size,
-    preview.bridge.op === 'mul' ? '#EDBCFF' : '#FFD575', w - size * 0.68);
+    preview.bridge.op === 'mul' ? '#EDBCFF' : preview.bridge.op === 'div' ? BRIDGES.div_whirlpool.top : '#FFD575',
+    w - size * 0.68);
   if (welcome && preview.breakdown.some(beat => beat.charmId)) {
     const x = w / 2 - size * 0.2, y = -h / 2 + size * 0.1;
     const r = size * (0.19 + welcome * 0.09);
@@ -886,12 +926,15 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
       modal.push(control('ui_retry_alt_dock', label, panel.x, panel.y - radius + 49 * ui, radius, width * ui));
     }
   } else if (state.status === 'lost') {
-    panel.w = 355 * ui;
-    panel.h = 70 * ui;
-    panel.y = w < 933 * ui ? bottom - 39 * ui : h - 54 * ui;
+    panel.w = (compact ? 364 : 466) * ui;
+    panel.h = 152 * ui;
+    // A closed circuit often ends on the lowest dock. Give the captain
+    // the opposite half of the board, clear of both the tip and buttons.
+    const lowDock = b.nodes[state.currentNodeId].y > h / 2;
+    panel.y = lowDock ? top + (compact ? 82 : 105) * ui : bottom - 92 * ui;
     modal.push(
-      control('ui_undo', 'UNDO', panel.x + 10 * ui, panel.y, 22 * ui, 100 * ui),
-      control('ui_reset', 'RETRY', panel.x + 119 * ui, panel.y, 22 * ui, 97 * ui),
+      control('ui_undo', 'UNDO', panel.x - 84 * ui, panel.y + 32 * ui, 22 * ui, 138 * ui),
+      control('ui_reset', 'RETRY', panel.x + 74 * ui, panel.y + 32 * ui, 23 * ui, 160 * ui),
     );
   }
   return { hud, help, coach, rules: rulesLayout(b), tags, charms, choices, rewind, modal, panel, dockBadge,
@@ -973,11 +1016,24 @@ function rulesLayout(b: Board) {
 }
 
 const rules = [
-  { title: 'SAIL & SWEEP', color: '#B5E8FF', lines: ['DRAG OR CLICK', 'BRIDGES', 'DRAG BACK = UNDO', 'TAP FAR END TO SWEEP'] },
-  { title: 'CROSS ALL & ORDER', color: '#FFDF9D', lines: ['CROSS EVERY', 'BRIDGE', 'REACH THE GOAL', 'SAVE × FOR LAST'] },
-  { title: 'RAPIDS, FOG & DOCKS', color: '#D6D8FF', lines: ['FOLLOW RAPIDS', '× BEFORE FOG', '⚓ = START'] },
-  { title: 'CHARMS & CROWNS', color: '#AFF1CF', lines: ['PICK CHARMS', 'EVERY 3 NIGHTS', 'CHASE CROWNS'] },
+  { title: 'SILKY 1:1 DRAG', color: '#B5E8FF',
+    lines: ['DRAG OTTER ALONG CANALS', 'DRAG BACK = UNDO', 'TAP = QUICK SAIL'] },
+  { title: 'SCORE TO UNLOCK', color: '#FFDF9D',
+    lines: ['CROSS EVERY BRIDGE', 'BEAT LOCK GOAL TO UNLOCK', 'SAVE × FOR LAST'] },
+  { title: '4 MATH BRIDGES', color: '#D6D8FF',
+    lines: ['+ ADD  - FOG  × MUL  ÷ DIV', 'TAKE - & ÷ EARLY', 'FLOOR DIVIDE (5÷2=2)'] },
+  { title: 'DOCKS, CHARMS & CROWNS', color: '#AFF1CF',
+    lines: ['ANY ⚓ DOCK CAN START', 'PICK CHARMS EVERY 3 NIGHTS', 'CHASE MASTER CROWNS'] },
 ];
+
+function strategyTip(b: Board, state: State) {
+  const ops = state.steps.map(step => b.curves[step.edgeId].edge.bridge.op);
+  if (ops.some((op, i) => op === 'div' && (i >= state.totalEdges / 2 || ops.slice(0, i).includes('mul')))) {
+    return 'TIP: TAKE ÷ EARLY WHILE SCORE IS LOW!';
+  }
+  if (ops.some((op, i) => op === 'sub' && ops[i + 1] === 'mul')) return 'TIP: MULTIPLY BEFORE FOG (-N)!';
+  return 'TIP: SAVE × FOR LAST TO BEAT THE GOAL!';
+}
 
 function drawRules(c: Ctx, b: Board, layout: ReturnType<typeof rulesLayout>, hover?: string) {
   const { panel: { x, y, w, h }, u, tall, cards, close, replay, resume } = layout;
@@ -1004,7 +1060,11 @@ function drawRules(c: Ctx, b: Board, layout: ReturnType<typeof rulesLayout>, hov
     const artH = h - captionH - 46 * u;
     drawRuleIllustration(c, i, x, top + 40 * u + artH / 2, Math.min(w / 252, artH / 100));
     box(c, x, captionY, w - 12 * u, captionH, 14 * u, '#FFFFFFDB');
-    const rows = !tall && lines.length === 4 ? [lines[0] + ' ' + lines[1], ...lines.slice(2)] : lines;
+    const rows = tall ? lines.flatMap(line => {
+      if (line.length <= 20) return line;
+      const split = line.lastIndexOf(' ', 13);
+      return [line.slice(0, split).trim(), line.slice(split).trim()];
+    }) : lines;
     rows.forEach((line, j) => {
       const cy = captionY + (j - (rows.length - 1) / 2) * 22 * u;
       drawVectorText(c, line, x, cy, (tall ? 16 : 18) * u, P.ink, w - 24 * u, false);
@@ -1358,16 +1418,19 @@ class SpriteCache {
   }
 }
 
-function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: number, cache: SpriteCache) {
+function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: number, cache: SpriteCache,
+                  end = 1, fromEnd = false) {
   const { unit: u, canal } = b;
   const size = 0.92 + 0.08 * Math.sin(time * 4 + seed);
-  paint(c, curve.path, null, canal * 0.64 * size, '#FFD1661F');
-  paint(c, curve.path, null, canal * 0.43 * size, 'rgba(255,209,102,0.32)');
-  paint(c, curve.path, null, 15 * u * size, '#FFB6259C');
-  paint(c, curve.path, null, 9 * u, P.fireflyGold);
-  paint(c, curve.path, null, 3.6 * u, P.cream);
+  const path = end === 1 && !fromEnd ? curve.path : curve.wake(end, fromEnd);
+  paint(c, path, null, canal * 0.64 * size, '#FFD1661F');
+  paint(c, path, null, canal * 0.43 * size, 'rgba(255,209,102,0.32)');
+  paint(c, path, null, 15 * u * size, '#FFB6259C');
+  paint(c, path, null, 9 * u, P.fireflyGold);
+  paint(c, path, null, 3.6 * u, P.cream);
   for (let i = 0; i < 3; i++) {
     const t = (time * 0.07 + i / 3 + seed * 0.71) % 1;
+    if (fromEnd ? t < end : t > end) continue;
     const p = curve.at(t);
     const a = curve.heading(t);
     const d = (12 + Math.sin(time * 3 + i) * 5) * u * (i % 2 ? 1 : -1);
@@ -1386,6 +1449,13 @@ interface Particle extends Point {
   color: string;
   size: number;
   firework: boolean;
+  droplet?: boolean;
+}
+
+interface TrackingPose {
+  edgeId: string;
+  boatT: number; // Fraction of arc length from the dock where this motion started.
+  speed: number;
 }
 
 type PopupLane = Box & { rise: number };
@@ -1487,13 +1557,17 @@ export class CanvasRenderer {
   private nextBurst = 0;
   private facing = 1;
   private glide?: { edgeId: string; start: number; end: number; age: number; duration: number };
-  private drag?: { edgeId: string; progress: number };
+  private drag?: TrackingPose;
+  private arrival?: TrackingPose;
+  private settle?: TrackingPose & { start: number; age: number };
+  private paddlePhase = 0;
+  private dockHold?: { id: string; start: number };
+  private unlockedAt = -Infinity;
   private activePointerPos: Point | null = null;
   private blocked?: { id: string; until: number };
   private inspectedTag?: string;
   private flashes = new Map<CharmId, { start: number; arrival: boolean }>();
   private welcome?: { id: CharmId; from?: Point };
-  private lean = 0;
   private hover?: string;
   private undoDock?: Point;
   private pressed?: string;
@@ -1561,7 +1635,7 @@ export class CanvasRenderer {
       this.popupObstacles.push(strip);
       this.popupObstacles.push({ ...strip, y: b.bottom - h / 2 });
     }
-    if (s.status === 'won') {
+    if (s.status === 'won' || s.status === 'lost') {
       const { panel } = this.buttons;
       this.popupObstacles.push({ ...panel, y: panel.y - 6 * b.ui, h: panel.h + 36 * b.ui });
     }
@@ -1729,21 +1803,48 @@ export class CanvasRenderer {
     this.undoDock = undefined;
     this.hover = hover;
     this.pressed = pressed;
+    this.dockHold = undefined;
     this.dragging = dragging;
     this.canvas.style.cursor = dragging ? 'grabbing' : hover ? 'pointer' : 'default';
     if (!dragging) this.setDragPreview();
   }
 
-  setDragPreview(edgeId?: string, progress = 0, point?: Point) {
+  showDockHold(id: string) {
+    this.dockHold = { id, start: this.time };
+  }
+
+  setDragPreview(edgeId?: string, progress = 0, point?: Point, speed = 0) {
+    this.arrival = undefined;
     this.activePointerPos = point ?? null;
-    if (edgeId !== this.drag?.edgeId) this.lean = 0;
-    this.drag = edgeId ? { edgeId, progress } : undefined;
+    if (!edgeId) {
+      this.drag = undefined;
+      return 0;
+    }
+    this.glide = this.settle = undefined;
+    this.blocked = undefined;
+    this.drag = { edgeId, boatT: clamp(progress), speed };
+    return this.drag.boatT;
+  }
+
+  // The scoring radius begins just before the dock centre. Finish those last
+  // pixels under the finger without replaying a click glide or arming an undo.
+  approachDock(boatT: number, edgeId?: string, speed = 0) {
+    if (edgeId && this.sim.getState().status === 'playing') this.arrival = { edgeId, boatT, speed };
+    else if (this.arrival) this.arrival.boatT = Math.max(this.arrival.boatT, boatT);
+  }
+
+  settleDrag() {
+    if (!this.drag || this.drag.boatT <= 0.08 || this.drag.boatT >= 0.9) return;
+    this.settle = { ...this.drag, start: this.drag.boatT, age: 0 };
   }
 
   // Consume events synchronously. Several crossings can occur between frames.
   onAction(before: State, glideDuration = 0.22) {
     this.undoDock = undefined;
     const s = this.sim.getState(), event = s.lastEvent;
+    this.settle = undefined;
+    if (s.score < s.targetScore || s.level !== before.level) this.unlockedAt = -Infinity;
+    else if (before.score < s.targetScore && event.bridgeOp) this.unlockedAt = this.time;
     if (s.level !== before.level) this.resetLaunchIntro();
     if (event.type === 'move' || event.type === 'start_change' || event.type === 'undo') this.dismissLaunchIntro();
     this.route = undefined;
@@ -1780,8 +1881,7 @@ export class CanvasRenderer {
       const { edgeId } = event;
       const curve = this.board.curves[edgeId];
       const end = curve.edge.to === s.currentNodeId ? 1 : 0;
-      const lean = this.drag?.edgeId === edgeId ? this.lean : 0;
-      this.glide = { edgeId, start: end ? lean : 1 - lean, end, age: 0, duration: glideDuration };
+      this.glide = glideDuration ? { edgeId, start: 1 - end, end, age: 0, duration: glideDuration } : undefined;
       this.facing = (curve.b.x - curve.a.x) * (end ? 1 : -1);
       if (event.type === 'undo') {
         this.flashes.clear();
@@ -1792,9 +1892,10 @@ export class CanvasRenderer {
       } else {
         this.crossed.set(edgeId, this.time);
         const mul = event.bridgeOp === 'mul';
-        if (mul) this.shake = 0.16;
-        const color = mul ? '#DEACFF' : event.bridgeOp === 'sub' ? '#BDE4FF' : P.fireflyGold;
-        this.burst(curve.deck, false, color);
+        if (mul && !this.dragging) this.shake = 0.16;
+        const color = mul ? '#DEACFF' : event.bridgeOp === 'sub' ? '#BDE4FF'
+          : event.bridgeOp === 'div' ? BRIDGES.div_whirlpool.top : P.fireflyGold;
+        this.burst(curve.deck, false, color, event.bridgeOp === 'div');
         const step = s.steps.at(-1)!;
         const beats = step.breakdown;
         const special = step.triggeredCharms.length > 0;
@@ -1846,7 +1947,7 @@ export class CanvasRenderer {
     }
   }
 
-  private burst(p: Point, firework: boolean, color: string) {
+  private burst(p: Point, firework: boolean, color: string, droplet = false) {
     const n = firework ? 25 : 14;
     const u = this.board.unit;
     for (let i = 0; i < n; i++) {
@@ -1856,7 +1957,7 @@ export class CanvasRenderer {
         ...p, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 38 * u,
         age: 0, life: (firework ? 0.86 : 0.48) + Math.random() * 0.26, firework,
         size: (3 + Math.random() * 6) * u,
-        color: i % 3 ? color : i % 2 ? P.cream : P.fireflyGold,
+        droplet, color: droplet ? (i % 2 ? '#67E8F9' : '#22D3EE') : i % 3 ? color : i % 2 ? P.cream : P.fireflyGold,
       });
     }
   }
@@ -1870,9 +1971,14 @@ export class CanvasRenderer {
     const available = this.sim.getAvailableOutgoingEdges();
     const beacon = bridgesLeft(s) > 0;
     const shimmer = pulse(t * 5);
+    const moving = this.drag ?? this.settle;
     for (const [i, curve] of Object.values(b.curves).entries()) {
       water(c, curve, b, t, i);
-      if (s.visitedEdgeIds.includes(curve.edge.id)) litCanal(c, curve, b, t, i, this.cache);
+      const visited = s.visitedEdgeIds.includes(curve.edge.id);
+      if (curve.edge.id === moving?.edgeId) {
+        const fromEnd = curve.edge.to === s.currentNodeId;
+        litCanal(c, curve, b, t, i, this.cache, fromEnd ? 1 - moving.boatT : moving.boatT, fromEnd !== visited);
+      } else if (visited) litCanal(c, curve, b, t, i, this.cache);
       else if (beacon) {
         // A broken gold trail leaves the solid wake to completed crossings.
         c.save();
@@ -1920,8 +2026,7 @@ export class CanvasRenderer {
     }
     const firstSpan = intro && hints.length ? b.curves[hints[0]].edge : undefined;
     const introDock = firstSpan && destination(firstSpan, s.currentNodeId);
-    // Twin Sails introduces anchors. The tied best start B is a sail
-    // destination, so demonstrate the other visible launch at E.
+    // Demonstrate an alternate launch on the first fog circuit.
     let cueDock: string | undefined;
     if (s.level === 3 && s.status === 'playing' && !s.moves && s.lastEvent.type !== 'start_change' &&
         !this.launchIntroDismissed && s.elapsedSec < 2.4 && !this.hover && !this.dragging) {
@@ -1971,6 +2076,13 @@ export class CanvasRenderer {
       } else {
         oval(c, p.x, p.y, r, r * 0.9, null, u, '#8DCAFF55');
       }
+    }
+    if (this.dockHold) {
+      const p = b.nodes[this.dockHold.id], f = clamp((t - this.dockHold.start) * 1000 / DOCK_HOLD_MS);
+      const ring = new Path2D();
+      ring.arc(p.x, p.y, b.canal * 0.52, -Math.PI / 2, TAU * f - Math.PI / 2);
+      paint(c, ring, null, 6 * u, '#91FFF6');
+      launchPreview = { p, alpha: f };
     }
     // Paint the preview above the scenery so tree crowns can't hide START.
     return launchPreview;
@@ -2042,6 +2154,8 @@ export class CanvasRenderer {
 
   private drawBoat(s: State, dt: number, lanternGlow: number) {
     const b = this.board, time = this.time;
+    const moving = this.drag ?? this.settle ?? this.arrival;
+    let tilt: number | undefined;
     let pos = b.nodes[s.currentNodeId], bounce = 0, lift = b.lift[s.currentNodeId];
     if (this.glide) {
       const g = this.glide;
@@ -2052,12 +2166,21 @@ export class CanvasRenderer {
       lift = b.lift[curve.edge.from] * (1 - t) + b.lift[curve.edge.to] * t;
       bounce = Math.sin(f * Math.PI) * (curve.edge.bridge.kind === 'mul_lighthouse' && s.lastEvent.type !== 'undo' ? 39 : 11);
       if (f === 1) this.glide = undefined;
-    } else if (this.drag) {
-      const curve = b.curves[this.drag.edgeId];
-      const forward = curve.edge.from === s.currentNodeId;
-      this.lean += (Math.min(0.27, this.drag.progress * 0.58) - this.lean) * (1 - Math.exp(-26 * dt));
-      pos = curve.at(forward ? this.lean : 1 - this.lean);
+    } else if (moving) {
+      const curve = b.curves[moving.edgeId];
+      const forward = (curve.edge.from === s.currentNodeId) !== !!this.arrival;
+      const t = forward ? moving.boatT : 1 - moving.boatT;
+      pos = curve.at(t);
+      const docked = this.settle ? this.settle.age / SETTLE_SEC : 0;
+      lift *= docked;
+      const heading = curve.heading(t) + (forward ? 0 : Math.PI);
+      // Pick a stable mirror for the whole arc. Reversing it at a vertical
+      // tangent would flip the captain across the hull halfway through a bend.
       this.facing = (curve.b.x - curve.a.x) * (forward ? 1 : -1);
+      const cos = Math.cos(heading) * (this.facing < 0 ? -1 : 1);
+      tilt = Math.atan2(Math.sin(heading), cos) * (1 - docked);
+      this.paddlePhase += dt * (3 + moving.speed * 15);
+      moving.speed *= Math.exp(-8 * dt);
     }
     const mood = (this.glide || this.dragging) && s.status === 'playing' ? 'speeding' : s.otterMood;
     if (this.blocked && time < this.blocked.until) {
@@ -2082,7 +2205,10 @@ export class CanvasRenderer {
       }
     }
     halo(this.ctx, pos.x, pos.y - lift, 73 * scale, '#FFE69069');
-    drawOtterCaptain(this.ctx, pos.x, pos.y - lift, { scale, facing: this.facing, mood, time, lanternGlow, bounce });
+    drawOtterCaptain(this.ctx, pos.x, pos.y - lift, {
+      scale, facing: this.facing, mood, time, lanternGlow, bounce, tilt,
+      paddlePhase: moving ? this.paddlePhase : undefined,
+    });
     // Match the head pivot in drawOtterCaptain, including the lighthouse jump.
     return { x: pos.x, y: pos.y - lift - (25 + bounce) * 0.64 * scale, w: 126 * scale, h: 122 * scale };
   }
@@ -2118,7 +2244,11 @@ export class CanvasRenderer {
         c.lineWidth = 3 * u;
         c.stroke();
       }
-      twinkle(c, p.x, p.y, p.size * (1 - f * 0.6), p.color);
+      const r = p.size * (1 - f * 0.6);
+      if (p.droplet) {
+        oval(c, p.x, p.y, r * 0.75, r, p.color, 1.5 * u, '#0E7490');
+        oval(c, p.x - 0.2 * r, p.y - 0.35 * r, r * 0.23, r * 0.3, P.cream);
+      } else twinkle(c, p.x, p.y, r, p.color);
       return true;
     });
     // Reflow can bring previously separate lanes together. Give the newest
@@ -2154,7 +2284,10 @@ export class CanvasRenderer {
   private drawPreviews(captain: Box, welcome: number) {
     const { ctx: c, board: b, activePointerPos: p } = this;
     const active = this.bubbles.find(q => this.focused(q.preview.edgeId));
-    for (const q of this.bubbles) if (q !== active) drawBubble(c, q, false, welcome);
+    for (const q of this.bubbles) {
+      if (q === active || ((this.drag || this.settle || this.arrival) && overlaps(q, captain))) continue;
+      drawBubble(c, q, false, welcome);
+    }
     if (!active) return;
     if (!p) return drawBubble(c, active, true, welcome);
     const { text, pill, strip, tags } = dragStrip(b, this.sim.getState(), active.preview, p, this.buttons);
@@ -2185,6 +2318,7 @@ export class CanvasRenderer {
     }
     drawHudLanternPill(c, w / 2 + (compact ? 9 : 20) * ui, 47 * ui, w, 77 * ui, {
       score: s.score, target: goal ?? s.targetScore, mastery: goal !== null,
+      unlockFlash: Math.sin(Math.PI * clamp(1 - (time - this.unlockedAt) / 0.65)),
       star2Score: s.star2Score, star3Score: s.star3Score, time, lanternGlow,
     });
     box(c, center, badgeY + 5 * ui, badgeW, badgeH, badgeH, '#16184680');
@@ -2319,11 +2453,10 @@ export class CanvasRenderer {
         if (s.isMasterDock) masterDock(c, x, center + 49 * ui, ui, this.time);
       }
     } else {
-      if (s.lossReason === 'score_short' && s.level <= 3) {
-        formulaPill(c, { x, y: y - 52 * ui, w: 187 * ui, h: 34 * ui }, 'TRY + FIRST!', true);
-      }
-      drawVectorText(c, s.lossReason === 'score_short' ? score : 'STUCK!',
-        x - 110 * ui, y, 21 * ui, '#FF9E86', 106 * ui);
+      const headline = s.lossReason === 'score_short'
+        ? score + ' · NEED +' + (s.targetScore - s.score) + ' TO UNLOCK!' : 'STUCK! NO BRIDGES LEFT';
+      drawVectorText(c, headline, x, y - 44 * ui, 26 * ui, '#FFAD73', w - 42 * ui);
+      drawVectorText(c, strategyTip(this.board, s), x, y - 14 * ui, 17 * ui, P.ink, w - 44 * ui, false);
     }
     for (const item of modal) glossyButton(c, item, this.hover === item.id, this.time);
   }
@@ -2334,6 +2467,11 @@ export class CanvasRenderer {
     if (this.rulesPainted) return;
     const c = this.ctx, b = this.board, s = this.sim.getState();
     this.time += dt;
+    if (this.settle) {
+      const f = clamp((this.settle.age += dt) / SETTLE_SEC);
+      this.settle.boatT = this.settle.start * (1 - f) ** 3;
+      if (f === 1) this.settle = undefined;
+    }
     if (s.status === 'won' && !this.rulesOpen) {
       // Exclude the part of the first frame before the crossing. A saved
       // victory opens fully revealed on its first paint, without a new delay.
@@ -2345,7 +2483,7 @@ export class CanvasRenderer {
     this.shake = Math.max(0, this.shake - dt);
     const lanternGlow = 0.4 + clamp(s.score / s.targetScore);
     c.save();
-    if (this.shake) {
+    if (this.shake && !this.dragging) {
       const amount = this.shake * 20 * b.unit;
       c.fillStyle = P.canalDeep;
       c.fillRect(0, 0, b.width, b.height);

@@ -61,12 +61,11 @@ function dockState(level: LevelDef, charms: CharmId[], startNodeId: string, scor
     scores = solveLevelExact(level, charms).bestScoreByStart;
     byCharms.set(key, scores);
   }
-  const validStartNodeIds: string[] = [];
+  const validStartNodeIds = [...scores.keys()];
   let alternateDockBestScore: number | null = null;
   let alternateDockNodeId: string | null = null;
   for (const [id, best] of scores) {
-    if (best >= level.targetScore) validStartNodeIds.push(id);
-    if (id !== startNodeId && best > (alternateDockBestScore ?? score)) {
+    if (id !== startNodeId && best >= level.targetScore && best > (alternateDockBestScore ?? score)) {
       alternateDockBestScore = best;
       alternateDockNodeId = id;
     }
@@ -144,6 +143,8 @@ export class GameSimulation {
       if (saved.startNodeId !== fresh.startNodeId && !replay.selectStartNode(saved.startNodeId)) return false;
       for (const [i, id] of saved.visitedEdgeIds.entries()) {
         if (saved.steps[i]?.edgeId !== id || !replay.tryTraverseEdge(id).accepted) return false;
+        // A revised puzzle can have the same IDs and final score by chance.
+        if (saved.steps[i].scoreAfter !== replay.state.score) return false;
       }
       restored = replay.state;
       if (restored.status !== 'won' || saved.currentNodeId !== restored.currentNodeId ||
@@ -264,7 +265,7 @@ export class GameSimulation {
   selectStartNode(nodeId: string): boolean {
     const s = this.state;
     if (s.status !== 'playing' || s.visitedEdgeIds.length || s.currentNodeId === nodeId) return false;
-    if (!this.getCurrentLevel().nodes.some(n => n.id === nodeId)) return false;
+    if (!s.validStartNodeIds.includes(nodeId)) return false;
     this.state = {
       ...s, startNodeId: nodeId, currentNodeId: nodeId, ...noHint(),
       ...dockState(this.getCurrentLevel(), s.equippedCharms, nodeId, s.score),
@@ -335,9 +336,9 @@ export class GameSimulation {
     return true;
   }
 
-  advanceLevel(): void {
+  advanceLevel(): boolean {
     const s = this.state;
-    if (s.status !== 'won' || s.level === s.maxLevels) return;
+    if (s.status !== 'won' || s.level === s.maxLevels) return false;
     if (s.level % 3 === 0 && s.equippedCharms.length < MAX_CHARMS) {
       this.state = {
         ...s, status: 'charm_select', charmChoices: rollCharmChoices(s.equippedCharms, s.level),
@@ -346,6 +347,7 @@ export class GameSimulation {
     } else {
       this.reset(s.level + 1);
     }
+    return true;
   }
 
   reset(level = this.state.level, clearCharms = false): void {
@@ -375,11 +377,7 @@ export class GameSimulation {
         if (this.state.status === 'charm_select') return this.result(false);
         this.reset();
         return this.result(true);
-      case 'ui_next': {
-        const before = this.state;
-        this.advanceLevel();
-        return this.result(this.state !== before);
-      }
+      case 'ui_next': return this.result(this.advanceLevel());
       default: return this.result(false);
     }
   }

@@ -7,7 +7,8 @@ export type BridgeKind =
   | 'add_honey'      // +5, +6, +7 (Honey Bakery Bridge)
   | 'mul_windmill'   // x2 (Berry-Violet Windmill Bridge)
   | 'mul_lighthouse' // x3 (Lighthouse Arch Bridge)
-  | 'sub_fog';       // -2, -3 (Mist Stone Bridge)
+  | 'sub_fog'        // -2, -3 (clamped at zero)
+  | 'div_whirlpool'; // ÷2, ÷3 (rounded down)
 
 export interface Point2D {
   x: number; // Normalized board space [0.08 .. 0.92]
@@ -16,9 +17,9 @@ export interface Point2D {
 
 export interface BridgeDef {
   kind: BridgeKind;
-  op: 'add' | 'mul' | 'sub';
+  op: 'add' | 'mul' | 'sub' | 'div';
   value: number; // Positive integer (e.g. 3 for +3, 2 for x2, 2 for -2)
-  label: string; // e.g. '+3', '+5', '×2', '×3', '-2'
+  label: string; // e.g. '+3', '+5', '×2', '×3', '-2', '÷3'
 }
 
 export interface CanalNode {
@@ -128,6 +129,17 @@ export interface JunctionPreview {
   willExceedTarget: boolean;
 }
 
+export interface DragTrackingTelemetry {
+  samplesCount: number;
+  maxLagT: number;
+  maxJumpDeltaT: number;
+  commitProgressT: number | null;
+  lastCommitProgressT: number | null;
+  activeEdgeId: string | null;
+  activePointerT: number | null;
+  activeBoatT: number | null;
+}
+
 export interface InteractiveTarget {
   id: string;
   kind?: 'node' | 'edge' | 'ui_undo' | 'ui_reset' | 'ui_hint' | 'ui_rewind_hint' | 'ui_mute' |
@@ -156,7 +168,7 @@ export interface CoreState {
   elapsedSec: number;
   currentNodeId: string;
   startNodeId: string;
-  /** Docks with at least one full route that reaches this Night's target. */
+  /** Docks with at least one complete trail, regardless of its score. */
   validStartNodeIds: readonly string[];
   alternateDockBestScore: number | null;
   alternateDockNodeId: string | null;
@@ -177,7 +189,7 @@ export interface CoreState {
     seq: number;
     type: 'none' | 'move' | 'undo' | 'win' | 'lose' | 'charm' | 'reset' | 'start_change' | 'hint';
     edgeId?: string;
-    bridgeOp?: 'add' | 'mul' | 'sub';
+    bridgeOp?: BridgeDef['op'];
     deltaLabel?: string;
     scoreAfter?: number;
     combo?: number;
@@ -191,5 +203,5 @@ export interface CoreActionResult {
   status: GameStatus;
   score: number;
   deltaLabel?: string;
-  bridgeOp?: 'add' | 'mul' | 'sub';
+  bridgeOp?: BridgeDef['op'];
 }

@@ -1,6 +1,6 @@
 import type { HapticEvent } from '../audio/haptics';
 import type { AudioLogEvent } from '../audio/synth';
-import type { CoreActionResult, CoreState, InteractiveTarget, Point2D } from '../core/types';
+import type { CoreActionResult, CoreState, DragTrackingTelemetry, InteractiveTarget, Point2D } from '../core/types';
 
 export interface GameTelemetry {
   rulesOpen: boolean;
@@ -38,6 +38,7 @@ export interface GameDebugBridge {
   getHapticsLog(): ReadonlyArray<HapticEvent>;
   getAudioLog(): ReadonlyArray<AudioLogEvent>;
   getTelemetry(): GameTelemetry;
+  getDragTrackingTelemetry(): DragTrackingTelemetry;
   setHapticsEnabled(enabled: boolean): void;
 }
 

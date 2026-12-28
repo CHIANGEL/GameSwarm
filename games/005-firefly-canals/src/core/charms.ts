@@ -4,7 +4,7 @@ export const MAX_CHARMS = 4;
 export const CHARMS: Record<CharmId, CharmDef> = {
   golden_oar: {
     id: 'golden_oar', name: 'Golden Oar', badge: '1st +2',
-    example: '1ST BRIDGE: +2 (+ OR ×)',
+    example: 'ANY 1ST BRIDGE: +2',
     shortEffect: '+2 after the first bridge', accentColor: '#FFD166',
   },
   echo_bell: {
@@ -87,6 +87,7 @@ export function evaluateBridgeStep({
       case 'add': scoreAfter += value; break;
       case 'sub': scoreAfter = Math.max(0, scoreAfter - value); break;
       case 'mul': scoreAfter *= value; break;
+      case 'div': scoreAfter = Math.floor(scoreAfter / value); break;
     }
     record(label, i === 1 ? 'echo_bell' : twin ? 'twin_windmill' : undefined);
   }

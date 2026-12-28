@@ -10,6 +10,10 @@ export interface AudioLogEvent {
 const LOG_CAPACITY = 200;
 const OUTPUT_GAIN = 0.8;
 
+function nowMs(): number {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
 // Night 1 starts in C. Rotate through D, E and F in semitones.
 const KEY_OFFSETS = [0, 2, 4, 5];
 // One note per bridge, through the longest 12-bridge routes.
@@ -129,6 +133,7 @@ export class ProceduralAudio {
   private readonly log: AudioLogEvent[] = [];
   private nextLogIndex = 0;
   private lastSplashMs = -Infinity;
+  private nextGlideMs = 0;
   private transposition = 1;
   private userMuted = false;
   private autoMuted = false;
@@ -240,7 +245,7 @@ export class ProceduralAudio {
 
   private playCue(sound: string, freqHz: number, combo: number,
                   schedule: (s: Instruments, now: number) => void): number | undefined {
-    const timeMs = Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const timeMs = Math.round(nowMs());
     const s = this.instruments;
     const muted = this.isMuted() || !s;
     let start: number | undefined;
@@ -287,6 +292,26 @@ export class ProceduralAudio {
     });
   }
 
+  playWhirlpoolDiv() {
+    return this.playCue('whirlpool_div', 620, 0, (s, now) => {
+      // Each drop chirps upward briefly as the whole cascade descends.
+      [620, 392, 294].forEach((hz, i) => {
+        const at = now + i * 0.068;
+        s.tone(at, hz, 0.145 - i * 0.012, 0.19, 'sine', 0.006)
+          .exponentialRampToValueAtTime(hz * 1.12, at + 0.04);
+      });
+      s.rush(now, 1750, 340, 0.12, 0.32);
+    });
+  }
+
+  playThresholdUnlock(): void {
+    const root = this.pitch(6);
+    this.playCue('threshold_unlock', root, 0, (s, now) => {
+      s.tone(now + 0.024, root, 0.062, 0.22);
+      s.tone(now + 0.088, root * 1.5, 0.052, 0.35);
+    });
+  }
+
   playUndo(): void {
     this.playCue('undo', 784, 0, (s, now) => {
       s.wood(now, 783.99, 0.14, 0.145);
@@ -295,14 +320,27 @@ export class ProceduralAudio {
   }
 
   playWaterSplash(): void {
-    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (nowMs - this.lastSplashMs < 220) return;
-    this.lastSplashMs = nowMs;
+    const time = nowMs();
+    if (time - this.lastSplashMs < 220) return;
+    this.lastSplashMs = time;
     this.playCue('water_splash', 620, 0, (s, now) => {
       s.rush(now, 1900, 620, 0.13, 0.21);
       s.rush(now + 0.055, 900, 2500, 0.08, 0.16);
       s.tone(now + 0.046, 430, 0.03, 0.082).exponentialRampToValueAtTime(730, now + 0.115);
     });
+  }
+
+  playWaterGlide(speedNorm: number): void {
+    if (!Number.isFinite(speedNorm) || speedNorm <= 0 || nowMs() < this.nextGlideMs) return;
+    const speed = Math.min(1, speedNorm);
+    const hz = 240 + speed * 120;
+    this.playCue('water_glide', hz, 0, (s, now) => {
+      s.rush(now, 540 + speed * 520, 310, 0.052 + speed * 0.048, 0.32);
+      s.tone(now + 0.035, hz, 0.014 + speed * 0.018, 0.16, 'sine', 0.012)
+        .exponentialRampToValueAtTime(Math.min(360, hz + 32), now + 0.1);
+    });
+    // Pointer events may arrive in a batch. Leave space for the paddle's tail.
+    this.nextGlideMs = nowMs() + 130 + (1 - speed) * 70;
   }
 
   playDizzy(): void {

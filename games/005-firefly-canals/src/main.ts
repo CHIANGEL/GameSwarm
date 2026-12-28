@@ -3,9 +3,9 @@ import { ProceduralAudio } from './audio/synth';
 import { LEVELS, previousCircuit } from './core/levels';
 import { GameSimulation } from './core/simulation';
 import { forcedChainTo } from './core/solver';
-import type { CampaignCheckpoint, CoreActionResult, CoreState, LevelDef, Point2D as Point } from './core/types';
+import type { CampaignCheckpoint, CoreActionResult, CoreState, DragTrackingTelemetry, LevelDef, Point2D as Point } from './core/types';
 import { attachDebugBridge, type GameTelemetry } from './debug/debugBridge';
-import { CanvasRenderer, distance, isAlternateDock } from './render/canvasRenderer';
+import { CanvasRenderer, DOCK_HOLD_MS, distance, isAlternateDock } from './render/canvasRenderer';
 import { Tutorial } from './tutorial';
 
 const sessionStart = performance.now();
@@ -205,13 +205,16 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
     const { bridge } = sim.getCurrentLevel().edges.find(e => e.id === edgeId)!;
     const payouts = s.steps.at(-1)!.triggeredCharms.length;
     const bridgeStart = bridge.op === 'add' ? audio.playMarimbaAdd(result.combo)
+      : bridge.op === 'div' ? audio.playWhirlpoolDiv()
       : bridge.op === 'sub' ? audio.playFogSub() : audio.playWindChimeMul(bridge.value, result.combo);
     if (payouts) audio.playCharmProc(payouts, bridgeStart);
+    if (before.score < s.targetScore && s.score >= s.targetScore) audio.playThresholdUnlock();
 
     // A finishing bridge still sounds, but the outcome owns the vibration.
     if (type === 'move') {
-      const kind = bridge.op === 'add' ? 'charge' : bridge.op === 'sub' ? 'hit' : 'combo';
-      if (payouts) haptics.triggerCharmProc(kind);
+      const kind = bridge.op === 'add' ? 'charge' : bridge.op === 'mul' ? 'combo' : 'hit';
+      if (bridge.op === 'div') haptics.triggerDiv(edgeId);
+      else if (payouts) haptics.triggerCharmProc(kind);
       else if (kind === 'combo') haptics.triggerCombo(bridge.value >= 3, edgeId);
       else haptics.trigger(kind, undefined, edgeId);
     }
@@ -230,17 +233,31 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
 
 interface Gesture {
   id: number;
-  dragging: boolean;
-  // At the midpoint the same pointer is already halfway back along the
-  // return curve. Require fresh travel before accepting a reversal.
-  lock?: { edgeId: string; justCommittedAt: number; nearest: number; leftMidpointDeadband: boolean };
+  downPos: Point;
+  downTarget: string;
+  downTime: number;
+  holdDock?: string;
+  hasDragged: boolean;
+  arrival?: { edgeId: string; nearest: number };
+  lastTime: number;
   blocked?: string;
 }
 let gesture: Gesture | undefined;
+const tracking: DragTrackingTelemetry = {
+  samplesCount: 0, maxLagT: 0, maxJumpDeltaT: 0, commitProgressT: null, lastCommitProgressT: null,
+  activeEdgeId: null, activePointerT: null, activeBoatT: null,
+};
+
+function endSegment() {
+  tracking.activeEdgeId = null;
+  tracking.activePointerT = tracking.activeBoatT = null;
+  renderer.setDragPreview();
+}
 
 function cancelGesture() {
   if (gesture && canvas.hasPointerCapture(gesture.id)) canvas.releasePointerCapture(gesture.id);
   gesture = undefined;
+  endSegment();
   renderer.setPointer();
 }
 
@@ -317,8 +334,9 @@ function branches(p: Point, includeBack: boolean) {
   return options.map(edge => {
     const dest = edge.from === currentNodeId ? edge.to : edge.from;
     const reverse = edge.id === back?.edgeId;
-    const { dist, progress } = curves[edge.id].closest(p, currentNodeId);
-    const snap = distance(p, nodes[dest]) <= 36;
+    const curve = curves[edge.id];
+    const { dist, progress } = curve.closest(p, currentNodeId);
+    const snap = distance(p, nodes[dest]) <= Math.min(28, curve.length * 0.14);
     const blocked = edge.directed && edge.to === currentNodeId && !reverse;
     return { edgeId: edge.id, dest, reverse, dist, progress, snap, blocked };
   }).sort((a, b) => a.dist - b.dist);
@@ -328,17 +346,24 @@ function hitTest(p: Point) {
   const ui = renderer.controlAt(p);
   if (ui || renderer.rulesOpen) return ui;
   const s = sim.getState();
-  const { nodes, curves, boat, canal } = renderer.geometry;
+  const { nodes, curves, boat, canal, lift } = renderer.geometry;
   if (s.status !== 'playing') return;
+  const closest = Object.keys(nodes).sort((a, b) => distance(p, nodes[a]) - distance(p, nodes[b]))[0];
+  const d = distance(p, nodes[closest]);
+  const level = sim.getCurrentLevel();
+  // A crowded fork's preview must never steal a press on the dock itself.
+  if (d <= 18 && (closest === s.currentNodeId || isAlternateDock(s, closest, level))) return 'node:' + closest;
+  const dock = nodes[s.currentNodeId];
+  const face = { x: dock.x, y: dock.y - lift[s.currentNodeId] - 16 * boat };
+  if (distance(p, face) <= 26 * boat) return 'node:' + s.currentNodeId;
   const choices = branches(p, false);
+  const adjacent = choices.find(q => q.dest === closest && !q.blocked);
+  if (d <= 18 && adjacent) return 'edge:' + adjacent.edgeId;
   const bridge = choices.find(q => distance(p, curves[q.edgeId].mid) <= 10 ||
     distance(p, curves[q.edgeId].deck) <= 10);
   if (bridge) return 'edge:' + bridge.edgeId;
   const label = renderer.edgeLabelAt(p);
   if (label) return 'edge:' + label;
-  const closest = Object.keys(nodes).sort((a, b) => distance(p, nodes[a]) - distance(p, nodes[b]))[0];
-  const d = distance(p, nodes[closest]);
-  const level = sim.getCurrentLevel();
   if (closest === s.currentNodeId && d <= Math.max(44, boat * 46)) return 'node:' + closest;
   // Before crossing, non-adjacent anchored docks relocate the launch dock while
   // directly connected docks stay sail destinations consistent with Night 1.
@@ -384,62 +409,78 @@ function rejectCurrent(edgeId: string) {
   haptics.trigger('fail', undefined, 'blocked_current');
 }
 
-function cross(p: Point, edgeId: string, reverse: boolean) {
+function dragTo(p: Point, now: number) {
   if (!gesture) return;
-  const result = applyAction(reverse ? 'ui_undo' : 'edge:' + edgeId);
-  if (!result.accepted) return;
-  if (reverse) dragBackUndoCount++;
-  const curve = renderer.geometry.curves[edgeId];
-  const nearest = curve.closest(p, sim.getState().currentNodeId).progress;
-  gesture.lock = { edgeId, nearest, justCommittedAt: performance.now(), leftMidpointDeadband: nearest <= 0.42 };
-  renderer.setPointer(undefined, undefined, true);
-}
-
-function dragTo(p: Point) {
-  if (!gesture?.dragging) return;
+  const g = gesture;
+  if (!g.hasDragged) {
+    if (distance(p, g.downPos) < 10) return;
+    g.hasDragged = true;
+    tracking.samplesCount = tracking.maxLagT = tracking.maxJumpDeltaT = 0;
+    tracking.commitProgressT = null;
+    renderer.setPointer(undefined, undefined, true);
+    haptics.trigger('tap', undefined, 'drag_start');
+  }
   const s = sim.getState();
   if (s.status === 'won' || s.status === 'charm_select') return;
   const options = branches(p, true);
-  const lock = gesture.lock;
-  const same = lock && options.find(q => q.edgeId === lock.edgeId);
-  if (lock && same) {
-    lock.nearest = Math.min(lock.nearest, same.progress);
-    if (lock.nearest <= 0.42) lock.leftMidpointDeadband = true;
-  }
-  const branch = options.find(q => q.snap || q.dist <= (q.reverse ? 48 : 46));
-  if (!branch || branch.progress < 0.035) {
-    gesture.blocked = undefined;
-    renderer.setDragPreview();
-    return;
-  }
-  if (branch.blocked) {
-    if (branch.progress >= 0.24 && gesture.blocked !== branch.edgeId) {
-      gesture.blocked = branch.edgeId;
-      rejectCurrent(branch.edgeId);
-    }
-    renderer.setDragPreview();
-    return;
-  }
-  gesture.blocked = undefined;
-  // Committing at 46% projects the very same sample to 54% in reverse.
-  // Arm on the far side, or on a decisive retreat past the near side if
-  // the player turned mid-span. Snapping to a dock always takes priority.
-  if (!branch.snap && lock && branch === same && !lock.leftMidpointDeadband) {
-    const { a, b } = renderer.geometry.curves[branch.edgeId];
-    // A full ±8 CSS-pixel wobble can span more than 10% of a short canal.
-    if ((branch.progress - lock.nearest) * distance(a, b) <= 16) {
-      renderer.setDragPreview();
+  const nearest = options[0];
+  if (!nearest) return;
+  const active = options.find(q => q.edgeId === tracking.activeEdgeId);
+  // Near a fork a pixel of noise should not flip between two tangents.
+  const branch = active && active.dist <= nearest.dist + 2 ? active : nearest;
+  if (!active && branch.dist > 48) return;
+  const { edgeId, reverse, progress: pointerT } = branch;
+  if (g.arrival) {
+    // Samples still approaching the dock on the incoming canal aren't an undo.
+    const gap = distance(p, renderer.geometry.nodes[s.currentNodeId]);
+    g.arrival.nearest = Math.min(gap, g.arrival.nearest);
+    if (gap <= 18 || pointerT < 0.08 || (edgeId === g.arrival.edgeId && gap <= g.arrival.nearest + 3)) {
+      renderer.approachDock(edgeId === g.arrival.edgeId ? 1 - pointerT : 1);
       return;
     }
   }
-  renderer.setDragPreview(branch.edgeId, branch.progress, p);
-  if (branch.snap || branch.progress >= (branch.reverse || branch === same ? 0.52 : 0.46)) {
-    cross(p, branch.edgeId, branch.reverse);
+  if (branch.blocked) {
+    if (pointerT >= 0.24 && g.blocked !== edgeId) {
+      g.blocked = edgeId;
+      rejectCurrent(edgeId);
+    }
+    endSegment();
+    return;
   }
+  g.arrival = undefined;
+  g.blocked = undefined;
+  const previous = tracking.activeEdgeId === edgeId ? tracking.activeBoatT : null;
+  const delta = Math.abs(pointerT - (previous ?? 0));
+  const seconds = Math.max(1, now - g.lastTime) / 1000;
+  const speed = Math.min(1, delta / seconds / 4);
+  g.lastTime = now;
+  const boatT = renderer.setDragPreview(edgeId, pointerT, p, speed);
+  if (delta > 0) audio.playWaterGlide(speed);
+  tracking.samplesCount++;
+  tracking.activeEdgeId = edgeId;
+  tracking.activePointerT = pointerT;
+  tracking.activeBoatT = boatT;
+  tracking.maxLagT = Math.max(tracking.maxLagT, Math.abs(boatT - pointerT));
+  if (previous !== null) {
+    tracking.maxJumpDeltaT = Math.max(tracking.maxJumpDeltaT, Math.abs(boatT - previous));
+  }
+  if (branch.dist > 48 || pointerT < (branch.snap ? 0.85 : 0.90)) return;
+  if (!applyAction(reverse ? 'ui_undo' : 'edge:' + edgeId, 0).accepted) return;
+  if (reverse) dragBackUndoCount++;
+  tracking.lastCommitProgressT = tracking.commitProgressT = pointerT;
+  g.arrival = { edgeId, nearest: distance(p, renderer.geometry.nodes[branch.dest]) };
+  endSegment();
+  renderer.approachDock(pointerT, edgeId, speed);
 }
 
+canvas.addEventListener('contextmenu', event => event.preventDefault());
 window.addEventListener('pointerdown', cancelAutoSail, true);
 canvas.addEventListener('pointerdown', event => {
+  if (event.button === 2 && event.pointerType === 'mouse' && !renderer.rulesOpen) {
+    cancelGesture();
+    applyAction('ui_undo');
+    return;
+  }
   if (event.button !== 0) return;
   const p = pointer(event);
   // A second finger can open help and cancel an in-progress drag. Presses
@@ -472,29 +513,24 @@ canvas.addEventListener('pointerdown', event => {
     return;
   }
   canvas.setPointerCapture(event.pointerId);
-  if (id.startsWith('node:') || id === 'ui_hint' || id === 'ui_reset' || id === 'ui_next') {
-    haptics.trigger('tap', undefined, id);
-  }
-  const dragging = id.startsWith('edge:') || id.startsWith('node:');
-  gesture = { id: event.pointerId, dragging };
-  if (id.startsWith('chain:')) {
-    renderer.setPointer();
-    suppressHoverAt = p;
-    autoSail(id.slice(6).split(','));
+  const boardTarget = id.startsWith('edge:') || id.startsWith('node:') || id.startsWith('chain:');
+  if (!boardTarget) {
+    if (id === 'ui_hint' || id === 'ui_reset' || id === 'ui_next') haptics.trigger('tap', undefined, id);
+    renderer.setPointer(id, id);
+    applyAction(id);
     return;
   }
-  renderer.setPointer(id, id, dragging);
-  if (dragging) {
-    if (id.startsWith('node:') && id.slice(5) !== sim.getState().currentNodeId) {
-      applyAction('start:' + id.slice(5));
-    } else if (id.startsWith('edge:')) {
-      cross(p, id.slice(5), false);
-    } else {
-      audio.playWaterSplash();
-    }
-  } else {
-    applyAction(id);
-  }
+  const s = sim.getState();
+  // A short tap sails to a neighbour. Holding that dock before the first
+  // crossing also makes adjacent Euler starts reachable on touch screens.
+  const holdDock = !s.moves && id.startsWith('edge:') ? s.validStartNodeIds.find(dock =>
+    dock !== s.currentNodeId && distance(p, renderer.geometry.nodes[dock]) <= 24) : undefined;
+  gesture = {
+    id: event.pointerId, downPos: p, downTarget: id, downTime: event.timeStamp, holdDock,
+    hasDragged: false, lastTime: event.timeStamp,
+  };
+  renderer.setPointer(id, id);
+  if (holdDock) renderer.showDockHold(holdDock);
 });
 
 canvas.addEventListener('pointermove', event => {
@@ -509,17 +545,37 @@ canvas.addEventListener('pointermove', event => {
       if (event.pointerType === 'mouse') renderer.setMouseHover(p, hitTest(p));
       else renderer.setPointer(hitTest(p));
     }
-  } else if (gesture.dragging) {
+  } else {
     const samples = event.getCoalescedEvents?.();
-    if (samples?.length) for (const sample of samples) dragTo(pointer(sample));
-    else dragTo(p);
+    if (samples?.length) for (const sample of samples) dragTo(pointer(sample), sample.timeStamp);
+    else dragTo(p, event.timeStamp);
   }
 });
 canvas.addEventListener('pointerup', event => {
+  if (!gesture && event.isPrimary && canvas.hasPointerCapture(event.pointerId)) {
+    renderer.setPointer();
+    return;
+  }
   if (gesture?.id !== event.pointerId) return;
+  const p = pointer(event);
+  if (!lastPointerPos || distance(p, lastPointerPos) > 0.01) dragTo(p, event.timeStamp);
+  const { hasDragged, downTarget, holdDock, downTime } = gesture;
+  if (hasDragged) renderer.settleDrag();
   cancelGesture();
+  if (!hasDragged) {
+    if (holdDock && event.timeStamp - downTime >= DOCK_HOLD_MS) {
+      applyAction('start:' + holdDock);
+    } else if (downTarget.startsWith('chain:')) {
+      suppressHoverAt = p;
+      autoSail(downTarget.slice(6).split(','));
+    } else if (downTarget.startsWith('node:')) {
+      const dock = downTarget.slice(5);
+      haptics.trigger('tap', undefined, downTarget);
+      if (dock === sim.getState().currentNodeId) audio.playWaterSplash();
+      else applyAction('start:' + dock);
+    } else applyAction(downTarget);
+  }
   if (event.pointerType === 'mouse' && !suppressHoverAt) {
-    const p = pointer(event);
     renderer.setMouseHover(p, hitTest(p));
   }
 });
@@ -539,6 +595,7 @@ attachDebugBridge({
   getHapticsLog: () => haptics.getLog(),
   getAudioLog: () => audio.getAudioLog(),
   getTelemetry,
+  getDragTrackingTelemetry: () => ({ ...tracking }),
   setHapticsEnabled,
   getState: () => sim.getState(),
   getInteractiveTargets: () => renderer.getInteractiveTargets(),

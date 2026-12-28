@@ -1,5 +1,10 @@
 import { PALETTE as P } from './palette';
 
+// Use the full cap height for two round dots with a gap above and below
+// the bar, even when a phone-sized preview compresses the formula.
+const dot = 'a.6 .6 0 1 0 1.2 0a.6 .6 0 1 0 -1.2 0';
+export const DIVIDE_PATH = `M0 9.6H14V10.4H0ZM6.4 .6${dot}M6.4 19.4${dot}`;
+
 // Centerlines on a 20-unit cap height. The width excludes the rounded end caps.
 const glyphs: Record<string, [number, string]> = {
   A: [16, 'M0 20L8 0L16 20M3 13H13'],
@@ -41,6 +46,7 @@ const glyphs: Record<string, [number, string]> = {
   '+': [14, 'M0 10H14M7 3V17'],
   '-': [12, 'M0 10H12'],
   '×': [13, 'M0 3.5L13 16.5M0 16.5L13 3.5'],
+  '÷': [14, DIVIDE_PATH],
   '/': [10, 'M0 21L10 -1'],
   '!': [1, 'M0.5 0V12M0.5 20V19.9'],
   '?': [13, 'M0 4C2 -2 13 -2 13 5Q13 9 7 11V12M7 20V19.9'],
@@ -51,7 +57,7 @@ const glyphs: Record<string, [number, string]> = {
   '·': [1, 'M0 10V10.1'],
   ',': [4, 'M4 17L0 22'],
   '&': [18, 'M18 20L4 7Q0 0 7 0C14 0 13 6 7 9C-9 18 6 27 17 10'],
-  '⚓': [20, 'M10 6V20M4 9H16M0 14Q10 26 20 14M0 17V13H3M17 13H20V17M10 6A3 3 0 1 0 10 0A3 3 0 1 0 10 6'],
+  '⚓': [22, 'M11 7V20M5 10H17M0 12Q2 18 11 20Q20 18 22 12M11 7A3.5 3.5 0 1 0 11 0A3.5 3.5 0 1 0 11 7'],
   '(': [6, 'M6 -1Q-6 10 6 21'],
   ')': [6, 'M0 -1Q12 10 0 21'],
   '=': [14, 'M0 6H14M0 14H14'],

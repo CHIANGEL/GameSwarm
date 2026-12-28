@@ -1,0 +1,4267 @@
+{
+  "version": 2,
+  "totals": {
+    "verifiedNights": 20,
+    "truncated": 0,
+    "totalEulerPaths": 370,
+    "passingPaths": 71,
+    "failingPaths": 299,
+    "allDocksEulerPaths": 1720,
+    "allDocksPassingPaths": 288,
+    "allDocksFailingPaths": 1432,
+    "validDocks": 123,
+    "lowScoreDocks": 26,
+    "otherDockNights": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "guidedRecoveries": 230,
+    "charmSetsPerNight": 57,
+    "monteCarloWalks": 10000,
+    "monteCarloWins": 2193,
+    "monteCarloDeadEnds": 1864,
+    "monteCarloScoreShorts": 5943,
+    "campaign": {
+      "equippedCharms": [
+        "clover_compass",
+        "twin_windmill",
+        "echo_bell",
+        "firefly_jar"
+      ],
+      "crownsAfterReplay": [
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        18,
+        19
+      ]
+    }
+  },
+  "nights": [
+    {
+      "night": 1,
+      "title": "Sparkle Bend",
+      "edges": 4,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "mul"
+      ],
+      "baseScore": 2,
+      "targetScore": 14,
+      "star2Score": 16,
+      "star3Score": 18,
+      "totalEulerPaths": 2,
+      "passingPaths": 1,
+      "failingPaths": 1,
+      "passRatio": 0.5,
+      "minScore": 11,
+      "maxScore": 18,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "score": 18
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e4",
+          "e3",
+          "e2",
+          "e1"
+        ],
+        "score": 11
+      },
+      "truncated": false,
+      "allDocksValidCount": 4,
+      "globalMaxScore": 18,
+      "allDocks": {
+        "totalEulerPaths": 8,
+        "passingPaths": 5,
+        "failingPaths": 3,
+        "passRatio": 0.625,
+        "minScore": 11,
+        "maxScore": 18,
+        "bestPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "score": 18
+        },
+        "worstPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e4",
+            "e3",
+            "e2",
+            "e1"
+          ],
+          "score": 11
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 18,
+          "B": 15,
+          "C": 16,
+          "D": 18
+        },
+        "lowScoreDocks": [],
+        "deadEnds": 0
+      },
+      "otherDock": false,
+      "recoveries": 3,
+      "monteCarloWinRate": 0.494,
+      "monteCarlo": {
+        "seed": 2027,
+        "runs": 500,
+        "wins": 247,
+        "deadEnds": 0,
+        "scoreShorts": 253,
+        "winRate": 0.494,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 2,
+          "passingPaths": 2,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 20,
+          "maxScore": 29,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "score": 29
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e3",
+              "e2",
+              "e1"
+            ],
+            "score": 20
+          },
+          "truncated": false,
+          "globalMaxScore": 29
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 2,
+          "passingPaths": 2,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 25,
+          "maxScore": 162,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "score": 162
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e3",
+              "e2",
+              "e1"
+            ],
+            "score": 25
+          },
+          "truncated": false,
+          "globalMaxScore": 162
+        }
+      ]
+    },
+    {
+      "night": 2,
+      "title": "Honeycomb Quay",
+      "edges": 5,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "mul"
+      ],
+      "baseScore": 2,
+      "targetScore": 32,
+      "star2Score": 33,
+      "star3Score": 38,
+      "totalEulerPaths": 6,
+      "passingPaths": 3,
+      "failingPaths": 3,
+      "passRatio": 0.5,
+      "minScore": 22,
+      "maxScore": 38,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5"
+        ],
+        "score": 38
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e4",
+          "e3",
+          "e2",
+          "e1",
+          "e5"
+        ],
+        "score": 22
+      },
+      "truncated": false,
+      "allDocksValidCount": 2,
+      "globalMaxScore": 40,
+      "allDocks": {
+        "totalEulerPaths": 12,
+        "passingPaths": 5,
+        "failingPaths": 7,
+        "passRatio": 0.4166666666666667,
+        "minScore": 22,
+        "maxScore": 40,
+        "bestPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e2",
+            "e1",
+            "e5",
+            "e3",
+            "e4"
+          ],
+          "score": 40
+        },
+        "worstPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e4",
+            "e3",
+            "e2",
+            "e1",
+            "e5"
+          ],
+          "score": 22
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 38,
+          "C": 40
+        },
+        "lowScoreDocks": [],
+        "deadEnds": 0
+      },
+      "otherDock": true,
+      "recoveries": 2,
+      "monteCarloWinRate": 0.494,
+      "monteCarlo": {
+        "seed": 2028,
+        "runs": 500,
+        "wins": 247,
+        "deadEnds": 0,
+        "scoreShorts": 253,
+        "winRate": 0.494,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 6,
+          "passingPaths": 4,
+          "failingPaths": 2,
+          "passRatio": 0.6666666666666666,
+          "minScore": 31,
+          "maxScore": 49,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5"
+            ],
+            "score": 49
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e5"
+            ],
+            "score": 31
+          },
+          "truncated": false,
+          "globalMaxScore": 51
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 6,
+          "passingPaths": 6,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 42,
+          "maxScore": 246,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5"
+            ],
+            "score": 246
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e5"
+            ],
+            "score": 42
+          },
+          "truncated": false,
+          "globalMaxScore": 246
+        }
+      ]
+    },
+    {
+      "night": 3,
+      "title": "Foggy Sails",
+      "edges": 6,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 2,
+      "targetScore": 35,
+      "star2Score": 40,
+      "star3Score": 42,
+      "totalEulerPaths": 4,
+      "passingPaths": 2,
+      "failingPaths": 2,
+      "passRatio": 0.5,
+      "minScore": 24,
+      "maxScore": 42,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5",
+          "e6"
+        ],
+        "score": 42
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e6",
+          "e5",
+          "e4",
+          "e3",
+          "e2",
+          "e1"
+        ],
+        "score": 24
+      },
+      "truncated": false,
+      "allDocksValidCount": 5,
+      "globalMaxScore": 58,
+      "allDocks": {
+        "totalEulerPaths": 24,
+        "passingPaths": 10,
+        "failingPaths": 14,
+        "passRatio": 0.4166666666666667,
+        "minScore": 16,
+        "maxScore": 58,
+        "bestPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e1",
+            "e6",
+            "e3",
+            "e4",
+            "e5",
+            "e2"
+          ],
+          "score": 58
+        },
+        "worstPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e2",
+            "e5",
+            "e4",
+            "e3",
+            "e6",
+            "e1"
+          ],
+          "score": 16
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 42,
+          "B": 58,
+          "C": 51,
+          "D": 58,
+          "E": 46
+        },
+        "lowScoreDocks": [],
+        "deadEnds": 8
+      },
+      "otherDock": true,
+      "recoveries": 9,
+      "monteCarloWinRate": 0.35,
+      "monteCarlo": {
+        "seed": 2029,
+        "runs": 500,
+        "wins": 175,
+        "deadEnds": 169,
+        "scoreShorts": 156,
+        "winRate": 0.35,
+        "deadEndRate": 0.338
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 4,
+          "passingPaths": 4,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 43,
+          "maxScore": 61,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6"
+            ],
+            "score": 61
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1"
+            ],
+            "score": 43
+          },
+          "truncated": false,
+          "globalMaxScore": 77
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 4,
+          "passingPaths": 4,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 47,
+          "maxScore": 133,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6"
+            ],
+            "score": 133
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1"
+            ],
+            "score": 47
+          },
+          "truncated": false,
+          "globalMaxScore": 444
+        }
+      ]
+    },
+    {
+      "night": 4,
+      "title": "Butterfly Wharf",
+      "edges": 7,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 2,
+      "targetScore": 40,
+      "star2Score": 48,
+      "star3Score": 52,
+      "totalEulerPaths": 8,
+      "passingPaths": 3,
+      "failingPaths": 5,
+      "passRatio": 0.375,
+      "minScore": 18,
+      "maxScore": 52,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e7",
+          "e6",
+          "e5"
+        ],
+        "score": 52
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e5",
+          "e6",
+          "e7",
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "score": 18
+      },
+      "truncated": false,
+      "allDocksValidCount": 6,
+      "globalMaxScore": 57,
+      "allDocks": {
+        "totalEulerPaths": 28,
+        "passingPaths": 10,
+        "failingPaths": 18,
+        "passRatio": 0.35714285714285715,
+        "minScore": 12,
+        "maxScore": 57,
+        "bestPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e2",
+            "e3",
+            "e4",
+            "e7",
+            "e6",
+            "e5",
+            "e1"
+          ],
+          "score": 57
+        },
+        "worstPath": {
+          "startNodeId": "D",
+          "edgeIds": [
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e1",
+            "e2",
+            "e3"
+          ],
+          "score": 12
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 52,
+          "B": 57,
+          "C": 42,
+          "D": 54,
+          "E": 28,
+          "F": 48
+        },
+        "lowScoreDocks": [
+          "E"
+        ],
+        "deadEnds": 10
+      },
+      "otherDock": true,
+      "recoveries": 11,
+      "monteCarloWinRate": 0.398,
+      "monteCarlo": {
+        "seed": 2030,
+        "runs": 500,
+        "wins": 199,
+        "deadEnds": 0,
+        "scoreShorts": 301,
+        "winRate": 0.398,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 6,
+          "failingPaths": 2,
+          "passRatio": 0.75,
+          "minScore": 33,
+          "maxScore": 67,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e7",
+              "e6",
+              "e5"
+            ],
+            "score": 67
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e5",
+              "e6",
+              "e7",
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "score": 33
+          },
+          "truncated": false,
+          "globalMaxScore": 76
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 6,
+          "failingPaths": 2,
+          "passRatio": 0.75,
+          "minScore": 25,
+          "maxScore": 102,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e7",
+              "e6",
+              "e5"
+            ],
+            "score": 102
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e5",
+              "e6",
+              "e7",
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "score": 25
+          },
+          "truncated": false,
+          "globalMaxScore": 290
+        }
+      ]
+    },
+    {
+      "night": 5,
+      "title": "Swiftwater Mill",
+      "edges": 7,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 2,
+      "targetScore": 45,
+      "star2Score": 54,
+      "star3Score": 56,
+      "totalEulerPaths": 8,
+      "passingPaths": 2,
+      "failingPaths": 6,
+      "passRatio": 0.25,
+      "minScore": 26,
+      "maxScore": 56,
+      "bestPath": {
+        "startNodeId": "C",
+        "edgeIds": [
+          "e2",
+          "e1",
+          "e7",
+          "e6",
+          "e3",
+          "e4",
+          "e5"
+        ],
+        "score": 56
+      },
+      "worstPath": {
+        "startNodeId": "C",
+        "edgeIds": [
+          "e5",
+          "e4",
+          "e3",
+          "e6",
+          "e7",
+          "e1",
+          "e2"
+        ],
+        "score": 26
+      },
+      "truncated": false,
+      "allDocksValidCount": 6,
+      "globalMaxScore": 60,
+      "allDocks": {
+        "totalEulerPaths": 28,
+        "passingPaths": 7,
+        "failingPaths": 21,
+        "passRatio": 0.25,
+        "minScore": 24,
+        "maxScore": 60,
+        "bestPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e1",
+            "e2",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7"
+          ],
+          "score": 60
+        },
+        "worstPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e7",
+            "e6",
+            "e5",
+            "e4",
+            "e3",
+            "e2",
+            "e1"
+          ],
+          "score": 24
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 60,
+          "B": 44,
+          "C": 56,
+          "D": 49,
+          "E": 60,
+          "F": 44
+        },
+        "lowScoreDocks": [
+          "B",
+          "F"
+        ],
+        "deadEnds": 10
+      },
+      "otherDock": true,
+      "recoveries": 11,
+      "monteCarloWinRate": 0.262,
+      "monteCarlo": {
+        "seed": 2031,
+        "runs": 500,
+        "wins": 131,
+        "deadEnds": 0,
+        "scoreShorts": 369,
+        "winRate": 0.262,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 7,
+          "failingPaths": 1,
+          "passRatio": 0.875,
+          "minScore": 41,
+          "maxScore": 75,
+          "bestPath": {
+            "startNodeId": "C",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e7",
+              "e6",
+              "e3",
+              "e4",
+              "e5"
+            ],
+            "score": 75
+          },
+          "worstPath": {
+            "startNodeId": "C",
+            "edgeIds": [
+              "e5",
+              "e4",
+              "e3",
+              "e6",
+              "e7",
+              "e1",
+              "e2"
+            ],
+            "score": 41
+          },
+          "truncated": false,
+          "globalMaxScore": 79
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 7,
+          "failingPaths": 1,
+          "passRatio": 0.875,
+          "minScore": 43,
+          "maxScore": 118,
+          "bestPath": {
+            "startNodeId": "C",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e7",
+              "e6",
+              "e3",
+              "e4",
+              "e5"
+            ],
+            "score": 118
+          },
+          "worstPath": {
+            "startNodeId": "C",
+            "edgeIds": [
+              "e5",
+              "e4",
+              "e3",
+              "e6",
+              "e7",
+              "e1",
+              "e2"
+            ],
+            "score": 43
+          },
+          "truncated": false,
+          "globalMaxScore": 282
+        }
+      ]
+    },
+    {
+      "night": 6,
+      "title": "Whirlpool Ribbons",
+      "edges": 8,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 2,
+      "targetScore": 48,
+      "star2Score": 55,
+      "star3Score": 60,
+      "totalEulerPaths": 24,
+      "passingPaths": 6,
+      "failingPaths": 18,
+      "passRatio": 0.25,
+      "minScore": 15,
+      "maxScore": 60,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e8",
+          "e7",
+          "e3",
+          "e4",
+          "e6",
+          "e5"
+        ],
+        "score": 60
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e5",
+          "e6",
+          "e4",
+          "e3",
+          "e7",
+          "e8",
+          "e2",
+          "e1"
+        ],
+        "score": 15
+      },
+      "truncated": false,
+      "allDocksValidCount": 6,
+      "globalMaxScore": 60,
+      "allDocks": {
+        "totalEulerPaths": 96,
+        "passingPaths": 15,
+        "failingPaths": 81,
+        "passRatio": 0.15625,
+        "minScore": 15,
+        "maxScore": 60,
+        "bestPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e1",
+            "e2",
+            "e8",
+            "e7",
+            "e3",
+            "e4",
+            "e6",
+            "e5"
+          ],
+          "score": 60
+        },
+        "worstPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e5",
+            "e6",
+            "e4",
+            "e3",
+            "e7",
+            "e8",
+            "e2",
+            "e1"
+          ],
+          "score": 15
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 60,
+          "B": 55,
+          "C": 50,
+          "D": 53,
+          "E": 60,
+          "F": 56
+        },
+        "lowScoreDocks": [],
+        "deadEnds": 24
+      },
+      "otherDock": false,
+      "recoveries": 10,
+      "monteCarloWinRate": 0.246,
+      "monteCarlo": {
+        "seed": 2032,
+        "runs": 500,
+        "wins": 123,
+        "deadEnds": 0,
+        "scoreShorts": 377,
+        "winRate": 0.246,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 24,
+          "passingPaths": 10,
+          "failingPaths": 14,
+          "passRatio": 0.4166666666666667,
+          "minScore": 24,
+          "maxScore": 75,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e8",
+              "e7",
+              "e3",
+              "e4",
+              "e6",
+              "e5"
+            ],
+            "score": 75
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e5",
+              "e6",
+              "e4",
+              "e3",
+              "e7",
+              "e8",
+              "e2",
+              "e1"
+            ],
+            "score": 24
+          },
+          "truncated": false,
+          "globalMaxScore": 75
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 24,
+          "passingPaths": 18,
+          "failingPaths": 6,
+          "passRatio": 0.75,
+          "minScore": 11,
+          "maxScore": 656,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e8",
+              "e7",
+              "e3",
+              "e4",
+              "e6",
+              "e5"
+            ],
+            "score": 656
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e5",
+              "e6",
+              "e4",
+              "e3",
+              "e7",
+              "e8",
+              "e2",
+              "e1"
+            ],
+            "score": 11
+          },
+          "truncated": false,
+          "globalMaxScore": 656
+        }
+      ]
+    },
+    {
+      "night": 7,
+      "title": "Picnic Islands",
+      "edges": 8,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 51,
+      "star2Score": 57,
+      "star3Score": 62,
+      "totalEulerPaths": 8,
+      "passingPaths": 2,
+      "failingPaths": 6,
+      "passRatio": 0.25,
+      "minScore": 21,
+      "maxScore": 62,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e4",
+          "e3",
+          "e2",
+          "e1",
+          "e5",
+          "e6",
+          "e7",
+          "e8"
+        ],
+        "score": 62
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e8",
+          "e7",
+          "e6",
+          "e5",
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "score": 21
+      },
+      "truncated": false,
+      "allDocksValidCount": 7,
+      "globalMaxScore": 68,
+      "allDocks": {
+        "totalEulerPaths": 32,
+        "passingPaths": 7,
+        "failingPaths": 25,
+        "passRatio": 0.21875,
+        "minScore": 20,
+        "maxScore": 68,
+        "bestPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e2",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e8",
+            "e1"
+          ],
+          "score": 68
+        },
+        "worstPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e1",
+            "e8",
+            "e7",
+            "e6",
+            "e5",
+            "e4",
+            "e3",
+            "e2"
+          ],
+          "score": 20
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 62,
+          "B": 68,
+          "C": 61,
+          "D": 61,
+          "E": 49,
+          "F": 58,
+          "G": 64
+        },
+        "lowScoreDocks": [
+          "E"
+        ],
+        "deadEnds": 12
+      },
+      "otherDock": true,
+      "recoveries": 13,
+      "monteCarloWinRate": 0.24,
+      "monteCarlo": {
+        "seed": 2033,
+        "runs": 500,
+        "wins": 120,
+        "deadEnds": 0,
+        "scoreShorts": 380,
+        "winRate": 0.24,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 3,
+          "failingPaths": 5,
+          "passRatio": 0.375,
+          "minScore": 30,
+          "maxScore": 77,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e5",
+              "e6",
+              "e7",
+              "e8"
+            ],
+            "score": 77
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e7",
+              "e6",
+              "e5",
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "score": 30
+          },
+          "truncated": false,
+          "globalMaxScore": 79
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 6,
+          "failingPaths": 2,
+          "passRatio": 0.75,
+          "minScore": 15,
+          "maxScore": 604,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e5",
+              "e6",
+              "e7",
+              "e8"
+            ],
+            "score": 604
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e7",
+              "e6",
+              "e5",
+              "e1",
+              "e2",
+              "e3",
+              "e4"
+            ],
+            "score": 15
+          },
+          "truncated": false,
+          "globalMaxScore": 604
+        }
+      ]
+    },
+    {
+      "night": 8,
+      "title": "Three Pearls",
+      "edges": 9,
+      "directed": 0,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 53,
+      "star2Score": 58,
+      "star3Score": 66,
+      "totalEulerPaths": 64,
+      "passingPaths": 14,
+      "failingPaths": 50,
+      "passRatio": 0.21875,
+      "minScore": 21,
+      "maxScore": 66,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e9",
+          "e8",
+          "e7",
+          "e6",
+          "e5",
+          "e4",
+          "e3",
+          "e2",
+          "e1"
+        ],
+        "score": 66
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5",
+          "e6",
+          "e7",
+          "e8",
+          "e9"
+        ],
+        "score": 21
+      },
+      "truncated": false,
+      "allDocksValidCount": 6,
+      "globalMaxScore": 84,
+      "allDocks": {
+        "totalEulerPaths": 288,
+        "passingPaths": 58,
+        "failingPaths": 230,
+        "passRatio": 0.2013888888888889,
+        "minScore": 15,
+        "maxScore": 84,
+        "bestPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e8",
+            "e2",
+            "e1",
+            "e6",
+            "e5",
+            "e9",
+            "e7",
+            "e3",
+            "e4"
+          ],
+          "score": 84
+        },
+        "worstPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e1",
+            "e2",
+            "e7",
+            "e9",
+            "e8"
+          ],
+          "score": 15
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 66,
+          "B": 80,
+          "C": 84,
+          "D": 70,
+          "E": 44,
+          "F": 60
+        },
+        "lowScoreDocks": [
+          "E"
+        ],
+        "deadEnds": 78
+      },
+      "otherDock": true,
+      "recoveries": 12,
+      "monteCarloWinRate": 0.186,
+      "monteCarlo": {
+        "seed": 2034,
+        "runs": 500,
+        "wins": 93,
+        "deadEnds": 53,
+        "scoreShorts": 354,
+        "winRate": 0.186,
+        "deadEndRate": 0.106
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 64,
+          "passingPaths": 20,
+          "failingPaths": 44,
+          "passRatio": 0.3125,
+          "minScore": 32,
+          "maxScore": 77,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e9",
+              "e8",
+              "e7",
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1"
+            ],
+            "score": 77
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e8",
+              "e9"
+            ],
+            "score": 32
+          },
+          "truncated": false,
+          "globalMaxScore": 95
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 64,
+          "passingPaths": 45,
+          "failingPaths": 19,
+          "passRatio": 0.703125,
+          "minScore": 24,
+          "maxScore": 343,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e8",
+              "e9",
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e7"
+            ],
+            "score": 343
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e9",
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e6",
+              "e5",
+              "e8",
+              "e7"
+            ],
+            "score": 24
+          },
+          "truncated": false,
+          "globalMaxScore": 774
+        }
+      ]
+    },
+    {
+      "night": 9,
+      "title": "Clover Keys",
+      "edges": 9,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 56,
+      "star2Score": 65,
+      "star3Score": 74,
+      "totalEulerPaths": 8,
+      "passingPaths": 2,
+      "failingPaths": 6,
+      "passRatio": 0.25,
+      "minScore": 29,
+      "maxScore": 74,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e9",
+          "e6",
+          "e7",
+          "e8",
+          "e5",
+          "e4",
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "score": 74
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5",
+          "e8",
+          "e7",
+          "e6",
+          "e9"
+        ],
+        "score": 29
+      },
+      "truncated": false,
+      "allDocksValidCount": 7,
+      "globalMaxScore": 80,
+      "allDocks": {
+        "totalEulerPaths": 36,
+        "passingPaths": 8,
+        "failingPaths": 28,
+        "passRatio": 0.2222222222222222,
+        "minScore": 20,
+        "maxScore": 80,
+        "bestPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e5",
+            "e6",
+            "e7",
+            "e8",
+            "e9",
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "score": 80
+        },
+        "worstPath": {
+          "startNodeId": "D",
+          "edgeIds": [
+            "e3",
+            "e4",
+            "e5",
+            "e8",
+            "e7",
+            "e6",
+            "e9",
+            "e1",
+            "e2"
+          ],
+          "score": 20
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 74,
+          "B": 76,
+          "C": 80,
+          "D": 41,
+          "E": 46,
+          "F": 50,
+          "G": 54
+        },
+        "lowScoreDocks": [
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "deadEnds": 50
+      },
+      "otherDock": true,
+      "recoveries": 14,
+      "monteCarloWinRate": 0.222,
+      "monteCarlo": {
+        "seed": 2035,
+        "runs": 500,
+        "wins": 111,
+        "deadEnds": 180,
+        "scoreShorts": 209,
+        "winRate": 0.222,
+        "deadEndRate": 0.36
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 3,
+          "failingPaths": 5,
+          "passRatio": 0.375,
+          "minScore": 40,
+          "maxScore": 85,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e9",
+              "e6",
+              "e7",
+              "e8",
+              "e5",
+              "e4",
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "score": 85
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e8",
+              "e7",
+              "e6",
+              "e9"
+            ],
+            "score": 40
+          },
+          "truncated": false,
+          "globalMaxScore": 91
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 7,
+          "failingPaths": 1,
+          "passRatio": 0.875,
+          "minScore": 54,
+          "maxScore": 212,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e9",
+              "e6",
+              "e7",
+              "e8",
+              "e5",
+              "e4",
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "score": 212
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e8",
+              "e7",
+              "e6",
+              "e9"
+            ],
+            "score": 54
+          },
+          "truncated": false,
+          "globalMaxScore": 648
+        }
+      ]
+    },
+    {
+      "night": 10,
+      "title": "Parade of Pies",
+      "edges": 9,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 60,
+      "star2Score": 72,
+      "star3Score": 84,
+      "totalEulerPaths": 12,
+      "passingPaths": 2,
+      "failingPaths": 10,
+      "passRatio": 0.16666666666666666,
+      "minScore": 20,
+      "maxScore": 84,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e6",
+          "e7",
+          "e9",
+          "e8",
+          "e1",
+          "e2",
+          "e3",
+          "e5",
+          "e4"
+        ],
+        "score": 84
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e4",
+          "e5",
+          "e9",
+          "e8",
+          "e1",
+          "e2",
+          "e3",
+          "e7",
+          "e6"
+        ],
+        "score": 20
+      },
+      "truncated": false,
+      "allDocksValidCount": 7,
+      "globalMaxScore": 96,
+      "allDocks": {
+        "totalEulerPaths": 54,
+        "passingPaths": 10,
+        "failingPaths": 44,
+        "passRatio": 0.18518518518518517,
+        "minScore": 17,
+        "maxScore": 96,
+        "bestPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e7",
+            "e6",
+            "e1",
+            "e2",
+            "e3",
+            "e9",
+            "e8",
+            "e4",
+            "e5"
+          ],
+          "score": 96
+        },
+        "worstPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e5",
+            "e4",
+            "e1",
+            "e2",
+            "e3",
+            "e9",
+            "e8",
+            "e6",
+            "e7"
+          ],
+          "score": 17
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 84,
+          "B": 96,
+          "C": 66,
+          "D": 65,
+          "E": 52,
+          "F": 78,
+          "G": 61
+        },
+        "lowScoreDocks": [
+          "E"
+        ],
+        "deadEnds": 43
+      },
+      "otherDock": true,
+      "recoveries": 13,
+      "monteCarloWinRate": 0.122,
+      "monteCarlo": {
+        "seed": 2036,
+        "runs": 500,
+        "wins": 61,
+        "deadEnds": 0,
+        "scoreShorts": 439,
+        "winRate": 0.122,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 12,
+          "passingPaths": 5,
+          "failingPaths": 7,
+          "passRatio": 0.4166666666666667,
+          "minScore": 29,
+          "maxScore": 95,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e6",
+              "e7",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e5",
+              "e4"
+            ],
+            "score": 95
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e5",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e7",
+              "e6"
+            ],
+            "score": 29
+          },
+          "truncated": false,
+          "globalMaxScore": 111
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 12,
+          "passingPaths": 7,
+          "failingPaths": 5,
+          "passRatio": 0.5833333333333334,
+          "minScore": 19,
+          "maxScore": 648,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e6",
+              "e7",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e5",
+              "e4"
+            ],
+            "score": 648
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e5",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e7",
+              "e6"
+            ],
+            "score": 19
+          },
+          "truncated": false,
+          "globalMaxScore": 648
+        }
+      ]
+    },
+    {
+      "night": 11,
+      "title": "Beacon Bay",
+      "edges": 9,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 70,
+      "star2Score": 80,
+      "star3Score": 87,
+      "totalEulerPaths": 4,
+      "passingPaths": 1,
+      "failingPaths": 3,
+      "passRatio": 0.25,
+      "minScore": 54,
+      "maxScore": 87,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5",
+          "e6",
+          "e7",
+          "e8",
+          "e9"
+        ],
+        "score": 87
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e5",
+          "e4",
+          "e3",
+          "e2",
+          "e1",
+          "e6",
+          "e7",
+          "e8",
+          "e9"
+        ],
+        "score": 54
+      },
+      "truncated": false,
+      "allDocksValidCount": 8,
+      "globalMaxScore": 102,
+      "allDocks": {
+        "totalEulerPaths": 18,
+        "passingPaths": 5,
+        "failingPaths": 13,
+        "passRatio": 0.2777777777777778,
+        "minScore": 24,
+        "maxScore": 102,
+        "bestPath": {
+          "startNodeId": "E",
+          "edgeIds": [
+            "e4",
+            "e3",
+            "e2",
+            "e1",
+            "e6",
+            "e7",
+            "e8",
+            "e9",
+            "e5"
+          ],
+          "score": 102
+        },
+        "worstPath": {
+          "startNodeId": "H",
+          "edgeIds": [
+            "e9",
+            "e5",
+            "e4",
+            "e3",
+            "e2",
+            "e1",
+            "e6",
+            "e7",
+            "e8"
+          ],
+          "score": 24
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 87,
+          "B": 90,
+          "C": 97,
+          "D": 94,
+          "E": 102,
+          "F": 55,
+          "G": 43,
+          "H": 35
+        },
+        "lowScoreDocks": [
+          "F",
+          "G",
+          "H"
+        ],
+        "deadEnds": 17
+      },
+      "otherDock": true,
+      "recoveries": 15,
+      "monteCarloWinRate": 0.342,
+      "monteCarlo": {
+        "seed": 2037,
+        "runs": 500,
+        "wins": 171,
+        "deadEnds": 0,
+        "scoreShorts": 329,
+        "winRate": 0.342,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 4,
+          "passingPaths": 2,
+          "failingPaths": 2,
+          "passRatio": 0.5,
+          "minScore": 66,
+          "maxScore": 102,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e8",
+              "e9"
+            ],
+            "score": 102
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e6",
+              "e7",
+              "e8",
+              "e9"
+            ],
+            "score": 66
+          },
+          "truncated": false,
+          "globalMaxScore": 117
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 4,
+          "passingPaths": 4,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 90,
+          "maxScore": 460,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e6",
+              "e7",
+              "e8",
+              "e9",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5"
+            ],
+            "score": 460
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e6",
+              "e7",
+              "e8",
+              "e9"
+            ],
+            "score": 90
+          },
+          "truncated": false,
+          "globalMaxScore": 1266
+        }
+      ]
+    },
+    {
+      "night": 12,
+      "title": "Mist on the Mere",
+      "edges": 9,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 75,
+      "star2Score": 99,
+      "star3Score": 102,
+      "totalEulerPaths": 32,
+      "passingPaths": 7,
+      "failingPaths": 25,
+      "passRatio": 0.21875,
+      "minScore": 18,
+      "maxScore": 102,
+      "bestPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e8",
+          "e5",
+          "e6",
+          "e9",
+          "e4",
+          "e3",
+          "e7",
+          "e1",
+          "e2"
+        ],
+        "score": 102
+      },
+      "worstPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e2",
+          "e1",
+          "e9",
+          "e4",
+          "e3",
+          "e8",
+          "e5",
+          "e6",
+          "e7"
+        ],
+        "score": 18
+      },
+      "truncated": false,
+      "allDocksValidCount": 6,
+      "globalMaxScore": 116,
+      "allDocks": {
+        "totalEulerPaths": 144,
+        "passingPaths": 31,
+        "failingPaths": 113,
+        "passRatio": 0.2152777777777778,
+        "minScore": 16,
+        "maxScore": 116,
+        "bestPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e5",
+            "e6",
+            "e7",
+            "e8",
+            "e9",
+            "e1",
+            "e2",
+            "e3",
+            "e4"
+          ],
+          "score": 116
+        },
+        "worstPath": {
+          "startNodeId": "A",
+          "edgeIds": [
+            "e7",
+            "e2",
+            "e1",
+            "e9",
+            "e4",
+            "e3",
+            "e8",
+            "e5",
+            "e6"
+          ],
+          "score": 16
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 96,
+          "B": 102,
+          "C": 116,
+          "D": 99,
+          "E": 80,
+          "F": 42
+        },
+        "lowScoreDocks": [
+          "F"
+        ],
+        "deadEnds": 113
+      },
+      "otherDock": true,
+      "recoveries": 12,
+      "monteCarloWinRate": 0.1,
+      "monteCarlo": {
+        "seed": 2038,
+        "runs": 500,
+        "wins": 50,
+        "deadEnds": 210,
+        "scoreShorts": 240,
+        "winRate": 0.1,
+        "deadEndRate": 0.42
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 32,
+          "passingPaths": 10,
+          "failingPaths": 22,
+          "passRatio": 0.3125,
+          "minScore": 27,
+          "maxScore": 111,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e8",
+              "e5",
+              "e6",
+              "e9",
+              "e4",
+              "e3",
+              "e7",
+              "e1",
+              "e2"
+            ],
+            "score": 111
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e9",
+              "e4",
+              "e3",
+              "e8",
+              "e5",
+              "e6",
+              "e7"
+            ],
+            "score": 27
+          },
+          "truncated": false,
+          "globalMaxScore": 131
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 32,
+          "passingPaths": 25,
+          "failingPaths": 7,
+          "passRatio": 0.78125,
+          "minScore": 41,
+          "maxScore": 357,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e7",
+              "e9",
+              "e5",
+              "e6",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e8"
+            ],
+            "score": 357
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e9",
+              "e8",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7"
+            ],
+            "score": 41
+          },
+          "truncated": false,
+          "globalMaxScore": 1472
+        }
+      ]
+    },
+    {
+      "night": 13,
+      "title": "Kingfisher Crossing",
+      "edges": 10,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 80,
+      "star2Score": 92,
+      "star3Score": 105,
+      "totalEulerPaths": 8,
+      "passingPaths": 2,
+      "failingPaths": 6,
+      "passRatio": 0.25,
+      "minScore": 37,
+      "maxScore": 105,
+      "bestPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e2",
+          "e1",
+          "e5",
+          "e6",
+          "e7",
+          "e4",
+          "e3",
+          "e8",
+          "e9",
+          "e10"
+        ],
+        "score": 105
+      },
+      "worstPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e8",
+          "e9",
+          "e10",
+          "e3",
+          "e4",
+          "e7",
+          "e6",
+          "e5",
+          "e1",
+          "e2"
+        ],
+        "score": 37
+      },
+      "truncated": false,
+      "allDocksValidCount": 8,
+      "globalMaxScore": 109,
+      "allDocks": {
+        "totalEulerPaths": 40,
+        "passingPaths": 8,
+        "failingPaths": 32,
+        "passRatio": 0.2,
+        "minScore": 24,
+        "maxScore": 109,
+        "bestPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e2",
+            "e8",
+            "e9",
+            "e10",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e1"
+          ],
+          "score": 109
+        },
+        "worstPath": {
+          "startNodeId": "H",
+          "edgeIds": [
+            "e10",
+            "e3",
+            "e4",
+            "e7",
+            "e6",
+            "e5",
+            "e1",
+            "e2",
+            "e8",
+            "e9"
+          ],
+          "score": 24
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 106,
+          "B": 105,
+          "C": 109,
+          "D": 64,
+          "E": 102,
+          "F": 101,
+          "G": 42,
+          "H": 35
+        },
+        "lowScoreDocks": [
+          "D",
+          "G",
+          "H"
+        ],
+        "deadEnds": 58
+      },
+      "otherDock": true,
+      "recoveries": 16,
+      "monteCarloWinRate": 0.218,
+      "monteCarlo": {
+        "seed": 2039,
+        "runs": 500,
+        "wins": 109,
+        "deadEnds": 167,
+        "scoreShorts": 224,
+        "winRate": 0.218,
+        "deadEndRate": 0.334
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 3,
+          "failingPaths": 5,
+          "passRatio": 0.375,
+          "minScore": 48,
+          "maxScore": 108,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e5",
+              "e6",
+              "e7",
+              "e4",
+              "e3",
+              "e8",
+              "e9",
+              "e10"
+            ],
+            "score": 108
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e8",
+              "e9",
+              "e10",
+              "e3",
+              "e4",
+              "e7",
+              "e6",
+              "e5",
+              "e1",
+              "e2"
+            ],
+            "score": 48
+          },
+          "truncated": false,
+          "globalMaxScore": 124
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 6,
+          "failingPaths": 2,
+          "passRatio": 0.75,
+          "minScore": 42,
+          "maxScore": 276,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e5",
+              "e6",
+              "e7",
+              "e4",
+              "e3",
+              "e8",
+              "e9",
+              "e10"
+            ],
+            "score": 276
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e8",
+              "e9",
+              "e10",
+              "e2",
+              "e1",
+              "e7",
+              "e6",
+              "e5",
+              "e4",
+              "e3"
+            ],
+            "score": 42
+          },
+          "truncated": false,
+          "globalMaxScore": 669
+        }
+      ]
+    },
+    {
+      "night": 14,
+      "title": "Moon Market",
+      "edges": 10,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 86,
+      "star2Score": 102,
+      "star3Score": 116,
+      "totalEulerPaths": 12,
+      "passingPaths": 2,
+      "failingPaths": 10,
+      "passRatio": 0.16666666666666666,
+      "minScore": 33,
+      "maxScore": 116,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e4",
+          "e5",
+          "e10",
+          "e9",
+          "e8",
+          "e1",
+          "e2",
+          "e3",
+          "e7",
+          "e6"
+        ],
+        "score": 116
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e8",
+          "e9",
+          "e10",
+          "e7",
+          "e6",
+          "e1",
+          "e2",
+          "e3",
+          "e5",
+          "e4"
+        ],
+        "score": 33
+      },
+      "truncated": false,
+      "allDocksValidCount": 8,
+      "globalMaxScore": 132,
+      "allDocks": {
+        "totalEulerPaths": 60,
+        "passingPaths": 11,
+        "failingPaths": 49,
+        "passRatio": 0.18333333333333332,
+        "minScore": 25,
+        "maxScore": 132,
+        "bestPath": {
+          "startNodeId": "G",
+          "edgeIds": [
+            "e9",
+            "e10",
+            "e5",
+            "e4",
+            "e1",
+            "e2",
+            "e3",
+            "e7",
+            "e6",
+            "e8"
+          ],
+          "score": 132
+        },
+        "worstPath": {
+          "startNodeId": "F",
+          "edgeIds": [
+            "e6",
+            "e8",
+            "e9",
+            "e10",
+            "e3",
+            "e2",
+            "e1",
+            "e4",
+            "e5",
+            "e7"
+          ],
+          "score": 25
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 116,
+          "B": 103,
+          "C": 88,
+          "D": 80,
+          "E": 108,
+          "F": 64,
+          "G": 132,
+          "H": 120
+        },
+        "lowScoreDocks": [
+          "D",
+          "F"
+        ],
+        "deadEnds": 50
+      },
+      "otherDock": true,
+      "recoveries": 15,
+      "monteCarloWinRate": 0.19,
+      "monteCarlo": {
+        "seed": 2040,
+        "runs": 500,
+        "wins": 95,
+        "deadEnds": 0,
+        "scoreShorts": 405,
+        "winRate": 0.19,
+        "deadEndRate": 0
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 12,
+          "passingPaths": 6,
+          "failingPaths": 6,
+          "passRatio": 0.5,
+          "minScore": 44,
+          "maxScore": 131,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e5",
+              "e10",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e7",
+              "e6"
+            ],
+            "score": 131
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e9",
+              "e10",
+              "e7",
+              "e6",
+              "e1",
+              "e2",
+              "e3",
+              "e5",
+              "e4"
+            ],
+            "score": 44
+          },
+          "truncated": false,
+          "globalMaxScore": 147
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 12,
+          "passingPaths": 8,
+          "failingPaths": 4,
+          "passRatio": 0.6666666666666666,
+          "minScore": 36,
+          "maxScore": 384,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e4",
+              "e5",
+              "e7",
+              "e6",
+              "e1",
+              "e2",
+              "e3",
+              "e10",
+              "e9",
+              "e8"
+            ],
+            "score": 384
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e9",
+              "e10",
+              "e3",
+              "e2",
+              "e1",
+              "e4",
+              "e5",
+              "e7",
+              "e6"
+            ],
+            "score": 36
+          },
+          "truncated": false,
+          "globalMaxScore": 931
+        }
+      ]
+    },
+    {
+      "night": 15,
+      "title": "Willow Wisps",
+      "edges": 11,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 94,
+      "star2Score": 105,
+      "star3Score": 120,
+      "totalEulerPaths": 24,
+      "passingPaths": 4,
+      "failingPaths": 20,
+      "passRatio": 0.16666666666666666,
+      "minScore": 28,
+      "maxScore": 120,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e11",
+          "e10",
+          "e9",
+          "e8",
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e5",
+          "e6",
+          "e7"
+        ],
+        "score": 120
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e8",
+          "e3",
+          "e4",
+          "e5",
+          "e10",
+          "e7",
+          "e6",
+          "e9",
+          "e2",
+          "e1",
+          "e11"
+        ],
+        "score": 28
+      },
+      "truncated": false,
+      "allDocksValidCount": 2,
+      "globalMaxScore": 148,
+      "allDocks": {
+        "totalEulerPaths": 40,
+        "passingPaths": 6,
+        "failingPaths": 34,
+        "passRatio": 0.15,
+        "minScore": 16,
+        "maxScore": 148,
+        "bestPath": {
+          "startNodeId": "D",
+          "edgeIds": [
+            "e11",
+            "e1",
+            "e2",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e10",
+            "e9",
+            "e8"
+          ],
+          "score": 148
+        },
+        "worstPath": {
+          "startNodeId": "D",
+          "edgeIds": [
+            "e7",
+            "e6",
+            "e9",
+            "e3",
+            "e4",
+            "e5",
+            "e10",
+            "e11",
+            "e1",
+            "e2",
+            "e8"
+          ],
+          "score": 16
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 120,
+          "D": 148
+        },
+        "lowScoreDocks": [],
+        "deadEnds": 32
+      },
+      "otherDock": true,
+      "recoveries": 4,
+      "monteCarloWinRate": 0.124,
+      "monteCarlo": {
+        "seed": 2041,
+        "runs": 500,
+        "wins": 62,
+        "deadEnds": 192,
+        "scoreShorts": 246,
+        "winRate": 0.124,
+        "deadEndRate": 0.384
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 24,
+          "passingPaths": 4,
+          "failingPaths": 20,
+          "passRatio": 0.16666666666666666,
+          "minScore": 37,
+          "maxScore": 135,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e11",
+              "e10",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7"
+            ],
+            "score": 135
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e3",
+              "e4",
+              "e5",
+              "e10",
+              "e7",
+              "e6",
+              "e9",
+              "e2",
+              "e1",
+              "e11"
+            ],
+            "score": 37
+          },
+          "truncated": false,
+          "globalMaxScore": 151
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 24,
+          "passingPaths": 11,
+          "failingPaths": 13,
+          "passRatio": 0.4583333333333333,
+          "minScore": 31,
+          "maxScore": 558,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e11",
+              "e10",
+              "e9",
+              "e8",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7"
+            ],
+            "score": 558
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e3",
+              "e4",
+              "e5",
+              "e9",
+              "e2",
+              "e1",
+              "e11",
+              "e7",
+              "e6",
+              "e10"
+            ],
+            "score": 31
+          },
+          "truncated": false,
+          "globalMaxScore": 1248
+        }
+      ]
+    },
+    {
+      "night": 16,
+      "title": "Orchard Locks",
+      "edges": 11,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 100,
+      "star2Score": 114,
+      "star3Score": 126,
+      "totalEulerPaths": 8,
+      "passingPaths": 1,
+      "failingPaths": 7,
+      "passRatio": 0.125,
+      "minScore": 35,
+      "maxScore": 126,
+      "bestPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e2",
+          "e1",
+          "e5",
+          "e6",
+          "e7",
+          "e4",
+          "e3",
+          "e11",
+          "e10",
+          "e9",
+          "e8"
+        ],
+        "score": 126
+      },
+      "worstPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e8",
+          "e9",
+          "e10",
+          "e11",
+          "e3",
+          "e4",
+          "e5",
+          "e6",
+          "e7",
+          "e1",
+          "e2"
+        ],
+        "score": 35
+      },
+      "truncated": false,
+      "allDocksValidCount": 9,
+      "globalMaxScore": 140,
+      "allDocks": {
+        "totalEulerPaths": 44,
+        "passingPaths": 7,
+        "failingPaths": 37,
+        "passRatio": 0.1590909090909091,
+        "minScore": 35,
+        "maxScore": 140,
+        "bestPath": {
+          "startNodeId": "E",
+          "edgeIds": [
+            "e7",
+            "e1",
+            "e2",
+            "e11",
+            "e10",
+            "e9",
+            "e8",
+            "e3",
+            "e4",
+            "e5",
+            "e6"
+          ],
+          "score": 140
+        },
+        "worstPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e8",
+            "e9",
+            "e10",
+            "e11",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e1",
+            "e2"
+          ],
+          "score": 35
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 131,
+          "B": 126,
+          "C": 119,
+          "D": 93,
+          "E": 140,
+          "F": 73,
+          "G": 129,
+          "H": 116,
+          "I": 104
+        },
+        "lowScoreDocks": [
+          "D",
+          "F"
+        ],
+        "deadEnds": 64
+      },
+      "otherDock": true,
+      "recoveries": 18,
+      "monteCarloWinRate": 0.058,
+      "monteCarlo": {
+        "seed": 2042,
+        "runs": 500,
+        "wins": 29,
+        "deadEnds": 226,
+        "scoreShorts": 245,
+        "winRate": 0.058,
+        "deadEndRate": 0.452
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 3,
+          "failingPaths": 5,
+          "passRatio": 0.375,
+          "minScore": 46,
+          "maxScore": 147,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e5",
+              "e6",
+              "e7",
+              "e4",
+              "e3",
+              "e11",
+              "e10",
+              "e9",
+              "e8"
+            ],
+            "score": 147
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e8",
+              "e9",
+              "e10",
+              "e11",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e1",
+              "e2"
+            ],
+            "score": 46
+          },
+          "truncated": false,
+          "globalMaxScore": 155
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 8,
+          "passingPaths": 8,
+          "failingPaths": 0,
+          "passRatio": 1,
+          "minScore": 111,
+          "maxScore": 1347,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e2",
+              "e1",
+              "e5",
+              "e6",
+              "e7",
+              "e4",
+              "e3",
+              "e8",
+              "e9",
+              "e10",
+              "e11"
+            ],
+            "score": 1347
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e8",
+              "e9",
+              "e10",
+              "e11",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e1",
+              "e2"
+            ],
+            "score": 111
+          },
+          "truncated": false,
+          "globalMaxScore": 1347
+        }
+      ]
+    },
+    {
+      "night": 17,
+      "title": "Dragonfly Dance",
+      "edges": 11,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 120,
+      "star2Score": 140,
+      "star3Score": 162,
+      "totalEulerPaths": 10,
+      "passingPaths": 2,
+      "failingPaths": 8,
+      "passRatio": 0.2,
+      "minScore": 25,
+      "maxScore": 162,
+      "bestPath": {
+        "startNodeId": "I",
+        "edgeIds": [
+          "e10",
+          "e5",
+          "e4",
+          "e3",
+          "e2",
+          "e11",
+          "e9",
+          "e8",
+          "e7",
+          "e6",
+          "e1"
+        ],
+        "score": 162
+      },
+      "worstPath": {
+        "startNodeId": "I",
+        "edgeIds": [
+          "e11",
+          "e1",
+          "e6",
+          "e7",
+          "e8",
+          "e9",
+          "e10",
+          "e5",
+          "e4",
+          "e3",
+          "e2"
+        ],
+        "score": 25
+      },
+      "truncated": false,
+      "allDocksValidCount": 2,
+      "globalMaxScore": 180,
+      "allDocks": {
+        "totalEulerPaths": 16,
+        "passingPaths": 3,
+        "failingPaths": 13,
+        "passRatio": 0.1875,
+        "minScore": 25,
+        "maxScore": 180,
+        "bestPath": {
+          "startNodeId": "B",
+          "edgeIds": [
+            "e2",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e7",
+            "e8",
+            "e9",
+            "e10",
+            "e1",
+            "e11"
+          ],
+          "score": 180
+        },
+        "worstPath": {
+          "startNodeId": "I",
+          "edgeIds": [
+            "e11",
+            "e1",
+            "e6",
+            "e7",
+            "e8",
+            "e9",
+            "e10",
+            "e5",
+            "e4",
+            "e3",
+            "e2"
+          ],
+          "score": 25
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "B": 180,
+          "I": 162
+        },
+        "lowScoreDocks": [],
+        "deadEnds": 11
+      },
+      "otherDock": true,
+      "recoveries": 4,
+      "monteCarloWinRate": 0.108,
+      "monteCarlo": {
+        "seed": 2043,
+        "runs": 500,
+        "wins": 54,
+        "deadEnds": 171,
+        "scoreShorts": 275,
+        "winRate": 0.108,
+        "deadEndRate": 0.342
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 10,
+          "passingPaths": 3,
+          "failingPaths": 7,
+          "passRatio": 0.3,
+          "minScore": 40,
+          "maxScore": 189,
+          "bestPath": {
+            "startNodeId": "I",
+            "edgeIds": [
+              "e10",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e11",
+              "e9",
+              "e8",
+              "e7",
+              "e6",
+              "e1"
+            ],
+            "score": 189
+          },
+          "worstPath": {
+            "startNodeId": "I",
+            "edgeIds": [
+              "e11",
+              "e1",
+              "e6",
+              "e7",
+              "e8",
+              "e9",
+              "e10",
+              "e5",
+              "e4",
+              "e3",
+              "e2"
+            ],
+            "score": 40
+          },
+          "truncated": false,
+          "globalMaxScore": 207
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 10,
+          "passingPaths": 6,
+          "failingPaths": 4,
+          "passRatio": 0.6,
+          "minScore": 26,
+          "maxScore": 570,
+          "bestPath": {
+            "startNodeId": "I",
+            "edgeIds": [
+              "e10",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e6",
+              "e7",
+              "e8",
+              "e9",
+              "e11"
+            ],
+            "score": 570
+          },
+          "worstPath": {
+            "startNodeId": "I",
+            "edgeIds": [
+              "e10",
+              "e1",
+              "e11",
+              "e9",
+              "e8",
+              "e7",
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e2"
+            ],
+            "score": 26
+          },
+          "truncated": false,
+          "globalMaxScore": 570
+        }
+      ]
+    },
+    {
+      "night": 18,
+      "title": "Crown of Lights",
+      "edges": 11,
+      "directed": 1,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 140,
+      "star2Score": 158,
+      "star3Score": 188,
+      "totalEulerPaths": 32,
+      "passingPaths": 5,
+      "failingPaths": 27,
+      "passRatio": 0.15625,
+      "minScore": 40,
+      "maxScore": 188,
+      "bestPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e11",
+          "e10",
+          "e9",
+          "e2",
+          "e1",
+          "e8",
+          "e3",
+          "e4",
+          "e5",
+          "e6",
+          "e7"
+        ],
+        "score": 188
+      },
+      "worstPath": {
+        "startNodeId": "A",
+        "edgeIds": [
+          "e7",
+          "e6",
+          "e5",
+          "e4",
+          "e3",
+          "e2",
+          "e1",
+          "e8",
+          "e9",
+          "e10",
+          "e11"
+        ],
+        "score": 40
+      },
+      "truncated": false,
+      "allDocksValidCount": 8,
+      "globalMaxScore": 232,
+      "allDocks": {
+        "totalEulerPaths": 176,
+        "passingPaths": 26,
+        "failingPaths": 150,
+        "passRatio": 0.14772727272727273,
+        "minScore": 18,
+        "maxScore": 232,
+        "bestPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e10",
+            "e9",
+            "e2",
+            "e1",
+            "e11",
+            "e6",
+            "e7",
+            "e8",
+            "e3",
+            "e4",
+            "e5"
+          ],
+          "score": 232
+        },
+        "worstPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e5",
+            "e4",
+            "e3",
+            "e2",
+            "e1",
+            "e7",
+            "e6",
+            "e11",
+            "e8",
+            "e9",
+            "e10"
+          ],
+          "score": 18
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 188,
+          "B": 216,
+          "C": 232,
+          "D": 173,
+          "E": 114,
+          "F": 222,
+          "G": 196,
+          "H": 195
+        },
+        "lowScoreDocks": [
+          "E"
+        ],
+        "deadEnds": 157
+      },
+      "otherDock": true,
+      "recoveries": 16,
+      "monteCarloWinRate": 0.152,
+      "monteCarlo": {
+        "seed": 2044,
+        "runs": 500,
+        "wins": 76,
+        "deadEnds": 55,
+        "scoreShorts": 369,
+        "winRate": 0.152,
+        "deadEndRate": 0.11
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 32,
+          "passingPaths": 6,
+          "failingPaths": 26,
+          "passRatio": 0.1875,
+          "minScore": 61,
+          "maxScore": 215,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e11",
+              "e10",
+              "e9",
+              "e2",
+              "e1",
+              "e8",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7"
+            ],
+            "score": 215
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e7",
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1",
+              "e8",
+              "e9",
+              "e10",
+              "e11"
+            ],
+            "score": 61
+          },
+          "truncated": false,
+          "globalMaxScore": 271
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 32,
+          "passingPaths": 19,
+          "failingPaths": 13,
+          "passRatio": 0.59375,
+          "minScore": 61,
+          "maxScore": 1497,
+          "bestPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e11",
+              "e10",
+              "e9",
+              "e8",
+              "e7",
+              "e6",
+              "e5",
+              "e4",
+              "e3",
+              "e2",
+              "e1"
+            ],
+            "score": 1497
+          },
+          "worstPath": {
+            "startNodeId": "A",
+            "edgeIds": [
+              "e8",
+              "e3",
+              "e4",
+              "e5",
+              "e11",
+              "e7",
+              "e6",
+              "e10",
+              "e9",
+              "e2",
+              "e1"
+            ],
+            "score": 61
+          },
+          "truncated": false,
+          "globalMaxScore": 1796
+        }
+      ]
+    },
+    {
+      "night": 19,
+      "title": "Lantern Regatta",
+      "edges": 12,
+      "directed": 2,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 165,
+      "star2Score": 188,
+      "star3Score": 204,
+      "totalEulerPaths": 48,
+      "passingPaths": 6,
+      "failingPaths": 42,
+      "passRatio": 0.125,
+      "minScore": 39,
+      "maxScore": 204,
+      "bestPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e12",
+          "e8",
+          "e10",
+          "e9",
+          "e7",
+          "e6",
+          "e11",
+          "e5",
+          "e4",
+          "e3",
+          "e1",
+          "e2"
+        ],
+        "score": 204
+      },
+      "worstPath": {
+        "startNodeId": "B",
+        "edgeIds": [
+          "e4",
+          "e5",
+          "e1",
+          "e2",
+          "e12",
+          "e7",
+          "e6",
+          "e10",
+          "e9",
+          "e8",
+          "e11",
+          "e3"
+        ],
+        "score": 39
+      },
+      "truncated": false,
+      "allDocksValidCount": 8,
+      "globalMaxScore": 232,
+      "allDocks": {
+        "totalEulerPaths": 288,
+        "passingPaths": 24,
+        "failingPaths": 264,
+        "passRatio": 0.08333333333333333,
+        "minScore": 26,
+        "maxScore": 232,
+        "bestPath": {
+          "startNodeId": "G",
+          "edgeIds": [
+            "e6",
+            "e8",
+            "e9",
+            "e10",
+            "e11",
+            "e5",
+            "e4",
+            "e3",
+            "e1",
+            "e2",
+            "e12",
+            "e7"
+          ],
+          "score": 232
+        },
+        "worstPath": {
+          "startNodeId": "E",
+          "edgeIds": [
+            "e2",
+            "e4",
+            "e5",
+            "e3",
+            "e12",
+            "e7",
+            "e6",
+            "e10",
+            "e9",
+            "e8",
+            "e11",
+            "e1"
+          ],
+          "score": 26
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 198,
+          "B": 204,
+          "C": 225,
+          "D": 206,
+          "E": 76,
+          "F": 216,
+          "G": 232,
+          "H": 132
+        },
+        "lowScoreDocks": [
+          "E",
+          "H"
+        ],
+        "deadEnds": 379
+      },
+      "otherDock": true,
+      "recoveries": 16,
+      "monteCarloWinRate": 0.034,
+      "monteCarlo": {
+        "seed": 2045,
+        "runs": 500,
+        "wins": 17,
+        "deadEnds": 229,
+        "scoreShorts": 254,
+        "winRate": 0.034,
+        "deadEndRate": 0.458
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 48,
+          "passingPaths": 8,
+          "failingPaths": 40,
+          "passRatio": 0.16666666666666666,
+          "minScore": 54,
+          "maxScore": 231,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e12",
+              "e8",
+              "e10",
+              "e9",
+              "e7",
+              "e6",
+              "e11",
+              "e5",
+              "e4",
+              "e3",
+              "e1",
+              "e2"
+            ],
+            "score": 231
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e4",
+              "e5",
+              "e1",
+              "e2",
+              "e12",
+              "e7",
+              "e6",
+              "e10",
+              "e9",
+              "e8",
+              "e11",
+              "e3"
+            ],
+            "score": 54
+          },
+          "truncated": false,
+          "globalMaxScore": 259
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 48,
+          "passingPaths": 42,
+          "failingPaths": 6,
+          "passRatio": 0.875,
+          "minScore": 64,
+          "maxScore": 1863,
+          "bestPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e12",
+              "e8",
+              "e6",
+              "e7",
+              "e9",
+              "e10",
+              "e11",
+              "e5",
+              "e4",
+              "e3",
+              "e1",
+              "e2"
+            ],
+            "score": 1863
+          },
+          "worstPath": {
+            "startNodeId": "B",
+            "edgeIds": [
+              "e4",
+              "e5",
+              "e1",
+              "e2",
+              "e12",
+              "e9",
+              "e10",
+              "e8",
+              "e7",
+              "e6",
+              "e11",
+              "e3"
+            ],
+            "score": 64
+          },
+          "truncated": false,
+          "globalMaxScore": 2771
+        }
+      ]
+    },
+    {
+      "night": 20,
+      "title": "Firefly Festival",
+      "edges": 12,
+      "directed": 2,
+      "operatorsUsed": [
+        "add",
+        "div",
+        "mul",
+        "sub"
+      ],
+      "baseScore": 3,
+      "targetScore": 186,
+      "star2Score": 213,
+      "star3Score": 276,
+      "totalEulerPaths": 48,
+      "passingPaths": 4,
+      "failingPaths": 44,
+      "passRatio": 0.08333333333333333,
+      "minScore": 23,
+      "maxScore": 276,
+      "bestPath": {
+        "startNodeId": "D",
+        "edgeIds": [
+          "e12",
+          "e1",
+          "e2",
+          "e3",
+          "e4",
+          "e10",
+          "e9",
+          "e8",
+          "e7",
+          "e6",
+          "e5",
+          "e11"
+        ],
+        "score": 276
+      },
+      "worstPath": {
+        "startNodeId": "D",
+        "edgeIds": [
+          "e6",
+          "e5",
+          "e11",
+          "e7",
+          "e8",
+          "e9",
+          "e3",
+          "e4",
+          "e10",
+          "e2",
+          "e1",
+          "e12"
+        ],
+        "score": 23
+      },
+      "truncated": false,
+      "allDocksValidCount": 8,
+      "globalMaxScore": 312,
+      "allDocks": {
+        "totalEulerPaths": 288,
+        "passingPaths": 32,
+        "failingPaths": 256,
+        "passRatio": 0.1111111111111111,
+        "minScore": 17,
+        "maxScore": 312,
+        "bestPath": {
+          "startNodeId": "H",
+          "edgeIds": [
+            "e8",
+            "e1",
+            "e2",
+            "e3",
+            "e4",
+            "e10",
+            "e9",
+            "e12",
+            "e6",
+            "e5",
+            "e11",
+            "e7"
+          ],
+          "score": 312
+        },
+        "worstPath": {
+          "startNodeId": "C",
+          "edgeIds": [
+            "e11",
+            "e7",
+            "e8",
+            "e9",
+            "e3",
+            "e4",
+            "e5",
+            "e6",
+            "e12",
+            "e1",
+            "e2",
+            "e10"
+          ],
+          "score": 17
+        },
+        "truncated": false,
+        "bestScoreByStart": {
+          "A": 305,
+          "B": 230,
+          "C": 208,
+          "D": 276,
+          "E": 158,
+          "F": 153,
+          "G": 194,
+          "H": 312
+        },
+        "lowScoreDocks": [
+          "E",
+          "F"
+        ],
+        "deadEnds": 380
+      },
+      "otherDock": true,
+      "recoveries": 16,
+      "monteCarloWinRate": 0.046,
+      "monteCarlo": {
+        "seed": 2046,
+        "runs": 500,
+        "wins": 23,
+        "deadEnds": 212,
+        "scoreShorts": 265,
+        "winRate": 0.046,
+        "deadEndRate": 0.424
+      },
+      "verifiedZeroCharms": true,
+      "charmExamples": [
+        {
+          "equippedCharms": [
+            "golden_oar",
+            "rainbow_lantern"
+          ],
+          "totalEulerPaths": 48,
+          "passingPaths": 4,
+          "failingPaths": 44,
+          "passRatio": 0.08333333333333333,
+          "minScore": 34,
+          "maxScore": 291,
+          "bestPath": {
+            "startNodeId": "D",
+            "edgeIds": [
+              "e12",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e10",
+              "e9",
+              "e8",
+              "e7",
+              "e6",
+              "e5",
+              "e11"
+            ],
+            "score": 291
+          },
+          "worstPath": {
+            "startNodeId": "D",
+            "edgeIds": [
+              "e6",
+              "e5",
+              "e11",
+              "e7",
+              "e8",
+              "e9",
+              "e3",
+              "e4",
+              "e10",
+              "e2",
+              "e1",
+              "e12"
+            ],
+            "score": 34
+          },
+          "truncated": false,
+          "globalMaxScore": 327
+        },
+        {
+          "equippedCharms": [
+            "echo_bell",
+            "firefly_jar",
+            "twin_windmill",
+            "clover_compass"
+          ],
+          "totalEulerPaths": 48,
+          "passingPaths": 32,
+          "failingPaths": 16,
+          "passRatio": 0.6666666666666666,
+          "minScore": 39,
+          "maxScore": 3069,
+          "bestPath": {
+            "startNodeId": "D",
+            "edgeIds": [
+              "e12",
+              "e1",
+              "e2",
+              "e3",
+              "e4",
+              "e5",
+              "e6",
+              "e7",
+              "e8",
+              "e9",
+              "e10",
+              "e11"
+            ],
+            "score": 3069
+          },
+          "worstPath": {
+            "startNodeId": "D",
+            "edgeIds": [
+              "e7",
+              "e8",
+              "e9",
+              "e3",
+              "e4",
+              "e11",
+              "e12",
+              "e1",
+              "e2",
+              "e10",
+              "e5",
+              "e6"
+            ],
+            "score": 39
+          },
+          "truncated": false,
+          "globalMaxScore": 3069
+        }
+      ]
+    }
+  ]
+}

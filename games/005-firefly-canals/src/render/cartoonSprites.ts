@@ -1,5 +1,6 @@
+import type { BridgeKind } from '../core/types';
 import { PALETTE as P } from './palette';
-import { drawVectorText } from './vectorText';
+import { DIVIDE_PATH, drawVectorText } from './vectorText';
 
 type Ctx = CanvasRenderingContext2D;
 type Paint = string | CanvasGradient;
@@ -14,6 +15,8 @@ export interface OtterOptions {
   scale: number;
   /** Negative faces left. The captain faces right at zero. */
   facing: number;
+  tilt?: number;
+  paddlePhase?: number;
   mood: 'idle' | 'speeding' | 'dizzy' | 'win';
   time: number;
   lanternGlow: number;
@@ -21,7 +24,7 @@ export interface OtterOptions {
 }
 
 export interface BridgeOptions {
-  kind: 'add_coral' | 'add_honey' | 'mul_windmill' | 'mul_lighthouse' | 'sub_fog';
+  kind: BridgeKind;
   label: string;
   scale: number;
   visited: boolean;
@@ -69,6 +72,7 @@ export interface HudOptions {
   star3Score: number;
   time?: number;
   lanternGlow?: number;
+  unlockFlash?: number;
 }
 
 // Sprite space is local to the caller's transform, including its pixel ratio.
@@ -137,6 +141,7 @@ const LETTERS: Record<string, string> = {
   '+': 'M0 10H14M7 3V17',
   '-': 'M1 10H13',
   '×': 'M1 4L13 16M1 16L13 4',
+  '÷': DIVIDE_PATH,
   '/': 'M2 21L12 -1',
   '→': 'M-1 10H15M9 4L15 10L9 16',
   'N': 'M0 20V0L14 20V0',
@@ -392,13 +397,14 @@ export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOption
   const speeding = mood === 'speeding';
   const dizzy = mood === 'dizzy';
   const win = mood === 'win';
-  const stroke = Math.sin(t * (speeding ? 11 : 2.8));
+  const stroke = Math.sin(opts.paddlePhase ?? t * (speeding ? 11 : 2.8));
   const light = clamp(opts.lanternGlow) * (0.94 + 0.06 * Math.sin(t * 6));
   begin(c, x, y, opts.scale * 0.64);
   if (opts.facing < 0) c.scale(-1, 1);
+  if (opts.tilt !== undefined) c.rotate(opts.tilt);
   oval(c, 0, 53, 79, 10, '#0A19447A');
   c.translate(dizzy ? 3.2 * Math.sin(t * 17) : 0, Math.sin(t * 3) * 1.7 - (opts.bounce ?? 0));
-  c.rotate(dizzy ? Math.sin(t * 12) * 0.052 : speeding ? -0.055 : stroke * 0.015);
+  if (opts.tilt === undefined) c.rotate(dizzy ? Math.sin(t * 12) * 0.052 : speeding ? -0.055 : stroke * 0.015);
   // Keep orbiting stars and fireflies behind the cheering paws and face.
   if (win) {
     for (let i = 0; i < 6; i++) {
@@ -442,7 +448,8 @@ export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOption
   line(c, 'M-11 0Q-4 3 7 1', '#FF9B89', 1.8);
 
   begin(c, speeding ? 6 + 2 * stroke : -3, -24 - (win ? 3 : 0) + stroke * 1.15);
-  c.rotate(dizzy ? -0.15 + 0.13 * stroke : speeding ? 0.18 : win ? -0.11 : 0);
+  // The hull follows the tangent while the captain keeps his head upright.
+  c.rotate(opts.tilt !== undefined ? -opts.tilt : dizzy ? -0.15 + 0.13 * stroke : speeding ? 0.18 : win ? -0.11 : 0);
   otterHead(c, mood, t);
   c.restore();
   hull(c);
@@ -480,7 +487,54 @@ export const BRIDGES = {
   mul_windmill:   { base: P.berryBridge, top: P.berryLight, floor: '#E1B8FF', dark: '#6E388E' },
   mul_lighthouse: { base: P.lighthouseBridge, top: P.lighthouseLight, floor: '#FFB1C8', dark: '#A02D62' },
   sub_fog:        { base: P.fogBridge, top: P.fogLight, floor: '#CED9E6', dark: '#3F5068' },
+  div_whirlpool:  { base: '#06B6D4', top: '#67E8F9', floor: '#A5F3FC', dark: '#0E7490' },
 };
+
+function whirlpool(c: Ctx, x: number, y: number, cos: number, time: number): void {
+  const b = BRIDGES.div_whirlpool;
+  begin(c, x, y);
+  // Rotate in the water plane before foreshortening. A steep crossing
+  // leaves more of the near bank covering the swirl, so open it up a bit.
+  c.scale(0.83 + 0.17 * cos, 0.62 - 0.16 * cos);
+  oval(c, 0, 0, 34, 34, '#0EA5E9', 3, b.dark);
+  oval(c, 0, 0, 21, 21, b.dark);
+  c.rotate(time * 1.8);
+  for (let i = 0; i < 2; i++) {
+    shape(c, 'M-36 0C-32 -39 29 -39 18 -4Q17 2 10 5C23 -20 -20 -26 -36 0Z', b.top);
+    line(c, 'M-28 -13Q-10 -32 10 -20', WHITE, 4.2);
+    oval(c, 18, -27, 3.4, 3.4, WHITE);
+    c.rotate(Math.PI);
+  }
+  c.restore();
+}
+
+function waterwheel(c: Ctx, x: number, y: number, time: number): void {
+  const b = BRIDGES.div_whirlpool;
+  begin(c, x, y);
+  // The six short scoops, full rim and brass axle give this wheel a
+  // different silhouette from the four long sails of the multiplier.
+  oval(c, 0, 0, 21, 21, b.dark, 4);
+  c.save();
+  c.rotate(time * 1.1);
+  for (let i = 0; i < 6; i++) {
+    line(c, 'M0 -4V-18', INK, 7.5);
+    line(c, 'M0 -4V-18', b.top, 3.6);
+    shape(c, 'M-10 -21L-7 -27L8 -25L6 -16L-9 -17Z', '#0EA5E9', 2.8);
+    line(c, 'M-6 -24L5 -22', b.floor, 3.4);
+    c.rotate(TAU / 6);
+  }
+  c.restore();
+  oval(c, 0, 0, 7.6, 7.6, GOLD, 3.4);
+  oval(c, -2, -2, 2.5, 2.5, P.cream);
+  const splash = 'M-21 23Q-16 27 -11 23Q-6 29 0 25Q5 29 14 24';
+  line(c, splash, b.dark, 7);
+  line(c, splash, WHITE, 3.5);
+  for (let i = 0; i < 2; i++) {
+    const f = phase(time * 1.3 + i / 2);
+    oval(c, -16 - 15 * f, 23 - 11 * Math.sin(f * Math.PI), 3.3 - f, 3.3 - f, b.top, 1.6, WHITE);
+  }
+  c.restore();
+}
 
 function windmill(c: Ctx, x: number, y: number, scale: number, angle: number, gold = false): void {
   begin(c, x, y, scale);
@@ -603,6 +657,9 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
     for (const u of [-64 * side, 64 * side]) bridgePost(c, ...project(u, v, -23), kind, light);
   }
 
+  // On steep bridges tuck the axle toward the arch centre so a lower
+  // bridge's sign stays clear. Let the eddy show beyond the near rail.
+  if (kind === 'div_whirlpool') whirlpool(c, ...project(-12 * sin, 56 - 11 * cos, -8), cos, t);
   rail(-26);
   const endWall = new Path2D();
   endWall.moveTo(...project(side * 64, -26, -10));
@@ -655,6 +712,7 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
   if (kind === 'mul_windmill') windmill(c, tx, ty, 0.96, t * (visited ? 3.2 : 0.94) + 0.55);
   if (kind === 'mul_lighthouse') lighthouse(c, tx, ty, t);
   rail(26);
+  if (kind === 'div_whirlpool') waterwheel(c, ...project(side * 29 - 19 * sin, 34, 7), t);
   if (visited) {
     glint(c, ...project(-40, 26, height(-40) + 13), 5 + Math.sin(t * 5));
     glint(c, ...project(50, -26, height(50) + 14), 6 - Math.sin(t * 5));
@@ -673,7 +731,10 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
   const b = BRIDGES[opts.kind];
   begin(c, 0, -54, (visited ? 0.82 : 1) * (hovered ? 1.1 : 1) * opts.popScale);
   if (hovered) glow(c, 0, 0, 65, 0.95);
-  const bubble = 'M-22 -29H22Q40 -29 40 -11V9Q40 26 23 26H9L0 37L-10 26H-23Q-40 26 -40 9V-11Q-40 -29 -22 -29Z';
+  const divide = opts.kind === 'div_whirlpool';
+  const bubble = divide
+    ? 'M-19 -27Q0 -37 19 -27Q42 -31 40 -10Q48 0 40 10Q40 30 20 26H9L0 37L-10 26H-20Q-40 30 -40 10Q-48 0 -40 -10Q-42 -31 -19 -27Z'
+    : 'M-22 -29H22Q40 -29 40 -11V9Q40 26 23 26H9L0 37L-10 26H-23Q-40 26 -40 9V-11Q-40 -29 -22 -29Z';
   c.save();
   c.translate(0, 4);
   shape(c, bubble, '#09133666');
@@ -692,7 +753,8 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
   shape(c, 'M-22 -26H22Q37 -26 37 -11V5Q37 20 22 20H7L0 29L-8 20H-22Q-37 20 -37 5V-11Q-37 -26 -22 -26Z',
     visited ? '#E7AD68' : b.base);
   shape(c, 'M-36 -7Q-38 -26 -19 -26H21Q35 -26 36 -10Q2 -18 -36 -7', visited ? GOLD : b.top);
-  line(c, 'M-32 -12Q-30 -22 -20 -22H9M19 -22H23', '#FFFFFFA8', 3.4);
+  if (divide) line(c, 'M-32 -13Q-31 -21 -22 -22M25 -21L29 -19', WHITE, 3.6);
+  else line(c, 'M-32 -12Q-30 -22 -20 -22H9M19 -22H23', '#FFFFFFA8', 3.4);
   words(c, label, 0, 0, 40, 63, opts.boosted ? '#FFF4A4' : visited ? P.cream : WHITE);
   if (opts.boosted) glint(c, 31, -26, 6 + Math.sin(t * 5));
   if (visited) {
@@ -1035,39 +1097,47 @@ export function drawTutorialHand(c: Ctx, x: number, y: number, scale: number): v
 // Each vignette fits in a local 240 × 100 illustration area.
 export function drawRuleIllustration(c: Ctx, index: number, x: number, y: number, scale: number) {
   begin(c, x, y, scale);
-  const bridge = (kind: BridgeOptions['kind'], label: string, x: number, size: number) => {
-    drawCartoonBridge(c, x, 9, 0, { kind, label, scale: size, popScale: 1.18, time: 0.5, visited: false });
+  const bridge = (kind: BridgeKind, label: string, x: number) => {
+    const symbol = label.length === 1;
+    const opts = { kind, label, scale: symbol ? 0.49 : 0.65, popScale: symbol ? 1.67 : 1.18, time: 0.5, visited: false };
+    // Lift the oversized operator signs clear of the miniature sails.
+    drawBridgeDeck(c, x, 14, 0, opts);
+    drawBridgeBadge(c, x, symbol ? 0 : 9, opts);
   };
   if (index === 0) {
-    const bend = 'M-88 18Q-13 44 69 -20';
+    const bend = 'M-88 18Q-13 44 64 -20';
     line(c, bend, INK, 42);
     line(c, bend, P.canalBright, 36);
     line(c, bend, '#74C5FF', 28);
     line(c, bend, GOLD, 9);
     line(c, bend, '#FFFFCD', 4);
     drawOtterCaptain(c, -62, -4, { scale: 0.91, facing: 1, mood: 'speeding', time: 0, lanternGlow: 1 });
-    drawVectorText(c, '→', 13, 3, 32, P.cream);
-    oval(c, 69, -20, 20, 20, '#FFCC40', 3);
-    oval(c, 69, -20, 13, 13, null, 4, P.cream);
-    drawTutorialHand(c, 69, -20, 0.99);
+    begin(c, 15, 13);
+    c.rotate(-0.39);
+    drawVectorText(c, '→', 0, 0, 36, P.cream);
+    c.restore();
+    oval(c, 64, -20, 20, 20, '#FFCC40', 3);
+    oval(c, 64, -20, 13, 13, null, 4, P.cream);
+    drawTutorialHand(c, 64, -20, 0.97);
     glint(c, 38, -31, 8, WHITE);
   } else if (index === 1) {
-    bridge('add_coral', '+3', -81, 0.65);
+    bridge('add_coral', '+3', -81);
     drawVectorText(c, '→', -30, 0, 26, GOLD);
-    bridge('mul_windmill', '×2', 19, 0.65);
-    box(c, 63, -12, 55, 35, 16, GOLD, 3);
-    lantern(c, 90, -15, 1, 1);
-    drawVectorText(c, '13+', 90, 10, 23, P.cream, 44);
+    bridge('mul_windmill', '×2', 19);
+    box(c, 61, -5, 57, 38, 16, GOLD, 3);
+    lantern(c, 75, -18, 0.91, 1);
+    padlock(c, 103, -18, 0.88, false);
+    drawVectorText(c, '14+', 90, 14, 24, P.cream, 45);
   } else if (index === 2) {
-    box(c, -113, -22, 61, 44, 21, '#03789F', 3);
-    line(c, 'M-97 -11L-86 0L-97 11M-79 -11L-68 0L-79 11', '#9AFFFF', 8);
-    bridge('sub_fog', '-3', 0, 0.78);
-    oval(c, 85, 0, 30, 30, P.canalMid, 3);
-    drawDockAnchor(c, 85, 0, 1.4);
+    bridge('add_coral', '+', -90);
+    bridge('sub_fog', '-', -30);
+    bridge('mul_windmill', '×', 30);
+    bridge('div_whirlpool', '÷', 90);
   } else {
-    drawCharmMedallion(c, -64, 0, 41, { style: 'plaque', badge: '', charmId: 'clover_compass', time: 0 });
-    drawVectorText(c, '→', -2, 0, 30, GOLD);
-    begin(c, 64, 2);
+    oval(c, -84, 0, 31, 31, P.canalMid, 3);
+    drawDockAnchor(c, -84, 0, 1.45);
+    drawCharmMedallion(c, -7, 0, 38, { style: 'plaque', badge: '', charmId: 'clover_compass', time: 0 });
+    begin(c, 78, 2, 0.82);
     glow(c, 0, 0, 50, 0.95);
     shape(c, 'M-33 22L-42 -21L-18 -6L0 -34L18 -6L42 -21L33 22Z', GOLD, 4);
     shape(c, 'M-29 14L-34 -9L-16 2L0 -21L16 2L34 -9L29 14Z', P.fireflyAmber);
@@ -1154,10 +1224,27 @@ export function drawComicButton(c: Ctx, x: number, y: number, radius: number, op
   c.restore();
 }
 
+function padlock(c: Ctx, x: number, y: number, scale: number, open: boolean) {
+  begin(c, x, y, scale);
+  const shackle = open ? 'M-8 -2V-11C-8 -23 8 -23 8 -11' : 'M-8 -2V-8C-8 -19 8 -19 8 -8V-2';
+  line(c, shackle, INK, 8);
+  line(c, shackle, open ? '#C4FFE5' : '#B4CBE7', 3);
+  box(c, -14, -5, 28, 21, 6, open ? '#0A9564' : '#525A78', 3.5);
+  box(c, -11, -2, 22, 15, 4, open ? '#70F3A0' : GOLD);
+  if (open) line(c, 'M-6 5L-2 9L6 1', INK, 3.5);
+  else {
+    oval(c, 0, 4, 3.4, 3.4, INK);
+    line(c, 'M0 5V10', INK, 3.6);
+  }
+  c.restore();
+}
+
 /** (x,y) is the center of the whole panel, including the star track. */
 export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: number, opts: HudOptions): void {
   if (w <= 0 || h <= 0) return;
   const { score, target, mastery, star2Score, star3Score, time = 0 } = opts;
+  const open = !mastery && score >= target;
+  const flash = open ? opts.unlockFlash ?? 0 : 0;
   // Give each stretch goal room even when thresholds are only a few points apart.
   const stretch = 0.22;
   const progress = mastery ? clamp(score / target) : (1 - 2 * stretch) * clamp(score / target)
@@ -1177,13 +1264,16 @@ export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: n
   const filled = track * progress;
   box(c, left + 29, 27, track + 5, 25, 12.5, P.woodDark, 2.8);
   if (filled > 0) {
-    box(c, left + 32, 30, filled, 19, 10, P.fireflyAmber);
-    box(c, left + 32, 30, filled, 15, 8, '#FFE75D');
+    box(c, left + 32, 30, filled, 19, 10, open ? '#099269' : P.fireflyAmber);
+    box(c, left + 32, 30, filled, 15, 8, open ? '#5EFBB6' : '#FFE75D');
     if (filled > 14) box(c, left + 38, 32, filled - 12, 4, 2, '#FFF8B8');
   }
   const goals = mastery ? [target] : [target, star2Score, star3Score];
   goals.forEach((threshold, i) => {
     const x = left + 32 + track * (1 - (goals.length - 1 - i) * stretch);
+    if (!mastery && !i) {
+      box(c, x - 2, 21, 4, 37, 2, open ? '#A1FFCE' : '#FFF6AF', 2);
+    }
     star(c, x, 39, 11, 0, score >= threshold);
   });
   if (score >= (mastery ? target : star3Score)) glint(c, right - 32, 32, 7 + 2 * Math.sin(time * 5));
@@ -1191,19 +1281,27 @@ export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: n
   // Golden rolled lip, reflected top edge and lantern.
   if (mastery) box(c, left + 2, -65, width - 4, 86, 42, null, 12, '#FFEF85');
   box(c, left + 2, -65, width - 4, 86, 42, '#AA5127', 4);
-  box(c, left + 5, -62, width - 10, 77, 39, '#F5A83D');
-  box(c, left + 9, -59, width - 18, 67, 34, GOLD);
-  box(c, left + 14, -56, width - 28, 29, 14, '#FFE383');
+  box(c, left + 5, -62, width - 10, 77, 39, open ? '#099269' : '#F5A83D');
+  box(c, left + 9, -59, width - 18, 67, 34, open ? '#38DB93' : GOLD);
+  box(c, left + 14, -56, width - 28, 29, 14, open ? '#93F9B3' : '#FFE383');
   box(c, left + 72, -55, width * 0.26, 5, 3, '#FFF5C6');
   oval(c, right - 27, -45, 7, 3.4, '#FFF5C6', 0, INK, 0.67);
   const light = opts.lanternGlow ?? 0.55 + progress * 0.4;
   lantern(c, left + 43, -23, 1.81, clamp(light + 0.04 * Math.sin(time * 6)));
-  const span = width - 92;
+  const span = width - (mastery ? 92 : 124);
   const digits = String(score);
   const main = span * (digits.length >= 4 ? 0.5 : 0.46);
   const size = Math.min(55, (main - 6) * 2.25 / digits.length);
   words(c, digits, left + 72 + main / 2, -23, size, main - 6);
-  words(c, '/' + target + (mastery ? '★' : '+'), left + 72 + (span + main) / 2, -20, 36,
+  words(c, '/' + target + (mastery ? '★' : ''), left + 72 + (span + main) / 2, -20, 36,
     span - main - 2, mastery ? '#FFFE9C' : '#FFF5C7', '#713C24');
+  if (!mastery) {
+    glow(c, right - 33, -21, 59, flash, '#F7FF85');
+    padlock(c, right - 33, -21 - 5 * flash, 1 + 0.16 * flash, open);
+    if (flash) {
+      glint(c, right - 50, -45, 13 * flash, WHITE);
+      glint(c, right - 17, -3, 10 * flash, '#FFFFA8');
+    }
+  }
   c.restore();
 }
