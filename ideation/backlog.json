@@ -252,6 +252,85 @@
       "target_platforms": [
         "poki"
       ]
+    },
+    {
+      "id": "C012",
+      "slug": "012-dead-track-reload",
+      "working_title": "Dead-Track Reload (三道突围：果园弹雨)",
+      "formula": {
+        "mechanic_a": "M021 (强制前进中的绕行与耗弹开路)",
+        "mechanic_b": "M020 + M015 (行进中武器升阶 + 晶柱跨道弹射回弹)",
+        "skin": "S020 升级 (阳光卡通末日/绒球果园越野突围)"
+      },
+      "pitch": "三道《神庙逃亡》式高速推进，剩余弹药直接挂在车尾/背囊所见即所得；左右滑绕开卡通尸群/果冻怪省弹，或冒险切入偏道耗弹轰碎绿烟武器箱与进化门（手枪→双管散弹→折射锯刃→激光炮），一发打中晶柱还能跨三道弹射连杀并回弹 +2！",
+      "anti_clone_notes": "直击 Poki、CrazyGames、YouTube Playables 三站全空白的 M021！避开已拥挤的火柴人固定算术门与无脑无限弹自动射击，用‘省弹绕行 vs 偏道夺枪’和‘单发晶柱折射清三道’建立极强动作策略辨识度。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 4,
+        "platform_whitespace": 5,
+        "total": 28
+      },
+      "status": "candidate",
+      "target_platforms": [
+        "poki",
+        "crazygames",
+        "youtube_playables"
+      ]
+    },
+    {
+      "id": "C013",
+      "slug": "013-voxel-gate-blitz",
+      "working_title": "Voxel Gate Blitz (汽水突击：体素翻门)",
+      "formula": {
+        "mechanic_a": "M019 (先射击改门、抢桶换枪，过线结算)",
+        "mechanic_b": "M003 + M020 (3D 实心体素墙/巨型 Boss 逐层爆碎 + 实时武器进化)",
+        "skin": "S018 (太阳汽水厂 / 亮色玩具压力喷枪)"
+      },
+      "pitch": "把 Last War 走廊翻门爽感升级 10 倍：左右滑行将红门 -8 狂射翻成蓝门 +12、打爆滚桶瞬间进化喷射武器（单管→三叉散射→旋转泡沫加特林→彩虹高压炮），全通道障壁与关底巨型 Boss 均由高密 3D 体素构成，一轮倾泻漫天体素碎块爆裂！",
+      "anti_clone_notes": "Poki (Crowd Rush) 与 CrazyGames (Real War) 已有扁平翻门竞品，差异化必须落在‘复用 Three.js InstancedMesh 真 3D 体素护甲爆碎 + 射门/打桶/破甲三线火力投资取舍 + 动态分界算术双门’。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 4,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 5,
+        "platform_whitespace": 4,
+        "total": 27
+      },
+      "status": "candidate",
+      "target_platforms": [
+        "crazygames",
+        "poki"
+      ]
+    },
+    {
+      "id": "C014",
+      "slug": "014-brass-beetle-rush",
+      "working_title": "Brass Beetle Rush (蒸汽甲虫：道岔兵潮)",
+      "formula": {
+        "mechanic_a": "M022 (后置炮口持续发兵、过门分流与据点攻守)",
+        "mechanic_b": "M016 (单路增幅齿轮槽位切换)",
+        "skin": "S021 (黄铜甲虫车场 · 蒸汽朋克卡通)"
+      },
+      "pitch": "滑动底部黄铜蒸汽炮发射发条甲虫穿过移动 ×2/×3 齿轮门攻防三路锅炉塔；独创可切换的‘道岔增幅齿轮’（巨甲/疾速/分裂只加持所在单路），逼出实时心跳决策：贪高倍大门还是立刻转轨投放巨甲虫救弱线？",
+      "anti_clone_notes": "直击 Poki 的 M022 WHITE_SPACE（YouTube 上 Mob Control HTML5 已验证 1,900 万启动量但 Poki 仍无同核精品）；加入单路增幅齿轮切换彻底区别于纯 Mob Control 换皮。",
+      "scores": {
+        "clarity_3s": 4,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "platform_whitespace": 4,
+        "total": 27
+      },
+      "status": "candidate",
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ]
     }
   ],
   "top_recommendation": {
