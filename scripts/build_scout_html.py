@@ -90,6 +90,15 @@ def render_audit(run: Dict, out_path: str, backlog: Dict) -> str:
     candidate = next((c for c in backlog.get("candidates", []) if c["id"] == lead.get("id")), None)
     esc = html.escape
     sections = []
+    brief = audit.get("brief")
+    if brief:
+        sections.append(f"""
+          <div class="lead">
+            <span class="badge-green">{esc(brief['label'])}</span>
+            <h2>{esc(brief['title'])}</h2>
+            <p>{esc(brief['finding'])}</p>
+            <a href="#comparisons">查看竞品对照 →</a>
+          </div>""")
     if candidate:
         sections.append(f"""
           <div class="lead">
@@ -118,6 +127,27 @@ def render_audit(run: Dict, out_path: str, backlog: Dict) -> str:
     return '<section class="audit">' + "".join(sections) + '</section>' if sections else ""
 
 
+def render_comparisons(run: Dict, out_path: str) -> str:
+    source = run.get("sample_log")
+    if not source:
+        return ""
+    data = load_json(os.path.join(ROOT_DIR, source), {})
+    figures = []
+    for img in data.get("competitive_images", []):
+        caption = html.escape(img["caption"])
+        path = html.escape(rel_from_report(img["path"], out_path))
+        figures.append(
+            f'<figure><img class="zoomable" src="{path}" alt="{caption}" loading="lazy">'
+            f'<figcaption><a href="{html.escape(img["url"])}" target="_blank" rel="noopener">'
+            f'{caption} ↗</a></figcaption></figure>'
+        )
+    if not figures:
+        return ""
+    return ('<section id="comparisons"><h2>竞品对照</h2><p class="sec-note">'
+            + html.escape(data.get("provenance", "")) + '</p><div class="pair comparisons">'
+            + "".join(figures) + '</div></section>')
+
+
 def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
     if not run:
         return ""
@@ -128,11 +158,24 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
         rows.append((titles.get(hid, hid), "新收录", hid, f"{score:.3f}" if score is not None else "—"))
     for key, label in [("merged_variants", "合并变体"), ("rejected", "重复拦截"), ("screened", "观察，暂缓")]:
         for item in run.get(key, []):
-            rows.append((item["title"], label, item.get("hit_id", "—"), f'{item["score"]:.3f}'))
+            rows.append((item["title"], label, item.get("hit_id") or "—", f'{item["score"]:.3f}'))
     audit = load_json(os.path.join(ROOT_DIR, run.get("dedup_log", "")), {})
     reasons = {r["title"]: r["reason"] for r in audit.get("results", []) if r.get("reason")}
+    review = {r["title"]: r for r in audit.get("results", []) if "rolling" in r}
+
+    def title_link(name):
+        url = next(iter(review.get(name, {}).get("sources", [])), "")
+        if isinstance(url, str) and url.startswith("https://"):
+            return f'<a target="_blank" rel="noopener" href="{html.escape(url)}">{html.escape(name)} ↗</a>'
+        return html.escape(name)
+
+    def score_cell(name, score):
+        if name in review:
+            score = f'{review[name]["baseline"]["top_score"]:.3f} → {score}'
+        return f'<td>{score}</td>'
+
     body = "".join(
-        f'<tr><td>{html.escape(name)}</td><td>{label}</td><td>{html.escape(hid)}</td><td>{score}</td>'
+        f'<tr><td>{title_link(name)}</td><td>{label}</td><td>{html.escape(hid)}</td>{score_cell(name, score)}'
         + (f'<td>{html.escape(reasons.get(name, ""))}</td>' if reasons else "") + '</tr>'
         for name, label, hid, score in rows
     )
@@ -143,7 +186,7 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
       <p class="sec-note">本轮共核查 {len(rows)} 项。{html.escape(run.get("dedup_note", "补图沿用已有档案，未重复入库。"))}
         <a href="{report}">查阅原始评分、信源及判重依据 ↗</a></p>
       <div class="table-wrap"><table>
-        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>最高相似度</th>{'<th>依据</th>' if reasons else ''}</tr></thead>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>{'基线 → 滚动' if review else '最高相似度'}</th>{'<th>依据</th>' if reasons else ''}</tr></thead>
         <tbody>{body}</tbody>
       </table></div>
     </section>"""
@@ -163,6 +206,9 @@ def build_html(out_path: str) -> str:
     mech_map = {m["id"]: m for m in mechs}
     # A specialist run has its own shortlist. Keep the HQ-wide recommendation intact.
     focus = run.get("focus", {})
+    observations = focus.get("observations", [])
+    comparison_html = render_comparisons(run, out_path)
+    excluded = set(run.get("platform_audit", {}).get("unscored_platforms", []))
     heading = html.escape(focus.get("title", "爆款侦察与平台空缺"))
     opportunities = landscape.get("top_whitespace_opportunities", [])
     variant_cards = []
@@ -185,7 +231,7 @@ def build_html(out_path: str) -> str:
         skins = [s for s in skins if s["id"] in run["new_skins"]]
         candidates = {c["id"]: c for c in backlog["candidates"]}
         backlog = {"candidates": [candidates[cid] for cid in run["backlog_candidates"]],
-                   "top_recommendation": focus["recommendation"]}
+                   "top_recommendation": focus.get("recommendation", {})}
         opportunities = [o for o in opportunities if set(o["mechanics"]).intersection(run["new_mechanics"])]
     platforms = landscape.get(
         "target_platforms",
@@ -210,7 +256,7 @@ def build_html(out_path: str) -> str:
         for p in platforms:
             cell = row_data.get(p, {})
             sat = (cell.get("saturation") or "UNKNOWN").upper()
-            if sat == "WHITE_SPACE":
+            if sat == "WHITE_SPACE" and p not in excluded:
                 ws_count += 1
             cls = {
                 "WHITE_SPACE": "sat-white",
@@ -222,6 +268,8 @@ def build_html(out_path: str) -> str:
                 "EMERGING": "刚冒头",
                 "SATURATED": "红海饱和",
             }.get(sat, "待核查")
+            if p in excluded:
+                cls, label_cn = "sat-unknown", "观察 · 不计分"
             note = cell.get("evidence_note", "")
             examples = " · ".join(cell.get("top_existing_examples", []))
             tip = note.split(" [")[0] or "暂无记录"
@@ -239,7 +287,7 @@ def build_html(out_path: str) -> str:
             f'<tr id="{html.escape(mid)}">'
             f'<td class="mech-col"><strong>{html.escape(mid)}</strong><div class="mech-name">{html.escape(m.get("name", ""))}</div></td>'
             f'{"".join(cells)}'
-            f'<td class="ws-score"><strong>{ws_count}/{len(platforms)}</strong></td>'
+            f'<td class="ws-score"><strong>{ws_count}/{len(set(platforms) - excluded)}</strong></td>'
             f"</tr>"
         )
 
@@ -400,6 +448,20 @@ def build_html(out_path: str) -> str:
         </div>"""
         )
 
+    if observations:
+        cand_cards = [
+            f'<article class="cand-card"><h3>{html.escape(o["title"])}</h3>'
+            f'<p>{html.escape(o["text"])}</p></article>' for o in observations
+        ]
+    candidate_section = f"""
+    <section id="candidates">
+      <h2>{"机制互补与 H5 降维观察" if observations else "候选排名"}</h2>
+      <p class="sec-note">{"供 HQ 筛选。以下为设计假设与性能目标，尚未立项或实测。" if observations else "保留初筛五项评分，补入平台空缺度，每项 5 分。同分优先考虑 H5 实现。竞品重合风险以本次复核说明为准。"}</p>
+      <div class="cand-grid">
+        {"".join(cand_cards)}
+      </div>
+    </section>"""
+
     # Skin Bank strip
     skin_cards = []
     for s in skins:
@@ -455,6 +517,11 @@ def build_html(out_path: str) -> str:
     .pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }}
     figure {{ margin: 0; }}
     .pair img {{ width: 100%; max-height: 320px; object-fit: contain; display: block; border-radius: 8px; cursor: zoom-in; }}
+    .comparisons {{ grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 16px; }}
+    .comparisons img {{ height: 215px; background: #090f1d; }}
+    #decisions table {{ min-width: 690px; }}
+    #decisions th:nth-child(5), #decisions td:nth-child(5) {{ min-width: 250px; }}
+    #decisions td:nth-child(4) {{ white-space: nowrap; }}
     figcaption {{ margin-top: 5px; }}
     .lead, .spot, figure {{ min-width: 0; }}
     section {{ margin-bottom: 44px; }}
@@ -554,6 +621,8 @@ def build_html(out_path: str) -> str:
       .lead h2 {{ text-wrap: balance; }}
       h2, .audit h2 {{ font-size: 1.18rem; }}
       .hit-grid, .two-col {{ grid-template-columns: 1fr; }}
+      .comparisons {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }}
+      .comparisons img {{ height: 155px; }}
       .hit-cover, .thumb {{ height: 156px; }}
       .kpi-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }}
       .kpi {{ min-width: 0; padding: 6px; }}
@@ -574,12 +643,13 @@ def build_html(out_path: str) -> str:
         <div class="kpi"><div class="num">{len(hits)}</div><div class="lbl">{'新增爆款档案' if variant_cards else '去重爆款档案'}</div></div>
         <div class="kpi"><div class="num">{len(mechs)}</div><div class="lbl">{'对照机制' if focus.get('matrix_mechanics') else '原子机制卡'}</div></div>
         <div class="kpi"><div class="num">{len(skins)}</div><div class="lbl">原创视觉皮囊</div></div>
-        <div class="kpi"><div class="num">{len(backlog.get("candidates", []))}</div><div class="lbl">组合立项候选</div></div>
+        <div class="kpi"><div class="num">{run["candidate_count"] if observations else len(backlog.get("candidates", []))}</div><div class="lbl">{"判重样本" if observations else "组合立项候选"}</div></div>
       </div>
     </header>
 
     <nav aria-label="报告目录">
-      <a href="#whitespace">平台空缺</a><a href="#candidates">候选排名</a>
+      <a href="#whitespace">平台空缺</a><a href="#candidates">{"降维观察" if observations else "候选排名"}</a>
+      {'<a href="#comparisons">竞品对照</a>' if comparison_html else ''}
       <a href="#hits">实机与视频</a><a href="#skins">视觉主题</a>
       {'<a href="#decisions">判重记录</a>' if run else ''}
       {f'<a href="{html.escape(rel_from_report(run["report"], out_path))}">完整调研与信源 ↗</a>' if focus else ''}
@@ -625,13 +695,8 @@ def build_html(out_path: str) -> str:
       </div>
     </section>
 
-    <section id="candidates">
-      <h2>候选排名</h2>
-      <p class="sec-note">保留初筛五项评分，补入平台空缺度，每项 5 分。同分优先考虑 H5 实现。竞品重合风险以本次复核说明为准。</p>
-      <div class="cand-grid">
-        {"".join(cand_cards)}
-      </div>
-    </section>
+    {comparison_html}
+    {'' if observations else candidate_section}
 
     <section id="skins">
       <h2>原创视觉主题</h2>
@@ -640,6 +705,7 @@ def build_html(out_path: str) -> str:
       </div>
     </section>
     {render_dedup(run, out_path, hits)}
+    {candidate_section if observations else ''}
   </div>
 
   <dialog id="lightbox" aria-label="调研详情">

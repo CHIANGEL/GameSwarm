@@ -1,0 +1,24 @@
+id: M019
+slug: shootable-gate
+name: 先射击改门，过线结算
+role: target_priority
+source_hits:
+- H019
+core_rule: 命中改变前方门的有符号数值，横移决定哪些门能吃到火力，只有跨过所选门才兑现。射击箱子、清路与抬门值争用同一段时间。
+dopamine_triggers:
+- 负门转正
+- 爆桶补枪
+- 火力随人数铺宽
+tension_levers:
+- 抢枪会漏怪
+- 擦到扣人门
+- 强敌压缩射击窗口
+combinatorial_hooks:
+  can_be_input_for:
+  - M010 (先改可选项再按过线顺序结算)
+  can_be_combined_with:
+  - M015 (打空碰钉后，折射路径只有补盘才恢复)
+h5_implementation_notes:
+  renderer: Canvas 2D / swept segments
+  solver_friendly: true
+  notes: 按 deltaTime 积分前进距离，比较子弹到达、门过线、桶碎裂三个时间戳。规定同刻判定顺序，双门边界只结算一次。记录投入命中数和兑现差值，检查分散火力能否无代价通吃。

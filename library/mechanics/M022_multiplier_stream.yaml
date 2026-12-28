@@ -1,0 +1,24 @@
+id: M022
+slug: multiplier-stream
+name: 持续发兵、过门分流与据点攻守
+role: flow_control
+source_hits:
+- H022
+core_rule: 炮口留在后场，连续射出的队列独立前进。每批穿门时复制，遇敌抵消，余量攻塔。横移只改变后续批次，薄弱一路需在前线告急前补兵。
+dopamine_triggers:
+- 串门分裂
+- 反推敌潮
+- 拔掉据点
+tension_levers:
+- 在途延迟
+- 移动门错位
+- 弱线崩溃
+combinatorial_hooks:
+  can_be_input_for:
+  - M016 (调整局部增幅格，让相邻通道争同一加成)
+  can_be_combined_with:
+  - M010 (串门顺序决定出兵数量)
+h5_implementation_notes:
+  renderer: Canvas 2D / batched flow
+  solver_friendly: true
+  notes: 按 deltaTime 与发射频率生成有时间戳的批次，穿门只触发一次。分线汇总数量、保留到达时间，显示层限量实例化。对照逐兵模拟，验证交叉口守恒和改道延迟。

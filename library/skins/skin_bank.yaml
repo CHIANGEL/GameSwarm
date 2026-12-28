@@ -160,3 +160,43 @@ skins:
     replaces: 英文字母钉与多层木板
     why_it_works: 从 Word Jam 的多目标框提取需求差异。揭开上层后下层纹样补全，适合展示年前贴窗花的前后变化，海外首轮不依赖汉字识别。
     palette: "#AE2528 #FFD465 #E7CB9F #FFFAE9 #4B3233"
+
+  - id: S018
+    slug: sunbeam-soda
+    name: 太阳汽水厂 (Sunbeam Soda)
+    target_market: global
+    visual_style: 钴蓝瓶盖、柠黄装瓶轨道、珊瑚色漏气阀，泡沫喷头由短管换成旋转花洒
+    audio_vibe: 瓶塞弹响、气泡变密、满瓶碰杯
+    replaces: 武器、负数门和弹药箱
+    why_it_works: 缩口裂瓶和鼓胀满瓶区分扣量与增量。M019 每发补一格压力，跨零时阀瓣翻面，圆柱与圆环即可拼出。
+    palette: "#163B86 #FFE04A #F66050 #F9F5E9 #4BACDD"
+
+  - id: S019
+    slug: tin-comet-post
+    name: 发条彗星邮局 (Tin Comet Post)
+    target_market: global
+    visual_style: 靛紫夜空、奶白搪瓷邮船、橙色磁环，侧翼由单槽变成折扇形多槽
+    audio_vibe: 发条卡位、盖邮戳、双翼连续弹开
+    replaces: 枪管、枪件、终点靶墙
+    why_it_works: M020 让每个信筒口对应一条发射线，终点每击开一排信箱就飞出一片星邮票。重复几何搭配小图集即可。
+    palette: "#292354 #FFF2D2 #FD8939 #BA93FC #519BED"
+
+  - id: S020
+    slug: puffball-orchard
+    name: 绒球果园 (Puffball Orchard)
+    target_market: global
+    visual_style: 赤陶色果园、白耳绒球车、紫色果冻团与高出树梢的条纹种子旗，三行树冠留出等宽视线
+    audio_vibe: 果核轻弹、果冻颤音、布袋收紧
+    replaces: 尸群、残骸和有限弹药
+    why_it_works: M021 的余弹直接挂在车尾。果冻前摇会鼓起，树后能先看到双耳。旗标高于遮挡，远处仍能判断是否绕去补给。
+    palette: "#733A31 #F79559 #F9E6A3 #8044BC #83B946"
+
+  - id: S021
+    slug: brass-beetle-yard
+    name: 黄铜甲虫车场 (Brass Beetle Yard)
+    target_market: global
+    visual_style: 午夜蓝道岔、铜色蒸汽甲虫、覆雪锅炉站，分岔齿轮按倍率显示两瓣或三瓣叶片
+    audio_vibe: 道岔拨片、车轮成串滚动、锅炉放气
+    replaces: 炮口、兵流、倍门和据点
+    why_it_works: M022 把发射改作放车，转向时旧车仍走旧轨。车壳只需实例化一套，站台缺口和蒸汽柱高度显示哪路急需支援。
+    palette: "#182F4C #D9883D #F5CB6C #E6F0FB #DE526D"

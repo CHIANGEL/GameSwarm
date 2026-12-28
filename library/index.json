@@ -220,6 +220,71 @@
       ],
       "h5_tech": "Canvas 2D / distance constraint",
       "file": "library/mechanics/M018_swing_release.yaml"
+    },
+    {
+      "id": "M019",
+      "slug": "shootable-gate",
+      "name": "先射击改门，过线结算",
+      "role": "target_priority",
+      "description": "命中改变前方门的有符号数值，横移决定哪些门能吃到火力，只有跨过所选门才兑现。射击箱子、清路与抬门值争用同一段时间。",
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "h5_tech": "Canvas 2D / swept segments",
+      "file": "library/mechanics/M019_shootable_gate.yaml"
+    },
+    {
+      "id": "M020",
+      "slug": "runner-weapon-tier",
+      "name": "行进中换装与火力升阶",
+      "role": "growth_loop",
+      "description": "沿途击穿门锁或取得部件，累计进度跨档后当场改变武器外形与命中能力。新档位应能影响下一目标的可达距离、射速或覆盖宽度。",
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "damage-gate",
+        "fire-rate",
+        "visible-upgrade"
+      ],
+      "h5_tech": "Three.js instancing / Canvas 2D",
+      "file": "library/mechanics/M020_runner_weapon_tier.yaml"
+    },
+    {
+      "id": "M021",
+      "slug": "ammo-route",
+      "name": "强制前进中的绕行与耗弹开路",
+      "role": "survival_budget",
+      "description": "前进不可长期暂停。可横移绕开威胁，也可花有限弹药打开直路，补给位于偏离安全路线的位置。下一段能否开路取决于此刻是否留弹。",
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "last-shot"
+      ],
+      "h5_tech": "Canvas 2D / depth projection",
+      "file": "library/mechanics/M021_ammo_route.yaml"
+    },
+    {
+      "id": "M022",
+      "slug": "multiplier-stream",
+      "name": "持续发兵、过门分流与据点攻守",
+      "role": "flow_control",
+      "description": "炮口留在后场，连续射出的队列独立前进。每批穿门时复制，遇敌抵消，余量攻塔。横移只改变后续批次，薄弱一路需在前线告急前补兵。",
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "h5_tech": "Canvas 2D / batched flow",
+      "file": "library/mechanics/M022_multiplier_stream.yaml"
     }
   ],
   "hits": [
@@ -1270,6 +1335,445 @@
         ]
       },
       "file": "library/hits/H018_stickman_hook.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H019",
+      "title": "Last War: Survival · Frontline Breakthrough",
+      "aliases": [
+        "Last War: Survival",
+        "前线突围",
+        "前線突破"
+      ],
+      "slug": "last-war-frontline",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "core_loop_fingerprint": "横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮",
+      "juice_hooks": [
+        "负门转正",
+        "爆桶补枪",
+        "火力随人数铺宽"
+      ],
+      "tension_hooks": [
+        "抢枪会漏怪",
+        "擦到扣人门",
+        "强敌压缩射击窗口"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay"
+      ],
+      "region_origin": "overseas",
+      "genre": "gate-shooter",
+      "variants": [
+        "向末日开炮 · 头像桶让当前阵容改变打桶次序。归到抢靶一侧，未证实所有版本都能射翻负门。",
+        "Lane Clash · 两道各司一职，离开防线多打一发的代价可以直接数出来。",
+        "Escuadrón Infinito · 十进位合兵改变临界人数的价值，选择小加法也可能提前升阶。",
+        "Real War: Not Fake · 预览的双门随火力左右扩缩，右侧 −11 缩至 −1，左侧 +2 扩到 +18。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H019/cover.jpg",
+        "screenshots": [
+          "library/media/H019/screen_1.jpg",
+          "library/media/H019/screen_2.jpg"
+        ],
+        "playable_url": "https://apps.apple.com/us/app/last-war-survival/id6448786147",
+        "playable_label": "原作 · iOS 安装",
+        "demo_video_url": "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4",
+        "sources": [
+          {
+            "label": "同类试玩 · Lane Clash",
+            "url": "https://laylapadang12.itch.io/lane-clash"
+          },
+          {
+            "label": "App Store · 图标与移动原作",
+            "url": "https://apps.apple.com/us/app/last-war-survival/id6448786147"
+          },
+          {
+            "label": "玩家逐关实录 · 第 36 关",
+            "url": "https://yayakona.blog/lastwar-survival/frontline-breakthrough/"
+          },
+          {
+            "label": "Google Play · 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.fun.lastwar.gp&hl=en&gl=US"
+          },
+          {
+            "label": "枪桶与兵桶 · 第 40 关",
+            "url": "https://fortniteinsider.com/last-war-frontline-breakthrough-level-40-walkthrough-guide/"
+          },
+          {
+            "label": "另一路实机演示",
+            "url": "https://www.youtube.com/watch?v=IlAa0Jj8cOg"
+          },
+          {
+            "label": "前线关卡 · 抢靶与擦边风险",
+            "url": "https://www.lastwartutorial.com/operation-falcon-frontline-breakthrough-wallkthrough-videos/"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ac/63/92/ac639204-6da4-43cc-7955-6893c5243633/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4",
+          "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H019/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ac/63/92/ac639204-6da4-43cc-7955-6893c5243633/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "6ea21b815657cef8f87a3a933718681be1fffa96ddaa9199eae85edb0e8a8dc1"
+          },
+          {
+            "file": "library/media/H019/screen_1.jpg",
+            "source_url": "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4",
+            "caption": "第 36 关约 6.5 秒。中央红门 −1，远处右门仍为负值；左侧士兵桶与中间枪桶并列。",
+            "size": [
+              886,
+              1920
+            ],
+            "sha256": "6f6f044f33890578113d84451016ff939088c1836d74b22e0918a8606acea4a5",
+            "at_seconds_approx": 6.5
+          },
+          {
+            "file": "library/media/H019/screen_2.jpg",
+            "source_url": "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4",
+            "caption": "同关约 7.5 秒。中央门已变蓝 +5，右门仍为红色。",
+            "size": [
+              886,
+              1920
+            ],
+            "sha256": "013806b69011bf7e16549d51a6af49a64bcb0151586796eb3402e420ba483e60",
+            "at_seconds_approx": 7.5
+          }
+        ]
+      },
+      "file": "library/hits/H019_last_war_frontline.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H020",
+      "title": "Weapon Craft Run",
+      "aliases": [],
+      "slug": "weapon-craft-run",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "damage-gate",
+        "fire-rate",
+        "visible-upgrade"
+      ],
+      "core_loop_fingerprint": "沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励",
+      "juice_hooks": [
+        "枪身换阶",
+        "弹幕变密",
+        "阶梯连破"
+      ],
+      "tension_hooks": [
+        "门锁耐久",
+        "射程不足",
+        "绕路错失装填"
+      ],
+      "platforms": [
+        "appstore"
+      ],
+      "region_origin": "overseas",
+      "genre": "weapon-runner",
+      "variants": [
+        "Gun Strike Runner · 成套零件让下一件的边际收益依赖手中已有部件，不能推定自由拼装位置。",
+        "Weapon Evolution · 正负年份允许退阶，守住现有档位和追高倍率要权衡。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H020/cover.jpg",
+        "screenshots": [
+          "library/media/H020/screen_1.jpg",
+          "library/media/H020/screen_2.jpg"
+        ],
+        "playable_url": "https://apps.apple.com/us/app/weapon-craft-run/id1672925980",
+        "playable_label": "原作 · iOS 安装",
+        "demo_video_url": "https://www.youtube.com/watch?v=cY1k17jDyQw",
+        "sources": [
+          {
+            "label": "同类试玩 · Gun Strike Runner",
+            "url": "https://www.crazygames.com/game/gun-strike-runner"
+          },
+          {
+            "label": "App Store · iPad 实机界面与玩法",
+            "url": "https://apps.apple.com/us/app/weapon-craft-run/id1672925980"
+          },
+          {
+            "label": "关卡视频目录",
+            "url": "https://appsmenow.com/walkthrough/187199-weapon-craft-run"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/5d/f9/cc5df9b8-9390-ab14-a035-f49a85ed0261/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource116/v4/f5/1e/d4/f51ed461-cc7d-e121-0418-c1e9999b20ea/755c0f8c-de49-4468-839c-55ed9724f201_ipad06.png/900x1200bb.jpg",
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource126/v4/10/76/86/1076865f-4f84-8ed8-f795-e57df29f7fb2/2f12d8f9-0f84-42cb-a90b-a3bb1d29b7b4_ipad08.png/900x1200bb.jpg"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H020/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cc/5d/f9/cc5df9b8-9390-ab14-a035-f49a85ed0261/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "0eecae2feb985253a9ed32f225dd5823a805de69952d987c20d9e3149507703f"
+          },
+          {
+            "file": "library/media/H020/screen_1.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource116/v4/f5/1e/d4/f51ed461-cc7d-e121-0418-c1e9999b20ea/755c0f8c-de49-4468-839c-55ed9724f201_ipad06.png/900x1200bb.jpg",
+            "caption": "App Store iPad 官方实机界面截图。Level 101 年份 2302，击碎射速门锁链，前方蓝色 70 HIT 与红色射程 −50 门并列。",
+            "size": [
+              900,
+              1200
+            ],
+            "sha256": "5a4dd67e75be37d698d62e1e11780cd16040146f703ef615f01821b836d58dac"
+          },
+          {
+            "file": "library/media/H020/screen_2.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource126/v4/10/76/86/1076865f-4f84-8ed8-f795-e57df29f7fb2/2f12d8f9-0f84-42cb-a90b-a3bb1d29b7b4_ipad08.png/900x1200bb.jpg",
+            "caption": "App Store iPad 官方实机界面截图。Level 166 年份 2400，阶梯段数值奖励与 +1 YEAR 提示同屏。",
+            "size": [
+              900,
+              1200
+            ],
+            "sha256": "3e1e86ecbedc6d8f0df3ae174d862c7e9d7ca2c8908f276837456f7efffd375e"
+          }
+        ]
+      },
+      "file": "library/hits/H020_weapon_craft_run.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H021",
+      "title": "Into the Dead 2",
+      "aliases": [
+        "勇闯死人谷 2"
+      ],
+      "slug": "into-the-dead-2",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "last-shot"
+      ],
+      "core_loop_fingerprint": "强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围",
+      "juice_hooks": [
+        "贴身穿缝",
+        "最后一发开路",
+        "绿烟补弹"
+      ],
+      "tension_hooks": [
+        "遮挡后藏敌",
+        "弹匣见底",
+        "补给偏离安全路"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay"
+      ],
+      "region_origin": "overseas",
+      "genre": "survival-runner",
+      "variants": [
+        "Zombie Runner · Imagination Studio · 追兵距离把擦碰转为可恢复代价。仅合并追逐压力，未证无人机耗玩家弹药。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H021/cover.jpg",
+        "screenshots": [
+          "library/media/H021/screen_1.jpg",
+          "library/media/H021/screen_2.jpg"
+        ],
+        "playable_url": "https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243",
+        "playable_label": "原作 · iOS 安装",
+        "demo_video_url": "https://www.youtube.com/watch?v=mIYGQuttly8",
+        "sources": [
+          {
+            "label": "同类试玩 · Lab Rat",
+            "url": "https://long-cow.itch.io/lab-rat"
+          },
+          {
+            "label": "App Store · 预览实机帧",
+            "url": "https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243"
+          },
+          {
+            "label": "Google Play · 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.pikpok.dr2.play&hl=en&gl=US"
+          },
+          {
+            "label": "Level Winner · 绿烟与遮挡",
+            "url": "https://www.levelwinner.com/into-the-dead-2-ios-guide-tips-tricks/"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/76/d2/54/76d254d5-8f40-f39e-83a4-b5d0e9c9137e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://apptrailers-ssl.itunes.apple.com/apple-assets-us-std-000001/PurpleVideo128/v4/0d/5f/a2/0d5fa23f-c2cc-8367-dc44-d737d2c3403e/P56011357__AT_video_gr290.mp4",
+          "https://apptrailers-ssl.itunes.apple.com/apple-assets-us-std-000001/PurpleVideo128/v4/0d/5f/a2/0d5fa23f-c2cc-8367-dc44-d737d2c3403e/P56011357__AT_video_gr290.mp4"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H021/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/76/d2/54/76d254d5-8f40-f39e-83a4-b5d0e9c9137e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "46b662d1a8e84ed4fda0e87983f793e01a4bc0112227f15456824645c5e23079"
+          },
+          {
+            "file": "library/media/H021/screen_1.jpg",
+            "source_url": "https://apptrailers-ssl.itunes.apple.com/apple-assets-us-std-000001/PurpleVideo128/v4/0d/5f/a2/0d5fa23f-c2cc-8367-dc44-d737d2c3403e/P56011357__AT_video_gr290.mp4",
+            "caption": "App Store 官方预览实机帧，约 19 秒。地平线两侧都有来敌，枪械与剩余距离、弹药 HUD 同屏。",
+            "size": [
+              1920,
+              886
+            ],
+            "sha256": "111860ca47f5a1a4e84deb4913ca6c4066daad0f1b0b337432d8caabf2440eea",
+            "at_seconds_approx": 19
+          },
+          {
+            "file": "library/media/H021/screen_2.jpg",
+            "source_url": "https://apptrailers-ssl.itunes.apple.com/apple-assets-us-std-000001/PurpleVideo128/v4/0d/5f/a2/0d5fa23f-c2cc-8367-dc44-d737d2c3403e/P56011357__AT_video_gr290.mp4",
+            "caption": "同一预览约 23 秒。雾中近距离交锋，剩弹 HUD 显示 4。",
+            "size": [
+              1920,
+              886
+            ],
+            "sha256": "bd461fe7a50fa2831add939732fe443c9608ebc667d0dfb100786b97876b7808",
+            "at_seconds_approx": 23
+          }
+        ]
+      },
+      "file": "library/hits/H021_into_the_dead_2.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H022",
+      "title": "Mob Control",
+      "aliases": [],
+      "slug": "mob-control",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "core_loop_fingerprint": "持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点",
+      "juice_hooks": [
+        "串门分裂",
+        "反推敌潮",
+        "拔掉据点"
+      ],
+      "tension_hooks": [
+        "在途延迟",
+        "移动门错位",
+        "弱线崩溃"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay",
+        "youtube_playables"
+      ],
+      "region_origin": "overseas",
+      "genre": "crowd-cannon",
+      "variants": [
+        "HOUSE CAT · 乘数会被偷，高倍率路径有时间窗口。动物换皮没有单独计分。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H022/cover.jpg",
+        "screenshots": [
+          "library/media/H022/screen_1.jpg",
+          "library/media/H022/screen_2.jpg"
+        ],
+        "playable_url": "https://apps.apple.com/us/app/mob-control/id1562817072",
+        "playable_label": "原作 · iOS 安装",
+        "demo_video_url": "https://www.youtube.com/watch?v=a0ZAnuuKSTs",
+        "sources": [
+          {
+            "label": "本作网页版 · YouTube 直链，受地区限制",
+            "url": "https://www.youtube.com/playables/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5?hl=en"
+          },
+          {
+            "label": "App Store · 图标与原作",
+            "url": "https://apps.apple.com/us/app/mob-control/id1562817072"
+          },
+          {
+            "label": "AppGet · 实测画面",
+            "url": "https://appget.com/appli/view/77721/"
+          },
+          {
+            "label": "Google Play · 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.vincentb.MobControl&hl=en&gl=US"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8a/cf/89/8acf8961-cb3d-e9be-c768-e5bef09fc1df/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://appget.com/c/wp-content/uploads/2022/11/77721-4.jpg",
+          "https://appget.com/c/wp-content/uploads/2022/11/77721-5.jpg"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H022/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8a/cf/89/8acf8961-cb3d-e9be-c768-e5bef09fc1df/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "73f56526eb901a8ee1050068bb2174bfc3a7ee1d4a30f1c4144b5bbe96b150a0"
+          },
+          {
+            "file": "library/media/H022/screen_1.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2022/11/77721-4.jpg",
+            "caption": "AppGet 实测原图，左右并列。单层 ×2 或 ×6，与串联 ×4、×2 两条路径。",
+            "size": [
+              914,
+              960
+            ],
+            "sha256": "3d6982a55263524b6b2fe35d9d534f1fdaf4233ed8e9dbe7493b4e554c7bc5e2"
+          },
+          {
+            "file": "library/media/H022/screen_2.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2022/11/77721-5.jpg",
+            "caption": "AppGet 实测原图，左右并列。分叉、阻挡和多据点使直冲最高倍率未必划算。",
+            "size": [
+              914,
+              960
+            ],
+            "sha256": "f164428b09694c9ebeaf4081d1c33819201184843e95358635b2f9e6e6b5fffb"
+          }
+        ]
+      },
+      "file": "library/hits/H022_mob_control.md",
       "added_at": "2026-12-28"
     }
   ]

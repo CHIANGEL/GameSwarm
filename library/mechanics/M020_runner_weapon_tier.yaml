@@ -1,0 +1,24 @@
+id: M020
+slug: runner-weapon-tier
+name: 行进中换装与火力升阶
+role: growth_loop
+source_hits:
+- H020
+core_rule: 沿途击穿门锁或取得部件，累计进度跨档后当场改变武器外形与命中能力。新档位应能影响下一目标的可达距离、射速或覆盖宽度。
+dopamine_triggers:
+- 枪身换阶
+- 弹幕变密
+- 阶梯连破
+tension_levers:
+- 门锁耐久
+- 射程不足
+- 绕路错失装填
+combinatorial_hooks:
+  can_be_input_for:
+  - M003 (宽弹清表层，窄弹贯穿弱点)
+  can_be_combined_with:
+  - M006 (配件形状占用背包，换装必须腾位置)
+h5_implementation_notes:
+  renderer: Three.js instancing / Canvas 2D
+  solver_friendly: true
+  notes: 档位表分开记录射程、射击间隔、弹道数与命中体积。按 deltaTime 累加射击时钟，跨档保留已过间隔比例。用同条跑道比较早拿与晚拿的可击碎层数。

@@ -1,0 +1,1039 @@
+{
+  "date": "2026-12-28",
+  "scope": "33 个候选逐条双轮判重。catalog.json 是五站检索池，未把分类、目录命中、对照页或同款跨站链接当作新增候选。",
+  "inputs": "--title 取 title，--mechanics 和 --tags 分别按数组顺序逗号连接，--summary 取 summary。空机制传空串。机制字段为假设的比较对象，最终收录以人工结论为准。",
+  "candidates": [
+    {
+      "id": "R01",
+      "branch": "A",
+      "title": "Last War: Survival · Frontline Breakthrough",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "summary": "横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮",
+      "sources": [
+        "https://apps.apple.com/us/app/last-war-survival/id6448786147",
+        "https://yayakona.blog/lastwar-survival/frontline-breakthrough/",
+        "https://play.google.com/store/apps/details?id=com.fun.lastwar.gp&hl=en&gl=US",
+        "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4",
+        "https://www.lastwartutorial.com/operation-falcon-frontline-breakthrough-wallkthrough-videos/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H019",
+      "reason": "第 36 关同门 −1→+5。接触前能用子弹改写门值，区别于 M010 的既定顺序。"
+    },
+    {
+      "id": "R02",
+      "branch": "B",
+      "title": "Weapon Craft Run",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "damage-gate",
+        "fire-rate",
+        "visible-upgrade"
+      ],
+      "summary": "沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励",
+      "sources": [
+        "https://apps.apple.com/us/app/weapon-craft-run/id1672925980",
+        "https://appsmenow.com/walkthrough/187199-weapon-craft-run",
+        "https://www.youtube.com/watch?v=cY1k17jDyQw"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H020",
+      "reason": "同一段路上前一次换装改变下一扇门能挨几发，区别于 M006 的波前摆放。"
+    },
+    {
+      "id": "R03",
+      "branch": "C",
+      "title": "Into the Dead 2",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "last-shot"
+      ],
+      "summary": "强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围",
+      "sources": [
+        "https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243",
+        "https://play.google.com/store/apps/details?id=com.pikpok.dr2.play&hl=en&gl=US",
+        "https://www.levelwinner.com/into-the-dead-2-ios-guide-tips-tricks/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H021",
+      "reason": "路径和弹药能互换，伸手拿补给的路线本身有危险。原作是连续横移。"
+    },
+    {
+      "id": "R04",
+      "branch": "D",
+      "title": "Mob Control",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "summary": "持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点",
+      "sources": [
+        "https://apps.apple.com/us/app/mob-control/id1562817072",
+        "https://appget.com/appli/view/77721/",
+        "https://play.google.com/store/apps/details?id=com.vincentb.MobControl&hl=en&gl=US",
+        "https://playablesradar.com/game/mob-control-html5"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H022",
+      "reason": "炮手留后，发出的队列在途。改瞄只能改变后续流量，必须提前补弱线。"
+    },
+    {
+      "id": "R05",
+      "branch": "A",
+      "title": "向末日开炮",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "squad-growth",
+        "barrel-priority",
+        "hero-skill"
+      ],
+      "summary": "横移选择增兵或打破指定英雄头像桶，把火力导向对应技能再突破尸潮",
+      "sources": [
+        "https://www.gamewower.com/2026/09/66137/",
+        "https://www.sohu.com/a/1061887185_121119410",
+        "https://youcloud.com/report/s/MhMaNoj/",
+        "https://www.douyin.com/video/7703406243699805440",
+        "https://apps.apple.com/cn/app/id6748045272"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "头像桶让当前阵容改变打桶次序。归到抢靶一侧，未证实所有版本都能射翻负门。"
+    },
+    {
+      "id": "R06",
+      "branch": "A",
+      "title": "Bridge Rush: Zombie Shooter",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "summary": "守桥时横移自动射击，把红门打蓝后增兵，打爆桶拿新枪，清掉尸潮",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.innovationapollo.bridgerush"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "Bridge Shooter 类型的可核样本。桥、枪名和僵尸造型没有增加新决策。"
+    },
+    {
+      "id": "R07",
+      "branch": "A",
+      "title": "Gate Gunners",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "summary": "横移集火把负门打正，开箱从手枪升级到激光，带余兵打首领",
+      "sources": [
+        "https://yaarcade.com/gate-gunners?embed=1"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "−8→+4 和武器箱仍是射门、开箱、清敌三选一。"
+    },
+    {
+      "id": "R08",
+      "branch": "A",
+      "title": "Lane Clash",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "split-defense"
+      ],
+      "summary": "左道打红门翻蓝增兵，右道漏怪会扣兵，必须来回分配自动火力",
+      "sources": [
+        "https://laylapadang12.itch.io/lane-clash"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "两道各司一职，离开防线多打一发的代价可以直接数出来。"
+    },
+    {
+      "id": "R09",
+      "branch": "A",
+      "title": "Escuadrón Infinito",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "mutable-gate",
+        "squad-growth",
+        "rank-fusion",
+        "endless"
+      ],
+      "summary": "射击提高门值再过门，每十名同阶成员升为高阶单位抵御更大尸潮",
+      "sources": [
+        "https://th3wlf.itch.io/escuadron-infinito"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "十进位合兵改变临界人数的价值，选择小加法也可能提前升阶。"
+    },
+    {
+      "id": "R10",
+      "branch": "A",
+      "title": "Squad Rush",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "mutable-gate",
+        "squad-growth",
+        "multiply"
+      ],
+      "summary": "过门加乘兵数，开枪提高正门收益，再清敌推进",
+      "sources": [
+        "https://playablesradar.com/game/squad-rush",
+        "https://www.youtube.com/playables/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "作者说明能射高收益，未证实负转正，增值门已覆盖。"
+    },
+    {
+      "id": "R11",
+      "branch": "A",
+      "title": "Last Mob War",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "mutable-gate",
+        "squad-growth"
+      ],
+      "summary": "单路射门扩队再清尸潮，教程画面显示先射门增兵",
+      "sources": [
+        "https://playablesradar.com/game/last-mob-war",
+        "https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "教程帧可证射门扩队，不把负转正或独立新规则外推给它。"
+    },
+    {
+      "id": "R12",
+      "branch": "A",
+      "title": "Real War: Not Fake",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "barrel-priority",
+        "squad-growth",
+        "mutable-gate"
+      ],
+      "summary": "横移射击改变双门可得兵数和宽度，打穿数字枪箱，扩队迎战首领",
+      "sources": [
+        "https://www.crazygames.com/game/real-war-not-fake-sno",
+        "https://apps.apple.com/us/app/real-war-not-fake/id6753818799",
+        "https://playablesradar.com/game/real-war-not-fake",
+        "https://videos.crazygames.com/real-war-not-fake-sno/2/real-war-not-fake-sno-landscape-611x343_30fps.mp4"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "预览的双门随火力左右扩缩，右侧 −11 缩至 −1，左侧 +2 扩到 +18。"
+    },
+    {
+      "id": "R13",
+      "branch": "A",
+      "title": "Age of Origins",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "ad-creative",
+        "arithmetic-gate",
+        "lane-choice"
+      ],
+      "summary": "广告用加一门引导选道，商店还展示建城与塔防",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.camelgames.aoz",
+        "https://www.admapix.com/blog/ad-intelligence/age-of-origins-ad-strategy"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "广告拆解可证 +1 车道。未核射击改门，不能以买量片另建一档。"
+    },
+    {
+      "id": "R14",
+      "branch": "A",
+      "title": "Evony: The King’s Return",
+      "mechanics": [],
+      "tags": [
+        "ad-creative",
+        "rolling-barrels",
+        "target-order"
+      ],
+      "summary": "射击带数字的滚桶解围，主产品经营城池",
+      "sources": [
+        "https://www.asa.org.uk/rulings/top-games-inc-a23-1213924-top-games-inc.html",
+        "https://apps.apple.com/cy/app/evony/id1098157959"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "ASA 比对证实有相似小关。滚桶本身不能证明射门，亦不能代表整款产品。"
+    },
+    {
+      "id": "R15",
+      "branch": "A",
+      "title": "Top War: Battle Game · Guard the Bridge",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "lane-aim",
+        "mutable-gate",
+        "squad-growth"
+      ],
+      "summary": "守桥选加法或乘法门并射击蓝门增值，避开红门",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.topwar.gp",
+        "https://www.aayyy.com/top-war/war-guard-bridge-how-to-shoot-gates/"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "二级攻略只支持提高蓝门收益，证据弱，未见新增取舍。"
+    },
+    {
+      "id": "R16",
+      "branch": "A",
+      "title": "Arrow Fest",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "collision-attrition",
+        "arrow-volley"
+      ],
+      "summary": "拖动箭群穿固定门扩增，消耗箭矢消灭沿途目标",
+      "sources": [
+        "https://apps.apple.com/us/app/arrow-fest/id1569353501"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "箭数代替人头，仍为固定算术门。只复用 M010 的顺序计算。"
+    },
+    {
+      "id": "R17",
+      "branch": "B",
+      "title": "Guns Guns Guns",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "income-choice",
+        "visible-upgrade",
+        "monster-finish"
+      ],
+      "summary": "选加乘路径赚钱，路上刀变长枪，终点瞄射怪物",
+      "sources": [
+        "https://poki.com/en/g/guns-guns-guns",
+        "https://v.poki-cdn.com/46a6ae77-295c-4459-8a85-9d539ddcc866/thumbnail.3x3.h264.mp4"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H020",
+      "reason": "Poki 预览可见刀与长枪切换。单靠外形变化和关底打怪未引入新的操作约束。"
+    },
+    {
+      "id": "R18",
+      "branch": "B",
+      "title": "Gun Strike Runner",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "visible-upgrade",
+        "merge-parts",
+        "obstacle-fire"
+      ],
+      "summary": "跑射清障，合并枪件增强火力，再突破更强目标",
+      "sources": [
+        "https://www.crazygames.com/game/gun-strike-runner"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H020",
+      "reason": "成套零件让下一件的边际收益依赖手中已有部件，不能推定自由拼装位置。"
+    },
+    {
+      "id": "R19",
+      "branch": "B",
+      "title": "Weapon Evolution",
+      "mechanics": [
+        "M020",
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "arithmetic-gate",
+        "visible-upgrade",
+        "year-gate"
+      ],
+      "summary": "穿门加乘年代从木棍进阶到未来武器，红门使其倒退，终点按年代争倍率",
+      "sources": [
+        "https://www.games-kids.com/game/38843/weapon-evolution.html"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H020",
+      "reason": "正负年份允许退阶，守住现有档位和追高倍率要权衡。"
+    },
+    {
+      "id": "R20",
+      "branch": "B",
+      "title": "Gun Sprint",
+      "mechanics": [],
+      "tags": [
+        "timed-tap",
+        "recoil",
+        "rotation",
+        "aim"
+      ],
+      "summary": "按枪口转角点射，以反冲翻枪前进，兼顾命中与高度",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.kayac.rungun",
+        "https://www.crazygames.com/game/gun-blast",
+        "https://poki.com/en/g/recoil"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "反冲是独立输入，不能并入武器成长。已有多站近邻，本轮仅留作操作对照。"
+    },
+    {
+      "id": "R21",
+      "branch": "C",
+      "title": "Zombie Tsunami",
+      "mechanics": [],
+      "tags": [
+        "one-touch",
+        "crowd-growth",
+        "obstacle-threshold"
+      ],
+      "summary": "单键跳跃，感染行人扩群，撞开车辆再继续壮大",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=net.mobigame.zombietsunami"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "横向带队过障，无射击弹药取舍。尸潮是玩家一侧。"
+    },
+    {
+      "id": "R22",
+      "branch": "C",
+      "title": "Zombie Rush",
+      "mechanics": [],
+      "tags": [
+        "auto-fire",
+        "free-movement",
+        "wave-survival"
+      ],
+      "summary": "自由走位让英雄自动射击，逐波成长应对尸群",
+      "sources": [
+        "https://poki.com/en/g/zombie-rush"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "自由场地刷波，移动不受强制前进约束。题材命中，规则未命中。"
+    },
+    {
+      "id": "R23",
+      "branch": "C",
+      "title": "Zombie Runner · Imagination Studio",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "three-lane",
+        "chaser",
+        "drone"
+      ],
+      "summary": "三道滑动跳障，碰撞使追兵迫近，选择无人机或主动冲刺拉开距离",
+      "sources": [
+        "https://imagination-studio.itch.io/zombie-runner"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H021",
+      "reason": "追兵距离把擦碰转为可恢复代价。仅合并追逐压力，未证无人机耗玩家弹药。"
+    },
+    {
+      "id": "R24",
+      "branch": "C",
+      "title": "AI Uprising: Last Escape",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "lane-switch"
+      ],
+      "summary": "变道躲墙，消耗弹药射击无人机，沿途拾取补给继续逃生",
+      "sources": [
+        "https://sathiskumarravichandran.itch.io/ai-uprising-last-escape"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H021",
+      "reason": "同是换道省弹与补给压力。替换追击物和离散化道路不单开主档。"
+    },
+    {
+      "id": "R25",
+      "branch": "D",
+      "title": "Count Masters: Stickman Games",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition"
+      ],
+      "summary": "拖动人群经固定倍率门扩大人数，躲障抵扣敌军，再闯关底",
+      "sources": [
+        "https://www.crazygames.com/game/count-masters-stickman-games"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "静态门算术已有 M010 可复用，不能改写门值，也不控制持续发兵。"
+    },
+    {
+      "id": "R26",
+      "branch": "D",
+      "title": "Count Control Legends",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition"
+      ],
+      "summary": "横移穿加乘除门增兵，避开障碍以人数抵消对手",
+      "sources": [
+        "https://poki.com/en/g/count-control-legends",
+        "https://playablesradar.com/game/count-control-legends"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "与 Count Masters 同一固定门骨架。跨站出现只算一次。"
+    },
+    {
+      "id": "R27",
+      "branch": "D",
+      "title": "Count War",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition",
+        "weapon-pickup"
+      ],
+      "summary": "带队过倍率门增兵，捡武器扫清对面尸群",
+      "sources": [
+        "https://poki.com/en/g/count-war"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "在固定门上叠拾枪，未证可投资改门值或分流发兵。"
+    },
+    {
+      "id": "R28",
+      "branch": "D",
+      "title": "HOUSE CAT",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "multiplier-theft"
+      ],
+      "summary": "屋顶移位发猫，经倍门攻入鸽舍，抢在鸽子偷倍率前调整路线",
+      "sources": [
+        "https://housecat-game.itch.io/house-cat"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H022",
+      "reason": "乘数会被偷，高倍率路径有时间窗口。动物换皮没有单独计分。"
+    },
+    {
+      "id": "R29",
+      "branch": "D",
+      "title": "SUPERHOT",
+      "mechanics": [],
+      "tags": [
+        "move-time",
+        "bullet-time",
+        "projectile-dodge"
+      ],
+      "summary": "自身移动带动世界时间，停步观察弹道再取枪闪避",
+      "sources": [
+        "https://store.steampowered.com/app/322500/SUPERHOT/",
+        "https://poki.com/en/g/superhot-prototype",
+        "https://www.crazygames.com/game/time-shooter-2"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "移动控制时间可拆用，原型已上 Poki，直接照搬还会消掉强制推进压力。"
+    },
+    {
+      "id": "R30",
+      "branch": "D",
+      "title": "Ricochet Ranger",
+      "mechanics": [],
+      "tags": [
+        "single-projectile",
+        "redirect",
+        "wall-bounce"
+      ],
+      "summary": "场上只许一发子弹，利用反弹和重定向穿透多个目标",
+      "sources": [
+        "https://store.steampowered.com/app/1671180/Ricochet_Ranger/"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "小型独立作品可借一弹在途的约束，缺少本专题走廊实证，留作迁移观察。"
+    },
+    {
+      "id": "R31",
+      "branch": "A",
+      "title": "Crowd Rush",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth"
+      ],
+      "summary": "横移引导弹流，射击把红门打成蓝门，过门增兵继续打敌人",
+      "sources": [
+        "https://poki.com/en/g/crowd-rush",
+        "https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "Poki 原站预览连续帧 −20→−11→+3→+81，命中改门骨架。巫师题材不另建档。"
+    },
+    {
+      "id": "R32",
+      "branch": "D",
+      "title": "Mob Rush",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "summary": "横移炮口把兵流送入乘数门，沿障碍分流，冲破敌方防线摧毁基地",
+      "sources": [
+        "https://www.crazygames.com/game/mob-rush",
+        "https://videos.crazygames.com/mob-rush/1/mob-rush-landscape-611x343_30fps.mp4",
+        "https://iwin.com/games/mob-rush"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H022",
+      "reason": "站内预览可见后方炮口与 ×2 分流攻塔，弯路改变布景，未核新增规则。"
+    },
+    {
+      "id": "R33",
+      "branch": "C",
+      "title": "Zombie Lane",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition",
+        "auto-fire"
+      ],
+      "summary": "自动射击，过门救人换武器，主动空袭对付尸潮，再守住终点",
+      "sources": [
+        "https://www.crazygames.com/game/zombie-lane",
+        "https://videos.crazygames.com/zombie-lane/1ef8a9ce-f00c-4d94-af3c-a9c0664b7c8a/zombie-lane-landscape-611x343_30fps.mp4"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "固定门加自动开火与空袭，缺少省弹绕路和冒险补弹这对取舍。"
+    }
+  ],
+  "domestic_charts": [
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=wechat&chart=popular",
+      "status": 200,
+      "utc": "2026-12-28T13:50:21Z",
+      "rows": 100,
+      "query": "向末日开炮|左右移动打僵尸|最后一战|通道突围|奔跑|跑酷|僵尸|枪神|火力|冲锋|枪战|末日|突围|突击",
+      "matches": [
+        {
+          "rank": 6,
+          "name": "向末日开炮",
+          "publisher": "海南易多量科技有限公司",
+          "external_id": "wx6d939b5e0a7dd630",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "rank": 28,
+          "name": "火线精英：突围",
+          "publisher": "厦门游戏之家科技有限公司",
+          "external_id": "wx75b91709a0e6fe67",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "rank": 48,
+          "name": "向僵尸开炮",
+          "publisher": "海南盛昌网络科技有限公司",
+          "external_id": "wx31a9c726536cdacc",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "rank": 57,
+          "name": "汤姆猫跑酷",
+          "publisher": "浙江金科汤姆猫文化产业股份有限公司",
+          "external_id": "wx69a8ae4f56406913",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "rank": 75,
+          "name": "地铁跑酷",
+          "publisher": "深圳市创梦天地科技有限公司",
+          "external_id": "wx6003cd3bbeb50e2a",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        }
+      ]
+    },
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=wechat&chart=play",
+      "status": 200,
+      "utc": "2026-12-28T13:50:21Z",
+      "rows": 100,
+      "query": "向末日开炮|左右移动打僵尸|最后一战|通道突围|奔跑|跑酷|僵尸|枪神|火力|冲锋|枪战|末日|突围|突击",
+      "matches": [
+        {
+          "rank": 67,
+          "name": "眼力突围",
+          "publisher": "长沙指创网络科技有限公司",
+          "external_id": "wxd7eb4ab5bfa66786",
+          "fetched_at": "2026-12-28T02:05:43.157259Z"
+        }
+      ]
+    },
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=douyin&chart=popular",
+      "status": 200,
+      "utc": "2026-12-28T13:50:21Z",
+      "rows": 98,
+      "query": "向末日开炮|左右移动打僵尸|最后一战|通道突围|奔跑|跑酷|僵尸|枪神|火力|冲锋|枪战|末日|突围|突击",
+      "matches": [
+        {
+          "rank": 9,
+          "name": "向僵尸开炮",
+          "publisher": "海南盛昌网络科技有限公司",
+          "external_id": "tt704406f9ef7450b207",
+          "fetched_at": "2026-12-28T02:08:12.914795Z"
+        },
+        {
+          "rank": 89,
+          "name": "火线精英：突围",
+          "publisher": "厦门游戏之家科技有限公司",
+          "external_id": "tt530e25b3cd76d38807",
+          "fetched_at": "2026-12-28T02:08:12.914795Z"
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "observed_at_utc": "2026-12-28",
+    "scope": "商店整款产品；iTunes Search 美区 ratingCount 计评分次数，Google Play 下载为公开展示下限，均不可当作单模式活跃、留存或营收。",
+    "titles": {
+      "lw": {
+        "apple_us": {
+          "url": "https://itunes.apple.com/search?term=Last+War+Survival&entity=software&country=us&limit=4",
+          "artistName": "FUNFLY PTE. LTD.",
+          "trackId": 6448786147,
+          "trackName": "Last War:Survival",
+          "version": "1.0.375",
+          "averageUserRating": 4.73791,
+          "userRatingCount": 454035
+        },
+        "google_play": {
+          "url": "https://play.google.com/store/apps/details?id=com.fun.lastwar.gp&hl=en&gl=US",
+          "downloads": "100M+"
+        }
+      },
+      "wc": {
+        "apple_us": {
+          "url": "https://itunes.apple.com/search?term=Weapon+Craft+Run&entity=software&country=us&limit=4",
+          "artistName": "Rollic Games",
+          "trackId": 1672925980,
+          "trackName": "Weapon Craft Run",
+          "version": "2.9.0",
+          "averageUserRating": 4.36852,
+          "userRatingCount": 38250
+        }
+      },
+      "id": {
+        "apple_us": {
+          "url": "https://itunes.apple.com/search?term=Into+the+Dead+2&entity=software&country=us&limit=4",
+          "artistName": "PikPok",
+          "trackId": 1151220243,
+          "trackName": "Into the Dead 2: Zombie Killer",
+          "version": "1.89.1",
+          "averageUserRating": 4.75305,
+          "userRatingCount": 114749
+        },
+        "google_play": {
+          "url": "https://play.google.com/store/apps/details?id=com.pikpok.dr2.play&hl=en&gl=US",
+          "downloads": "10M+"
+        }
+      },
+      "mc": {
+        "apple_us": {
+          "url": "https://itunes.apple.com/search?term=Mob+Control&entity=software&country=us&limit=4",
+          "artistName": "Voodoo",
+          "trackId": 1562817072,
+          "trackName": "Mob Control",
+          "version": "3.27.0",
+          "averageUserRating": 4.55494,
+          "userRatingCount": 501503
+        },
+        "google_play": {
+          "url": "https://play.google.com/store/apps/details?id=com.vincentb.MobControl&hl=en&gl=US",
+          "downloads": "100M+"
+        }
+      },
+      "sh": {
+        "steam": {
+          "url": "https://store.steampowered.com/api/appdetails?appids=322500&cc=us&l=en",
+          "recommendations": {
+            "total": 28023
+          }
+        }
+      }
+    }
+  },
+  "catalog": "catalog.json",
+  "competitive_images": [
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/crowd-rush-19.jpg",
+      "caption": "Poki · Crowd Rush，箭雨下的红门 −20",
+      "url": "https://poki.com/en/g/crowd-rush",
+      "image_url": "https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4",
+      "at_seconds_approx": 3.08,
+      "sha256": "81b2361c0decd30197d259c228c634cb5dc24956bd9896ab90bb5b26a9187b80"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/crowd-rush-21.jpg",
+      "caption": "同一扇门，箭击后仍为红色 −11",
+      "url": "https://poki.com/en/g/crowd-rush",
+      "image_url": "https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4",
+      "at_seconds_approx": 3.42,
+      "sha256": "1b129a5556970e5fb3dad62c802545405997f2ed12799f699d1dda6ceaf35dd0"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/crowd-rush-22.jpg",
+      "caption": "同一路段，蓝门 +3",
+      "url": "https://poki.com/en/g/crowd-rush",
+      "image_url": "https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4",
+      "at_seconds_approx": 3.58,
+      "sha256": "cc146a240f9924c100553052e7435082c8b891c388225e78e19ac4a67b59351d"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/crowd-rush-29.jpg",
+      "caption": "冲过门时，队伍结算 +81",
+      "url": "https://poki.com/en/g/crowd-rush",
+      "image_url": "https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4",
+      "at_seconds_approx": 4.75,
+      "sha256": "165db653a381d8f21cd786556ad599e7826392e0518dc1238a232327a1b86e2f"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/guns-guns-guns-03.jpg",
+      "caption": "Guns Guns Guns · 起步持刀，前方有加乘门",
+      "url": "https://poki.com/en/g/guns-guns-guns",
+      "image_url": "https://v.poki-cdn.com/46a6ae77-295c-4459-8a85-9d539ddcc866/thumbnail.3x3.h264.mp4",
+      "at_seconds_approx": 0.42,
+      "sha256": "2194e5eff898f9098c5f1a6d54d86965a36237ba8df66f9d5fb5d5e608802963"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/guns-guns-guns-08.jpg",
+      "caption": "同一预览 · 经过收益门后切换成长枪",
+      "url": "https://poki.com/en/g/guns-guns-guns",
+      "image_url": "https://v.poki-cdn.com/46a6ae77-295c-4459-8a85-9d539ddcc866/thumbnail.3x3.h264.mp4",
+      "at_seconds_approx": 1.25,
+      "sha256": "985b9e1fa3b519f83b9d496d58046185de05d179c46ed915e301861f9f8a95c6"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/real-05.jpg",
+      "caption": "CrazyGames · 左 +2、右 −11，旁边还有 206 耐久的武器",
+      "url": "https://www.crazygames.com/game/real-war-not-fake-sno",
+      "image_url": "https://videos.crazygames.com/real-war-not-fake-sno/2/real-war-not-fake-sno-landscape-611x343_30fps.mp4",
+      "at_seconds_approx": 0.9,
+      "sha256": "0e8bcc97ecc0344515a52f254608848508c08513cb9e3d417b169bd18fe2517f"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/real-09.jpg",
+      "caption": "同一关 · 蓝门扩张，右门只剩 −1，武器仍为 206",
+      "url": "https://www.crazygames.com/game/real-war-not-fake-sno",
+      "image_url": "https://videos.crazygames.com/real-war-not-fake-sno/2/real-war-not-fake-sno-landscape-611x343_30fps.mp4",
+      "at_seconds_approx": 1.7,
+      "sha256": "b3b7f62c0e3f48c204a68ca20af35986d721da83af75ce5953aaf9665984697d"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/mob-rush-06.jpg",
+      "caption": "Mob Rush · 炮口在后，倍门与折线挡板分流",
+      "url": "https://www.crazygames.com/game/mob-rush",
+      "image_url": "https://videos.crazygames.com/mob-rush/1/mob-rush-landscape-611x343_30fps.mp4",
+      "at_seconds_approx": 5.5,
+      "sha256": "057b91d5ea3c805d1268102089dcd6af2651dcfdeff1d5fa607c6ff88fac8077"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/zombie-lane-04.jpg",
+      "caption": "Zombie Lane · 左右 +5 门与前方 −1、+2",
+      "url": "https://www.crazygames.com/game/zombie-lane",
+      "image_url": "https://videos.crazygames.com/zombie-lane/1ef8a9ce-f00c-4d94-af3c-a9c0664b7c8a/zombie-lane-landscape-611x343_30fps.mp4",
+      "at_seconds_approx": 3.5,
+      "sha256": "f930920e84d4393958c07fb0f76dc4f8f75db4e54bc2d66be042803c739f7d0e"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/gun-strike-runner-07.jpg",
+      "caption": "Gun Strike Runner · 途中有坦克奖励与红色障碍",
+      "url": "https://www.crazygames.com/game/gun-strike-runner",
+      "image_url": "https://videos.crazygames.com/gun-strike-runner/1/gun-strike-runner-landscape-611x343_30fps.mp4",
+      "at_seconds_approx": 6.5,
+      "sha256": "00e7dfdf2a21b48c65d4e0cfd27a242bbad5468e11016ea1ebf758f288c97fa2"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/last-mob-war.webp",
+      "caption": "Last Mob War · 教程明示射门增兵",
+      "url": "https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en",
+      "image_url": "https://playablesradar.com/shots/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha-1.webp?v=716bed",
+      "sha256": "0ce82a88eeb386063db3da3cd4cd0ea00602bdea8c7e8f8fa7a2ef745f18de70",
+      "radar": "https://playablesradar.com/game/last-mob-war"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/count-control-legends.webp",
+      "caption": "Count Control Legends · ×2 与 +35 的静态比较",
+      "url": "https://www.youtube.com/playables/UgkxOzCqYcuqt3FGPAJSEVMRRPk1EZHAL6mD?hl=en",
+      "image_url": "https://playablesradar.com/shots/UgkxOzCqYcuqt3FGPAJSEVMRRPk1EZHAL6mD-1.webp?v=925406",
+      "sha256": "4cb217d272839857270962467ef5baf84f3c687041d30ed33f7bb6b6e74f9ff4",
+      "radar": "https://playablesradar.com/game/count-control-legends"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/shooting-master-craft-the-gun3.webp",
+      "caption": "Shooting Master · 射速门、终点线与数字墙",
+      "url": "https://www.youtube.com/playables/Ugkx1jJ_3sD5rsjQrblHkdfKY9Z7qvUyYaXn?hl=en",
+      "image_url": "https://playablesradar.com/shots/Ugkx1jJ_3sD5rsjQrblHkdfKY9Z7qvUyYaXn-3.webp?v=50f6bc",
+      "sha256": "03db5afa276ced75c247969f5c17aeacb9815e7e5c98e73219e08cf3578bacba",
+      "radar": "https://playablesradar.com/game/shooting-master-craft-the-gun"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/mob-control-html5.webp",
+      "caption": "Mob Control HTML5 · 炮口与两扇倍门",
+      "url": "https://www.youtube.com/playables/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5?hl=en",
+      "image_url": "https://playablesradar.com/shots/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5-1.webp?v=7e3161",
+      "sha256": "014259a3698c5cd8601ff0bdf73c3b99a10ef486d8f8feebbb0f0a8f2c7df37b",
+      "radar": "https://playablesradar.com/game/mob-control-html5"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/squad-rush.webp",
+      "caption": "Squad Rush · 武器提示与正负门同屏",
+      "url": "https://www.youtube.com/playables/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi?hl=en",
+      "image_url": "https://playablesradar.com/shots/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi-1.webp?v=667d83",
+      "sha256": "565da56019add9e2a0b4576a52b093440e9b4842a4740e3cad62c3df7ca7f634",
+      "radar": "https://playablesradar.com/game/squad-rush"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/merge-shoot-run.webp",
+      "caption": "Merge Shoot Run! · 多色兵种分列射击",
+      "url": "https://www.youtube.com/playables/UgkxFuolPoGXX3VlBiWvkEQ1sjhKyrScjVJU?hl=en",
+      "image_url": "https://playablesradar.com/shots/UgkxFuolPoGXX3VlBiWvkEQ1sjhKyrScjVJU-1.webp?v=123af7",
+      "sha256": "ecb6e23960f654edbfd7af0d54354c3d0465077153f37654d11b832916e38c22",
+      "radar": "https://playablesradar.com/game/merge-shoot-run"
+    },
+    {
+      "path": "library/reports/2026-12-28_corridor_evidence/1.png",
+      "caption": "向末日开炮 · 开场与负值挡板、两只奖励桶",
+      "url": "https://www.gamewower.com/2026/09/66137/",
+      "image_url": "https://www.gamewower.com/wp-content/uploads/2026/09/2026090302401059.png",
+      "sha256": "04e90ae223c843d4dc350d5066977c545ef93ff016b41b5556b784648635a482"
+    }
+  ],
+  "provenance": "Poki、CrazyGames 原站预览按标注近似秒数取帧。YouTube 图取自 Radar 对应直链截图。微信图为媒体原图。仅供内部调研，严禁进入发行包。"
+}

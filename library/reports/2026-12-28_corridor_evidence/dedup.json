@@ -1,0 +1,4509 @@
+{
+  "base_commit": "14adfe4482c197f4bb36237fdf11f1ac87495107",
+  "script": "scripts/vault_dedup.py",
+  "method": "按 samples.json 的原始输入顺序传 --title、--mechanics、--tags、--summary 和 --json，多个字段用英文逗号连接。第一轮读基线。第二轮用 --index 指向基线临时副本，每项在加入自身前查，仅按先后追加 ACCEPT_NEW 的四组 matching_fields。记录两轮完整 JSON、人工处置和依据。score/nearest/verdict 为第二轮。",
+  "matching_fields": [
+    {
+      "id": "H019",
+      "title": "Last War: Survival · Frontline Breakthrough",
+      "aliases": [
+        "Last War: Survival",
+        "前线突围",
+        "前線突破"
+      ],
+      "slug": "last-war-frontline",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "core_loop_fingerprint": "横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮",
+      "juice_hooks": [
+        "负门转正",
+        "爆桶补枪",
+        "火力随人数铺宽"
+      ],
+      "tension_hooks": [
+        "抢枪会漏怪",
+        "擦到扣人门",
+        "强敌压缩射击窗口"
+      ]
+    },
+    {
+      "id": "H020",
+      "title": "Weapon Craft Run",
+      "aliases": [],
+      "slug": "weapon-craft-run",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "damage-gate",
+        "fire-rate",
+        "visible-upgrade"
+      ],
+      "core_loop_fingerprint": "沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励",
+      "juice_hooks": [
+        "枪身换阶",
+        "弹幕变密",
+        "阶梯连破"
+      ],
+      "tension_hooks": [
+        "门锁耐久",
+        "射程不足",
+        "绕路错失装填"
+      ]
+    },
+    {
+      "id": "H021",
+      "title": "Into the Dead 2",
+      "aliases": [
+        "勇闯死人谷 2"
+      ],
+      "slug": "into-the-dead-2",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "last-shot"
+      ],
+      "core_loop_fingerprint": "强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围",
+      "juice_hooks": [
+        "贴身穿缝",
+        "最后一发开路",
+        "绿烟补弹"
+      ],
+      "tension_hooks": [
+        "遮挡后藏敌",
+        "弹匣见底",
+        "补给偏离安全路"
+      ]
+    },
+    {
+      "id": "H022",
+      "title": "Mob Control",
+      "aliases": [],
+      "slug": "mob-control",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "core_loop_fingerprint": "持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点",
+      "juice_hooks": [
+        "串门分裂",
+        "反推敌潮",
+        "拔掉据点"
+      ],
+      "tension_hooks": [
+        "在途延迟",
+        "移动门错位",
+        "弱线崩溃"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "id": "R01",
+      "branch": "A",
+      "title": "Last War: Survival · Frontline Breakthrough",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "summary": "横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮",
+      "sources": [
+        "https://apps.apple.com/us/app/last-war-survival/id6448786147",
+        "https://yayakona.blog/lastwar-survival/frontline-breakthrough/",
+        "https://play.google.com/store/apps/details?id=com.fun.lastwar.gp&hl=en&gl=US",
+        "https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4",
+        "https://www.lastwartutorial.com/operation-falcon-frontline-breakthrough-wallkthrough-videos/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H019",
+      "reason": "第 36 关同门 −1→+5。接触前能用子弹改写门值，区别于 M010 的既定顺序。",
+      "baseline": {
+        "candidate": {
+          "title": "Last War: Survival · Frontline Breakthrough",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.092,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.092,
+            "breakdown": {
+              "title_sim": 0.367,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H011",
+            "hit_title": "Single Line Drawing Puzzle",
+            "composite_score": 0.073,
+            "breakdown": {
+              "title_sim": 0.293,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.071,
+            "breakdown": {
+              "title_sim": 0.286,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 18,
+      "rolling": {
+        "candidate": {
+          "title": "Last War: Survival · Frontline Breakthrough",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.092,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.092,
+            "breakdown": {
+              "title_sim": 0.367,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H011",
+            "hit_title": "Single Line Drawing Puzzle",
+            "composite_score": 0.073,
+            "breakdown": {
+              "title_sim": 0.293,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.071,
+            "breakdown": {
+              "title_sim": 0.286,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.092,
+      "nearest": "H012",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R02",
+      "branch": "B",
+      "title": "Weapon Craft Run",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "damage-gate",
+        "fire-rate",
+        "visible-upgrade"
+      ],
+      "summary": "沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励",
+      "sources": [
+        "https://apps.apple.com/us/app/weapon-craft-run/id1672925980",
+        "https://appsmenow.com/walkthrough/187199-weapon-craft-run",
+        "https://www.youtube.com/watch?v=cY1k17jDyQw"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H020",
+      "reason": "同一段路上前一次换装改变下一扇门能挨几发，区别于 M006 的波前摆放。",
+      "baseline": {
+        "candidate": {
+          "title": "Weapon Craft Run",
+          "mechanics": [
+            "M020"
+          ],
+          "tags": [
+            "damage-gate",
+            "fire-rate",
+            "forward-run",
+            "visible-upgrade",
+            "weapon-tier"
+          ],
+          "summary": "沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.103,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.387,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.378,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 19,
+      "rolling": {
+        "candidate": {
+          "title": "Weapon Craft Run",
+          "mechanics": [
+            "M020"
+          ],
+          "tags": [
+            "damage-gate",
+            "fire-rate",
+            "forward-run",
+            "visible-upgrade",
+            "weapon-tier"
+          ],
+          "summary": "沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.113,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.113,
+            "breakdown": {
+              "title_sim": 0.353,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.387,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.113,
+      "nearest": "H019",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R03",
+      "branch": "C",
+      "title": "Into the Dead 2",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "last-shot"
+      ],
+      "summary": "强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围",
+      "sources": [
+        "https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243",
+        "https://play.google.com/store/apps/details?id=com.pikpok.dr2.play&hl=en&gl=US",
+        "https://www.levelwinner.com/into-the-dead-2-ios-guide-tips-tricks/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H021",
+      "reason": "路径和弹药能互换，伸手拿补给的路线本身有危险。原作是连续横移。",
+      "baseline": {
+        "candidate": {
+          "title": "Into the Dead 2",
+          "mechanics": [
+            "M021"
+          ],
+          "tags": [
+            "forced-motion",
+            "last-shot",
+            "limited-ammo",
+            "route-choice",
+            "supply-cache"
+          ],
+          "summary": "强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.138,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.138,
+            "breakdown": {
+              "title_sim": 0.545,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.13,
+            "breakdown": {
+              "title_sim": 0.519,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.117,
+            "breakdown": {
+              "title_sim": 0.467,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 20,
+      "rolling": {
+        "candidate": {
+          "title": "Into the Dead 2",
+          "mechanics": [
+            "M021"
+          ],
+          "tags": [
+            "forced-motion",
+            "last-shot",
+            "limited-ammo",
+            "route-choice",
+            "supply-cache"
+          ],
+          "summary": "强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.138,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.138,
+            "breakdown": {
+              "title_sim": 0.545,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.13,
+            "breakdown": {
+              "title_sim": 0.519,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.117,
+            "breakdown": {
+              "title_sim": 0.467,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.138,
+      "nearest": "H016",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R04",
+      "branch": "D",
+      "title": "Mob Control",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "summary": "持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点",
+      "sources": [
+        "https://apps.apple.com/us/app/mob-control/id1562817072",
+        "https://appget.com/appli/view/77721/",
+        "https://play.google.com/store/apps/details?id=com.vincentb.MobControl&hl=en&gl=US",
+        "https://playablesradar.com/game/mob-control-html5"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H022",
+      "reason": "炮手留后，发出的队列在途。改瞄只能改变后续流量，必须提前补弱线。",
+      "baseline": {
+        "candidate": {
+          "title": "Mob Control",
+          "mechanics": [
+            "M022"
+          ],
+          "tags": [
+            "base-assault",
+            "continuous-fire",
+            "flow-split",
+            "moving-target",
+            "multiplier-gate"
+          ],
+          "summary": "持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.115,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.455,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 21,
+      "rolling": {
+        "candidate": {
+          "title": "Mob Control",
+          "mechanics": [
+            "M022"
+          ],
+          "tags": [
+            "base-assault",
+            "continuous-fire",
+            "flow-split",
+            "moving-target",
+            "multiplier-gate"
+          ],
+          "summary": "持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.115,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.455,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.115,
+      "nearest": "H015",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R05",
+      "branch": "A",
+      "title": "向末日开炮",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "squad-growth",
+        "barrel-priority",
+        "hero-skill"
+      ],
+      "summary": "横移选择增兵或打破指定英雄头像桶，把火力导向对应技能再突破尸潮",
+      "sources": [
+        "https://www.gamewower.com/2026/09/66137/",
+        "https://www.sohu.com/a/1061887185_121119410",
+        "https://youcloud.com/report/s/MhMaNoj/",
+        "https://www.douyin.com/video/7703406243699805440",
+        "https://apps.apple.com/cn/app/id6748045272"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "头像桶让当前阵容改变打桶次序。归到抢靶一侧，未证实所有版本都能射翻负门。",
+      "baseline": {
+        "candidate": {
+          "title": "向末日开炮",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "barrel-priority",
+            "forward-run",
+            "hero-skill",
+            "lane-aim",
+            "squad-growth"
+          ],
+          "summary": "横移选择增兵或打破指定英雄头像桶，把火力导向对应技能再突破尸潮"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.039,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.039,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.002,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.001,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.009
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "向末日开炮",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "barrel-priority",
+            "forward-run",
+            "hero-skill",
+            "lane-aim",
+            "squad-growth"
+          ],
+          "summary": "横移选择增兵或打破指定英雄头像桶，把火力导向对应技能再突破尸潮"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.571,
+              "text_jaccard": 0.039
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.039,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.028,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R06",
+      "branch": "A",
+      "title": "Bridge Rush: Zombie Shooter",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "summary": "守桥时横移自动射击，把红门打蓝后增兵，打爆桶拿新枪，清掉尸潮",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.innovationapollo.bridgerush"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "Bridge Shooter 类型的可核样本。桥、枪名和僵尸造型没有增加新决策。",
+      "baseline": {
+        "candidate": {
+          "title": "Bridge Rush: Zombie Shooter",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "守桥时横移自动射击，把红门打蓝后增兵，打爆桶拿新枪，清掉尸潮"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.107,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.327,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.081,
+            "breakdown": {
+              "title_sim": 0.326,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Bridge Rush: Zombie Shooter",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "守桥时横移自动射击，把红门打蓝后增兵，打爆桶拿新枪，清掉尸潮"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.186,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 1.0,
+              "text_jaccard": 0.052
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.327,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R07",
+      "branch": "A",
+      "title": "Gate Gunners",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "barrel-priority"
+      ],
+      "summary": "横移集火把负门打正，开箱从手枪升级到激光，带余兵打首领",
+      "sources": [
+        "https://yaarcade.com/gate-gunners?embed=1"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "−8→+4 和武器箱仍是射门、开箱、清敌三选一。",
+      "baseline": {
+        "candidate": {
+          "title": "Gate Gunners",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移集火把负门打正，开箱从手枪升级到激光，带余兵打首领"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.118,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.118,
+            "breakdown": {
+              "title_sim": 0.471,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Gate Gunners",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移集火把负门打正，开箱从手枪升级到激光，带余兵打首领"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 1.0,
+              "text_jaccard": 0.043
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.118,
+            "breakdown": {
+              "title_sim": 0.471,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.114,
+            "breakdown": {
+              "title_sim": 0.357,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R08",
+      "branch": "A",
+      "title": "Lane Clash",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth",
+        "split-defense"
+      ],
+      "summary": "左道打红门翻蓝增兵，右道漏怪会扣兵，必须来回分配自动火力",
+      "sources": [
+        "https://laylapadang12.itch.io/lane-clash"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "两道各司一职，离开防线多打一发的代价可以直接数出来。",
+      "baseline": {
+        "candidate": {
+          "title": "Lane Clash",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "lane-aim",
+            "mutable-gate",
+            "split-defense",
+            "squad-growth"
+          ],
+          "summary": "左道打红门翻蓝增兵，右道漏怪会扣兵，必须来回分配自动火力"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.119,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.389,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Lane Clash",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "lane-aim",
+            "mutable-gate",
+            "split-defense",
+            "squad-growth"
+          ],
+          "summary": "左道打红门翻蓝增兵，右道漏怪会扣兵，必须来回分配自动火力"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.269,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.571,
+              "text_jaccard": 0.042
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R09",
+      "branch": "A",
+      "title": "Escuadrón Infinito",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "mutable-gate",
+        "squad-growth",
+        "rank-fusion",
+        "endless"
+      ],
+      "summary": "射击提高门值再过门，每十名同阶成员升为高阶单位抵御更大尸潮",
+      "sources": [
+        "https://th3wlf.itch.io/escuadron-infinito"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "十进位合兵改变临界人数的价值，选择小加法也可能提前升阶。",
+      "baseline": {
+        "candidate": {
+          "title": "Escuadrón Infinito",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "endless",
+            "forward-run",
+            "mutable-gate",
+            "rank-fusion",
+            "squad-growth"
+          ],
+          "summary": "射击提高门值再过门，每十名同阶成员升为高阶单位抵御更大尸潮"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.1,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.387,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.087,
+            "breakdown": {
+              "title_sim": 0.343,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Escuadrón Infinito",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "endless",
+            "forward-run",
+            "mutable-gate",
+            "rank-fusion",
+            "squad-growth"
+          ],
+          "summary": "射击提高门值再过门，每十名同阶成员升为高阶单位抵御更大尸潮"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.53,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.53,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.375,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.101,
+            "breakdown": {
+              "title_sim": 0.294,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.53,
+      "nearest": "H019",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R10",
+      "branch": "A",
+      "title": "Squad Rush",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "mutable-gate",
+        "squad-growth",
+        "multiply"
+      ],
+      "summary": "过门加乘兵数，开枪提高正门收益，再清敌推进",
+      "sources": [
+        "https://playablesradar.com/game/squad-rush",
+        "https://www.youtube.com/playables/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "作者说明能射高收益，未证实负转正，增值门已覆盖。",
+      "baseline": {
+        "candidate": {
+          "title": "Squad Rush",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "forward-run",
+            "lane-aim",
+            "multiply",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "过门加乘兵数，开枪提高正门收益，再清敌推进"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.125,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.089,
+            "breakdown": {
+              "title_sim": 0.348,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Squad Rush",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "forward-run",
+            "lane-aim",
+            "multiply",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "过门加乘兵数，开枪提高正门收益，再清敌推进"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.286,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.571,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R11",
+      "branch": "A",
+      "title": "Last Mob War",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "mutable-gate",
+        "squad-growth"
+      ],
+      "summary": "单路射门扩队再清尸潮，教程画面显示先射门增兵",
+      "sources": [
+        "https://playablesradar.com/game/last-mob-war",
+        "https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "教程帧可证射门扩队，不把负转正或独立新规则外推给它。",
+      "baseline": {
+        "candidate": {
+          "title": "Last Mob War",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "单路射门扩队再清尸潮，教程画面显示先射门增兵"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.105,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.105,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.378,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Last Mob War",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "单路射门扩队再清尸潮，教程画面显示先射门增兵"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.552,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.667,
+              "text_jaccard": 0.044
+            }
+          },
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.435,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.106,
+            "breakdown": {
+              "title_sim": 0.286,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.024
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R12",
+      "branch": "A",
+      "title": "Real War: Not Fake",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "barrel-priority",
+        "squad-growth",
+        "mutable-gate"
+      ],
+      "summary": "横移射击改变双门可得兵数和宽度，打穿数字枪箱，扩队迎战首领",
+      "sources": [
+        "https://www.crazygames.com/game/real-war-not-fake-sno",
+        "https://apps.apple.com/us/app/real-war-not-fake/id6753818799",
+        "https://playablesradar.com/game/real-war-not-fake",
+        "https://videos.crazygames.com/real-war-not-fake-sno/2/real-war-not-fake-sno-landscape-611x343_30fps.mp4"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H019",
+      "reason": "预览的双门随火力左右扩缩，右侧 −11 缩至 −1，左侧 +2 扩到 +18。",
+      "baseline": {
+        "candidate": {
+          "title": "Real War: Not Fake",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移射击改变双门可得兵数和宽度，打穿数字枪箱，扩队迎战首领"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.114,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.114,
+            "breakdown": {
+              "title_sim": 0.457,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Real War: Not Fake",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "barrel-priority",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移射击改变双门可得兵数和宽度，打穿数字枪箱，扩队迎战首领"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.514,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.833,
+              "text_jaccard": 0.03
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.364,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.114,
+            "breakdown": {
+              "title_sim": 0.457,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R13",
+      "branch": "A",
+      "title": "Age of Origins",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "ad-creative",
+        "arithmetic-gate",
+        "lane-choice"
+      ],
+      "summary": "广告用加一门引导选道，商店还展示建城与塔防",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.camelgames.aoz",
+        "https://www.admapix.com/blog/ad-intelligence/age-of-origins-ad-strategy"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "广告拆解可证 +1 车道。未核射击改门，不能以买量片另建一档。",
+      "baseline": {
+        "candidate": {
+          "title": "Age of Origins",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "ad-creative",
+            "arithmetic-gate",
+            "lane-choice"
+          ],
+          "summary": "广告用加一门引导选道，商店还展示建城与塔防"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.398,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.398,
+            "breakdown": {
+              "title_sim": 0.19,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Age of Origins",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "ad-creative",
+            "arithmetic-gate",
+            "lane-choice"
+          ],
+          "summary": "广告用加一门引导选道，商店还展示建城与塔防"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.398,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.398,
+            "breakdown": {
+              "title_sim": 0.19,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.398,
+      "nearest": "H010",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R14",
+      "branch": "A",
+      "title": "Evony: The King’s Return",
+      "mechanics": [],
+      "tags": [
+        "ad-creative",
+        "rolling-barrels",
+        "target-order"
+      ],
+      "summary": "射击带数字的滚桶解围，主产品经营城池",
+      "sources": [
+        "https://www.asa.org.uk/rulings/top-games-inc-a23-1213924-top-games-inc.html",
+        "https://apps.apple.com/cy/app/evony/id1098157959"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "ASA 比对证实有相似小关。滚桶本身不能证明射门，亦不能代表整款产品。",
+      "baseline": {
+        "candidate": {
+          "title": "Evony: The King’s Return",
+          "mechanics": [],
+          "tags": [
+            "ad-creative",
+            "rolling-barrels",
+            "target-order"
+          ],
+          "summary": "射击带数字的滚桶解围，主产品经营城池"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.136,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.136,
+            "breakdown": {
+              "title_sim": 0.537,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.453,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.105,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Evony: The King’s Return",
+          "mechanics": [],
+          "tags": [
+            "ad-creative",
+            "rolling-barrels",
+            "target-order"
+          ],
+          "summary": "射击带数字的滚桶解围，主产品经营城池"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.136,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.136,
+            "breakdown": {
+              "title_sim": 0.537,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.453,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.462,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.136,
+      "nearest": "H016",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R15",
+      "branch": "A",
+      "title": "Top War: Battle Game · Guard the Bridge",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "lane-aim",
+        "mutable-gate",
+        "squad-growth"
+      ],
+      "summary": "守桥选加法或乘法门并射击蓝门增值，避开红门",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.topwar.gp",
+        "https://www.aayyy.com/top-war/war-guard-bridge-how-to-shoot-gates/"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "二级攻略只支持提高蓝门收益，证据弱，未见新增取舍。",
+      "baseline": {
+        "candidate": {
+          "title": "Top War: Battle Game · Guard the Bridge",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "守桥选加法或乘法门并射击蓝门增值，避开红门"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.104,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.408,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.091,
+            "breakdown": {
+              "title_sim": 0.357,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.085,
+            "breakdown": {
+              "title_sim": 0.34,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Top War: Battle Game · Guard the Bridge",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "守桥选加法或乘法门并射击蓝门增值，避开红门"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.45,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.021
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.408,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.091,
+            "breakdown": {
+              "title_sim": 0.357,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R16",
+      "branch": "A",
+      "title": "Arrow Fest",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "collision-attrition",
+        "arrow-volley"
+      ],
+      "summary": "拖动箭群穿固定门扩增，消耗箭矢消灭沿途目标",
+      "sources": [
+        "https://apps.apple.com/us/app/arrow-fest/id1569353501"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "箭数代替人头，仍为固定算术门。只复用 M010 的顺序计算。",
+      "baseline": {
+        "candidate": {
+          "title": "Arrow Fest",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "arrow-volley",
+            "collision-attrition",
+            "forward-run"
+          ],
+          "summary": "拖动箭群穿固定门扩增，消耗箭矢消灭沿途目标"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.438,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.438,
+            "breakdown": {
+              "title_sim": 0.353,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.455,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.089,
+            "breakdown": {
+              "title_sim": 0.348,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Arrow Fest",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "arrow-volley",
+            "collision-attrition",
+            "forward-run"
+          ],
+          "summary": "拖动箭群穿固定门扩增，消耗箭矢消灭沿途目标"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.438,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.438,
+            "breakdown": {
+              "title_sim": 0.353,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.357,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.455,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          }
+        ]
+      },
+      "score": 0.438,
+      "nearest": "H010",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R17",
+      "branch": "B",
+      "title": "Guns Guns Guns",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "income-choice",
+        "visible-upgrade",
+        "monster-finish"
+      ],
+      "summary": "选加乘路径赚钱，路上刀变长枪，终点瞄射怪物",
+      "sources": [
+        "https://poki.com/en/g/guns-guns-guns",
+        "https://v.poki-cdn.com/46a6ae77-295c-4459-8a85-9d539ddcc866/thumbnail.3x3.h264.mp4"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H020",
+      "reason": "Poki 预览可见刀与长枪切换。单靠外形变化和关底打怪未引入新的操作约束。",
+      "baseline": {
+        "candidate": {
+          "title": "Guns Guns Guns",
+          "mechanics": [
+            "M020"
+          ],
+          "tags": [
+            "forward-run",
+            "income-choice",
+            "monster-finish",
+            "visible-upgrade"
+          ],
+          "summary": "选加乘路径赚钱，路上刀变长枪，终点瞄射怪物"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.108,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.108,
+            "breakdown": {
+              "title_sim": 0.432,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.094,
+            "breakdown": {
+              "title_sim": 0.375,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Guns Guns Guns",
+          "mechanics": [
+            "M020"
+          ],
+          "tags": [
+            "forward-run",
+            "income-choice",
+            "monster-finish",
+            "visible-upgrade"
+          ],
+          "summary": "选加乘路径赚钱，路上刀变长枪，终点瞄射怪物"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.455,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.455,
+            "breakdown": {
+              "title_sim": 0.133,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.108,
+            "breakdown": {
+              "title_sim": 0.432,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.094,
+            "breakdown": {
+              "title_sim": 0.375,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.455,
+      "nearest": "H020",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R18",
+      "branch": "B",
+      "title": "Gun Strike Runner",
+      "mechanics": [
+        "M020"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "visible-upgrade",
+        "merge-parts",
+        "obstacle-fire"
+      ],
+      "summary": "跑射清障，合并枪件增强火力，再突破更强目标",
+      "sources": [
+        "https://www.crazygames.com/game/gun-strike-runner"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H020",
+      "reason": "成套零件让下一件的边际收益依赖手中已有部件，不能推定自由拼装位置。",
+      "baseline": {
+        "candidate": {
+          "title": "Gun Strike Runner",
+          "mechanics": [
+            "M020"
+          ],
+          "tags": [
+            "forward-run",
+            "merge-parts",
+            "obstacle-fire",
+            "visible-upgrade",
+            "weapon-tier"
+          ],
+          "summary": "跑射清障，合并枪件增强火力，再突破更强目标"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.102,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.102,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.094,
+            "breakdown": {
+              "title_sim": 0.368,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Gun Strike Runner",
+          "mechanics": [
+            "M020"
+          ],
+          "tags": [
+            "forward-run",
+            "merge-parts",
+            "obstacle-fire",
+            "visible-upgrade",
+            "weapon-tier"
+          ],
+          "summary": "跑射清障，合并枪件增强火力，再突破更强目标"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.563,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.563,
+            "breakdown": {
+              "title_sim": 0.424,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.429,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.343,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.102,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          }
+        ]
+      },
+      "score": 0.563,
+      "nearest": "H020",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R19",
+      "branch": "B",
+      "title": "Weapon Evolution",
+      "mechanics": [
+        "M020",
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "weapon-tier",
+        "arithmetic-gate",
+        "visible-upgrade",
+        "year-gate"
+      ],
+      "summary": "穿门加乘年代从木棍进阶到未来武器，红门使其倒退，终点按年代争倍率",
+      "sources": [
+        "https://www.games-kids.com/game/38843/weapon-evolution.html"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H020",
+      "reason": "正负年份允许退阶，守住现有档位和追高倍率要权衡。",
+      "baseline": {
+        "candidate": {
+          "title": "Weapon Evolution",
+          "mechanics": [
+            "M010",
+            "M020"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "forward-run",
+            "visible-upgrade",
+            "weapon-tier",
+            "year-gate"
+          ],
+          "summary": "穿门加乘年代从木棍进阶到未来武器，红门使其倒退，终点按年代争倍率"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.22,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.22,
+            "breakdown": {
+              "title_sim": 0.174,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.387,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Weapon Evolution",
+          "mechanics": [
+            "M010",
+            "M020"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "forward-run",
+            "visible-upgrade",
+            "weapon-tier",
+            "year-gate"
+          ],
+          "summary": "穿门加乘年代从木棍进阶到未来武器，红门使其倒退，终点按年代争倍率"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.426,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.426,
+            "breakdown": {
+              "title_sim": 0.562,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.429,
+              "text_jaccard": 0.022
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.22,
+            "breakdown": {
+              "title_sim": 0.174,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.426,
+      "nearest": "H020",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R20",
+      "branch": "B",
+      "title": "Gun Sprint",
+      "mechanics": [],
+      "tags": [
+        "timed-tap",
+        "recoil",
+        "rotation",
+        "aim"
+      ],
+      "summary": "按枪口转角点射，以反冲翻枪前进，兼顾命中与高度",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.kayac.rungun",
+        "https://www.crazygames.com/game/gun-blast",
+        "https://poki.com/en/g/recoil"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "反冲是独立输入，不能并入武器成长。已有多站近邻，本轮仅留作操作对照。",
+      "baseline": {
+        "candidate": {
+          "title": "Gun Sprint",
+          "mechanics": [],
+          "tags": [
+            "aim",
+            "recoil",
+            "rotation",
+            "timed-tap"
+          ],
+          "summary": "按枪口转角点射，以反冲翻枪前进，兼顾命中与高度"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.107,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Gun Sprint",
+          "mechanics": [],
+          "tags": [
+            "aim",
+            "recoil",
+            "rotation",
+            "timed-tap"
+          ],
+          "summary": "按枪口转角点射，以反冲翻枪前进，兼顾命中与高度"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.107,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "score": 0.107,
+      "nearest": "H012",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R21",
+      "branch": "C",
+      "title": "Zombie Tsunami",
+      "mechanics": [],
+      "tags": [
+        "one-touch",
+        "crowd-growth",
+        "obstacle-threshold"
+      ],
+      "summary": "单键跳跃，感染行人扩群，撞开车辆再继续壮大",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=net.mobigame.zombietsunami"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "横向带队过障，无射击弹药取舍。尸潮是玩家一侧。",
+      "baseline": {
+        "candidate": {
+          "title": "Zombie Tsunami",
+          "mechanics": [],
+          "tags": [
+            "crowd-growth",
+            "obstacle-threshold",
+            "one-touch"
+          ],
+          "summary": "单键跳跃，感染行人扩群，撞开车辆再继续壮大"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.119,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.412,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Zombie Tsunami",
+          "mechanics": [],
+          "tags": [
+            "crowd-growth",
+            "obstacle-threshold",
+            "one-touch"
+          ],
+          "summary": "单键跳跃，感染行人扩群，撞开车辆再继续壮大"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.119,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.412,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.119,
+      "nearest": "H013",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R22",
+      "branch": "C",
+      "title": "Zombie Rush",
+      "mechanics": [],
+      "tags": [
+        "auto-fire",
+        "free-movement",
+        "wave-survival"
+      ],
+      "summary": "自由走位让英雄自动射击，逐波成长应对尸群",
+      "sources": [
+        "https://poki.com/en/g/zombie-rush"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "自由场地刷波，移动不受强制前进约束。题材命中，规则未命中。",
+      "baseline": {
+        "candidate": {
+          "title": "Zombie Rush",
+          "mechanics": [],
+          "tags": [
+            "auto-fire",
+            "free-movement",
+            "wave-survival"
+          ],
+          "summary": "自由走位让英雄自动射击，逐波成长应对尸群"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.114,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.114,
+            "breakdown": {
+              "title_sim": 0.455,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.087,
+            "breakdown": {
+              "title_sim": 0.348,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Zombie Rush",
+          "mechanics": [],
+          "tags": [
+            "auto-fire",
+            "free-movement",
+            "wave-survival"
+          ],
+          "summary": "自由走位让英雄自动射击，逐波成长应对尸群"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.114,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.114,
+            "breakdown": {
+              "title_sim": 0.455,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.099,
+            "breakdown": {
+              "title_sim": 0.264,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.114,
+      "nearest": "H015",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R23",
+      "branch": "C",
+      "title": "Zombie Runner · Imagination Studio",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "three-lane",
+        "chaser",
+        "drone"
+      ],
+      "summary": "三道滑动跳障，碰撞使追兵迫近，选择无人机或主动冲刺拉开距离",
+      "sources": [
+        "https://imagination-studio.itch.io/zombie-runner"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H021",
+      "reason": "追兵距离把擦碰转为可恢复代价。仅合并追逐压力，未证无人机耗玩家弹药。",
+      "baseline": {
+        "candidate": {
+          "title": "Zombie Runner · Imagination Studio",
+          "mechanics": [
+            "M021"
+          ],
+          "tags": [
+            "chaser",
+            "drone",
+            "forced-motion",
+            "route-choice",
+            "three-lane"
+          ],
+          "summary": "三道滑动跳障，碰撞使追兵迫近，选择无人机或主动冲刺拉开距离"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.093,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H011",
+            "hit_title": "Single Line Drawing Puzzle",
+            "composite_score": 0.093,
+            "breakdown": {
+              "title_sim": 0.367,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.092,
+            "breakdown": {
+              "title_sim": 0.367,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.327,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Zombie Runner · Imagination Studio",
+          "mechanics": [
+            "M021"
+          ],
+          "tags": [
+            "chaser",
+            "drone",
+            "forced-motion",
+            "route-choice",
+            "three-lane"
+          ],
+          "summary": "三道滑动跳障，碰撞使追兵迫近，选择无人机或主动冲刺拉开距离"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.464,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H021",
+            "hit_title": "Into the Dead 2",
+            "composite_score": 0.464,
+            "breakdown": {
+              "title_sim": 0.204,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H011",
+            "hit_title": "Single Line Drawing Puzzle",
+            "composite_score": 0.093,
+            "breakdown": {
+              "title_sim": 0.367,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.092,
+            "breakdown": {
+              "title_sim": 0.367,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.464,
+      "nearest": "H021",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R24",
+      "branch": "C",
+      "title": "AI Uprising: Last Escape",
+      "mechanics": [
+        "M021"
+      ],
+      "tags": [
+        "forced-motion",
+        "route-choice",
+        "limited-ammo",
+        "supply-cache",
+        "lane-switch"
+      ],
+      "summary": "变道躲墙，消耗弹药射击无人机，沿途拾取补给继续逃生",
+      "sources": [
+        "https://sathiskumarravichandran.itch.io/ai-uprising-last-escape"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H021",
+      "reason": "同是换道省弹与补给压力。替换追击物和离散化道路不单开主档。",
+      "baseline": {
+        "candidate": {
+          "title": "AI Uprising: Last Escape",
+          "mechanics": [
+            "M021"
+          ],
+          "tags": [
+            "forced-motion",
+            "lane-switch",
+            "limited-ammo",
+            "route-choice",
+            "supply-cache"
+          ],
+          "summary": "变道躲墙，消耗弹药射击无人机，沿途拾取补给继续逃生"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.138,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.138,
+            "breakdown": {
+              "title_sim": 0.545,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.008
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.449,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.412,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "AI Uprising: Last Escape",
+          "mechanics": [
+            "M021"
+          ],
+          "tags": [
+            "forced-motion",
+            "lane-switch",
+            "limited-ammo",
+            "route-choice",
+            "supply-cache"
+          ],
+          "summary": "变道躲墙，消耗弹药射击无人机，沿途拾取补给继续逃生"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H021",
+            "hit_title": "Into the Dead 2",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.263,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.667,
+              "text_jaccard": 0.022
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.138,
+            "breakdown": {
+              "title_sim": 0.545,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.008
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.449,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H021",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R25",
+      "branch": "D",
+      "title": "Count Masters: Stickman Games",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition"
+      ],
+      "summary": "拖动人群经固定倍率门扩大人数，躲障抵扣敌军，再闯关底",
+      "sources": [
+        "https://www.crazygames.com/game/count-masters-stickman-games"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "静态门算术已有 M010 可复用，不能改写门值，也不控制持续发兵。",
+      "baseline": {
+        "candidate": {
+          "title": "Count Masters: Stickman Games",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth"
+          ],
+          "summary": "拖动人群经固定倍率门扩大人数，躲障抵扣敌军，再闯关底"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.366,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.366,
+            "breakdown": {
+              "title_sim": 0.057,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.448,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.439,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Count Masters: Stickman Games",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth"
+          ],
+          "summary": "拖动人群经固定倍率门扩大人数，躲障抵扣敌军，再闯关底"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.366,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.366,
+            "breakdown": {
+              "title_sim": 0.057,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.158,
+            "breakdown": {
+              "title_sim": 0.356,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.042
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.448,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.366,
+      "nearest": "H010",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R26",
+      "branch": "D",
+      "title": "Count Control Legends",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition"
+      ],
+      "summary": "横移穿加乘除门增兵，避开障碍以人数抵消对手",
+      "sources": [
+        "https://poki.com/en/g/count-control-legends",
+        "https://playablesradar.com/game/count-control-legends"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "与 Count Masters 同一固定门骨架。跨站出现只算一次。",
+      "baseline": {
+        "candidate": {
+          "title": "Count Control Legends",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth"
+          ],
+          "summary": "横移穿加乘除门增兵，避开障碍以人数抵消对手"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.404,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.404,
+            "breakdown": {
+              "title_sim": 0.214,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.408,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Count Control Legends",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth"
+          ],
+          "summary": "横移穿加乘除门增兵，避开障碍以人数抵消对手"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.404,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.404,
+            "breakdown": {
+              "title_sim": 0.214,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.157,
+            "breakdown": {
+              "title_sim": 0.359,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.033
+            }
+          },
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.147,
+            "breakdown": {
+              "title_sim": 0.562,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.039
+            }
+          }
+        ]
+      },
+      "score": 0.404,
+      "nearest": "H010",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R27",
+      "branch": "D",
+      "title": "Count War",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition",
+        "weapon-pickup"
+      ],
+      "summary": "带队过倍率门增兵，捡武器扫清对面尸群",
+      "sources": [
+        "https://poki.com/en/g/count-war"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "在固定门上叠拾枪，未证可投资改门值或分流发兵。",
+      "baseline": {
+        "candidate": {
+          "title": "Count War",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth",
+            "weapon-pickup"
+          ],
+          "summary": "带队过倍率门增兵，捡武器扫清对面尸群"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.383,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.383,
+            "breakdown": {
+              "title_sim": 0.125,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Count War",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth",
+            "weapon-pickup"
+          ],
+          "summary": "带队过倍率门增兵，捡武器扫清对面尸群"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.383,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.383,
+            "breakdown": {
+              "title_sim": 0.125,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.155,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.222,
+              "text_jaccard": 0.023
+            }
+          },
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.383,
+      "nearest": "H010",
+      "verdict": "MERGE_VARIANT"
+    },
+    {
+      "id": "R28",
+      "branch": "D",
+      "title": "HOUSE CAT",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "multiplier-theft"
+      ],
+      "summary": "屋顶移位发猫，经倍门攻入鸽舍，抢在鸽子偷倍率前调整路线",
+      "sources": [
+        "https://housecat-game.itch.io/house-cat"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H022",
+      "reason": "乘数会被偷，高倍率路径有时间窗口。动物换皮没有单独计分。",
+      "baseline": {
+        "candidate": {
+          "title": "HOUSE CAT",
+          "mechanics": [
+            "M022"
+          ],
+          "tags": [
+            "base-assault",
+            "flow-split",
+            "multiplier-gate",
+            "multiplier-theft"
+          ],
+          "summary": "屋顶移位发猫，经倍门攻入鸽舍，抢在鸽子偷倍率前调整路线"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.133,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.526,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.008
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.091,
+            "breakdown": {
+              "title_sim": 0.364,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "HOUSE CAT",
+          "mechanics": [
+            "M022"
+          ],
+          "tags": [
+            "base-assault",
+            "flow-split",
+            "multiplier-gate",
+            "multiplier-theft"
+          ],
+          "summary": "屋顶移位发猫，经倍门攻入鸽舍，抢在鸽子偷倍率前调整路线"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.526,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.008
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H022",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R29",
+      "branch": "D",
+      "title": "SUPERHOT",
+      "mechanics": [],
+      "tags": [
+        "move-time",
+        "bullet-time",
+        "projectile-dodge"
+      ],
+      "summary": "自身移动带动世界时间，停步观察弹道再取枪闪避",
+      "sources": [
+        "https://store.steampowered.com/app/322500/SUPERHOT/",
+        "https://poki.com/en/g/superhot-prototype",
+        "https://www.crazygames.com/game/time-shooter-2"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "移动控制时间可拆用，原型已上 Poki，直接照搬还会消掉强制推进压力。",
+      "baseline": {
+        "candidate": {
+          "title": "SUPERHOT",
+          "mechanics": [],
+          "tags": [
+            "bullet-time",
+            "move-time",
+            "projectile-dodge"
+          ],
+          "summary": "自身移动带动世界时间，停步观察弹道再取枪闪避"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.107,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "SUPERHOT",
+          "mechanics": [],
+          "tags": [
+            "bullet-time",
+            "move-time",
+            "projectile-dodge"
+          ],
+          "summary": "自身移动带动世界时间，停步观察弹道再取枪闪避"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.107,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.107,
+      "nearest": "H012",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R30",
+      "branch": "D",
+      "title": "Ricochet Ranger",
+      "mechanics": [],
+      "tags": [
+        "single-projectile",
+        "redirect",
+        "wall-bounce"
+      ],
+      "summary": "场上只许一发子弹，利用反弹和重定向穿透多个目标",
+      "sources": [
+        "https://store.steampowered.com/app/1671180/Ricochet_Ranger/"
+      ],
+      "decision": "SCREENED",
+      "hit_id": null,
+      "reason": "小型独立作品可借一弹在途的约束，缺少本专题走廊实证，留作迁移观察。",
+      "baseline": {
+        "candidate": {
+          "title": "Ricochet Ranger",
+          "mechanics": [],
+          "tags": [
+            "redirect",
+            "single-projectile",
+            "wall-bounce"
+          ],
+          "summary": "场上只许一发子弹，利用反弹和重定向穿透多个目标"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.118,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.118,
+            "breakdown": {
+              "title_sim": 0.467,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.106,
+            "breakdown": {
+              "title_sim": 0.424,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.023
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Ricochet Ranger",
+          "mechanics": [],
+          "tags": [
+            "redirect",
+            "single-projectile",
+            "wall-bounce"
+          ],
+          "summary": "场上只许一发子弹，利用反弹和重定向穿透多个目标"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.118,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.118,
+            "breakdown": {
+              "title_sim": 0.467,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.106,
+            "breakdown": {
+              "title_sim": 0.424,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.023
+            }
+          }
+        ]
+      },
+      "score": 0.118,
+      "nearest": "H005",
+      "verdict": "ACCEPT_NEW"
+    },
+    {
+      "id": "R31",
+      "branch": "A",
+      "title": "Crowd Rush",
+      "mechanics": [
+        "M019"
+      ],
+      "tags": [
+        "forward-run",
+        "lane-aim",
+        "auto-fire",
+        "mutable-gate",
+        "squad-growth"
+      ],
+      "summary": "横移引导弹流，射击把红门打成蓝门，过门增兵继续打敌人",
+      "sources": [
+        "https://poki.com/en/g/crowd-rush",
+        "https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H019",
+      "reason": "Poki 原站预览连续帧 −20→−11→+3→+81，命中改门骨架。巫师题材不另建档。",
+      "baseline": {
+        "candidate": {
+          "title": "Crowd Rush",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移引导弹流，射击把红门打成蓝门，过门增兵继续打敌人"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.119,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.088,
+            "breakdown": {
+              "title_sim": 0.353,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Crowd Rush",
+          "mechanics": [
+            "M019"
+          ],
+          "tags": [
+            "auto-fire",
+            "forward-run",
+            "lane-aim",
+            "mutable-gate",
+            "squad-growth"
+          ],
+          "summary": "横移引导弹流，射击把红门打成蓝门，过门增兵继续打敌人"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.231,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.833,
+              "text_jaccard": 0.054
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.124,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "nearest": "H019",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R32",
+      "branch": "D",
+      "title": "Mob Rush",
+      "mechanics": [
+        "M022"
+      ],
+      "tags": [
+        "continuous-fire",
+        "multiplier-gate",
+        "base-assault",
+        "flow-split",
+        "moving-target"
+      ],
+      "summary": "横移炮口把兵流送入乘数门，沿障碍分流，冲破敌方防线摧毁基地",
+      "sources": [
+        "https://www.crazygames.com/game/mob-rush",
+        "https://videos.crazygames.com/mob-rush/1/mob-rush-landscape-611x343_30fps.mp4",
+        "https://iwin.com/games/mob-rush"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H022",
+      "reason": "站内预览可见后方炮口与 ×2 分流攻塔，弯路改变布景，未核新增规则。",
+      "baseline": {
+        "candidate": {
+          "title": "Mob Rush",
+          "mechanics": [
+            "M022"
+          ],
+          "tags": [
+            "base-assault",
+            "continuous-fire",
+            "flow-split",
+            "moving-target",
+            "multiplier-gate"
+          ],
+          "summary": "横移炮口把兵流送入乘数门，沿障碍分流，冲破敌方防线摧毁基地"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.107,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Mob Rush",
+          "mechanics": [
+            "M022"
+          ],
+          "tags": [
+            "base-assault",
+            "continuous-fire",
+            "flow-split",
+            "moving-target",
+            "multiplier-gate"
+          ],
+          "summary": "横移炮口把兵流送入乘数门，沿障碍分流，冲破敌方防线摧毁基地"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.745,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.745,
+            "breakdown": {
+              "title_sim": 0.526,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 1.0,
+              "text_jaccard": 0.09
+            }
+          },
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.745,
+      "nearest": "H022",
+      "verdict": "REJECT"
+    },
+    {
+      "id": "R33",
+      "branch": "C",
+      "title": "Zombie Lane",
+      "mechanics": [
+        "M010"
+      ],
+      "tags": [
+        "forward-run",
+        "arithmetic-gate",
+        "squad-growth",
+        "collision-attrition",
+        "auto-fire"
+      ],
+      "summary": "自动射击，过门救人换武器，主动空袭对付尸潮，再守住终点",
+      "sources": [
+        "https://www.crazygames.com/game/zombie-lane",
+        "https://videos.crazygames.com/zombie-lane/1ef8a9ce-f00c-4d94-af3c-a9c0664b7c8a/zombie-lane-landscape-611x343_30fps.mp4"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "固定门加自动开火与空袭，缺少省弹绕路和冒险补弹这对取舍。",
+      "baseline": {
+        "candidate": {
+          "title": "Zombie Lane",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "auto-fire",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth"
+          ],
+          "summary": "自动射击，过门救人换武器，主动空袭对付尸潮，再守住终点"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.435,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.435,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling_index_size": 22,
+      "rolling": {
+        "candidate": {
+          "title": "Zombie Lane",
+          "mechanics": [
+            "M010"
+          ],
+          "tags": [
+            "arithmetic-gate",
+            "auto-fire",
+            "collision-attrition",
+            "forward-run",
+            "squad-growth"
+          ],
+          "summary": "自动射击，过门救人换武器，主动空袭对付尸潮，再守住终点"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.435,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.435,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.166,
+            "breakdown": {
+              "title_sim": 0.276,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.375,
+              "text_jaccard": 0.021
+            }
+          },
+          {
+            "hit_id": "H020",
+            "hit_title": "Weapon Craft Run",
+            "composite_score": 0.102,
+            "breakdown": {
+              "title_sim": 0.296,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.435,
+      "nearest": "H010",
+      "verdict": "MERGE_VARIANT"
+    }
+  ],
+  "counts": {
+    "baseline": {
+      "ACCEPT_NEW": 27,
+      "MERGE_VARIANT": 6
+    },
+    "rolling": {
+      "ACCEPT_NEW": 10,
+      "REJECT": 12,
+      "MERGE_VARIANT": 11
+    },
+    "decision": {
+      "ACCEPT_NEW": 4,
+      "MERGE_VARIANT": 8,
+      "REJECT": 17,
+      "SCREENED": 4
+    }
+  }
+}

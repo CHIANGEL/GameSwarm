@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameSwarm 走廊射击 · 翻门、换枪与限弹突围可视化报告</title>
+  <style>
+    :root {
+      --bg: #070d1a; --surface: #111b2e; --surface2: #17233b; --border: #253554;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --rose: #fb7185; --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 80px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .kpi-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; min-width: 110px; }
+    .kpi .num { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0 0 18px; font-size: 0.9rem; }
+    nav a { text-decoration: none; }
+    .audit { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: center;
+      padding: 22px; border-radius: 16px; background: linear-gradient(120deg,#0d2e35,#111b2e 70%); border: 1px solid var(--border); margin-bottom: 28px; }
+    .audit h2 { margin: 12px 0 0; font-size: 1.55rem; }
+    .audit p { color: #d1ddeb; margin: 10px 0; }
+    .audit .muted, .spot p, figcaption { color: #aabbd1; font-size: .85rem; margin-bottom: 0; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    figure { margin: 0; }
+    .pair img { width: 100%; max-height: 320px; object-fit: contain; display: block; border-radius: 8px; cursor: zoom-in; }
+    .comparisons { grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 16px; }
+    .comparisons img { height: 215px; background: #090f1d; }
+    #decisions table { min-width: 690px; }
+    #decisions th:nth-child(5), #decisions td:nth-child(5) { min-width: 250px; }
+    #decisions td:nth-child(4) { white-space: nowrap; }
+    figcaption { margin-top: 5px; }
+    .lead, .spot, figure { min-width: 0; }
+    section { margin-bottom: 44px; }
+    h2 { font-size: 1.35rem; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .sec-note { color: var(--muted); font-size: 0.9rem; margin: -6px 0 16px; }
+    /* Heatmap */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface2); color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .mech-col, #whitespace th:first-child { width: 190px; min-width: 160px; position: sticky; left: 0; background: var(--surface2); }
+    .mech-name { color: var(--muted); font-size: 0.8rem; }
+    .sat-cell { width: 16%; min-width: 142px; padding: 0; }
+    .evidence { display: block; padding: 10px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+    .evidence:hover, .evidence:focus-visible { background: var(--surface2); }
+    .sat-pill::after { content: " ＋"; }
+    .proof { width: min(480px, 82vw); font-size: .95rem; line-height: 1.75; padding: 16px; }
+    .proof a { display: inline-block; padding: 4px 5px; }
+    .proof p { color: #c5d2e0; }
+    .sat-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .sat-white .sat-pill { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .sat-emerging .sat-pill { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .sat-saturated .sat-pill { background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .sat-unknown .sat-pill { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .sat-sub { display: block; font-size: 0.78rem; color: #abbdd2; margin-top: 6px; overflow-wrap: anywhere; }
+    .ws-score { text-align: center; color: var(--green); font-size: 0.95rem; }
+    /* Opp cards */
+    .opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 20px; }
+    .opp-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .opp-card .trap { margin-top: auto; color: #f5d192; }
+    .opp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge-green { background: rgba(52, 211, 153, 0.2); color: var(--green); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .opp-mechs { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+    .opp-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .opp-card p { margin: 0 0 10px; font-size: 0.87rem; color: #cbd5e1; }
+    .opp-platforms { font-size: 0.78rem; color: var(--green); }
+    /* Filter bar */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 600; }
+    .filter-btn.active { background: var(--accent); color: #041220; border-color: var(--accent); }
+    /* Hit cards */
+    .hit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 20px; }
+    .hit-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .hit-media { position: relative; display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; padding: 12px; background: #090f1d; }
+    .hit-cover { width: 100%; height: 200px; object-fit: contain; display: block; cursor: zoom-in; }
+    .hit-cover.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); background: linear-gradient(135deg, #16233d, #0d1629); cursor: default; }
+    .hit-cover.placeholder span { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+    .hit-id-tag { position: absolute; top: 10px; left: 10px; background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px); padding: 3px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.12); }
+    .thumb-strip { display: flex; gap: 6px; min-width: 0; }
+    .thumb { flex: 1; min-width: 0; width: 100%; height: 200px; object-fit: contain; cursor: zoom-in; }
+    .thumb-strip.wide { flex-direction: column; }
+    .wide .thumb { height: 0; min-height: 0; }
+    .hit-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .chip-mech { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .chip-plat { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .hit-body h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    .loop { margin: 0 0 12px; font-size: 0.86rem; color: #cbd5e1; background: var(--surface2); padding: 10px 12px; border-radius: 10px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; font-size: 0.82rem; }
+    .two-col ul { margin: 4px 0 0; padding-left: 16px; color: #cbd5e1; }
+    .mini-head { font-weight: 700; font-size: 0.78rem; }
+    .mini-head.juice { color: var(--green); }
+    .mini-head.tension { color: var(--amber); }
+    .variants { font-size: 0.8rem; color: #cbd5e1; background: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; }
+    .variants ul { margin: 4px 0 0; padding-left: 16px; }
+    .variants summary { cursor: pointer; font-weight: 700; }
+    .action-row { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; }
+    .btn-play { background: var(--accent); color: #041220; }
+    .btn-video { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }
+    .btn-ghost { width: 100%; color: #b4c7df; font-weight: 400; padding: 2px 0; }
+    /* Candidates & Skins */
+    .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+    .cand-card p { margin: 5px 0; }
+    .cand-card small { color: #b8c8dd; }
+    .cand-card, .skin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+    .cand-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .score-pill { font-size: 0.78rem; font-weight: 700; color: var(--green); background: rgba(52, 211, 153, 0.14); padding: 3px 9px; border-radius: 999px; }
+    .formula { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: var(--accent); background: var(--surface2); padding: 8px 10px; border-radius: 9px; margin-bottom: 10px; }
+    .anti-clone { font-size: 0.82rem; color: var(--muted); }
+    .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .skin-card h4 { margin: 0 0 6px; font-size: 0.98rem; }
+    .skin-card p { margin: 0 0 6px; font-size: 0.82rem; color: #cbd5e1; }
+    /* Modal */
+    dialog { color: var(--text); background: var(--surface); padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+    dialog::backdrop { background: rgba(0,0,0,.85); }
+    dialog img { max-width: 86vw; max-height: 76vh; display: block; }
+    dialog iframe { width: min(900px, 86vw); aspect-ratio: 16/9; border: 0; display: block; margin-bottom: 10px; }
+    .modal-close { display: block; margin: 0 0 6px auto; width: auto; padding: 5px 12px; background: var(--surface2); color: var(--text); }
+    @media (max-width: 840px) { .audit { grid-template-columns: 1fr; gap: 16px; } }
+    @media (max-width: 640px) {
+      .wrap { padding: 16px 12px 50px; }
+      .audit { padding: 14px; }
+      h1 { font-size: clamp(1rem, 5vw, 1.4rem); }
+      nav { gap: 8px 12px; font-size: .78rem; }
+      .lead h2 { text-wrap: balance; }
+      h2, .audit h2 { font-size: 1.18rem; }
+      .hit-grid, .two-col { grid-template-columns: 1fr; }
+      .comparisons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .comparisons img { height: 155px; }
+      .hit-cover, .thumb { height: 156px; }
+      .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+      .kpi { min-width: 0; padding: 6px; }
+      .kpi .lbl { font-size: .69rem; }
+      .mech-col, #whitespace th:first-child { min-width: 104px; max-width: 110px; padding: 8px; }
+      .mech-name { font-size: .72rem; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>GameSwarm · 走廊射击 · 翻门、换枪与限弹突围</h1>
+        <p class="subtitle">2026-12-28 调研快照 · 5 个目标平台 · 3 个优先机会</p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="num">4</div><div class="lbl">去重爆款档案</div></div>
+        <div class="kpi"><div class="num">4</div><div class="lbl">原子机制卡</div></div>
+        <div class="kpi"><div class="num">4</div><div class="lbl">原创视觉皮囊</div></div>
+        <div class="kpi"><div class="num">33</div><div class="lbl">判重样本</div></div>
+      </div>
+    </header>
+
+    <nav aria-label="报告目录">
+      <a href="#whitespace">平台空缺</a><a href="#candidates">降维观察</a>
+      <a href="#comparisons">竞品对照</a>
+      <a href="#hits">实机与视频</a><a href="#skins">视觉主题</a>
+      <a href="#decisions">判重记录</a>
+      <a href="2026-12-28_scout_corridor_shooter.md">完整调研与信源 ↗</a>
+    </nav>
+    <section class="audit">
+          <div class="lead">
+            <span class="badge-green">先看 1 秒实机</span>
+            <h2>三站都有射击改门，限弹绕行更值得看。</h2>
+            <p>Poki 的 Crowd Rush 已能把红门射蓝。CrazyGames 和 YouTube 也能核到射门增值。优先看三站未核实的限弹绕行与偏道补给。Poki 另有后置炮口分兵的样本空缺。</p>
+            <a href="#comparisons">查看竞品对照 →</a>
+          </div>
+          <div class="spot">
+            <a href="https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4" target="_blank" rel="noopener">Last War 第 36 关 · 原始录像 ↗</a>
+            <div class="pair"><figure><img class="zoomable" src="../media/H019/screen_1.jpg" alt="约 6.5 秒 · 红门扣 1 人"><figcaption>约 6.5 秒 · 红门扣 1 人</figcaption></figure><figure><img class="zoomable" src="../media/H019/screen_2.jpg" alt="约 7.5 秒 · 蓝门加 5 人"><figcaption>约 7.5 秒 · 蓝门加 5 人</figcaption></figure></div>
+            <p>同一门净改善 6 人。瞄门的这一秒，前方枪桶和兵桶也在接近。</p>
+          </div></section>
+    <section id="whitespace">
+      <h2>优先机会</h2>
+      <div class="opp-grid">
+
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 01</span>
+            <span class="opp-mechs"><a href="#M021">M021</a> · <a href="../mechanics/M003_voxel_cannon_queue.yaml">M003</a></span>
+          </div>
+          <h3>保留最后一发，还是绕路拿补给？</h3>
+          <p>三站均有避障或清尸潮。让最后一发可以提前剥开一列护甲，也可以留下防身。把补给放在多一次换道的位置，路线成本立刻可见。</p>
+          <p class="trap">若自动开火替玩家用完子弹，省弹路线就消失了。</p>
+          <div class="opp-platforms">Poki · CrazyGames · YouTube Playables</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 02</span>
+            <span class="opp-mechs"><a href="#M022">M022</a> · <a href="../mechanics/M016_dice_coverage.yaml">M016</a></span>
+          </div>
+          <h3>看准旧队列抵达时间，再转炮口</h3>
+          <p>Poki 尚未核到完整炮口分兵。让一格增幅只覆盖相邻两路中的一路，追逐倍率会耽搁补防。</p>
+          <p class="trap">CrazyGames 和 YouTube 已有实证。整群过门换皮也无法检验分流。</p>
+          <div class="opp-platforms">Poki</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 03</span>
+            <span class="opp-mechs"><a href="#M019">M019</a> · <a href="../mechanics/M015_peg_refresh.yaml">M015</a> · <a href="../mechanics/M010_ordered_modifiers.yaml">M010</a></span>
+          </div>
+          <h3>把射门成本留到下一段</h3>
+          <p>两站都有能被射高的门。若反射点随命中消耗，这一发抬高加数，也可能打空下一扇乘门前的反射路径。</p>
+          <p class="trap">要让玩家看懂下一枪为何换道，单靠红蓝变色没有新意。</p>
+          <div class="opp-platforms">CrazyGames · Poki</div>
+        </div>
+      </div>
+      <h2>平台空缺矩阵</h2>
+      <p class="sec-note">点格子查看证据与原站。绿色表示样本中未核实完整机制，黄色表示已有少量作品或近邻，红色表示相近玩法反复出现。票数、启动量和下载档各自独立。</p>
+      <p class="sec-note">CrazyGames 英文 5,120 条，Poki 全目录 1,936 条并查射击、枪械、跑酷三类。itch.io 核作者 HTML5 页。Radar 英文 3,581 条，41 次直链访问中 39 页有说明。TikTok 200 项仅供观察，2026-08-28 停收 H5，不计入分母。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>原子机制</th>
+              <th>CrazyGames</th><th>Poki</th><th>itch.io</th><th>YouTube Playables</th><th>TikTok Mini Games</th>
+              <th>样本空缺</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="M019"><td class="mech-col"><strong>M019</strong><div class="mech-name">先射击改门，过线结算</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="站内预览里左门从 +2 到 +18，右门从 −11 到 −1，分界随火力移动。iOS 另明示射击增加奖励。Zombie Lane 为自动射击选门。未据两帧声称同一红门已翻蓝。" aria-label="M019 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Real War: Not Fake · Zombie Lane（近邻）</span></button><template><div class="proof"><h3>M019 · CrazyGames · 刚冒头</h3><strong>先射击改门，过线结算</strong><p>Real War: Not Fake · Zombie Lane（近邻）</p><div>站内预览里左门从 +2 到 +18，右门从 −11 到 −1，分界随火力移动。iOS 另明示射击增加奖励。Zombie Lane 为自动射击选门。未据两帧声称同一红门已翻蓝。 <a target="_blank" rel="noopener" href="https://videos.crazygames.com/real-war-not-fake-sno/2/real-war-not-fake-sno-landscape-611x343_30fps.mp4">实机预览 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/real-war-not-fake-sno">原站 ↗</a> <a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/real-war-not-fake/id6753818799">iOS ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/zombie-lane">近邻 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="原站短片同门 −20→−11→+3→+81，能射翻。Count War 提供捡枪扩队，Count Control Legends 提供固定算术门。普通选门已拥挤，不能宣称首款改门。" aria-label="M019 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Crowd Rush · Count War（近邻）</span></button><template><div class="proof"><h3>M019 · Poki · 刚冒头</h3><strong>先射击改门，过线结算</strong><p>Crowd Rush · Count War（近邻）</p><div>原站短片同门 −20→−11→+3→+81，能射翻。Count War 提供捡枪扩队，Count Control Legends 提供固定算术门。普通选门已拥挤，不能宣称首款改门。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/crowd-rush">原站 ↗</a> <a target="_blank" rel="noopener" href="https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4">连续帧源 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/count-war">捡枪 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/count-control-legends">算术 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="三个 HTML5 作者页均证实射击改门，包括分道漏怪、同阶合兵与四种运算。按重复供给判拥挤，未比较流量。" aria-label="M019 · itch.io · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Lane Clash · Escuadrón Infinito · Escuadrón Pedorro</span></button><template><div class="proof"><h3>M019 · itch.io · 红海饱和</h3><strong>先射击改门，过线结算</strong><p>Lane Clash · Escuadrón Infinito · Escuadrón Pedorro</p><div>三个 HTML5 作者页均证实射击改门，包括分道漏怪、同阶合兵与四种运算。按重复供给判拥挤，未比较流量。 <a target="_blank" rel="noopener" href="https://laylapadang12.itch.io/lane-clash">分道 ↗</a> <a target="_blank" rel="noopener" href="https://th3wlf.itch.io/escuadron-infinito">合兵 ↗</a> <a target="_blank" rel="noopener" href="https://abml93.itch.io/escuadron-pedorro">四则 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="前者明示射击提高正门收益，Radar 提示未在主列表。后者截图教学要求射门扩军。可核改门，未证负转正。" aria-label="M019 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Squad Rush! · Last Mob War</span></button><template><div class="proof"><h3>M019 · YouTube Playables · 刚冒头</h3><strong>先射击改门，过线结算</strong><p>Squad Rush! · Last Mob War</p><div>前者明示射击提高正门收益，Radar 提示未在主列表。后者截图教学要求射门扩军。可核改门，未证负转正。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/squad-rush">正门 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi?hl=en">YouTube 直链 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/last-mob-war">教程截图 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en">YouTube 直链 ↗</a></div></div></template></td><td class="sat-cell sat-unknown"><button class="evidence" title="低置信，200 项日榜第 17 位 Real War - Survival。分类为冒险，同名相似无法证明射击改门。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。" aria-label="M019 · TikTok Mini Games · 观察 · 不计分，查看依据" aria-haspopup="dialog"><span class="sat-pill">观察 · 不计分</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M019 · TikTok Mini Games · 观察 · 不计分</h3><strong>先射击改门，过线结算</strong><p></p><div>低置信，200 项日榜第 17 位 Real War - Survival。分类为冒险，同名相似无法证明射击改门。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">公开榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgkzd3ms7h38g36m">样本 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">迁移公告 ↗</a></div></div></template></td><td class="ws-score"><strong>0/4</strong></td></tr><tr id="M020"><td class="mech-col"><strong>M020</strong><div class="mech-name">行进中换装与火力升阶</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="前者约 17.1 万票，跑射中有枪件合成和更强装备。后者以工坊组装为主，不能证明跑道上换件。" aria-label="M020 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Gun Strike Runner · Gun Maker（近邻）</span></button><template><div class="proof"><h3>M020 · CrazyGames · 刚冒头</h3><strong>行进中换装与火力升阶</strong><p>Gun Strike Runner · Gun Maker（近邻）</p><div>前者约 17.1 万票，跑射中有枪件合成和更强装备。后者以工坊组装为主，不能证明跑道上换件。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/gun-strike-runner">枪件 ↗</a> <a target="_blank" rel="noopener" href="https://videos.crazygames.com/gun-strike-runner/1/gun-strike-runner-landscape-611x343_30fps.mp4">预览 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/gun-maker">工坊 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="三分类都收录 Guns Guns Guns，预览显示过收益门时刀换成长枪，终点打巨怪。Stick Merge 可合枪打靶，未证同跑道切换。" aria-label="M020 · Poki · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Guns Guns Guns · Stick Merge（近邻）</span></button><template><div class="proof"><h3>M020 · Poki · 刚冒头</h3><strong>行进中换装与火力升阶</strong><p>Guns Guns Guns · Stick Merge（近邻）</p><div>三分类都收录 Guns Guns Guns，预览显示过收益门时刀换成长枪，终点打巨怪。Stick Merge 可合枪打靶，未证同跑道切换。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/guns-guns-guns">选路 ↗</a> <a target="_blank" rel="noopener" href="https://v.poki-cdn.com/46a6ae77-295c-4459-8a85-9d539ddcc866/thumbnail.3x3.h264.mp4">预览 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/stick-merge">合枪 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="雪球版三种武器门和双道版武器、射速奖励均能改变下一次射击。未核固定升阶树。" aria-label="M020 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Snowball Legion · Zombie Tide</span></button><template><div class="proof"><h3>M020 · itch.io · 刚冒头</h3><strong>行进中换装与火力升阶</strong><p>Snowball Legion · Zombie Tide</p><div>雪球版三种武器门和双道版武器、射速奖励均能改变下一次射击。未核固定升阶树。 <a target="_blank" rel="noopener" href="https://pauloantonioli.itch.io/snowball-legion">雪炮 ↗</a> <a target="_blank" rel="noopener" href="https://zyh370307973.itch.io/zombie-tide">双道 ↗</a></div></div></template></td><td class="sat-cell sat-saturated"><button class="evidence" title="从枪件合成到合兵换枪已有多款，第三款把成长单位换成士兵。按跑射换装家族计重复供给，三款均有直链但 Radar 提示未入主列表，曝光不确定。" aria-label="M020 · YouTube Playables · 红海饱和，查看依据" aria-haspopup="dialog"><span class="sat-pill">红海饱和</span><span class="sat-sub">Gun’s Master · Shooting Master! · Merge Shoot Run!</span></button><template><div class="proof"><h3>M020 · YouTube Playables · 红海饱和</h3><strong>行进中换装与火力升阶</strong><p>Gun’s Master · Shooting Master! · Merge Shoot Run!</p><div>从枪件合成到合兵换枪已有多款，第三款把成长单位换成士兵。按跑射换装家族计重复供给，三款均有直链但 Radar 提示未入主列表，曝光不确定。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/gun-s-master-upgrade-weapon">部件 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/shooting-master-craft-the-gun">靶墙 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/Ugkx1jJ_3sD5rsjQrblHkdfKY9Z7qvUyYaXn?hl=en">YouTube 直链 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/merge-shoot-run">合兵 ↗</a></div></div></template></td><td class="sat-cell sat-unknown"><button class="evidence" title="低置信，200 项日榜第 45 位 Gun Run。Other Action 标签不能证明装配或过门升阶。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。" aria-label="M020 · TikTok Mini Games · 观察 · 不计分，查看依据" aria-haspopup="dialog"><span class="sat-pill">观察 · 不计分</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M020 · TikTok Mini Games · 观察 · 不计分</h3><strong>行进中换装与火力升阶</strong><p></p><div>低置信，200 项日榜第 45 位 Gun Run。Other Action 标签不能证明装配或过门升阶。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">公开榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mg4il0kz707rqeza">样本 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">迁移公告 ↗</a></div></div></template></td><td class="ws-score"><strong>0/4</strong></td></tr><tr id="M021"><td class="mech-col"><strong>M021</strong><div class="mech-name">强制前进中的绕行与耗弹开路</div></td><td class="sat-cell sat-white"><button class="evidence" title="前者推进时自动射击和空袭，后者有弹药管理但可探索。未核强制前行中靠绕路省弹、偏道取补给的完整循环。" aria-label="M021 · CrazyGames · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">Zombie Lane（近邻） · Dead Don’t Stop（近邻）</span></button><template><div class="proof"><h3>M021 · CrazyGames · 空缺机会</h3><strong>强制前进中的绕行与耗弹开路</strong><p>Zombie Lane（近邻） · Dead Don’t Stop（近邻）</p><div>前者推进时自动射击和空袭，后者有弹药管理但可探索。未核强制前行中靠绕路省弹、偏道取补给的完整循环。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/zombie-lane">公路 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/dead-don-t-stop">横版 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="前者自由走位刷波，后者标无限弹。Subway Surfers 能换道但未见耗弹补给。分别有成熟供给，未核三项同场。" aria-label="M021 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">Zombie Rush（近邻） · Survivor Z（近邻）</span></button><template><div class="proof"><h3>M021 · Poki · 空缺机会</h3><strong>强制前进中的绕行与耗弹开路</strong><p>Zombie Rush（近邻） · Survivor Z（近邻）</p><div>前者自由走位刷波，后者标无限弹。Subway Surfers 能换道但未见耗弹补给。分别有成熟供给，未核三项同场。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/zombie-rush">刷波 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/survivor-z">无限弹 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/subway-surfers">换道 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="单发命中掉弹、落空等待。另有换道管理弹药与横向绕障捡弹的网页作品。它们已能验证操作取舍，不能当作无人尝试。" aria-label="M021 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Lab Rat · AI Uprising · Rambro</span></button><template><div class="proof"><h3>M021 · itch.io · 刚冒头</h3><strong>强制前进中的绕行与耗弹开路</strong><p>Lab Rat · AI Uprising · Rambro</p><div>单发命中掉弹、落空等待。另有换道管理弹药与横向绕障捡弹的网页作品。它们已能验证操作取舍，不能当作无人尝试。 <a target="_blank" rel="noopener" href="https://long-cow.itch.io/lab-rat">单发 ↗</a> <a target="_blank" rel="noopener" href="https://sathiskumarravichandran.itch.io/ai-uprising-last-escape">变道 ↗</a> <a target="_blank" rel="noopener" href="https://baocat.itch.io/rambro-one-bro-army">拾弹 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="僵尸道路、选门扩编与射击均可见，但未核到弹尽时改道取箱的压力。只按公开截图和介绍给出样本空缺。" aria-label="M021 · YouTube Playables · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">Last Mob War（近邻） · Crowd Hunters（近邻）</span></button><template><div class="proof"><h3>M021 · YouTube Playables · 空缺机会</h3><strong>强制前进中的绕行与耗弹开路</strong><p>Last Mob War（近邻） · Crowd Hunters（近邻）</p><div>僵尸道路、选门扩编与射击均可见，但未核到弹尽时改道取箱的压力。只按公开截图和介绍给出样本空缺。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/last-mob-war">单路 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en">YouTube 直链 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/crowd-hunters">尸潮 ↗</a></div></div></template></td><td class="sat-cell sat-unknown"><button class="evidence" title="低置信，200 项日榜第 6 位 Squad Pulse。Run &amp; Gun Platformer 未披露绕行、有限弹药和补给。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。" aria-label="M021 · TikTok Mini Games · 观察 · 不计分，查看依据" aria-haspopup="dialog"><span class="sat-pill">观察 · 不计分</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M021 · TikTok Mini Games · 观察 · 不计分</h3><strong>强制前进中的绕行与耗弹开路</strong><p></p><div>低置信，200 项日榜第 6 位 Squad Pulse。Run &amp; Gun Platformer 未披露绕行、有限弹药和补给。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">公开榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgsgkr8ukmk6k4ak">样本 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">迁移公告 ↗</a></div></div></template></td><td class="ws-score"><strong>3/4</strong></td></tr><tr id="M022"><td class="mech-col"><strong>M022</strong><div class="mech-name">持续发兵、过门分流与据点攻守</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="站内原片可见底部炮口、连续蓝兵、多个 ×2 门、折线路障和敌塔。同名 Inlogic 版本可交叉核对。" aria-label="M022 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Mob Rush</span></button><template><div class="proof"><h3>M022 · CrazyGames · 刚冒头</h3><strong>持续发兵、过门分流与据点攻守</strong><p>Mob Rush</p><div>站内原片可见底部炮口、连续蓝兵、多个 ×2 门、折线路障和敌塔。同名 Inlogic 版本可交叉核对。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/mob-rush">原站 ↗</a> <a target="_blank" rel="noopener" href="https://videos.crazygames.com/mob-rush/1/mob-rush-landscape-611x343_30fps.mp4">原片 ↗</a> <a target="_blank" rel="noopener" href="https://iwin.com/games/mob-rush">跨端 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="填球炮、人体发射和整队过门均有，未证后方持续发兵穿门、抵消并攻塔。检索不能排除别名与新收录。" aria-label="M022 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">Cannon Strike（近邻） · Count War（近邻）</span></button><template><div class="proof"><h3>M022 · Poki · 空缺机会</h3><strong>持续发兵、过门分流与据点攻守</strong><p>Cannon Strike（近邻） · Count War（近邻）</p><div>填球炮、人体发射和整队过门均有，未证后方持续发兵穿门、抵消并攻塔。检索不能排除别名与新收录。 <a target="_blank" rel="noopener" href="https://poki.com/en/g/cannon-strike">填球 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/human-bullet-gun">发射 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/count-war">整队 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="猫从屋顶过门冲鸽舍，鸽子会偷倍率。另有倍门火箭受镜盾反弹，后者仅属弹道分裂。" aria-label="M022 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">HOUSE CAT · Rocket Rampart（近邻）</span></button><template><div class="proof"><h3>M022 · itch.io · 刚冒头</h3><strong>持续发兵、过门分流与据点攻守</strong><p>HOUSE CAT · Rocket Rampart（近邻）</p><div>猫从屋顶过门冲鸽舍，鸽子会偷倍率。另有倍门火箭受镜盾反弹，后者仅属弹道分裂。 <a target="_blank" rel="noopener" href="https://housecat-game.itch.io/house-cat">猫群 ↗</a> <a target="_blank" rel="noopener" href="https://bagzhanabdrakhman-cmyk.itch.io/rocket-rampart">镜盾 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="Voodoo 本体已有约 1900 万累计启动。炮口、倍率门与攻基地可核。Radar 提示主列表未展示，有直链不保证各地可玩。" aria-label="M022 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Mob Control HTML5</span></button><template><div class="proof"><h3>M022 · YouTube Playables · 刚冒头</h3><strong>持续发兵、过门分流与据点攻守</strong><p>Mob Control HTML5</p><div>Voodoo 本体已有约 1900 万累计启动。炮口、倍率门与攻基地可核。Radar 提示主列表未展示，有直链不保证各地可玩。 <a target="_blank" rel="noopener" href="https://playablesradar.com/game/mob-control-html5">统计与截图 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5?hl=en">YouTube 直链 ↗</a></div></div></template></td><td class="sat-cell sat-unknown"><button class="evidence" title="低置信，200 项日榜第 129 位 Times Two Runner。Runner 类别和名字不足以认定有后置炮台。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。" aria-label="M022 · TikTok Mini Games · 观察 · 不计分，查看依据" aria-haspopup="dialog"><span class="sat-pill">观察 · 不计分</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M022 · TikTok Mini Games · 观察 · 不计分</h3><strong>持续发兵、过门分流与据点攻守</strong><p></p><div>低置信，200 项日榜第 129 位 Times Two Runner。Runner 类别和名字不足以认定有后置炮台。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">公开榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgebai8klfkyei23">样本 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">迁移公告 ↗</a></div></div></template></td><td class="ws-score"><strong>1/4</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hits">
+      <h2>实机与视频</h2>
+
+      <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
+      <div class="filters" style="display:none">
+        <button class="filter-btn active" data-filter="all">全部 (4)</button>
+        <button class="filter-btn" data-filter="overseas">海外原型</button>
+        <button class="filter-btn" data-filter="domestic">国内小游戏</button>
+        <button class="filter-btn" data-filter="poki">Poki / CrazyGames</button>
+        <button class="filter-btn" data-filter="steam">Steam 降维源</button>
+      </div>
+      <div class="hit-grid">
+
+        <article class="hit-card" id="H019" data-region="overseas" data-platforms="appstore googleplay">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H019/cover.jpg" alt="Last War: Survival · Frontline Breakthrough" loading="lazy" />
+            <div class="hit-id-tag">H019 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H019/screen_1.jpg" alt="Last War: Survival · Frontline Breakthrough · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H019/screen_2.jpg" alt="Last War: Survival · Frontline Breakthrough · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="先射击改门，过线结算">M019</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span></div>
+            <h3>Last War: Survival · Frontline Breakthrough</h3>
+            <p class="loop">横移分配火力，打桶增兵或持续射击把负门升到正值，过门扩大弹幕，再用余兵压制关底敌潮</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>负门转正</li><li>爆桶补枪</li><li>火力随人数铺宽</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>抢枪会漏怪</li><li>擦到扣人门</li><li>强敌压缩射击窗口</li></ul>
+              </div>
+            </div>
+            <details class="variants"><summary>查看 4 项合并变体</summary><ul><li>向末日开炮 · 头像桶让当前阵容改变打桶次序。归到抢靶一侧，未证实所有版本都能射翻负门。</li><li>Lane Clash · 两道各司一职，离开防线多打一发的代价可以直接数出来。</li><li>Escuadrón Infinito · 十进位合兵改变临界人数的价值，选择小加法也可能提前升阶。</li><li>Real War: Not Fake · 预览的双门随火力左右扩缩，右侧 −11 缩至 −1，左侧 +2 扩到 +18。</li></ul></details>
+            <div class="action-row"><a class="btn btn-play" href="https://apps.apple.com/us/app/last-war-survival/id6448786147" target="_blank" rel="noopener">原作 · iOS 安装 ↗</a><a class="btn btn-video" href="https://yayakona.blog/wp-content/uploads/2024/10/2024-10-21_18-00-1.mp4" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://laylapadang12.itch.io/lane-clash" target="_blank" rel="noopener">同类试玩 · Lane Clash ↗</a><a class="btn btn-ghost" href="https://apps.apple.com/us/app/last-war-survival/id6448786147" target="_blank" rel="noopener">App Store · 图标与移动原作 ↗</a><a class="btn btn-ghost" href="https://yayakona.blog/lastwar-survival/frontline-breakthrough/" target="_blank" rel="noopener">玩家逐关实录 · 第 36 关 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.fun.lastwar.gp&amp;hl=en&amp;gl=US" target="_blank" rel="noopener">Google Play · 下载档 ↗</a><a class="btn btn-ghost" href="https://fortniteinsider.com/last-war-frontline-breakthrough-level-40-walkthrough-guide/" target="_blank" rel="noopener">枪桶与兵桶 · 第 40 关 ↗</a><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=IlAa0Jj8cOg" target="_blank" rel="noopener">另一路实机演示 ↗</a><a class="btn btn-ghost" href="https://www.lastwartutorial.com/operation-falcon-frontline-breakthrough-wallkthrough-videos/" target="_blank" rel="noopener">前线关卡 · 抢靶与擦边风险 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H020" data-region="overseas" data-platforms="appstore">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H020/cover.jpg" alt="Weapon Craft Run" loading="lazy" />
+            <div class="hit-id-tag">H020 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H020/screen_1.jpg" alt="Weapon Craft Run · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H020/screen_2.jpg" alt="Weapon Craft Run · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="行进中换装与火力升阶">M020</span><span class="chip chip-plat">appstore</span></div>
+            <h3>Weapon Craft Run</h3>
+            <p class="loop">沿路射门装填收集，跨过年代或属性门槛换装强化火器，再以更高射速击穿阶梯争取远端奖励</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>枪身换阶</li><li>弹幕变密</li><li>阶梯连破</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>门锁耐久</li><li>射程不足</li><li>绕路错失装填</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体</strong><ul><li>Gun Strike Runner · 成套零件让下一件的边际收益依赖手中已有部件，不能推定自由拼装位置。</li><li>Weapon Evolution · 正负年份允许退阶，守住现有档位和追高倍率要权衡。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://apps.apple.com/us/app/weapon-craft-run/id1672925980" target="_blank" rel="noopener">原作 · iOS 安装 ↗</a><button class="btn btn-video" data-yt="cY1k17jDyQw" data-title="Weapon Craft Run">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=cY1k17jDyQw" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://www.crazygames.com/game/gun-strike-runner" target="_blank" rel="noopener">同类试玩 · Gun Strike Runner ↗</a><a class="btn btn-ghost" href="https://apps.apple.com/us/app/weapon-craft-run/id1672925980" target="_blank" rel="noopener">App Store · iPad 实机界面与玩法 ↗</a><a class="btn btn-ghost" href="https://appsmenow.com/walkthrough/187199-weapon-craft-run" target="_blank" rel="noopener">关卡视频目录 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H021" data-region="overseas" data-platforms="appstore googleplay">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H021/cover.jpg" alt="Into the Dead 2" loading="lazy" />
+            <div class="hit-id-tag">H021 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H021/screen_1.jpg" alt="Into the Dead 2 · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H021/screen_2.jpg" alt="Into the Dead 2 · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="强制前进中的绕行与耗弹开路">M021</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span></div>
+            <h3>Into the Dead 2</h3>
+            <p class="loop">强制向前时横移避敌，封路才耗弹，向烟雾补给箱绕行承受视野盲区，带剩弹突围</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>贴身穿缝</li><li>最后一发开路</li><li>绿烟补弹</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>遮挡后藏敌</li><li>弹匣见底</li><li>补给偏离安全路</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体</strong><ul><li>Zombie Runner · Imagination Studio · 追兵距离把擦碰转为可恢复代价。仅合并追逐压力，未证无人机耗玩家弹药。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243" target="_blank" rel="noopener">原作 · iOS 安装 ↗</a><button class="btn btn-video" data-yt="mIYGQuttly8" data-title="Into the Dead 2">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=mIYGQuttly8" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://long-cow.itch.io/lab-rat" target="_blank" rel="noopener">同类试玩 · Lab Rat ↗</a><a class="btn btn-ghost" href="https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243" target="_blank" rel="noopener">App Store · 预览实机帧 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.pikpok.dr2.play&amp;hl=en&amp;gl=US" target="_blank" rel="noopener">Google Play · 下载档 ↗</a><a class="btn btn-ghost" href="https://www.levelwinner.com/into-the-dead-2-ios-guide-tips-tricks/" target="_blank" rel="noopener">Level Winner · 绿烟与遮挡 ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H022" data-region="overseas" data-platforms="appstore googleplay youtube_playables">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H022/cover.jpg" alt="Mob Control" loading="lazy" />
+            <div class="hit-id-tag">H022 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H022/screen_1.jpg" alt="Mob Control · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H022/screen_2.jpg" alt="Mob Control · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="持续发兵、过门分流与据点攻守">M022</span><span class="chip chip-plat">appstore</span><span class="chip chip-plat">googleplay</span><span class="chip chip-plat">youtube_playables</span></div>
+            <h3>Mob Control</h3>
+            <p class="loop">持续横移炮口分兵，通过移动倍门放大兵流，抵消来敌保护本线，再突破敌方据点</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>串门分裂</li><li>反推敌潮</li><li>拔掉据点</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>在途延迟</li><li>移动门错位</li><li>弱线崩溃</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体</strong><ul><li>HOUSE CAT · 乘数会被偷，高倍率路径有时间窗口。动物换皮没有单独计分。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://apps.apple.com/us/app/mob-control/id1562817072" target="_blank" rel="noopener">原作 · iOS 安装 ↗</a><button class="btn btn-video" data-yt="a0ZAnuuKSTs" data-title="Mob Control">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=a0ZAnuuKSTs" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://www.youtube.com/playables/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5?hl=en" target="_blank" rel="noopener">本作网页版 · YouTube 直链，受地区限制 ↗</a><a class="btn btn-ghost" href="https://apps.apple.com/us/app/mob-control/id1562817072" target="_blank" rel="noopener">App Store · 图标与原作 ↗</a><a class="btn btn-ghost" href="https://appget.com/appli/view/77721/" target="_blank" rel="noopener">AppGet · 实测画面 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.vincentb.MobControl&amp;hl=en&amp;gl=US" target="_blank" rel="noopener">Google Play · 下载档 ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="comparisons"><h2>竞品对照</h2><p class="sec-note">Poki、CrazyGames 原站预览按标注近似秒数取帧。YouTube 图取自 Radar 对应直链截图。微信图为媒体原图。仅供内部调研，严禁进入发行包。</p><div class="pair comparisons"><figure><img class="zoomable" src="2026-12-28_corridor_evidence/crowd-rush-19.jpg" alt="Poki · Crowd Rush，箭雨下的红门 −20" loading="lazy"><figcaption><a href="https://poki.com/en/g/crowd-rush" target="_blank" rel="noopener">Poki · Crowd Rush，箭雨下的红门 −20 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/crowd-rush-21.jpg" alt="同一扇门，箭击后仍为红色 −11" loading="lazy"><figcaption><a href="https://poki.com/en/g/crowd-rush" target="_blank" rel="noopener">同一扇门，箭击后仍为红色 −11 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/crowd-rush-22.jpg" alt="同一路段，蓝门 +3" loading="lazy"><figcaption><a href="https://poki.com/en/g/crowd-rush" target="_blank" rel="noopener">同一路段，蓝门 +3 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/crowd-rush-29.jpg" alt="冲过门时，队伍结算 +81" loading="lazy"><figcaption><a href="https://poki.com/en/g/crowd-rush" target="_blank" rel="noopener">冲过门时，队伍结算 +81 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/guns-guns-guns-03.jpg" alt="Guns Guns Guns · 起步持刀，前方有加乘门" loading="lazy"><figcaption><a href="https://poki.com/en/g/guns-guns-guns" target="_blank" rel="noopener">Guns Guns Guns · 起步持刀，前方有加乘门 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/guns-guns-guns-08.jpg" alt="同一预览 · 经过收益门后切换成长枪" loading="lazy"><figcaption><a href="https://poki.com/en/g/guns-guns-guns" target="_blank" rel="noopener">同一预览 · 经过收益门后切换成长枪 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/real-05.jpg" alt="CrazyGames · 左 +2、右 −11，旁边还有 206 耐久的武器" loading="lazy"><figcaption><a href="https://www.crazygames.com/game/real-war-not-fake-sno" target="_blank" rel="noopener">CrazyGames · 左 +2、右 −11，旁边还有 206 耐久的武器 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/real-09.jpg" alt="同一关 · 蓝门扩张，右门只剩 −1，武器仍为 206" loading="lazy"><figcaption><a href="https://www.crazygames.com/game/real-war-not-fake-sno" target="_blank" rel="noopener">同一关 · 蓝门扩张，右门只剩 −1，武器仍为 206 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/mob-rush-06.jpg" alt="Mob Rush · 炮口在后，倍门与折线挡板分流" loading="lazy"><figcaption><a href="https://www.crazygames.com/game/mob-rush" target="_blank" rel="noopener">Mob Rush · 炮口在后，倍门与折线挡板分流 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/zombie-lane-04.jpg" alt="Zombie Lane · 左右 +5 门与前方 −1、+2" loading="lazy"><figcaption><a href="https://www.crazygames.com/game/zombie-lane" target="_blank" rel="noopener">Zombie Lane · 左右 +5 门与前方 −1、+2 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/gun-strike-runner-07.jpg" alt="Gun Strike Runner · 途中有坦克奖励与红色障碍" loading="lazy"><figcaption><a href="https://www.crazygames.com/game/gun-strike-runner" target="_blank" rel="noopener">Gun Strike Runner · 途中有坦克奖励与红色障碍 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/last-mob-war.webp" alt="Last Mob War · 教程明示射门增兵" loading="lazy"><figcaption><a href="https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en" target="_blank" rel="noopener">Last Mob War · 教程明示射门增兵 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/count-control-legends.webp" alt="Count Control Legends · ×2 与 +35 的静态比较" loading="lazy"><figcaption><a href="https://www.youtube.com/playables/UgkxOzCqYcuqt3FGPAJSEVMRRPk1EZHAL6mD?hl=en" target="_blank" rel="noopener">Count Control Legends · ×2 与 +35 的静态比较 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/shooting-master-craft-the-gun3.webp" alt="Shooting Master · 射速门、终点线与数字墙" loading="lazy"><figcaption><a href="https://www.youtube.com/playables/Ugkx1jJ_3sD5rsjQrblHkdfKY9Z7qvUyYaXn?hl=en" target="_blank" rel="noopener">Shooting Master · 射速门、终点线与数字墙 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/mob-control-html5.webp" alt="Mob Control HTML5 · 炮口与两扇倍门" loading="lazy"><figcaption><a href="https://www.youtube.com/playables/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5?hl=en" target="_blank" rel="noopener">Mob Control HTML5 · 炮口与两扇倍门 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/squad-rush.webp" alt="Squad Rush · 武器提示与正负门同屏" loading="lazy"><figcaption><a href="https://www.youtube.com/playables/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi?hl=en" target="_blank" rel="noopener">Squad Rush · 武器提示与正负门同屏 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/merge-shoot-run.webp" alt="Merge Shoot Run! · 多色兵种分列射击" loading="lazy"><figcaption><a href="https://www.youtube.com/playables/UgkxFuolPoGXX3VlBiWvkEQ1sjhKyrScjVJU?hl=en" target="_blank" rel="noopener">Merge Shoot Run! · 多色兵种分列射击 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_corridor_evidence/1.png" alt="向末日开炮 · 开场与负值挡板、两只奖励桶" loading="lazy"><figcaption><a href="https://www.gamewower.com/2026/09/66137/" target="_blank" rel="noopener">向末日开炮 · 开场与负值挡板、两只奖励桶 ↗</a></figcaption></figure></div></section>
+
+
+    <section id="skins">
+      <h2>原创视觉主题</h2>
+      <div class="skin-grid">
+
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S018</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>太阳汽水厂 (Sunbeam Soda)</h4>
+          <p><strong>风格：</strong>钴蓝瓶盖、柠黄装瓶轨道、珊瑚色漏气阀，泡沫喷头由短管换成旋转花洒</p>
+          <p><strong>卖点：</strong>缩口裂瓶和鼓胀满瓶区分扣量与增量。M019 每发补一格压力，跨零时阀瓣翻面，圆柱与圆环即可拼出。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S019</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>发条彗星邮局 (Tin Comet Post)</h4>
+          <p><strong>风格：</strong>靛紫夜空、奶白搪瓷邮船、橙色磁环，侧翼由单槽变成折扇形多槽</p>
+          <p><strong>卖点：</strong>M020 让每个信筒口对应一条发射线，终点每击开一排信箱就飞出一片星邮票。重复几何搭配小图集即可。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S020</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>绒球果园 (Puffball Orchard)</h4>
+          <p><strong>风格：</strong>赤陶色果园、白耳绒球车、紫色果冻团与高出树梢的条纹种子旗，三行树冠留出等宽视线</p>
+          <p><strong>卖点：</strong>M021 的余弹直接挂在车尾。果冻前摇会鼓起，树后能先看到双耳。旗标高于遮挡，远处仍能判断是否绕去补给。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S021</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>黄铜甲虫车场 (Brass Beetle Yard)</h4>
+          <p><strong>风格：</strong>午夜蓝道岔、铜色蒸汽甲虫、覆雪锅炉站，分岔齿轮按倍率显示两瓣或三瓣叶片</p>
+          <p><strong>卖点：</strong>M022 把发射改作放车，转向时旧车仍走旧轨。车壳只需实例化一套，站台缺口和蒸汽柱高度显示哪路急需支援。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <h2>判重记录</h2>
+      <p class="sec-note">本轮共核查 33 项。同一输入各查基线与滚动索引，表内列出两轮最高相似度。4 档新收、8 项并入、17 项拦截、4 项观察。高分变体仅保留可证差异，空白档号表示不挂靠。
+        <a href="2026-12-28_scout_corridor_shooter.md">查阅原始评分、信源及判重依据 ↗</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>基线 → 滚动</th><th>依据</th></tr></thead>
+        <tbody><tr><td><a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/last-war-survival/id6448786147">Last War: Survival · Frontline Breakthrough ↗</a></td><td>新收录</td><td>H019</td><td>0.092 → 0.092</td><td>第 36 关同门 −1→+5。接触前能用子弹改写门值，区别于 M010 的既定顺序。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/weapon-craft-run/id1672925980">Weapon Craft Run ↗</a></td><td>新收录</td><td>H020</td><td>0.103 → 0.113</td><td>同一段路上前一次换装改变下一扇门能挨几发，区别于 M006 的波前摆放。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/into-the-dead-2-zombie-killer/id1151220243">Into the Dead 2 ↗</a></td><td>新收录</td><td>H021</td><td>0.138 → 0.138</td><td>路径和弹药能互换，伸手拿补给的路线本身有危险。原作是连续横移。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/mob-control/id1562817072">Mob Control ↗</a></td><td>新收录</td><td>H022</td><td>0.115 → 0.115</td><td>炮手留后，发出的队列在途。改瞄只能改变后续流量，必须提前补弱线。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.gamewower.com/2026/09/66137/">向末日开炮 ↗</a></td><td>合并变体</td><td>H019</td><td>0.039 → 0.720</td><td>头像桶让当前阵容改变打桶次序。归到抢靶一侧，未证实所有版本都能射翻负门。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://laylapadang12.itch.io/lane-clash">Lane Clash ↗</a></td><td>合并变体</td><td>H019</td><td>0.119 → 0.720</td><td>两道各司一职，离开防线多打一发的代价可以直接数出来。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://th3wlf.itch.io/escuadron-infinito">Escuadrón Infinito ↗</a></td><td>合并变体</td><td>H019</td><td>0.100 → 0.530</td><td>十进位合兵改变临界人数的价值，选择小加法也可能提前升阶。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.crazygames.com/game/real-war-not-fake-sno">Real War: Not Fake ↗</a></td><td>合并变体</td><td>H019</td><td>0.114 → 0.720</td><td>预览的双门随火力左右扩缩，右侧 −11 缩至 −1，左侧 +2 扩到 +18。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.crazygames.com/game/gun-strike-runner">Gun Strike Runner ↗</a></td><td>合并变体</td><td>H020</td><td>0.102 → 0.563</td><td>成套零件让下一件的边际收益依赖手中已有部件，不能推定自由拼装位置。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.games-kids.com/game/38843/weapon-evolution.html">Weapon Evolution ↗</a></td><td>合并变体</td><td>H020</td><td>0.220 → 0.426</td><td>正负年份允许退阶，守住现有档位和追高倍率要权衡。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://imagination-studio.itch.io/zombie-runner">Zombie Runner · Imagination Studio ↗</a></td><td>合并变体</td><td>H021</td><td>0.093 → 0.464</td><td>追兵距离把擦碰转为可恢复代价。仅合并追逐压力，未证无人机耗玩家弹药。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://housecat-game.itch.io/house-cat">HOUSE CAT ↗</a></td><td>合并变体</td><td>H022</td><td>0.133 → 0.720</td><td>乘数会被偷，高倍率路径有时间窗口。动物换皮没有单独计分。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.innovationapollo.bridgerush">Bridge Rush: Zombie Shooter ↗</a></td><td>重复拦截</td><td>H019</td><td>0.107 → 0.720</td><td>Bridge Shooter 类型的可核样本。桥、枪名和僵尸造型没有增加新决策。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://yaarcade.com/gate-gunners?embed=1">Gate Gunners ↗</a></td><td>重复拦截</td><td>H019</td><td>0.118 → 0.720</td><td>−8→+4 和武器箱仍是射门、开箱、清敌三选一。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://playablesradar.com/game/squad-rush">Squad Rush ↗</a></td><td>重复拦截</td><td>H019</td><td>0.125 → 0.720</td><td>作者说明能射高收益，未证实负转正，增值门已覆盖。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://playablesradar.com/game/last-mob-war">Last Mob War ↗</a></td><td>重复拦截</td><td>H019</td><td>0.105 → 0.720</td><td>教程帧可证射门扩队，不把负转正或独立新规则外推给它。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.camelgames.aoz">Age of Origins ↗</a></td><td>重复拦截</td><td>—</td><td>0.398 → 0.398</td><td>广告拆解可证 +1 车道。未核射击改门，不能以买量片另建一档。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.asa.org.uk/rulings/top-games-inc-a23-1213924-top-games-inc.html">Evony: The King’s Return ↗</a></td><td>重复拦截</td><td>—</td><td>0.136 → 0.136</td><td>ASA 比对证实有相似小关。滚桶本身不能证明射门，亦不能代表整款产品。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.topwar.gp">Top War: Battle Game · Guard the Bridge ↗</a></td><td>重复拦截</td><td>H019</td><td>0.104 → 0.720</td><td>二级攻略只支持提高蓝门收益，证据弱，未见新增取舍。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/arrow-fest/id1569353501">Arrow Fest ↗</a></td><td>重复拦截</td><td>—</td><td>0.438 → 0.438</td><td>箭数代替人头，仍为固定算术门。只复用 M010 的顺序计算。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://poki.com/en/g/guns-guns-guns">Guns Guns Guns ↗</a></td><td>重复拦截</td><td>H020</td><td>0.108 → 0.455</td><td>Poki 预览可见刀与长枪切换。单靠外形变化和关底打怪未引入新的操作约束。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://poki.com/en/g/zombie-rush">Zombie Rush ↗</a></td><td>重复拦截</td><td>—</td><td>0.114 → 0.114</td><td>自由场地刷波，移动不受强制前进约束。题材命中，规则未命中。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://sathiskumarravichandran.itch.io/ai-uprising-last-escape">AI Uprising: Last Escape ↗</a></td><td>重复拦截</td><td>H021</td><td>0.138 → 0.720</td><td>同是换道省弹与补给压力。替换追击物和离散化道路不单开主档。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.crazygames.com/game/count-masters-stickman-games">Count Masters: Stickman Games ↗</a></td><td>重复拦截</td><td>—</td><td>0.366 → 0.366</td><td>静态门算术已有 M010 可复用，不能改写门值，也不控制持续发兵。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://poki.com/en/g/count-control-legends">Count Control Legends ↗</a></td><td>重复拦截</td><td>—</td><td>0.404 → 0.404</td><td>与 Count Masters 同一固定门骨架。跨站出现只算一次。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://poki.com/en/g/count-war">Count War ↗</a></td><td>重复拦截</td><td>—</td><td>0.383 → 0.383</td><td>在固定门上叠拾枪，未证可投资改门值或分流发兵。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://poki.com/en/g/crowd-rush">Crowd Rush ↗</a></td><td>重复拦截</td><td>H019</td><td>0.119 → 0.720</td><td>Poki 原站预览连续帧 −20→−11→+3→+81，命中改门骨架。巫师题材不另建档。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.crazygames.com/game/mob-rush">Mob Rush ↗</a></td><td>重复拦截</td><td>H022</td><td>0.107 → 0.745</td><td>站内预览可见后方炮口与 ×2 分流攻塔，弯路改变布景，未核新增规则。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://www.crazygames.com/game/zombie-lane">Zombie Lane ↗</a></td><td>重复拦截</td><td>—</td><td>0.435 → 0.435</td><td>固定门加自动开火与空袭，缺少省弹绕路和冒险补弹这对取舍。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.kayac.rungun">Gun Sprint ↗</a></td><td>观察，暂缓</td><td>—</td><td>0.107 → 0.107</td><td>反冲是独立输入，不能并入武器成长。已有多站近邻，本轮仅留作操作对照。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=net.mobigame.zombietsunami">Zombie Tsunami ↗</a></td><td>观察，暂缓</td><td>—</td><td>0.119 → 0.119</td><td>横向带队过障，无射击弹药取舍。尸潮是玩家一侧。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://store.steampowered.com/app/322500/SUPERHOT/">SUPERHOT ↗</a></td><td>观察，暂缓</td><td>—</td><td>0.107 → 0.107</td><td>移动控制时间可拆用，原型已上 Poki，直接照搬还会消掉强制推进压力。</td></tr><tr><td><a target="_blank" rel="noopener" href="https://store.steampowered.com/app/1671180/Ricochet_Ranger/">Ricochet Ranger ↗</a></td><td>观察，暂缓</td><td>—</td><td>0.118 → 0.118</td><td>小型独立作品可借一弹在途的约束，缺少本专题走廊实证，留作迁移观察。</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section id="candidates">
+      <h2>机制互补与 H5 降维观察</h2>
+      <p class="sec-note">供 HQ 筛选。以下为设计假设与性能目标，尚未立项或实测。</p>
+      <div class="cand-grid">
+        <article class="cand-card"><h3>01 · M019 × M010，先算回收期</h3><p>同样 8 人，先 +4 再 ×2 得 24，反过来得 20。若多射两发能把加法门抬高 2，乘门会把收益放大到 4。让枪桶也能抢走这两发。单手在屏幕下半区相对拖动，瞄线投到手指上方，切过中缝时给轻微迟滞，避免左右误选。</p></article><article class="cand-card"><h3>02 · M021 × M015，给绕行留下价值</h3><p>一发可以清掉挡路者，也可以击中刷新点补回折射钉。把补给放在需要多换一道的位置。三道用短滑换道、点按开火，取消触摸时清空未完成手势。Canvas 按深度投影路面与纸片，碰撞只看逻辑车道和到达时间。</p></article><article class="cand-card"><h3>03 · M020 × M006 × M003，用墙检验换件</h3><p>宽喷口占两格，能削掉两列薄壳。窄贯穿件留一格给弹匣，能开厚墙。让下一面墙在选择前可见。Three.js 固定透视相机，枪件共用几何，剥落物限量实例化。首包压缩目标 &lt; 2 MB，代码 650 KB、网格贴图 850 KB、音效与界面 250 KB，约留 250 KB 余量。</p></article><article class="cand-card"><h3>04 · M022 × M016，比较到达时间</h3><p>增幅格只能覆盖一路。等待高倍门与立刻补弱线要能产生不同结果。每批保留过门和接敌时刻，按 deltaTime 累积固定步，数量与可见个体分开。60 fps 的帧预算约 16.7 ms，以 30、60、120 Hz 回放同一输入，核对抵达次序和余兵。</p></article>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="lightbox" aria-label="调研详情">
+    <button class="btn btn-ghost modal-close" id="close-modal" autofocus>✕ 关闭</button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.hit-card');
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(c => {
+        const reg = c.dataset.region || '';
+        const plats = c.dataset.platforms || '';
+        let show = true;
+        if (f === 'overseas') show = reg === 'overseas';
+        else if (f === 'domestic') show = reg === 'domestic';
+        else if (f === 'poki') show = plats.includes('poki') || plats.includes('crazygames');
+        else if (f === 'steam') show = plats.includes('steam');
+        c.style.display = show ? '' : 'none';
+      });
+    }));
+
+    const modal = document.getElementById('lightbox');
+    const modalContent = document.getElementById('modal-content');
+    function openModal(...items) {
+      modalContent.replaceChildren(...items);
+      modal.showModal();
+    }
+    document.getElementById('close-modal').onclick = () => modal.close();
+    modal.addEventListener('close', () => {
+      if (!modal.open) modalContent.replaceChildren();
+    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+    document.querySelectorAll('.evidence').forEach(btn => {
+      btn.onclick = () => openModal(btn.nextElementSibling.content.cloneNode(true));
+    });
+
+    document.querySelectorAll('.zoomable').forEach(img => {
+      if (img.classList.contains('thumb')) {
+        const orient = () => img.parentElement.classList.toggle('wide', img.naturalWidth > img.naturalHeight);
+        if (img.complete) orient();
+        else img.addEventListener('load', orient, {once:true});
+      }
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); img.click(); }
+      };
+      img.onclick = () => {
+        const photo = new Image();
+        photo.src = img.src;
+        photo.alt = img.alt;
+        openModal(photo);
+      };
+    });
+    document.querySelectorAll('.btn-video[data-yt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const player = document.createElement('iframe');
+        player.src = 'https://www.youtube.com/embed/' + btn.dataset.yt + '?autoplay=1';
+        player.title = btn.dataset.title;
+        player.allow = 'autoplay; encrypted-media; fullscreen';
+        openModal(player, btn.nextElementSibling.cloneNode(true));
+      });
+    });
+  </script>
+</body>
+</html>

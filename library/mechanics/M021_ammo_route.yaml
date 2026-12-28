@@ -1,0 +1,24 @@
+id: M021
+slug: ammo-route
+name: 强制前进中的绕行与耗弹开路
+role: survival_budget
+source_hits:
+- H021
+core_rule: 前进不可长期暂停。可横移绕开威胁，也可花有限弹药打开直路，补给位于偏离安全路线的位置。下一段能否开路取决于此刻是否留弹。
+dopamine_triggers:
+- 贴身穿缝
+- 最后一发开路
+- 绿烟补弹
+tension_levers:
+- 遮挡后藏敌
+- 弹匣见底
+- 补给偏离安全路
+combinatorial_hooks:
+  can_be_input_for:
+  - M015 (稀缺的一发可用来刷新耗尽的防线)
+  can_be_combined_with:
+  - M003 (剥开一列即可过身，保留弹药给下一堵墙)
+h5_implementation_notes:
+  renderer: Canvas 2D / depth projection
+  solver_friendly: true
+  notes: 逻辑层用纵深、横向区间和余弹，与透视投影解耦。按 deltaTime 累积固定步，枚举换道耗时、补弹和击杀后的可达集合。检查零弹场面是否存在可读的无伤路线。

@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-28",
+  "file": "library/reports/2026-12-28_scout_corridor_shooter.html",
+  "browser": "本机 Fontconfig 指向 DejaVu 与 Noto Sans CJK SC · Playwright · Chromium 131.0.6778.33",
+  "mode": "file:// 本地直开，遍历所有静态图片、图片弹窗、矩阵证据与内页锚点。外部试玩和视频不计入离线渲染检查。",
+  "checks": [
+    {
+      "width": 1440,
+      "height": 960,
+      "titleHeight": 47,
+      "images": 32,
+      "unique_images": 30,
+      "broken": [],
+      "overflow": 0,
+      "anchors": [],
+      "hits": 4,
+      "decisions": 33,
+      "matrix": 20,
+      "observations": 4,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "titleHeight": 60,
+      "images": 32,
+      "unique_images": 30,
+      "broken": [],
+      "overflow": 0,
+      "anchors": [],
+      "hits": 4,
+      "decisions": 33,
+      "matrix": 20,
+      "observations": 4,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "titleHeight": 50,
+      "images": 32,
+      "unique_images": 30,
+      "broken": [],
+      "overflow": 0,
+      "anchors": [],
+      "hits": 4,
+      "decisions": 33,
+      "matrix": 20,
+      "observations": 4,
+      "errors": []
+    }
+  ]
+}

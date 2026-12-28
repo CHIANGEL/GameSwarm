@@ -729,6 +729,183 @@
         "confidence": "low",
         "evidence_note": "低置信。GameHot 12 月 28 日公开榜数据 200 项。检索 hook、swing、grapple、rope 等。第 87 名弹跳跑酷未披露挂接与松手，不能算命中。 仅作题材观察，原生端须分区再查，H5 已停止接入。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mg3d13iguilwjtdd) [官方迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
       }
+    },
+    "M019": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Real War: Not Fake",
+          "Zombie Lane（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "站内预览里左门从 +2 到 +18，右门从 −11 到 −1，分界随火力移动。iOS 另明示射击增加奖励。Zombie Lane 为自动射击选门。未据两帧声称同一红门已翻蓝。 [实机预览](https://videos.crazygames.com/real-war-not-fake-sno/2/real-war-not-fake-sno-landscape-611x343_30fps.mp4) [原站](https://www.crazygames.com/game/real-war-not-fake-sno) [iOS](https://apps.apple.com/us/app/real-war-not-fake/id6753818799) [近邻](https://www.crazygames.com/game/zombie-lane)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Crowd Rush",
+          "Count War（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "原站短片同门 −20→−11→+3→+81，能射翻。Count War 提供捡枪扩队，Count Control Legends 提供固定算术门。普通选门已拥挤，不能宣称首款改门。 [原站](https://poki.com/en/g/crowd-rush) [连续帧源](https://v.poki-cdn.com/8eca50ca-84bc-4d21-b861-ce568d38fa7f/thumbnail.3x3.h264.mp4) [捡枪](https://poki.com/en/g/count-war) [算术](https://poki.com/en/g/count-control-legends)"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Lane Clash",
+          "Escuadrón Infinito",
+          "Escuadrón Pedorro"
+        ],
+        "confidence": "high",
+        "evidence_note": "三个 HTML5 作者页均证实射击改门，包括分道漏怪、同阶合兵与四种运算。按重复供给判拥挤，未比较流量。 [分道](https://laylapadang12.itch.io/lane-clash) [合兵](https://th3wlf.itch.io/escuadron-infinito) [四则](https://abml93.itch.io/escuadron-pedorro)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Squad Rush!",
+          "Last Mob War"
+        ],
+        "confidence": "high",
+        "evidence_note": "前者明示射击提高正门收益，Radar 提示未在主列表。后者截图教学要求射门扩军。可核改门，未证负转正。 [正门](https://playablesradar.com/game/squad-rush) [YouTube 直链](https://www.youtube.com/playables/Ugkx2r1ga8borxXJqAVInuEpto8RKaXEZFRi?hl=en) [教程截图](https://playablesradar.com/game/last-mob-war) [YouTube 直链](https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信，200 项日榜第 17 位 Real War - Survival。分类为冒险，同名相似无法证明射击改门。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 [公开榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mgkzd3ms7h38g36m) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M020": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Gun Strike Runner",
+          "Gun Maker（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "前者约 17.1 万票，跑射中有枪件合成和更强装备。后者以工坊组装为主，不能证明跑道上换件。 [枪件](https://www.crazygames.com/game/gun-strike-runner) [预览](https://videos.crazygames.com/gun-strike-runner/1/gun-strike-runner-landscape-611x343_30fps.mp4) [工坊](https://www.crazygames.com/game/gun-maker)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Guns Guns Guns",
+          "Stick Merge（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "三分类都收录 Guns Guns Guns，预览显示过收益门时刀换成长枪，终点打巨怪。Stick Merge 可合枪打靶，未证同跑道切换。 [选路](https://poki.com/en/g/guns-guns-guns) [预览](https://v.poki-cdn.com/46a6ae77-295c-4459-8a85-9d539ddcc866/thumbnail.3x3.h264.mp4) [合枪](https://poki.com/en/g/stick-merge)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Snowball Legion",
+          "Zombie Tide"
+        ],
+        "confidence": "medium",
+        "evidence_note": "雪球版三种武器门和双道版武器、射速奖励均能改变下一次射击。未核固定升阶树。 [雪炮](https://pauloantonioli.itch.io/snowball-legion) [双道](https://zyh370307973.itch.io/zombie-tide)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Gun’s Master",
+          "Shooting Master!",
+          "Merge Shoot Run!"
+        ],
+        "confidence": "medium",
+        "evidence_note": "从枪件合成到合兵换枪已有多款，第三款把成长单位换成士兵。按跑射换装家族计重复供给，三款均有直链但 Radar 提示未入主列表，曝光不确定。 [部件](https://playablesradar.com/game/gun-s-master-upgrade-weapon) [靶墙](https://playablesradar.com/game/shooting-master-craft-the-gun) [YouTube 直链](https://www.youtube.com/playables/Ugkx1jJ_3sD5rsjQrblHkdfKY9Z7qvUyYaXn?hl=en) [合兵](https://playablesradar.com/game/merge-shoot-run)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信，200 项日榜第 45 位 Gun Run。Other Action 标签不能证明装配或过门升阶。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 [公开榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mg4il0kz707rqeza) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M021": {
+      "crazygames": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Zombie Lane（近邻）",
+          "Dead Don’t Stop（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "前者推进时自动射击和空袭，后者有弹药管理但可探索。未核强制前行中靠绕路省弹、偏道取补给的完整循环。 [公路](https://www.crazygames.com/game/zombie-lane) [横版](https://www.crazygames.com/game/dead-don-t-stop)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Zombie Rush（近邻）",
+          "Survivor Z（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "前者自由走位刷波，后者标无限弹。Subway Surfers 能换道但未见耗弹补给。分别有成熟供给，未核三项同场。 [刷波](https://poki.com/en/g/zombie-rush) [无限弹](https://poki.com/en/g/survivor-z) [换道](https://poki.com/en/g/subway-surfers)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Lab Rat",
+          "AI Uprising",
+          "Rambro"
+        ],
+        "confidence": "high",
+        "evidence_note": "单发命中掉弹、落空等待。另有换道管理弹药与横向绕障捡弹的网页作品。它们已能验证操作取舍，不能当作无人尝试。 [单发](https://long-cow.itch.io/lab-rat) [变道](https://sathiskumarravichandran.itch.io/ai-uprising-last-escape) [拾弹](https://baocat.itch.io/rambro-one-bro-army)"
+      },
+      "youtube_playables": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Last Mob War（近邻）",
+          "Crowd Hunters（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "僵尸道路、选门扩编与射击均可见，但未核到弹尽时改道取箱的压力。只按公开截图和介绍给出样本空缺。 [单路](https://playablesradar.com/game/last-mob-war) [YouTube 直链](https://www.youtube.com/playables/Ugkx7sI0b4UwK81OiLzWNwpXf3Ok8gJ5Saha?hl=en) [尸潮](https://playablesradar.com/game/crowd-hunters)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信，200 项日榜第 6 位 Squad Pulse。Run & Gun Platformer 未披露绕行、有限弹药和补给。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 [公开榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mgsgkr8ukmk6k4ak) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M022": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Mob Rush"
+        ],
+        "confidence": "high",
+        "evidence_note": "站内原片可见底部炮口、连续蓝兵、多个 ×2 门、折线路障和敌塔。同名 Inlogic 版本可交叉核对。 [原站](https://www.crazygames.com/game/mob-rush) [原片](https://videos.crazygames.com/mob-rush/1/mob-rush-landscape-611x343_30fps.mp4) [跨端](https://iwin.com/games/mob-rush)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Cannon Strike（近邻）",
+          "Count War（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "填球炮、人体发射和整队过门均有，未证后方持续发兵穿门、抵消并攻塔。检索不能排除别名与新收录。 [填球](https://poki.com/en/g/cannon-strike) [发射](https://poki.com/en/g/human-bullet-gun) [整队](https://poki.com/en/g/count-war)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "HOUSE CAT",
+          "Rocket Rampart（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "猫从屋顶过门冲鸽舍，鸽子会偷倍率。另有倍门火箭受镜盾反弹，后者仅属弹道分裂。 [猫群](https://housecat-game.itch.io/house-cat) [镜盾](https://bagzhanabdrakhman-cmyk.itch.io/rocket-rampart)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Mob Control HTML5"
+        ],
+        "confidence": "high",
+        "evidence_note": "Voodoo 本体已有约 1900 万累计启动。炮口、倍率门与攻基地可核。Radar 提示主列表未展示，有直链不保证各地可玩。 [统计与截图](https://playablesradar.com/game/mob-control-html5) [YouTube 直链](https://www.youtube.com/playables/UgkxkE_F3Vax51gnZbVhyiD-NdmIZYf5-dP5?hl=en)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信，200 项日榜第 129 位 Times Two Runner。Runner 类别和名字不足以认定有后置炮台。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 [公开榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mgebai8klfkyei23) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
     }
   },
   "top_whitespace_opportunities": [
@@ -841,6 +1018,49 @@
       ],
       "thesis": "Poki 吞城有受众，未核到掷后邻位增幅。让临时口径与可用时间争同一颗骰，区分先拿大件和先吃小件养大两条路线。",
       "avoid_trap": "不要把增益做成局外商店。收集第一件时就要看见改摆的代价。"
+    },
+    {
+      "rank": 9,
+      "title": "保留最后一发，还是绕路拿补给？",
+      "mechanics": [
+        "M021",
+        "M003"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames",
+        "youtube_playables"
+      ],
+      "thesis": "三站均有避障或清尸潮。让最后一发可以提前剥开一列护甲，也可以留下防身。把补给放在多一次换道的位置，路线成本立刻可见。",
+      "avoid_trap": "若自动开火替玩家用完子弹，省弹路线就消失了。"
+    },
+    {
+      "rank": 10,
+      "title": "看准旧队列抵达时间，再转炮口",
+      "mechanics": [
+        "M022",
+        "M016"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "Poki 尚未核到完整炮口分兵。让一格增幅只覆盖相邻两路中的一路，追逐倍率会耽搁补防。",
+      "avoid_trap": "CrazyGames 和 YouTube 已有实证。整群过门换皮也无法检验分流。"
+    },
+    {
+      "rank": 11,
+      "title": "把射门成本留到下一段",
+      "mechanics": [
+        "M019",
+        "M015",
+        "M010"
+      ],
+      "target_platforms": [
+        "crazygames",
+        "poki"
+      ],
+      "thesis": "两站都有能被射高的门。若反射点随命中消耗，这一发抬高加数，也可能打空下一扇乘门前的反射路径。",
+      "avoid_trap": "要让玩家看懂下一枪为何换道，单靠红蓝变色没有新意。"
     }
   ]
 }
