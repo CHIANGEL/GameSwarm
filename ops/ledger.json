@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T14:15:22Z",
+  "updated_at": "2026-12-28T14:54:11Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -734,6 +734,26 @@
       "dispatched_at": "2026-12-28T07:43:16Z",
       "killed_at": "2026-12-28T12:35:00Z",
       "killed_note": "Project scrapped and entire sub-project team/worktree/branch/live build purged per owner directive."
+    },
+    {
+      "slug": "012-dead-track-reload",
+      "title": "Dead-Track Reload",
+      "path": "games/012-dead-track-reload",
+      "brief": "ideation/pitches/012-dead-track-reload/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-28T14:54:11Z"
+    },
+    {
+      "slug": "013-voxel-gate-blitz",
+      "title": "Voxel Gate Blitz",
+      "path": "games/013-voxel-gate-blitz",
+      "brief": "ideation/pitches/013-voxel-gate-blitz/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-28T14:54:11Z"
     }
   ]
 }
