@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T01:02:41.354Z",
+  "generatedAt": "2026-12-28T01:03:43.317Z",
   "distDir": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/dist",
   "allPassed": true,
   "results": [
@@ -22,7 +22,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 1.3821999999999994,
+        "elapsedSec": 1.346900001525878,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -305,7 +305,7 @@
         "score": 245,
         "moves": 3,
         "combo": 14,
-        "elapsedSec": 1.5332,
+        "elapsedSec": 1.5165999999999995,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -595,7 +595,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 1.1235000007629394,
+        "elapsedSec": 1.1666,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -875,10 +875,10 @@
         "maxLevels": 20,
         "levelName": "Twin Crucible",
         "status": "playing",
-        "score": 176,
+        "score": 198,
         "moves": 3,
-        "combo": 11,
-        "elapsedSec": 1.2500000000000002,
+        "combo": 12,
+        "elapsedSec": 1.2666999999999993,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -929,13 +929,13 @@
             "id": "cannon-3",
             "slotIndex": 2,
             "color": "red",
-            "ammo": 3,
+            "ammo": 2,
             "maxAmmo": 4,
-            "fireCooldown": 0.005000000000000084,
+            "fireCooldown": 0.05670000000000037,
             "state": "firing",
             "chargeProgress": 1,
             "sourceGateId": "bottom",
-            "lastTargetVoxelId": "v3"
+            "lastTargetVoxelId": "v19"
           },
           null
         ],
@@ -1137,14 +1137,14 @@
             "gz": 0,
             "part": "leg_r",
             "color": "red",
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           }
         ],
         "totalVoxels": 20,
-        "remainingVoxels": 9,
+        "remainingVoxels": 8,
         "exposedColorCounts": {
-          "red": 3,
+          "red": 2,
           "green": 0,
           "blue": 6,
           "amber": 0
