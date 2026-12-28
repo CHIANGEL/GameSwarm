@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "slug": "013-voxel-gate-blitz",
+  "candidate_id": "C013",
+  "working_title": "Voxel Gate Blitz (汽水突击：体素翻门)",
+  "greenlight_status": "APPROVED",
+  "approved_at": "2026-12-28",
+  "created_at": "2026-12-28",
+  "one_line_pitch": "把 Last War 走廊翻门爽感升级 10 倍！左右丝滑横移狂射把红门 -8 翻成蓝门 +12、打爆滚桶瞬间进化喷射武器（单管→三叉散射→旋转泡沫加特林→彩虹高压炮），沿途护甲墙与关底巨型汽水机器人 Boss 均由高密真 3D 体素构成，一轮倾泻漫天彩色体素爆碎！",
+  "scores": {
+    "platform_whitespace": 4,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 4,
+    "h5_procedural_fit": 4,
+    "crazygames_fit": 5,
+    "total": 27
+  },
+  "assets": {
+    "key_art": "assets/key_art.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg",
+    "asset_sheet": "assets/asset_sheet.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "品质降维打击 + 3D 体素爆碎护城河：虽然 Poki (Crowd Rush) 与 CrazyGames (Real War) 已出现扁平火柴人射门原型，但全网尚无将‘动态左右扩缩算术翻门 (M019) + 实时四阶变形武器 (M020) + 高密真 3D 体素护甲/Boss 物理碎裂 (M003)’融合的高品质 H5 精品！我们复用 001 已验证的 Three.js InstancedMesh 3D 体素爆碎引擎，直接把视觉与解压爽度拉高一个代差。",
+    "red_ocean_avoided": "坚决不做低质扁平火柴人纯钻 ×2 门（Count Masters 红海）；通过‘火力投资三选一（翻红门 vs 爆武器桶 vs 削体素墙）’+‘动态扩缩双门分界线’+‘真 3D 体素物理逐块轰碎’通过海外平台 Inspired vs Clone 审查。",
+    "platform_comparison": [
+      {
+        "platform": "CrazyGames（头号主力战场）",
+        "status": "M019/M020 EMERGING（高流量、缺 3D 体素品质标杆）",
+        "existing": "Real War 与 Gun Strike Runner 证明超强点击率，但画质扁平、打击反馈单薄",
+        "our_edge": "阳光玩具汽水厂亮色 3D 体素画风 + 漫天翻滚体素碎块 + 震屏/升调泡泡连射音效，缩略图与前 5 秒留存碾压同类。"
+      },
+      {
+        "platform": "Poki（品质精选冲刺）",
+        "status": "M019 EMERGING · M003 3D 体素剥离 WHITE_SPACE",
+        "existing": "Crowd Rush 为简单巫师算术翻门，无 3D 体素墙体与 Boss 爆碎破坏",
+        "our_edge": "皇家钴蓝 + 柠黄 + 珊瑚红高饱和玩具配色避开 Poki #83FFE7 薄荷绿底色，零暴力全年龄治愈解压。"
+      },
+      {
+        "platform": "YouTube Playables（次级扩量）",
+        "status": "M019 EMERGING（Squad Rush 证明强需求）",
+        "existing": "Squad Rush / Last Mob War 画质粗糙、缺乏武器实时变形与 3D 碎裂反馈",
+        "our_edge": "纯离线 Three.js 轻包体（目标 < 1.2 MB）、单手拇指左右滑 0 秒上手。"
+      },
+      {
+        "platform": "itch.io（首轮手感验证）",
+        "status": "M019 独立小原型多，商业品质极少",
+        "existing": "Lane Clash / Escuadrón Infinito 验证了火力投资抉择上头度",
+        "our_edge": "以商业级 3D 玩具视听与 Boss 拆解收官脱颖而出。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M019 · 射击红门翻蓝 + 动态分界双门 + 抢爆武器滚桶",
+    "mechanic_a_role": "核心 1 秒直觉动作：左右丝滑移动即瞄准，火力投向红门（-8 → +12 翻蓝）、推宽蓝门挤压红门分界线、或优先打爆滚桶抢装备，每发子弹都是实时投资抉择。",
+    "mechanic_b_title": "M003 + M020 · 高密 3D 体素墙/巨型 Boss 物理碎裂 + 四阶喷射武器进化",
+    "mechanic_b_role": "打爆武器桶/进化门实时变形（单管汽水枪 → 三叉散射 → 旋转泡沫加特林 → 彩虹高压激光），把沿途 3D 体素护甲墙和关底巨型体素汽水机器人 Boss 一块块轰成漫天翻滚的彩色 3D 立方体！",
+    "skin_title": "S018 · 太阳汽水厂 3D 玩具兵团（高饱和解压治愈）",
+    "skin_role": "皇家钴蓝天空高架桥 + 柠黄汽水背囊玩具队长 + 迷你僚机小队 + 透明发光珊瑚/电蓝翻门 + 缤纷 3D 体素障碍墙与憨萌巨型汽水机器人 Boss。"
+  },
+  "coupling_loop": "单指左右丝滑拖动玩具队长沿空中大桥全速前进、自动倾泻明亮泡沫弹幕 → 看到左红门 `-6` 与右侧滚桶 `TRIPLE SHOT (12 HP)` 并排逼近：先横移爆射滚桶瞬间进化成三叉散射枪，再猛扫红门看着它“砰”地翻成电光蓝门 `+10` 冲门招出 3 架迷你僚机 → 紧接着对准动态双门（左 `+4` / 右 `-8`）狂扫把蓝门一路推宽挤爆红区 → 压轴迎战 260 块 3D 体素拼成的巨型汽水机器人 Boss，四路弹幕把 Boss 轰得体素漫天飞舞炸出满屏彩带！",
+  "anti_clone_diffs": [
+    "真 3D 体素物理破坏体验：彻底告别贴图掉血条的假爽感，每堵障碍墙和每个关底 Boss 都是由 Three.js InstancedMesh 拼装的彩色 3D 体素模型，子弹打哪块碎哪块、真实弹跳翻滚飞散！",
+    "真实有代价的三线火力投资：同路段内“把红门翻蓝 / 打爆武器滚桶 / 破开前方体素盾墙”同时竞争有限射击时间窗口，搭配动态扩缩分界双门，每关存在清晰的“乱射撞墙失败 vs 精打投资爆杀 Boss”差距。",
+    "全年龄高颜值阳光玩具美学 + 60fps 极速轻包体：无血腥写实，纯程序化几何 + 合成气泡弹幕音效与分段触觉震动，目标包体 < 1.2 MB。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "Tree-shaken Three.js 固定追尾透视相机 + InstancedMesh 实例化高密 3D 体素墙/Boss 与 300 枚 3D 翻滚碎片池，配合发光半透明红/蓝双态算术门（跨零瞬间带门框翻转弹跳+粒子闪爆）、滚动武器桶、4 阶变形喷射枪与迷你僚机队列；2D Canvas 叠加清晰 HUD 与铁律 #9 新手引导 / ? 图解规则书。Web Audio 合成泡泡高速连射（带音阶渐变防疲劳）、门值跳字清脆叮咚、红翻蓝和弦爆响、体素碎裂脆响 + `src/audio/haptics.ts` 分级震动。",
+    "palette": [
+      { "name": "Royal Soda Cobalt", "role": "空中大桥与主角主色（高对比避开 Poki #83FFE7 薄荷绿）", "hex": "#163B86" },
+      { "name": "Lemon Fizz Yellow", "role": "主角背囊、弹幕光束与滚桶高光色", "hex": "#FFE04A" },
+      { "name": "Coral Negative Gate", "role": "初始负值红门（跨零前警示色）", "hex": "#F66050" },
+      { "name": "Electric Cyan Flip", "role": "射翻后的正值蓝门与僚机高亮色", "hex": "#38BDF8" },
+      { "name": "Berry Boss Violet", "role": "巨型体素 Boss 与高阶护甲主色", "hex": "#9B5DE5" },
+      { "name": "Cream Sky Deck", "role": "明亮晴空云层与 UI 暖白底色", "hex": "#FFF8EC" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 5s",
+      "stage": "1 秒上手横移射门翻蓝",
+      "player_action": "冷启直入 Lv 1 阳光空中桥，手指左右拖动玩具队长对准前方珊瑚红门 `-4` 自动倾泻弹幕。",
+      "feedback": "红门数字肉眼可见跳升 `-4 → -1 → +3 → +8` 并“砰”地翻成闪亮电光蓝，冲门瞬间召出迷你僚机小队！"
+    },
+    {
+      "time": "5s – 16s",
+      "stage": "爆桶进化加特林 + 推宽动态双门",
+      "player_action": "横移集火打爆金色滚桶（HP 10），武器瞬间变形为三叉/旋转泡沫加特林；紧接着猛射动态双门把左蓝门越推越宽！",
+      "feedback": "弹幕密度暴涨 3 倍，清脆泡泡连射音效配轻快震动，前方的彩色 3D 体素墙直接被轰出一个大缺口！"
+    },
+    {
+      "time": "16s – 30s",
+      "stage": "漫天体素轰碎巨型汽水 Boss",
+      "player_action": "满编僚机+高阶加特林冲入关底对决 240 块 3D 体素拼成的巨型汽水机器人 Boss。",
+      "feedback": "体素一层层爆裂飞散在桥面弹跳，Boss 崩解炸出三星奖杯与满屏礼花，0.3 秒无缝冲向 Lv 2！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 4（翻门与爆桶直觉期）",
+        "goal": "10 秒掌握横移瞄准、把红门射翻蓝、爆桶换枪与轰碎体素墙/Boss",
+        "new_twist": "清晰单红翻蓝门 → 双门二选一 → 金色武器桶 → 首座 120 块 3D 体素小 Boss",
+        "target_clear_rate": "90% – 100%（无头模拟保证火力充足且存在明确翻门增益红利）"
+      },
+      {
+        "range": "Lv 5 – 10（动态分界双门与火力投资期）",
+        "goal": "引入会随射击左右推宽的动态双门 + 滚桶/翻门/厚体素墙三线抢靶",
+        "new_twist": "动态分界双门（射左推宽蓝区挤窄红区）、Tier 3 旋转泡沫加特林、双色护甲体素墙",
+        "target_clear_rate": "65% – 80%（验证无脑站中线打不穿 Boss，合理优先抢桶/翻门稳过）"
+      },
+      {
+        "range": "Lv 11 – 16（四则算术门 × 巨型体素 Boss 期）",
+        "goal": "加入 ×2 / ÷2 算术门与加减顺序博弈 + Tier 4 彩虹高压炮",
+        "new_twist": "先射高 `+` 门再穿 `×2` 门火力翻倍、移动盾牌门、240+ 块多层体素 Boss",
+        "target_clear_rate": "45% – 60%（100% 确定可通）"
+      },
+      {
+        "range": "Lv 17 – 20（终极体素大军团 + 无尽闪电模式）",
+        "goal": "高密弹幕 + 320 块巨型体素终章 Boss 爆碎奇观 + Endless Blitz 冲分",
+        "new_twist": "全机制组合（动态双门 + 滚桶 + 移动掩体 + 巨型体素 Boss 拆解）",
+        "target_clear_rate": "30% – 45%（500x 蒙特卡洛精确校准）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "零广告纯享 20 关 + Endless Blitz",
+        "guardrail": "重点验证单手相对拖动不挡视线、门值翻转瞬间的反馈爽感与 3D 体素碎裂帧率",
+        "expected_impact": "验证与 012 三道突围的动作爽感赛马数据"
+      },
+      {
+        "channel_or_hook": "L2 CrazyGames & Poki（主力双平台）",
+        "trigger": "CrazyGames 主打高点击率翻门体素爆碎；Poki 同步以阳光无血腥玩具风提审",
+        "guardrail": "包体 < 1.2 MB、纯离线零外链、严格 deltaTime、切后台静音零震动、100% 铁律 #9",
+        "expected_impact": "用 3D 体素破坏质感和动态双门收割超高自然点击与留存"
+      },
+      {
+        "channel_or_hook": "激励视频（主力变现）",
+        "trigger": "开局可选‘开场+3僚机/三叉枪’或关底差一丝血未击破 Boss 时‘终极过载扫射 5 秒’",
+        "guardrail": "全 20 关 0 广告 100% 可通，绝不设数值付费墙",
+        "expected_impact": "关底 Boss 剩 10% 体素惜败时主动复活/过载转化率极高"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · 纯逻辑走廊火力投资与动态门/体素数值引擎 + 20 关 + 500x 确定性求解校验器",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：某关无论怎么射都打不穿关底 Boss，或站着不动也能闭眼过关。兜底：解耦 src/core/ 纯逻辑，编写确定性 DPS/路线求解器 scripts/solve_levels.mjs，验证 20/20 关：最优抢桶/翻门线 100% 击碎 Boss（余量 ≥ 15%），而原地挂机/乱撞红门线必然失败！"
+      },
+      {
+        "module": "Worker B · Three.js InstancedMesh 高密 3D 体素墙/Boss 碎裂渲染器 + 红翻蓝动态门 + 4 阶枪械 + 音震引擎",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：高密弹幕+体素碎块导致低端掉帧。兜底：全对象池 + InstancedMesh 零 GC 分配，SwiftShader 实测稳帧、单色/多色碎块上限 300 枚复用。"
+      },
+      {
+        "module": "Worker C · 单手相对拖动控制（手指不遮挡角色）+ 铁律 #9 互动引导 & ? 图解规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "风险：切过双门中缝时抖动误穿红门。兜底：在双门中线附近加轻微磁吸迟滞防手抖，并严格执行 docs/INTERNAL_PLAYTEST_PROTOCOL.md 28/28 >= 8.5 认证闭环。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "老板已明确批准 Proposal 2（013-voxel-gate-blitz）立项，补齐 3 张概念视觉与完整拆账规格后即刻开工作区与 012 并行推进研发。"
+  ]
+}

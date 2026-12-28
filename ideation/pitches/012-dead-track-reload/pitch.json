@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "slug": "012-dead-track-reload",
+  "candidate_id": "C012",
+  "working_title": "Dead-Track Reload (三道突围：卡通越野弹雨)",
+  "greenlight_status": "APPROVED",
+  "approved_at": "2026-12-28",
+  "created_at": "2026-12-28",
+  "one_line_pitch": "《神庙逃亡》三道高速推进 × 限弹绕行开路 × 武器阶梯进化 × 晶柱跨道弹射回弹！剩余子弹直接物理挂在越野车尾所见即所得，左右滑躲尸群省弹，或冒险切偏道击碎绿烟箱进化武器（手枪→双管散弹→折射锯刃→激光炮），一发打中晶柱跨三道弹射连杀回弹！",
+  "scores": {
+    "platform_whitespace": 5,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 4,
+    "crazygames_fit": 4,
+    "total": 28
+  },
+  "assets": {
+    "key_art": "assets/key_art.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg",
+    "asset_sheet": "assets/asset_sheet.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "三站全满分空白（5/5）：专项调研实测 Poki（1,936 款）、CrazyGames（5,120 款）、YouTube Playables（3,581 款）三站公开样本，M021（强制前行中的限弹绕行 + 冒险偏道补给）全部处于 WHITE_SPACE！避开已极度拥挤的火柴人固定算术门（Count Masters 家族），用‘省弹绕行 vs 偏道夺枪’与‘晶柱弹射回弹’打造海外网页动作跑酷射击品类全新品质标杆。",
+    "red_ocean_avoided": "避开无限弹无脑自动扫射（如 Poki Zombie Rush / Survivor Z）与纯火柴人钻 ×2 门（Count Control Legends / Count Masters），同时避开写实血腥暗黑末日风，用阳光欧美卡通越野车 + 呆萌方块僵尸确保 Poki/CrazyGames 全年龄过审。",
+    "platform_comparison": [
+      {
+        "platform": "Poki（主攻动作跑酷精选）",
+        "status": "M021 WHITE_SPACE · M020 EMERGING",
+        "existing": "有 Subway Surfers 换道与无限弹刷波，但零‘三道强制前行 + 限弹绕行 + 偏道补给’同构精品",
+        "our_edge": "暖赤陶峡谷 + 钴蓝越野车 + 亮橙/柠绿高对比配色彻底避开 Poki #83FFE7 薄荷绿背景，车尾物理可见弹架实现零文字 3 秒秒懂。"
+      },
+      {
+        "platform": "CrazyGames（核心动作流量池）",
+        "status": "M021 WHITE_SPACE · M020 EMERGING",
+        "existing": "Zombie Lane 为无限弹自动射击选门，缺乏弹药稀缺与偏道夺枪的心跳决策",
+        "our_edge": "单手左/右滑 + 点按/蓄力精准开火，搭配红油桶整排引爆与晶柱跨三道折射回弹，极度上头适合反复冲高分/全清三星。"
+      },
+      {
+        "platform": "YouTube Playables（碎片化扩量）",
+        "status": "M021 WHITE_SPACE",
+        "existing": "仅见单路自动射门与无限弹尸潮，缺限弹策略跑酷",
+        "our_edge": "Tree-shaken Three.js 低多边形实例化渲染（目标 < 1.2 MB），纯离线零外链，单局 45–75 秒完美匹配竖屏通勤。"
+      },
+      {
+        "platform": "itch.io（核心动作口碑验证）",
+        "status": "M021 已有单发原型验证（Lab Rat / AI Uprising）",
+        "existing": "独立玩家已验证‘一发换弹/限弹变道’极强策略张力，但缺商业级 3D 视听爽感成品",
+        "our_edge": "用 4 阶视觉变形武器 + 晶柱跨道弹射连杀把硬核策略包装成超解压动作大片。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M021 · 强制前行三道绕行 × 车尾可见有限弹药 × 偏道补给",
+    "mechanic_a_role": "提供类《神庙逃亡》高速推进压迫感：左右换道可无伤绕开尸群省弹，或消耗有限子弹强行轰穿挡路尸群去抢危险偏道的绿烟弹药/武器箱。",
+    "mechanic_b_title": "M020 + M015 · 四阶武器形态进化 + 晶柱跨三道弹射回弹",
+    "mechanic_b_role": "穿过武器进化门或打爆武器箱实时升级车顶武器（Lv1 手枪 → Lv2 双管散弹 → Lv3 折射锯刃 → Lv4 轨道激光）；击中路边黄金晶柱可触发跨三道 Z 字折射连杀并立刻回弹 +2，让高手 1 弹打爆整屏！",
+    "skin_title": "S020 升级 · 阳光卡通废土果园越野突围（Poki 全年龄安全）",
+    "skin_role": "暖赤陶阳光峡谷三车道 + 钴蓝呆萌卡通越野车（车尾物理弹架直观显示余弹！）+ 呆萌柠绿方块僵尸 + 亮红爆炸油桶 + 绿烟空投武器箱，零血腥写实，视觉高饱和极其讨喜。"
+  },
+  "coupling_loop": "驾驶钴蓝卡通越野车沿三道阳光峡谷全速前冲，车尾弹架明晃晃插着 6 颗金弹 → 观察前方三道：中道空旷安全可省弹绕过，左道被 2 只呆萌僵尸堵住但背后冒着绿烟闪耀【Lv2 双管散弹】武器箱，右道立着一颗【黄金晶柱】→ 玩家果断右滑一枪点射晶柱，电光 Z 字弹射横扫三道僵尸同时引爆红油桶、瞬间回弹 +2！紧接着左滑冲进清空的偏道吃下【Lv2 双管散弹】，车顶武器“咔嚓”变形升级，轰碎关底重甲僵尸大王冲线欢呼！",
+  "anti_clone_diffs": [
+    "三站空白的‘物理可见有限弹药 × 偏道风险夺枪’循环：区别于一切无限弹自动射击跑酷，每一发子弹都挂在车尾清晰可见，逼出每 2 秒一次的‘省弹绕行 vs 耗弹强吃补给’高频抉择。",
+    "跨三道晶柱弹射回弹（M015 降维融入三道跑酷）：高手只需消耗 1 发精准点射侧边晶柱即可横扫三道并倒赚 +2 弹药，让高玩与休闲玩家都能打出惊呼级 Trick-Shot。",
+    "全年龄高质感 3D 卡通呈现：Three.js InstancedMesh 零外链纯程序化构建阳光峡谷、变形车顶枪械、油桶连爆与呆萌方块僵尸飞散，包体目标 < 1.2 MB、60fps 丝滑锁帧。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "Tree-shaken Three.js 固定透视第三人称追尾相机 + InstancedMesh 实例化低多边形卡通几何（越野车+物理可见车尾弹槽+4阶变形车顶武器、三道地面分段无缝循环、呆萌方块僵尸、红油桶、绿烟箱、黄金晶柱、3D 碎片粒子池），搭配 2D Canvas 锐利卡通 HUD 与全局铁律 #9 新手引导 / ? 图解规则书。总包体严格控制在 < 1.2 MB（上限 2 MB），零外部 CDN。Web Audio 合成引擎轰鸣/换道胎鸣/4阶不同质感枪声/晶柱清脆折射和弦/油桶低频爆震 + `src/audio/haptics.ts` 分级触觉震动。",
+    "palette": [
+      { "name": "Sunset Terracotta Road", "role": "阳光暖赤陶峡谷背景与路缘（强避开 Poki #83FFE7 薄荷绿）", "hex": "#E07A5F" },
+      { "name": "Cobalt Buggy Hero", "role": "主角越野车高辨识主体色", "hex": "#2563EB" },
+      { "name": "Golden Shell & Crystal", "role": "车尾实弹、弹射晶柱与电光折射弹道主高亮色", "hex": "#FACC15" },
+      { "name": "Cartoon Slime Zombie", "role": "呆萌柠绿卡通方块僵尸（零血腥、极高辨识度）", "hex": "#84CC16" },
+      { "name": "Barrel Danger Coral", "role": "红油桶与警示路障", "hex": "#EF4444" },
+      { "name": "Emerald Supply Smoke", "role": "偏道补给箱与武器进化门诱惑信标色", "hex": "#10B981" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 5s",
+      "stage": "首关三步互动引导 · 换道绕障 + 点射开路",
+      "player_action": "冷启直入 Lv 1 三道阳光跑道，前方出现安全空道与挡路小僵尸，动态手势先引导左右滑换道绕开，再引导轻点开火击碎红油桶。",
+      "feedback": "越野车丝滑甩尾换道，车尾弹架清晰可见 6→5 颗金弹，红油桶炸飞一排方块僵尸！"
+    },
+    {
+      "time": "5s – 15s",
+      "stage": "首次晶柱跨道弹射 + 偏道夺枪进化",
+      "player_action": "前方右道出现发光黄金晶柱、左道冒绿烟的【Lv2 双管散弹】箱；点击射击晶柱，电光 Z 字反弹横扫全排并回弹 +2，随即左滑吃下武器箱！",
+      "feedback": "车顶单管枪瞬间弹性变形为双管散弹，音效升级为浑厚双响，爽感炸裂！"
+    },
+    {
+      "time": "15s – 30s",
+      "stage": "冲刺关底重甲僵尸大王 · 满弹倾泻冲线",
+      "player_action": "带着进化后的高阶武器与攒下的弹药，在最后 10 秒连吃弹药箱正面轰碎关底重甲体素大王冲过终点拱门。",
+      "feedback": "弹出 1–3 星结算（按残血/全清/晶柱连杀评级）与 0.3 秒无缝下一关！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 4（三道直觉与武器进化上手期）",
+        "goal": "10 秒掌握左/右滑换道 + 点射开火 + 晶柱弹射回弹 + 武器升阶闭环",
+        "new_twist": "宽裕初始弹药(6–8发)、显眼红油桶与绿烟箱、Tier 1→2 武器进化",
+        "target_clear_rate": "90% – 100%（无头模拟 100% 有解且多条零伤路线）"
+      },
+      {
+        "range": "Lv 5 – 10（限弹抉择与偏道诱惑期）",
+        "goal": "制造真正‘省弹绕行 vs 耗弹抢箱’张力，引入 Tier 3 折射锯刃",
+        "new_twist": "路障遮挡后藏怪（露耳/红标预警）、重甲僵尸(需2发或油桶)、双晶柱连锁折射",
+        "target_clear_rate": "65% – 80%（无头模拟验证至少存在 1 条安全通关线与 1 条高分贪枪线）"
+      },
+      {
+        "range": "Lv 11 – 16（高速混合障碍与 Boss 冲刺期）",
+        "goal": "推进速度提升 + Tier 4 轨道激光解锁 + 巨型关底 Boss 压迫感",
+        "new_twist": "移动僵尸横向切道、限时绿烟空投、需 2 阶以上武器快速拆解的体素大王",
+        "target_clear_rate": "45% – 60%（100% 确定有解、零不可避死局）"
+      },
+      {
+        "range": "Lv 17 – 20（大峡谷终极突围 + 无尽冲分模式）",
+        "goal": "高密爽感收官 + 解锁 Endless Reload 无尽冲分模式支撑长尾留存",
+        "new_twist": "全机制组合（晶柱+油桶+4阶进化+重甲潮+大王），每关严格验算必达弹药冗余",
+        "target_clear_rate": "30% – 45%（500x 蒙特卡洛 0 死局）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "零广告纯享 20 关 + 无尽冲分",
+        "guardrail": "重点验证单手左/右滑换道与点按开火绝不冲突、车尾弹药可读性与 60fps 稳定性",
+        "expected_impact": "快速验证三站空白 M021 的动作上头度"
+      },
+      {
+        "channel_or_hook": "L2 Poki & CrazyGames（主力冲刺）",
+        "trigger": "同步提审 Poki 精选与 CrazyGames Basic Launch",
+        "guardrail": "包体 < 1.2 MB、纯离线零外链、严格 deltaTime、切后台静音零震动、100% 铁律 #9",
+        "expected_impact": "吃下三站全空白的 M021 动作射击红利"
+      },
+      {
+        "channel_or_hook": "激励视频（主力变现）",
+        "trigger": "开局可选‘满弹+Lv2散弹空投’ / 撞毁瞬间‘复活清屏续跑’",
+        "guardrail": "全部 20 关 0 广告 100% 可通，绝不设体力墙",
+        "expected_impact": "跑酷临近关底撞毁时的复活转化率极高"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · 纯逻辑三道走廊模拟引擎 + 20 关确定性轨道编排 + 500x 无头求解校验器",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：某波障碍三道全封且玩家零弹导致必死死局。兜底：解耦 src/core/ 纯逻辑层，编写精确动态规划/搜索校验器 scripts/solve_levels.mjs，强制证明 20/20 关均存在多条零碰撞通关路线且关键补给前后弹药守恒无死局。"
+      },
+      {
+        "module": "Worker B · Three.js InstancedMesh 3D 卡通渲染器 + 4 阶武器变形 + 晶柱弹射/油桶爆破 + Web Audio & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：3D 通道远景遮挡或低端帧率抖动。兜底：全 InstancedMesh 实例化合批、限制最大同时活跃碎片池、严格对标 3 张 Nano Banana 概念图与 60fps 预算。"
+      },
+      {
+        "module": "Worker C · 单手触控/键鼠双操控 + 铁律 #9 首关互动引导 & ? 四卡图解规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "风险：手机单手既要左/右滑换道又要开火容易误触。兜底：提供极其直觉的‘左/右短滑换道 + 单击屏幕任意处/点右下大发射钮开火’（并支持桌面 A/D/←/→ + Space/Click），严格走完 docs/INTERNAL_PLAYTEST_PROTOCOL.md 28/28 >= 8.5 认证门禁。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "老板已明确批准 Proposal 1（012-dead-track-reload）立项，补齐 3 张概念视觉与完整拆账规格后即刻开工作区推进研发。"
+  ]
+}
