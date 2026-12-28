@@ -1,9 +1,115 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
+export type GameStatus = 'playing' | 'won' | 'lost' | 'charm_select';
+export type OtterMood = 'idle' | 'speeding' | 'dizzy' | 'win';
+export type LossReason = 'none' | 'dead_end' | 'score_short';
+
+export type BridgeKind =
+  | 'add_coral'      // +2, +3, +4 (Coral Lantern Bridge)
+  | 'add_honey'      // +5, +6, +7 (Honey Bakery Bridge)
+  | 'mul_windmill'   // x2 (Berry-Violet Windmill Bridge)
+  | 'mul_lighthouse' // x3 (Lighthouse Arch Bridge)
+  | 'sub_fog';       // -2, -3 (Mist Stone Bridge)
+
+export interface Point2D {
+  x: number; // Normalized board space [0.08 .. 0.92]
+  y: number; // Normalized board space [0.10 .. 0.90]
+}
+
+export interface BridgeDef {
+  kind: BridgeKind;
+  op: 'add' | 'mul' | 'sub';
+  value: number; // Positive integer (e.g. 3 for +3, 2 for x2, 2 for -2)
+  label: string; // e.g. '+3', '+5', '×2', '×3', '-2'
+}
+
+export interface CanalNode {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface CanalEdge {
+  id: string;
+  from: string;
+  to: string;
+  /** Quadratic Bezier control point in normalized board space for smooth curved canals */
+  ctrl: Point2D;
+  /** If true, boat can only travel from -> to (shown with animated current chevrons) */
+  directed?: boolean;
+  bridge: BridgeDef;
+}
+
+export interface CottageDef {
+  id: string;
+  x: number;
+  y: number;
+  /** Edge IDs whose traversal lights up this cottage (or lights up proportionally with score) */
+  nearEdgeIds: string[];
+  roofVariant: 'coral' | 'amber' | 'plum';
+}
+
+export interface TreeDef {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+export interface LevelDef {
+  level: number;        // 1..20
+  chapter: number;      // 1..7 (every 3 nights is a chapter milestone)
+  title: string;        // Short playful title (not shown as long text, metadata/debug)
+  baseScore: number;    // Starting bow-lantern brightness (e.g. 2 or 3)
+  targetScore: number;  // Brightness needed to light up the village & win
+  star2Score: number;   // 2-star threshold
+  star3Score: number;   // 3-star threshold (near optimal)
+  startNodeId: string;  // Default dock where Otter Captain begins
+  nodes: CanalNode[];
+  edges: CanalEdge[];
+  cottages: CottageDef[];
+  trees: TreeDef[];
+}
+
+export type CharmId =
+  | 'golden_oar'
+  | 'echo_bell'
+  | 'firefly_jar'
+  | 'rainbow_lantern'
+  | 'twin_windmill'
+  | 'clover_compass';
+
+export interface CharmDef {
+  id: CharmId;
+  name: string;
+  /** Ultra-short pure-symbol formula shown on the wooden plaque (no sentences!) */
+  badge: string;
+  /** Short tag for tooltip/debug */
+  shortEffect: string;
+  accentColor: string;
+}
+
+export interface StepRecord {
+  edgeId: string;
+  fromNodeId: string;
+  toNodeId: string;
+  scoreBefore: number;
+  scoreAfter: number;
+  deltaLabel: string;   // e.g. '+3', '×2!', '×2⚡'
+  triggeredCharms: CharmId[];
+}
+
+export interface JunctionPreview {
+  edgeId: string;
+  toNodeId: string;
+  bridge: BridgeDef;
+  scoreBefore: number;
+  scoreAfter: number;
+  deltaText: string; // e.g. '+3 → 8' or '×2 → 16!'
+  willExceedTarget: boolean;
+}
 
 export interface InteractiveTarget {
   id: string;
+  kind?: 'node' | 'edge' | 'ui_undo' | 'ui_reset' | 'ui_hint' | 'ui_mute' | 'ui_next' | 'charm_option';
   label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
   x: number;
   y: number;
   radius: number;
@@ -13,10 +119,35 @@ export interface CoreState {
   level: number;
   maxLevels: number;
   status: GameStatus;
+  lossReason: LossReason;
+  otterMood: OtterMood;
   score: number;
+  baseScore: number;
+  targetScore: number;
+  star2Score: number;
+  star3Score: number;
+  starsEarned: number;
   moves: number;
   combo: number;
   elapsedSec: number;
+  currentNodeId: string;
+  startNodeId: string;
+  visitedEdgeIds: string[];
+  totalEdges: number;
+  steps: StepRecord[];
+  equippedCharms: CharmId[];
+  charmChoices: CharmId[]; // Non-empty when status === 'charm_select'
+  hintEdgeIds: string[];   // Optimal remaining edge IDs (first 3 shown when hint active)
+  hintVisible: boolean;
+  lastEvent: {
+    seq: number;
+    type: 'none' | 'move' | 'undo' | 'win' | 'lose' | 'charm' | 'reset' | 'start_change' | 'hint';
+    edgeId?: string;
+    bridgeOp?: 'add' | 'mul' | 'sub';
+    deltaLabel?: string;
+    scoreAfter?: number;
+    combo?: number;
+  };
 }
 
 export interface CoreActionResult {
@@ -24,4 +155,7 @@ export interface CoreActionResult {
   clearedCount: number;
   combo: number;
   status: GameStatus;
+  score: number;
+  deltaLabel?: string;
+  bridgeOp?: 'add' | 'mul' | 'sub';
 }
