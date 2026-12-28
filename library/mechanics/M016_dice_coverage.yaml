@@ -1,0 +1,28 @@
+id: M016
+slug: dice-coverage
+name: 掷后选骰与格位增幅
+role: spatial_modifier
+source_hits:
+  - H016
+core_rule: >
+  本回合先公开一组随机点数与功能。在费用上限内选择若干骰放入空格。
+  增益骰只影响相对位置落在其作用范围内的合格目标。按最终布置结算，下一手重新取骰。
+dopamine_triggers:
+  - 移动一格同时抬高两项数值
+  - 低点数补足恰好缺少的防护
+  - 同一手改摆后从受伤变为无损
+tension_levers:
+  - 高点和低费的取舍
+  - 一个增益位被两种用途争夺
+  - 留给防护的费用挤占输出
+combinatorial_hooks:
+  can_be_input_for:
+    - M017 (改变局部可吞尺寸或作用时长)
+  can_be_combined_with:
+    - M008 (增益点在拼块一端，摆向决定哪一排能额外达标)
+h5_implementation_notes:
+  renderer: Canvas 2D / bitmasks
+  solver_friendly: true
+  notes: >
+    对给定手牌预计算每格作用掩码，枚举费用允许的落位。先锁定受益集合再结算，明确增益能否相互强化。
+    固定手牌可求最优，随机多回合须分种子检查坏手分布。

@@ -34,4 +34,10 @@ M006 只提取装载空间决定下一波攻防的因果关系。H003 的槽位�
 
 ## Notable Variants
 
-本轮无新增变体。
+### Backpack Battles · 2026-12-28
+
+[Steam 正式版](https://store.steampowered.com/app/2427700/Backpack_Battles/) · [封面](../media/H006/backpack_battles_cover.jpg) · [作者网页 Demo](https://playwithfurcifer.itch.io/backpack-battles) · [实机视频](https://www.youtube.com/watch?v=ut8e0rGqpdg) · [周报](../reports/2026-12-28_scout_weekly.md)
+
+[商店图](../media/H006/backpack_battles_screen_1.jpg)左边的包几乎塞满，右边的新盾牌还值得买吗？购买并挪动异形物件 → 利用摆位和配方强化 → [两套背包自动对战](../media/H006/backpack_battles_screen_2.jpg) → 回店决定换件还是继续合成。把同一批物件重新摆好就可能提高战力，但为未来配方留格会损失眼前防护。
+
+[CrazyGames](https://www.crazygames.com/game/backpack-battles)约 7,074 票。对手变为其他玩家的配置，局内仍以装载决定下一次自动结算。保留位置增益与对手构筑作微创新，H5 评审可先用固定对手比较同装不同摆位。

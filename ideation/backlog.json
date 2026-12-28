@@ -177,6 +177,81 @@
         "total": 24
       },
       "status": "candidate"
+    },
+    {
+      "id": "C009",
+      "slug": "009-dew-bell-relay",
+      "working_title": "Dew Bell Relay (风铃采露)",
+      "formula": {
+        "mechanic_a": "M018 (挂点摆荡与切线脱离)",
+        "mechanic_b": "M015 (碰钉蓄力与主动补盘)",
+        "skin": "S014 (檐下露水风铃)"
+      },
+      "pitch": "按住让露珠随铜摆荡起，松手把它送进两串风铃。每碰一铃得一滴，空铃不再阻挡。两发要接满水盏，第二发可穿过空隙碰雨苞，补回下方刚用掉的铃。",
+      "anti_clone_notes": "Poki 已有高票摆荡。去掉跑酷终点和打怪，改看第二发的路径。若第一发随便放、第二发总能照抄，空铃就没有策略价值。先比同侧连发与换侧补铃。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 4,
+        "platform_whitespace": 4,
+        "total": 27
+      },
+      "status": "candidate",
+      "target_platforms": [
+        "poki"
+      ]
+    },
+    {
+      "id": "C010",
+      "slug": "010-glow-loom",
+      "working_title": "Glow Loom (发光织带铺)",
+      "formula": {
+        "mechanic_a": "M008 (摆块清除整行整列)",
+        "mechanic_b": "M016 (掷后选骰与格位增幅)",
+        "skin": "S015 (发光织带铺)"
+      },
+      "pitch": "三枚织片各带一颗掷好点数的线结。把梭子端对准邻格，可以让该处线结多两针。拼满一排就抽出织带，达到订单针数才染成金边。清线前预显总针数。",
+      "anti_clone_notes": "Poki 已有成熟摆块，空缺在格位增幅。用同一片填两处都能清线的缺口，确认玩家能从预览看懂金边差异。禁止连环加倍，普通清线仍腾位。",
+      "scores": {
+        "clarity_3s": 4,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 4,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "platform_whitespace": 4,
+        "total": 26
+      },
+      "status": "candidate",
+      "target_platforms": [
+        "poki"
+      ]
+    },
+    {
+      "id": "C011",
+      "slug": "011-cloud-whale",
+      "working_title": "Cloud Whale (云鲸拾雨站)",
+      "formula": {
+        "mechanic_a": "M017 (扩径吞取与目标清单)",
+        "mechanic_b": "M016 (掷后选骰与格位增幅)",
+        "skin": "S016 (云鲸拾雨站)"
+      },
+      "pitch": "出发前把发光云骰放在鲸口或计时翼旁，点数变成短暂开口增幅或额外秒数。前者直取近处大雨滴，后者绕道小雨群永久扩径，再回收大滴。两条线都要补齐同一张清单。",
+      "anti_clone_notes": "Poki 有吞城和化妆收集，YouTube 已有多款清单吞噬。只保留一次起飞前摆位，比较同图同骰的第一站。若一侧总占优或须读说明才能出发，暂缓。",
+      "scores": {
+        "clarity_3s": 3,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 4,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 4,
+        "platform_whitespace": 4,
+        "total": 24
+      },
+      "status": "candidate",
+      "target_platforms": [
+        "poki"
+      ]
     }
   ],
   "top_recommendation": {

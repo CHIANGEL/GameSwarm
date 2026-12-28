@@ -1,0 +1,28 @@
+id: M017
+slug: growing-collector
+name: 扩径吞取与目标清单
+role: collection_constraint
+source_hits:
+  - H017
+core_rule: >
+  拖动收集口，只有尺寸允许且进入范围的物体会被收走。累计吞取推动口径升档，
+  从而开放原先过大的目标。倒计时内清完分种类的需求，非目标物可帮助成长但不抵扣清单。
+dopamine_triggers:
+  - 顺着密集阵列连续吞取
+  - 升档后沿原路一次收走大件
+  - 只剩最后一类时清单归零
+tension_levers:
+  - 先绕路增长还是直取小目标
+  - 大件门槛和最后一件的距离
+  - 扩大范围后绕开危险物的余地缩小
+combinatorial_hooks:
+  can_be_input_for:
+    - M006 (吞入的组件先占背包格，扩径前要预留位置)
+  can_be_combined_with:
+    - M016 (给收集口短暂增幅，允许提前穿过尺寸门槛)
+h5_implementation_notes:
+  renderer: Canvas 2D / spatial hash
+  solver_friendly: false
+  notes: >
+    空间哈希查询邻近物体，按有效半径判定包含，排队结算吞取与扩径，避免同一帧重复扣清单。
+    先按尺寸层检查可达资源足够，再用限时路线采样排查过长回头路。

@@ -156,6 +156,70 @@
       ],
       "h5_tech": "Canvas 2D / bipartite matching",
       "file": "library/mechanics/M014_orthogonal_pairing.yaml"
+    },
+    {
+      "id": "M015",
+      "slug": "peg-refresh",
+      "name": "碰钉蓄力与主动补盘",
+      "role": "trajectory_resource",
+      "description": "每发在钉阵内反弹，触点转化为本发威力并从后续路径上消失。命中刷新点才能复用已耗的普通钉。",
+      "tags": [
+        "pachinko",
+        "aimed-bounce",
+        "peg-depletion",
+        "board-refresh",
+        "turn-damage"
+      ],
+      "h5_tech": "Canvas 2D / swept circles",
+      "file": "library/mechanics/M015_peg_refresh.yaml"
+    },
+    {
+      "id": "M016",
+      "slug": "dice-coverage",
+      "name": "掷后选骰与格位增幅",
+      "role": "spatial_modifier",
+      "description": "从已知掷值中按行动预算选功能骰，增益骰按相对格位改变其他骰的结算值，比较攻防再换手。",
+      "tags": [
+        "dice-pool",
+        "grid-placement",
+        "spatial-buff",
+        "turn-budget",
+        "deck-building"
+      ],
+      "h5_tech": "Canvas 2D / bitmasks",
+      "file": "library/mechanics/M016_dice_coverage.yaml"
+    },
+    {
+      "id": "M017",
+      "slug": "growing-collector",
+      "name": "扩径吞取与目标清单",
+      "role": "collection_constraint",
+      "description": "移动入口吞下尺寸允许的物体，以累计吞取量扩大入口。限时收齐指定物品，路线需兼顾当前可吞物和后续目标。",
+      "tags": [
+        "size-gate",
+        "drag-collect",
+        "quota-list",
+        "countdown",
+        "area-growth"
+      ],
+      "h5_tech": "Canvas 2D / spatial hash",
+      "file": "library/mechanics/M017_growing_collector.yaml"
+    },
+    {
+      "id": "M018",
+      "slug": "swing-release",
+      "name": "挂点摆荡与切线脱离",
+      "role": "timing_input",
+      "description": "按住接入锚点改变速度方向，释放时保留瞬时速度，借助下一个挂点或弹板跨过障碍。",
+      "tags": [
+        "hold-release",
+        "pendulum",
+        "grapple",
+        "momentum",
+        "obstacle-course"
+      ],
+      "h5_tech": "Canvas 2D / distance constraint",
+      "file": "library/mechanics/M018_swing_release.yaml"
     }
   ],
   "hits": [
@@ -268,7 +332,7 @@
       "id": "H004",
       "slug": "screw-unbox",
       "title": "打个螺丝",
-      "aliases": ["打个螺丝（微信小游戏）"],
+      "aliases": ["打个螺丝（微信小游戏）", "Word Jam - Screw Puzzle"],
       "platforms": ["wechat"],
       "region_origin": "domestic",
       "genre": "layered-screw-puzzle",
@@ -278,7 +342,9 @@
       "juice_hooks": ["同色集齐封盒", "最后一枚支点释放整板", "成片新选项显露"],
       "tension_hooks": ["异色件占用暂存孔", "目标件藏在板下", "保盒与拆板顺序冲突"],
       "h5_feasibility": "high",
-      "variants": [],
+      "variants": [
+        "Word Jam - Screw Puzzle 把同色三件换成不同长度的目标词。初始两框可扩到四框，备用格要在推进当前词和提前拆板之间分配。"
+      ],
       "media": {
         "cover_image": "library/media/H004/cover.jpg",
         "screenshots": [
@@ -300,10 +366,46 @@
             "label": "B 站 · 微信版第 1–11 关（索引已核对，访问返回 412，未验证播放）",
             "url": "https://www.bilibili.com/video/BV1FxKKzHEZb/"
           }
-        ]
+        ],
+        "variant_media": {
+          "Word Jam - Screw Puzzle": {
+            "cover_image": "library/media/H004/word_jam_cover.jpg",
+            "screenshots": [
+              "library/media/H004/word_jam_screen_1.jpg",
+              "library/media/H004/word_jam_screen_2.jpg"
+            ],
+            "playable_url": "https://www.crazygames.com/game/screwtopia-fqn",
+            "playable_label": "对照试玩 · 按色拆板",
+            "demo_video_url": "https://www.youtube.com/watch?v=dFyOWkEia6I",
+            "sources": [
+              {
+                "label": "Google Play · 字母钉规则、图标与商店实机图",
+                "url": "https://play.google.com/store/apps/details?hl=en_US&id=com.webyerim.game.word.jam"
+              },
+              {
+                "label": "美国益智畅销榜 · Google Play",
+                "url": "https://www.appbrain.com/stats/google-play-rankings/top_grossing/puzzle/us"
+              },
+              {
+                "label": "美国益智畅销榜 · App Store",
+                "url": "https://www.appbrain.com/stats/appstore-rankings/top_grossing/games_puzzle/us"
+              },
+              {
+                "label": "Screwtopia · 只对照支点与暂存，不含拼词",
+                "url": "https://www.crazygames.com/game/screwtopia-fqn"
+              }
+            ],
+            "image_urls": [
+              "https://play-lh.googleusercontent.com/sJL3f_Hfi3pslfXZZRaHDQrlx2i2iHmurlPEL2PaOIhQOwoxrGrsMs6YgMtFl9lI57E2iYP7mfQU-0egWAxR-c8=s0-br30",
+              "https://play-lh.googleusercontent.com/RmR15ZaActmA4nHyl1mD66WYTcwlQM3uGaMkadubl32zFvcQvw0oImqhWdLt_F5ynIGUEul0xSYeBadKI8bu=w720",
+              "https://play-lh.googleusercontent.com/-TKwnf_e3PAqi-YKHCtpYzwopvH_555l-uR_B_6kalzzWPG4QLcbST3ALSld5J6k7BzOfla5S0SKGfNrHtlDQmo=w720"
+            ]
+          }
+        }
       },
       "file": "library/hits/H004_screw_unbox.md",
-      "added_at": "2026-12-27"
+      "added_at": "2026-12-27",
+      "updated_at": "2026-12-28"
     },
     {
       "id": "H005",
@@ -346,7 +448,7 @@
       "id": "H006",
       "slug": "fingertip-phantom",
       "title": "指尖幻影",
-      "aliases": ["指尖幻影小游戏"],
+      "aliases": ["指尖幻影小游戏", "Backpack Battles"],
       "platforms": ["douyin"],
       "region_origin": "domestic",
       "genre": "inventory-tower-defense",
@@ -356,7 +458,9 @@
       "juice_hooks": ["合成升阶腾位", "武器联动清波", "背包扩格"],
       "tension_hooks": ["异形装备争格", "刷新花费与当波强度", "增益选择依赖现有装备"],
       "h5_feasibility": "medium",
-      "variants": [],
+      "variants": [
+        "Backpack Battles 用其他玩家的配装检验背包。形状、相对位置与合成配方共同影响收益，同一组物品换位也值得再战。"
+      ],
       "media": {
         "cover_image": "library/media/H006/cover.jpg",
         "screenshots": [
@@ -378,10 +482,42 @@
             "label": "抖音 · 第 19 关激光棒实战（索引已核对，动态页未验证播放）",
             "url": "https://www.douyin.com/video/7439685736527383846"
           }
-        ]
+        ],
+        "variant_media": {
+          "Backpack Battles": {
+            "cover_image": "library/media/H006/backpack_battles_cover.jpg",
+            "screenshots": [
+              "library/media/H006/backpack_battles_screen_1.jpg",
+              "library/media/H006/backpack_battles_screen_2.jpg"
+            ],
+            "playable_url": "https://playwithfurcifer.itch.io/backpack-battles",
+            "playable_label": "作者网页 Demo",
+            "demo_video_url": "https://www.youtube.com/watch?v=ut8e0rGqpdg",
+            "sources": [
+              {
+                "label": "Steam · 正式版规则、封面与实机图",
+                "url": "https://store.steampowered.com/app/2427700/Backpack_Battles/"
+              },
+              {
+                "label": "CrazyGames · 网页版与玩家投票",
+                "url": "https://www.crazygames.com/game/backpack-battles"
+              },
+              {
+                "label": "itch.io · PlayWithFurcifer 原型试玩",
+                "url": "https://playwithfurcifer.itch.io/backpack-battles"
+              }
+            ],
+            "image_urls": [
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2427700/75fd59d3c14c32bbba9be83dcae2585b5e17eff5/header.jpg?t=1793194385",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2427700/9f13e6549c1b38635a03cf3b7941843424ed96cd/ss_9f13e6549c1b38635a03cf3b7941843424ed96cd.1920x1080.jpg?t=1793194385",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2427700/1dba72e799e0b9a760450761e90c727c43071d30/ss_1dba72e799e0b9a760450761e90c727c43071d30.1920x1080.jpg?t=1793194385"
+            ]
+          }
+        }
       },
       "file": "library/hits/H006_fingertip_phantom.md",
-      "added_at": "2026-12-27"
+      "added_at": "2026-12-27",
+      "updated_at": "2026-12-28"
     },
     {
       "id": "H007",
@@ -847,6 +983,293 @@
         ]
       },
       "file": "library/hits/H014_tents_and_trees.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H015",
+      "title": "Peglin",
+      "aliases": [
+        "哥布林弹球",
+        "Goblin Drop"
+      ],
+      "slug": "peglin",
+      "mechanics": [
+        "M015"
+      ],
+      "tags": [
+        "pachinko",
+        "aimed-bounce",
+        "peg-depletion",
+        "board-refresh",
+        "turn-damage"
+      ],
+      "core_loop_fingerprint": "瞄准发射一球，碰到钉点累积本轮攻击并耗去触点，命中刷新点补回钉阵，落底后敌方推进",
+      "juice_hooks": [
+        "连碰跳数",
+        "暴击追溯",
+        "补满钉阵"
+      ],
+      "tension_hooks": [
+        "近敌抢攻",
+        "空区漏球",
+        "刷新角度"
+      ],
+      "platforms": [
+        "steam",
+        "itch",
+        "web"
+      ],
+      "region_origin": "overseas",
+      "genre": "pachinko-roguelike",
+      "variants": [],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H015/cover.jpg",
+        "screenshots": [
+          "library/media/H015/screen_1.jpg",
+          "library/media/H015/screen_2.jpg"
+        ],
+        "playable_url": "https://gedig.itch.io/goblin-drop-jam",
+        "playable_label": "作者原型 · Goblin Drop",
+        "demo_video_url": "https://www.youtube.com/watch?v=mf6DudDMw6I",
+        "sources": [
+          {
+            "label": "Steam · 正式版封面、实机图与球组说明",
+            "url": "https://store.steampowered.com/app/1296610/Peglin/"
+          },
+          {
+            "label": "itch.io · 作者 Jam 版刷新与追溯暴击规则",
+            "url": "https://gedig.itch.io/goblin-drop-jam"
+          },
+          {
+            "label": "How To Market A Game · 首周销量访谈",
+            "url": "https://howtomarketagame.com/2022/05/04/how-peglin-made-1049413-in-1-week/"
+          }
+        ],
+        "image_urls": [
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1296610/header.jpg?t=1779945876",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1296610/ss_1a2afdad48b809a7adecea90516889316d4f21bc.1920x1080.jpg?t=1779945876",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1296610/ss_71770eca91f44432783fbb971543b36f5f1023e1.1920x1080.jpg?t=1779945876"
+        ]
+      },
+      "file": "library/hits/H015_peglin.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H016",
+      "title": "Die in the Dungeon",
+      "aliases": [
+        "Die in the Dungeon CLASSIC"
+      ],
+      "slug": "die-in-the-dungeon",
+      "mechanics": [
+        "M016"
+      ],
+      "tags": [
+        "dice-pool",
+        "grid-placement",
+        "spatial-buff",
+        "turn-budget",
+        "deck-building"
+      ],
+      "core_loop_fingerprint": "从已掷出的功能骰中选取并支付行动费用，按格位使增益覆盖攻防骰，结算后重抽应对下一回合",
+      "juice_hooks": [
+        "移格增幅",
+        "同时挡杀",
+        "小点翻盘"
+      ],
+      "tension_hooks": [
+        "点数波动",
+        "费用上限",
+        "覆盖冲突"
+      ],
+      "platforms": [
+        "itch",
+        "crazygames",
+        "steam",
+        "web"
+      ],
+      "region_origin": "overseas",
+      "genre": "dice-deckbuilder",
+      "variants": [],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H016/cover.jpg",
+        "screenshots": [
+          "library/media/H016/screen_1.jpg",
+          "library/media/H016/screen_2.jpg"
+        ],
+        "playable_url": "https://alarts.itch.io/die-in-the-dungeon",
+        "playable_label": "试玩 CLASSIC 版",
+        "demo_video_url": "https://www.youtube.com/watch?v=cCwMzS40pBk",
+        "sources": [
+          {
+            "label": "Steam · 正式版封面、实机与格位增益",
+            "url": "https://store.steampowered.com/app/2026820/Die_in_the_Dungeon/"
+          },
+          {
+            "label": "itch.io · 作者 CLASSIC 网页版与评分",
+            "url": "https://alarts.itch.io/die-in-the-dungeon"
+          },
+          {
+            "label": "CrazyGames · 早期网页版本",
+            "url": "https://www.crazygames.com/game/die-in-the-dungeon"
+          }
+        ],
+        "image_urls": [
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2026820/42a0cf38c5dec51fb73f6483faf6e5e68ad19170/header.jpg?t=1789059198",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2026820/ss_d3a25730f35e532ca6ccc651a98efc5e686f585b.1920x1080.jpg?t=1789059198",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2026820/ss_c71df85c8f29ba2a1b1c9ba63bd04dc383bf2b4e.1920x1080.jpg?t=1789059198"
+        ]
+      },
+      "file": "library/hits/H016_die_in_the_dungeon.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H017",
+      "title": "All in Hole: Black Hole Games",
+      "aliases": [
+        "All in Hole"
+      ],
+      "slug": "all-in-hole",
+      "mechanics": [
+        "M017"
+      ],
+      "tags": [
+        "size-gate",
+        "drag-collect",
+        "quota-list",
+        "countdown",
+        "area-growth"
+      ],
+      "core_loop_fingerprint": "拖动入口吞入能容纳的小件使口径增长，回头收取大件，限时清完指定清单并避开危险物",
+      "juice_hooks": [
+        "整圈坠落",
+        "跨径吞大件",
+        "清单归零"
+      ],
+      "tension_hooks": [
+        "时间不足",
+        "末件离群",
+        "危险物混入"
+      ],
+      "platforms": [
+        "googleplay",
+        "appstore",
+        "youtube_playables",
+        "web"
+      ],
+      "region_origin": "overseas",
+      "genre": "hybrid-casual-puzzle",
+      "variants": [],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H017/cover.png",
+        "screenshots": [
+          "library/media/H017/screen_1.webp",
+          "library/media/H017/screen_2.webp"
+        ],
+        "playable_url": "https://www.youtube.com/playables/UgkxCTkdRKSho-I5oMkLs4AAA4-Q2StnJ-ZY?hl=en",
+        "playable_label": "YouTube 直链试玩",
+        "demo_video_url": "https://www.youtube.com/watch?v=1rK-0ewKugA",
+        "sources": [
+          {
+            "label": "Google Play · 封面与移动版目标、炸弹规则",
+            "url": "https://play.google.com/store/apps/details?gl=US&hl=en&id=com.homagames.studio.allinhole"
+          },
+          {
+            "label": "Playables Radar · Homa 网页实机图与启动量",
+            "url": "https://playablesradar.com/game/all-in-hole"
+          },
+          {
+            "label": "同核备用试玩 · Voxel Hole，无炸弹证据",
+            "url": "https://www.crazygames.com/game/voxel-hole-black-hole-game"
+          },
+          {
+            "label": "Google Play · 美区益智畅销",
+            "url": "https://www.appbrain.com/stats/google-play-rankings/top_grossing/puzzle/us"
+          },
+          {
+            "label": "App Store · 美区益智畅销",
+            "url": "https://www.appbrain.com/stats/appstore-rankings/top_grossing/games_puzzle/us"
+          }
+        ],
+        "image_urls": [
+          "https://play-lh.googleusercontent.com/TRbhueF-ROPo1n8leW3AgmBidoT_Am3rM01_--_fU2N9z4TKdFBhY-m9yQfBIEQFpgAgWvY8XrjAzBf-WBex=s0-br30",
+          "https://playablesradar.com/shots/UgkxCTkdRKSho-I5oMkLs4AAA4-Q2StnJ-ZY-1.webp?v=aace24",
+          "https://playablesradar.com/shots/UgkxCTkdRKSho-I5oMkLs4AAA4-Q2StnJ-ZY-2.webp?v=c46ac3"
+        ]
+      },
+      "file": "library/hits/H017_all_in_hole.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H018",
+      "title": "Stickman Hook",
+      "aliases": [
+        "Stickman Hook by Madbox"
+      ],
+      "slug": "stickman-hook",
+      "mechanics": [
+        "M018"
+      ],
+      "tags": [
+        "hold-release",
+        "pendulum",
+        "grapple",
+        "momentum",
+        "obstacle-course"
+      ],
+      "core_loop_fingerprint": "按住挂点摆荡，松手沿切线飞出，利用弹板或下个挂点接力越障到终点",
+      "juice_hooks": [
+        "贴边飞过",
+        "高速连挂",
+        "长距滑翔"
+      ],
+      "tension_hooks": [
+        "松手过早",
+        "错过接点",
+        "反弹偏航"
+      ],
+      "platforms": [
+        "poki",
+        "googleplay",
+        "web"
+      ],
+      "region_origin": "overseas",
+      "genre": "one-button-physics",
+      "variants": [],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H018/cover.png",
+        "screenshots": [
+          "library/media/H018/screen_1.jpg",
+          "library/media/H018/screen_2.jpg"
+        ],
+        "playable_url": "https://poki.com/en/g/stickman-hook",
+        "playable_label": "Poki 原作试玩",
+        "demo_video_url": "https://www.youtube.com/watch?v=s_c6uhdH5ag",
+        "sources": [
+          {
+            "label": "Madbox · Google Play 图标、商店实机图与按放规则",
+            "url": "https://play.google.com/store/apps/details?id=com.mindy.grap1&hl=en_US&gl=US"
+          },
+          {
+            "label": "Poki · 原作与投票",
+            "url": "https://poki.com/en/g/stickman-hook"
+          },
+          {
+            "label": "Poki · Popular 列表",
+            "url": "https://poki.com/en/popular-games"
+          }
+        ],
+        "image_urls": [
+          "https://play-lh.googleusercontent.com/pcsb/AEecphYOz2zYEdUPdiR1FVKGW-ZLM5tA3qpxUkkyM1L673M-UJGw3LkVohf7Hmk5-qF0onAHBQ4eCPXt9lPP94ycr7GO6kjA4JHx=s0-br30",
+          "https://play-lh.googleusercontent.com/5aWEDkrQR3wQC9SEIojnJdWd3UHtJ6pKd4VcCSpyvBl0QtRbLDwlt35aofuAuOon0kLmqgkJSnw9XPT-Knp8MXw=w720",
+          "https://play-lh.googleusercontent.com/ppTF7_SRT6qVPnPwqkRBXErQcWO7qBhoQChobu9HwekHNUBxCntY_4PJwH9L5-mYq6aR2oaXYr1Su4EEyYsQbg=w720"
+        ]
+      },
+      "file": "library/hits/H018_stickman_hook.md",
       "added_at": "2026-12-28"
     }
   ]

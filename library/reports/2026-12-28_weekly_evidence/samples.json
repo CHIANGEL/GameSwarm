@@ -1,0 +1,402 @@
+{
+  "date": "2026-12-28",
+  "note": "仅摘录本轮相关样本。英文目录按游戏路径去重，用关键词找待核标题，再回看规则、实机和发布者。相关命中包括误报，不代表同构或排名。",
+  "charts": [
+    {
+      "url": "https://gamehot.makegame.store/minigames?chart=play&platform=wechat",
+      "source": "引力引擎 · 微信畅玩榜",
+      "count": 100,
+      "examples": [
+        {
+          "name": "羊了个羊：星球",
+          "rank": 1,
+          "publisher": "北京简游科技有限公司",
+          "external_id": "wx141bfb9b73c970a9",
+          "fetched_at": "2026-12-28T02:05:43.157259Z"
+        },
+        {
+          "name": "抓大鹅",
+          "rank": 4,
+          "publisher": "青岛蓝飞互娱科技股份有限公司",
+          "external_id": "wxb98ac240fd74b0e3",
+          "fetched_at": "2026-12-28T02:05:43.157259Z"
+        },
+        {
+          "name": "上个了车",
+          "rank": 6,
+          "publisher": "广州指望科技有限公司",
+          "external_id": "wxe12810fe39ff34db",
+          "fetched_at": "2026-12-28T02:05:43.157259Z"
+        },
+        {
+          "name": "俄罗斯方块拼图",
+          "rank": 28,
+          "publisher": "广州京游网络科技有限公司",
+          "external_id": "wx45e02fc734c7b568",
+          "fetched_at": "2026-12-28T02:05:43.157259Z"
+        },
+        {
+          "name": "挪了下车",
+          "rank": 31,
+          "publisher": "广州指望科技有限公司",
+          "external_id": "wxcb8d7b6dfad21e95",
+          "fetched_at": "2026-12-28T02:05:43.157259Z"
+        }
+      ]
+    },
+    {
+      "url": "https://gamehot.makegame.store/minigames?chart=popular&platform=wechat",
+      "source": "引力引擎 · 微信人气榜",
+      "count": 100,
+      "examples": [
+        {
+          "name": "羊了个羊：星球",
+          "rank": 1,
+          "publisher": "北京简游科技有限公司",
+          "external_id": "wx141bfb9b73c970a9",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "name": "抓大鹅",
+          "rank": 9,
+          "publisher": "青岛蓝飞互娱科技股份有限公司",
+          "external_id": "wxb98ac240fd74b0e3",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "name": "上个了车",
+          "rank": 13,
+          "publisher": "广州指望科技有限公司",
+          "external_id": "wxe12810fe39ff34db",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        },
+        {
+          "name": "俄罗斯方块拼图",
+          "rank": 61,
+          "publisher": "广州京游网络科技有限公司",
+          "external_id": "wx45e02fc734c7b568",
+          "fetched_at": "2026-12-28T02:00:22.991454Z"
+        }
+      ]
+    },
+    {
+      "url": "https://gamehot.makegame.store/minigames?chart=popular&platform=douyin",
+      "source": "引力引擎 · 抖音人气榜",
+      "count": 98,
+      "examples": [
+        {
+          "name": "羊了个羊：星球",
+          "rank": 1,
+          "publisher": "北京简游科技有限公司天津分公司",
+          "external_id": "tta196d72b3ea8917302",
+          "fetched_at": "2026-12-28T02:08:12.914795Z"
+        },
+        {
+          "name": "抓大鹅",
+          "rank": 5,
+          "publisher": "青岛蓝飞互娱科技股份有限公司",
+          "external_id": "tta682d03f39b2471b07",
+          "fetched_at": "2026-12-28T02:08:12.914795Z"
+        },
+        {
+          "name": "俄罗斯方块拼图",
+          "rank": 98,
+          "publisher": "广州京游网络科技有限公司",
+          "external_id": "tt818ff7321eb8258202",
+          "fetched_at": "2026-12-28T02:08:12.914795Z"
+        }
+      ]
+    },
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular",
+      "source": "引力引擎 · TikTok 小游戏榜",
+      "count": 200,
+      "examples": [
+        {
+          "name": "Ammo Pack",
+          "rank": 24,
+          "publisher": "ESIGAME PTE. LTD.",
+          "external_id": "mgln0be9k0chfsxu",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Brick Break",
+          "rank": 34,
+          "publisher": "BIGBRO INTERACTIVE INC",
+          "external_id": "mg89xa84yonchkor",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Car Queue",
+          "rank": 37,
+          "publisher": null,
+          "external_id": "mg02o2h17qqlw0i2",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Merge Six",
+          "rank": 58,
+          "publisher": null,
+          "external_id": "mgxvoky9x8w2imyr",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Screw Solver",
+          "rank": 62,
+          "publisher": null,
+          "external_id": "mgp5wlirmx9m046t",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Rolly Snake Vs Vortex Block",
+          "rank": 79,
+          "publisher": "STARVERSE TECHNOLOGY PTE. LTD.",
+          "external_id": "mgwsucjh60mpmfnh",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Color Cars",
+          "rank": 82,
+          "publisher": "WONDERPOP PTE. LTD.",
+          "external_id": "mgyyi66puok76d42",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Bouncing Ball Master",
+          "rank": 87,
+          "publisher": "RICEGAME PTE. LTD.",
+          "external_id": "mg3d13iguilwjtdd",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        },
+        {
+          "name": "Screw Out",
+          "rank": 199,
+          "publisher": "WONDERPOP PTE. LTD.",
+          "external_id": "mgydgk6lql9sbvor",
+          "fetched_at": "2026-12-28T02:13:57.865248Z"
+        }
+      ]
+    },
+    {
+      "url": "https://www.appbrain.com/stats/google-play-rankings/top_grossing/puzzle/us",
+      "source": "AppBrain US Top Grossing Puzzle Google Play",
+      "updated": "2026-12-28",
+      "examples": [
+        {
+          "name": "Pixel Flow!",
+          "rank": 9
+        },
+        {
+          "name": "All in Hole",
+          "rank": 16
+        },
+        {
+          "name": "Color Block Jam",
+          "rank": 24
+        },
+        {
+          "name": "Screwdom 3D",
+          "rank": 30
+        },
+        {
+          "name": "Word Jam - Screw Puzzle",
+          "rank": 31
+        }
+      ]
+    },
+    {
+      "url": "https://www.appbrain.com/stats/appstore-rankings/top_grossing/games_puzzle/us",
+      "source": "AppBrain US Top Grossing Puzzle App Store",
+      "updated": "2026-12-28",
+      "examples": [
+        {
+          "name": "Screwdom",
+          "rank": 17
+        },
+        {
+          "name": "All in Hole",
+          "rank": 22
+        },
+        {
+          "name": "Color Block Jam",
+          "rank": 25
+        },
+        {
+          "name": "Word Jam - Screw Puzzle",
+          "rank": 40
+        }
+      ]
+    }
+  ],
+  "directory_filter": "pegl|pachin|plinko|pinball|peg-|pegg|dice|die-in|backpack|hole|swallow|vortex|hook|swing|rope|grapple|bungee|quota-drop|yatz|yatzy|brick-breaker|card-hog|blumgi-bounce",
+  "directories": [
+    {
+      "url": "https://www.crazygames.com/en/sitemap",
+      "scope": "/game/",
+      "unique_paths": 5118,
+      "matches": [
+        "amazing-strange-rope-police-vice-spider",
+        "backpack-battles",
+        "backpack-idle",
+        "black-hole-idle",
+        "break-it---brick-breaker",
+        "color-hole",
+        "cornhole-league---board-games",
+        "crazy-dummy-swing-multiplayer",
+        "cube-to-hole-puzzle",
+        "cut-the-rope-2-lav",
+        "cut-the-rope-ebx",
+        "cut-the-rope-magic-aan",
+        "cut-the-rope-time-travel-mgu",
+        "dice-merge-3d",
+        "dice-puzzle---dice-merge-game",
+        "dice-wars",
+        "die-in-style",
+        "die-in-the-dungeon",
+        "dig-a-hole-in-russia",
+        "dig-a-hole-jav",
+        "digging-simulator-hole-craft",
+        "escape-pickaxe-swing",
+        "european-basketball-championship",
+        "european-futsal-championship",
+        "grapple-rush-ynv",
+        "grow-in-the-hole",
+        "hole-digger-ekz",
+        "hole-io-uyt",
+        "holey-io-battle-royale",
+        "hook-arena",
+        "hook-king-runner",
+        "hookaboo-io",
+        "hookshift-wby",
+        "idle-dice",
+        "jumper-hook",
+        "loot-hole-hjh",
+        "ludo-club---fun-dice-game",
+        "make-up-hole",
+        "mega-hole-attack",
+        "merge-pin-idle-pinball",
+        "pinball",
+        "pinball-idle",
+        "pinball-mania-grv",
+        "plinko-clicker-hdl",
+        "plinko-idle-aku",
+        "plinko-rpu",
+        "robots-backpack-mech-ops",
+        "rollworks-dice-clicker",
+        "rope-color-sort-3d",
+        "rope-it-apart",
+        "rope-rescue",
+        "rope-stitch-puzzle",
+        "snack-hole",
+        "soccer-europe-quiz",
+        "stickhole-io",
+        "swing-monkey",
+        "swing-monster-decisive-battle",
+        "swing-sword-for-brainrots",
+        "truck-simulator-european-roads",
+        "vortex-fruit-drop",
+        "vortex-io",
+        "voxel-hole-black-hole-game",
+        "when-civilians-dig-holes",
+        "yatzy"
+      ]
+    },
+    {
+      "url": "https://poki.com/en/all-games",
+      "scope": "/en/g/ · all-games 1–20",
+      "unique_paths": 1935,
+      "matches": [
+        "blumgi-bounce",
+        "brick-breaker",
+        "card-hog",
+        "elf-backpack",
+        "grapple-grip",
+        "hole-io",
+        "make-up-hole",
+        "noob-hook",
+        "rope-man",
+        "roper",
+        "stickman-hook",
+        "swingo",
+        "tail-swing",
+        "vortex-racer",
+        "yathzee-yatzy-yams"
+      ]
+    },
+    {
+      "url": "https://playablesradar.com/sitemap-en.xml",
+      "scope": "/game/ · 含直链",
+      "unique_paths": 3581,
+      "matches": [
+        "all-in-hole",
+        "attack-hole",
+        "backyard-cornhole-frvr",
+        "battle-hole",
+        "belt-it-tangled-rope-puzzle",
+        "black-hole-fancy-food",
+        "brickrise-ball-drop-brick-breaker",
+        "color-hole-frenzy",
+        "cornhole-league-board-games",
+        "crazy-plinko",
+        "cut-the-rope",
+        "cut-the-rope-2",
+        "cut-the-rope-experiments",
+        "cut-the-rope-magic",
+        "cut-the-rope-time-travel",
+        "dice-combo",
+        "dice-masters-classic-dice-strategy-game",
+        "dice-merge-rush",
+        "dungeon-dice",
+        "escape-pickaxe-swing",
+        "feast-hole",
+        "grapple-hook-hero",
+        "grapple-master",
+        "hole-city",
+        "hole-em-all-collect-master",
+        "hole-io",
+        "hole-ultimate",
+        "hook-and-crash-road-chaos",
+        "hook-escape",
+        "hook-swing",
+        "hungry-hole",
+        "jelly-swing-drop",
+        "jungle-swing",
+        "knight-ball-pinball-dungeon-quest",
+        "knot-off-rope-puzzle",
+        "ludo-star-super-dice-game",
+        "merge-dice",
+        "peg-solitaire-deluxe",
+        "pinball-defense-force",
+        "pinball-frvr",
+        "pinball-overdrive-neon-arcade",
+        "pinfinite-smash-pinball-brick-breaker",
+        "plinko-drop",
+        "pocket-pinball",
+        "quota-drop",
+        "rope-rescue-hero",
+        "rope-slash",
+        "rope-sort-fun-flower-sorting",
+        "ropes-n-balls",
+        "runhole-people-escape",
+        "skyline-swinger",
+        "super-big-slime-black-hole-3d",
+        "super-swing",
+        "swing-and-catch-brainrots",
+        "swing-hero",
+        "swing-shot",
+        "swing-wild-web-parkour",
+        "sword-swing-slice-enemies-to-pieces",
+        "tiles-in-hole",
+        "web-swing-obby-aqualand",
+        "yatzy-royale-dice-game-online"
+      ]
+    }
+  ],
+  "discovery_pages": [
+    "https://poki.com/en/popular",
+    "https://www.crazygames.com/hot",
+    "https://www.crazygames.com/c/puzzle",
+    "https://www.crazygames.com/t/casual",
+    "https://itch.io/games/html5"
+  ]
+}

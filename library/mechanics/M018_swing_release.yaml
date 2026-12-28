@@ -1,0 +1,28 @@
+id: M018
+slug: swing-release
+name: 挂点摆荡与切线脱离
+role: timing_input
+source_hits:
+  - H018
+core_rule: >
+  按住连接可及锚点，绳索张紧时约束摆动路径，松手保留当下速度进入自由飞行。
+  在可及窗口内重新挂接或借弹板改变方向，越过障碍到达终点。
+dopamine_triggers:
+  - 贴着障碍上沿掠过
+  - 不落地连续换锚
+  - 借弹板跳过一段
+tension_levers:
+  - 过早松手高度不足
+  - 过晚松手损失前进速度
+  - 下一个锚点的可接窗口
+combinatorial_hooks:
+  can_be_input_for:
+    - M015 (松手方向决定本发能否先碰刷新点)
+  can_be_combined_with:
+    - M009 (用短线反弹修正脱手后的轨迹)
+h5_implementation_notes:
+  renderer: Canvas 2D / distance constraint
+  solver_friendly: false
+  notes: >
+    输入带时间戳，按 deltaTime 累积固定步，绳长约束仅在拉紧时生效。
+    测试跨帧松手、掉焦释放及长帧恢复。对同一锚点采样松手时间，比较连续成功窗口宽度。

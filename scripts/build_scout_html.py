@@ -129,8 +129,11 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
     for key, label in [("merged_variants", "合并变体"), ("rejected", "重复拦截"), ("screened", "观察，暂缓")]:
         for item in run.get(key, []):
             rows.append((item["title"], label, item.get("hit_id", "—"), f'{item["score"]:.3f}'))
+    audit = load_json(os.path.join(ROOT_DIR, run.get("dedup_log", "")), {})
+    reasons = {r["title"]: r["reason"] for r in audit.get("results", []) if r.get("reason")}
     body = "".join(
-        f'<tr><td>{html.escape(name)}</td><td>{label}</td><td>{html.escape(hid)}</td><td>{score}</td></tr>'
+        f'<tr><td>{html.escape(name)}</td><td>{label}</td><td>{html.escape(hid)}</td><td>{score}</td>'
+        + (f'<td>{html.escape(reasons.get(name, ""))}</td>' if reasons else "") + '</tr>'
         for name, label, hid, score in rows
     )
     report = html.escape(rel_from_report(run["report"], out_path))
@@ -140,7 +143,7 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
       <p class="sec-note">本轮共核查 {len(rows)} 项。{html.escape(run.get("dedup_note", "补图沿用已有档案，未重复入库。"))}
         <a href="{report}">查阅原始评分、信源及判重依据 ↗</a></p>
       <div class="table-wrap"><table>
-        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>最高相似度</th></tr></thead>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>最高相似度</th>{'<th>依据</th>' if reasons else ''}</tr></thead>
         <tbody>{body}</tbody>
       </table></div>
     </section>"""
@@ -162,9 +165,23 @@ def build_html(out_path: str) -> str:
     focus = run.get("focus", {})
     heading = html.escape(focus.get("title", "爆款侦察与平台空缺"))
     opportunities = landscape.get("top_whitespace_opportunities", [])
+    variant_cards = []
     if focus:
+        # An updated parent keeps its own media. Show only variants from this run.
+        parents = {h["id"]: h for h in hits}
+        for item in run.get("merged_variants", []):
+            parent = parents.get(item["hit_id"], {})
+            media = parent.get("media", {}).get("variant_media", {}).get(item["title"])
+            if media:
+                variant_cards.append({
+                    **parent, "media": media, "title": item["title"],
+                    "parent_title": parent["title"], "variants": [],
+                    "core_loop_fingerprint": item.get("detail", parent["core_loop_fingerprint"]),
+                    "juice_hooks": item.get("juice_hooks", []), "tension_hooks": item.get("tension_hooks", []),
+                    "platforms": item.get("platforms", []), "region_origin": "variant",
+                })
         hits = [h for h in hits if h["id"] in run["accepted_hits"]]
-        mechs = [m for m in mechs if m["id"] in run["new_mechanics"]]
+        mechs = [m for m in mechs if m["id"] in focus.get("matrix_mechanics", run["new_mechanics"])]
         skins = [s for s in skins if s["id"] in run["new_skins"]]
         candidates = {c["id"]: c for c in backlog["candidates"]}
         backlog = {"candidates": [candidates[cid] for cid in run["backlog_candidates"]],
@@ -248,8 +265,10 @@ def build_html(out_path: str) -> str:
 
     # Rich Visual Hit Cards
     hit_cards = []
-    for h in hits:
+    for h in hits + variant_cards:
         hid = h["id"]
+        parent = h.get("parent_title")
+        card_id = f"{hid}-variant-{len(hit_cards)}" if parent else hid
         media = h.get("media", {})
         cover_rel = rel_from_report(media.get("cover_image", ""), out_path)
         screenshots = [rel_from_report(s, out_path) for s in media.get("screenshots", []) if s]
@@ -276,6 +295,7 @@ def build_html(out_path: str) -> str:
         actions = []
         if playable_url:
             label = "在线试玩" if any(p in h["platforms"] for p in ("poki", "playgama", "crazygames", "web")) else "原站 / 商店"
+            label = html.escape(media.get("playable_label", label))
             actions.append(
                 f'<a class="btn btn-play" href="{html.escape(playable_url)}" target="_blank" rel="noopener">{label} ↗</a>'
             )
@@ -287,6 +307,9 @@ def build_html(out_path: str) -> str:
             actions.append(
                 f'<a class="btn btn-video" href="{html.escape(video_url)}" target="_blank" rel="noopener">演示原片 ↗</a>'
             )
+        if parent:
+            path = html.escape(rel_from_report(h["file"], out_path))
+            actions.append(f'<a class="btn btn-ghost" href="{path}">并入 {hid} · {html.escape(parent)} ↗</a>')
         for src in media.get("sources", []):
             s_url = src.get("url", "")
             s_lbl = src.get("label", "信源")
@@ -317,10 +340,10 @@ def build_html(out_path: str) -> str:
         data_plats = " ".join(h.get("platforms", []))
         hit_cards.append(
             f"""
-        <article class="hit-card" id="{html.escape(hid)}" data-region="{html.escape(region)}" data-platforms="{html.escape(data_plats)}">
+        <article class="hit-card" id="{html.escape(card_id)}" data-region="{html.escape(region)}" data-platforms="{html.escape(data_plats)}">
           <div class="hit-media">
             {hero_html}
-            <div class="hit-id-tag">{html.escape(hid)} · {html.escape(region.upper())}</div>
+            <div class="hit-id-tag">{html.escape(hid)} · {"合并变体" if parent else html.escape(region.upper())}</div>
             {thumbs_html}
           </div>
           <div class="hit-body">
@@ -548,8 +571,8 @@ def build_html(out_path: str) -> str:
         <p class="subtitle">{updated} 调研快照 · {len(platforms)} 个目标平台 · {len(ws_cards)} 个优先机会</p>
       </div>
       <div class="kpi-row">
-        <div class="kpi"><div class="num">{len(hits)}</div><div class="lbl">去重爆款档案</div></div>
-        <div class="kpi"><div class="num">{len(mechs)}</div><div class="lbl">原子机制卡</div></div>
+        <div class="kpi"><div class="num">{len(hits)}</div><div class="lbl">{'新增爆款档案' if variant_cards else '去重爆款档案'}</div></div>
+        <div class="kpi"><div class="num">{len(mechs)}</div><div class="lbl">{'对照机制' if focus.get('matrix_mechanics') else '原子机制卡'}</div></div>
         <div class="kpi"><div class="num">{len(skins)}</div><div class="lbl">原创视觉皮囊</div></div>
         <div class="kpi"><div class="num">{len(backlog.get("candidates", []))}</div><div class="lbl">组合立项候选</div></div>
       </div>
@@ -588,6 +611,7 @@ def build_html(out_path: str) -> str:
 
     <section id="hits">
       <h2>实机与视频</h2>
+      {f'<p class="sec-note">本轮新增 {len(hits)} 档，另有 {len(variant_cards)} 组合并变体。试玩版本见按钮，商店截图与网页原型可能不同。</p>' if variant_cards else ''}
       <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
       <div class="filters" {'style="display:none"' if focus else ''}>
         <button class="filter-btn active" data-filter="all">全部 ({len(hits)})</button>

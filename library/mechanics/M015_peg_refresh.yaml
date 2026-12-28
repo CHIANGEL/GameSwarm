@@ -1,0 +1,28 @@
+id: M015
+slug: peg-refresh
+name: 碰钉蓄力与主动补盘
+role: trajectory_resource
+source_hits:
+  - H015
+core_rule: >
+  一次瞄准发出一球，触及可用钉点就累积本发威力并耗去触点。
+  命中刷新点可把消耗过的普通钉补回。落底时结算本发，余下钉阵跨回合保留。
+dopamine_triggers:
+  - 一次反弹引出密集连碰
+  - 末段命中暴击点使整发收益跳升
+  - 稀疏路径突然补满
+tension_levers:
+  - 直取密集区会给下一发留下一条空路
+  - 余下回合数与刷新机会
+  - 特殊钉是否随普通钉恢复
+combinatorial_hooks:
+  can_be_input_for:
+    - M006 (命中指定钉点才给对应装备补给)
+  can_be_combined_with:
+    - M018 (以松手相位决定入射轨迹，复用上一发留下的空路)
+h5_implementation_notes:
+  renderer: Canvas 2D / swept circles
+  solver_friendly: false
+  notes: >
+    按固定物理步检测扫掠圆，碰撞按到达时间排序，单次接触只记一次。
+    刷新时避开仍与球重叠的点。对发射角加小幅扰动，排除只有极窄角度能通关的布局。

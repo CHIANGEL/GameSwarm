@@ -51,7 +51,8 @@
           "Car Queue",
           "Who Boards First"
         ],
-        "evidence_note": "低置信。12 月 27 日 Color Cars、Car Queue 分列第 117、133，题材和分类与上车匹配相邻。榜面无法确认车位上限和移动方向。 [车辆](https://gamehot.makegame.store/en/minigames/tiktok/mgyyi66puok76d42) [队列](https://gamehot.makegame.store/en/minigames/tiktok/mg02o2h17qqlw0i2) [上车](https://gamehot.makegame.store/en/minigames/tiktok/mgump2st020p2nki)"
+        "evidence_note": "12 月 28 日 Car Queue 第 37，Color Cars 第 82。 低置信。12 月 27 日 Color Cars、Car Queue 分列第 117、133，题材和分类与上车匹配相邻。榜面无法确认车位上限和移动方向。 [车辆](https://gamehot.makegame.store/en/minigames/tiktok/mgyyi66puok76d42) [队列](https://gamehot.makegame.store/en/minigames/tiktok/mg02o2h17qqlw0i2) [上车](https://gamehot.makegame.store/en/minigames/tiktok/mgump2st020p2nki) [本期榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)",
+        "weekly_checked": "2026-12-28"
       }
     },
     "M002": {
@@ -128,9 +129,11 @@
         "top_existing_examples": [
           "Unscrew Jam 3D",
           "Screw Out: Bolts and Nuts",
-          "Screw Match Three"
+          "Screw Match Three",
+          "Screwtopia"
         ],
-        "evidence_note": "隐钉、有限孔位和分色集三形成多套拆件规则。另做点钉收盒很难区分。 [隐钉](https://www.crazygames.com/game/unscrew-jam-3d) [分盒](https://www.crazygames.com/game/screw-out-bolts-and-nuts) [集三](https://www.crazygames.com/game/screw-match-three)"
+        "evidence_note": "12 月新增对照 Screwtopia，按色收钉、末钉落板，未见字母拼词。 隐钉、有限孔位和分色集三形成多套拆件规则。另做点钉收盒很难区分。 [隐钉](https://www.crazygames.com/game/unscrew-jam-3d) [分盒](https://www.crazygames.com/game/screw-out-bolts-and-nuts) [集三](https://www.crazygames.com/game/screw-match-three) [新例](https://www.crazygames.com/game/screwtopia-fqn)",
+        "weekly_checked": "2026-12-28"
       },
       "poki": {
         "saturation": "SATURATED",
@@ -165,7 +168,8 @@
           "Screw Solver",
           "Screw Out"
         ],
-        "evidence_note": "DataEye 将 Flower Match 归为拧螺丝，12 月 27 日榜另见两款拆钉题材。未确认末钉落板细节，后两者仅作邻例。 [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613) [第 120](https://gamehot.makegame.store/en/minigames/tiktok/mgp5wlirmx9m046t) [第 186](https://gamehot.makegame.store/en/minigames/tiktok/mgydgk6lql9sbvor)"
+        "evidence_note": "12 月 28 日 Screw Solver 第 62，Screw Out 第 199，仍只作近邻。 DataEye 将 Flower Match 归为拧螺丝，12 月 27 日榜另见两款拆钉题材。未确认末钉落板细节，后两者仅作邻例。 [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613) [第 120](https://gamehot.makegame.store/en/minigames/tiktok/mgp5wlirmx9m046t) [第 186](https://gamehot.makegame.store/en/minigames/tiktok/mgydgk6lql9sbvor) [本期榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)",
+        "weekly_checked": "2026-12-28"
       }
     },
     "M005": {
@@ -200,9 +204,11 @@
         "saturation": "EMERGING",
         "top_existing_examples": [
           "Bag Defense",
-          "Robots Backpack"
+          "Robots Backpack",
+          "Backpack Battles"
         ],
-        "evidence_note": "Bag Defense 明确有限背包内配装抵御连续怪波，机器人版可入槽合并。Backpack Battles 的对战仅作参照。 [守波](https://www.crazygames.com/game/bag-defense) [合并](https://www.crazygames.com/game/robots-backpack-mech-ops) [对战](https://www.crazygames.com/game/backpack-battles)"
+        "evidence_note": "Backpack Battles 约 7,074 票，以其他玩家的配装替代守波。 Bag Defense 明确有限背包内配装抵御连续怪波，机器人版可入槽合并。Backpack Battles 的对战仅作参照。 [守波](https://www.crazygames.com/game/bag-defense) [合并](https://www.crazygames.com/game/robots-backpack-mech-ops) [对战](https://www.crazygames.com/game/backpack-battles)",
+        "weekly_checked": "2026-12-28"
       },
       "poki": {
         "saturation": "EMERGING",
@@ -210,30 +216,35 @@
           "Elf Backpack",
           "Claw Defense"
         ],
-        "evidence_note": "精灵背包能合并、摆装和战斗。抓取守城则从抓机取枪再合成，未确认异形格装载。 [装包](https://poki.com/en/g/elf-backpack) [守城](https://poki.com/en/g/claw-defense)"
+        "evidence_note": "12 月 28 日精灵背包页仍明确写有装备摆位、合成和战斗。 精灵背包能合并、摆装和战斗。抓取守城则从抓机取枪再合成，未确认异形格装载。 [装包](https://poki.com/en/g/elf-backpack) [守城](https://poki.com/en/g/claw-defense)",
+        "weekly_checked": "2026-12-28"
       },
       "itch": {
         "saturation": "SATURATED",
         "top_existing_examples": [
           "Backpack Barricade",
           "Bagline Defense",
-          "Backpack Legend 2026"
+          "Backpack Legend 2026",
+          "Backpack Battles Demo"
         ],
-        "evidence_note": "三款各自围绕背包占格与自动守波，其中可见扩容、同装合并与波间规划。 [街垒](https://zingzic96.itch.io/backpack-barricade) [格位](https://xiaozhu602.itch.io/bagline-defense) [守波](https://cjlucky2026.itch.io/backpack-legend-2026)"
+        "evidence_note": "作者另有 Backpack Battles 的浏览器 Demo。 三款各自围绕背包占格与自动守波，其中可见扩容、同装合并与波间规划。 [街垒](https://zingzic96.itch.io/backpack-barricade) [格位](https://xiaozhu602.itch.io/bagline-defense) [守波](https://cjlucky2026.itch.io/backpack-legend-2026) [对战](https://playwithfurcifer.itch.io/backpack-battles)",
+        "weekly_checked": "2026-12-28"
       },
       "youtube_playables": {
         "saturation": "EMERGING",
         "top_existing_examples": [
           "Bag Fight"
         ],
-        "evidence_note": "Voodoo 明确以背包管理驱动单局构筑，未核实波间扩容。Bag Match 只是配对行李，排除。 [背包](https://playablesradar.com/game/bag-fight) [行李](https://playablesradar.com/game/bag-match)"
+        "evidence_note": "12 月 28 日 Bag Fight 约 11 万次启动。 Voodoo 明确以背包管理驱动单局构筑，未核实波间扩容。Bag Match 只是配对行李，排除。 [背包](https://playablesradar.com/game/bag-fight) [行李](https://playablesradar.com/game/bag-match) [原站](https://www.youtube.com/playables/UgkxduGwm269N0IRFsVvZV5o_LZndSozxGp9?hl=en)",
+        "weekly_checked": "2026-12-28"
       },
       "tiktok_mini_games": {
         "saturation": "EMERGING",
         "top_existing_examples": [
           "Pocket Beast Defense"
         ],
-        "evidence_note": "6 月热投周报将榜首归为背包与塔防结合的产品。投放素材量反映买量活动，无法对应活跃人数。 [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613)"
+        "evidence_note": "12 月 28 日 Ammo Pack 第 24，只核到塔防分类，保留原有投放证据。 6 月热投周报将榜首归为背包与塔防结合的产品。投放素材量反映买量活动，无法对应活跃人数。 [DataEye 6 月投放周报](https://www.thepaper.cn/newsDetail_forward_33434613) [日榜样本](https://gamehot.makegame.store/en/minigames/tiktok/mgln0be9k0chfsxu)",
+        "weekly_checked": "2026-12-28"
       }
     },
     "M007": {
@@ -292,7 +303,8 @@
           "Blocky Blast Puzzle",
           "Blocks 8"
         ],
-        "evidence_note": "自由摆放整线清除已有头部和简化版，前者约 81.8 万票。只改变盘面大小很难突出。 [头部](https://poki.com/en/g/blocky-blast-puzzle) [简版](https://poki.com/en/g/blocks-8)"
+        "evidence_note": "12 月 28 日 Popular 仍列 Blocky Blast Puzzle，原作明确有放置预览与每批三块。 自由摆放整线清除已有头部和简化版，前者约 81.8 万票。只改变盘面大小很难突出。 [头部](https://poki.com/en/g/blocky-blast-puzzle) [简版](https://poki.com/en/g/blocks-8) [当前热门](https://poki.com/en/popular)",
+        "weekly_checked": "2026-12-28"
       },
       "itch": {
         "saturation": "SATURATED",
@@ -314,7 +326,8 @@
       "tiktok_mini_games": {
         "saturation": "WHITE_SPACE",
         "top_existing_examples": [],
-        "evidence_note": "低置信。样本中 Brick Break 是动作类，Merge Six 列为迷宫。未核实自由摆异形块、同时消行列的原生小游戏。 [动作](https://gamehot.makegame.store/en/minigames/tiktok/mg89xa84yonchkor) [迷宫](https://gamehot.makegame.store/en/minigames/tiktok/mgxvoky9x8w2imyr) [GameHot 日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)"
+        "evidence_note": "12 月 28 日日榜两作分别第 34、58。 低置信。样本中 Brick Break 是动作类，Merge Six 列为迷宫。未核实自由摆异形块、同时消行列的原生小游戏。 [动作](https://gamehot.makegame.store/en/minigames/tiktok/mg89xa84yonchkor) [迷宫](https://gamehot.makegame.store/en/minigames/tiktok/mgxvoky9x8w2imyr) [GameHot 日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)",
+        "weekly_checked": "2026-12-28"
       }
     },
     "M009": {
@@ -378,9 +391,12 @@
         "evidence_note": "HTML5 的 balatro-like 标签检出 39 项，含非同构作品。单独核实可重排加成、限手达标、消珠叠倍率等不同表达，卡牌方向竞争强。 [标签](https://itch.io/games/html5/tag-balatro-like) [重排](https://alexis-labs.itch.io/open-poker) [限手](https://stacklab0.itch.io/combo-deck-demo) [消珠](https://lyingdragon.itch.io/puzzletro)"
       },
       "youtube_playables": {
-        "saturation": "WHITE_SPACE",
-        "top_existing_examples": [],
-        "evidence_note": "Poker House 为扑克对局，Dice Combo 主打合骰追高分。样本未核实有限步数、持续加乘改序和递增门槛的组合。 [扑克](https://playablesradar.com/game/poker-house) [合骰](https://playablesradar.com/game/dice-combo)"
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Quota Drop"
+        ],
+        "confidence": "medium",
+        "evidence_note": "追加复核发现递增目标、可收集的复制与翻倍效果，判为强近邻。未确认玩家可自由改序。原有候选不按旧空缺加分。 [Quota Drop](https://playablesradar.com/game/quota-drop) [合骰对照](https://playablesradar.com/game/dice-combo)"
       },
       "tiktok_mini_games": {
         "saturation": "WHITE_SPACE",
@@ -542,6 +558,177 @@
         "confidence": "low",
         "evidence_note": "低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 30 名 Treetop Twist 归动作类，未核到树帐配对和行列数字。 须分区端内复查，TikTok 已停收 H5，不计机会分。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [树梢](https://gamehot.makegame.store/en/minigames/tiktok/mgirkv4180sjkeza) [平台迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
       }
+    },
+    "M015": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Pinball Mania",
+          "PLINKO!"
+        ],
+        "confidence": "medium",
+        "evidence_note": "前者可升级钉点、操纵挡板，后者落球累积收益。物理连碰已有供给，尚未证明可耗钉、主动补盘再逐发结算攻击。 [弹珠台](https://www.crazygames.com/game/pinball-mania-grv) [落球](https://www.crazygames.com/game/plinko-rpu)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "英文全目录查 peg、pachinko、pinball、plinko、bounce 等。Brick Breaker 靠挡板保球，Blumgi Bounce 蓄力投篮。未核到主动恢复触点改变下一球。 [全部游戏](https://poki.com/en/all-games) [打砖](https://poki.com/en/g/brick-breaker) [投篮](https://poki.com/en/g/blumgi-bounce)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Goblin Drop",
+          "Runic Rift"
+        ],
+        "confidence": "high",
+        "evidence_note": "原型明确刷新普通钉、炸弹例外。双人版有补盘、冰冻移钉与持续效果。已有同核网页作品。 [作者原型](https://gedig.itch.io/goblin-drop-jam) [双人](https://zachjrt.itch.io/runic-rift)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Quota Drop",
+          "Knight Ball: Pinball Dungeon Quest"
+        ],
+        "confidence": "medium",
+        "evidence_note": "前者击数字钉过动态门槛并收增益，后者用弹球打怪。两者在 Radar 取样时均非主目录，尚未确认主动补盘。单加倍数已有竞品。 [配额落球](https://playablesradar.com/game/quota-drop) [地牢弹球](https://www.youtube.com/playables/UgkxKs9B-cJXFe1yTOsb_iK3HXtqUT4M7bwu?hl=en)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。GameHot 12 月 28 日公开榜数据 200 项。第 87 名 Bouncing Ball Master 归跑酷。未证实逐发耗钉与主动刷新。 仅作题材观察，原生端须分区再查，H5 已停止接入。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mg3d13iguilwjtdd) [官方迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M016": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Die in the Dungeon"
+        ],
+        "confidence": "high",
+        "evidence_note": "桌面网页已有早期原作，约 7,254 票。直接复刻战斗棋盘风险高。 [网页](https://www.crazygames.com/game/die-in-the-dungeon) [作者说明](https://alarts.itch.io/die-in-the-dungeon)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "英文目录查 dice、yatzy、dungeon、card 等。五骰填分栏和滑动吃相邻牌均有作品，未核到掷后按作用范围重排攻防骰。 [目录](https://poki.com/en/all-games) [掷骰](https://poki.com/en/g/yathzee-yatzy-yams) [地牢卡牌](https://poki.com/en/g/card-hog)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Die in the Dungeon CLASSIC"
+        ],
+        "confidence": "high",
+        "evidence_note": "作者页可直接玩，4.7/5、2,808 份评分。正式版另有骰面定制，勿倒推网页功能。 [早期网页](https://alarts.itch.io/die-in-the-dungeon) [正式版](https://store.steampowered.com/app/2026820/Die_in_the_Dungeon/)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Dungeon Dice",
+          "Dice Combo"
+        ],
+        "confidence": "medium",
+        "evidence_note": "前者实机教学将点数 4 拖上战场或点 Cast 造成 4 伤害，后者合并骰子。骰面战斗是强近邻，未核实按相对位置增幅。 [教学图](https://playablesradar.com/game/dungeon-dice) [合骰](https://www.youtube.com/playables/UgkxgfJ2iAVTIkVhPErjuS3bzx-o0aCkkjJy?hl=en)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。GameHot 12 月 28 日公开榜数据 200 项。检索 dice、roll、dungeon 等未核到掷后空间增幅。第 24 名 Ammo Pack 只标塔防，不能据此推断其使用骰子。 仅作题材观察，原生端须分区再查，H5 已停止接入。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mgln0be9k0chfsxu) [官方迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M017": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Voxel Hole: Black Hole",
+          "Snack Hole",
+          "Makeup Hole"
+        ],
+        "confidence": "high",
+        "evidence_note": "体素版有扩径、目标与限时。零食版强调尺寸成长，化妆版收集道具换妆。后两款只计近邻。 [体素](https://www.crazygames.com/game/voxel-hole-black-hole-game) [零食](https://www.crazygames.com/game/snack-hole) [化妆](https://www.crazygames.com/game/make-up-hole)"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Hole.io",
+          "Make Up Hole"
+        ],
+        "confidence": "medium",
+        "evidence_note": "Voodoo 版按体量吞城与竞技，同开发者 Atul 的化妆版有收集目标。Poki 简介不详，未核实限时分项清单。 [吞城](https://poki.com/en/g/hole-io) [Poki 化妆版](https://poki.com/en/g/make-up-hole) [Atul 规则](https://www.crazygames.com/game/make-up-hole)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Black Hole: Eat The City"
+        ],
+        "confidence": "medium",
+        "evidence_note": "浏览器样本先吞小件再吞地标。已证实体量门槛，尚未证实逐类计数。 [网页作品](https://peakmoments.itch.io/black-hole-eat-the-city) [网页目录](https://itch.io/games/html5)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "All in Hole",
+          "Hole Em All: Collect Master",
+          "Feast Hole"
+        ],
+        "confidence": "high",
+        "evidence_note": "前两作限时按目标吞取，约 120 万与 47.4 万次启动。餐桌版也有倒计时与由小到大。三者均有直链，按供给重复度计，主榜曝光另论。 [Homa](https://playablesradar.com/game/all-in-hole) [清单](https://playablesradar.com/game/hole-em-all-collect-master) [餐桌](https://playablesradar.com/game/feast-hole)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。GameHot 12 月 28 日公开榜数据 200 项。第 79 名 Rolly Snake Vs Vortex Block 归模拟建造，未核到扩径、限时取物与逐类清单。 仅作题材观察，原生端须分区再查，H5 已停止接入。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mgwsucjh60mpmfnh) [官方迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M018": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Swing Monkey",
+          "Grapple Rush"
+        ],
+        "confidence": "high",
+        "evidence_note": "单键猴子版直接注明受 Stickman Hook 启发。第一人称竞速版说明弧顶放手与摆荡计时，有直接供给。 [猴子](https://www.crazygames.com/game/swing-monkey) [计时赛](https://www.crazygames.com/game/grapple-rush-ynv)"
+      },
+      "poki": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Stickman Hook",
+          "Noob Hook",
+          "Grapple Grip"
+        ],
+        "confidence": "high",
+        "evidence_note": "原作在 Popular 中，约 802 万票。方块版同样连续摆荡到终点，第三款攀爬解谜仅算邻例。单纯换角色风险很高。 [热门](https://poki.com/en/popular) [原作](https://poki.com/en/g/stickman-hook) [方块版](https://poki.com/en/g/noob-hook) [攀爬](https://poki.com/en/g/grapple-grip)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Swing Hook",
+          "Overswing"
+        ],
+        "confidence": "high",
+        "evidence_note": "两款网页均描述按住连接、释放飞行。前者预告下一个挂点，后者绳索可绕角。 [单键](https://handygames-studio.itch.io/swing-hook) [绕角](https://br1ckface.itch.io/overswing)"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Grapple Hook Hero",
+          "Hook Swing",
+          "Jungle Swing"
+        ],
+        "confidence": "high",
+        "evidence_note": "Kayac 版点射并按住摆荡，约 120 万次启动。另有连续抓藤和丛林荡绳。后两款简介未展开松手细节，按近邻计。 [高楼](https://playablesradar.com/game/grapple-hook-hero) [连藤](https://playablesradar.com/game/hook-swing) [丛林](https://playablesradar.com/game/jungle-swing)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。GameHot 12 月 28 日公开榜数据 200 项。检索 hook、swing、grapple、rope 等。第 87 名弹跳跑酷未披露挂接与松手，不能算命中。 仅作题材观察，原生端须分区再查，H5 已停止接入。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mg3d13iguilwjtdd) [官方迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
     }
   },
   "top_whitespace_opportunities": [
@@ -571,7 +758,7 @@
         "poki",
         "youtube_playables"
       ],
-      "thesis": "Balatro 发行商披露全平台销量超 500 万份，YouTube 的一笔画样本约 990 万次启动。三个目标站都有一笔画，样本中都缺可改序的加乘门槛。用点灯路线把两者连起来，同图走完也能有不同得分。",
+      "thesis": "三站都有一笔画。Poki、CrazyGames 样本未核到可改序的加乘门槛。YouTube 已有 Quota Drop 的递增目标和复制、翻倍效果，降为次选。用点灯路线决定触发先后，同图走完也能有不同得分。",
       "avoid_trap": "避开扑克牌、商店和原作界面。岔口直接预显两条路的亮度，防止画完仍差分让人误判。"
     },
     {
@@ -584,7 +771,7 @@
         "poki",
         "crazygames"
       ],
-      "thesis": "Poki 未核到四约束宠物盘，上轮 M010 也为空缺。CrazyGames 有奶牛与猫，适合检验第二层决策。两只猪都已可确定时，先收哪块田决定本次入仓麦粒和下次翻倍收益。",
+      "thesis": "Poki 未核到四约束宠物盘，M010 在该站样本仍为空缺。CrazyGames 有奶牛与猫，适合检验第二层决策。两只猪都已可确定时，先收哪块田决定本次入仓麦粒和下次翻倍收益。",
       "avoid_trap": "同一终盘至少要有两种可解释的收益。手动叉不计分，错序可以回看，基础通关不设分数门槛。",
       "rank": 3
     },
@@ -615,6 +802,45 @@
       ],
       "thesis": "抓大鹅登过抖音热门榜首，指尖幻影进入抖音畅销周榜前五。两站都有背包装备或堆物配对近邻，未见能主动翻动整堆寻找第三件、再按空余格选择装备的循环。先检验剩余格形能否改变玩家的翻找目标。",
       "avoid_trap": "避免固定货架三消接独立战斗。翻动应改变可见件，且不凭空生成缺件。两次操作才见回报，暂留观察。"
+    },
+    {
+      "rank": 6,
+      "title": "把首发打出的空路留给下一滴",
+      "mechanics": [
+        "M018",
+        "M015"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "Poki 有成熟的单键摆荡，未核到可主动补回碰撞点的逐发玩法。上层空出通道，第二滴才够到雨苞，刚敲过的下层风铃随即恢复。",
+      "avoid_trap": "雨苞只能补回它下方的铃。若每次都自动全盘恢复，两发就失去联系。"
+    },
+    {
+      "rank": 7,
+      "title": "让拼块朝向决定一条织带的成色",
+      "mechanics": [
+        "M008",
+        "M016"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "Poki 英文目录有摆块、掷骰计分，未核到把掷出的功能按相对格位增幅。让同样能清线的落点产生两种产量，保留无损腾位。",
+      "avoid_trap": "只在整线抽走前结算一次，增幅端不能互相放大。若玩家只关心清空面积，先撤去订单。"
+    },
+    {
+      "rank": 8,
+      "title": "用一格增幅换一条收集路线",
+      "mechanics": [
+        "M017",
+        "M016"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "Poki 吞城有受众，未核到掷后邻位增幅。让临时口径与可用时间争同一颗骰，区分先拿大件和先吃小件养大两条路线。",
+      "avoid_trap": "不要把增益做成局外商店。收集第一件时就要看见改摆的代价。"
     }
   ]
 }

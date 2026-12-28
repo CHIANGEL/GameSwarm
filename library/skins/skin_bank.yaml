@@ -120,3 +120,43 @@ skins:
     replaces: 棋子、锚点、遮板与提示连线
     why_it_works: 两只獾伸手够同一盏灯就能看出争用。合上邮袋时只亮相邻一段灯臂，中央格保持清晰，适合竖屏单指辨读。
     palette: "#342856 #FFCB73 #E96860 #FFF3DB #719585"
+
+  - id: S014
+    slug: dew-bells
+    name: 檐下露水风铃 (Dew Bells)
+    target_market: global
+    visual_style: 暮蓝屋檐垂下铜摆，薄荷叶上挂金铃，空铃只留轮廓，白色雨苞以十字叶脉标记
+    audio_vibe: 松绳轻弹、铜铃由疏到密、雨苞张开后落下细小水滴
+    replaces: 挂钩角色、弹球钉和暴击图标
+    why_it_works: 取 H018 的摆弧和 H015 的耗钉。实心铃变空框、雨苞使整排重新鼓起，缩小到手机首屏也能读出下一滴该走哪边。
+    palette: "#172C49 #FFD06A #74D1AB #F1FAFF #EA785E"
+
+  - id: S015
+    slug: glow-loom
+    name: 发光织带铺 (Glow Loom)
+    target_market: global
+    visual_style: 墨绿织机、象牙梭子、琥珀绒线和玫红流苏，拼片一端有凸起针脚，增幅方向用双缝线表示
+    audio_vibe: 梭子咔哒、拉紧绒线的短摩擦声、整排脱框时的弹响
+    replaces: 骰面、方块格和增益箭头
+    why_it_works: H016 的点数可直接画成线结。整排织完向下抽成一根手环，针脚多少和行列消失同时可见。
+    palette: "#163F43 #FFF1C8 #F8B74F #EC5476 #85C8D6"
+
+  - id: S016
+    slug: cloud-whale
+    name: 云鲸拾雨站 (Cloud Whale)
+    target_market: global
+    visual_style: 雾蓝云谷、圆口鲸形飞艇、橙色计时翼与双圈吸入口，水滴按尺寸加不同道数的白环
+    audio_vibe: 吸入气泡、气囊充气和过载时低沉的短鸣
+    replaces: 黑洞、散落杂物与攻防骰面
+    why_it_works: H017 的扩径用鲸口张开表现，H016 的增幅用发亮的相邻舷窗表现。吸入口与目标环同形，可以预判能否装下。
+    palette: "#233963 #A2DAEB #FBFAE8 #FF934C #4369B4"
+
+  - id: S017
+    slug: spring-window-cuts
+    name: 年窗剪纸铺 (Spring Window Cuts)
+    target_market: domestic_optional
+    visual_style: 朱红窗花、金色压钉、牛皮纸衬底和剪刀缺口，用梅花、鱼、穗形轮廓区分待收部件
+    audio_vibe: 剪纸脆响、纸层舒展与木框轻扣
+    replaces: 英文字母钉与多层木板
+    why_it_works: 从 Word Jam 的多目标框提取需求差异。揭开上层后下层纹样补全，适合展示年前贴窗花的前后变化，海外首轮不依赖汉字识别。
+    palette: "#AE2528 #FFD465 #E7CB9F #FFFAE9 #4B3233"

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T09:19:42Z",
+  "updated_at": "2026-12-28T09:21:05Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -282,6 +282,158 @@
               "path": "library/reports/2026-12-28_evidence/spot_it.webp",
               "caption": "Find The Pig · 场景寻物",
               "url": "https://playablesradar.com/game/find-the-pig-spot-it"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2026-12-28_scout_weekly",
+      "date": "2026-12-28",
+      "report": "library/reports/2026-12-28_scout_weekly.md",
+      "html_report": "library/reports/2026-12-28_scout_weekly.html",
+      "candidate_count": 11,
+      "accepted_hits": [
+        "H015",
+        "H016",
+        "H017",
+        "H018"
+      ],
+      "accepted_scores": {
+        "H015": 0.118,
+        "H016": 0.133,
+        "H017": 0.142,
+        "H018": 0.111
+      },
+      "new_mechanics": [
+        "M015",
+        "M016",
+        "M017",
+        "M018"
+      ],
+      "new_skins": [
+        "S014",
+        "S015",
+        "S016",
+        "S017"
+      ],
+      "merged_variants": [
+        {
+          "title": "Word Jam - Screw Puzzle",
+          "hit_id": "H004",
+          "score": 0.567,
+          "platforms": [
+            "googleplay",
+            "appstore"
+          ],
+          "detail": "Word Jam - Screw Puzzle 把同色三件换成不同长度的目标词。初始两框可扩到四框，备用格要在推进当前词和提前拆板之间分配。",
+          "juice_hooks": [
+            "字母入框",
+            "一钉揭板并补词"
+          ],
+          "tension_hooks": [
+            "多个词争用字母",
+            "提前拆板占暂存"
+          ]
+        },
+        {
+          "title": "Backpack Battles",
+          "hit_id": "H006",
+          "score": 0.443,
+          "platforms": [
+            "itch",
+            "crazygames",
+            "steam"
+          ],
+          "detail": "Backpack Battles 用其他玩家的配装检验背包。形状、相对位置与合成配方共同影响收益，同一组物品换位也值得再战。",
+          "juice_hooks": [
+            "挪位增效",
+            "配方完成即对战"
+          ],
+          "tension_hooks": [
+            "异形装备争格",
+            "为合成牺牲即战力"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "title": "挪了下车",
+          "hit_id": "H001",
+          "score": 0.72
+        },
+        {
+          "title": "俄罗斯方块拼图（经典模式）",
+          "hit_id": "H008",
+          "score": 0.72
+        },
+        {
+          "title": "Blocky Blast Puzzle",
+          "hit_id": "H008",
+          "score": 0.798
+        },
+        {
+          "title": "Hole Em All: Collect Master",
+          "hit_id": "H017",
+          "score": 0.722
+        },
+        {
+          "title": "Swing Monkey",
+          "hit_id": "H018",
+          "score": 0.741
+        }
+      ],
+      "dedup_log": "library/reports/2026-12-28_weekly_evidence/dedup.json",
+      "dedup_note": "4 项新收，2 项合并，5 项拦截。对基线与滚动索引各查一次，表内取滚动分。后者另拦下两款本轮同核。",
+      "backlog_candidates": [
+        "C009",
+        "C010",
+        "C011"
+      ],
+      "validation": "VALIDATION OK: 18 mechanics, 18 hits, 17 skins verified.",
+      "focus": {
+        "title": "周度爆款调研 · 摆荡、弹球与格位增幅",
+        "matrix_mechanics": [
+          "M001",
+          "M004",
+          "M006",
+          "M008",
+          "M010",
+          "M015",
+          "M016",
+          "M017",
+          "M018"
+        ],
+        "recommendation": {
+          "id": "C009",
+          "next_step": "纸面机制评审",
+          "reason": "第一滴敲空上排三只铃和下排两只。第二滴沿空路穿过上排，碰雨苞补回下排，再敲两只，合计七响。Poki 已有高票摆荡，尚未核到可主动补盘的逐发弹球。首看玩家能否指出第二滴该从哪里进。"
+        }
+      },
+      "platform_audit": {
+        "matrix": "library/platform_landscape.json",
+        "cells": 31,
+        "new_cells": 20,
+        "total_cells": 90,
+        "opportunities": 3,
+        "covers": 6,
+        "screenshots": 12,
+        "demos": 6,
+        "sampling_note": "本轮新增 4 行，另列 5 行旧机制供对照。CrazyGames 英文地图 5,118 条，Poki 20 页去重 1,935 条，itch.io 核作者网页，Radar 英文地图 3,581 条，含 YouTube 主目录外直链。TikTok 仅有 200 项公开样本，H5 已退役。空缺列为样本计数，低置信不加分。",
+        "spot_check": {
+          "title": "YouTube 已有哪些近邻？",
+          "source": "https://playablesradar.com/game/quota-drop",
+          "observation": "左图有数字钉和 39/81 的目标，右图把 4 点骰拖到战场施法。只加倍率或伤害，差异有限。优先看补铃能否改变下一发的路线。",
+          "images": [
+            {
+              "path": "library/reports/2026-12-28_weekly_evidence/quota_drop.webp",
+              "caption": "Quota Drop · 数字钉与配额",
+              "url": "https://playablesradar.com/game/quota-drop"
+            },
+            {
+              "path": "library/reports/2026-12-28_weekly_evidence/dungeon_dice.webp",
+              "caption": "Dungeon Dice · 掷骰施法",
+              "url": "https://playablesradar.com/game/dungeon-dice"
             }
           ]
         }

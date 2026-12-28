@@ -34,4 +34,10 @@
 
 ## Notable Variants
 
-本轮无新增变体。
+### Word Jam - Screw Puzzle · 2026-12-28
+
+[Google Play 规则](https://play.google.com/store/apps/details?hl=en_US&id=com.webyerim.game.word.jam) · [封面](../media/H004/word_jam_cover.jpg) · [移动版实机视频](https://www.youtube.com/watch?v=dFyOWkEia6I) · [同核拆板试玩](https://www.crazygames.com/game/screwtopia-fqn) · [周报](../reports/2026-12-28_scout_weekly.md)
+
+[第一张商店图](../media/H004/word_jam_screen_1.jpg)同时展示 BAG、CHECK 两个当前词和五个暂存格。[第二张](../media/H004/word_jam_screen_2.jpg)的 ROSE 与 BASKET 需要不同数量的字母。拆字母钉 → 填词框或暂存 → 松开木板看见下层 → 在扩展新词与占满暂存之间做选择。补完词和整板掉落能在同一手出现。
+
+规则写明从两个框起步、可扩到四框。原本同色集三的需求变成不同字母的组合，H004 的遮挡和暂存仍决定能否继续。H5 可用图符配方降低语言成本。对照试玩 Screwtopia 按色入盒，只用于观察支点，拼字请看原片。

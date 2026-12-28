@@ -1,0 +1,670 @@
+{
+  "base_commit": "62746c1e947a3cbfbae77c44b6fed94b4f71e3e7",
+  "script": "scripts/vault_dedup.py",
+  "method": "逐一传入 title、mechanics、tags、summary 与 --json。baseline 使用基线库。最终经 --index 按数组顺序在临时副本复核，只追加先前 ACCEPT_NEW 的主档，全部判完后才合并旧档别名。",
+  "results": [
+    {
+      "title": "Peglin",
+      "mechanics": [
+        "M015"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "board-refresh",
+        "pachinko",
+        "peg-depletion",
+        "turn-damage"
+      ],
+      "summary": "瞄准发射一球，碰到钉点累积本轮攻击并耗去触点，命中刷新点补回钉阵，落底后敌方推进",
+      "baseline": {
+        "score": 0.118,
+        "nearest": "H012",
+        "verdict": "ACCEPT_NEW"
+      },
+      "score": 0.118,
+      "nearest": "H012",
+      "verdict": "ACCEPT_NEW",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H015",
+      "reason": "触点消耗和主动补盘决定下一发的可用路径",
+      "top_matches": [
+        {
+          "hit_id": "H012",
+          "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+          "composite_score": 0.118,
+          "breakdown": {
+            "title_sim": 0.471,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H003",
+          "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+          "composite_score": 0.095,
+          "breakdown": {
+            "title_sim": 0.375,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.006
+          }
+        },
+        {
+          "hit_id": "H014",
+          "hit_title": "Tents and Trees",
+          "composite_score": 0.091,
+          "breakdown": {
+            "title_sim": 0.364,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Die in the Dungeon",
+      "mechanics": [
+        "M016"
+      ],
+      "tags": [
+        "deck-building",
+        "dice-pool",
+        "grid-placement",
+        "spatial-buff",
+        "turn-budget"
+      ],
+      "summary": "从已掷出的功能骰中选取并支付行动费用，按格位使增益覆盖攻防骰，结算后重抽应对下一回合",
+      "baseline": {
+        "score": 0.133,
+        "nearest": "H012",
+        "verdict": "ACCEPT_NEW"
+      },
+      "score": 0.133,
+      "nearest": "H012",
+      "verdict": "ACCEPT_NEW",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H016",
+      "reason": "骰值揭晓后用位置选择增幅对象",
+      "top_matches": [
+        {
+          "hit_id": "H012",
+          "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+          "composite_score": 0.133,
+          "breakdown": {
+            "title_sim": 0.533,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H011",
+          "hit_title": "Single Line Drawing Puzzle",
+          "composite_score": 0.125,
+          "breakdown": {
+            "title_sim": 0.5,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H013",
+          "hit_title": "LinkedIn Tango / Binairo",
+          "composite_score": 0.125,
+          "breakdown": {
+            "title_sim": 0.5,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "All in Hole: Black Hole Games",
+      "mechanics": [
+        "M017"
+      ],
+      "tags": [
+        "area-growth",
+        "countdown",
+        "drag-collect",
+        "quota-list",
+        "size-gate"
+      ],
+      "summary": "拖动入口吞入能容纳的小件使口径增长，回头收取大件，限时清完指定清单并避开危险物",
+      "baseline": {
+        "score": 0.142,
+        "nearest": "H002",
+        "verdict": "ACCEPT_NEW"
+      },
+      "score": 0.142,
+      "nearest": "H002",
+      "verdict": "ACCEPT_NEW",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H017",
+      "reason": "吞取改变几何准入，另有清单和时间目标",
+      "top_matches": [
+        {
+          "hit_id": "H002",
+          "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+          "composite_score": 0.142,
+          "breakdown": {
+            "title_sim": 0.465,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.1,
+            "text_jaccard": 0.006
+          }
+        },
+        {
+          "hit_id": "H009",
+          "hit_title": "Save The Pets",
+          "composite_score": 0.103,
+          "breakdown": {
+            "title_sim": 0.414,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H012",
+          "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+          "composite_score": 0.1,
+          "breakdown": {
+            "title_sim": 0.4,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Stickman Hook",
+      "mechanics": [
+        "M018"
+      ],
+      "tags": [
+        "grapple",
+        "hold-release",
+        "momentum",
+        "obstacle-course",
+        "pendulum"
+      ],
+      "summary": "按住挂点摆荡，松手沿切线飞出，利用弹板或下个挂点接力越障到终点",
+      "baseline": {
+        "score": 0.111,
+        "nearest": "H013",
+        "verdict": "ACCEPT_NEW"
+      },
+      "score": 0.111,
+      "nearest": "H013",
+      "verdict": "ACCEPT_NEW",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H018",
+      "reason": "挂接和脱离改变飞行初速度",
+      "top_matches": [
+        {
+          "hit_id": "H013",
+          "hit_title": "LinkedIn Tango / Binairo",
+          "composite_score": 0.111,
+          "breakdown": {
+            "title_sim": 0.444,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H005",
+          "hit_title": "抓大鹅",
+          "composite_score": 0.107,
+          "breakdown": {
+            "title_sim": 0.429,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H017",
+          "hit_title": "All in Hole: Black Hole Games",
+          "composite_score": 0.104,
+          "breakdown": {
+            "title_sim": 0.417,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Word Jam - Screw Puzzle",
+      "mechanics": [
+        "M001",
+        "M004"
+      ],
+      "tags": [
+        "layer-peeling",
+        "letter-collection",
+        "limited-slots",
+        "support-release",
+        "target-words",
+        "word-building"
+      ],
+      "summary": "拆外露字母钉填入当前词框或占暂存格，最后支点释放木板露出下层，拼完词更换目标",
+      "baseline": {
+        "score": 0.567,
+        "nearest": "H004",
+        "verdict": "MERGE_VARIANT"
+      },
+      "score": 0.567,
+      "nearest": "H004",
+      "verdict": "MERGE_VARIANT",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H004",
+      "reason": "词框改变接收条件，保留暂存和末钉掉板",
+      "top_matches": [
+        {
+          "hit_id": "H004",
+          "hit_title": "打个螺丝",
+          "composite_score": 0.567,
+          "breakdown": {
+            "title_sim": 0.438,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 0.375,
+            "text_jaccard": 0.093
+          }
+        },
+        {
+          "hit_id": "H001",
+          "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+          "composite_score": 0.31,
+          "breakdown": {
+            "title_sim": 0.432,
+            "mechanic_jaccard": 0.5,
+            "tag_jaccard": 0.1,
+            "text_jaccard": 0.014
+          }
+        },
+        {
+          "hit_id": "H014",
+          "hit_title": "Tents and Trees",
+          "composite_score": 0.125,
+          "breakdown": {
+            "title_sim": 0.5,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Backpack Battles",
+      "mechanics": [
+        "M006"
+      ],
+      "tags": [
+        "asynchronous-pvp",
+        "auto-battler",
+        "crafting",
+        "inventory-packing",
+        "loadout",
+        "position-synergy"
+      ],
+      "summary": "选购异形装备摆入有限格，配方与相对位置改变效果，自动对战其他玩家的布局，回店重组",
+      "baseline": {
+        "score": 0.443,
+        "nearest": "H006",
+        "verdict": "MERGE_VARIANT"
+      },
+      "score": 0.443,
+      "nearest": "H006",
+      "verdict": "MERGE_VARIANT",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H006",
+      "reason": "对手和配方改变配装收益，仍在布置后自动结算",
+      "top_matches": [
+        {
+          "hit_id": "H006",
+          "hit_title": "指尖幻影",
+          "composite_score": 0.443,
+          "breakdown": {
+            "title_sim": 0.121,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 0.222,
+            "text_jaccard": 0.047
+          }
+        },
+        {
+          "hit_id": "H012",
+          "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+          "composite_score": 0.148,
+          "breakdown": {
+            "title_sim": 0.593,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H008",
+          "hit_title": "Block Blast!",
+          "composite_score": 0.131,
+          "breakdown": {
+            "title_sim": 0.519,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.009
+          }
+        }
+      ]
+    },
+    {
+      "title": "挪了下车",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "queue-sorting",
+        "spatial-unblock",
+        "vehicle-theme"
+      ],
+      "summary": "按箭头调出无遮挡小车进入有限车位接走同色乘客，避免不匹配车辆占满停车位",
+      "baseline": {
+        "score": 0.72,
+        "nearest": "H001",
+        "verdict": "REJECT"
+      },
+      "score": 0.72,
+      "nearest": "H001",
+      "verdict": "REJECT",
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "四个初始车位和解锁道具只改容错",
+      "top_matches": [
+        {
+          "hit_id": "H001",
+          "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+          "composite_score": 0.72,
+          "breakdown": {
+            "title_sim": 0.182,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 1.0,
+            "text_jaccard": 0.062
+          }
+        },
+        {
+          "hit_id": "H004",
+          "hit_title": "打个螺丝",
+          "composite_score": 0.239,
+          "breakdown": {
+            "title_sim": 0.0,
+            "mechanic_jaccard": 0.5,
+            "tag_jaccard": 0.25,
+            "text_jaccard": 0.009
+          }
+        },
+        {
+          "hit_id": "H003",
+          "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+          "composite_score": 0.06,
+          "breakdown": {
+            "title_sim": 0.0,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.222,
+            "text_jaccard": 0.03
+          }
+        }
+      ]
+    },
+    {
+      "title": "俄罗斯方块拼图（经典模式）",
+      "mechanics": [
+        "M008"
+      ],
+      "tags": [
+        "combo",
+        "grid-placement",
+        "line-clear",
+        "polyomino",
+        "space-management"
+      ],
+      "summary": "选择异形方块摆入空格，行列填满消去腾空，避免余块放不下",
+      "baseline": {
+        "score": 0.72,
+        "nearest": "H008",
+        "verdict": "REJECT"
+      },
+      "score": 0.72,
+      "nearest": "H008",
+      "verdict": "REJECT",
+      "decision": "REJECT",
+      "hit_id": "H008",
+      "reason": "只核经典模式，三选摆块与横纵清除已收录",
+      "top_matches": [
+        {
+          "hit_id": "H008",
+          "hit_title": "Block Blast!",
+          "composite_score": 0.72,
+          "breakdown": {
+            "title_sim": 0.0,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 1.0,
+            "text_jaccard": 0.05
+          }
+        },
+        {
+          "hit_id": "H004",
+          "hit_title": "打个螺丝",
+          "composite_score": 0.042,
+          "breakdown": {
+            "title_sim": 0.167,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H016",
+          "hit_title": "Die in the Dungeon",
+          "composite_score": 0.028,
+          "breakdown": {
+            "title_sim": 0.0,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.111,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Blocky Blast Puzzle",
+      "mechanics": [
+        "M008"
+      ],
+      "tags": [
+        "combo",
+        "grid-placement",
+        "line-clear",
+        "polyomino",
+        "space-management"
+      ],
+      "summary": "拖动备选块到棋盘空格，填满横行或竖列就清线得分，腾空接下一批",
+      "baseline": {
+        "score": 0.798,
+        "nearest": "H008",
+        "verdict": "REJECT"
+      },
+      "score": 0.798,
+      "nearest": "H008",
+      "verdict": "REJECT",
+      "decision": "REJECT",
+      "hit_id": "H008",
+      "reason": "预览高亮不改合法落点或清线条件",
+      "top_matches": [
+        {
+          "hit_id": "H008",
+          "hit_title": "Block Blast!",
+          "composite_score": 0.798,
+          "breakdown": {
+            "title_sim": 0.733,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 1.0,
+            "text_jaccard": 0.097
+          }
+        },
+        {
+          "hit_id": "H012",
+          "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+          "composite_score": 0.136,
+          "breakdown": {
+            "title_sim": 0.545,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H011",
+          "hit_title": "Single Line Drawing Puzzle",
+          "composite_score": 0.124,
+          "breakdown": {
+            "title_sim": 0.489,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.01
+          }
+        }
+      ]
+    },
+    {
+      "title": "Hole Em All: Collect Master",
+      "mechanics": [
+        "M017"
+      ],
+      "tags": [
+        "area-growth",
+        "countdown",
+        "drag-collect",
+        "quota-list",
+        "size-gate"
+      ],
+      "summary": "拖动小洞先吃小物扩径，再限时吞完指定的目标物",
+      "baseline": {
+        "score": 0.11,
+        "nearest": "H002",
+        "verdict": "ACCEPT_NEW"
+      },
+      "score": 0.722,
+      "nearest": "H017",
+      "verdict": "REJECT",
+      "decision": "REJECT",
+      "hit_id": "H017",
+      "reason": "限时扩径清单相同，未见新的取舍",
+      "top_matches": [
+        {
+          "hit_id": "H017",
+          "hit_title": "All in Hole: Black Hole Games",
+          "composite_score": 0.722,
+          "breakdown": {
+            "title_sim": 0.444,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 1.0,
+            "text_jaccard": 0.073
+          }
+        },
+        {
+          "hit_id": "H002",
+          "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+          "composite_score": 0.11,
+          "breakdown": {
+            "title_sim": 0.341,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.1,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H011",
+          "hit_title": "Single Line Drawing Puzzle",
+          "composite_score": 0.106,
+          "breakdown": {
+            "title_sim": 0.424,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Swing Monkey",
+      "mechanics": [
+        "M018"
+      ],
+      "tags": [
+        "grapple",
+        "hold-release",
+        "momentum",
+        "obstacle-course",
+        "pendulum"
+      ],
+      "summary": "按住接上挂点摆荡，松手借惯性向前飞，再抓下个挂点越过障碍到终点",
+      "baseline": {
+        "score": 0.107,
+        "nearest": "H001",
+        "verdict": "ACCEPT_NEW"
+      },
+      "score": 0.741,
+      "nearest": "H018",
+      "verdict": "REJECT",
+      "decision": "REJECT",
+      "hit_id": "H018",
+      "reason": "网页明确受 Stickman Hook 启发，按住摆荡到终点",
+      "top_matches": [
+        {
+          "hit_id": "H018",
+          "hit_title": "Stickman Hook",
+          "composite_score": 0.741,
+          "breakdown": {
+            "title_sim": 0.48,
+            "mechanic_jaccard": 1.0,
+            "tag_jaccard": 1.0,
+            "text_jaccard": 0.141
+          }
+        },
+        {
+          "hit_id": "H017",
+          "hit_title": "All in Hole: Black Hole Games",
+          "composite_score": 0.109,
+          "breakdown": {
+            "title_sim": 0.435,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        },
+        {
+          "hit_id": "H001",
+          "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+          "composite_score": 0.107,
+          "breakdown": {
+            "title_sim": 0.429,
+            "mechanic_jaccard": 0.0,
+            "tag_jaccard": 0.0,
+            "text_jaccard": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}
