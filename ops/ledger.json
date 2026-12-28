@@ -487,12 +487,19 @@
       "path": "games/006-pinwheel-harvest",
       "brief": "ideation/pitches/006-pinwheel-harvest/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
-      "verdict": "PENDING",
+      "status": "playtest_certified",
+      "edition": "r3-certified-rule9",
+      "verdict": "READY_FOR_BOSS",
       "dispatched_at": "2026-12-28T07:43:16Z",
       "branch": "game/006-pinwheel-harvest",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/006-pinwheel-harvest",
-      "sublead_session_id": "orca_session_id:c1b42f6e-26c2-4ef8-bb7a-2dff1ed3cf31"
+      "sublead_session_id": "orca_session_id:c1b42f6e-26c2-4ef8-bb7a-2dff1ed3cf31",
+      "playtest_url": "https://linjianghao.com/games/006-pinwheel-harvest/",
+      "bundle_kb": 90.3,
+      "merged_at": "2026-12-28T10:56:00Z",
+      "internal_playtest_score": 8.69,
+      "playtest_rounds": 3,
+      "certified_at": "2026-12-28T10:53:00Z"
     }
   ]
 }
