@@ -50,6 +50,13 @@
    - 通过 `window.__GAME_DEBUG__` 真实模拟点击/拖拽通关前若干步。
    - 用自身多模态视觉能力直接读取生成的截图，检查 UI 重叠、文字裁切、对比度、画面美感；不合格则打回 Codex 修复。
 
+### 阶段 3.5：强制内部多人群真机内测与打回返工闭环（不可跳过！）
+严格执行 `docs/INTERNAL_PLAYTEST_PROTOCOL.md`：
+1. 确保游戏已内置 `src/audio/haptics.ts`（分级 `navigator.vibrate` + `getHapticsLog()`）与 `getAudioLog()` 遥测接口。
+2. 派发**独立于研发工人**的 **Codex (`gpt-6.3-astra`, `--surface chat`) 内测员**，直接用 Playwright 打开并操作 `dist/` H5 网页，模拟 4 类人群（海外零耐心新客、手机单手通勤玩家、音画爽感老饕、刁钻 QA 破坏者）试玩多关，输出 7 维评分与 `P0/P1/P2` 缺陷清单。
+3. **铁律打回**：凡任一维度 `< 8.5/10` 或存在任何 `P0/P1` 问题，立刻在子项目组内部派研发 Codex 修复 → 重建 → 复测（Round 2/3...），直至 4 类人群全部 **≥ 8.5/10 且 `P0=0, P1=0`**，将完整整改与复测证据写入 `games/<slug>/qa_report/INTERNAL_PLAYTEST_REPORT.md` 并标注 **`PLAYTEST_CERTIFIED`**。
+4. **未拿到 `PLAYTEST_CERTIFIED` 严禁进入阶段 4/5 或通知 HQ！**
+
 ### 阶段 4：版本提交与交付清单
 - 在当前分支干净提交：`git commit -m "[game/<slug>] deliver playable prototype v1"`。
 - 在 `games/<slug>/DELIVERY_REPORT.md` 写明：

@@ -1,4 +1,14 @@
+import type { HapticEvent } from '../audio/haptics';
 import type { CoreState, InteractiveTarget } from '../core/types';
+
+export interface AudioLogEntry {
+  timeMs: number;
+  sound: string;
+  freqHz?: number;
+  combo?: number;
+  gain?: number;
+  muted: boolean;
+}
 
 export interface GameDebugBridge {
   version: string;
@@ -6,6 +16,9 @@ export interface GameDebugBridge {
   getInteractiveTargets: () => InteractiveTarget[];
   loadLevel: (level: number) => void;
   resetLevel: () => void;
+  getAudioLog?: () => ReadonlyArray<AudioLogEntry>;
+  getHapticsLog?: () => ReadonlyArray<HapticEvent>;
+  getTelemetry?: () => Record<string, unknown>;
 }
 
 declare global {
