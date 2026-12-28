@@ -1,5 +1,5 @@
 import { evaluateBridgeStep, initialScore } from './charms';
-import type { CanalEdge, CharmId, LevelDef } from './types';
+import type { CanalEdge, CharmId, CoreState, LevelDef } from './types';
 
 interface Trail {
   startNodeId: string;
@@ -13,6 +13,7 @@ export interface ExactSolution {
   failingPaths: number;
   minScore: number;
   maxScore: number;
+  bestScoreByStart: Map<string, number>;
   bestPath: Trail | null;
   worstPath: Trail | null;
   truncated: boolean;
@@ -21,6 +22,29 @@ export interface ExactSolution {
 export function destination(edge: CanalEdge, nodeId: string): string | undefined {
   if (edge.from === nodeId) return edge.to;
   if (!edge.directed && edge.to === nodeId) return edge.from;
+}
+
+/** A direct click can choose a branch. A longer trip must never choose one. */
+export function forcedChainTo(level: LevelDef, state: Readonly<CoreState>,
+                              targetKind: 'edge' | 'node', targetId: string): string[] | null {
+  if (state.status !== 'playing') return null;
+  const visited = new Set(state.visitedEdgeIds);
+  const chain: string[] = [];
+  let dock = state.currentNodeId;
+  while (chain.length < level.edges.length) {
+    const options = level.edges.filter(e => !visited.has(e.id) && destination(e, dock) !== undefined);
+    if (!chain.length) {
+      const direct = options.find(e => (targetKind === 'edge' ? e.id : destination(e, dock)) === targetId);
+      if (direct) return [direct.id];
+    }
+    if (options.length !== 1) break;
+    const edge = options[0];
+    chain.push(edge.id);
+    visited.add(edge.id);
+    dock = destination(edge, dock)!;
+    if ((targetKind === 'edge' ? edge.id : dock) === targetId) return chain;
+  }
+  return null;
 }
 
 function outgoingByDock(level: LevelDef) {
@@ -39,7 +63,7 @@ function enumerate(
 ): ExactSolution {
   const result: ExactSolution = {
     totalValidPaths: 0, passingPaths: 0, failingPaths: 0, minScore: 0, maxScore: 0,
-    bestPath: null, worstPath: null, truncated: false,
+    bestScoreByStart: new Map(), bestPath: null, worstPath: null, truncated: false,
   };
   const outgoing = outgoingByDock(level);
   const used = new Set(visited);
@@ -55,6 +79,9 @@ function enumerate(
         return;
       }
       result.totalValidPaths++;
+      if (brightness > (result.bestScoreByStart.get(start) ?? -Infinity)) {
+        result.bestScoreByStart.set(start, brightness);
+      }
       if (brightness >= level.targetScore) result.passingPaths++;
       else result.failingPaths++;
       if (!result.bestPath || brightness > result.maxScore) {
@@ -73,7 +100,8 @@ function enumerate(
       const { bridge } = edge;
       const { scoreAfter } = evaluateBridgeStep({
         bridge, scoreBefore: brightness, stepIndex: stepIndex + remaining.length,
-        totalEdges: level.edges.length, charms, hasMultiplied: multiplied, previousWasAdd: prevAdd,
+        totalEdges: level.edges.length, charms,
+        hasMultiplied: multiplied, previousWasAdd: prevAdd,
       });
       used.add(edge.id);
       remaining.push(edge.id);
@@ -98,22 +126,14 @@ export function solveLevelExact(
   return enumerate(level, charms, starts, initialScore(level.baseScore, charms), [], 0, options.maxPaths);
 }
 
-/** Supply visited IDs in play order and the number of completed crossings. */
+/** A winning continuation from this exact prefix, or null even if a retry could win. */
 export function solveFromCurrentState(
   level: LevelDef, currentNodeId: string, visitedEdgeIds: string[], currentScore: number,
-  stepIndex: number, charms: CharmId[] = [], startNodeId = level.startNodeId,
+  stepIndex: number, charms: CharmId[] = [],
 ): { edgeIds: string[]; finalScore: number } | null {
-  let best = enumerate(level, charms, [currentNodeId], currentScore, visitedEdgeIds, stepIndex).bestPath;
-  // Even a completable prefix can be too dim. In either failure mode give
-  // a full retry route, preferring the chosen dock when it can still win.
-  if (!best || best.score < level.targetScore) {
-    const base = initialScore(level.baseScore, charms);
-    best = enumerate(level, charms, [startNodeId], base).bestPath;
-    if (startNodeId !== level.startNodeId && (!best || best.score < level.targetScore)) {
-      best = enumerate(level, charms, [level.startNodeId], base).bestPath;
-    }
-  }
-  return best && { edgeIds: best.edgeIds, finalScore: best.score };
+  const best = enumerate(level, charms, [currentNodeId], currentScore, visitedEdgeIds, stepIndex).bestPath;
+  if (!best || best.score < level.targetScore) return null;
+  return { edgeIds: best.edgeIds, finalScore: best.score };
 }
 
 export function runMonteCarloWalks(level: LevelDef, runs = 500, seed = 42) {

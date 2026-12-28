@@ -48,6 +48,13 @@ const glyphs: Record<string, [number, string]> = {
   '⚡': [14, 'M9 0L0 11H7L5 20L14 8H7Z'],
   '★': [20, 'M10 0L13 7L20 8L15 13L16 20L10 16L4 20L5 13L0 8L7 7ZM10 8V14'],
   ':': [1, 'M0 5V5.1M0 16V16.1'],
+  '·': [1, 'M0 10V10.1'],
+  ',': [4, 'M4 17L0 22'],
+  '&': [18, 'M18 20L4 7Q0 0 7 0C14 0 13 6 7 9C-9 18 6 27 17 10'],
+  '⚓': [20, 'M10 6V20M4 9H16M0 14Q10 26 20 14M0 17V13H3M17 13H20V17M10 6A3 3 0 1 0 10 0A3 3 0 1 0 10 6'],
+  '(': [6, 'M6 -1Q-6 10 6 21'],
+  ')': [6, 'M0 -1Q12 10 0 21'],
+  '=': [14, 'M0 6H14M0 14H14'],
   '.': [1, 'M0 20V19.9'],
   ' ': [1, ''],
 };
@@ -61,7 +68,7 @@ export function vectorTextWidth(text: string, size: number): number {
 
 /** Center the entire ink silhouette, compressing horizontally only to fit the panel. */
 export function drawVectorText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
-                               size: number, fill: string = P.cream, maxWidth = Infinity): void {
+                               size: number, fill: string = P.cream, maxWidth = Infinity, outlined = true): void {
   const width = vectorTextWidth(text, 31);
   if (!width) return;
   ctx.save();
@@ -70,8 +77,9 @@ export function drawVectorText(ctx: CanvasRenderingContext2D, text: string, x: n
   ctx.translate(5 - width / 2, -10);
   ctx.lineCap = ctx.lineJoin = 'round';
   for (const border of [true, false]) {
+    if (border && !outlined) continue;
     ctx.save();
-    ctx.lineWidth = border ? 10.7 : 5.8;
+    ctx.lineWidth = border ? 10.7 : outlined ? 5.8 : 4.6;
     ctx.strokeStyle = border ? P.ink : fill;
     for (const char of text.toUpperCase()) {
       const [, path] = glyphs[char] ?? glyphs['?'];

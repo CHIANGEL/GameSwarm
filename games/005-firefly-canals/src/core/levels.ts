@@ -1,4 +1,4 @@
-import type { BridgeDef, CanalEdge, CottageDef, LevelDef, Point2D } from './types';
+import type { BridgeDef, CanalEdge, CottageDef, LevelDef, Point2D, StepRecord } from './types';
 
 type Place = [x: number, y: number];
 type Effect = 2 | 3 | 4 | 5 | 6 | 7 | -2 | -3 | '×2' | '×3';
@@ -65,25 +65,30 @@ const villages: Village[] = [
     trees: [[23, 13], [77, 13], [35, 49], [62, 54], [25, 85], [75, 85]],
   },
   {
-    title: 'Honeycomb Quay', dock: 'A', base: 2, stars: [19, 23, 28],
-    docks: { A: [50, 82], B: [15, 58], C: [29, 21], D: [71, 21], E: [85, 58] },
-    canals: [['AB', 2, -9], ['BC', 5, -8], ['CD', 3, -7], ['DE', 2, -8], ['EA', '×2', -9]],
-    cottages: [[13, 17], [87, 17], [15, 81], [85, 81], [39, 51], [59, 46]],
-    trees: [[37, 35], [67, 34], [31, 85], [69, 85], [27, 54], [71, 51]],
+    title: 'Honeycomb Quay', dock: 'A', base: 2, stars: [27, 30, 33],
+    docks: { A: [16, 50], B: [50, 17], C: [84, 50], D: [50, 82] },
+    // At C, double the outer +6 for 33 or the center +3 for 30.
+    canals: [['AB', 5, -9], ['BC', 2, -9], ['CD', 6, -9], ['DA', '×2', -9], ['AC', 3, 10]],
+    cottages: [[9, 18], [91, 18], [10, 87], [90, 87], [50, 33]],
+    trees: [[43.7, 66], [22, 9], [24, 89], [56.3, 66], [78, 9], [76, 89]],
   },
   {
-    title: 'Twin Sails', dock: 'A', base: 2, stars: [29, 36, 44],
-    docks: { A: [50, 82], B: [17, 64], C: [17, 32], D: [50, 15], E: [83, 32], F: [83, 64] },
-    canals: [['AB', 4, -8], ['BC', 2, -7], ['CD', '×2', -7], ['DE', 3, -7], ['EF', 3, -7], ['FA', '×2', -8]],
-    cottages: [[13, 15], [87, 15], [15, 83], [85, 83], [46, 43], [64, 55]],
-    trees: [[36, 37], [61, 35], [45, 67], [75, 85], [29, 51], [74, 44]],
+    title: 'Twin Sails', dock: 'A', base: 2, stars: [33, 40, 44],
+    docks: { A: [77, 80], B: [23, 80], C: [50, 51], D: [22, 17], E: [78, 17] },
+    // At C, taking the upper windmill first clears with 39. Saving it for the return earns 44.
+    canals: [
+      ['AB', 6, -9], ['BC', '×2', -14], ['CD', 3, -9],
+      ['DE', 2, -4], ['EC', '×2', -9], ['CA', 2, -14],
+    ],
+    cottages: [[9, 13], [91, 13], [9, 89], [91, 89], [50, 66]],
+    trees: [[10, 33], [90, 33], [50, 34], [10, 66], [90, 66], [14, 49], [86, 49]],
   },
   {
-    title: 'Butterfly Wharf', dock: 'A', base: 2, stars: [40, 48, 56],
+    title: 'Butterfly Wharf', dock: 'A', base: 2, stars: [37, 40, 45],
     docks: { A: [51, 49], B: [32, 81], C: [14, 48], D: [32, 17], E: [81, 20], F: [81, 78] },
     canals: [
-      ['AB', 3, -6], ['BC', 5, -6], ['CD', 2, -6], ['DA', '×2', -6],
-      ['AE', 4, -9], ['EF', '×2', -10], ['FA', 2, -9],
+      ['A>B', 6, -6], ['BC', '×2', -6], ['CD', 5, -6], ['DA', 4, -6],
+      ['AE', '×2', -9], ['EF', -3, -10], ['FA', -2, -9],
     ],
     cottages: [[9, 15], [91, 13], [13, 83], [91, 85], [35, 47], [69, 47]],
     trees: [[33, 31], [67, 13], [49, 85], [65, 85], [24, 49], [76, 57]],
@@ -254,3 +259,37 @@ const villages: Village[] = [
 ];
 
 export const LEVELS: LevelDef[] = villages.map(buildLevel);
+
+// Both old pentagons can finish e1–e5 at A with 28 points and three stars.
+// Identify the windmill by its saved operation before replaying the win.
+export function previousCircuit(level: number, steps: StepRecord[]): LevelDef | undefined {
+  if (level === 2) {
+    const original = steps.find(step => step?.edgeId === 'e5')?.deltaLabel === '×2';
+    return buildLevel({
+      ...villages[1], stars: original ? [19, 23, 28] : [23, 25, 28],
+      docks: { A: [50, 82], B: [85, 58], C: [71, 21], D: [29, 21], E: [15, 58] },
+      canals: [['AB', 5, 9], ['BC', 2, 8], ['CD', 3, 7], ['DE', original ? 2 : '×2', 8], ['EA', original ? '×2' : 4, 9]],
+      cottages: [[87, 17], [13, 17], [85, 81], [15, 81], [61, 51], [41, 46]],
+      trees: [[63, 35], [33, 34], [69, 85], [31, 85], [73, 54], [29, 51]],
+    }, 1);
+  }
+  if (level === 3) return buildLevel({
+    ...villages[2], stars: [29, 36, 44],
+    docks: { A: [50, 82], B: [17, 64], C: [17, 32], D: [50, 15], E: [83, 32], F: [83, 64] },
+    canals: [['AB', 4, -8], ['BC', 2, -7], ['CD', '×2', -7], ['DE', 3, -7], ['EF', 3, -7], ['FA', '×2', -8]],
+    cottages: [[13, 15], [87, 15], [15, 83], [85, 83], [46, 43], [64, 55]],
+    trees: [[36, 37], [61, 35], [45, 67], [75, 85], [29, 51], [74, 44]],
+  }, 2);
+  if (level === 4) {
+    // Only the undirected original allowed F → E. Forward saves also
+    // replay on the later E → F current, which has the same arithmetic.
+    const reverse = steps.find(step => step?.edgeId === 'e6')?.fromNodeId === 'F';
+    return buildLevel({
+      ...villages[3], stars: [40, 48, 56],
+      canals: [
+        ['AB', 3, -6], ['BC', 5, -6], ['CD', 2, -6], ['DA', '×2', -6],
+        ['AE', 4, -9], [reverse ? 'EF' : 'E>F', '×2', -10], ['FA', 2, -9],
+      ],
+    }, 3);
+  }
+}

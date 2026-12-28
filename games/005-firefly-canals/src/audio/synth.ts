@@ -1,29 +1,38 @@
-// One-based combo steps, capped so even a long route stays in the same register.
-const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98];
-function pitch(combo: number): number {
-  return PENTATONIC[Math.min(PENTATONIC.length - 1, Math.max(0, Math.floor(combo) - 1))];
+export interface AudioLogEvent {
+  timeMs: number;
+  sound: string;
+  freqHz: number;
+  combo: number;
+  gain: number;
+  muted: boolean;
 }
+
+const LOG_CAPACITY = 200;
+const OUTPUT_GAIN = 0.8;
+
+// Night 1 starts in C. Rotate through D, E and F in semitones.
+const KEY_OFFSETS = [0, 2, 4, 5];
+// One note per bridge, through the longest 12-bridge routes.
+const PENTATONIC = [
+  523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32,
+];
 
 /** All voices are scheduled on the audio clock, including the delayed ones. */
 class Instruments {
   private readonly output: GainNode;
-  private readonly noise: AudioBuffer;
+  private noise?: AudioBuffer;
   private readonly playing = new Set<AudioScheduledSourceNode>();
+  peakGain = 0;
 
   constructor(readonly ctx: AudioContext) {
     this.output = ctx.createGain();
-    this.output.gain.value = 0.8;
+    this.output.gain.value = OUTPUT_GAIN;
     this.output.connect(ctx.destination);
-
-    // Reuse one short noise buffer. Only the filter sweep changes per strike.
-    this.noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.5), ctx.sampleRate);
-    const samples = this.noise.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   }
 
   mute(muted: boolean): void {
     const { ctx } = this;
-    this.output.gain.value = muted ? 0 : 0.8;
+    this.output.gain.value = muted ? 0 : OUTPUT_GAIN;
     if (muted) {
       // Suspending freezes the audio clock. Drop pending notes to avoid a stale
       // fanfare or click playing when the tab returns.
@@ -38,6 +47,8 @@ class Instruments {
 
   private strike(source: AudioScheduledSourceNode, at: number, volume: number,
                  length: number, attack: number, filter?: BiquadFilterNode): void {
+    // Track the loudest scheduled voice in this cue, including delayed notes.
+    this.peakGain = Math.max(this.peakGain, volume * OUTPUT_GAIN);
     const envelope = this.ctx.createGain();
     const end = at + length;
     envelope.gain.setValueAtTime(0, at);
@@ -72,13 +83,35 @@ class Instruments {
     this.tone(at, hz * 4, volume * 0.24, Math.min(0.085, length / 2), 'sine', 0.002);
   }
 
+  bridgeStrike(at: number, hz: number, volume: number, combo: number): void {
+    this.wood(at, hz, volume);
+    if (combo >= 10) {
+      // Give the high notes a lower octave body and a delayed glint.
+      this.wood(at + 0.018, hz / 2, 0.085, 0.3);
+      this.tone(at + 0.074, hz * 2, 0.036, 0.24);
+    }
+  }
+
   chime(at: number, hz: number, volume: number): void {
     this.tone(at, hz, volume, 0.82, 'triangle', 0.009);
     this.tone(at + 0.032, hz * 1.5, volume * 0.58, 0.71);
     this.tone(at + 0.068, hz * 2.005, volume * 0.42, 0.64);
   }
 
+  crownBell(at: number, hz: number): void {
+    // A quick, slightly sharp partial over a longer ringing fundamental.
+    this.tone(at, hz, 0.085, 0.54, 'sine', 0.002);
+    this.tone(at, hz * 2.013, 0.024, 0.13, 'sine', 0.001);
+  }
+
   rush(at: number, from: number, to: number, volume: number, length: number): void {
+    // A bridge tap has no splash. Keep noise allocation and generation
+    // off the first interaction until a water or fog cue actually needs it.
+    if (!this.noise) {
+      this.noise = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * 0.5), this.ctx.sampleRate);
+      const samples = this.noise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
     const source = this.ctx.createBufferSource();
     source.buffer = this.noise;
     const filter = this.ctx.createBiquadFilter();
@@ -91,23 +124,56 @@ class Instruments {
 }
 
 export class ProceduralAudio {
+  private prepared?: AudioContext;
   private instruments?: Instruments;
+  private readonly log: AudioLogEvent[] = [];
+  private nextLogIndex = 0;
+  private lastSplashMs = -Infinity;
+  private transposition = 1;
   private userMuted = false;
   private autoMuted = false;
   private readonly onBlur = () => this.setAutoMuted(true);
   private readonly onFocus = () => this.setAutoMuted(document.hidden);
   private readonly onVisibility = () => this.setAutoMuted(document.hidden || !document.hasFocus());
 
-  /** Called on a user gesture. Browsers without Web Audio can still play. */
-  unlock(): void {
+  setLevelKey(level: number): void {
+    const semitones = KEY_OFFSETS[(level - 1) % KEY_OFFSETS.length];
+    this.transposition = 2 ** (semitones / 12);
+  }
+
+  private pitch(combo: number): number {
+    const index = Math.min(PENTATONIC.length - 1, Math.max(0, Math.floor(combo) - 1));
+    return PENTATONIC[index] * this.transposition;
+  }
+
+  private createContext(): AudioContext | undefined {
     if (typeof window === 'undefined') return;
+    const Audio = window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    try {
+      if (Audio) return new Audio();
+    } catch {
+      // Some embedded browsers require a trusted gesture even to create it.
+    }
+  }
+
+  /** Device discovery can block the first crossing. Prepare a silent,
+   * disconnected context before play, leaving unlock to a real gesture. */
+  prepare(): void {
+    if (this.instruments || this.prepared) return;
+    this.prepared = this.createContext();
+    if (this.prepared) void this.prepared.suspend().catch(() => {});
+  }
+
+  unlock(): void {
     if (!this.instruments) {
-      const Audio = window.AudioContext ||
-        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!Audio) return;
+      const ctx = this.prepared ?? this.createContext();
+      this.prepared = undefined;
+      if (!ctx) return;
       try {
-        this.instruments = new Instruments(new Audio());
+        this.instruments = new Instruments(ctx);
       } catch {
+        void ctx.close().catch(() => {});
         return;
       }
       window.addEventListener('blur', this.onBlur);
@@ -121,6 +187,8 @@ export class ProceduralAudio {
   }
 
   dispose(): void {
+    if (this.prepared) void this.prepared.close().catch(() => {});
+    this.prepared = undefined;
     if (!this.instruments) return;
     window.removeEventListener('blur', this.onBlur);
     window.removeEventListener('pagehide', this.onBlur);
@@ -146,95 +214,159 @@ export class ProceduralAudio {
     return this.userMuted || this.autoMuted;
   }
 
+  isUserMuted(): boolean {
+    return this.userMuted;
+  }
+
+  isAutoMuted(): boolean {
+    return this.autoMuted;
+  }
+
   setAutoMuted(muted: boolean): void {
     if (this.autoMuted === muted) return;
     this.autoMuted = muted;
     this.instruments?.mute(this.isMuted());
   }
 
-  private get sound(): Instruments | undefined {
-    return this.isMuted() ? undefined : this.instruments;
+  getAudioLog(): ReadonlyArray<AudioLogEvent> {
+    const start = this.log.length === LOG_CAPACITY ? this.nextLogIndex : 0;
+    return this.log.map((_, i) => ({ ...this.log[(start + i) % LOG_CAPACITY] }));
   }
 
-  playMarimbaAdd(combo = 1): void {
-    const s = this.sound;
-    if (s) s.wood(s.ctx.currentTime, pitch(combo), 0.23);
+  clearAudioLog(): void {
+    this.log.length = 0;
+    this.nextLogIndex = 0;
+  }
+
+  private playCue(sound: string, freqHz: number, combo: number,
+                  schedule: (s: Instruments, now: number) => void): number | undefined {
+    const timeMs = Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const s = this.instruments;
+    const muted = this.isMuted() || !s;
+    let start: number | undefined;
+    if (!muted) {
+      s.peakGain = 0;
+      start = s.ctx.currentTime;
+      schedule(s, start);
+    }
+    this.log[this.nextLogIndex] = {
+      timeMs, sound, freqHz: Math.round(freqHz), combo, gain: muted ? 0 : s.peakGain, muted,
+    };
+    this.nextLogIndex = (this.nextLogIndex + 1) % LOG_CAPACITY;
+    return start;
+  }
+
+  playMarimbaAdd(combo = 1) {
+    const root = this.pitch(combo);
+    return this.playCue('marimba_add', root, combo, (s, now) => s.bridgeStrike(now, root, 0.23, combo));
   }
 
   playPop(combo = 1): void {
     this.playMarimbaAdd(combo);
   }
 
-  playWindChimeMul(multiplier: number, combo: number): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    const root = pitch(combo);
-    s.wood(now, root, 0.15);
-    s.chime(now + 0.012, root * 1.5, 0.095);
-    if (multiplier >= 3) s.chime(now + 0.095, root * 2, 0.092);
+  playWindChimeMul(multiplier: number, combo: number) {
+    const root = this.pitch(combo);
+    return this.playCue('wind_chime_mul', root, combo, (s, now) => {
+      s.bridgeStrike(now, root, 0.15, combo);
+      s.chime(now + 0.012, root * 1.5, 0.095);
+      if (multiplier >= 3) {
+        s.tone(now + 0.045, root * 0.75, 0.078, 0.78);
+        s.chime(now + 0.095, root * 2, 0.092);
+        s.tone(now + 0.17, root * 3.01, 0.042, 0.48);
+        s.tone(now + 0.22, root * 4, 0.024, 0.31);
+      }
+    });
   }
 
-  playFogSub(): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    s.wood(now, 196, 0.18, 0.23);
-    s.tone(now, 137, 0.08, 0.16).exponentialRampToValueAtTime(98, now + 0.11);
-    s.rush(now, 1150, 330, 0.19, 0.46);
+  playFogSub() {
+    return this.playCue('fog_sub', 196, 0, (s, now) => {
+      s.wood(now, 196, 0.18, 0.23);
+      s.tone(now, 137, 0.08, 0.16).exponentialRampToValueAtTime(98, now + 0.11);
+      s.rush(now, 1150, 330, 0.19, 0.46);
+    });
   }
 
   playUndo(): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    s.wood(now, 783.99, 0.14, 0.145);
-    s.wood(now + 0.059, 523.25, 0.16, 0.18);
+    this.playCue('undo', 784, 0, (s, now) => {
+      s.wood(now, 783.99, 0.14, 0.145);
+      s.wood(now + 0.059, 523.25, 0.16, 0.18);
+    });
   }
 
   playWaterSplash(): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    s.rush(now, 1900, 620, 0.13, 0.21);
-    s.rush(now + 0.055, 900, 2500, 0.08, 0.16);
-    s.tone(now + 0.046, 430, 0.03, 0.082).exponentialRampToValueAtTime(730, now + 0.115);
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (nowMs - this.lastSplashMs < 220) return;
+    this.lastSplashMs = nowMs;
+    this.playCue('water_splash', 620, 0, (s, now) => {
+      s.rush(now, 1900, 620, 0.13, 0.21);
+      s.rush(now + 0.055, 900, 2500, 0.08, 0.16);
+      s.tone(now + 0.046, 430, 0.03, 0.082).exponentialRampToValueAtTime(730, now + 0.115);
+    });
   }
 
   playDizzy(): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    const slide = s.tone(now, 810, 0.14, 0.48, 'triangle', 0.035);
-    slide.exponentialRampToValueAtTime(195, now + 0.24);
-    const boing = s.tone(now + 0.21, 155, 0.16, 0.47, 'sine', 0.018);
-    [310, 169, 249, 182, 210, 184].forEach((hz, i) =>
-      boing.exponentialRampToValueAtTime(hz, now + 0.245 + i * 0.047));
+    this.playCue('dizzy', 810, 0, (s, now) => {
+      const slide = s.tone(now, 810, 0.14, 0.48, 'triangle', 0.035);
+      slide.exponentialRampToValueAtTime(195, now + 0.24);
+      const boing = s.tone(now + 0.21, 155, 0.16, 0.47, 'sine', 0.018);
+      [310, 169, 249, 182, 210, 184].forEach((hz, i) =>
+        boing.exponentialRampToValueAtTime(hz, now + 0.245 + i * 0.047));
+    });
   }
 
-  playWin(): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    [0, 2, 3, 4, 5].forEach((step, i) => s.wood(now + i * 0.09, PENTATONIC[step], 0.19));
-    s.chime(now + 0.36, 1046.5, 0.1);
-    s.chime(now + 0.48, 1318.51, 0.08);
-    for (const offset of [0.56, 0.78, 0.91]) {
-      s.rush(now + offset, 2800, 650, 0.135, 0.11);
-      s.tone(now + offset + 0.025, 2100 + offset * 920, 0.04, 0.18);
-    }
+  playWin(isCrown = false, finalCombo = 0): void {
+    // Use the upper fifth when the final bridge already played the upper third.
+    const finale = this.pitch(finalCombo === 8 ? 9 : 8);
+    this.playCue(isCrown ? 'win_crown' : 'win', finale, 0, (s, now) => {
+      if (isCrown) {
+        // Strike the third and fifth under the high tonic on beat one.
+        // The whole ascent sounds before the Next button becomes active.
+        s.tone(now, this.pitch(8), 0.065, 0.44, 'triangle');
+        s.tone(now, this.pitch(9), 0.06, 0.48);
+        for (const [ms, step] of [[0, 6], [55, 7], [110, 8], [175, 9], [245, 11]]) {
+          s.crownBell(now + ms / 1000, this.pitch(step) * 2);
+        }
+      }
+      // Let the last bridge speak before the rising major arpeggio.
+      [1, 3, 4, 6].forEach((step, i) => s.wood(now + 0.06 + i * 0.08, this.pitch(step), 0.19));
+      s.wood(now + 0.4, finale, 0.23);
+      s.chime(now + 0.41, finale, 0.1);
+      s.chime(now + 0.48, this.pitch(6), 0.08);
+      for (const offset of [0.56, 0.78, 0.91]) {
+        s.rush(now + offset, 2800, 650, 0.135, 0.11);
+        s.tone(now + offset + 0.025, 2100 + offset * 920, 0.04, 0.18);
+      }
+      if (isCrown) {
+        // Roll the upper triad as the last star rises, then let two slightly
+        // detuned tones shimmer together above the bells.
+        [6, 8, 9].forEach((step, i) => s.chime(now + 0.53 + i * 0.1, this.pitch(step) * 2, 0.075));
+        const sparkle = this.pitch(6) * 4;
+        s.tone(now + 0.83, sparkle, 0.042, 0.48);
+        s.tone(now + 0.84, sparkle * 1.003, 0.028, 0.42);
+      }
+    });
   }
 
   playCharmPick(): void {
-    const s = this.sound;
-    if (!s) return;
-    const now = s.ctx.currentTime;
-    [392, 523.25, 659.25].forEach((hz, i) => s.wood(now + i * 0.025, hz, 0.13));
-    s.chime(now + 0.09, 1046.5, 0.085);
+    this.playCue('charm_pick', 392, 0, (s, now) => {
+      [392, 523.25, 659.25].forEach((hz, i) => s.wood(now + i * 0.025, hz, 0.13));
+      s.chime(now + 0.09, 1046.5, 0.085);
+    });
+  }
+
+  playCharmProc(count = 1, bridgeStart?: number): void {
+    // One pair per payout. Stacked charms raise the pitch without adding voices.
+    const [low, high] = count > 1 ? [1568, 2093] : [1319, 1760];
+    this.playCue('charm_proc', low, 0, (s, now) => {
+      // Reuse the crossing's audio clock even if setting up its voices took a frame.
+      const beat = (bridgeStart ?? now) + 0.11;
+      s.tone(beat, low, 0.2, 0.26, 'sine', 0.002);
+      s.tone(beat + 0.09, high, 0.2, 0.42, 'sine', 0.002);
+    });
   }
 
   playClick(): void {
-    const s = this.sound;
-    if (s) s.wood(s.ctx.currentTime, 690, 0.125, 0.085);
+    this.playCue('click', 690, 0, (s, now) => s.wood(now, 690, 0.125, 0.085));
   }
 }

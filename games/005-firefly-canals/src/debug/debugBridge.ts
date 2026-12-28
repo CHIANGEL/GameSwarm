@@ -1,4 +1,24 @@
+import type { HapticEvent } from '../audio/haptics';
+import type { AudioLogEvent } from '../audio/synth';
 import type { CoreActionResult, CoreState, InteractiveTarget, Point2D } from '../core/types';
+
+export interface GameTelemetry {
+  rulesOpen: boolean;
+  tutorialActive: boolean;
+  tutorialStep: number;
+  frameCount: number;
+  p50FrameMs: number;
+  p95FrameMs: number;
+  avgFrameMs: number;
+  undoCount: number;
+  dragBackUndoCount: number;
+  misclickCount: number;
+  firstRewardSec: number | null;
+  hapticsEnabled: boolean;
+  audioMuted: boolean;
+  userMuted: boolean;
+  autoMuted: boolean;
+}
 
 export interface OptimalRoute {
   edgeIds: string[];
@@ -15,6 +35,10 @@ export interface GameDebugBridge {
   resetLevel(): void;
   applyAction(actionId: string): CoreActionResult;
   getOptimalRoute(): OptimalRoute;
+  getHapticsLog(): ReadonlyArray<HapticEvent>;
+  getAudioLog(): ReadonlyArray<AudioLogEvent>;
+  getTelemetry(): GameTelemetry;
+  setHapticsEnabled(enabled: boolean): void;
 }
 
 declare global {

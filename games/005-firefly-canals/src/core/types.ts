@@ -81,9 +81,29 @@ export interface CharmDef {
   name: string;
   /** Ultra-short pure-symbol formula shown on the wooden plaque (no sentences!) */
   badge: string;
+  example: string;
   /** Short tag for tooltip/debug */
   shortEffect: string;
   accentColor: string;
+}
+
+export interface CampaignCheckpoint {
+  version: 1;
+  level: number;
+  status: 'playing' | 'won' | 'charm_select';
+  equippedCharms: CharmId[];
+  charmChoices: CharmId[];
+  bestStarsByLevel?: Record<number, number>;
+  /** Unique mastered Nights in ascending order, retained across Replay. */
+  crownedLevels?: number[];
+  completedState?: Pick<CoreState,
+    'startNodeId' | 'currentNodeId' | 'visitedEdgeIds' | 'steps' | 'score' | 'starsEarned'>;
+}
+
+export interface ScoreBeat {
+  label: string;
+  scoreAfter: number;
+  charmId?: CharmId;
 }
 
 export interface StepRecord {
@@ -92,7 +112,8 @@ export interface StepRecord {
   toNodeId: string;
   scoreBefore: number;
   scoreAfter: number;
-  deltaLabel: string;   // e.g. '+3', '×2!', '×2⚡'
+  deltaLabel: string;   // e.g. '+3', '+4+1', '×3×3'
+  breakdown: ScoreBeat[];
   triggeredCharms: CharmId[];
 }
 
@@ -102,13 +123,16 @@ export interface JunctionPreview {
   bridge: BridgeDef;
   scoreBefore: number;
   scoreAfter: number;
+  breakdown: ScoreBeat[];
   deltaText: string; // e.g. '+3 → 8' or '×2 → 16!'
   willExceedTarget: boolean;
 }
 
 export interface InteractiveTarget {
   id: string;
-  kind?: 'node' | 'edge' | 'ui_undo' | 'ui_reset' | 'ui_hint' | 'ui_mute' | 'ui_next' | 'charm_option';
+  kind?: 'node' | 'edge' | 'ui_undo' | 'ui_reset' | 'ui_hint' | 'ui_rewind_hint' | 'ui_mute' |
+    'ui_help' | 'ui_help_close' | 'ui_replay_tutorial' | 'ui_tutorial_skip' |
+    'ui_haptics' | 'ui_next' | 'ui_retry_alt_dock' | 'charm_option' | 'charm_tag';
   label: string;
   x: number;
   y: number;
@@ -132,12 +156,22 @@ export interface CoreState {
   elapsedSec: number;
   currentNodeId: string;
   startNodeId: string;
+  /** Docks with at least one full route that reaches this Night's target. */
+  validStartNodeIds: readonly string[];
+  alternateDockBestScore: number | null;
+  alternateDockNodeId: string | null;
+  /** The accepted offer stays fixed as the other docks' scores change. */
+  masteryTargetScore: number | null;
+  isMasterDock: boolean;
+  totalCrowns: number;
   visitedEdgeIds: string[];
   totalEdges: number;
   steps: StepRecord[];
   equippedCharms: CharmId[];
   charmChoices: CharmId[]; // Non-empty when status === 'charm_select'
-  hintEdgeIds: string[];   // Optimal remaining edge IDs (first 3 shown when hint active)
+  hintMode: 'none' | 'continue' | 'rewind';
+  hintRewindCount: number;
+  hintEdgeIds: string[];   // Only immediately traversable winning moves from this dock
   hintVisible: boolean;
   lastEvent: {
     seq: number;

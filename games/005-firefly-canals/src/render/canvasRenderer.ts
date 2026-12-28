@@ -1,13 +1,15 @@
-import { CHARMS } from '../core/charms';
+import { MAX_CHARMS } from '../core/charms';
 import type { GameSimulation } from '../core/simulation';
-import { solveFromCurrentState } from '../core/solver';
+import { destination, solveFromCurrentState } from '../core/solver';
 import type {
-  CanalEdge, CoreState, InteractiveTarget, JunctionPreview, LevelDef, Point2D as Point,
+  BridgeDef, CanalEdge, CharmId, CoreState, InteractiveTarget, JunctionPreview, LevelDef, Point2D as Point,
 } from '../core/types';
 import type { OptimalRoute } from '../debug/debugBridge';
+import type { Tutorial } from '../tutorial';
 import {
-  drawCartoonBridge, drawCartoonTree, drawCharmMedallion, drawComicButton, drawFirefly,
-  drawHudLanternPill, drawOtterCaptain, drawVillageCottage, drawWildflower,
+  BRIDGES, drawBridgeDeck, drawBridgeBadge, drawCartoonTree, drawCharmMedallion, drawComicButton, drawFirefly,
+  drawDockAnchor, drawHudLanternPill, drawOtterCaptain, drawVillageCottage, drawChimneySmoke, drawWildflower,
+  drawRuleIllustration, drawTutorialHand,
 } from './cartoonSprites';
 import { PALETTE as P } from './palette';
 import { drawVectorText, vectorTextWidth } from './vectorText';
@@ -15,14 +17,48 @@ import { drawVectorText, vectorTextWidth } from './vectorText';
 type Ctx = CanvasRenderingContext2D;
 type State = Readonly<CoreState>;
 type Box = Point & { w: number; h: number }; // Center and full dimensions.
+const REVEAL_DELAY = 0.26;
+const CHARM_WELCOME = 1.6;
+const CHARM_FLIGHT = 0.55;
+const BEAT = 0.14;
+const FORMULA_HEIGHT = 44;
+const THUMB_RADIUS = 48;
+const DOCK_BADGE_HEIGHT = 40;
 const TAU = Math.PI * 2;
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 export const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const contains = (b: Box, p: Point) => Math.abs(b.x - p.x) <= b.w / 2 && Math.abs(b.y - p.y) <= b.h / 2;
 const overlaps = (a: Box, b: Box) =>
   Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+const boxDistance = (b: Box, p: Point) => Math.hypot(
+  Math.max(0, Math.abs(p.x - b.x) - b.w / 2), Math.max(0, Math.abs(p.y - b.y) - b.h / 2));
 const pulse = (t: number) => (1 + Math.sin(t)) / 2;
 const tint = [P.fireflyGold, P.coralBridge, P.berryLight, P.meadowLight, P.cream];
+
+export function isAlternateDock(s: State, id: string, level: LevelDef) {
+  if (s.level < 2 || s.status !== 'playing' || s.moves || id === s.startNodeId || !s.validStartNodeIds.includes(id)) {
+    return false;
+  }
+  // Keep docks reachable in one crossing as sail destinations, consistent with Night 1.
+  return !level.edges.some(e =>
+    (e.from === s.currentNodeId && e.to === id) || (!e.directed && e.to === s.currentNodeId && e.from === id));
+}
+
+function bridgesLeft(s: State) {
+  return s.status === 'playing' && s.score >= s.targetScore ? s.totalEdges - s.visitedEdgeIds.length : 0;
+}
+
+// A restored master win proves its own goal even in older checkpoints
+// that only saved the completed route.
+function crownGoal(s: State) {
+  return s.isMasterDock ? s.score : s.masteryTargetScore;
+}
+
+function bridgeLabel(s: State, bridge: BridgeDef) {
+  const armed = bridge.kind === 'mul_windmill' && s.equippedCharms.includes('twin_windmill') &&
+    !s.steps.some(step => step.triggeredCharms.includes('twin_windmill'));
+  return armed ? '×3' : bridge.label;
+}
 
 function paint(c: Ctx, path: Path2D, fill: string | CanvasGradient | null, width = 0, ink: string = P.ink) {
   if (fill) {
@@ -71,14 +107,16 @@ function twinkle(c: Ctx, x: number, y: number, r: number, color: string) {
 export class CanalCurve {
   readonly path = new Path2D();
   readonly mid: Point;
-  readonly angle: number;
+  deck: Point;
+  deckT = 0.5;
+  get angle() { return this.heading(this.deckT) + Math.PI / 2; }
   private readonly samples: Point[];
 
   constructor(readonly edge: CanalEdge, readonly a: Point, readonly ctrl: Point, readonly b: Point) {
     this.path.moveTo(a.x, a.y);
     this.path.quadraticCurveTo(ctrl.x, ctrl.y, b.x, b.y);
     this.mid = this.at(0.5);
-    this.angle = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+    this.deck = this.mid;
     this.samples = Array.from({ length: 25 }, (_, i) => this.at(i / 24));
   }
 
@@ -113,6 +151,30 @@ export class CanalCurve {
   }
 }
 
+// Keep the logical halfway point for tracking and QA. Only move the
+// illustration along its own curve, minimizing collisions with nearby decks.
+function staggerDecks(curves: CanalCurve[], width: number) {
+  const spacing = width * 0.92;
+  const crowded = curves.filter(a => curves.some(b => b !== a && distance(a.mid, b.mid) < spacing));
+  for (let pass = 0; pass < 3; pass++) {
+    for (const curve of crowded) {
+      let best = Infinity;
+      for (const t of [0.5, 0.45, 0.55, 0.4, 0.6]) {
+        const candidate = curve.at(t);
+        let cost = Math.abs(t - 0.5) * spacing;
+        for (const other of curves) {
+          if (other !== curve) cost += Math.max(0, spacing - distance(candidate, other.deck)) ** 2;
+        }
+        if (cost < best) {
+          best = cost;
+          curve.deckT = t;
+          curve.deck = candidate;
+        }
+      }
+    }
+  }
+}
+
 function layout(width: number, height: number, level: LevelDef) {
   const compact = width < 610;
   const ui = Math.min(1.3, width / (compact ? 390 : 650), height / 700);
@@ -128,7 +190,9 @@ function layout(width: number, height: number, level: LevelDef) {
   }
   const unit = Math.min(w, h) / 540;
   const density = clamp((level.edges.length - 4) / 6);
-  const bridge = unit * (1.15 - density * 0.23);
+  const hitScale = unit * (1.15 - density * 0.23);
+  const bridge = hitScale * (width < 520 && level.edges.length >= 8 ? 0.87 : 1);
+  if (width < 520) staggerDecks(Object.values(curves), hitScale * 112);
   const canal = unit * (69 - density * 19);
   const boat = unit * (1.2 - density * 0.22);
   const cottage = unit * (1.1 - density * 0.25);
@@ -137,15 +201,28 @@ function layout(width: number, height: number, level: LevelDef) {
   const lift: Record<string, number> = {};
   for (const [id, node] of Object.entries(nodes)) {
     lift[id] = 6 * boat;
-    for (const { mid } of Object.values(curves)) {
+    for (const { deck: mid } of Object.values(curves)) {
       const dy = mid.y - 39 * bridge - node.y;
       if (dy > 0 && Math.abs(mid.x - node.x) < 51 * boat + 31 * bridge) {
         lift[id] = clamp(40 * boat + 23 * bridge - dy, lift[id], 39 * boat);
       }
     }
   }
-  const bridges = Object.values(curves).sort((a, b) => a.mid.y - b.mid.y);
-  return { width, height, ui, compact, top, bottom, boardRect, project, nodes, curves, bridges, unit, bridge, canal, boat, cottage, lift };
+  const bridges = Object.values(curves).sort((a, b) => a.deck.y - b.deck.y);
+  // Reserve the entire sign, including its tail, hover growth and check mark.
+  const signs = bridges.map(({ deck }) => ({
+    x: deck.x, y: deck.y - 35 * bridge, w: 84 * bridge, h: 66 * bridge,
+  }));
+  // Honeycomb Quay has room to keep even enlarged previews clear of scenery.
+  const horizontalFork = level.level === 2 && level.nodes.length === 4;
+  const previewScenery = horizontalFork ? [
+    ...level.cottages.map(p => ({ ...project(p), w: cottage * 80, h: cottage * 86 })),
+    ...level.trees.map(p => ({ ...project(p), w: cottage * p.scale * 58, h: cottage * p.scale * 68 })),
+  ] : [];
+  const topHeaderSafeY = top + 16 + 4 * unit; // HUD clearance plus screen shake
+  const faceGap = 42 + 8 * boat; // head turn, rocking and idle bob
+  return { level, width, height, ui, compact, top, bottom, topHeaderSafeY, faceGap, boardRect, project, nodes,
+    curves, bridges, signs, horizontalFork, previewScenery, unit, bridge, hitScale, canal, boat, cottage, lift };
 }
 type Board = ReturnType<typeof layout>;
 
@@ -282,7 +359,7 @@ function meadow(c: Ctx, b: Board, level: LevelDef) {
 
   for (const cottage of level.cottages) {
     const p = project(cottage);
-    const { mid, angle } = b.curves[cottage.nearEdgeIds[0]];
+    const { deck: mid, angle } = b.curves[cottage.nearEdgeIds[0]];
     const sign = Math.sign((p.x - mid.x) * Math.cos(angle) + (p.y - mid.y) * Math.sin(angle));
     const trail = new Path2D();
     trail.moveTo(p.x - 16 * b.cottage, p.y + 18 * b.cottage);
@@ -346,12 +423,31 @@ interface Bubble extends Box {
   size: number;
 }
 
+function launchTag(b: Board, dock: Point): Box {
+  const u = b.unit, r = b.canal * 0.49;
+  const tag = { x: dock.x, y: dock.y - 1.08 * r - 14 * u, w: 60 * u, h: 22 * u };
+  // On tight bends the next deck can be directly above the ring.
+  const nearby = b.bridges.find(({ deck }) => boxDistance(tag, deck) < 32 * b.bridge);
+  if (nearby) tag.x += Math.sign(dock.x - nearby.deck.x) * r;
+  return tag;
+}
+
 function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level: LevelDef): Bubble[] {
   const { bridge, boat, nodes, curves } = b;
   const origin = nodes[state.currentNodeId];
   const obstacles: Box[] = [{ x: origin.x, y: origin.y - b.lift[state.currentNodeId], w: boat * 106, h: boat * 89 }];
-  const decks = Object.values(curves).map(({ mid, angle, edge }) => {
+  // Reserve the preview before hover so the clickable formulas stay still.
+  for (const id of state.validStartNodeIds) {
+    if (!isAlternateDock(state, id, level)) continue;
+    const dock = nodes[id];
+    obstacles.push({ ...dock, w: b.canal, h: b.canal }, launchTag(b, dock));
+  }
+  const decks = Object.values(curves).map(({ deck: mid, angle, edge }) => {
     obstacles.push({ x: mid.x, y: mid.y - 39 * bridge, w: 72 * bridge, h: 55 * bridge });
+    // Keep the first current's direction visible beneath the four launch previews.
+    if (level.level === 4 && edge.directed) {
+      obstacles.push({ x: mid.x, y: mid.y + 10 * b.unit, w: 50 * b.unit, h: 50 * b.unit });
+    }
     return {
       id: edge.id, mid,
       span: [-36, 0, 36].map(offset => ({
@@ -363,6 +459,11 @@ function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level
   const houses = level.cottages.map(p => ({ ...b.project(p), w: b.cottage * 64, h: b.cottage * 62 }));
   const trees = level.trees.map(p => b.project(p));
   const docks = Object.values(nodes);
+  if (b.horizontalFork) {
+    // Leave space for the speech tails even on the short portrait branches.
+    const signs = b.signs.map(sign => ({ ...sign, h: sign.h + 8 * b.unit }));
+    obstacles.push(...b.previewScenery, ...signs, ...decks.flatMap(d => d.span));
+  }
 
   // Search around each fork, reserving the enlarged hover footprint too.
   // This runs only when the dock, score or viewport changes.
@@ -373,7 +474,7 @@ function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level
     const anchor = curve.at(curve.edge.from === state.currentNodeId ? 0.30 : 0.70);
     const crowded = previews.length > 2 || level.edges.length >= 8;
     const size = clamp(bridge * 21, b.ui * 17, b.ui * 25) * (crowded ? 0.94 : 1);
-    const w = Math.min(vectorTextWidth(preview.deltaText, size) * (crowded ? 0.82 : 0.95) + size * 0.82, size * 6.4);
+    const w = Math.min(vectorTextWidth(preview.deltaText, size) * (crowded ? 0.82 : 0.95) + size * 0.82, size * (preview.breakdown.length > 1 ? 8.7 : 6.4));
     const h = size * 1.54;
     const test = { ...anchor, w: w * 1.12 + 7 * b.ui, h: h * 1.12 + 7 * b.ui };
     let best = Infinity, pos = anchor;
@@ -385,10 +486,11 @@ function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level
         const dy = Math.max(0, Math.abs(test.y - anchor.y) - h / 2);
         const gap = Math.hypot(dx, dy) / size;
         let cost = Math.abs(gap - 0.68) * 2 + distance(anchor, test) / size;
-        const own = distance(test, curve.mid);
+        const own = distance(test, curve.deck);
         cost += 0.57 * own / size;
-        // Keep adjacent branches on their own side of a crowded fork.
-        if (previews.length >= 3 && (test.x - origin.x) * Math.sign(curve.mid.x - origin.x) < size * 1.85) cost += 8;
+        // The horizontal fork fans vertically, with all three decks on the same side.
+        if (!b.horizontalFork && previews.length >= 3 &&
+            (test.x - origin.x) * Math.sign(curve.mid.x - origin.x) < size * 1.85) cost += 8;
         if (cost >= best) continue;
         if (obstacles.some(o => overlaps(test, o))) cost += 1000;
         if (cost >= best) continue;
@@ -413,7 +515,131 @@ function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level
   });
 }
 
-function drawBubble(c: Ctx, bubble: Bubble, active: boolean) {
+function dragFormula(b: Board, preview: JunctionPreview) {
+  const text = preview.scoreBefore + ' ' + preview.deltaText;
+  const w = Math.min(b.width - 16, Math.max(168 * b.ui, vectorTextWidth(text, 26 * b.ui) + 34 * b.ui));
+  return { text, w, h: FORMULA_HEIGHT * b.ui };
+}
+
+function dragStrip(b: Board, s: State, preview: JunctionPreview, pointer: Point, buttons: ReturnType<typeof controls>) {
+  const { text, w: preferred, h } = dragFormula(b, preview);
+  // A high bridge can sit immediately under NIGHT. Prefer the gap before
+  // Help when the whole calculation fits alongside the crown counter.
+  const { counter, night, hud } = buttons;
+  const top = b.top + h / 2;
+  const above = pointer.y - THUMB_RADIUS - 20 - h / 2;
+  if (!b.compact && (s.masteryTargetScore !== null || above < top)) {
+    const help = hud.find(q => q.id === 'ui_help')!;
+    const last = counter ?? night;
+    const start = last.x + last.w / 2, end = help.x - help.radius;
+    if (end - start >= preferred + 20 * b.ui) {
+      const pill = { x: (start + end) / 2, y: help.y, w: preferred, h };
+      return { text, pill, strip: pill, tags: [] };
+    }
+  }
+  // Use the staggered, painted signs, including a little room for shake.
+  const covered = b.compact ? b.bridges.filter(({ edge }, i) =>
+    edge.id !== preview.edgeId && !s.visitedEdgeIds.includes(edge.id) &&
+    (edge.from === s.currentNodeId || edge.to === s.currentNodeId) &&
+    distance(pointer, b.signs[i]) < THUMB_RADIUS + b.signs[i].w / 2
+  ).sort((a, d) => a.deck.x - d.deck.x) : [];
+  // Leave room for the gold outline when the local bubble cannot fit.
+  const slot = 68 * b.ui;
+  const left = covered.filter(q => q.deck.x < pointer.x).length * slot;
+  const right = covered.length * slot - left;
+  const w = Math.min(preferred, b.width - 16 - left - right);
+  // Keep the active calculation centered whenever both margins have room.
+  const x = clamp(b.width / 2, 8 + w / 2 + left, b.width - 8 - w / 2 - right);
+  // Switch to the lower strip when the thumb would cover the upper one.
+  const y = above < top - 12 ? b.bottom - h / 2 : top;
+  const strip = { x: x + (right - left) / 2, y, w: w + left + right, h };
+  const tags = covered.map(({ edge, deck }, i) => ({
+    bridge: edge.bridge, x: x - left + (i + 0.5) * slot + (deck.x < pointer.x ? -w : w) / 2,
+  }));
+  return { text, pill: { x, y, w, h }, strip, tags };
+}
+
+function clearThumb(b: Board, bubble: Bubble, pointer: Point, others: Bubble[], pill: Box,
+                    captain: Box, popups: Popup[]) {
+  const pad = THUMB_RADIUS + 12;
+  // Include the scaled speech tail, border and shadow in every clearance test.
+  const w = bubble.w * 1.12 + 2 * bubble.size, h = bubble.h * 1.12 + 2 * bubble.size;
+  const candidates = [
+    bubble,
+    { x: bubble.x, y: pointer.y - pad - h / 2 },
+    { x: bubble.x, y: pointer.y + pad + h / 2 },
+    { x: pointer.x - pad - w / 2, y: bubble.y },
+    { x: pointer.x + pad + w / 2, y: bubble.y },
+  ];
+  let pos: Bubble | undefined, best = Infinity;
+  for (const p of candidates) {
+    const x = clamp(p.x, w / 2 + 5, b.width - w / 2 - 5);
+    const y = clamp(p.y, b.top + h / 2, b.bottom - h / 2);
+    const rect = { x, y, w, h };
+    const padded = previewBounds({ ...bubble, x, y }, b.unit);
+    if (boxDistance(rect, pointer) < pad || overlaps(pill, rect) || overlaps(captain, rect) ||
+        b.signs.some(sign => overlaps(sign, rect)) ||
+        b.previewScenery.some(o => overlaps(o, rect)) ||
+        others.some(q => q !== bubble && overlaps(q, rect)) ||
+        popups.some(p => overlaps(sweptBox(p.lane), padded))) continue;
+    const cost = distance(rect, bubble);
+    if (cost < best) {
+      pos = { ...bubble, x, y };
+      best = cost;
+    }
+  }
+  return pos;
+}
+
+function formulaPill(c: Ctx, rect: Box, text: string, gold: boolean) {
+  const { x, y, w, h } = rect;
+  box(c, x, y + h * 0.11, w, h, h / 2, '#131B4C70');
+  box(c, x, y, w, h, h / 2, gold ? P.fireflyGold : P.cream, h * 0.09);
+  box(c, x, y, w - h * 0.16, h * 0.84, h / 2, gold ? '#A65128' : '#443982');
+  drawVectorText(c, text, x, y, h * 0.58, gold ? '#FFF196' : '#FFFFFF', w - 0.58 * h);
+}
+
+function charmRibbon(c: Ctx, b: Board, from: Point, to: Point, progress: number, time: number) {
+  // Sweep out from the medallion and curl down toward the rack. Even a
+  // medallion directly above its plaque gets a visible sideways arc.
+  const u = b.ui;
+  const x = from.x * b.width, y = from.y * b.height;
+  const bend = Math.max(12 * u, (x + to.x) / 2 - Math.max(126 * u, (x - to.x) * 0.4));
+  const at = (t: number) => ({
+    x: x * (1 - t) ** 2 + 2 * bend * t * (1 - t) + to.x * t * t,
+    y: y + (to.y - y) * t * t,
+  });
+  const head = progress * progress * (3 - 2 * progress);
+  const tail = Math.max(0, (progress - 0.45) / 0.55);
+  const a = at(tail), p = at(head);
+  const path = new Path2D();
+  path.moveTo(a.x, a.y);
+  // Recover the control point for this slice from its midpoint.
+  const mid = at((tail + head) / 2);
+  path.quadraticCurveTo(2 * mid.x - (a.x + p.x) / 2, 2 * mid.y - (a.y + p.y) / 2, p.x, p.y);
+  const glow = c.createLinearGradient(a.x, a.y, p.x, p.y);
+  glow.addColorStop(0, '#FFB32900');
+  glow.addColorStop(0.65, '#FFBD2E');
+  glow.addColorStop(1, '#FFFFAD');
+  c.save();
+  c.strokeStyle = glow;
+  for (const width of [22, 12, 6]) {
+    c.globalAlpha = width === 6 ? 1 : 0.28;
+    c.lineWidth = width * u;
+    c.stroke(path);
+  }
+  paint(c, path, null, 2 * u, '#FFFFD6CB');
+  for (let i = 1; i <= 7; i++) {
+    const q = at(head - (head - tail) * i / 8);
+    const offset = Math.sin(i * 17 + time * 10) * 13 * u;
+    twinkle(c, q.x + offset, q.y - offset, (8 - i * 0.6) * u, i % 2 ? P.fireflyGold : P.cream);
+  }
+  halo(c, p.x, p.y, 42 * u, '#FFDF42FF');
+  drawFirefly(c, p.x, p.y, 2.15 * u, time, 0);
+  c.restore();
+}
+
+function drawBubble(c: Ctx, bubble: Bubble, active: boolean, welcome: number) {
   const { x, y, w, h, size, anchor, preview } = bubble;
   c.save();
   c.translate(x, y);
@@ -441,50 +667,224 @@ function drawBubble(c: Ctx, bubble: Bubble, active: boolean) {
   for (const item of [shape, tip]) paint(c, item, fill);
   drawVectorText(c, preview.deltaText, 0, 0, size,
     preview.bridge.op === 'mul' ? '#EDBCFF' : '#FFD575', w - size * 0.68);
+  if (welcome && preview.breakdown.some(beat => beat.charmId)) {
+    const x = w / 2 - size * 0.2, y = -h / 2 + size * 0.1;
+    const r = size * (0.19 + welcome * 0.09);
+    halo(c, x, y, r * 2.6, '#FFDA50E6');
+    oval(c, x, y, r, r, P.fireflyGold, size * 0.09);
+    twinkle(c, x, y, r, '#FFFFFF');
+  }
   c.restore();
 }
 
 interface Control extends InteractiveTarget {
   w?: number;
   h?: number;
+  drawnY?: number;
 }
+
+function charmCard(b: Board, tag: Control): Box {
+  const w = 246 * b.ui, h = 84 * b.ui;
+  return {
+    x: clamp(tag.x, w / 2 + 10 * b.ui, b.width - w / 2 - 10 * b.ui),
+    y: tag.y - tag.radius * 1.35 - 19 * b.ui - h / 2, w, h,
+  };
+}
+
+function drawCharmCard(c: Ctx, b: Board, tag: Control) {
+  const { x, y, w, h } = charmCard(b, tag);
+  const u = b.ui;
+  const tip = new Path2D();
+  tip.moveTo(tag.x - 12 * u, y + h / 2 - 4 * u);
+  tip.lineTo(tag.x, y + h / 2 + 13 * u);
+  tip.lineTo(tag.x + 12 * u, y + h / 2 - 4 * u);
+  box(c, x, y + 5 * u, w, h, 17 * u, P.woodDark, 3 * u);
+  paint(c, tip, '#EDAB5A', 3 * u);
+  box(c, x, y, w, h, 17 * u, '#EDAB5A', 3 * u);
+  box(c, x, y, w - 13 * u, h - 13 * u, 12 * u, '#FFE7A7', 2 * u, P.woodMid);
+  box(c, x, y - 15 * u, w - 17 * u, 34 * u, 10 * u, P.cream);
+  // Keep a short bonus with its rule, and a worked equation together.
+  const split = tag.label.includes(': +') ? tag.label.indexOf(' (') : tag.label.indexOf(':') + 1;
+  const [rule, example] = split ? [tag.label.slice(0, split), tag.label.slice(split).trim()] : tag.label.split(' · ');
+  drawVectorText(c, rule, x, y - 15 * u, 21 * u, P.fireflyGold, w - 32 * u);
+  drawVectorText(c, example, x, y + 16 * u, 23 * u, '#FFFFFF', w - 32 * u);
+}
+
 function control(id: NonNullable<Control['kind']>, label: string, x: number, y: number, radius: number, w?: number): Control {
   return { id, kind: id, label, x, y, radius, w, h: w && 2 * radius };
 }
 
-function controls(b: Board, state: State) {
+function coachLayout(b: Board, cue: NonNullable<ReturnType<Tutorial['cue']>>) {
+  const { compact, width, ui } = b;
+  // Keep the short landscape band above the high bridge on Twin Sails.
+  const tight = compact && b.level.level === 3 && b.signs[0].y - b.signs[0].h / 2 < 144 * ui;
+  const h = (tight ? 28 : compact ? 42 : 34) * ui;
+  const inset = !compact && width < 906 * ui ? 122 : 9;
+  const w = Math.min(width - inset * 2 * ui, vectorTextWidth(cue.text, 18 * ui) + 102 * ui);
+  const x = width / 2, y = (tight ? 101 : compact ? 114 : 81) * ui;
+  const skip = control('ui_tutorial_skip', 'SKIP', x + w / 2 - 35 * ui, y, h / 2, 66 * ui);
+  return { ...cue, x, y, w, h, skip };
+}
+
+type Coach = ReturnType<typeof coachLayout>;
+
+function drawCoach(c: Ctx, b: Board, coach: Coach, hover?: string) {
+  const { x, y, w, h, skip, text } = coach;
+  const u = b.ui, inset = 5 * u;
+  box(c, x, y + 3 * u, w, h, h / 2, '#171C4299');
+  box(c, x, y, w, h, h / 2, P.fireflyGold, 3 * u);
+  box(c, x, y, w - 6 * u, h - 6 * u, h / 2, '#30346E');
+  const split = text.indexOf('·');
+  const size = (b.compact ? 16 : 18) * u;
+  const left = x - w / 2 + 13 * u;
+  const room = w - 89 * u;
+  const label = coach.step && !coach.back ? text.slice(0, split + 1) : '';
+  const prefix = label ? Math.min(vectorTextWidth(label, size), room * 0.26) : 0;
+  if (label) drawVectorText(c, label, left + prefix / 2, y, size, P.fireflyGold, prefix);
+  drawVectorText(c, text.slice(label.length), left + (room + prefix) / 2, y, size, '#FFFFFF', room - prefix);
+  box(c, skip.x, y, 60 * u, h - 2 * inset, h / 2, hover === skip.id ? '#FFFFFF' : '#FFE495');
+  drawVectorText(c, 'SKIP', skip.x, y, 15 * u, P.ink, 46 * u, false);
+}
+
+function spotlight(c: Ctx, b: Board, step: number, time: number) {
+  const { curves, unit: u } = b;
+  const sweep = step === 2;
+  const focus = step === 1 ? curves.e1 : curves.e4;
+  const center = sweep ? { x: b.width / 2, y: b.height / 2 } : focus.mid;
+  const r = sweep ? Math.max(b.boardRect.w, b.boardRect.h) * 0.56 : distance(focus.a, focus.b) * 0.86;
+  const shade = c.createRadialGradient(center.x, center.y, r * 0.68, center.x, center.y, r);
+  shade.addColorStop(0, 'rgba(12,18,46,0)');
+  shade.addColorStop(1, 'rgba(12,18,46,0.22)');
+  c.fillStyle = shade;
+  c.fillRect(0, 0, b.width, b.height);
+  const path = sweep ? [curves.e2, curves.e3, curves.e4] : [focus];
+  const progress = (time / (sweep ? 2.7 : 2)) % 1;
+  const t = clamp(progress * 1.18);
+  const head = (sweep ? t : t * t * (3 - 2 * t)) * path.length;
+  for (const curve of path) {
+    paint(c, curve.path, null, b.canal * 1.12, '#FFDF6124');
+    paint(c, curve.path, null, 13 * u, '#FFD06157');
+    halo(c, curve.deck.x, curve.deck.y, 100 * u, '#FFE567D9');
+  }
+  if (step === 1) halo(c, focus.a.x, focus.a.y, 112 * u, '#FFE58ECA');
+  if (step === 3) {
+    halo(c, focus.mid.x, focus.mid.y - 36 * u, (92 + pulse(6 * time) * 26) * u, '#FFFF84F9');
+    return;
+  }
+  // Sample the very same quadratics used for sailing. The wake runs
+  // continuously through both junctions during the click-ahead demo.
+  const at = (f: number) => {
+    const i = Math.min(Math.floor(f), path.length - 1);
+    return path[i].at(f - i);
+  };
+  const p = at(head);
+  c.save();
+  c.globalAlpha = clamp((1 - progress) * 9);
+  for (let i = 1; i <= 12; i++) {
+    const f = head - i * 0.022;
+    if (f <= 0) break;
+    const q = at(f), radius = u * (8 - i * 0.52);
+    oval(c, q.x, q.y, radius, radius, '#FFF6A4', 1.8 * u, P.fireflyAmber);
+  }
+  halo(c, p.x, p.y, 42 * u, '#FFEF53FD');
+  const radius = (14 + pulse(time * 11) * 11) * u;
+  oval(c, p.x, p.y, radius, radius, null, 4 * u, '#FFF6AE');
+  twinkle(c, p.x, p.y, 14 * u, '#FFFFFF');
+  c.restore();
+  if (step === 1) return { ...p, alpha: clamp((1 - progress) * 9) };
+}
+
+function gestureHand(c: Ctx, b: Board, p: Point & { alpha: number }, bubbles: Bubble[]) {
+  const preview = bubbles.find(q => q.preview.edgeId === 'e1');
+  const size = b.unit * 0.92;
+  // Approach from the outside of the bend. Keep the glove above the
+  // calculation on launch and to the left of the +3 sign on arrival.
+  const top = preview ? preview.y - preview.h * 0.56 - 12 * b.unit : p.y;
+  const y = Math.min(p.y, top - 45 * size);
+  const deck = b.curves.e1.deck;
+  const aroundSign = clamp(1 - Math.abs((y - deck.y) / b.unit + 24) / 60);
+  c.save();
+  c.translate(p.x - 32 * aroundSign * b.unit, y);
+  c.scale(-1, 1);
+  c.rotate(-0.32);
+  c.globalAlpha = p.alpha;
+  drawTutorialHand(c, 0, 0, size);
+  c.restore();
+}
+
+function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
+  const state = sim.getState();
+  const charms = sim.getEquippedCharmDefs(), choices = sim.getCharmChoiceDefs();
   const { width: w, height: h, ui, top, bottom, compact } = b;
   const r = (compact ? 24 : 31) * ui;
   const right = w - r - (compact ? 13 : 21) * ui;
   const buttonY = h - 40 * ui;
+  const side = !compact && w >= 906 * ui;
+  const tuck = state.totalCrowns > 0 && !side;
+  const topY = (tuck ? 31 : 41) * ui, topR = side ? r : 18.5 * ui;
+  const topRight = side ? right : w - topR - 10 * ui;
+  const spacing = topR * (side ? 2.42 : 2.3);
+  const help = control('ui_help', 'HOW TO PLAY', topRight - spacing * 2, topY, topR);
+  const counter = !state.totalCrowns ? undefined : {
+    x: tuck ? topRight - spacing : w / 2 + 167 * ui, y: (tuck ? 72 : 41) * ui,
+    w: (tuck ? 69 : 84) * ui, h: (tuck ? 22 : 37) * ui,
+  };
+  const target = crownGoal(state) ?? state.targetScore;
+  const scoreW = (compact ? (target >= 100 ? 143 : 125) : 174) * ui;
+  const underNight = !side && bridgesLeft(state) > 0;
+  const stacked = underNight && overdrive(state);
+  const cue = tutorial.cue(state);
+  const coach = cue && coachLayout(b, cue);
+  const raised = !compact && coach;
+  const gap = help.x - topR - (9 * ui + scoreW);
+  const night = {
+    x: compact ? 9 * ui + scoreW + gap / 2 : w / 2,
+    y: (stacked ? 15 : underNight ? 26 : raised ? 31 : 41) * ui,
+    w: compact ? Math.min(gap - 14 * ui, 116 * ui) : 216 * ui,
+    h: (stacked ? 23 : underNight ? 36 : compact ? 39 : raised ? 44 : 50) * ui,
+  };
   const hud = [
     control('ui_hint', 'Hint', right, buttonY, r),
     control('ui_undo', 'Undo', right - r * 2.42, buttonY, r),
-    control('ui_mute', 'Sound', right, 41 * ui, r),
-    control('ui_reset', 'Reset', right - r * 2.42, 41 * ui, r),
+    control('ui_haptics', 'Vibration', right - r * 4.84, buttonY, r * 0.91),
+    control('ui_mute', 'Sound', topRight, topY, topR),
+    control('ui_reset', 'Reset', topRight - spacing, topY, topR),
+    help,
   ];
+  const tagRadius = (compact ? 21 : 30) * ui;
+  const tags: Control[] = charms.map(({ id, example }, i) => ({
+    id: 'tag:' + id, kind: 'charm_tag', label: example,
+    x: (1.48 + i * 2.35) * tagRadius, y: buttonY, radius: tagRadius,
+  }));
+  const rewind = state.hintMode === 'rewind' ? control('ui_rewind_hint',
+    state.hintRewindCount === state.moves ? 'RESTART' : 'REWIND -' + state.hintRewindCount,
+    w / 2, top + 22 * ui, 21 * ui, 165 * ui) : undefined;
   const modal: Control[] = [];
-  const panel = { x: w / 2, y: h / 2, w: 338 * ui, h: 196 * ui };
+  const dockBadge = state.status === 'won' && state.starsEarned === 3 &&
+    (state.isMasterDock || state.alternateDockBestScore !== null);
+  // Reserve the dock row even when there is no offer. Both hit testing and
+  // painting use this same upper band, independent of where the boat stops.
+  const panelHeight = (196 + DOCK_BADGE_HEIGHT) * ui;
+  const panel = { x: w / 2, y: top + 24 * ui + panelHeight / 2, w: 338 * ui, h: panelHeight };
   if (state.status === 'charm_select') {
-    const rad = Math.min(compact ? w * 0.193 : w * 0.134, 102 * ui);
-    state.charmChoices.forEach((id, i) => {
+    const rad = Math.min(compact ? w * 0.193 : w * 0.134, 102 * ui, compact ? h / 8.1 : h / 5.4);
+    choices.forEach(({ id, name }, i) => {
       const x = w / 2 + (compact ? [ -1.17, 1.17, 0 ][i] : (i - 1) * 2.55) * rad;
-      const y = h / 2 + (compact ? (i === 2 ? 1.67 : -0.53) : 0.34) * rad;
-      modal.push({ id: 'charm:' + id, kind: 'charm_option', label: CHARMS[id].name, x, y, radius: rad });
+      const y = h / 2 + (compact ? (i === 2 ? 2.28 : -0.53) : 0.34) * rad;
+      modal.push({ id: 'charm:' + id, kind: 'charm_option', label: name, x, y, radius: rad });
     });
   } else if (state.status === 'won') {
-    const captain = b.nodes[state.currentNodeId];
-    const sideRoom = b.boardRect.x;
-    if (sideRoom > panel.w + 25 * ui) {
-      panel.x = w - sideRoom / 2;
-    } else {
-      panel.y = captain.y > h / 2 ? top + panel.h * 0.62 : bottom - panel.h * 0.62;
-    }
-    const y = panel.y + 61 * ui;
+    const y = panel.y + panel.h / 2 - 37 * ui;
     modal.push(
       control('ui_next', state.level === state.maxLevels ? 'REPLAY' : 'NEXT', panel.x + 60 * ui, y, 25 * ui, 178 * ui),
       control('ui_reset', 'RETRY', panel.x - 97 * ui, y + 2 * ui, 21 * ui, 106 * ui),
     );
+    if (dockBadge && state.alternateDockNodeId) {
+      const label = 'OTHER DOCK: ' + state.alternateDockBestScore + '!';
+      const width = clamp(vectorTextWidth(label, 19) + 108, 266, 302);
+      const radius = DOCK_BADGE_HEIGHT * ui / 2;
+      modal.push(control('ui_retry_alt_dock', label, panel.x, panel.y - radius + 49 * ui, radius, width * ui));
+    }
   } else if (state.status === 'lost') {
     panel.w = 355 * ui;
     panel.h = 70 * ui;
@@ -494,27 +894,223 @@ function controls(b: Board, state: State) {
       control('ui_reset', 'RETRY', panel.x + 119 * ui, panel.y, 22 * ui, 97 * ui),
     );
   }
-  return { hud, modal, panel };
+  return { hud, help, coach, rules: rulesLayout(b), tags, charms, choices, rewind, modal, panel, dockBadge,
+    counter, night, scoreW, side, stacked };
 }
 
-function glossyButton(c: Ctx, item: Control, hovered: boolean) {
-  const { id, label, x, y, w, h } = item;
-  if (!w || !h) return;
-  const [shade, face, light] = id === 'ui_next' ? ['#0C865B', '#24CA7D', '#77F399']
-    : id === 'ui_undo' ? ['#6B33AC', '#AE63EF', '#DA95FF'] : ['#2052C4', '#388DEE', '#74D4FF'];
+const playArrow = new Path2D('M-6 -8Q-6 -10 -4 -9L8 -1Q10 0 8 1L-4 9Q-6 10 -6 8Z');
+
+function glossyButton(c: Ctx, item: Control, hovered: boolean, time = 0) {
+  const { id, label, x, y, w } = item;
+  if (!w || !item.h) return;
+  const challenge = id === 'ui_retry_alt_dock';
+  // Keep the whole row tappable as the gold face lifts on hover.
+  const ui = item.h / DOCK_BADGE_HEIGHT;
+  const h = challenge ? 32 * ui : item.h;
+  const [shade, face, light] = challenge ? ['#BC5819', '#FFB526', '#FFEB86']
+    : id === 'ui_next' || id === 'ui_help_close' ? ['#0C865B', '#24CA7D', '#77F399']
+    : id === 'ui_undo' || id === 'ui_rewind_hint' ? ['#6B33AC', '#AE63EF', '#DA95FF'] : ['#2052C4', '#388DEE', '#74D4FF'];
   c.save();
   c.translate(x, y);
-  if (hovered) c.scale(1.05, 1.05);
-  box(c, 0, h * 0.1, w, h, h / 2, '#40235366');
+  if (hovered) {
+    if (challenge) c.translate(0, -h * 0.06);
+    else c.scale(1.05, 1.05);
+  }
+  if (challenge) {
+    c.translate(0, -ui);
+    box(c, 0, 5 * ui, w, h, h / 2, '#40235366');
+    box(c, 0, 4 * ui, w, h, h / 2, '#98501C', h * 0.075);
+  } else box(c, 0, h * 0.1, w, h, h / 2, '#40235366');
   box(c, 0, 0, w, h, h / 2, shade, h * 0.075);
   box(c, 0, -h * 0.06, w - h * 0.1, h * 0.8, h / 2, face);
   box(c, 0, -h * 0.23, w - h * 0.36, h * 0.36, h / 2, light);
   box(c, h * 0.53 - w / 2, -h * 0.29, h * 0.33, h * 0.075, h, '#FFFFFFB0');
-  drawVectorText(c, label, 0, -h * 0.03, h * 0.54, '#FFFFFF', w * 0.8);
+  if (challenge) {
+    drawDockAnchor(c, 23 * ui - w / 2, -ui, 0.72 * ui);
+    c.save();
+    c.translate(43 * ui - w / 2, -ui);
+    c.scale(ui, ui);
+    paint(c, playArrow, P.cream, 2.5);
+    c.restore();
+    drawVectorText(c, label, 6 * ui, -ui, 19 * ui, '#FFFFFF', w - 108 * ui);
+    c.save();
+    c.translate(w / 2 + 8 * ui, 2 * ui);
+    c.scale(0.82 * ui, 0.82 * ui);
+    paint(c, crownIcon, '#FFF098', 2.2);
+    c.restore();
+    dockSparkles(c, w, ui, time);
+  } else {
+    const replay = id === 'ui_replay_tutorial';
+    const size = replay ? Math.min(h * 0.54, w * 0.105) : h * 0.54;
+    drawVectorText(c, label, 0, -h * 0.03, size, '#FFFFFF', w * (replay ? 0.87 : 0.8));
+  }
   c.restore();
 }
 
+function rulesLayout(b: Board) {
+  const { width, height } = b;
+  const tall = width < height * 0.92;
+  const u = Math.min(width / (tall ? 390 : 810), height / (tall ? 686 : 652), 1.25);
+  const w = (tall ? 366 : 776) * u, h = (tall ? 650 : 610) * u;
+  const x = width / 2, y = height / 2;
+  const top = y - h / 2, bottom = y + h / 2;
+  const gap = (tall ? 10 : 16) * u;
+  // Reserve the real button height, including the minimum touch size when
+  // the phone is rotated and the rest of the book scales down.
+  const r = Math.max(22, 24 * u);
+  const actionY = bottom - 19 * u - r;
+  const cardW = (w - gap) / 2 - (tall ? 12 : 20) * u;
+  const cardH = (h - 130 * u - 2 * r - gap) / 2;
+  const dx = (cardW + gap) / 2;
+  const cards = rules.map((_, i) => ({
+    x: x + (i % 2 ? dx : -dx), y: top + 76 * u + cardH / 2 + Math.floor(i / 2) * (cardH + gap),
+    w: cardW, h: cardH,
+  }));
+  const close = control('ui_help_close', '×', x + w / 2 - 36 * u, top + 37 * u, r);
+  const replay = control('ui_replay_tutorial', 'REPLAY TUTORIAL', x - dx, actionY, r, cardW);
+  const resume = control('ui_help_close', 'RESUME', x + dx, actionY, r, cardW);
+  return { panel: { x, y, w, h }, u, tall, cards, close, replay, resume };
+}
+
+const rules = [
+  { title: 'SAIL & SWEEP', color: '#B5E8FF', lines: ['DRAG OR CLICK', 'BRIDGES', 'DRAG BACK = UNDO', 'TAP FAR END TO SWEEP'] },
+  { title: 'CROSS ALL & ORDER', color: '#FFDF9D', lines: ['CROSS EVERY', 'BRIDGE', 'REACH THE GOAL', 'SAVE × FOR LAST'] },
+  { title: 'RAPIDS, FOG & DOCKS', color: '#D6D8FF', lines: ['FOLLOW RAPIDS', '× BEFORE FOG', '⚓ = START'] },
+  { title: 'CHARMS & CROWNS', color: '#AFF1CF', lines: ['PICK CHARMS', 'EVERY 3 NIGHTS', 'CHASE CROWNS'] },
+];
+
+function drawRules(c: Ctx, b: Board, layout: ReturnType<typeof rulesLayout>, hover?: string) {
+  const { panel: { x, y, w, h }, u, tall, cards, close, replay, resume } = layout;
+  c.fillStyle = 'rgba(14, 21, 52, 0.72)';
+  c.fillRect(0, 0, b.width, b.height);
+  box(c, x, y + 8 * u, w, h, 32 * u, '#A85832', 5 * u);
+  box(c, x, y, w, h, 32 * u, '#FFF8E3', 5 * u);
+  const titleW = (tall ? 226 : 334) * u;
+  box(c, x, close.y + 3 * u, titleW, 46 * u, 23 * u, '#BD5D28', 3 * u);
+  box(c, x, close.y - 2 * u, titleW, 45 * u, 23 * u, P.fireflyGold, 3 * u);
+  drawVectorText(c, 'HOW TO PLAY', x, close.y - u, (tall ? 25 : 32) * u, P.cream, titleW - 30 * u);
+  drawDockAnchor(c, x - w / 2 + 36 * u, close.y, 1.26 * u);
+  oval(c, close.x, close.y + 2 * u, 22 * u, 22 * u, '#BE374A', 3 * u);
+  oval(c, close.x, close.y - u, 21 * u, 20 * u, P.coralBridge, 3 * u);
+  drawVectorText(c, '×', close.x, close.y - u, 34 * u, P.cream);
+  cards.forEach(({ x, y, w, h }, i) => {
+    const { title, color, lines } = rules[i];
+    box(c, x, y + 3 * u, w, h, 19 * u, '#BA875F');
+    box(c, x, y, w, h, 19 * u, color, 2.7 * u);
+    const top = y - h / 2;
+    drawVectorText(c, title, x, top + 23 * u, (tall ? 17 : 23) * u, '#FFFFFF', w - 14 * u);
+    const captionH = (tall ? 100 : 77) * u;
+    const captionY = top + h - 6 * u - captionH / 2;
+    const artH = h - captionH - 46 * u;
+    drawRuleIllustration(c, i, x, top + 40 * u + artH / 2, Math.min(w / 252, artH / 100));
+    box(c, x, captionY, w - 12 * u, captionH, 14 * u, '#FFFFFFDB');
+    const rows = !tall && lines.length === 4 ? [lines[0] + ' ' + lines[1], ...lines.slice(2)] : lines;
+    rows.forEach((line, j) => {
+      const cy = captionY + (j - (rows.length - 1) / 2) * 22 * u;
+      drawVectorText(c, line, x, cy, (tall ? 16 : 18) * u, P.ink, w - 24 * u, false);
+    });
+  });
+  drawVectorText(c, 'REPLAY RESTARTS AT NIGHT 1', x, replay.y - replay.radius - 19 * u, 15 * u, P.woodDark, w - 20 * u, false);
+  glossyButton(c, replay, hover === replay.id);
+  glossyButton(c, resume, hover === resume.id);
+}
+
 const star = new Path2D('M-2 -19Q0 -23 2 -19L8 -8L19 -6Q23 -5 20 -2L12 6L14 18Q14 22 10 20L0 15L-11 20Q-15 22 -14 17L-12 6L-20 -2Q-24 -6 -19 -6L-7 -8Z');
+function overdrive(s: State) {
+  return s.equippedCharms.length > 0 && s.score > s.star3Score;
+}
+
+function scoreRatio(s: State) {
+  return '×' + (Math.floor(s.score / s.targetScore * 10) / 10).toFixed(1);
+}
+
+const crownIcon = new Path2D('M-47 5L-50 -8L-43 -4L-39 -12L-35 -4L-28 -8L-31 5Z');
+
+function crownCount(c: Ctx, rect: Box, count: number, time: number) {
+  const { x, y, w, h } = rect;
+  box(c, x, y, w, h, h / 2, '#713C24', h * 0.1);
+  box(c, x, y - h * 0.04, w - h * 0.1, h * 0.85, h / 2, '#FFBB38');
+  box(c, x + w * 0.2, y, w * 0.49, h * 0.7, h / 2, '#723D37');
+  drawVectorText(c, String(count), x + w * 0.2, y, h * 0.65, '#FFF7AE', w * 0.38);
+  c.save();
+  c.translate(x - w * 0.22, y);
+  c.scale(h / 30, h / 30);
+  c.translate(39, 3);
+  paint(c, crownIcon, '#FFF098', 2);
+  twinkle(c, -47, -8, 3 + pulse(time * 4) * 2, '#FFFFFF');
+  c.restore();
+}
+
+function crown(c: Ctx, x: number, y: number, u: number, ratio: string, tier?: string, base?: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(u, u);
+  const w = base ? 252 : tier ? 236 : 114;
+  box(c, 0, 0, w, 27, 14, '#AF5628', 3);
+  box(c, 0, -2, w - 4, 21, 12, '#FFBF42');
+  c.translate(57 - w / 2, 0);
+  paint(c, crownIcon, '#FFF098', 2);
+  if (base) {
+    // The card's starred target can differ from the denominator of this bonus.
+    box(c, 16, -1, 78, 22, 11, '#673828');
+    drawVectorText(c, ratio, 16, -1, 19, '#FFFFBF', 70);
+    drawVectorText(c, 'VS BASE ' + base, 124, -1, 19, '#FFFFBF', 120);
+  } else if (tier) {
+    drawVectorText(c, tier, 36, -1, 19, '#FFFFBF', 116);
+    box(c, 136, -1, 78, 22, 11, '#673828');
+    drawVectorText(c, ratio, 136, -1, 19, '#FFFFBF', 71);
+  } else drawVectorText(c, ratio, 11, -1, 19, '#FFFFBF', 71);
+  c.restore();
+}
+
+function dockSparkles(c: Ctx, w: number, ui: number, time: number) {
+  for (const side of [-1, 1]) {
+    twinkle(c, side * (w / 2 + 13 * ui), side * 3 * ui, (7 + pulse(time * 5 + side) * 5) * ui, P.fireflyAmber);
+    twinkle(c, side * (w / 2 - 5 * ui), -side * 8 * ui, (4 + pulse(time * 5 - side) * 3) * ui, '#FFFFFF');
+  }
+}
+
+function masterDock(c: Ctx, x: number, y: number, ui: number, time: number) {
+  const w = 215;
+  c.save();
+  c.translate(x, y);
+  c.scale(ui, ui);
+  box(c, 0, 0, w, 32, 16, P.fireflyGold, 3);
+  box(c, 0, -1, w - 6, 25, 13, '#FFAE2F');
+  drawVectorText(c, 'MASTER DOCK!', 14, -0.5, 19, '#FFF5AF', w - 52);
+  dockSparkles(c, w, 1, time);
+  c.translate(62 - w / 2, 2);
+  paint(c, crownIcon, '#FFF098', 2);
+  c.restore();
+}
+
+function victoryBasin(c: Ctx, x: number, y: number, scale: number, time: number, reveal: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(scale, scale);
+  c.globalAlpha = reveal;
+  // Diffuse the scenery directly behind the captain, even over a cottage.
+  const light = c.createRadialGradient(0, -12, 39, 0, -12, 108);
+  light.addColorStop(0, '#FFF0ACFA');
+  light.addColorStop(1, '#FFD16600');
+  c.fillStyle = light;
+  c.fillRect(-108, -120, 216, 216);
+  oval(c, 0, 33, 92, 24, P.canalDeep, 3, P.fireflyGold);
+  oval(c, 0, 31, 89, 21, P.canalBright);
+  oval(c, 0, 29, 79, 16, '#67DFFF73');
+  for (const phase of [0, 0.5]) {
+    const f = (time * 0.82 + phase) % 1;
+    c.globalAlpha = reveal * (1 - f);
+    oval(c, 0, 35, 55 + 35 * f, 8 + 14 * f, null, 2.5, '#FFF19B');
+  }
+  c.globalAlpha = reveal;
+  for (const side of [-1, 1]) {
+    drawFirefly(c, side * (72 + 6 * Math.sin(time * 2)), -14 + 10 * Math.sin(time * 3 + side), 1, time, side);
+  }
+  c.restore();
+}
+
+const starShine = new Path2D('M-16 -4L-6 -6L0 -17L3 -6L-10 4Z');
 function victoryStars(c: Ctx, earned: number, elapsed: number, panel: Box) {
   for (let i = 0; i < 3; i++) {
     const f = clamp((elapsed - i * 0.125) / 0.36);
@@ -529,7 +1125,7 @@ function victoryStars(c: Ctx, earned: number, elapsed: number, panel: Box) {
       c.scale(0.93, 0.9);
       c.translate(0, -1.5);
       paint(c, star, P.fireflyGold);
-      paint(c, new Path2D('M-16 -4L-6 -6L0 -17L3 -6L-10 4Z'), '#FFF5B3');
+      paint(c, starShine, '#FFF5B3');
       twinkle(c, 12, -8, 4 + 3 * pulse(elapsed * 7 + i), '#FFFFFF');
     }
     c.restore();
@@ -537,17 +1133,22 @@ function victoryStars(c: Ctx, earned: number, elapsed: number, panel: Box) {
 }
 
 
-function ambient(c: Ctx, b: Board, time: number) {
-  const { width, height, boardRect: rect, unit: u } = b;
+function stars(c: Ctx, b: Board) {
+  const { width, boardRect: rect, unit: u } = b;
   const rng = sceneryRandom(615);
   for (let i = 0; i < 94; i++) {
     const x = rng() * width, y = rng() * (rect.y + rect.h * 0.09);
     if (y > rect.y && x > rect.x && x < width - rect.x) continue;
-    const size = u * (0.7 + 1.8 * pulse(i + time * 2));
+    const size = u * (0.7 + 1.8 * pulse(i));
     const color = i % 3 ? '#FFFFFCB0' : '#FFE5A2';
     if (i % 5) oval(c, x, y, size * 0.62, size * 0.62, color);
     else twinkle(c, x, y, size * 2.2, color);
   }
+}
+
+function ambient(c: Ctx, b: Board, time: number) {
+  const { width, height, boardRect: rect, unit: u } = b;
+  const rng = sceneryRandom(149);
   for (let i = 0; i < 32; i++) {
     const x = rng() * width;
     const y = rect.y + rect.h * 0.25 + rng() * (height - rect.y - rect.h * 0.25);
@@ -568,13 +1169,16 @@ function ambient(c: Ctx, b: Board, time: number) {
   }
 }
 
+const arrow = new Path2D('M-4 -6L3 0L-4 6');
+const flowArrow = new Path2D('M-10 0H8M2 -6L9 0L2 6');
+const lightBeam = new Path2D('M0 0L370 -63V63Z');
+
 function chevron(c: Ctx, curve: CanalCurve, t: number, reverse: boolean, size: number, color: string) {
   const p = curve.at(t);
   c.save();
   c.translate(p.x, p.y);
   c.rotate(curve.heading(t) + (reverse ? Math.PI : 0));
   c.scale(size, size);
-  const arrow = new Path2D('M-4 -6L3 0L-4 6');
   paint(c, arrow, null, 8, '#16255FA0');
   paint(c, arrow, null, 4.8, color);
   c.restore();
@@ -591,7 +1195,10 @@ function water(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: number) 
     c.rotate(a);
     c.translate(0, (i % 2 ? 1 : -1) * canal * (0.24 + 0.13 * Math.sin(i * 31 + time)));
     c.globalAlpha = Math.sin(t * Math.PI);
-    oval(c, 0, 0, u * (5 + (i % 5) * 1.8), u * 1.4, i % 3 ? P.canalBright : 'rgba(147,197,253,0.38)');
+    c.beginPath();
+    c.ellipse(0, 0, u * (5 + (i % 5) * 1.8), u * 1.4, 0, 0, TAU);
+    c.fillStyle = i % 3 ? P.canalBright : 'rgba(147,197,253,0.38)';
+    c.fill();
     c.restore();
   }
 }
@@ -603,9 +1210,53 @@ function rapids(c: Ctx, curve: CanalCurve, u: number, time: number) {
     const t = (i < 2 ? 0.04 : 0.61) + f * 0.35;
     c.save();
     c.globalAlpha = Math.min(1, Math.sin(f * Math.PI) * 2);
-    chevron(c, curve, t, false, 1.12 * u, i % 2 ? '#80F9FF' : '#FFE589');
+    chevron(c, curve, t, false, 1.12 * u, i % 2 ? '#80F9FF' : '#FFFFFF');
     c.restore();
   }
+}
+
+function flowBadge(c: Ctx, curve: CanalCurve, u: number, blocked: boolean, time: number) {
+  const { x, y } = curve.deck;
+  const f = blocked ? pulse(time * 28) : 0;
+  c.save();
+  c.translate(x, y + 10 * u);
+  c.rotate(curve.heading(curve.deckT));
+  c.scale(u * (1 + f * 0.23), u * (1 + f * 0.23));
+  if (blocked) halo(c, 0, 0, 38, '#FF715FD9');
+  box(c, 0, 0, 36, 24, 12, blocked ? '#FF6656' : '#147EA1', 3);
+  box(c, 0, 0, 32, 20, 11, blocked ? '#D8503B' : '#067599', 2, blocked ? P.fireflyGold : '#78FCFF');
+  paint(c, flowArrow, null, 4, blocked ? '#FFE775' : '#FFFFFF');
+  c.restore();
+}
+
+function lighthouseFlash(c: Ctx, curve: CanalCurve, b: Board, age: number) {
+  const f = clamp(age / 0.55);
+  const a = curve.angle + (Math.cos(curve.angle) < 0 ? Math.PI : 0);
+  const offset = Math.sin(a) < 0 ? -54 : 54;
+  const scale = b.bridge * 0.72;
+  const x = curve.deck.x + (offset * Math.cos(a) + 7 * Math.sin(a)) * scale;
+  const y = curve.deck.y + (offset * Math.sin(a) - 7 * Math.cos(a) - 37) * scale;
+  c.save();
+  c.globalAlpha = Math.sin(Math.PI * Math.sqrt(f));
+  halo(c, x, y, 128 * b.unit, '#FF82C7E6');
+  halo(c, x, y, 67 * b.unit, '#FFFFAADF');
+  const g = c.createLinearGradient(0, 0, 370, 0);
+  g.addColorStop(0, '#FFF8C7');
+  g.addColorStop(0.38, '#FFCA63A0');
+  g.addColorStop(1, '#FF75B400');
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(x, y);
+    c.scale(b.unit * side, b.unit);
+    c.rotate((f - 0.55) * 1.6);
+    paint(c, lightBeam, g);
+    c.restore();
+  }
+  twinkle(c, x, y, 33 * b.unit, '#FFFFFF');
+  for (let i = 0; i < 4; i++) {
+    oval(c, x, curve.deck.y + (25 + 7 * i) * b.unit, (24 - i * 5) * b.unit, 2 * b.unit, '#FFE288');
+  }
+  c.restore();
 }
 
 function guide(c: Ctx, curve: CanalCurve, b: Board, time: number, from: string,
@@ -613,9 +1264,10 @@ function guide(c: Ctx, curve: CanalCurve, b: Board, time: number, from: string,
   const u = b.unit;
   const reverse = from === curve.edge.to;
   const bright = mode !== 'available';
-  const color = mode === 'back' ? '#DEB1FF' : mode === 'hover' ? '#FFFBAE' : P.fireflyGold;
+  const color = mode === 'back' ? '#CE9CFF' : mode === 'hover' ? '#FFFBAE' : P.fireflyGold;
   const flash = pulse(time * 5);
   c.save();
+  if (mode === 'back') paint(c, curve.path, null, 15 * u, '#6F3CAFAD');
   if (bright) paint(c, curve.path, null, u * (15 + flash * 6), color + '39');
   c.setLineDash(bright ? [10 * u, 14 * u] : [5 * u, 12 * u]);
   c.lineDashOffset = time * (reverse ? 1 : -1) * (bright ? 38 : 19) * u;
@@ -624,13 +1276,89 @@ function guide(c: Ctx, curve: CanalCurve, b: Board, time: number, from: string,
     c.setLineDash([]);
     for (const t of [0.26, 0.79]) {
       const f = t + 0.025 * Math.sin(time * 5);
-      chevron(c, curve, reverse ? 1 - f : f, reverse, (1.25 + flash * 0.25) * u, color);
+      chevron(c, curve, reverse ? 1 - f : f, reverse, (1.25 + flash * 0.25) * u, mode === 'back' ? '#E9D5FF' : color);
     }
   }
   c.restore();
 }
 
-function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: number) {
+// Store the sprites in rows below the background on the same raster surface.
+// Separate accelerated canvases force a GPU readback on every software blit.
+class SpriteCache {
+  private readonly images = new Map<string, { x: number; y: number; side: number }>();
+
+  constructor(private readonly sheet: HTMLCanvasElement, private readonly dpr: number, b: Board) {
+    const width = Math.round(b.width * dpr);
+    const height = Math.round(b.height * dpr);
+    const sprites: { key: string; side: number; render: (ctx: Ctx) => void }[] = [];
+    const add = (key: string, radius: number, render: (ctx: Ctx) => void) => {
+      sprites.push({ key, side: 2 * Math.ceil(radius * dpr), render });
+    };
+    // Prepare both states now, including sprites first seen during the win.
+    for (let pose = 0; pose < 8; pose++) {
+      add('fly' + pose, 23 * b.unit, ctx => drawFirefly(ctx, 0, 0, b.unit, pose * TAU / 40, 0));
+    }
+    const roofs = new Set(b.level.cottages.map(house => house.roofVariant));
+    for (const lit of [false, true]) {
+      for (const roofVariant of roofs) {
+        add(roofVariant + lit, b.cottage * 75, ctx => drawVillageCottage(ctx, 0, 0, {
+          scale: b.cottage, roofVariant, lit, litProgress: 1, smoke: false, time: 0, seed: 0,
+        }));
+      }
+      for (const { edge, angle } of b.bridges) {
+        if (edge.bridge.op !== 'add') continue;
+        add(edge.id + lit, 100 * b.bridge, ctx => drawBridgeDeck(ctx, 0, 0, angle, {
+          kind: edge.bridge.kind, label: edge.bridge.label, scale: b.bridge, visited: lit, time: 0, popScale: 1,
+        }));
+      }
+    }
+    const r = b.canal * 0.49;
+    add('launch', r, ctx => drawOtterCaptain(ctx, 0, 0, {
+      scale: 0.0114 * r, facing: 1, mood: 'idle', time: 0, lanternGlow: 0.6,
+    }));
+
+    // Pack larger squares first and leave a transparent pixel between cells.
+    sprites.sort((a, b) => b.side - a.side);
+    let x = 0, y = height + 1, row = 0;
+    for (const { key, side } of sprites) {
+      if (x + side > width) {
+        y += row + 1;
+        x = row = 0;
+      }
+      this.images.set(key, { x, y, side });
+      row = Math.max(row, side);
+      x += side + 1;
+    }
+    if (sheet.width !== width) sheet.width = width;
+    if (sheet.height < y + row) sheet.height = y + row;
+    const c = sheet.getContext('2d', { willReadFrequently: true })!;
+    c.resetTransform();
+    c.clearRect(0, height + 1, sheet.width, sheet.height - height - 1);
+    c.lineCap = c.lineJoin = 'round';
+    for (const { key, render } of sprites) {
+      const { x, y, side } = this.images.get(key)!;
+      c.save();
+      c.beginPath();
+      c.rect(x, y, side, side);
+      c.clip();
+      c.setTransform(dpr, 0, 0, dpr, x + side / 2, y + side / 2);
+      render(c);
+      c.restore();
+    }
+  }
+
+  draw(c: Ctx, key: string, x: number, y: number) {
+    const { x: sx, y: sy, side } = this.images.get(key)!;
+    const r = side / 2;
+    const size = side / this.dpr;
+    // Pixel-align the cached raster to keep small window frames crisp.
+    const left = (Math.round(x * this.dpr) - r) / this.dpr;
+    const top = (Math.round(y * this.dpr) - r) / this.dpr;
+    c.drawImage(this.sheet, sx, sy, side, side, left, top, size, size);
+  }
+}
+
+function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: number, cache: SpriteCache) {
   const { unit: u, canal } = b;
   const size = 0.92 + 0.08 * Math.sin(time * 4 + seed);
   paint(c, curve.path, null, canal * 0.64 * size, '#FFD1661F');
@@ -643,7 +1371,9 @@ function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: numbe
     const p = curve.at(t);
     const a = curve.heading(t);
     const d = (12 + Math.sin(time * 3 + i) * 5) * u * (i % 2 ? 1 : -1);
-    drawFirefly(c, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d, u, time, i + seed);
+    const phase = time * 5 + (i + seed) * 13;
+    const pose = Math.floor(phase * 8 / TAU) % 8;
+    cache.draw(c, 'fly' + pose, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d);
     twinkle(c, p.x, p.y, (2 + 4 * pulse(time * 4 + i)) * u, '#FFFFFF');
   }
 }
@@ -658,21 +1388,97 @@ interface Particle extends Point {
   firework: boolean;
 }
 
-interface Popup extends Point {
+type PopupLane = Box & { rise: number };
+
+interface Popup {
+  lane: PopupLane;
   age: number;
+  life: number;
+  charmId?: CharmId;
   label: string;
   color: string;
+}
+
+// Reserve the hovered bubble, its tail and shadow, plus 10 CSS pixels on
+// every side. The board shakes under the previews on multiplier crossings.
+function previewBounds(q: Bubble, unit: number): Box {
+  const pad = 10 + q.size + 4 * unit;
+  return { x: q.x, y: q.y, w: q.w * 1.12 + 2 * pad, h: q.h * 1.12 + 2 * pad };
+}
+
+// Plan around the whole glide so the face never pushes a reward through a
+// preview halfway across. Cover the distance between samples using the
+// quadratic's maximum speed on each axis, including lift and jump.
+function glideBounds(b: Board, curve: CanalCurve): Box[] {
+  const { a, ctrl, b: end, edge } = curve;
+  const steps = 8;
+  const gap = b.faceGap;
+  const dx = Math.max(Math.abs(a.x - ctrl.x), Math.abs(end.x - ctrl.x)) / steps;
+  const dy = Math.max(Math.abs(a.y - ctrl.y), Math.abs(end.y - ctrl.y)) / steps;
+  const jump = (edge.bridge.kind === 'mul_lighthouse' ? 39 : 11) * 0.64 * b.boat;
+  const startLift = b.lift[edge.from], endLift = b.lift[edge.to];
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps, p = curve.at(t);
+    const lift = startLift + t * (endLift - startLift);
+    return { x: p.x, y: p.y - lift - 16 * b.boat - jump / 2,
+      w: 2 * (gap + dx), h: 2 * (gap + dy) + jump + Math.abs(endLift - startLift) / steps };
+  });
+}
+
+// At each obstacle edge the available vertical gaps can change. Search those
+// columns for the closest free strip that fits the largest beat and its rise.
+function popupLane(b: Board, preferred: Box, travel: number, obstacles: Box[]): PopupLane | undefined {
+  const { w, h } = preferred;
+  const left = w / 2 + 5, right = b.width - left;
+  const columns = [clamp(preferred.x, left, right)];
+  const top = (o: Box) => o.y - o.h / 2;
+  obstacles.sort((a, b) => top(a) - top(b));
+  for (const o of obstacles) {
+    const offset = (o.w + w) / 2 + 1;
+    columns.push(o.x - offset, o.x + offset);
+  }
+  let best = Infinity, lane: PopupLane | undefined;
+  for (const x of columns) {
+    if (x < left || x > right || Math.abs(x - preferred.x) >= best) continue;
+    let ceiling = b.topHeaderSafeY;
+    function tryGap(bottom: number) {
+      const min = ceiling + h / 2, max = bottom - h / 2;
+      if (min > max) return;
+      const y = clamp(preferred.y, Math.min(max, min + travel / 2), max);
+      const rise = Math.min(travel, y - min);
+      const cost = Math.hypot(x - preferred.x, y - preferred.y) + (travel - rise) * 0.7;
+      if (cost < best) {
+        best = cost;
+        lane = { x, y, w, h, rise };
+      }
+    }
+    for (const o of obstacles) {
+      if (Math.abs(x - o.x) >= (w + o.w) / 2) continue;
+      tryGap(Math.min(b.bottom, top(o) - 1));
+      ceiling = Math.max(ceiling, o.y + o.h / 2 + 1);
+    }
+    tryGap(b.bottom);
+  }
+  return lane;
+}
+
+function sweptBox({ x, y, w, h, rise }: PopupLane, padding = 0): Box {
+  return { x, y: y - rise / 2, w: w + 2 * padding, h: h + rise + 2 * padding };
 }
 
 export class CanvasRenderer {
   private readonly ctx: Ctx;
   private readonly scenery = document.createElement('canvas');
+  private cache!: SpriteCache;
   private board!: Board;
   private buttons!: ReturnType<typeof controls>;
   private bubbles: Bubble[] = [];
+  private popupObstacles: Box[] = [];
   private route?: ReturnType<typeof solveFromCurrentState>;
   private time = 0;
-  private statusAge = 0;
+  private coachStart = 0;
+  private winRevealElapsed = 0;
+  private winFrameMs?: number;
   private lights: number[] = [];
   private crossed = new Map<string, number>();
   private particles: Particle[] = [];
@@ -680,25 +1486,38 @@ export class CanvasRenderer {
   private shake = 0;
   private nextBurst = 0;
   private facing = 1;
-  private glide?: { edgeId: string; start: number; end: number; age: number };
+  private glide?: { edgeId: string; start: number; end: number; age: number; duration: number };
   private drag?: { edgeId: string; progress: number };
+  private activePointerPos: Point | null = null;
+  private blocked?: { id: string; until: number };
+  private inspectedTag?: string;
+  private flashes = new Map<CharmId, { start: number; arrival: boolean }>();
+  private welcome?: { id: CharmId; from?: Point };
   private lean = 0;
   private hover?: string;
+  private undoDock?: Point;
   private pressed?: string;
   private dragging = false;
+  private launchIntroDismissed = false;
+  private tooltip?: Control;
+  private rulesVisible = false;
+  private rulesPainted = false;
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly sim: GameSimulation) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly sim: GameSimulation,
+              private readonly tutorial: Tutorial) {
     // Thousands of small vector strokes per frame are expensive to dispatch
-    // individually on software WebGL. Keep both layers on the 2D raster path.
+    // individually on software WebGL. Keep the main layer on the 2D raster path.
     this.ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!;
     this.resize();
+    if (sim.getState().starsEarned) this.lights = sim.getCurrentLevel().cottages.map(() => 1);
   }
 
   resize() {
+    this.rulesPainted = false;
     const { clientWidth: width, clientHeight: height } = this.canvas;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = this.scenery.width = Math.max(1, Math.round(dpr * width));
-    this.canvas.height = this.scenery.height = Math.max(1, Math.round(dpr * height));
+    this.canvas.width = Math.max(1, Math.round(dpr * width));
+    this.canvas.height = Math.max(1, Math.round(dpr * height));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.ctx.lineCap = this.ctx.lineJoin = 'round';
     this.prepareBoard(Math.max(1, width), Math.max(1, height));
@@ -708,27 +1527,51 @@ export class CanvasRenderer {
   private prepareBoard(width: number, height: number) {
     const level = this.sim.getCurrentLevel();
     this.board = layout(width, height, level);
-    const c = this.scenery.getContext('2d', { alpha: false, willReadFrequently: true })!;
+    this.cache = new SpriteCache(this.scenery, this.ctx.getTransform().a, this.board);
+    const c = this.scenery.getContext('2d')!;
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, this.canvas.width, this.canvas.height);
+    c.clip();
     c.setTransform(this.ctx.getTransform());
-    c.lineCap = c.lineJoin = 'round';
     twilight(c, this.board);
+    stars(c, this.board);
     meadow(c, this.board, level);
     carveCanals(c, this.board);
+    c.restore();
     this.popups = [];
     this.particles = [];
   }
 
   private updateControls() {
     const s = this.sim.getState();
-    this.buttons = controls(this.board, s);
+    this.buttons = controls(this.board, this.sim, this.tutorial);
+    this.coachStart = this.time;
     this.bubbles = placeBubbles(this.board, s, this.sim.getJunctionPreviews(), this.sim.getCurrentLevel());
+    const b = this.board;
+    this.popupObstacles = [...b.signs, ...this.bubbles.map(q => previewBounds(q, b.unit))];
+    if (this.buttons.coach) this.popupObstacles.push(this.buttons.coach);
+    // Any outgoing preview can become the live formula during a quick drag.
+    if (this.bubbles.length) {
+      // A phone drag may also need either margin for covered sign values.
+      const w = b.compact ? b.width : Math.max(...this.bubbles.map(q => dragFormula(b, q.preview).w));
+      const h = FORMULA_HEIGHT * b.ui;
+      const pad = 10 + 4 * b.unit;
+      const strip = { x: b.width / 2, y: b.top + h / 2, w: w + 2 * pad, h: h + 2 * pad };
+      this.popupObstacles.push(strip);
+      this.popupObstacles.push({ ...strip, y: b.bottom - h / 2 });
+    }
+    if (s.status === 'won') {
+      const { panel } = this.buttons;
+      this.popupObstacles.push({ ...panel, y: panel.y - 6 * b.ui, h: panel.h + 36 * b.ui });
+    }
   }
 
   private optimal() {
     const s = this.sim.getState();
     if (this.route === undefined) {
       this.route = solveFromCurrentState(this.sim.getCurrentLevel(), s.currentNodeId, s.visitedEdgeIds,
-        s.score, s.moves, s.equippedCharms, s.startNodeId);
+        s.score, s.moves, s.equippedCharms);
     }
     return this.route;
   }
@@ -743,30 +1586,84 @@ export class CanvasRenderer {
     };
   }
 
+  isWinCardInteractive(): boolean {
+    return this.sim.getState().status === 'won' && this.winRevealElapsed >= REVEAL_DELAY;
+  }
+
+  get rulesOpen() { return this.rulesVisible; }
+  get tutorialStep() { return this.buttons.coach?.step ?? 0; }
+  get tutorialActive() { return !!this.buttons.coach; }
+
+  setRulesOpen(open: boolean) {
+    this.rulesVisible = open;
+    this.rulesPainted = false;
+    // Victory timings use the crossing timestamp. Exclude time spent reading.
+    if (!open && this.winFrameMs !== undefined) this.winFrameMs = performance.now();
+  }
+
+  skipTutorial() {
+    this.tutorial.record('skip');
+    this.updateControls();
+  }
+
   getInteractiveTargets(): InteractiveTarget[] {
-    const { modal, hud } = this.buttons;
+    const { modal, hud, tags, rewind, help, rules, coach } = this.buttons;
     const s = this.sim.getState();
     const simple = ({ id, label, kind, x, y, radius }: Control) => ({ id, label, kind, x, y, radius });
-    if (modal.length) return modal.map(simple);
+    if (this.rulesOpen) return [rules.resume, rules.replay].map(simple);
+    if (s.status === 'won' && !this.isWinCardInteractive()) return [simple(help)];
+    if (modal.length) return [...(rewind ? [rewind] : []), ...modal, help].map(simple);
     const first = this.optimal()?.edgeIds[0];
     const edges = this.sim.getAvailableOutgoingEdges().sort((a, b) => Number(b.id === first) - Number(a.id === first));
     const targets: InteractiveTarget[] = edges.map(edge => ({
-      id: 'edge:' + edge.id, kind: 'edge', label: edge.bridge.label, ...this.board.curves[edge.id].mid,
+      id: 'edge:' + edge.id, kind: 'edge', label: bridgeLabel(s, edge.bridge), ...this.board.curves[edge.id].mid,
       radius: this.board.canal * 0.46,
     }));
-    return [...targets, ...hud.map(simple)];
+    const level = this.sim.getCurrentLevel();
+    for (const id of s.validStartNodeIds) {
+      if (isAlternateDock(s, id, level)) targets.push({
+        id: 'start:' + id, kind: 'node', label: 'Dock ' + id, ...this.board.nodes[id], radius: this.board.canal * 0.49,
+      });
+    }
+    if (rewind) targets.push(simple(rewind));
+    if (coach && !this.dragging) targets.push(simple(coach.skip));
+    return [...targets, ...hud.map(simple), ...tags.map(simple)];
   }
 
   get geometry() { return this.board; }
 
   controlAt(p: Point) {
-    const { modal, hud } = this.buttons;
-    const hit = (q: Control) => q.w && q.h
-      ? contains({ ...q, w: q.w, h: q.h }, p) : distance(q, p) <= q.radius;
+    const { modal, hud, tags, rewind, help, coach, rules } = this.buttons;
+    const { ui } = this.board;
+    function hit(q: Control) {
+      if (q.kind === 'charm_option') {
+        const dx = Math.abs(p.x - q.x) / q.radius, dy = (p.y - q.y) / q.radius;
+        // Include the lifted medallion and every corner of the lower ribbon.
+        return Math.hypot(dx, dy) <= 1.07 || Math.hypot(dx, dy + 0.12) <= 1.07 ||
+          (dx <= 1.14 && dy >= 0.36 && dy <= 1.59);
+      }
+      if (!q.w || !q.h) return distance(q, p) <= q.radius;
+      // Include the sparkles at both ends of the gold pill.
+      const w = q.id === 'ui_retry_alt_dock' ? q.w + 48 * ui : q.w;
+      return contains({ ...q, w, h: q.h }, p);
+    }
+    if (this.rulesOpen) {
+      if (hit(rules.replay)) return rules.replay.id;
+      if (hit(rules.resume) || hit(rules.close) || !contains(rules.panel, p)) return rules.resume.id;
+      return;
+    }
+    if (hit(help)) return help.id;
+    if (coach && !this.dragging && hit(coach.skip)) return coach.skip.id;
+    const { status, moves } = this.sim.getState();
+    if (status === 'won' && !this.isWinCardInteractive()) {
+      return hud.find(q => (q.id === 'ui_mute' || q.id === 'ui_haptics') && hit(q))?.id;
+    }
     const selected = modal.find(hit);
     if (selected) return selected.id;
-    const { status, moves } = this.sim.getState();
     if (status === 'charm_select') return;
+    if (rewind && hit(rewind)) return rewind.id;
+    const tag = tags.find(q => contains({ ...q, w: 2.18 * q.radius, h: 2.35 * q.radius }, p));
+    if (tag) return tag.id;
     const id = hud.find(hit)?.id;
     if ((id === 'ui_hint' && status !== 'playing') || (id === 'ui_undo' && moves === 0)) return;
     return id;
@@ -775,14 +1672,61 @@ export class CanvasRenderer {
   edgeLabelAt(p: Point) {
     const bubble = this.bubbles.find(q => contains(q, p));
     if (bubble) return bubble.preview.edgeId;
-    const { bridge, curves } = this.board;
-    return this.sim.getAvailableOutgoingEdges().find(({ id }) => {
-      const { x, y } = curves[id].mid;
-      return contains({ x, y: y - bridge * 39, w: bridge * 62, h: bridge * 47 }, p);
-    })?.id;
+    const { hitScale, bridge, bridges } = this.board;
+    const s = this.sim.getState();
+    return bridges.find(({ edge, deck, mid }) => {
+      if (s.visitedEdgeIds.includes(edge.id) || (edge.from !== s.currentNodeId && edge.to !== s.currentNodeId)) return false;
+      return [deck, mid].some(center => contains({
+        x: center.x, y: center.y - bridge * 39, w: hitScale * 62, h: hitScale * 47,
+      }, p));
+    })?.edge.id;
+  }
+
+  toggleTag(id: string) {
+    this.inspectedTag = this.inspectedTag === id ? undefined : id;
+  }
+
+  dismissTag(p?: Point) {
+    if (!this.inspectedTag) return false;
+    const tag = this.buttons.tags.find(q => q.id === this.inspectedTag);
+    this.inspectedTag = undefined;
+    // Consume a tap on the card itself, but let a board press start sailing.
+    return !p || !!tag && contains(charmCard(this.board, tag), p);
+  }
+
+  blockCurrent(id: string) {
+    this.blocked = { id, until: this.time + 0.45 };
+  }
+
+  dismissLaunchIntro() {
+    this.launchIntroDismissed = true;
+  }
+
+  resetLaunchIntro() {
+    this.launchIntroDismissed = false;
+  }
+
+  setMouseHover(p: Point, target?: string) {
+    if (this.rulesOpen) {
+      const { resume } = this.buttons.rules;
+      const overResume = contains({ ...resume, w: resume.w!, h: resume.h! }, p);
+      this.setPointer(target === resume.id && !overResume ? undefined : target);
+      return;
+    }
+    this.setPointer(target);
+    // Undo and Retry share IDs with dock and modal actions. Only label the circles.
+    this.tooltip = this.buttons.hud.find(q => distance(q, p) <= q.radius);
+    // Trust hit testing: a forced route ending at the last dock can be a finish.
+    if (target === 'ui_undo' && !this.tooltip) {
+      const s = this.sim.getState(), back = s.steps.at(-1);
+      if (s.status === 'playing' && back) this.undoDock = this.board.nodes[back.fromNodeId];
+    }
   }
 
   setPointer(hover?: string, pressed?: string, dragging = false) {
+    if (hover !== this.hover) this.rulesPainted = false;
+    this.tooltip = undefined;
+    this.undoDock = undefined;
     this.hover = hover;
     this.pressed = pressed;
     this.dragging = dragging;
@@ -790,33 +1734,57 @@ export class CanvasRenderer {
     if (!dragging) this.setDragPreview();
   }
 
-  setDragPreview(edgeId?: string, progress = 0) {
+  setDragPreview(edgeId?: string, progress = 0, point?: Point) {
+    this.activePointerPos = point ?? null;
     if (edgeId !== this.drag?.edgeId) this.lean = 0;
     this.drag = edgeId ? { edgeId, progress } : undefined;
   }
 
   // Consume events synchronously. Several crossings can occur between frames.
-  onAction(before: State) {
+  onAction(before: State, glideDuration = 0.22) {
+    this.undoDock = undefined;
     const s = this.sim.getState(), event = s.lastEvent;
+    if (s.level !== before.level) this.resetLaunchIntro();
+    if (event.type === 'move' || event.type === 'start_change' || event.type === 'undo') this.dismissLaunchIntro();
     this.route = undefined;
-    if (before.level !== s.level) this.prepareBoard(this.board.width, this.board.height);
-    if (before.status !== s.status || event.type === 'reset') this.statusAge = 0;
-    if (event.type === 'reset' || event.type === 'start_change' || event.type === 'charm') {
+    if (event.type === 'reset' || event.type === 'charm' || s.level !== before.level) {
+      this.welcome = undefined;
+      if (before.status === 'charm_select' && event.type === 'charm') {
+        // Capture the old picker before the new Night replaces its controls.
+        const id = s.equippedCharms.at(-1)!;
+        const picked = this.buttons.modal.find(q => q.id === 'charm:' + id)!;
+        const y = picked.drawnY ?? picked.y;
+        this.welcome = { id, from: { x: picked.x / this.board.width, y: y / this.board.height } };
+      }
+    }
+    if (this.board.level !== this.sim.getCurrentLevel()) this.prepareBoard(this.board.width, this.board.height);
+    if (event.type === 'win') {
+      this.winRevealElapsed = 0;
+      this.winFrameMs = performance.now();
+      this.popups = [];
+    }
+    this.updateControls();
+    this.inspectedTag = undefined;
+    this.blocked = undefined;
+    if (event.type === 'reset' || event.type === 'start_change' || event.type === 'charm' ||
+        (event.type === 'hint' && before.hintMode === 'rewind')) {
+      this.flashes.clear();
       this.glide = undefined;
       this.facing = 1;
       this.shake = this.nextBurst = 0;
       this.crossed.clear();
       this.particles = [];
       this.popups = [];
-      if (s.status !== 'charm_select') this.lights = [];
+      if (s.status !== 'charm_select' && event.type !== 'hint') this.lights = [];
     } else if (event.edgeId) {
       const { edgeId } = event;
       const curve = this.board.curves[edgeId];
       const end = curve.edge.to === s.currentNodeId ? 1 : 0;
       const lean = this.drag?.edgeId === edgeId ? this.lean : 0;
-      this.glide = { edgeId, start: end ? lean : 1 - lean, end, age: 0 };
+      this.glide = { edgeId, start: end ? lean : 1 - lean, end, age: 0, duration: glideDuration };
       this.facing = (curve.b.x - curve.a.x) * (end ? 1 : -1);
       if (event.type === 'undo') {
+        this.flashes.clear();
         this.crossed.delete(edgeId);
         this.popups = [];
         this.particles = [];
@@ -825,14 +1793,57 @@ export class CanvasRenderer {
         this.crossed.set(edgeId, this.time);
         const mul = event.bridgeOp === 'mul';
         if (mul) this.shake = 0.16;
-        const label = event.deltaLabel ?? curve.edge.bridge.label;
         const color = mul ? '#DEACFF' : event.bridgeOp === 'sub' ? '#BDE4FF' : P.fireflyGold;
-        this.burst(curve.mid, false, color);
-        this.popups.push({ ...curve.mid, age: 0, label: mul && !label.endsWith('⚡') ? label + '!' : label, color });
+        this.burst(curve.deck, false, color);
+        const step = s.steps.at(-1)!;
+        const beats = step.breakdown;
+        const special = step.triggeredCharms.length > 0;
+        const echo = step.triggeredCharms.includes('echo_bell');
+        const beatTime = echo ? 0.22 : BEAT;
+        const labels = beats.map(({ label, scoreAfter }, i) =>
+          echo && i === 0 ? label + ' → ' + scoreAfter : mul && !special ? label + '!' : label);
+        if (special) labels.push('=' + step.scoreAfter + (mul ? '!' : ''));
+        const b = this.board, size = 44 * b.unit;
+        const w = Math.min(b.width - 20, 180 * b.unit, Math.max(...labels.map(label => vectorTextWidth(label, size))));
+        const h = size + 4;
+        const preferred = { ...curve.deck, w, h };
+        const obstacles = [...this.popupObstacles, ...glideBounds(b, curve)];
+        const lane = popupLane(b, preferred, 56 * b.unit, obstacles);
+        if (lane) {
+          // Retire older sequences that would collide with the new reward
+          // or jump to another lane midway through this crossing.
+          obstacles.push(sweptBox(lane, 8));
+          this.popups = this.popups.filter(p => {
+            const path = sweptBox(p.lane);
+            return !obstacles.some(o => overlaps(path, o));
+          });
+          labels.forEach((label, i) => {
+            const charmId = beats[i]?.charmId;
+            const total = i === beats.length;
+            this.popups.unshift({ lane, age: -beatTime * i, life: total ? 0.68 : special ? beatTime : 0.75,
+              label, charmId, color: charmId || total ? P.fireflyGold : color });
+          });
+        }
       }
     }
     this.setDragPreview();
-    this.updateControls();
+    if ((event.type === 'reset' || event.type === 'charm') && this.welcome?.id !== 'rainbow_lantern' &&
+        s.status === 'playing' && s.equippedCharms.includes('rainbow_lantern')) {
+      this.flash('rainbow_lantern');
+    }
+  }
+
+  private flash(id: CharmId, arrival = false) {
+    this.flashes.set(id, { start: this.time, arrival });
+    const tag = this.buttons.tags.find(q => q.id === 'tag:' + id);
+    if (!tag) return;
+    const count = arrival ? 10 : 9;
+    for (let i = 0; i < count; i++) {
+      const spread = (i - (count - 1) / 2) * tag.radius;
+      this.particles.push({ x: tag.x, y: tag.y - tag.radius * (arrival ? 1 : 0.55), vx: arrival ? spread * 0.6 : spread,
+        vy: -tag.radius * (6 + Math.random() * 4), firework: false, size: tag.radius * 0.24,
+        age: 0, life: 0.45, color: i % 2 ? P.fireflyGold : P.cream });
+    }
   }
 
   private burst(p: Point, firework: boolean, color: string) {
@@ -855,36 +1866,101 @@ export class CanvasRenderer {
     const c = this.ctx, b = this.board, u = b.unit;
     const t = this.time;
     const intro = s.level === 1 && s.moves === 0 && s.status === 'playing';
-    const hints = s.hintVisible ? s.hintEdgeIds : intro ? this.optimal()?.edgeIds.slice(0, 1) ?? [] : [];
+    const hints = s.hintMode === 'continue' ? s.hintEdgeIds : intro && s.hintMode === 'none' ? this.optimal()?.edgeIds.slice(0, 1) ?? [] : [];
     const available = this.sim.getAvailableOutgoingEdges();
+    const beacon = bridgesLeft(s) > 0;
+    const shimmer = pulse(t * 5);
     for (const [i, curve] of Object.values(b.curves).entries()) {
       water(c, curve, b, t, i);
-      if (s.visitedEdgeIds.includes(curve.edge.id)) litCanal(c, curve, b, t, i);
-    }
-    for (const edge of available) {
-      if (!hints.includes(edge.id)) {
-        guide(c, b.curves[edge.id], b, t, s.currentNodeId, this.focused(edge.id) ? 'hover' : 'available');
+      if (s.visitedEdgeIds.includes(curve.edge.id)) litCanal(c, curve, b, t, i, this.cache);
+      else if (beacon) {
+        // A broken gold trail leaves the solid wake to completed crossings.
+        c.save();
+        c.globalAlpha = 0.62 + 0.38 * shimmer;
+        paint(c, curve.path, null, b.canal * (0.53 + 0.21 * shimmer), '#FFB02073');
+        if (!available.includes(curve.edge)) {
+          c.setLineDash([0, 18 * u]);
+          paint(c, curve.path, null, (6 + 4 * shimmer) * u, P.fireflyGold);
+        }
+        c.restore();
       }
     }
-    // The solver can return a full retry path for an unwinnable prefix.
-    let from = s.moves && hints.some(id => s.visitedEdgeIds.includes(id)) ? s.startNodeId : s.currentNodeId;
+    const chain = !this.dragging && this.hover?.startsWith('chain:') ? this.hover.slice(6).split(',') : [];
+    for (const edge of available) {
+      if (!hints.includes(edge.id) && !chain.includes(edge.id)) {
+        const mode = this.focused(edge.id) ? 'hover' : beacon ? 'hint' : 'available';
+        guide(c, b.curves[edge.id], b, t, s.currentNodeId, mode);
+      }
+    }
     for (const id of hints) {
+      if (!chain.includes(id)) guide(c, b.curves[id], b, t, s.currentNodeId, 'hint');
+    }
+    let from = s.currentNodeId;
+    for (const id of chain) {
+      if (s.visitedEdgeIds.includes(id)) continue;
       const curve = b.curves[id];
-      guide(c, curve, b, t, from, this.focused(id) ? 'hover' : 'hint');
-      from = curve.edge.from === from ? curve.edge.to : curve.edge.from;
+      guide(c, curve, b, t, from, 'hover');
+      from = destination(curve.edge, from)!;
     }
     const back = s.steps.at(-1);
-    if (back && this.drag?.edgeId === back.edgeId) {
+    if (s.hintMode === 'rewind' && s.hintRewindCount) {
+      for (const step of s.steps.slice(-s.hintRewindCount)) {
+        guide(c, b.curves[step.edgeId], b, t, step.toNodeId, 'back');
+      }
+    } else if (back && (this.undoDock || this.drag?.edgeId === back.edgeId)) {
       guide(c, b.curves[back.edgeId], b, t, s.currentNodeId, 'back');
     }
     for (const curve of b.bridges) {
-      if (curve.edge.directed) rapids(c, curve, u, t);
+      if (!curve.edge.directed) continue;
+      if (!s.visitedEdgeIds.includes(curve.edge.id)) rapids(c, curve, u, t);
+      if (this.blocked?.id === curve.edge.id && this.blocked.until > t) {
+        paint(c, curve.path, null, b.canal * 0.82, '#FF61497F');
+        for (const f of [0.24, 0.76]) chevron(c, curve, f, false, u * (1.7 + pulse(t * 28)), '#FFEC80');
+      }
     }
+    const firstSpan = intro && hints.length ? b.curves[hints[0]].edge : undefined;
+    const introDock = firstSpan && destination(firstSpan, s.currentNodeId);
+    // Twin Sails introduces anchors. The tied best start B is a sail
+    // destination, so demonstrate the other visible launch at E.
+    let cueDock: string | undefined;
+    if (s.level === 3 && s.status === 'playing' && !s.moves && s.lastEvent.type !== 'start_change' &&
+        !this.launchIntroDismissed && s.elapsedSec < 2.4 && !this.hover && !this.dragging) {
+      const anchors = s.validStartNodeIds.filter(id => isAlternateDock(s, id, b.level));
+      cueDock = anchors.find(id => id === s.alternateDockNodeId) ?? anchors.at(-1);
+    }
+    let launchPreview: { p: Point; alpha: number } | undefined;
     for (const [id, p] of Object.entries(b.nodes)) {
       const current = id === s.currentNodeId;
       const hover = this.hover === 'node:' + id;
       const r = b.canal * 0.49;
-      if (!s.visitedEdgeIds.length || current) {
+      if (isAlternateDock(s, id, b.level)) {
+        const f = pulse(t * 3.6);
+        const radius = r * (1.03 + 0.11 * (hover ? 1 : f));
+        oval(c, p.x, p.y, r, r * 0.9, hover ? '#82FFEE70' : '#76D4FF30');
+        c.save();
+        c.lineCap = 'round';
+        c.setLineDash([0, radius * 0.375]);
+        c.globalAlpha = hover ? 1 : 0.6 + 0.34 * f;
+        oval(c, p.x, p.y, radius, radius * 0.9, null, (hover ? 6 : 4.5) * u, '#A3FFF3');
+        c.restore();
+        if (id === cueDock) launchPreview = { p, alpha: clamp((2.4 - s.elapsedSec) / 0.5) };
+        else if (hover && !this.dragging) launchPreview = { p, alpha: 1 };
+        else drawDockAnchor(c, p.x, p.y, 0.036 * r);
+      } else if (id === introDock) {
+        // Match the first arrow's rhythm at its far end (dock B on entry).
+        const radius = r * (0.94 + 0.16 * shimmer);
+        halo(c, p.x, p.y, r * 1.6, '#FFD16692');
+        oval(c, p.x, p.y, radius, radius * 0.9, '#FFDB5326', (4 + 2 * shimmer) * u, P.fireflyGold);
+        oval(c, p.x, p.y, radius - 3 * u, radius * 0.9 - 3 * u, null, 1.8 * u, '#FFF7B4');
+      } else if (current || intro) {
+        if (current && s.lastEvent.type === 'start_change' && s.elapsedSec < 0.8) {
+          const f = s.elapsedSec / 0.8;
+          const radius = r * (1.5 + 1.3 * f);
+          c.save();
+          c.globalAlpha = 1 - f;
+          oval(c, p.x, p.y, radius, radius * 0.85, null, 5 * u, P.fireflyGold);
+          c.restore();
+        }
         const f = (t * 0.77) % 1;
         c.save();
         c.globalAlpha = (1 - f) * (current || hover ? 0.96 : 0.62);
@@ -896,6 +1972,22 @@ export class CanvasRenderer {
         oval(c, p.x, p.y, r, r * 0.9, null, u, '#8DCAFF55');
       }
     }
+    // Paint the preview above the scenery so tree crowns can't hide START.
+    return launchPreview;
+  }
+
+  private drawLaunchPreview(p: Point, alpha: number) {
+    const c = this.ctx, b = this.board, r = b.canal * 0.49;
+    // Composite the whole boat once so overlapping strokes stay translucent.
+    c.save();
+    c.globalAlpha = 0.48 * alpha;
+    this.cache.draw(c, 'launch', p.x, p.y - 0.4 * r);
+    c.globalAlpha = alpha;
+    const tag = launchTag(b, p);
+    box(c, tag.x, tag.y, tag.w, tag.h, tag.h / 2, P.ink, 2.5 * b.unit, '#A3FFF3');
+    drawVectorText(c, 'START', tag.x, tag.y, 13 * b.unit, P.cream);
+    c.restore();
+    drawDockAnchor(c, p.x, p.y + 0.515 * r * alpha, (0.036 - 0.018 * alpha) * r);
   }
 
   private focused(id: string) {
@@ -904,6 +1996,7 @@ export class CanvasRenderer {
 
   private drawVillage(s: State, dt: number) {
     const c = this.ctx, b = this.board, time = this.time;
+    const beacon = bridgesLeft(s) > 0;
     const level = this.sim.getCurrentLevel();
     level.trees.forEach((tree, i) => {
       const p = b.project(tree);
@@ -914,25 +2007,36 @@ export class CanvasRenderer {
       const lit = s.status === 'won' || house.nearEdgeIds.some(id => s.visitedEdgeIds.includes(id));
       const old = this.lights[i] ?? 0;
       const light = this.lights[i] = old + (Number(lit) - old) * (1 - Math.exp(-8 * dt));
-      const opts = {
-        scale: b.cottage, roofVariant: house.roofVariant, time, seed: i * 0.23, litProgress: light,
-      };
-      // Crossfade the unlit trim and windows as well as easing the sprite's glow.
-      if (light < 0.99) drawVillageCottage(c, p.x, p.y, { ...opts, lit: false });
+      // Smoke moves independently of the two cached lighting states.
+      if (light < 0.99) this.cache.draw(c, house.roofVariant + false, p.x, p.y);
       if (light > 0.01) {
         c.save();
         c.globalAlpha = light;
-        drawVillageCottage(c, p.x, p.y, { ...opts, lit: true });
+        drawChimneySmoke(c, p.x, p.y, {
+          scale: b.cottage, roofVariant: house.roofVariant, time, seed: i * 0.23, litProgress: light,
+        });
+        this.cache.draw(c, house.roofVariant + true, p.x, p.y);
         c.restore();
       }
     });
-    for (const { edge, mid, angle } of b.bridges) {
+    for (const curve of b.bridges) {
+      const { edge, deck } = curve;
       const age = time - (this.crossed.get(edge.id) ?? -Infinity);
       const popScale = age > 0.5 ? 1 : 1 + 0.43 * Math.exp(-6 * age) * Math.sin(21 * age);
-      drawCartoonBridge(c, mid.x, mid.y, angle, {
-        kind: edge.bridge.kind, label: edge.bridge.label, scale: b.bridge, time, popScale,
-        visited: s.visitedEdgeIds.includes(edge.id), hovered: this.focused(edge.id),
-      });
+      const visited = s.visitedEdgeIds.includes(edge.id);
+      const label = visited ? edge.bridge.label : bridgeLabel(s, edge.bridge);
+      const opts = {
+        kind: edge.bridge.kind, label, boosted: label !== edge.bridge.label, scale: b.bridge, time, popScale,
+        visited, hovered: this.focused(edge.id), beacon: beacon && !visited,
+      };
+      // Cache just the timber and rails on additive bridges. The other decks
+      // carry moving sails, mist or a beacon, and all labels remain live.
+      if (edge.bridge.op === 'add' && !opts.beacon) {
+        this.cache.draw(c, edge.id + visited, deck.x, deck.y);
+      } else drawBridgeDeck(c, deck.x, deck.y, curve.angle, opts);
+      drawBridgeBadge(c, deck.x, deck.y, opts);
+      if (edge.directed) flowBadge(c, curve, b.unit, this.blocked?.id === edge.id && this.blocked.until > time, time);
+      if (edge.bridge.kind === 'mul_lighthouse' && age < 0.55) lighthouseFlash(c, curve, b, age);
     }
   }
 
@@ -941,12 +2045,12 @@ export class CanvasRenderer {
     let pos = b.nodes[s.currentNodeId], bounce = 0, lift = b.lift[s.currentNodeId];
     if (this.glide) {
       const g = this.glide;
-      const f = clamp((g.age += dt) / 0.22);
+      const f = clamp((g.age += dt) / g.duration);
       const t = g.start + (g.end - g.start) * f * (2 - f);
       const curve = b.curves[g.edgeId];
       pos = curve.at(t);
       lift = b.lift[curve.edge.from] * (1 - t) + b.lift[curve.edge.to] * t;
-      bounce = Math.sin(f * Math.PI) * 11;
+      bounce = Math.sin(f * Math.PI) * (curve.edge.bridge.kind === 'mul_lighthouse' && s.lastEvent.type !== 'undo' ? 39 : 11);
       if (f === 1) this.glide = undefined;
     } else if (this.drag) {
       const curve = b.curves[this.drag.edgeId];
@@ -955,17 +2059,43 @@ export class CanvasRenderer {
       pos = curve.at(forward ? this.lean : 1 - this.lean);
       this.facing = (curve.b.x - curve.a.x) * (forward ? 1 : -1);
     }
-    const mood = this.glide || (this.dragging && s.status === 'playing') ? 'speeding' : s.otterMood;
+    const mood = (this.glide || this.dragging) && s.status === 'playing' ? 'speeding' : s.otterMood;
+    if (this.blocked && time < this.blocked.until) {
+      const remaining = this.blocked.until - time;
+      pos = { ...pos, x: pos.x + Math.sin(remaining * 61) * remaining * 14 * b.unit };
+    }
     const scale = b.boat * (mood === 'win' || mood === 'dizzy' ? 1.1 : 1);
+    if (s.status === 'won') {
+      const { panel } = this.buttons;
+      const bottom = panel.y + panel.h / 2 + 8 * b.ui; // include the shadow
+      const dockY = b.nodes[s.currentNodeId].y - b.lift[s.currentNodeId];
+      // Allow for the full hat, rocking and raised paws at the final scale.
+      const minY = bottom + Math.max(44, 24 + 64 * scale);
+      if (dockY < minY) {
+        const t = clamp((this.winRevealElapsed - 0.1) / (REVEAL_DELAY - 0.1));
+        const f = t * t * (3 - 2 * t);
+        const y = Math.max(minY, (bottom + b.bottom) / 2);
+        victoryBasin(this.ctx, panel.x, y, scale, time, f);
+        pos = { x: pos.x + (panel.x - pos.x) * f, y: pos.y + (y - pos.y) * f };
+        lift *= 1 - f;
+        bounce *= 1 - f;
+      }
+    }
     halo(this.ctx, pos.x, pos.y - lift, 73 * scale, '#FFE69069');
     drawOtterCaptain(this.ctx, pos.x, pos.y - lift, { scale, facing: this.facing, mood, time, lanternGlow, bounce });
+    // Match the head pivot in drawOtterCaptain, including the lighthouse jump.
+    return { x: pos.x, y: pos.y - lift - (25 + bounce) * 0.64 * scale, w: 126 * scale, h: 122 * scale };
   }
 
-  private effects(s: State, dt: number) {
+  private effects(s: State, dt: number, captain: Box) {
     const c = this.ctx, { width, height, unit: u } = this.board;
     if (s.status === 'won' && (this.nextBurst -= dt) <= 0) {
-      const x = (Math.random() < 0.5 ? 0.12 : 0.7) + Math.random() * 0.18;
-      this.burst({ x: x * width, y: height * (0.15 + 0.34 * Math.random()) }, true, tint[Math.floor(Math.random() * 4)]);
+      // Launch the first pair outside the area reserved for the card.
+      const first = this.winRevealElapsed < 0.2;
+      const y = height * (0.53 + 0.11 * Math.random());
+      const side = Math.random() < 0.5 ? 0.26 : 0.74;
+      this.burst({ x: width * side, y }, true, first ? P.fireflyGold : tint[Math.floor(Math.random() * 4)]);
+      if (first) this.burst({ x: width * (1 - side), y: y - 24 * u }, true, P.fireflyGold);
       this.nextBurst = 0.29;
     }
     c.save();
@@ -976,7 +2106,11 @@ export class CanvasRenderer {
       p.y += dt * p.vy;
       p.vy += dt * 198 * u;
       c.globalAlpha = clamp((1 - f) * 2);
+      if (s.status === 'won') c.globalAlpha *= clamp((boxDistance(captain, p) - 20 * u) / (14 * u));
       if (p.firework) {
+        const gap = Math.min(p.x, p.y, width - p.x, height - p.y);
+        if (gap < 12 * u) return false;
+        c.globalAlpha *= clamp((gap / u - 12) / 22);
         c.beginPath();
         c.moveTo(p.x, p.y);
         c.lineTo(p.x - p.vx * 0.075, p.y - p.vy * 0.075);
@@ -987,73 +2121,174 @@ export class CanvasRenderer {
       twinkle(c, p.x, p.y, p.size * (1 - f * 0.6), p.color);
       return true;
     });
+    // Reflow can bring previously separate lanes together. Give the newest
+    // crossing first choice, then keep only older labels clear of its rise.
+    const occupied: Box[] = [];
     this.popups = this.popups.filter(p => {
-      const f = (p.age += dt) / 0.75;
+      if (p.age <= 0 && p.age + dt > 0 && p.charmId) this.flash(p.charmId);
+      const f = (p.age += dt) / p.life;
+      if (f < 0) return true;
       if (f >= 1) return false;
-      c.globalAlpha = clamp((1 - f) * 3);
-      const y = p.y - (23 + 91 * f) * u;
-      drawVectorText(c, p.label, p.x, y, u * (35 + 9 * Math.sin(Math.PI * f)), p.color);
+      c.globalAlpha = clamp((1 - f) * 5);
+      const size = u * (35 + 9 * Math.sin(Math.PI * f));
+      // A rapid next crossing or drag can move the obstacles while an older
+      // reward is fading. Recheck its whole lane, including the remaining beats.
+      const { lane } = p;
+      const path = sweptBox(lane);
+      const gap = s.status === 'won' ? captain.w / 2 + 8 : this.board.faceGap;
+      if (boxDistance(path, captain) < gap || this.popupObstacles.some(o => overlaps(path, o))) {
+        const face = { ...captain, w: 2 * gap, h: 2 * gap };
+        const next = popupLane(this.board, lane, lane.rise, [...this.popupObstacles, face]);
+        if (!next) return true;
+        Object.assign(lane, next);
+      }
+      if (occupied.some(o => overlaps(sweptBox(lane), o))) return false;
+      occupied.push(sweptBox(lane, 8));
+      const rise = p.life < 0.3 ? Math.min(16 * u, lane.rise) : lane.rise;
+      drawVectorText(c, p.label, lane.x, lane.y - rise * f, size, p.color, lane.w);
       return true;
     });
     c.restore();
   }
 
-  private drawHud(s: State, muted: boolean, lanternGlow: number) {
-    const { width, height, ui, compact } = this.board;
-    const c = this.ctx, time = this.time;
-    const longScore = compact && s.targetScore >= 100;
-    const w = (compact ? (longScore ? 143 : 125) : 174) * ui;
-    const center = compact ? width / 2 + (longScore ? 13 : 3) * ui : width / 2;
-    const badgeW = (compact ? (longScore ? 98 : 108) : 171) * ui;
-    const badgeH = (compact ? 39 : 50) * ui;
-    drawHudLanternPill(c, w / 2 + (compact ? 9 : 20) * ui, 47 * ui, w, 77 * ui,
-      { score: s.score, target: s.targetScore, progress: s.score / s.targetScore, time, lanternGlow });
-    box(c, center, 46 * ui, badgeW, badgeH, badgeH, '#16184680');
-    box(c, center, 41 * ui, badgeW, badgeH, badgeH, '#3B3B98', 4 * ui);
-    box(c, center, 39 * ui, badgeW - 7 * ui, badgeH - 8 * ui, badgeH, '#5B5BC0');
-    box(c, center, 42 * ui, badgeW - 10 * ui, badgeH - 13 * ui, badgeH, '#4949AD');
-    drawVectorText(c, 'NIGHT ' + s.level, center, 41 * ui, (compact ? 19 : 27) * ui, '#FFFFFF', badgeW * 0.84);
+  private drawPreviews(captain: Box, welcome: number) {
+    const { ctx: c, board: b, activePointerPos: p } = this;
+    const active = this.bubbles.find(q => this.focused(q.preview.edgeId));
+    for (const q of this.bubbles) if (q !== active) drawBubble(c, q, false, welcome);
+    if (!active) return;
+    if (!p) return drawBubble(c, active, true, welcome);
+    const { text, pill, strip, tags } = dragStrip(b, this.sim.getState(), active.preview, p, this.buttons);
+    const { w, h, y } = pill;
+    const bubble = clearThumb(b, active, p, this.bubbles, strip, captain, this.popups);
+    if (bubble) drawBubble(c, bubble, true, welcome);
+    else box(c, pill.x, pill.y, w + 7 * b.ui, h + 7 * b.ui, h, P.fireflyGold, 3 * b.ui, '#FFD16678');
+    formulaPill(c, pill, text, active.preview.willExceedTarget);
+    for (const { bridge, x } of tags) {
+      box(c, x, y, 49 * b.ui, 33 * b.ui, 11 * b.ui, BRIDGES[bridge.kind].base, 3 * b.ui);
+      drawVectorText(c, bridgeLabel(this.sim.getState(), bridge), x, y, 22 * b.ui, '#FFFFFF');
+    }
+  }
 
-    const radius = (compact ? 25 : 30) * ui;
-    s.equippedCharms.forEach((charmId, i) => {
-      const selected = s.steps.at(-1)?.triggeredCharms.includes(charmId);
-      drawCharmMedallion(c, (1.5 + i * 2.33) * radius, height - 39 * ui, radius, {
-        style: 'plaque', badge: CHARMS[charmId].badge, time, charmId, selected,
+  private drawHud(s: State, muted: boolean, vibration: boolean, lanternGlow: number, welcome: number) {
+    const { ui, compact } = this.board;
+    const c = this.ctx, time = this.time;
+    const { rewind, tags, counter, night, scoreW: w, side, stacked } = this.buttons;
+    const { x: center, y: badgeY, w: badgeW, h: badgeH } = night;
+    const left = bridgesLeft(s);
+    const goal = crownGoal(s);
+    if (this.tutorialStep === 3 && !this.buttons.coach?.back && !this.dragging) {
+      const x = w / 2 + (compact ? 9 : 20) * ui;
+      const f = pulse(time * 6);
+      halo(c, x, 46 * ui, w * 0.82, '#FFCB4DDC');
+      box(c, x, 46 * ui, w + 6 * ui, 79 * ui, 30 * ui,
+        '#FFD76969', (2 + f * 3) * ui, '#FFF599');
+    }
+    drawHudLanternPill(c, w / 2 + (compact ? 9 : 20) * ui, 47 * ui, w, 77 * ui, {
+      score: s.score, target: goal ?? s.targetScore, mastery: goal !== null,
+      star2Score: s.star2Score, star3Score: s.star3Score, time, lanternGlow,
+    });
+    box(c, center, badgeY + 5 * ui, badgeW, badgeH, badgeH, '#16184680');
+    box(c, center, badgeY, badgeW, badgeH, badgeH, '#3B3B98', 4 * ui);
+    box(c, center, badgeY - 2 * ui, badgeW - 7 * ui, badgeH - 8 * ui, badgeH, '#5B5BC0');
+    box(c, center, badgeY + ui, badgeW - 10 * ui, badgeH - 13 * ui, badgeH, '#4949AD');
+    drawVectorText(c, 'NIGHT ' + s.level + '/' + s.maxLevels, center, badgeY,
+      (stacked ? 16 : compact ? 18 : 27) * ui, '#FFFFFF', badgeW * 0.86);
+    if (counter) crownCount(c, counter, s.totalCrowns, time);
+    if (left) {
+      const y = side && !overdrive(s) ? 41 : stacked ? 43 : 65;
+      formulaPill(c, { x: side ? 265 * ui : center, y: y * ui, w: (compact ? 90 : 108) * ui,
+        h: (stacked ? 23 : 26) * ui }, left + ' LEFT', true);
+    }
+
+    if (overdrive(s) && !this.isWinCardInteractive()) {
+      // Hand the ratio off to the crown when the win card appears.
+      const y = side ? (left ? 26 : 41) : stacked ? 70 : compact ? 74 : 79;
+      crown(c, side ? 265 * ui : center, y * ui,
+        ui * (side ? 1 : 0.82), scoreRatio(s));
+    }
+    if (rewind && !this.drag) glossyButton(c, rewind, this.hover === rewind.id);
+    tags.forEach(({ id, x, y: baseY, radius }, i) => {
+      const { id: charmId, badge } = this.buttons.charms[i];
+      const flash = this.flashes.get(charmId);
+      const f = flash ? clamp((time - flash.start) / 0.49) : 1;
+      const bounce = Math.sin(Math.PI * f);
+      const r = radius * (1 + (flash?.arrival ? 0.32 : 0.28) * bounce);
+      const y = baseY - (flash?.arrival ? 7 * ui * bounce : 0);
+      if (welcome && charmId === this.welcome?.id) {
+        const ring = radius * (1.13 + 0.17 * welcome);
+        c.save();
+        c.globalAlpha = welcome;
+        halo(c, x, y, radius * 2, '#FFDF6BF0');
+        oval(c, x, y, ring, ring, null, 3 * ui, P.fireflyGold);
+        twinkle(c, x + ring * 0.7, y - ring * 0.7, 6 * ui, '#FFFFC2');
+        c.restore();
+      }
+      if (f < 1) {
+        halo(c, x, y, radius * 2, '#FFDB54DD');
+        oval(c, x, y, r * 1.08, r * 1.08, null, 4 * ui, P.fireflyGold);
+      }
+      drawCharmMedallion(c, x, y, r, {
+        style: 'plaque', badge, time, charmId,
+        selected: f < 1 || this.inspectedTag === id, hovered: this.hover === id,
       });
     });
     for (const { x, y, radius, id } of this.buttons.hud) {
       const kind = id === 'ui_mute' ? (muted ? 'sound_off' : 'sound_on')
-        : id === 'ui_reset' ? 'reset' : id === 'ui_undo' ? 'undo' : 'hint';
-      drawComicButton(c, x, y, radius, {
+        : id === 'ui_haptics' ? (vibration ? 'vibrate_on' : 'vibrate_off')
+        : id === 'ui_reset' ? 'reset' : id === 'ui_undo' ? 'undo' : id === 'ui_help' ? 'help' : 'hint';
+      const highlight = id === 'ui_undo' && rewind;
+      if (highlight) halo(c, x, y, radius * 1.75, '#FFD463DC');
+      drawComicButton(c, x, y, radius * (highlight ? 1 + pulse(time * 8) * 0.1 : 1), {
         kind, hovered: this.hover === id, pressed: this.pressed === id, time,
         disabled: (kind === 'undo' && s.moves === 0) || (kind === 'hint' && s.status !== 'playing'),
       });
     }
   }
 
-  private overlay(s: State) {
-    if (s.status === 'playing') return;
+  private drawTooltip(muted: boolean, vibration: boolean) {
+    if (!this.tooltip || this.dragging) return;
+    const { id, x, y, radius } = this.tooltip;
     const { width, height, ui } = this.board;
-    const { panel, modal } = this.buttons;
+    const text = id === 'ui_mute' ? (muted ? 'SOUND OFF' : 'SOUND ON')
+      : id === 'ui_haptics' ? (vibration ? 'VIBRATE ON' : 'VIBRATE OFF')
+      : id === 'ui_reset' ? 'RETRY' : id === 'ui_undo' ? 'UNDO' : id === 'ui_help' ? 'HOW TO PLAY' : 'HINT';
+    const w = vectorTextWidth(text, 17 * ui) + 24 * ui, h = 30 * ui;
+    const margin = w / 2 + 7 * ui;
+    const top = y < height / 2;
+    const cy = top ? Math.max(y + radius + 12 * ui, this.board.top) + h / 2 : y - radius - 12 * ui - h / 2;
+    formulaPill(this.ctx, { x: clamp(x, margin, width - margin), y: cy, w, h }, text, false);
+  }
+
+  private overlay(s: State) {
+    if (s.status === 'playing' || (s.status === 'won' && !this.isWinCardInteractive())) return;
+    const { width, height, ui } = this.board;
+    const { panel, modal, dockBadge } = this.buttons;
     const { x, y, w, h } = panel;
     const c = this.ctx;
     if (s.status === 'charm_select') {
-      c.fillStyle = 'rgba(14, 21, 56, 0.78)';
+      // Older v1 pending deals had no completed route to show behind the picker.
+      c.fillStyle = s.moves ? 'rgba(14, 21, 56, 0.78)' : '#141B38';
       c.fillRect(0, 0, width, height);
-      const header = modal[0].y - modal[0].radius - 71 * ui;
+      const help = this.buttons.help;
+      drawComicButton(c, help.x, help.y, help.radius, { kind: 'help', hovered: this.hover === help.id });
+      const header = modal[0].y - modal[0].radius - 100 * ui;
       drawVectorText(c, 'PICK A CHARM', width / 2, header, 44 * ui, P.fireflyGold, width * 0.88);
+      formulaPill(c, { x: width / 2, y: header + 46 * ui, w: 321 * ui, h: 31 * ui },
+        `CHARM ${s.equippedCharms.length + 1} / ${MAX_CHARMS} · KEEPS ALL RUN`, true);
       modal.forEach((button, i) => {
-        const id = s.charmChoices[i], hovered = this.hover === button.id;
+        const { id, accentColor, badge, example } = this.buttons.choices[i];
+        const hovered = this.hover === button.id;
         const px = button.x, py = button.y - (hovered ? 9 * ui : 0);
+        button.drawnY = py;
         const r = button.radius;
-        halo(c, px, py, r * 1.55, CHARMS[id].accentColor + '90');
+        halo(c, px, py, r * 1.55, accentColor + '90');
         for (let j = 0; j < 7; j++) {
           const a = j * TAU / 7 + this.time * 0.23 + i;
           twinkle(c, px + Math.cos(a) * r * 1.14, py + Math.sin(a) * r * 1.13,
             (3 + pulse(this.time * 4 + j) * 7) * ui, '#FFF7B8');
         }
         drawCharmMedallion(c, px, py, r, {
-          style: 'medallion', time: this.time, badge: CHARMS[id].badge, charmId: id, hovered,
+          style: 'medallion', example, time: this.time, badge, charmId: id, hovered,
         });
       });
       return;
@@ -1064,23 +2299,49 @@ export class CanvasRenderer {
     box(c, x, y, w, h, r, P.woodDark, 4.5 * ui);
     box(c, x, y - 3 * ui, w - 6 * ui, h - 9 * ui, r, '#EDAB5A');
     box(c, x, y - 2 * ui, w - 15 * ui, h - 17 * ui, r * 0.8, P.cream, 2 * ui, '#AC542D');
-    const score = s.score + ' / ' + s.targetScore;
+    const score = s.score + ' / ' + (s.isMasterDock ? s.score + '★' : s.targetScore);
     if (win) {
+      const center = y - DOCK_BADGE_HEIGHT * ui / 2;
       drawVectorText(c, s.level === s.maxLevels ? 'ALL 20 NIGHTS!' : 'NIGHT CLEAR!',
-        x, y - 68 * ui, 30 * ui, P.fireflyGold, w * 0.88);
-      victoryStars(c, s.starsEarned, this.statusAge, panel);
-      drawVectorText(c, score, x, y + 12 * ui, 24 * ui, '#FFFFFF', w * 0.78);
+        x, center - 68 * ui, 30 * ui, P.fireflyGold, w * 0.88);
+      if (overdrive(s)) {
+        const ratio = s.score / s.targetScore;
+        const tier = ratio >= 10 ? '×10+ ULTRA!' : ratio >= 5 ? '×5+ MEGA!' : ratio >= 2 ? '×2+ SUPER!' : undefined;
+        crown(c, x, center - 103 * ui, ui, scoreRatio(s), tier, crownGoal(s) ? s.targetScore : undefined);
+      }
+      victoryStars(c, s.starsEarned, this.winRevealElapsed - REVEAL_DELAY,
+        { x, y: dockBadge ? center : y - 10 * ui, w, h: 196 * ui });
+      if (s.starsEarned < 3) {
+        drawVectorText(c, score, x - 57 * ui, y + 12 * ui, 24 * ui, '#FFFFFF', 162 * ui);
+        formulaPill(c, { x: x + 89 * ui, y: y + 12 * ui, w: 106 * ui, h: 29 * ui }, '3★: ' + s.star3Score, true);
+      } else {
+        drawVectorText(c, score, x, (dockBadge ? center : y) + 12 * ui, (dockBadge ? 24 : 28) * ui, '#FFFFFF', w * 0.78);
+        if (s.isMasterDock) masterDock(c, x, center + 49 * ui, ui, this.time);
+      }
     } else {
+      if (s.lossReason === 'score_short' && s.level <= 3) {
+        formulaPill(c, { x, y: y - 52 * ui, w: 187 * ui, h: 34 * ui }, 'TRY + FIRST!', true);
+      }
       drawVectorText(c, s.lossReason === 'score_short' ? score : 'STUCK!',
         x - 110 * ui, y, 21 * ui, '#FF9E86', 106 * ui);
     }
-    for (const item of modal) glossyButton(c, item, this.hover === item.id);
+    for (const item of modal) glossyButton(c, item, this.hover === item.id, this.time);
   }
 
-  render(dt: number, muted: boolean) {
+  render(dt: number, muted: boolean, vibration: boolean) {
+    // The canvas retains its pixels. A paused book only needs repainting
+    // when a button changes hover state or the viewport changes.
+    if (this.rulesPainted) return;
     const c = this.ctx, b = this.board, s = this.sim.getState();
     this.time += dt;
-    this.statusAge += dt;
+    if (s.status === 'won' && !this.rulesOpen) {
+      // Exclude the part of the first frame before the crossing. A saved
+      // victory opens fully revealed on its first paint, without a new delay.
+      if (this.winFrameMs === undefined) this.winRevealElapsed = 1;
+      const now = performance.now();
+      this.winRevealElapsed += Math.min(0.05, (now - (this.winFrameMs ?? now)) / 1000);
+      this.winFrameMs = now;
+    }
     this.shake = Math.max(0, this.shake - dt);
     const lanternGlow = 0.4 + clamp(s.score / s.targetScore);
     c.save();
@@ -1090,15 +2351,46 @@ export class CanvasRenderer {
       c.fillRect(0, 0, b.width, b.height);
       c.translate(amount * Math.cos(this.time * 117), amount * Math.sin(this.time * 90));
     }
-    c.drawImage(this.scenery, 0, 0, b.width, b.height);
+    c.drawImage(this.scenery, 0, 0, this.canvas.width, this.canvas.height, 0, 0, b.width, b.height);
     ambient(c, b, this.time);
-    this.drawNetwork(s);
+    const launchPreview = this.drawNetwork(s);
+    const coach = !this.dragging && !this.rulesOpen ? this.buttons.coach : undefined;
+    const finger = coach?.step && !coach.back ? spotlight(c, b, coach.step, this.time - this.coachStart) : undefined;
     this.drawVillage(s, dt);
-    this.drawBoat(s, dt, lanternGlow);
-    for (const bubble of this.bubbles) drawBubble(c, bubble, this.focused(bubble.preview.edgeId));
-    this.effects(s, dt);
+    if (launchPreview) this.drawLaunchPreview(launchPreview.p, launchPreview.alpha);
+    if (this.undoDock) {
+      const { x, y } = this.undoDock, u = b.unit;
+      box(c, x, y, 58 * u, 24 * u, 12 * u, '#602DA0', 2.5 * u, '#E7CCFF');
+      drawVectorText(c, 'UNDO', x, y, 15 * u, P.cream);
+    }
+    const captain = this.drawBoat(s, dt, lanternGlow);
+    if (finger) gestureHand(c, b, finger, this.bubbles);
+    this.effects(s, dt, captain);
     c.restore();
-    this.drawHud(s, muted, lanternGlow);
+    if (this.welcome?.from && s.status === 'playing') {
+      if (s.elapsedSec < CHARM_FLIGHT) {
+        charmRibbon(c, b, this.welcome.from, this.buttons.tags.at(-1)!, s.elapsedSec / CHARM_FLIGHT, this.time);
+      } else {
+        this.flash(this.welcome.id, true);
+        this.welcome.from = undefined;
+      }
+    }
+    const welcome = this.welcome && s.status === 'playing'
+      ? clamp((CHARM_WELCOME - s.elapsedSec) / 0.22) * (0.58 + 0.42 * pulse(s.elapsedSec * 8)) : 0;
+    this.drawHud(s, muted, vibration, lanternGlow, welcome);
+    this.drawPreviews(captain, welcome);
+    if (coach && !(this.tooltip && this.tooltip.y < b.top && b.width < 1050 * b.ui)) {
+      drawCoach(c, b, coach, this.hover);
+    }
+    if (!this.dragging && s.status === 'playing') {
+      const tag = this.buttons.tags.find(q => q.id === this.inspectedTag) ??
+        (!b.compact && this.buttons.tags.find(q => q.id === this.hover));
+      if (tag) drawCharmCard(c, b, tag);
+    }
     this.overlay(s);
+    if (this.rulesOpen) {
+      drawRules(c, b, this.buttons.rules, this.hover);
+      this.rulesPainted = true;
+    } else if (s.status !== 'charm_select' || this.tooltip?.id === 'ui_help') this.drawTooltip(muted, vibration);
   }
 }

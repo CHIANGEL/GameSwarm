@@ -1,4 +1,5 @@
 import { PALETTE as P } from './palette';
+import { drawVectorText } from './vectorText';
 
 type Ctx = CanvasRenderingContext2D;
 type Paint = string | CanvasGradient;
@@ -24,6 +25,8 @@ export interface BridgeOptions {
   label: string;
   scale: number;
   visited: boolean;
+  beacon?: boolean;
+  boosted?: boolean;
   /** Badge animation multiplier, resting at 1. */
   popScale: number;
   time: number;
@@ -34,6 +37,7 @@ export interface CottageOptions {
   scale: number;
   lit: boolean;
   litProgress: number;
+  smoke?: boolean;
   roofVariant: 'coral' | 'amber' | 'plum';
   time: number;
   seed: number;
@@ -42,6 +46,7 @@ export interface CottageOptions {
 export interface CharmOptions {
   charmId: 'golden_oar' | 'echo_bell' | 'firefly_jar' | 'rainbow_lantern' | 'twin_windmill' | 'clover_compass';
   badge: string;
+  example?: string;
   style: 'plaque' | 'medallion';
   selected?: boolean;
   hovered?: boolean;
@@ -49,7 +54,7 @@ export interface CharmOptions {
 }
 
 export interface ButtonOptions {
-  kind: 'undo' | 'reset' | 'sound_on' | 'sound_off' | 'hint';
+  kind: 'undo' | 'reset' | 'sound_on' | 'sound_off' | 'vibrate_on' | 'vibrate_off' | 'hint' | 'help';
   hovered?: boolean;
   pressed?: boolean;
   disabled?: boolean;
@@ -59,7 +64,9 @@ export interface ButtonOptions {
 export interface HudOptions {
   score: number;
   target: number;
-  progress?: number;
+  mastery?: boolean;
+  star2Score: number;
+  star3Score: number;
   time?: number;
   lanternGlow?: number;
 }
@@ -144,15 +151,7 @@ function words(c: Ctx, text: string, x: number, y: number, size: number, maxWidt
   const chars = Array.from(text.replace(/x/g, '×').replace(/−/g, '-'));
   if (!chars.length) return;
   if (chars.some(ch => ch !== ' ' && !LETTERS[ch])) {
-    c.font = '900 ' + size + 'px system-ui, sans-serif';
-    c.textBaseline = 'middle';
-    c.textAlign = 'center';
-    c.strokeStyle = stroke;
-    c.fillStyle = fill;
-    c.lineWidth = size * 0.16;
-    c.strokeText(text, x, y, maxWidth);
-    c.fillText(text, x, y, maxWidth);
-    return;
+    return drawVectorText(c, text, x, y, size, fill, maxWidth);
   }
   const advance = (ch: string) => ch === ' ' ? 9 : 23;
   const width = chars.reduce((w, ch) => w + advance(ch), -3);
@@ -202,11 +201,11 @@ function glint(c: Ctx, x: number, y: number, radius: number, color = '#FFF9BE'):
   c.restore();
 }
 
-function star(c: Ctx, x: number, y: number, r: number, tilt: number): void {
+function star(c: Ctx, x: number, y: number, r: number, tilt: number, lit = true): void {
   begin(c, x, y, r / 10);
   c.rotate(tilt);
-  shape(c, 'M-2 -9Q0 -13 2 -9L4 -4L9 -3Q13 -3 10 0L6 4L7 9Q7 12 4 10L0 8L-5 10Q-8 12 -7 8L-6 4L-10 0Q-13 -3 -9 -3L-4 -4Z', GOLD, 2);
-  shape(c, 'M-6 -1L-2 -2L0 -7L1 0L-5 4Z', '#FFF6AD');
+  shape(c, 'M-2 -9Q0 -13 2 -9L4 -4L9 -3Q13 -3 10 0L6 4L7 9Q7 12 4 10L0 8L-5 10Q-8 12 -7 8L-6 4L-10 0Q-13 -3 -9 -3L-4 -4Z', lit ? GOLD : P.bankStone, 2);
+  shape(c, 'M-6 -1L-2 -2L0 -7L1 0L-5 4Z', lit ? '#FFF6AD' : P.fogLight);
   c.restore();
 }
 
@@ -376,6 +375,18 @@ function hull(c: Ctx): void {
   line(c, 'M63 10Q63 28 56 39', '#FFD298', 2);
 }
 
+export function drawDockAnchor(c: Ctx, x: number, y: number, scale: number): void {
+  begin(c, x, y, scale);
+  // A single outlined shank and flukes keep the silhouette clear at phone size.
+  shape(c, 'M-2.4 -9H2.4V8Q8 6 9 3L6 2L14 -2L15 7L13 6Q10 12 0 15Q-10 12 -13 6L-15 7L-14 -2L-6 2L-9 3Q-8 6 -2.4 8Z',
+    '#A3FFF3', 2.4);
+  line(c, 'M-7 -4H7', INK, 5.5);
+  line(c, 'M-7 -4H7', GOLD, 2.8);
+  oval(c, 0, -11, 5, 5, GOLD, 2.2);
+  oval(c, 0, -11, 2, 2, INK);
+  c.restore();
+}
+
 export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOptions): void {
   const { mood, time: t } = opts;
   const speeding = mood === 'speeding';
@@ -388,6 +399,17 @@ export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOption
   oval(c, 0, 53, 79, 10, '#0A19447A');
   c.translate(dizzy ? 3.2 * Math.sin(t * 17) : 0, Math.sin(t * 3) * 1.7 - (opts.bounce ?? 0));
   c.rotate(dizzy ? Math.sin(t * 12) * 0.052 : speeding ? -0.055 : stroke * 0.015);
+  // Keep orbiting stars and fireflies behind the cheering paws and face.
+  if (win) {
+    for (let i = 0; i < 6; i++) {
+      const a = t * 1.5 + i * TAU / 6;
+      const fx = Math.cos(a) * 74;
+      const fy = -36 + Math.sin(a) * 51;
+      if (i % 2) drawFirefly(c, fx, fy, 0.96, t, i);
+      else star(c, fx, fy, 6 + Math.cos(t * 7 + i), a);
+      glint(c, fx * 1.17, fy - 5, 3.9 + Math.sin(t * 7 + i));
+    }
+  }
   if (speeding) ray(c, 69, -14, -0.04, 82, 0.52 + 0.4 * light);
   shape(c, 'M-77 22Q-69 5 68 3L76 11Q21 40 -77 26Z', P.woodDark, 3.5);
   line(c, 'M-72 21Q-39 11 45 7', '#ECA768', 3.2);
@@ -449,20 +471,10 @@ export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOption
       c.restore();
     }
   }
-  if (win) {
-    for (let i = 0; i < 6; i++) {
-      const a = t * 1.5 + i * TAU / 6;
-      const fx = Math.cos(a) * 62;
-      const fy = -34 + Math.sin(a) * 49;
-      if (i % 2) drawFirefly(c, fx, fy, 0.96, t, i);
-      else star(c, fx, fy, 6 + Math.cos(t * 7 + i), a);
-      glint(c, fx * 1.17, fy - 5, 3.9 + Math.sin(t * 7 + i));
-    }
-  }
   c.restore();
 }
 
-const BRIDGES = {
+export const BRIDGES = {
   add_coral:      { base: P.coralBridge, top: P.coralLight, floor: '#FFAD80', dark: '#AE354C' },
   add_honey:      { base: P.honeyBridge, top: P.honeyLight, floor: '#FFDD8B', dark: '#B86221' },
   mul_windmill:   { base: P.berryBridge, top: P.berryLight, floor: '#E1B8FF', dark: '#6E388E' },
@@ -581,6 +593,7 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
     }
     const lip = new Path2D();
     arch(lip, v, 14);
+    if (opts.beacon) paint(c, lip, null, 16 + 3 * Math.sin(t * 5), GOLD);
     paint(c, lip, null, 9);
     paint(c, lip, null, 4.8, visited ? GOLD : b.top);
     c.save();
@@ -665,12 +678,23 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
   c.translate(0, 4);
   shape(c, bubble, '#09133666');
   c.restore();
+  if (opts.beacon) {
+    const pulse = (1 + Math.sin(t * 5)) / 2;
+    glow(c, 0, 0, 74, 0.55 + 0.4 * pulse);
+    line(c, bubble, GOLD, 10 + 6 * pulse);
+    line(c, bubble, '#FFFFBC', 7 + 3 * pulse);
+  }
+  if (opts.boosted) {
+    line(c, bubble, INK, 12);
+    line(c, bubble, GOLD, 9);
+  }
   shape(c, bubble, visited ? '#CA8843' : b.dark, 4);
   shape(c, 'M-22 -26H22Q37 -26 37 -11V5Q37 20 22 20H7L0 29L-8 20H-22Q-37 20 -37 5V-11Q-37 -26 -22 -26Z',
     visited ? '#E7AD68' : b.base);
   shape(c, 'M-36 -7Q-38 -26 -19 -26H21Q35 -26 36 -10Q2 -18 -36 -7', visited ? GOLD : b.top);
   line(c, 'M-32 -12Q-30 -22 -20 -22H9M19 -22H23', '#FFFFFFA8', 3.4);
-  words(c, label, 0, 0, 40, 63, visited ? P.cream : WHITE);
+  words(c, label, 0, 0, 40, 63, opts.boosted ? '#FFF4A4' : visited ? P.cream : WHITE);
+  if (opts.boosted) glint(c, 31, -26, 6 + Math.sin(t * 5));
   if (visited) {
     oval(c, 34, 18, 11, 11, GOLD, 3);
     line(c, 'M29 18L33 22L40 14', INK, 3.2);
@@ -679,11 +703,21 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
   c.restore();
 }
 
-export function drawCartoonBridge(c: Ctx, x: number, y: number, angle: number, opts: BridgeOptions): void {
+export function drawBridgeDeck(c: Ctx, x: number, y: number, angle: number, opts: BridgeOptions): void {
   begin(c, x, y, opts.scale * 0.72);
   bridgeDeck(c, angle, opts);
+  c.restore();
+}
+
+export function drawBridgeBadge(c: Ctx, x: number, y: number, opts: BridgeOptions): void {
+  begin(c, x, y, opts.scale * 0.72);
   bridgeBadge(c, opts);
   c.restore();
+}
+
+export function drawCartoonBridge(c: Ctx, x: number, y: number, angle: number, opts: BridgeOptions): void {
+  drawBridgeDeck(c, x, y, angle, opts);
+  drawBridgeBadge(c, x, y, opts);
 }
 
 // Village scenery
@@ -707,8 +741,19 @@ function windowPanes(c: Ctx, x: number, y: number, scale: number, light: number)
   c.restore();
 }
 
+export function drawChimneySmoke(c: Ctx, x: number, y: number, opts: Omit<CottageOptions, 'lit'>): void {
+  begin(c, x, y, opts.scale * 0.72);
+  for (let i = 0; i < 4; i++) {
+    const f = phase(opts.time * 0.34 + i / 4 + opts.seed);
+    puff(c, 23 + f * 19 + 2 * Math.sin(f * 12 + opts.seed), -42 - f * 35,
+      0.15 + f * 0.31, (1 - f) * 0.85 * opts.litProgress);
+  }
+  c.restore();
+}
+
 export function drawVillageCottage(c: Ctx, x: number, y: number, opts: CottageOptions): void {
-  const { lit, time, seed, roofVariant } = opts;
+  const { lit, roofVariant } = opts;
+  if (lit && opts.smoke !== false) drawChimneySmoke(c, x, y, opts);
   const roof = ROOFS[roofVariant];
   const light = lit ? 0.35 + 0.65 * clamp(opts.litProgress) : 0;
   const timber = lit ? P.woodMid : '#594351';
@@ -722,11 +767,6 @@ export function drawVillageCottage(c: Ctx, x: number, y: number, opts: CottageOp
     c.scale(1, 0.38);
     glow(c, 20, 92, 72, light * 0.7);
     c.restore();
-    for (let i = 0; i < 4; i++) {
-      const f = phase(time * 0.34 + i / 4 + seed);
-      puff(c, 23 + f * 19 + 2 * Math.sin(f * 12 + seed), -42 - f * 35,
-        0.15 + f * 0.31, (1 - f) * 0.85 * light);
-    }
   }
 
   // Each facade has its own shear, keeping the sills parallel to the eaves.
@@ -958,6 +998,17 @@ export function drawCharmMedallion(c: Ctx, x: number, y: number, radius: number,
   begin(c, 0, badge ? -4 : 0, plaque ? 0.89 : 1);
   charmIcon(c, charmId, time);
   c.restore();
+  if (!plaque && opts.example) {
+    // Tuck the parchment behind the badge so both read as one selectable card.
+    const split = charmId === 'clover_compass' || charmId === 'golden_oar' || charmId === 'twin_windmill'
+      ? opts.example.indexOf(': ') + 1 : 0;
+    box(c, -52.5, 48, 105, split ? 29 : 26, 7, '#DF9249', 2.8);
+    box(c, -51, 49, 102, split ? 25 : 22, 5, '#FFE7A7');
+    line(c, 'M-48 55Q-48 52 -45 52H45Q48 52 48 55', P.cream, 1.8);
+    if (split) drawVectorText(c, opts.example.slice(0, split), 0, 57, 9,
+      charmId === 'golden_oar' ? '#FFF6B4' : charmId === 'twin_windmill' ? '#EDBCFF' : '#B5FFBE', 97);
+    drawVectorText(c, opts.example.slice(split).trim(), 0, split ? 67.5 : 61.5, split ? 10 : 12, WHITE, 97);
+  }
   if (badge) {
     const w = Math.min(99, Math.max(66, badge.length * 12 + 15));
     box(c, -w / 2, 25, w, 25, 12.5, '#673828', 3.3);
@@ -968,16 +1019,84 @@ export function drawCharmMedallion(c: Ctx, x: number, y: number, radius: number,
   c.restore();
 }
 
+/** The fingertip sits at the point being demonstrated. */
+export function drawTutorialHand(c: Ctx, x: number, y: number, scale: number): void {
+  begin(c, x, y, scale);
+  c.rotate(-0.48);
+  shape(c, 'M-6 25V6C-6 -2 6 -2 6 6V18Q13 12 17 20Q24 16 27 24Q37 21 36 32L34 43Q33 48 28 55H1L-18 34C-24 26 -14 20 -6 30Z', P.cream, 3.8);
+  shape(c, 'M-13 35Q15 54 33 32Q31 48 26 53H2Z', '#FFCB8C');
+  line(c, 'M6 18V25M17 20V27M27 24V30', INK, 3);
+  box(c, -1, 51, 33, 12, 5, '#3FAEEB', 3.8);
+  line(c, 'M5 55H20', '#A8F9FF', 2.8);
+  c.restore();
+}
+
+// Shared game sprites keep the diagrams consistent with the actual puzzle.
+// Each vignette fits in a local 240 × 100 illustration area.
+export function drawRuleIllustration(c: Ctx, index: number, x: number, y: number, scale: number) {
+  begin(c, x, y, scale);
+  const bridge = (kind: BridgeOptions['kind'], label: string, x: number, size: number) => {
+    drawCartoonBridge(c, x, 9, 0, { kind, label, scale: size, popScale: 1.18, time: 0.5, visited: false });
+  };
+  if (index === 0) {
+    const bend = 'M-88 18Q-13 44 69 -20';
+    line(c, bend, INK, 42);
+    line(c, bend, P.canalBright, 36);
+    line(c, bend, '#74C5FF', 28);
+    line(c, bend, GOLD, 9);
+    line(c, bend, '#FFFFCD', 4);
+    drawOtterCaptain(c, -62, -4, { scale: 0.91, facing: 1, mood: 'speeding', time: 0, lanternGlow: 1 });
+    drawVectorText(c, '→', 13, 3, 32, P.cream);
+    oval(c, 69, -20, 20, 20, '#FFCC40', 3);
+    oval(c, 69, -20, 13, 13, null, 4, P.cream);
+    drawTutorialHand(c, 69, -20, 0.99);
+    glint(c, 38, -31, 8, WHITE);
+  } else if (index === 1) {
+    bridge('add_coral', '+3', -81, 0.65);
+    drawVectorText(c, '→', -30, 0, 26, GOLD);
+    bridge('mul_windmill', '×2', 19, 0.65);
+    box(c, 63, -12, 55, 35, 16, GOLD, 3);
+    lantern(c, 90, -15, 1, 1);
+    drawVectorText(c, '13+', 90, 10, 23, P.cream, 44);
+  } else if (index === 2) {
+    box(c, -113, -22, 61, 44, 21, '#03789F', 3);
+    line(c, 'M-97 -11L-86 0L-97 11M-79 -11L-68 0L-79 11', '#9AFFFF', 8);
+    bridge('sub_fog', '-3', 0, 0.78);
+    oval(c, 85, 0, 30, 30, P.canalMid, 3);
+    drawDockAnchor(c, 85, 0, 1.4);
+  } else {
+    drawCharmMedallion(c, -64, 0, 41, { style: 'plaque', badge: '', charmId: 'clover_compass', time: 0 });
+    drawVectorText(c, '→', -2, 0, 30, GOLD);
+    begin(c, 64, 2);
+    glow(c, 0, 0, 50, 0.95);
+    shape(c, 'M-33 22L-42 -21L-18 -6L0 -34L18 -6L42 -21L33 22Z', GOLD, 4);
+    shape(c, 'M-29 14L-34 -9L-16 2L0 -21L16 2L34 -9L29 14Z', P.fireflyAmber);
+    box(c, -35, 14, 70, 15, 6, GOLD, 4);
+    line(c, 'M-25 20H-7', '#FFFABD', 4);
+    shape(c, 'M0 -9L10 2L0 14L-10 2Z', P.coralBridge, 3);
+    for (const dx of [-42, 0, 42]) oval(c, dx, dx ? -21 : -34, 5, 5, GOLD, 3);
+    glint(c, 32, -19, 11, WHITE);
+    c.restore();
+  }
+  c.restore();
+}
+
 const BUTTONS = {
+  help:      { base: '#2D9CDB', top: '#7CD4FD', dark: '#19549E' },
   undo:      { base: '#B069F0', top: '#D897FF', dark: '#6736AE' },
   reset:     { base: '#3489F5', top: '#67C9FF', dark: '#2344B5' },
   sound_on:  { base: '#22C77E', top: '#6BE99A', dark: '#107E61' },
   sound_off: { base: '#D86673', top: '#F59990', dark: '#983E5C' },
+  vibrate_on:  { base: '#19BCBD', top: '#67EFF1', dark: '#166386' },
+  vibrate_off: { base: '#D86673', top: '#F59990', dark: '#983E5C' },
   hint:      { base: '#FFB42D', top: GOLD, dark: '#C9611F' },
 };
 
 function buttonIcon(c: Ctx, kind: ButtonOptions['kind'], time: number): void {
   switch (kind) {
+    case 'help':
+      drawVectorText(c, '?', 0, 2, 67, P.cream);
+      break;
     case 'undo':
       shape(c, 'M-28 -10L-6 -28V-17H6C37 -17 37 26 6 26H-7Q-15 26 -15 20Q-15 14 -8 14H6C21 14 21 -5 6 -5H-6V8Z', P.cream, 3.7);
       break;
@@ -991,6 +1110,18 @@ function buttonIcon(c: Ctx, kind: ButtonOptions['kind'], time: number): void {
       const sound = kind === 'sound_on' ? 'M12 -9Q21 0 12 9M20 -17Q36 0 20 17' : 'M12 -8L27 8M27 -8L12 8';
       line(c, sound, INK, 9.3);
       line(c, sound, P.cream, 4.1);
+      break;
+    }
+    case 'vibrate_on':
+    case 'vibrate_off': {
+      box(c, -14, -24, 28, 48, 6, P.cream, 3.7);
+      box(c, -9, -18, 18, 29, 2, INK);
+      line(c, 'M-3 17H3', INK, 3.2);
+      const marks = kind === 'vibrate_on'
+        ? 'M-22 -12L-28 -6L-22 0L-28 6L-22 12M22 -12L28 -6L22 0L28 6L22 12'
+        : 'M-22 20L22 -20';
+      line(c, marks, INK, 9);
+      line(c, marks, P.cream, 4.1);
       break;
     }
     case 'hint':
@@ -1026,8 +1157,12 @@ export function drawComicButton(c: Ctx, x: number, y: number, radius: number, op
 /** (x,y) is the center of the whole panel, including the star track. */
 export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: number, opts: HudOptions): void {
   if (w <= 0 || h <= 0) return;
-  const { score, target, time = 0 } = opts;
-  const progress = clamp(opts.progress ?? score / Math.max(1, target));
+  const { score, target, mastery, star2Score, star3Score, time = 0 } = opts;
+  // Give each stretch goal room even when thresholds are only a few points apart.
+  const stretch = 0.22;
+  const progress = mastery ? clamp(score / target) : (1 - 2 * stretch) * clamp(score / target)
+    + stretch * clamp((score - target) / (star2Score - target))
+    + stretch * clamp((score - star2Score) / (star3Score - star2Score));
   const unit = Math.min(w / 212, h / 136);
   const width = w / unit;
   const left = -width / 2;
@@ -1038,18 +1173,23 @@ export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: n
   box(c, left + 15, -13, width - 30, 78, 22, P.woodMid, 4);
   box(c, left + 19, -11, width - 38, 71, 18, '#FFA536');
   line(c, 'M-6 56H27M36 56H44', GOLD, 2.2);
-  const track = width - 77;
+  const track = width - 69;
   const filled = track * progress;
-  box(c, left + 41, 27, track + 5, 25, 12.5, P.woodDark, 2.8);
+  box(c, left + 29, 27, track + 5, 25, 12.5, P.woodDark, 2.8);
   if (filled > 0) {
-    box(c, left + 44, 30, filled, 19, 10, P.fireflyAmber);
-    box(c, left + 44, 30, filled, 15, 8, '#FFE75D');
-    if (filled > 14) box(c, left + 50, 32, filled - 12, 4, 2, '#FFF8B8');
+    box(c, left + 32, 30, filled, 19, 10, P.fireflyAmber);
+    box(c, left + 32, 30, filled, 15, 8, '#FFE75D');
+    if (filled > 14) box(c, left + 38, 32, filled - 12, 4, 2, '#FFF8B8');
   }
-  star(c, left + 45, 39, 15.4, -0.08);
-  if (progress === 1) glint(c, right - 39, 32, 7 + 2 * Math.sin(time * 5));
+  const goals = mastery ? [target] : [target, star2Score, star3Score];
+  goals.forEach((threshold, i) => {
+    const x = left + 32 + track * (1 - (goals.length - 1 - i) * stretch);
+    star(c, x, 39, 11, 0, score >= threshold);
+  });
+  if (score >= (mastery ? target : star3Score)) glint(c, right - 32, 32, 7 + 2 * Math.sin(time * 5));
 
   // Golden rolled lip, reflected top edge and lantern.
+  if (mastery) box(c, left + 2, -65, width - 4, 86, 42, null, 12, '#FFEF85');
   box(c, left + 2, -65, width - 4, 86, 42, '#AA5127', 4);
   box(c, left + 5, -62, width - 10, 77, 39, '#F5A83D');
   box(c, left + 9, -59, width - 18, 67, 34, GOLD);
@@ -1059,8 +1199,11 @@ export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: n
   const light = opts.lanternGlow ?? 0.55 + progress * 0.4;
   lantern(c, left + 43, -23, 1.81, clamp(light + 0.04 * Math.sin(time * 6)));
   const span = width - 92;
-  const main = span * 0.54;
-  words(c, String(score), left + 72 + main / 2, -23, 55, main - 6);
-  words(c, '/' + target, left + 72 + (span + main) / 2, -19, 36, span - main - 2, '#FFF5C7', '#713C24');
+  const digits = String(score);
+  const main = span * (digits.length >= 4 ? 0.5 : 0.46);
+  const size = Math.min(55, (main - 6) * 2.25 / digits.length);
+  words(c, digits, left + 72 + main / 2, -23, size, main - 6);
+  words(c, '/' + target + (mastery ? '★' : '+'), left + 72 + (span + main) / 2, -20, 36,
+    span - main - 2, mastery ? '#FFFE9C' : '#FFF5C7', '#713C24');
   c.restore();
 }
