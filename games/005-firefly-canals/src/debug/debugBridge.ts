@@ -1,11 +1,20 @@
-import type { CoreState, InteractiveTarget } from '../core/types';
+import type { CoreActionResult, CoreState, InteractiveTarget, Point2D } from '../core/types';
+
+export interface OptimalRoute {
+  edgeIds: string[];
+  score: number;
+  edgeMidpoints: Array<Point2D & { edgeId: string }>;
+  nodePositions: Record<string, Point2D>;
+}
 
 export interface GameDebugBridge {
-  version: string;
-  getState: () => Readonly<CoreState>;
-  getInteractiveTargets: () => InteractiveTarget[];
-  loadLevel: (level: number) => void;
-  resetLevel: () => void;
+  version: '1.0';
+  getState(): Readonly<CoreState>;
+  getInteractiveTargets(): InteractiveTarget[];
+  loadLevel(level: number): void;
+  resetLevel(): void;
+  applyAction(actionId: string): CoreActionResult;
+  getOptimalRoute(): OptimalRoute;
 }
 
 declare global {
