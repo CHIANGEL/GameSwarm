@@ -1,0 +1,1164 @@
+{
+  "generatedAt": "2026-12-28T01:03:43.317Z",
+  "distDir": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/dist",
+  "allPassed": true,
+  "results": [
+    {
+      "viewport": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "hasDebugBridge": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "actionsTakenCount": 8,
+      "initialState": {
+        "level": 1,
+        "maxLevels": 20,
+        "levelName": "Ruby Spark",
+        "status": "playing",
+        "score": 0,
+        "moves": 0,
+        "combo": 0,
+        "elapsedSec": 1.346900001525878,
+        "rows": 5,
+        "cols": 5,
+        "maxSlots": 4,
+        "blocks": [
+          {
+            "id": "0",
+            "color": "red",
+            "r": 1,
+            "c": 1,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              }
+            ],
+            "ammo": 6,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "1",
+            "color": "blue",
+            "r": 2,
+            "c": 3,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              }
+            ],
+            "ammo": 6,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "2",
+            "color": "red",
+            "r": 3,
+            "c": 1,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              }
+            ],
+            "ammo": 5,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          }
+        ],
+        "gates": [
+          {
+            "id": "top",
+            "color": "red",
+            "side": "top",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          },
+          {
+            "id": "bottom",
+            "color": "blue",
+            "side": "bottom",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          }
+        ],
+        "cannons": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "golemVoxels": [
+          {
+            "id": "v0",
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v1",
+            "gx": 1,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v2",
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v3",
+            "gx": 2,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v4",
+            "gx": 3,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v5",
+            "gx": 3,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v6",
+            "gx": 0,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_l",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v7",
+            "gx": 1,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v8",
+            "gx": 2,
+            "gy": 2,
+            "gz": 0,
+            "part": "core",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v9",
+            "gx": 2,
+            "gy": 2,
+            "gz": 1,
+            "part": "core",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v10",
+            "gx": 3,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v11",
+            "gx": 4,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_r",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v12",
+            "gx": 1,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v13",
+            "gx": 2,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v14",
+            "gx": 3,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v15",
+            "gx": 1,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_l",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v16",
+            "gx": 3,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_r",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          }
+        ],
+        "totalVoxels": 17,
+        "remainingVoxels": 17,
+        "exposedColorCounts": {
+          "red": 11,
+          "green": 0,
+          "blue": 2,
+          "amber": 0
+        },
+        "tools": {
+          "undo": 3,
+          "melt": 1,
+          "hint": 2
+        },
+        "hintMove": null,
+        "tutorialActive": true,
+        "canUndo": false
+      },
+      "finalState": {
+        "level": 2,
+        "maxLevels": 20,
+        "levelName": "Twin Crucible",
+        "status": "playing",
+        "score": 245,
+        "moves": 3,
+        "combo": 14,
+        "elapsedSec": 1.5165999999999995,
+        "rows": 5,
+        "cols": 5,
+        "maxSlots": 4,
+        "blocks": [
+          {
+            "id": "2",
+            "color": "blue",
+            "r": 2,
+            "c": 0,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              }
+            ],
+            "ammo": 6,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          }
+        ],
+        "gates": [
+          {
+            "id": "top",
+            "color": "blue",
+            "side": "top",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          },
+          {
+            "id": "bottom",
+            "color": "red",
+            "side": "bottom",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          }
+        ],
+        "cannons": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "golemVoxels": [
+          {
+            "id": "v0",
+            "gx": 2,
+            "gy": 4,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v1",
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v2",
+            "gx": 1,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v3",
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v4",
+            "gx": 2,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v5",
+            "gx": 3,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v6",
+            "gx": 3,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v7",
+            "gx": 0,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_l",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v8",
+            "gx": 0,
+            "gy": 2,
+            "gz": 1,
+            "part": "arm_l",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v9",
+            "gx": 1,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v10",
+            "gx": 2,
+            "gy": 2,
+            "gz": 0,
+            "part": "core",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v11",
+            "gx": 2,
+            "gy": 2,
+            "gz": 1,
+            "part": "core",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v12",
+            "gx": 3,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v13",
+            "gx": 4,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_r",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v14",
+            "gx": 4,
+            "gy": 2,
+            "gz": 1,
+            "part": "arm_r",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v15",
+            "gx": 1,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v16",
+            "gx": 2,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v17",
+            "gx": 3,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v18",
+            "gx": 1,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_l",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v19",
+            "gx": 3,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_r",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          }
+        ],
+        "totalVoxels": 20,
+        "remainingVoxels": 6,
+        "exposedColorCounts": {
+          "red": 0,
+          "green": 0,
+          "blue": 6,
+          "amber": 0
+        },
+        "tools": {
+          "undo": 3,
+          "melt": 1,
+          "hint": 2
+        },
+        "hintMove": null,
+        "tutorialActive": false,
+        "canUndo": true
+      },
+      "passed": true
+    },
+    {
+      "viewport": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "hasDebugBridge": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "actionsTakenCount": 8,
+      "initialState": {
+        "level": 1,
+        "maxLevels": 20,
+        "levelName": "Ruby Spark",
+        "status": "playing",
+        "score": 0,
+        "moves": 0,
+        "combo": 0,
+        "elapsedSec": 1.1666,
+        "rows": 5,
+        "cols": 5,
+        "maxSlots": 4,
+        "blocks": [
+          {
+            "id": "0",
+            "color": "red",
+            "r": 1,
+            "c": 1,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              }
+            ],
+            "ammo": 6,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "1",
+            "color": "blue",
+            "r": 2,
+            "c": 3,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              }
+            ],
+            "ammo": 6,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "2",
+            "color": "red",
+            "r": 3,
+            "c": 1,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              }
+            ],
+            "ammo": 5,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          }
+        ],
+        "gates": [
+          {
+            "id": "top",
+            "color": "red",
+            "side": "top",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          },
+          {
+            "id": "bottom",
+            "color": "blue",
+            "side": "bottom",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          }
+        ],
+        "cannons": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "golemVoxels": [
+          {
+            "id": "v0",
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v1",
+            "gx": 1,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v2",
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v3",
+            "gx": 2,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v4",
+            "gx": 3,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v5",
+            "gx": 3,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v6",
+            "gx": 0,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_l",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v7",
+            "gx": 1,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v8",
+            "gx": 2,
+            "gy": 2,
+            "gz": 0,
+            "part": "core",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v9",
+            "gx": 2,
+            "gy": 2,
+            "gz": 1,
+            "part": "core",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v10",
+            "gx": 3,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v11",
+            "gx": 4,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_r",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v12",
+            "gx": 1,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v13",
+            "gx": 2,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v14",
+            "gx": 3,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v15",
+            "gx": 1,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_l",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v16",
+            "gx": 3,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_r",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          }
+        ],
+        "totalVoxels": 17,
+        "remainingVoxels": 17,
+        "exposedColorCounts": {
+          "red": 11,
+          "green": 0,
+          "blue": 2,
+          "amber": 0
+        },
+        "tools": {
+          "undo": 3,
+          "melt": 1,
+          "hint": 2
+        },
+        "hintMove": null,
+        "tutorialActive": true,
+        "canUndo": false
+      },
+      "finalState": {
+        "level": 2,
+        "maxLevels": 20,
+        "levelName": "Twin Crucible",
+        "status": "playing",
+        "score": 198,
+        "moves": 3,
+        "combo": 12,
+        "elapsedSec": 1.2666999999999993,
+        "rows": 5,
+        "cols": 5,
+        "maxSlots": 4,
+        "blocks": [
+          {
+            "id": "2",
+            "color": "blue",
+            "r": 2,
+            "c": 0,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              }
+            ],
+            "ammo": 6,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          }
+        ],
+        "gates": [
+          {
+            "id": "top",
+            "color": "blue",
+            "side": "top",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          },
+          {
+            "id": "bottom",
+            "color": "red",
+            "side": "bottom",
+            "start": 1,
+            "span": 3,
+            "locked": false
+          }
+        ],
+        "cannons": [
+          null,
+          null,
+          {
+            "id": "cannon-3",
+            "slotIndex": 2,
+            "color": "red",
+            "ammo": 2,
+            "maxAmmo": 4,
+            "fireCooldown": 0.05670000000000037,
+            "state": "firing",
+            "chargeProgress": 1,
+            "sourceGateId": "bottom",
+            "lastTargetVoxelId": "v19"
+          },
+          null
+        ],
+        "golemVoxels": [
+          {
+            "id": "v0",
+            "gx": 2,
+            "gy": 4,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v1",
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v2",
+            "gx": 1,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v3",
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v4",
+            "gx": 2,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v5",
+            "gx": 3,
+            "gy": 3,
+            "gz": 0,
+            "part": "head",
+            "color": "red",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v6",
+            "gx": 3,
+            "gy": 3,
+            "gz": 1,
+            "part": "head",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v7",
+            "gx": 0,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_l",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v8",
+            "gx": 0,
+            "gy": 2,
+            "gz": 1,
+            "part": "arm_l",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v9",
+            "gx": 1,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v10",
+            "gx": 2,
+            "gy": 2,
+            "gz": 0,
+            "part": "core",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v11",
+            "gx": 2,
+            "gy": 2,
+            "gz": 1,
+            "part": "core",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v12",
+            "gx": 3,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v13",
+            "gx": 4,
+            "gy": 2,
+            "gz": 0,
+            "part": "arm_r",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v14",
+            "gx": 4,
+            "gy": 2,
+            "gz": 1,
+            "part": "arm_r",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v15",
+            "gx": 1,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v16",
+            "gx": 2,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v17",
+            "gx": 3,
+            "gy": 1,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "id": "v18",
+            "gx": 1,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_l",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "id": "v19",
+            "gx": 3,
+            "gy": 0,
+            "gz": 0,
+            "part": "leg_r",
+            "color": "red",
+            "alive": false,
+            "hp": 0
+          }
+        ],
+        "totalVoxels": 20,
+        "remainingVoxels": 8,
+        "exposedColorCounts": {
+          "red": 2,
+          "green": 0,
+          "blue": 6,
+          "amber": 0
+        },
+        "tools": {
+          "undo": 3,
+          "melt": 1,
+          "hint": 2
+        },
+        "hintMove": null,
+        "tutorialActive": false,
+        "canUndo": true
+      },
+      "passed": true
+    }
+  ]
+}
