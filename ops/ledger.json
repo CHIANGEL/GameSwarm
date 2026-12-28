@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T00:25:18Z",
+  "updated_at": "2026-12-28T00:32:18Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -115,6 +115,16 @@
       "branch": "game/001-alchemy-cannon-jam",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam",
       "sublead_session_id": "orca_session_id:41262f13-0a4c-4bd6-97b6-4bc94d399647"
+    },
+    {
+      "slug": "005-firefly-canals",
+      "title": "Firefly Canals",
+      "path": "games/005-firefly-canals",
+      "brief": "ideation/pitches/005-firefly-canals/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-28T00:32:18Z"
     }
   ]
 }

@@ -1,7 +1,7 @@
 # Greenlight 立项书：`005-firefly-canals` — Firefly Canals（萤河灯船 · 欧美卡通版）
 
 - **Candidate ID**: `C005`
-- **Greenlight Status**: `PENDING_REVIEW`（需创始人明确批准为 `APPROVED` 后方可下发开发）
+- **Greenlight Status**: `APPROVED`（2026-12-28 创始人已批准立项，保留每 3 夜三选一木牌护符构筑，已下发至独立工作区 `game/005-firefly-canals`）
 - **综合立项分**: **27 / 30**（目标平台空缺 `5/5` 满分！· 防抄袭 `5` · H5程序化 `5` · 3秒易懂 `4` · 爽感上限 `4` · 海外变现 `4`）
 - **交互式图文评审版**: [pitch.html](pitch.html)
 - **AI 欧美卡通概念资产**: [key_art.jpg](assets/key_art.jpg) · [mockup_gameplay.jpg](assets/mockup_gameplay.jpg) · [asset_sheet.jpg](assets/asset_sheet.jpg)
