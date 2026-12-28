@@ -16,13 +16,14 @@ function boardKey(s: CoreState): string {
   return key;
 }
 
-function searchKey(s: CoreState): string {
+function searchKey(engine: Engine): string {
+  const s = engine.state;
   let key = boardKey(s) + '/';
   for (const cannon of s.cannons) {
     key += cannon ? cannon.color + cannon.ammo + ':' + cannon.fireCooldown + '/' : '-';
   }
   for (const voxel of s.golemVoxels) key += voxel.alive ? '1' : '0';
-  return key;
+  return key + '/' + engine.exposureOrderKey();
 }
 
 function slides(s: CoreState): Choice[] {
@@ -63,7 +64,7 @@ function search(start: Engine, maxNodes: number, maxSlides: number) {
   function dfs(engine: Engine, spare: number): boolean {
     const s = engine.state;
     if (s.status !== 'playing') return s.status === 'won';
-    const key = searchKey(s);
+    const key = searchKey(engine);
     if ((visited.get(key) ?? -1) >= spare) return false;
     visited.set(key, spare);
     if (++nodes > maxNodes) return false;
@@ -133,9 +134,16 @@ export function simulateMonteCarlo(levelDef: LevelDef, runs = 500, seed = 42) {
         if (!choices.length) {
           const candidates = slides(s);
           choices = candidates.filter(move => {
-            const board = game.fork();
-            board.move(move);
-            return exits(board.state).length > 0;
+            // A setup slide can only change its own anchor. No need to fork
+            // the entire sculpture to check whether this opens a gate.
+            const block = s.blocks.find(b => b.id === move.blockId)!;
+            const { r, c } = block;
+            block.r = move.targetR;
+            block.c = move.targetC;
+            const open = exits(s).length > 0;
+            block.r = r;
+            block.c = c;
+            return open;
           });
           if (!choices.length) choices = candidates;
         }
@@ -153,7 +161,7 @@ export function simulateMonteCarlo(levelDef: LevelDef, runs = 500, seed = 42) {
       const move = choices[cutoffs.findIndex(cutoff => cutoff > draw)];
       if (!move.gateId) shifts++;
       game.move(move);
-      game.advance();
+      game.settleForSearch();
     }
     if (s.status === 'won') wins++;
     if (s.status === 'lost') jams++;

@@ -1,7 +1,7 @@
 import type { HapticsLogEntry } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
 import type { GameSimulation } from '../core/simulation';
-import type { CoreState, InteractiveTarget } from '../core/types';
+import type { CoreState, InteractiveTarget, Voxel3DStats } from '../core/types';
 import type { CanvasRenderer } from '../render/canvasRenderer';
 
 export interface GameTelemetry {
@@ -15,6 +15,7 @@ export interface GameTelemetry {
   undoCount: number;
   totalActions: number;
   firstRewardSec: number | null;
+  webglActive: boolean;
   audioUnlocked: boolean;
   hapticsEnabled: boolean;
   muted: boolean;
@@ -25,6 +26,8 @@ interface Diagnostics {
   getAudioLog: () => AudioLogEntry[];
   getTelemetry: () => GameTelemetry;
   setHapticsEnabled: (enabled: boolean) => void;
+  setTurntableAngle: (rad: number, pauseAutoSec?: number) => void;
+  setAutoRotate: (enabled: boolean) => void;
 }
 
 export interface GameDebugBridge extends Diagnostics {
@@ -34,6 +37,9 @@ export interface GameDebugBridge extends Diagnostics {
   getControls: () => InteractiveTarget[];
   loadLevel: (level: number) => void;
   resetLevel: () => void;
+  getTurntableAngle: () => number;
+  get3DVoxelStats: () => Voxel3DStats;
+  getStageRect: () => { x: number; y: number; w: number; h: number };
 }
 
 declare global {
@@ -47,21 +53,23 @@ function targets(sim: GameSimulation, renderer: CanvasRenderer) {
   const controls = renderer.getControls();
   if (renderer.selecting) return controls.filter(b => b.id.startsWith('level:'));
   if (state.status !== 'playing') {
-    const primary = state.status === 'lost' ? 'ui:retry' : state.level === state.maxLevels ? 'ui:levels' : 'ui:next';
+    const finale = state.level === state.maxLevels || renderer.justCompletedAll;
+    const primary = state.status === 'lost' ? 'ui:retry' : finale ? 'ui:levels' : 'ui:next';
     return controls.filter(b => b.id === 'ui:skip' || b.id === primary);
   }
 
-  const ready: InteractiveTarget[] = [], drains: InteractiveTarget[] = [], slides: InteractiveTarget[] = [];
+  const ready: InteractiveTarget[] = [], turn: InteractiveTarget[] = [];
+  const drains: InteractiveTarget[] = [], slides: InteractiveTarget[] = [];
   for (const b of state.blocks) {
     if (b.iceCount || b.draining) continue;
     if (state.cannons.includes(null) && sim.findDrainPath(b.id)) {
-      const group = state.exposedColorCounts[b.color] ? ready : drains;
+      const group = state.frontFacingColorCounts[b.color] ? ready : state.exposedColorCounts[b.color] ? turn : drains;
       group.push(renderer.blockTarget(b));
     } else if (sim.getReachablePositions(b.id).length > 1) {
       slides.push(renderer.blockTarget(b));
     }
   }
-  const moves = [...ready, ...drains, ...slides];
+  const moves = [...ready, ...turn, ...drains, ...slides];
   if (moves.length) return moves;
   if (!state.blocks.length) return controls.filter(b => b.id === 'ui:fast');
   return controls.filter(b => (b.id === 'tool:undo' && state.canUndo)
@@ -83,5 +91,12 @@ export function attachDebugBridge(sim: GameSimulation, renderer: CanvasRenderer,
     getControls: () => onScreen(renderer.getControls()),
     loadLevel,
     resetLevel: () => loadLevel(sim.getState().level),
+    getTurntableAngle: () => sim.getTurntableAngle(),
+    get3DVoxelStats: () => sim.get3DVoxelStats(),
+    getStageRect: () => {
+      const { left, top } = canvas.getBoundingClientRect();
+      const { x, y, w, h } = renderer.stageRect;
+      return { x: x + left, y: y + top, w, h };
+    },
   };
 }

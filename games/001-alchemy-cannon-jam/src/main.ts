@@ -48,6 +48,7 @@ function getTelemetry(): GameTelemetry {
   return {
     ...actions, firstRewardSec, sampleCount, p50FrameMs: percentile(0.5), p95FrameMs: percentile(0.95),
     fpsEstimate: elapsed ? 1000 * sampleCount / elapsed : 0,
+    webglActive: renderer.isWebGLActive(),
     audioUnlocked: audio.isUnlocked(), hapticsEnabled: haptics.isEnabled(), muted: audio.isMuted(),
   };
 }
@@ -82,6 +83,7 @@ function playEvents(events: SimEvent[], tap: boolean) {
           bestScore: Math.max(old?.bestScore ?? 0, ev.score),
           bestMoves: Math.min(old?.bestMoves ?? state.moves, state.moves),
         };
+        renderer.justCompletedAll = !old && Object.keys(renderer.records).length === state.maxLevels;
         try { localStorage.setItem(saveKey, JSON.stringify(renderer.records)); } catch { /* Session only. */ }
         break;
       }
@@ -105,14 +107,17 @@ interface Press {
   y: number;
   button?: string;
   block?: BoardBlock;
+  turn?: { timeMs: number; speed: number; interval: number };
   anchor: Position;
   moved: boolean;
 }
 let press: Press | undefined;
 let fastForward = false;
+let spin = 0;
 
 function release() {
   const id = press?.pointer;
+  if (press?.turn && state.status === 'playing') sim.rotateTurntableBy(0);
   press = undefined;
   renderer.drag = undefined;
   renderer.pressed = '';
@@ -123,22 +128,29 @@ function syncSimulation(dt = 0, reset = false, tap = false) {
   const events = sim.drainEvents();
   state = sim.getState();
   if (reset) renderer.reset(state);
-  if (state.status !== 'playing' && renderer.drag) release();
+  if (reset || state.status !== 'playing' || renderer.selecting) spin = 0;
+  if (state.status !== 'playing' && (renderer.drag || press?.turn)) release();
   playEvents(events, tap);
   renderer.update(state, dt, events);
+}
+
+function redraw(reset = false) {
+  syncSimulation(0, reset);
+  renderer.render(audio.isMuted(), haptics.isEnabled());
 }
 
 function loadLevel(level: number) {
   release();
   fastForward = false;
   sim.reset(level);
-  syncSimulation(0, true);
-  renderer.render(audio.isMuted(), haptics.isEnabled());
+  redraw(true);
 }
 
 function action(id: string) {
   actions.totalActions++;
-  if (id !== 'ui:haptics' && (id.startsWith('ui:') || id.startsWith('level:'))) haptics.trigger('tap');
+  if (id !== 'ui:haptics' && id !== 'ui:autorotate' && (id.startsWith('ui:') || id.startsWith('level:'))) {
+    haptics.trigger('tap');
+  }
   if (id.startsWith('level:')) return loadLevel(Number(id.slice(6)));
   if (id === 'ui:next') return loadLevel(state.level === state.maxLevels ? 1 : state.level + 1);
   if (id === 'ui:retry') return loadLevel(state.level);
@@ -162,6 +174,7 @@ function action(id: string) {
       return;
     }
     if (id.startsWith('tool:')) audio.playToolUse();
+    if (id === 'ui:autorotate') spin = 0;
     if (id === 'tool:hint') renderer.pulseHint();
     if (id === 'tool:undo') {
       actions.undoCount++;
@@ -182,6 +195,44 @@ function pointerPosition(e: PointerEvent) {
   return { x, y, outside: isOutsideViewport(x, y, rect) };
 }
 
+function onStage(x: number, y: number) {
+  const r = renderer.stageRect;
+  return state.status === 'playing' && !renderer.selecting && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+}
+
+function turnTo(p: Press, x: number, y: number, timeMs: number) {
+  if (!p.turn) return;
+  const angle = (x - p.x) * 0.011;
+  if (angle) sim.rotateTurntableBy(angle);
+  if (y !== p.y) renderer.adjustPitch((y - p.y) * 0.8 / renderer.stageRect.h);
+  // Smooth movement over 40 ms. Allow one input interval for a release
+  // at the same coordinates, even on devices delivering sparse events.
+  const elapsed = Math.max(1, timeMs - p.turn.timeMs);
+  if (x === p.x && y === p.y) {
+    const hold = Math.max(0, elapsed - Math.min(210, p.turn.interval));
+    p.turn.speed *= elapsed > 280 ? 0 : Math.exp(-hold / 40);
+  } else {
+    p.turn.speed += (angle * 1000 / elapsed - p.turn.speed) * (1 - Math.exp(-elapsed / 40));
+    p.turn.interval = elapsed;
+  }
+  p.turn.timeMs = timeMs;
+  p.x = x;
+  p.y = y;
+}
+
+function advanceTurntable(dt: number) {
+  if (press?.turn) {
+    // A long hold pauses the platter without changing the user's auto-rotate setting.
+    if (state.autoRotateResumeIn <= dt) sim.rotateTurntableBy(0);
+  } else if (spin) {
+    // Integrate the exponential exactly. Only direct manipulation resets the 1.8 s timer.
+    const damping = 5.5;
+    const next = spin * Math.exp(-damping * dt);
+    sim.setTurntableAngle(sim.getTurntableAngle() + (spin - next) / damping);
+    spin = Math.abs(next) < 0.01 ? 0 : next;
+  }
+}
+
 canvas.addEventListener('pointerdown', e => {
   if (press || !e.isPrimary || e.button !== 0) return;
   audio.unlock();
@@ -192,8 +243,9 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   const block = button ? undefined : renderer.blockAt(x, y);
+  const turning = !button && !block && onStage(x, y);
   if (button && !renderer.enabled(button.id)) return;
-  if (!button && (!block || block.draining)) return;
+  if (!button && !turning && (!block || block.draining)) return;
   if (block?.iceCount) {
     renderer.knock(block);
     audio.playIceBlocked();
@@ -206,6 +258,11 @@ canvas.addEventListener('pointerdown', e => {
     anchor: { r: block?.r ?? 0, c: block?.c ?? 0 },
   };
   if (button) renderer.pressed = button.id;
+  if (turning) {
+    spin = 0;
+    sim.rotateTurntableBy(0);
+    press.turn = { timeMs: e.timeStamp, speed: 0, interval: 0 };
+  }
   if (block) {
     const reachable = sim.getReachablePositions(block.id);
     renderer.drag = { id: block.id, r: block.r, c: block.c, reachable, gateId: sim.findDrainPath(block.id)?.gateId };
@@ -274,18 +331,26 @@ canvas.addEventListener('pointermove', e => {
   const { x, y } = pos;
   if (press?.pointer === e.pointerId) {
     if (press.button) renderer.pressed = renderer.controlAt(x, y)?.id === press.button ? press.button : '';
+    else if (press.turn) turnTo(press, x, y, e.timeStamp);
     else dragTo(press, pos);
   } else if (!press && e.pointerType === 'mouse') {
     const b = renderer.blockAt(x, y);
     const control = renderer.controlAt(x, y);
     canvas.style.cursor = control ? (renderer.enabled(control.id) ? 'pointer' : 'default')
-      : b ? (b.iceCount ? 'pointer' : 'grab') : 'default';
+      : b?.iceCount ? 'pointer' : b || onStage(x, y) ? 'grab' : 'default';
   }
 });
 canvas.addEventListener('pointerup', e => {
   if (press?.pointer !== e.pointerId) return;
   // Capture can deliver a release outside the canvas without a final move.
   const pos = pointerPosition(e);
+  if (press.turn) {
+    turnTo(press, pos.x, pos.y, e.timeStamp);
+    const speed = press.turn.speed;
+    spin = Math.abs(speed) < 0.05 ? 0 : Math.max(-8, Math.min(8, speed));
+    release();
+    return;
+  }
   if (pos.outside) {
     if (press.block) misstep();
     release();
@@ -315,6 +380,7 @@ for (const name of ['pointercancel', 'lostpointercapture'] as const) {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 function autoMute() {
   release();
+  spin = 0;
   audio.setAutoMuted(true);
   haptics.setAutoSuspended(true);
 }
@@ -336,18 +402,27 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('resize', () => {
   release();
+  spin = 0;
   renderer.resize();
-  syncSimulation();
-  renderer.render(audio.isMuted(), haptics.isEnabled());
+  redraw();
 });
 syncMute();
-syncSimulation();
-renderer.render(audio.isMuted(), haptics.isEnabled());
+redraw();
 attachDebugBridge(sim, renderer, canvas, loadLevel, {
   getHapticsLog: () => haptics.getLog(),
   getAudioLog: () => audio.getAudioLog(),
   getTelemetry,
   setHapticsEnabled: enabled => haptics.setEnabled(enabled),
+  setTurntableAngle: (rad, pauseAutoSec) => {
+    spin = 0;
+    sim.setTurntableAngle(rad, pauseAutoSec);
+    redraw();
+  },
+  setAutoRotate: enabled => {
+    spin = 0;
+    sim.setAutoRotate(enabled);
+    redraw();
+  },
 });
 
 function loop(now: number) {
@@ -359,7 +434,11 @@ function loop(now: number) {
   const dt = Math.min(Math.max(raw / 1000, 0), 0.05);
   lastTime = now;
   if (!document.hidden) {
-    if (!renderer.selecting) sim.tick(fastForward && !state.blocks.length ? dt * 2 : dt);
+    if (!renderer.selecting && state.status === 'playing') {
+      advanceTurntable(dt);
+      const fast = fastForward && !state.blocks.length && !press?.turn && !state.autoRotateResumeIn;
+      sim.tick(fast ? dt * 2 : dt);
+    }
     syncSimulation(dt);
     renderer.render(audio.isMuted(), haptics.isEnabled());
   }

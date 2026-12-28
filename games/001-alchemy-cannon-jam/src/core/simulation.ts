@@ -2,10 +2,10 @@ import { drainPath, matchingGate, reachable, smartSlide } from './board';
 import { getLevel, LEVELS } from './levels';
 import { copyState, Engine } from './rules';
 import { computeHintMove } from './solver';
-import type { BoardBlock, CoreActionResult, CoreState, DrainPath, HintMove, Position, SimEvent } from './types';
+import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, HintMove, Position, SimEvent, Voxel3DStats } from './types';
 
 export function railTemporarilyFull(s: Readonly<CoreState>): boolean {
-  return !s.cannons.includes(null) && s.cannons.some(c => c && c.state !== 'waiting');
+  return !s.cannons.includes(null) && (s.needsRotate || s.cannons.some(c => c && c.state !== 'waiting'));
 }
 
 /** Preview and application share gate priority and the same board-order tie break. */
@@ -20,7 +20,7 @@ export function meltTarget(s: Readonly<CoreState>): { gateId: string } | { block
 
 export class GameSimulation {
   private engine: Engine;
-  private readonly history: { state: CoreState; action: 'move' | 'melt' }[] = [];
+  private readonly history: { engine: Engine; action: 'move' | 'melt' }[] = [];
   private readonly events: SimEvent[] = [];
 
   constructor(level = 1, maxLevels = LEVELS.length) {
@@ -58,6 +58,35 @@ export class GameSimulation {
     return { ...this.engine.state.exposedColorCounts };
   }
 
+  getTurntableAngle(): number {
+    return this.engine.state.turntableAngle;
+  }
+
+  setTurntableAngle(rad: number, pauseAutoSec = 0): void {
+    this.engine.setTurntableAngle(rad, pauseAutoSec);
+  }
+
+  rotateTurntableBy(deltaRad: number): void {
+    this.setTurntableAngle(this.getTurntableAngle() + deltaRad, 1.8);
+  }
+
+  setAutoRotate(enabled: boolean): void {
+    this.engine.state.autoRotate = enabled;
+  }
+
+  getTargetableVoxels(theta = this.getTurntableAngle(), color?: AlchemyColor) {
+    return this.engine.getTargetableVoxels(theta, color).map(v => ({ ...v }));
+  }
+
+  get3DVoxelStats(): Voxel3DStats {
+    const s = this.engine.state;
+    return {
+      total: s.totalVoxels, remaining: s.remainingVoxels,
+      exposedByColor: { ...s.exposedColorCounts }, frontFacingByColor: { ...s.frontFacingColorCounts },
+      turntableAngle: s.turntableAngle, autoRotate: s.autoRotate, needsRotate: s.needsRotate,
+    };
+  }
+
   getReachablePositions(blockId: string): Position[] {
     const s = this.engine.state;
     const block = s.blocks.find(b => b.id === blockId);
@@ -82,23 +111,27 @@ export class GameSimulation {
   private snapshot(action: 'move' | 'melt') {
     const s = this.engine.state;
     if (!s.tools.undo) return;
-    this.history.push({ state: copyState(s), action });
+    this.history.push({ engine: this.engine.fork(this.events), action });
     if (this.history.length > s.tools.undo) this.history.shift();
     s.canUndo = true;
   }
 
   private undo(): boolean {
-    const { tools, hintsUsed, undosUsed } = this.engine.state;
+    const { tools, hintsUsed, undosUsed, autoRotate, turntableAngle, autoRotateResumeIn } = this.engine.state;
     if (!tools.undo || !this.history.length) return false;
-    const { state: previous, action } = this.history.pop()!;
+    const { engine, action } = this.history.pop()!;
+    const previous = engine.state;
     // Hints and Undos remain spent. A reverted Melt restores its charge and usage.
     previous.tools = { ...tools, undo: tools.undo - 1, melt: tools.melt + (action === 'melt' ? 1 : 0) };
     previous.hintsUsed = hintsUsed;
     previous.undosUsed = undosUsed + 1;
     previous.canUndo = previous.tools.undo > 0 && this.history.length > 0;
+    // Preserve the player's latest turntable preference and viewing angle across undo.
+    previous.autoRotate = autoRotate;
     // This exact board may already have a paid hint. Its snapshot is still valid.
     this.events.length = 0;
-    this.engine = new Engine(previous, this.events);
+    this.engine = engine;
+    this.engine.setTurntableAngle(turntableAngle, autoRotateResumeIn);
     return true;
   }
 
@@ -168,6 +201,10 @@ export class GameSimulation {
     }
     if (actionId === 'tool:undo') return result(this.undo());
     if (before.status !== 'playing') return result(false);
+    if (actionId === 'ui:autorotate') {
+      this.setAutoRotate(!before.autoRotate);
+      return result(true);
+    }
     if (actionId === 'tool:melt') return result(this.melt());
     if (actionId === 'tool:hint') {
       if (before.hintMove) return result(true);

@@ -48,7 +48,10 @@ export interface GolemVoxel {
   color: AlchemyColor;
   alive: boolean;
   hp: number;
-  part: 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r' | 'core';
+  depthFromSurface: number;
+  layer: number;
+  part: 'head' | 'torso' | 'arm_l' | 'arm_r' | 'leg_l' | 'leg_r' | 'core' | 'ear' | 'accent' | 'base';
+  accent?: 'eye' | 'nose' | 'cheek' | 'cherry' | 'flame' | 'sprinkle' | 'bill' | null;
 }
 
 type VoxelHit = { voxelId: string; color: AlchemyColor; gx: number; gy: number; gz: number };
@@ -68,6 +71,9 @@ export type SimEvent =
 export interface LevelDef {
   level: number;
   name: string;
+  sculptureTheme: 'corgi' | 'cupcake' | 'sundae' | 'pineapple' | 'cake' | 'duck' | 'dino' | 'luckycat';
+  bounds3d: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+  fireInterval: number;
   rows: number;
   cols: number;
   maxSlots: number;
@@ -82,6 +88,14 @@ export interface CoreState {
   level: number;
   maxLevels: number;
   levelName: string;
+  sculptureTheme: LevelDef['sculptureTheme'];
+  bounds3d: LevelDef['bounds3d'];
+  fireInterval: number;
+  turntableAngle: number;
+  autoRotate: boolean;
+  autoRotateSpeed: number;
+  autoRotateResumeIn: number;
+  needsRotate: boolean;
   status: GameStatus;
   score: number;
   moves: number;
@@ -105,10 +119,21 @@ export interface CoreState {
   totalVoxels: number;
   remainingVoxels: number;
   exposedColorCounts: Record<AlchemyColor, number>;
+  frontFacingColorCounts: Record<AlchemyColor, number>;
   tools: LevelDef['tools'];
   hintMove: HintMove | null;
   tutorialActive: boolean;
   canUndo: boolean;
+}
+
+export interface Voxel3DStats {
+  total: number;
+  remaining: number;
+  exposedByColor: Record<AlchemyColor, number>;
+  frontFacingByColor: Record<AlchemyColor, number>;
+  turntableAngle: number;
+  autoRotate: boolean;
+  needsRotate: boolean;
 }
 
 export interface InteractiveTarget {

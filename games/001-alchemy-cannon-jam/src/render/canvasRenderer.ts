@@ -4,8 +4,9 @@ import type { BoardBlock, BoardGate, CoreState, InteractiveTarget, Position, Sim
 import { CAFE, ALCHEMY_PALETTE as palette, type ThemeColorKey } from './theme';
 import {
   drawRoundedRect, drawAlchemyLabel, drawAlchemyRune, drawCrystalTile, drawIceOverlay,
-  drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon, drawIsoVoxel,
+  drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon,
 } from './primitives';
+import { VoxelStage3D } from './voxelStage3d';
 import { VfxPool } from './particles';
 
 type Ctx = CanvasRenderingContext2D;
@@ -75,7 +76,7 @@ function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number, paint: Pai
   fill(ctx, paint, edge, width);
 }
 
-// Reuse the fixed silhouettes across frames and level changes.
+// Reuse the vector icons across frames and level changes.
 const paths = new Map<string, Path2D>();
 function shape(ctx: Ctx, data: string, paint: Paint | null, edge?: Paint, width = 1) {
   let path = paths.get(data);
@@ -133,34 +134,36 @@ function label(ctx: Ctx, text: string, x: number, y: number, height: number, pai
 
 function layout(w: number, h: number) {
   const portrait = w / h < 1.05;
-  const hud = Math.min(84, h * (portrait ? 0.115 : 0.149), portrait ? w * 0.205 : 84);
-  const dock = Math.max(46, Math.min(w * 0.216, (h - hud) * (portrait ? 0.107 : 0.152), 98));
-  const bottom = h - dock;
-  const toolD = Math.min(w * 0.21, Math.max(44, dock * 0.8));
-  const field = bottom - hud;
+  const hud = Math.min(64, h * (portrait ? 0.069 : 0.098), w * 0.16);
+  const dock = Math.min(w * 0.21, h * (portrait ? 0.088 : 0.132), 98);
+  const toolD = Math.min(w * 0.205, dock * 0.79);
+  const field = h - dock - hud;
   const span = Math.min(w, (h - hud) * 2.14);
   const left = (w - span) / 2;
-  const size = portrait ? Math.min(w * 0.784, field * 0.447) : Math.min(span * 0.39, field * 0.811);
-  const board = point(portrait ? w / 2 : left + span * 0.25, portrait ? bottom - size * 0.594 : hud + field / 2);
-  const step = portrait ? Math.min(w * 0.216, field * 0.126) : Math.min(span * 0.1, field * 0.226);
-  const rail = portrait ? point(board.x, board.y - size * 0.56 - step * 0.977)
-    : point(left + span * 0.567, board.y);
+  const size = portrait ? Math.min(w * 0.69, field * 0.303) : Math.min(span * 0.32, field * 0.81);
+  const board = point(portrait ? w / 2 : left + span * 0.196,
+    portrait ? h - dock - size * 0.585 : hud + field / 2);
+  const step = portrait ? Math.min(w * 0.214, field * 0.1) : Math.min(span * 0.084, field * 0.218);
+  const rail = portrait ? point(board.x, board.y - size * 0.56 - step * 0.79)
+    : point(left + span * 0.46, board.y);
   const slots = Array.from({ length: 4 }, (_, i) => {
     const d = (i - 1.5) * step;
     return point(rail.x + (portrait ? d : 0), rail.y + (portrait ? 0 : d));
   });
-  const stageH = portrait ? Math.min(rail.y - hud - step * 0.54, w * 0.73) : field * 0.94;
-  const stageW = portrait ? w * 0.67 : span * 0.37;
-  const hero = point(portrait ? w * 0.518 : left + span * 0.803, portrait
-    ? (hud + rail.y - step * 0.54) / 2 : hud + field * 0.5);
-  const toyScale = Math.min(stageW / 245, stageH / 240);
+  const stageH = portrait ? rail.y - hud - step * 0.51 : h - hud - dock * 0.66;
+  const stageW = portrait ? w : span * 0.484;
+  const stageRect = { x: portrait ? 0 : left + span * 0.51, y: hud, w: stageW, h: stageH };
+  const chip = Math.min(stageW / 10.6, stageH * 0.078, portrait ? 34 : 48);
+  const footer = portrait ? chip * 1.37 : 0;
+  const hero = point(stageRect.x + stageW / 2, hud + (stageH - footer) / 2);
+  const toyScale = Math.min(stageW / 245, (stageH - footer) / 240);
   const modalScale = Math.min(w / 366, h / 370, 1.23);
   const modal = point(w / 2, h / 2);
   const hudWidth = Math.min(w - Math.min(w * 0.05, hud * 0.8), portrait ? 640 : 1320);
   const hudY = hud * (portrait ? 0.59 : 0.5);
-  const hudHeight = hud * (portrait ? 0.68 : 0.75);
+  const hudHeight = hud * (portrait ? 0.66 : 0.72);
   return { w, h, portrait, hud, hudWidth, hudY, hudHeight, dock, toolD, step, size, board, rail, slots,
-    hero, stageW, stageH, toyScale, modal, modalScale };
+    hero, stageW, stageH, stageRect, chip, footer, toyScale, modal, modalScale };
 }
 type Layout = ReturnType<typeof layout>;
 
@@ -173,7 +176,7 @@ function enabled(s: State, id: string) {
   }
 }
 
-function controls(l: Layout, s: State, selecting: boolean, revealing = false) {
+function controls(l: Layout, s: State, selecting: boolean, revealing = false, justCompletedAll = false) {
   const { w, h, hudWidth, hudY, hudHeight, portrait, modal, modalScale: k, dock, board, toolD } = l;
   const buttons: Control[] = [];
   function add(id: string, name: string, x: number, y: number, w: number, h = w, round = false) {
@@ -200,6 +203,9 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false) {
     orb('ui:mute', 'Sound', end - gap * 2, hudY, d);
     orb('ui:haptics', 'Haptics', end - gap, hudY, d);
     orb('ui:retry', 'Restart', end, hudY, d);
+    const dial = Math.min(portrait ? 46 : 58, l.stageH * 0.18);
+    orb('ui:autorotate', s.autoRotate ? 'Pause rotation' : 'Resume rotation',
+      l.stageRect.x + l.stageW - dial * 0.8, l.hud + dial * 0.83, dial);
     orb('tool:undo', 'Undo', board.x - toolD * 1.47, h - dock * 0.54, toolD);
     orb('tool:melt', 'Melt', board.x, h - dock * 0.54, toolD);
     orb('tool:hint', 'Hint', board.x + toolD * 1.47, h - dock * 0.54, toolD);
@@ -207,9 +213,9 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false) {
   } else {
     const y = modal.y + 98 * k;
     if (s.status === 'won') {
-      const finale = s.level === s.maxLevels;
+      const finale = justCompletedAll || s.level === s.maxLevels;
       add(finale ? 'ui:levels' : 'ui:next', finale ? 'Level Select' : 'Next Level', modal.x, modal.y + 59 * k, 245 * k, 49 * k);
-      add(finale ? 'ui:next' : 'ui:retry', finale ? 'Play Again' : 'Replay', modal.x, modal.y + 115 * k, 195 * k, 42 * k);
+      add(finale ? 'ui:next' : 'ui:retry', finale ? (s.level === s.maxLevels ? 'Play Again' : 'Next Level') : 'Replay', modal.x, modal.y + 115 * k, 195 * k, 42 * k);
     } else {
       add('ui:retry', 'Retry', modal.x + (s.canUndo ? 72 : 0) * k, y, (s.canUndo ? 130 : 218) * k, 52 * k);
       if (s.canUndo) add('tool:undo', 'Undo', modal.x - 72 * k, y, 130 * k, 52 * k);
@@ -217,432 +223,6 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false) {
   }
   return buttons;
 }
-
-// Each logical x/y stack gets one permanent socket in the toy. Redistribute
-// the stacks (never their depth or exposure) along the chapter's silhouette.
-const silhouettes = [
-  { top: -23, bottom: 48, span: 143, rows: [4, 5, 4] },       // Cupcake frosting
-  { top: -17, bottom: 55, span: 149, rows: [6, 6, 5, 3] },    // Tapering glass
-  { top: -19, bottom: 45, span: 144, rows: [5, 5, 5, 5] },    // Flat cake tier
-  { top: -16, bottom: 60, span: 116, rows: [3, 5, 6, 5, 3] }, // Duck chest
-  { top: -14, bottom: 53, span: 111, rows: [4, 6, 6, 5, 3] }, // Dino belly
-];
-
-function statue(state: State) {
-  const voxels = state.golemVoxels;
-  const chapter = Math.floor((state.level - 1) / 4);
-  const { top, bottom, span, rows } = silhouettes[chapter];
-  const bases = voxels.filter(v => v.gz === 0).sort((a, b) => b.gy - a.gy || a.gx - b.gx);
-  const total = rows.reduce((sum, w) => sum + w, 0);
-  let weight = 0, next = 0;
-  const sockets = new Map<string, Point>();
-  const key = (v: State['golemVoxels'][number]) => v.gx + ',' + v.gy;
-  for (const [row, ratio] of rows.entries()) {
-    weight += ratio;
-    const end = Math.round(bases.length * weight / total);
-    const count = end - next;
-    for (let i = 0; i < count; i++) {
-      sockets.set(key(bases[next++]), point(i - (count - 1) / 2, row));
-    }
-  }
-
-  const front = voxels.map(v => voxels.findIndex(a => a.gx === v.gx && a.gy === v.gy && a.gz === v.gz + 1));
-  // Seat each stack flush at the outer surface. Deeper fillings recede into
-  // the body, including where neighboring stacks have different heights.
-  const depth = voxels.map((_, i) => {
-    let d = 0;
-    while (front[i] >= 0) { d++; i = front[i]; }
-    return d;
-  });
-  const points = new Map<string, Point>();
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const [i, v] of voxels.entries()) {
-    const slot = sockets.get(key(v))!;
-    const x = slot.x * 0.96 + depth[i] * 0.23;
-    // The outer stacks follow the curve of the animal's belly. The hit
-    // positions use the same projected centers as the visible sprites.
-    const curve = chapter >= 3 ? slot.x * slot.x * 0.031 : 0;
-    const y = slot.y * 0.94 + slot.x * 0.08 - depth[i] * 0.2 - curve;
-    x0 = Math.min(x0, x - 0.48);
-    x1 = Math.max(x1, x + 0.93);
-    y0 = Math.min(y0, y - 0.94);
-    y1 = Math.max(y1, y + 0.54);
-    points.set(v.id, point(x, y));
-  }
-  const width = span / (x1 - x0), height = (bottom - top) / (y1 - y0);
-  for (const p of points.values()) {
-    p.x = (p.x - (x0 + x1) / 2) * width;
-    p.y = (p.y - y0) * height + top;
-  }
-  const order = voxels.map((_, i) => i).sort((i, j) => {
-    const a = voxels[i], b = voxels[j];
-    const pa = sockets.get(key(a))!, pb = sockets.get(key(b))!;
-    return depth[j] - depth[i] || pb.y - pa.y || pa.x - pb.x;
-  });
-  return { chapter, order, front, points, width, height };
-}
-
-// Draw the foreground lip over the lowest bevel, keeping the hit area clear.
-function toyRim(ctx: Ctx, chapter: number) {
-  if (chapter === 0) {
-    shape(ctx, 'M-71 38Q-44 48 0 46Q44 48 71 38L69 48Q63 58 51 53Q43 69 31 57Q18 67 6 59Q-9 72 -23 57Q-38 68 -48 55Q-68 62 -71 38Z',
-      gradient(ctx, 41, 24, white, '#FFE6AF'), '#BD713E', 1.35);
-    sprinkles(ctx, 52, 10);
-  } else if (chapter === 1) {
-    shape(ctx, 'M-77 17Q-63 51 0 52Q63 51 77 17Q59 64 0 63Q-59 64 -77 17Z',
-      gradient(ctx, 42, 22, '#FFFFF4', '#FFB4B9'), '#BD6473', 1.5);
-    shape(ctx, 'M-48 47Q-33 54 -18 55M-12 56H-6', null, white, 2);
-  } else if (chapter === 2) {
-    for (let i = -5; i <= 5; i++) {
-      circle(ctx, i * 13.5, 45, 7, '#FFF9E7', '#C37650', 1.2);
-      circle(ctx, i * 13.5 - 1, 43, 3, i % 2 ? '#FF91A6' : '#FFC459');
-    }
-  } else if (chapter === 3) {
-    // Fold the wing tips over the side bevels, then overlap the last row with foam.
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side, 1);
-      shape(ctx, 'M65 -4Q48 4 51 14Q48 26 58 29Q64 32 74 27',
-        gradient(ctx, -4, 33, '#FFF39A', '#FFBF23'), '#CC711D', 1.6);
-      shape(ctx, 'M56 9Q53 15 57 18', null, '#FFFBD5', 2.2);
-      ctx.restore();
-    }
-    shape(ctx, 'M-55 49Q-47 35 -36 46Q-24 44 -21 54Q-9 48 -3 56Q7 50 16 55Q26 40 37 48Q45 37 55 48Q45 70 0 69Q-42 70 -55 49Z',
-      gradient(ctx, 48, 22, white, '#B7EDFF', '#72C2F9'), '#61B2DE', 1.2);
-    for (const [x, y, r] of [[-52,42,11],[-39,53,9],[-26,61,7],[19,63,6],[38,54,12],[50,39,7]]) {
-      circle(ctx, x, y, r, gradient(ctx, y - r, r * 2, white, '#69C7FB'), '#479EDB', 1.2);
-      circle(ctx, x - r * 0.3, y - r * 0.3, r * 0.27, white);
-    }
-  } else {
-    shape(ctx, 'M-50 29Q-40 47 0 49Q40 47 50 29Q38 60 0 60Q-38 60 -50 29Z',
-      gradient(ctx, 44, 16, '#FFFFCD', '#FFD878'), '#619653', 1.2);
-    shape(ctx, 'M-24 48Q-16 51 -5 52M1 52H6', null, white, 1.9);
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side, 1);
-      shape(ctx, 'M66 -3Q47 5 50 19Q57 31 69 16',
-        gradient(ctx, 0, 24, '#ACF497', '#44C28D'), '#297B60', 1.7);
-      shape(ctx, 'M54 13Q54 9 59 6', null, '#EAFFBD', 2);
-      oval(ctx, 48, 50, 20, 15, gradient(ctx, 34, 30, '#BEF996', '#42B78D'), '#297B60', 1.8);
-      shape(ctx, 'M36 44Q40 39 47 39', null, '#E9FFB9', 2.3);
-      for (const x of [38, 48, 58]) oval(ctx, x, 58, 4, 5, '#FFF1B4', '#619653', 1);
-      ctx.restore();
-    }
-  }
-}
-
-// Project the three facets of the isometric primitive onto a shallower, front-facing grid.
-// Rasterize each material once at display resolution, then reuse it across the whole statue.
-function voxelSprite(color: ThemeColorKey, exposed: boolean, cracked: boolean, resolution: number) {
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = Math.ceil(resolution * 2);
-  const c = tile.getContext('2d', { willReadFrequently: true })!;
-  c.scale(tile.width / 2, tile.height / 2);
-  c.translate(1, 1);
-  function facet(a: number, b: number, d: number, e: number, path: string) {
-    c.save();
-    c.transform(a / 48, b / 48, d / 48, e / 48, 0, 0);
-    c.clip(new Path2D(path));
-    drawIsoVoxel(c, 0, 0, 100, color, { exposed, cracked });
-    c.restore();
-  }
-  facet(0.96, -0.33, 0, 0.94, 'M-52 -28L1 -1V52H-52Z');
-  facet(0.45, 0.07, 0, 0.94, 'M-0.5 -1L52 -28V52H-0.5Z');
-  facet(0.705, -0.13, 0.51, 0.54, 'M-52 -52H52V-25L0 1L-52 -25Z');
-  return tile;
-}
-
-function doily(ctx: Ctx) {
-  ctx.save();
-  ctx.translate(0, 79);
-  oval(ctx, 3, 13, 111, 23, '#BD733126');
-  oval(ctx, 5, 10, 107, 22, '#BF762B33');
-  const cloud = 'M-99 -9Q-96 -25 -68 -22Q-53 -34 -30 -26Q-9 -39 15 -29Q35 -34 53 -24Q78 -28 85 -18Q109 -18 108 -5C125 3 112 20 95 18Q84 32 60 25Q45 37 22 29Q-4 41 -24 29Q-54 36 -65 24Q-90 28 -96 16C-118 15 -121 -5 -99 -9Z';
-  shape(ctx, cloud, gradient(ctx, -28, 64, '#FFF2BC', '#FFE3AC', '#EDB478'), '#C4804C', 1.8);
-  ctx.translate(0, -3);
-  shape(ctx, cloud, gradient(ctx, -22, 55, '#FFF5D9', '#FFFDF9', '#FFE7B9'), '#E8AE76', 1.25);
-  for (let i = -3; i <= 3; i++) {
-    oval(ctx, i * 28, 23 - i * i * 1.3, 6, 1.8, '#FFFEF8');
-  }
-  oval(ctx, 2, 0, 86, 18, '#D087436B');
-  ctx.restore();
-}
-
-function cherry(ctx: Ctx, x: number, y: number, scale: number) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  shape(ctx, 'M0 -7Q1 -23 13 -24', null, '#734627', 2.8);
-  shape(ctx, 'M4 -18Q-15 -34 -24 -21Q-12 -10 4 -18Z',
-    gradient(ctx, -26, 11, '#CCF664', '#50B646'), '#51722D', 1.65);
-  shape(ctx, 'M-18 -22L-4 -19', null, '#F1FF9C', 1.4);
-  circle(ctx, 0, 0, 14, gradient(ctx, -14, 27, '#FFAB99', '#FF3D56', '#C5243E'), '#93293B', 1.8);
-  oval(ctx, -6, -6, 4, 2.9, white);
-  circle(ctx, 0, -9, 1.5, cream);
-  shape(ctx, 'M0 10Q7 10 10 4', null, '#FF7E72', 1.8);
-  ctx.restore();
-}
-
-function sprinkles(ctx: Ctx, y: number, spacing = 13) {
-  for (let i = -4; i <= 4; i++) {
-    ctx.save();
-    ctx.translate(i * spacing, y + 3.5 * Math.sin(i * 2.2));
-    ctx.rotate(Math.sin(i * 2.6 + 1));
-    const color = palette[colors[(i + 5) % 4]];
-    box(ctx, -4, -1.7, 8, 3.4, 2, color.main, color.dark, 0.8);
-    box(ctx, -2.5, -1.4, 3, 1, 0.5, white);
-    ctx.restore();
-  }
-}
-
-function eyesAndCheeks(ctx: Ctx, t: number, smile: boolean, spacing = 28) {
-  const blink = 1 - Math.max(0, Math.cos(t * 1.49 - 3.7)) ** 145;
-  for (const side of [-1, 1]) {
-    const x = spacing * side;
-    oval(ctx, x + side * 10, 10, 10, 5.1, '#FF8990');
-    oval(ctx, x + side * 10 - 3, 8.4, 3, 1.2, '#FFCDCA');
-    if (smile || blink < 0.2) {
-      ctx.beginPath();
-      ctx.moveTo(x - 7, 1);
-      ctx.quadraticCurveTo(x, -10, x + 7, 1);
-      stroke(ctx, ink, 4);
-    } else {
-      ctx.save();
-      ctx.translate(x, -1);
-      ctx.scale(1, blink);
-      box(ctx, -7.6, -9, 15.2, 18.5, 6.8, gradient(ctx, -9, 19, '#37202A', '#542C22', '#995336'), '#542618', 1.6);
-      circle(ctx, -2.4, -4, 3.3, white);
-      circle(ctx, 3.4, 2.7, 1.7, '#FFF1BF');
-      ctx.restore();
-    }
-  }
-}
-
-function smile(ctx: Ctx, tooth = false) {
-  shape(ctx, 'M-12 3Q0 7 12 3Q10 18 0 18Q-10 18 -12 3Z', ink, ink, 2);
-  shape(ctx, 'M-7 12Q-1 7 7 12Q0 22 -7 12', '#FF8390');
-  if (tooth) shape(ctx, 'M2 5L9 4Q8 12 6 12Q4 12 2 5', white);
-}
-
-function cupcake(ctx: Ctx, t: number) {
-  // Pleated liner, with a little vanilla rim behind the fruit cubes.
-  shape(ctx, 'M-77 -4L-63 73Q0 99 63 73L77 -4Z',
-    gradient(ctx, 0, 88, '#CE6C2A', '#FFCB65', '#EE9138'), '#A1522B', 2);
-  for (let i = -5; i <= 5; i++) {
-    const x = i * 11.5, y = 85 - 0.43 * i * i;
-    ctx.beginPath();
-    ctx.moveTo(i * 14 - 6, 0);
-    ctx.lineTo(x - 5.6, y - 1);
-    ctx.quadraticCurveTo(x, y + 5, x + 5.6, y - 1);
-    ctx.lineTo(i * 14 + 6, 0);
-    fill(ctx, gradient(ctx, 10, 73, '#D68238', i % 2 ? '#FFD86D' : '#FFED97', '#F9B553'), '#C77431', 1.4);
-  }
-  oval(ctx, 0, -2, 81, 22, cream, '#C5793F', 1.5);
-  ctx.save();
-  shape(ctx, 'M-64 1Q-66 -22 -40 -27Q-30 -47 0 -45Q35 -45 44 -27Q66 -21 65 1Q54 13 38 6Q16 17 -6 8Q-31 17 -45 7Q-57 11 -64 1Z',
-    gradient(ctx, -38, 50, '#EAA956', '#FFF1C5', white), '#BC6938', 1.8);
-  for (const side of [-1, 1]) {
-    const x = side * 53;
-    box(ctx, x - 12, -25, 24, 22, 7, gradient(ctx, -25, 22, '#FFAD39', '#FFF4D6'), '#B75B2A', 1.7);
-    box(ctx, x - 10, -15, 20, 12, 5, cream, '#C98846', 1.4);
-    box(ctx, x - 4, -9, 1.6, 5, 1, '#D89954');
-    box(ctx, x + 3, -9, 1.6, 5, 1, '#D89954');
-  }
-  ctx.translate(-3, -61);
-  // Stepped ears, inset pink tiles and a boxy caramel head.
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.scale(side, 1);
-    shape(ctx, 'M25 -16V-32H35V-43H46V-53H59L67 -48V-8L59 -2H42Z',
-      gradient(ctx, -53, 47, '#FFCC6E', '#EC8833'), '#923E21', 2);
-    shape(ctx, 'M25 -15V-31H35V-42H46V-52H58V-7Z', '#FFB858', '#A84F24', 1.4);
-    shape(ctx, 'M34 -14V-28H43V-38H53V-7Z', '#FF93A2', '#D86551', 1.5);
-    shape(ctx, 'M46 -36H51V-19H39V-26H46Z', '#FFC2CB');
-    shape(ctx, 'M47 -50H56M37 -40H43', null, '#FFF1A8', 2.4);
-    ctx.restore();
-  }
-  shape(ctx, 'M-57 -17L-45 -23V-29L-34 -35H44L56 -30V-23L66 -17V18L53 30H-48L-57 23Z',
-    gradient(ctx, -30, 58, '#FFCA69', '#ED882D', '#CE6329'), '#8F4326', 2);
-  shape(ctx, 'M-57 -16H-46V-28H44V-16H54V23L44 31H-47L-57 22Z',
-    gradient(ctx, -28, 59, '#FFCF6B', '#FFAA46', '#F18332'), '#A95323', 1.6);
-  shape(ctx, 'M-46 -28L-35 -34H44L54 -29L44 -27Z', '#FFE797');
-  shape(ctx, 'M-46 -24H-35M-53 -13H-48M32 -23H41V-16', null, '#FFE6A6', 3);
-  shape(ctx, 'M54 6L66 0V19L53 30H-48L-58 22V5H-39V10H-18V0H-9V-28H8V0H17V10H39V6Z',
-    gradient(ctx, -26, 54, '#FFFDF4', '#FFF5DF', '#FFD698'), '#BD722F', 1.1);
-  shape(ctx, 'M54 7L65 2V18L54 28Z', '#E7A258');
-  shape(ctx, 'M-45 8V21H-33M-33 12V26M-17 15V25M47 8V23M33 12V25M17 15V25', null, '#DE9B5A88', 1);
-  box(ctx, -44, -11, 11, 6, 3, '#FFEAAD');
-  box(ctx, 33, -11, 11, 6, 3, '#FFEAAD');
-  eyesAndCheeks(ctx, t, false, 27);
-  box(ctx, -8, 11, 16, 15, 7, '#FF758B', ink, 1.9);
-  shape(ctx, 'M0 15V21', null, '#CB4552', 1.6);
-  shape(ctx, 'M-20 9Q-19 1 0 1Q19 1 20 9Q21 21 10 20Q4 20 0 16Q-5 21 -12 20Q-22 20 -20 9Z',
-    gradient(ctx, 0, 21, white, '#FFF2D6'), '#BC6B2D', 1.6);
-  shape(ctx, 'M-14 16Q-7 21 0 15Q8 21 14 16M0 14V9', null, ink, 2.1);
-  box(ctx, -9, 0, 18, 10, 4, '#3D2525', ink, 1);
-  box(ctx, -6.5, 1.5, 7, 2.2, 1.1, '#A97158');
-  for (let i = 0; i < 2; i++) {
-    const w = 16 - i * 5;
-    box(ctx, -w, -37 - i * 8, w * 2, 11, 3, gradient(ctx, -37 - i * 8, 11, white, '#FFE4B7'), '#D29158', 1.4);
-  }
-  cherry(ctx, 1, -46, 0.47);
-  ctx.restore();
-}
-
-function sundae(ctx: Ctx, t: number) {
-  oval(ctx, 0, 80, 52, 10, '#F7B2AF', '#AD6043', 1.9);
-  oval(ctx, 0, 77, 51, 9, '#FFF9ED', '#D2826B', 1.3);
-  box(ctx, -18, 60, 36, 20, 6, '#FFCCD0', '#B9614B', 1.7);
-  const bowl = 'M-85 -6Q-77 71 0 73Q77 71 85 -6Z';
-  shape(ctx, bowl, gradient(ctx, -6, 80, '#F691A9', '#FFCEC2', '#FFF5E5'), '#AB5241', 2);
-  ctx.save();
-  ctx.clip(paths.get(bowl)!);
-  for (let i = -5; i <= 5; i++) {
-    ctx.beginPath();
-    ctx.moveTo(i * 17, 4);
-    ctx.lineTo(i * 10, 75);
-    stroke(ctx, i % 2 ? '#FF80A0' : white, 10);
-  }
-  shape(ctx, 'M-72 15Q-61 48 -36 54M49 49Q68 32 71 16', null, '#FFFEEDB8', 4);
-  ctx.restore();
-  oval(ctx, 0, -7, 89, 19, '#D4F5F2', '#AE5745', 2);
-  ctx.save();
-  ctx.translate(-55, -76);
-  ctx.rotate(-0.48);
-  box(ctx, -14, -36, 28, 79, 4, gradient(ctx, -36, 78, '#FFE099', '#DD842D'), '#964820', 2);
-  ctx.clip();
-  for (let i = -4; i <= 4; i++) {
-    ctx.beginPath();
-    ctx.moveTo(-14, i * 13 - 13);
-    ctx.lineTo(14, i * 13 + 13);
-    ctx.moveTo(14, i * 13 - 13);
-    ctx.lineTo(-14, i * 13 + 13);
-    stroke(ctx, '#C7782D', 1.7);
-  }
-  ctx.restore();
-  oval(ctx, -48, -31, 34, 30, gradient(ctx, -60, 58, '#D6FFAC', '#60D6A4'), '#6FA066', 2);
-  oval(ctx, 48, -29, 35, 33, gradient(ctx, -62, 65, '#EFC2FF', '#A08AEA'), '#A75D9A', 2);
-  shape(ctx, 'M-57 -28C-68 -110 59 -113 57 -28Q47 -6 0 -10Q-50 -8 -57 -28Z',
-    gradient(ctx, -91, 70, '#FFFBDD', '#FFF6D2', '#FFB37D'), '#B86647', 2);
-  shape(ctx, 'M-55 -53Q-44 -91 0 -91Q41 -91 54 -57Q48 -64 43 -52Q37 -44 34 -60Q27 -70 15 -64Q4 -55 -1 -66Q-7 -71 -17 -68Q-35 -59 -40 -63Q-46 -63 -49 -52Q-52 -46 -55 -53Z',
-    gradient(ctx, -91, 43, '#FFA8BC', '#FF5871'), '#D54256', 1.5);
-  sprinkles(ctx, -73, 9.5);
-  cherry(ctx, -2, -93, 0.94);
-  ctx.save();
-  ctx.translate(0, -47);
-  eyesAndCheeks(ctx, t, false, 24);
-  smile(ctx);
-  ctx.restore();
-}
-
-function cake(ctx: Ctx, t: number) {
-  oval(ctx, 0, 81, 50, 9, '#FFE2B7', '#B47550', 1.7);
-  shape(ctx, 'M-18 55Q-14 77 -39 80Q0 91 39 80Q14 77 18 55Z',
-    gradient(ctx, 60, 25, '#E3AE75', white), '#C58A5C', 1.6);
-  oval(ctx, 0, 52, 93, 16, '#FFF7E2', '#AC6B47', 2);
-  for (let i = -5; i <= 5; i++) {
-    circle(ctx, i * 16, 60 - i * i * 0.45, 9, cream, '#C58259', 1.3);
-  }
-  oval(ctx, 0, 49, 94, 15, white, border, 2);
-  box(ctx, -75, -66, 150, 118, 18, gradient(ctx, -64, 110, '#FFE8A4', '#FFB069'), '#B76C47', 2);
-  for (const y of [-28, 7, 37]) box(ctx, -75, y, 150, 10, 5, '#FF97A3', '#C5505B', 1.6);
-  shape(ctx, 'M-77 -69C-72 -91 73 -91 77 -69V-44Q72 -34 66 -42V-57Q61 -63 55 -55Q50 -48 43 -56Q41 -65 32 -63Q24 -59 16 -63Q9 -66 6 -56Q0 -44 -6 -56Q-7 -67 -17 -62Q-33 -56 -42 -62Q-49 -61 -50 -57Q-58 -43 -64 -54Q-72 -53 -70 -43Q-76 -35 -77 -44Z',
-    gradient(ctx, -84, 42, '#FFFFFF', '#FFF5D7', '#FFE3BA'), '#BF7651', 1.7);
-  sprinkles(ctx, -69);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(side * 31, -78);
-    box(ctx, -6, -20, 12, 22, 2, side > 0 ? '#67C6FF' : '#FF637D', inkSoft, 1.5);
-    shape(ctx, 'M-4 -12L4 -17M-4 -4L4 -9', null, white, 3);
-    const flame = 1 + 0.08 * Math.sin(t * 11 + side);
-    ctx.scale(1, flame);
-    glow(ctx, 0, -30, 20, '#FFB619B3');
-    shape(ctx, 'M0 -21Q-13 -22 0 -39Q13 -22 0 -21Z', '#FFD23B', '#EB7816', 1.7);
-    oval(ctx, 0, -26, 2.8, 4.7, '#FFFFDD');
-    ctx.restore();
-  }
-  ctx.save();
-  ctx.translate(0, -47);
-  eyesAndCheeks(ctx, t, true);
-  smile(ctx);
-  ctx.restore();
-}
-
-function duck(ctx: Ctx, t: number) {
-  const yellow = gradient(ctx, -91, 105, '#FFF586', '#FFDA39', '#FF9B20');
-  const edge = '#AD541E';
-  oval(ctx, 0, 23, 76, 55, gradient(ctx, -24, 98, '#FFCF34', '#FFE875', '#FF9B20'), edge, 2);
-  oval(ctx, 0, 24, 63, 45, gradient(ctx, -21, 90, '#FFC54C', '#FFF6AE', '#FFDF68'));
-  shape(ctx, 'M-24 -81Q-51 -115 -16 -101C-27 -135 7 -113 8 -97Q32 -116 21 -81Z', yellow, edge, 2);
-  shape(ctx, 'M-44 -22C-88 -46 -58 -94 -3 -94C54 -94 80 -46 47 -25Q31 -11 -44 -22Z',
-    gradient(ctx, -94, 76, '#FFF691', '#FFDF39', '#FFAA2A'), edge, 2.2);
-  shape(ctx, 'M-40 -78Q-32 -86 -17 -86M-47 -71L-46 -72', null, '#FFFDE4', 4);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.scale(side, 1);
-    ctx.translate(70, 8);
-    ctx.rotate(0.08 * Math.sin(t * 4));
-    shape(ctx, 'M-5 -15Q16 -23 28 -29Q42 -34 31 -13Q42 -12 31 1Q39 7 23 15Q3 27 -8 15Z',
-      gradient(ctx, -29, 54, '#FFFAB1', '#FFBF22'), edge, 2);
-    shape(ctx, 'M19 -14L27 -19M19 -3L27 -8', null, '#F59818', 2);
-    ctx.restore();
-  }
-  ctx.save();
-  ctx.translate(-2, -62);
-  eyesAndCheeks(ctx, t, false, 28);
-  shape(ctx, 'M-17 13Q0 36 18 12Z', '#FD8735', '#943B20', 2);
-  shape(ctx, 'M-19 8Q-10 6 -7 2Q-2 -2 6 1Q9 5 18 8Q25 14 16 16Q0 19 -17 16Q-25 15 -19 8Z',
-    gradient(ctx, 0, 17, '#FFC042', '#FF7618'), '#A04417', 1.9);
-  shape(ctx, 'M-11 9L-4 5', null, '#FFF1A2', 2.8);
-  ctx.restore();
-  for (const [x, y, r] of [[-75,50,19], [-57,66,18], [-34,76,11], [-82,75,10], [62,62,24],
-    [38,76,12], [85,68,11], [92,43,8], [-99,30,7], [90,-46,9], [-79,-64,6]]) {
-    const cy = y + Math.sin(t * 2 + x) * 2;
-    circle(ctx, x, cy, r, gradient(ctx, cy - r, r * 2, '#FCFFFF', '#A7E5FF', '#68B9FC'), '#519ECC', 1.4);
-    circle(ctx, x - r * 0.34, cy - r * 0.38, r * 0.24, white);
-    circle(ctx, x + r * 0.29, cy + r * 0.48, r * 0.13, '#FFFDF2');
-  }
-}
-
-function dino(ctx: Ctx, t: number) {
-  const pillow = 'M-87 48Q-85 40 -63 44Q0 29 66 44Q99 37 88 59Q102 89 70 82Q0 99 -69 82Q-101 90 -86 61Z';
-  shape(ctx, pillow, gradient(ctx, 33, 60, '#A4D560', '#DDF28C', '#8AC76A'), '#53853D', 2);
-  ctx.save();
-  ctx.clip(paths.get(pillow)!);
-  ctx.fillStyle = '#FFFED964';
-  for (let i = -4; i <= 4; i++) ctx.fillRect(i * 21, 35, 10, 57);
-  for (let i = 0; i < 3; i++) ctx.fillRect(-94, 30 + i * 20, 185, 10);
-  ctx.restore();
-  const green = gradient(ctx, -94, 121, '#BEF67D', '#71DC98', '#37B79B');
-  const edge = '#30785C';
-  shape(ctx, 'M44 -3Q87 20 105 -16C115 53 70 65 38 49Z', green, edge, 2);
-  for (const [x, y, a] of [[-24,-86,-0.46], [4,-92,0.08], [32,-84,0.51], [54,-63,0.98],
-    [63,-38,1.3], [69,-11,1.6], [79,6,1]]) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(a + 0.035 * Math.sin(t * 2 + x));
-    shape(ctx, 'M-17 2Q-8 -30 2 -25Q11 -23 17 3Z',
-      gradient(ctx, -25, 26, '#FFCB98', '#FB758A'), '#C35543', 1.8);
-    shape(ctx, 'M-6 -14L-2 -19', null, cream, 2.5);
-    ctx.restore();
-  }
-  oval(ctx, 0, 4, 75, 62, green, edge, 2);
-  oval(ctx, 0, 18, 60, 42, gradient(ctx, -20, 78, '#EDB654', '#FFF9BC', '#FFDE86'), '#58AD66', 1.6);
-  shape(ctx, 'M-69 -42Q-76 -94 -15 -96C48 -104 68 -76 58 -18H-34Q-62 -19 -69 -42Z', green, edge, 2.2);
-  for (const [x, y, r] of [[-23,-84,4],[-10,-87,3],[35,-69,4],[47,-60,3],[45,-73,2]]) {
-    circle(ctx, x, y, r, '#40B98A');
-  }
-  shape(ctx, 'M-58 -69Q-53 -79 -41 -82', null, '#FFFFC0', 3);
-  ctx.save();
-  ctx.translate(-9, -63);
-  oval(ctx, -2, 18, 45, 19, gradient(ctx, 0, 33, '#FFF7CA', '#FDDB73'), '#5DAD5B', 1.3);
-  eyesAndCheeks(ctx, t, false, 32);
-  for (const side of [-1, 1]) oval(ctx, side * 5, -3, 1.6, 2.4, '#28684D');
-  smile(ctx, true);
-  ctx.restore();
-}
-
-const toys = [cupcake, sundae, cake, duck, dino];
 
 function grain(ctx: Ctx, x: number, y: number, w: number, h: number, rows: number) {
   for (let i = 0; i < rows; i++) {
@@ -733,6 +313,12 @@ const candies: Record<string, [string, string, string]> = {
   'tool:hint': ['#C084FC', '#A855F7', '#7430A8'],
 };
 
+// Use an actual path for ↻ on fontless webviews.
+function turnArrow(ctx: Ctx, paint: string) {
+  shape(ctx, 'M14 3A14 14 0 1 1 10 -10', null, paint, 4.5);
+  shape(ctx, 'M13 -17L15 -6L4 -8Z', paint, paint, 1.6);
+}
+
 function icon(ctx: Ctx, id: string, disabled: boolean) {
   const cocoa = '#99562E';
   switch (id) {
@@ -745,6 +331,14 @@ function icon(ctx: Ctx, id: string, disabled: boolean) {
       box(ctx, -4.6, -10, 9.2, 15.5, 1, cream);
       circle(ctx, 0, 9, 1.6, cream);
       shape(ctx, 'M11 -6Q15 0 11 6M15 -9Q21 0 15 9M-11 -6Q-15 0 -11 6M-15 -9Q-21 0 -15 9', null, cocoa, 2.5);
+      break;
+    case 'ui:autorotate':
+      box(ctx, -10, -12, 7, 24, 2.5, cocoa);
+      box(ctx, 3, -12, 7, 24, 2.5, cocoa);
+      break;
+    case 'ui:resume':
+      turnArrow(ctx, cocoa);
+      shape(ctx, 'M-4 -6L6 0L-4 6Z', cocoa, cocoa, 1.5);
       break;
     case 'ui:retry':
       shape(ctx, 'M4 -10A11.2 11.2 0 1 0 11 1', null, cocoa, 4.5);
@@ -898,7 +492,8 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
     const off = (b.id === 'ui:mute' && muted) || (b.id === 'ui:haptics' && !haptics);
     const inactive = !enabled(s, b.id);
     if (inactive) ctx.globalAlpha = 0.64;
-    orb(ctx, b, b.id === pressed, off || inactive, count);
+    const button = b.id === 'ui:autorotate' && !s.autoRotate ? { ...b, id: 'ui:resume' } : b;
+    orb(ctx, button, b.id === pressed, off || inactive, count);
     ctx.globalAlpha = 1;
     if (!inactive && b.id === 'tool:melt' && s.gates.some(g => g.locked)) {
       drawKeyBadge(ctx, b.x - b.radius * 0.66, b.y - b.radius * 0.62, b.radius * 0.38);
@@ -912,10 +507,10 @@ function progressLine(ctx: Ctx, text: string, y: number, height: number) {
   star(ctx, width / 2, y, height * 0.64);
 }
 
-function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], selecting: boolean, records: Records, pressed: string) {
+function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], selecting: boolean, records: Records, pressed: string, justCompletedAll: boolean) {
   const { w, h, modal, modalScale: k } = l;
   const won = s.status === 'won';
-  const finale = won && s.level === s.maxLevels;
+  const finale = won && (justCompletedAll || s.level === s.maxLevels);
   // Save loading validates level IDs and stars. Replays update the same key.
   const wins = Object.values(records);
   const clearedCount = wins.length;
@@ -1087,18 +682,24 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
   for (const [i, c] of s.cannons.entries()) {
     if (c?.chargeProgress !== 1) continue;
     const waiting = c.state === 'waiting';
+    const turn = waiting && s.exposedColorCounts[c.color] > 0;
     const p = slots[i];
     const mid = (start + end) / 2;
     const x = portrait ? p.x : board.x - mid;
     const y = portrait ? board.y + mid : p.y;
-    const u = Math.min(step * 0.0104, 1.19);
+    const u = Math.min(step * 0.0116, portrait ? 1 : Math.abs(end - start) / 55, 1.19);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(0.08);
     ctx.scale(u, u);
     box(ctx, -27, -11, 54, 24, 8, '#C17026', '#984A21', 1.6);
     box(ctx, -27, -12, 54, 22, 8, gradient(ctx, -12, 23, '#FFF69E', '#FFC038'), '#C17026', 1.5);
-    drawAlchemyLabel(ctx, waiting ? 'WAIT' : '100%', 0, -1, 13.4, waiting ? ink : white, waiting ? undefined : ink);
+    if (turn) {
+      label(ctx, 'TURN', 6, -1, 12, ink, 34);
+      ctx.translate(-18, -1);
+      ctx.scale(0.37, 0.37);
+      turnArrow(ctx, ink);
+    } else drawAlchemyLabel(ctx, waiting ? 'WAIT' : '100%', 0, -1, 13.4, waiting ? ink : white, waiting ? undefined : ink);
     ctx.restore();
   }
 }
@@ -1215,15 +816,19 @@ function socket(ctx: Ctx, p: Point, step: number) {
 
 function colorChips(ctx: Ctx, l: Layout, s: State, danger: number) {
   const exposed = colors.filter(c => s.exposedColorCounts[c]);
-  const unit = l.portrait ? Math.min(l.stageH / 4.84, l.w * 0.079) : Math.min(l.stageW / 10.6, l.dock * 0.48);
+  const unit = l.chip;
   for (const [i, c] of exposed.entries()) {
     const p = palette[c];
     const offset = i - (exposed.length - 1) / 2;
-    const x = l.portrait ? l.w * 0.115 : l.hero.x + offset * (danger ? 2.44 : 2.27) * unit;
-    const y = l.portrait ? l.hero.y + offset * (danger ? 1.42 : 1.26) * unit : l.h - l.dock * 0.73;
+    const x = l.hero.x + offset * 2.45 * unit;
+    const y = l.hud + l.stageH + (l.portrait ? -l.footer / 2 : l.dock * 0.29);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(unit / 40, unit / 40);
+    if (s.frontFacingColorCounts[c]) {
+      box(ctx, -45, -25, 90, 50, 25, '#FFE941', '#E68D0A', 2.5);
+      box(ctx, -43, -23, 86, 46, 23, '#FFF8B7', '#FFF976', 2);
+    }
     if (danger) {
       const r = 2.3 + 2.7 * danger;
       box(ctx, -40 - r, -20 - r, 80 + r * 2, 40 + r * 2, 24 + r, '#FFDE53', '#EF6234', 3);
@@ -1258,17 +863,15 @@ export class CanvasRenderer {
   private hintStart = 0;
   private waitStart = -Infinity;
   private frost?: { id: string; time: number };
-  private readonly sprites = new Map<string, HTMLCanvasElement>();
+  justCompletedAll = false;
+  private readonly stage = new VoxelStage3D();
   private readonly vfx = new VfxPool();
   private readonly motion = new Map<string, Position>();
   private scoreBadge?: { time: number; points: number };
   private readonly barrels = Array.from({ length: 4 }, () => ({ angle: 0, kick: 0 }));
   private readonly draining: Array<{ block: BoardBlock; start: Position; end: Position; age: number }> = [];
   private l!: Layout;
-  private model!: ReturnType<typeof statue>;
-  private origin!: Point;
   private time = 0;
-  private shake = 0;
   private dpr = 1;
   private buttons: Control[] = [];
   drag?: DragView;
@@ -1277,7 +880,6 @@ export class CanvasRenderer {
   readonly records: Records = {};
 
   constructor(private canvas: HTMLCanvasElement, private state: State) {
-    // Match the backing store of the static, tile and sprite canvases.
     const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
     if (!ctx) throw new Error('2D Canvas context unavailable');
     this.ctx = ctx;
@@ -1293,10 +895,11 @@ export class CanvasRenderer {
     this.canvas.height = this.staticCache.height = Math.ceil(this.l.h * this.dpr);
     this.boardLayer.width = this.boardLayer.height = Math.ceil(this.l.size * 1.22 * this.dpr);
     this.cachedLevel = 0;
-    const { selecting, winRevealTimer } = this;
+    const { selecting, winRevealTimer, justCompletedAll } = this;
     this.reset(this.state);
     this.selecting = selecting;
     this.winRevealTimer = winRevealTimer;
+    this.justCompletedAll = justCompletedAll;
   }
 
   private cacheScene() {
@@ -1309,17 +912,12 @@ export class CanvasRenderer {
     const { board, h, dock, toolD } = this.l;
     const dw = toolD * 4.44;
     woodTray(bg, board.x - dw / 2, h - dock * 0.59, dw, dock * 1.1, dock * 0.29, 4);
-    const { slots, step, hero, toyScale } = this.l;
+    const { slots, step } = this.l;
     const tray = railBounds(this.l);
     woodTray(bg, tray.x, tray.y, tray.w, tray.h, step * 0.27, step * 0.095);
     boardBase(bg, this.l, this.state);
     conduits(bg, this.l, this.state, 0, true);
     for (const p of slots) socket(bg, p, step);
-    bg.save();
-    bg.translate(hero.x, hero.y);
-    bg.scale(toyScale, toyScale);
-    doily(bg);
-    bg.restore();
     this.cachedLevel = this.state.level;
   }
 
@@ -1332,17 +930,15 @@ export class CanvasRenderer {
     this.skipReveal();
     this.boardKey = '';
     this.draining.length = 0;
-    this.sprites.clear();
-    this.shake = 0;
+    this.justCompletedAll = false;
     this.vfx.clear();
     this.drag = undefined;
     this.pressed = '';
     this.selecting = false;
-    this.model = statue(s);
-    this.origin = this.l.hero;
+    this.stage.reset(s);
     this.barrels.forEach((v, i) => {
       v.kick = 0;
-      v.angle = this.aim(i, this.origin);
+      v.angle = this.aim(i, this.l.hero);
     });
   }
 
@@ -1357,6 +953,10 @@ export class CanvasRenderer {
     const x = Math.max(95, Math.min(this.l.w - 95, p.x));
     this.vfx.emitPopup(x, Math.max(this.l.hud + 76, p.y - this.cell * 0.3), 'FROZEN ' + b.iceCount, 'blue');
   }
+
+  get stageRect() { return this.l.stageRect; }
+  isWebGLActive() { return this.stage.isWebGLActive(); }
+  adjustPitch(delta: number) { this.stage.adjustPitch(delta); }
 
   get cell() { return this.l.size / this.state.cols; }
 
@@ -1403,12 +1003,6 @@ export class CanvasRenderer {
     return Math.abs(x - modal.x) > 172 * modalScale || Math.abs(y - modal.y) > 168 * modalScale;
   }
 
-  private voxel(id: string) {
-    const p = this.model.points.get(id)!;
-    const scale = this.l.toyScale;
-    return point(this.origin.x + p.x * scale, this.origin.y + p.y * scale);
-  }
-
   private aim(i: number, target: Point) {
     const slot = this.l.slots[i];
     return Math.atan2(target.y - slot.y, target.x - slot.x);
@@ -1431,7 +1025,7 @@ export class CanvasRenderer {
         break;
       }
       case 'cannon_fire': {
-        const target = this.voxel(ev.voxelId);
+        const target = this.stage.projectVoxelToScreen(ev.gx, ev.gy, ev.gz, this.stageRect);
         const slot = slots[ev.slotIndex], barrel = this.barrels[ev.slotIndex];
         barrel.kick = 1;
         barrel.angle = this.aim(ev.slotIndex, target);
@@ -1442,12 +1036,9 @@ export class CanvasRenderer {
         break;
       }
       case 'voxel_shatter': {
-        const p = this.voxel(ev.voxelId);
-        this.vfx.emitVoxelShatter(p.x, p.y, ev.color, 8);
         const last = this.scoreBadge;
         const carry = last && this.time - last.time <= 0.18 ? last.points : 0;
         this.scoreBadge = { points: carry + ev.damagePopup, time: this.time };
-        this.shake = Math.min(5.4, this.shake + 3.7);
         break;
       }
       case 'ice_melt': {
@@ -1468,35 +1059,23 @@ export class CanvasRenderer {
     }
   }
 
-  private drawStage(danger: number) {
-    const { ctx, l, state: s, time: t, model } = this;
-    const { toyScale } = l;
-    sunlight(ctx, l, t);
+  private drawTurnHint() {
+    const { ctx, l, time } = this;
+    const scale = Math.min(l.stageW / 300, l.stageH / 350, 1.3);
     ctx.save();
-    ctx.translate(this.origin.x, this.origin.y);
-    ctx.scale(toyScale, toyScale);
-    toys[model.chapter](ctx, t);
-    const { width, height, points } = model;
-    for (const i of model.order) {
-      const v = s.golemVoxels[i];
-      if (!v.alive) continue;
-      const outer = s.golemVoxels[model.front[i]];
-      const exposed = !outer?.alive;
-      const cracked = !!outer && exposed;
-      const p = points.get(v.id)!;
-      const key = v.color + exposed + cracked;
-      if (!this.sprites.has(key)) {
-        this.sprites.set(key, voxelSprite(v.color, exposed, cracked, width * toyScale * this.dpr * 1.4));
-      }
-      ctx.drawImage(this.sprites.get(key)!, p.x - 0.52 * width, p.y - 1.4 * height, width * 2, height * 2);
-      if (exposed && v.part === 'core') {
-        circle(ctx, p.x, p.y, height * 0.349, cream, palette[v.color].deep, height * 0.046);
-        drawAlchemyRune(ctx, v.color, p.x, p.y, height * 0.57);
-      }
+    ctx.translate(l.hero.x, l.hud + l.stageH - l.footer - scale * (31 + 3 * Math.sin(time * 5)));
+    ctx.scale(scale, scale);
+    box(ctx, -94, -15, 188, 32, 16, '#AE581D');
+    box(ctx, -94, -17, 188, 31, 16, gradient(ctx, -17, 31, '#FFF9BA', '#FFD23D'), '#C57026', 1.7);
+    label(ctx, 'ROTATE TO AIM', 0, -1, 13.5, ink, 132);
+    for (const dir of [-1, 1]) {
+      ctx.save();
+      ctx.translate(dir * 77, -1);
+      ctx.scale(dir * 0.53, 0.53);
+      turnArrow(ctx, ink);
+      ctx.restore();
     }
-    toyRim(ctx, model.chapter);
     ctx.restore();
-    colorChips(ctx, l, s, danger);
   }
 
   private drawTiles() {
@@ -1634,8 +1213,7 @@ export class CanvasRenderer {
     const age = this.time - scoreBadge.time;
     if (age >= 0.64) return;
     const width = l.portrait ? Math.min(l.w * 0.185, 76) : 104;
-    // Right rim only, opposite the portrait target chips. Keep the full pill
-    // outside the face at all times, even when the text grows to four digits.
+    // Keep long score popups on the right rim, away from the face.
     const x = Math.min(l.w - width / 2 - 5, l.hero.x + 91 * l.toyScale + width * 0.35);
     const y = l.hero.y + l.toyScale * (36 - 58 * age);
     const height = width * (0.4 + Math.exp(-age * 26) * 0.05);
@@ -1654,13 +1232,8 @@ export class CanvasRenderer {
     this.state = s;
     this.time += dt;
     if (s.cannons.includes(null)) this.waitStart = -Infinity;
-    this.shake *= Math.exp(-dt * 15);
     this.winRevealTimer = Math.min(REVEAL_SEC, this.winRevealTimer + dt);
-    const clearance = l.hero.y - l.hud - 117 * l.toyScale;
-    const bounce = Math.sin(Math.PI * this.winRevealTimer / REVEAL_SEC)
-      * Math.max(3, Math.min(11, clearance / l.toyScale - 2));
-    this.origin = point(l.hero.x + Math.sin(this.time * 38) * this.shake * l.toyScale,
-      l.hero.y + (Math.sin(this.time * 2.35) * 2.5 - this.shake - bounce) * l.toyScale);
+    this.stage.update(s, dt, events, l.stageRect, l.footer, this.time);
     this.vfx.update(dt);
     if (this.frost && this.time - this.frost.time > 0.24) this.frost = undefined;
     for (let i = this.draining.length - 1; i >= 0; i--) {
@@ -1675,38 +1248,43 @@ export class CanvasRenderer {
       });
     }
     s.cannons.forEach((c, i) => {
-      const target = c?.lastTargetVoxelId ? this.voxel(c.lastTargetVoxelId) : this.origin;
+      const target = c?.lastTargetVoxelId ? this.stage.projectById(c.lastTargetVoxelId, l.stageRect) : l.hero;
       const barrel = this.barrels[i];
       barrel.angle = ease(barrel.angle, this.aim(i, target), dt, 24);
       barrel.kick *= Math.exp(-dt * 19);
     });
     for (const ev of events) this.effect(ev, previous);
     const revealing = s.status === 'won' && this.winRevealTimer < REVEAL_SEC;
-    this.buttons = controls(l, s, this.selecting, revealing);
+    this.buttons = controls(l, s, this.selecting, revealing, this.justCompletedAll);
   }
 
   render(muted: boolean, haptics: boolean) {
     const { ctx, l, state: s } = this;
     const modal = this.selecting || s.status === 'lost' || (s.status === 'won' && this.winRevealTimer >= REVEAL_SEC);
-    this.drawScene(muted, haptics);
+    const danger = this.drawScene();
+    this.stage.draw(ctx, s, l.stageRect);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, l.hud, l.w, l.h - l.hud);
     ctx.clip();
     this.vfx.render(ctx);
     ctx.restore();
+    colorChips(ctx, l, s, danger);
+    if (s.needsRotate) this.drawTurnHint();
     this.drawScore();
-    const description = modal ? modalCard(ctx, l, s, this.buttons, this.selecting, this.records, this.pressed)
+    const hudButtons = this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, false) : this.buttons;
+    hudBar(ctx, l, s, hudButtons, this.pressed, muted, haptics);
+    const description = modal ? modalCard(ctx, l, s, this.buttons, this.selecting, this.records, this.pressed, this.justCompletedAll)
       : this.time - this.waitStart < SLOT_WAIT_SEC ? this.drawSlotWait() : this.playLabel;
     if (this.canvas.ariaLabel !== description) this.canvas.ariaLabel = description;
   }
 
-  private drawScene(muted: boolean, haptics: boolean) {
+  private drawScene() {
     const { ctx, l, state: s } = this;
     ctx.drawImage(this.staticCache, 0, 0, l.w, l.h);
-    const danger = s.cannons.filter(c => c?.state === 'waiting').length >= 3
+    const danger = s.cannons.filter(c => c?.state === 'waiting' && !s.exposedColorCounts[c.color]).length >= 3
       ? 0.55 + 0.45 * Math.sin(this.time * 7) : 0;
-    this.drawStage(danger);
+    sunlight(ctx, l, this.time);
     conduits(ctx, l, s, this.time);
     this.drawBoard();
     const crowded = s.cannons.filter(Boolean).length >= 3;
@@ -1728,7 +1306,6 @@ export class CanvasRenderer {
         state: cannon.state, crowded, pulseTime: this.time,
       });
     });
-    const hudButtons = this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, false) : this.buttons;
-    hudBar(ctx, l, s, hudButtons, this.pressed, muted, haptics);
+    return danger;
   }
 }

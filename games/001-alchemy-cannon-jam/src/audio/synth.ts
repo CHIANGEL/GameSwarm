@@ -24,6 +24,7 @@ interface ToneOptions {
 
 const MASTER_LEVEL = 0.72;
 const LOG_CAPACITY = 300;
+const MIN_SPACING_MS = 55;
 // Keep the rising marimba in the foreground for ten shots. Later hits use
 // a lower register to leave headroom for the bell partials and chime accents.
 const NOTES = [523.25, 587.33, 659.26, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
@@ -47,7 +48,7 @@ export class ProceduralAudio {
   private resumeFailed = false;
   private readonly log: AudioLogEntry[] = [];
   private next = 0;
-  private lastSlideMs = -Infinity;
+  private readonly lastPlayMs = { slide: -Infinity, cannon_shot: -Infinity, voxel_shatter: -Infinity };
 
   getAudioLog(): AudioLogEntry[] {
     return this.log.slice(this.next).concat(this.log.slice(0, this.next)).map(entry => ({ ...entry }));
@@ -64,9 +65,16 @@ export class ProceduralAudio {
   // Each patch mixes its voices relative to this gain. Report the event's
   // post-master gain before compression, including silent playback attempts.
   private level(sound: string, freqHz: number, peak: number, combo = 0, details?: SoundDetails): number {
+    const timeMs = performance.now();
+    // Share each sound's budget across cannons. Keep the shot and shatter
+    // independent so a simultaneous hit can still play both layers.
+    if (sound === 'slide' || sound === 'cannon_shot' || sound === 'voxel_shatter') {
+      if (timeMs - this.lastPlayMs[sound] < MIN_SPACING_MS) return 0;
+      this.lastPlayMs[sound] = timeMs;
+    }
     const muted = this.isMuted();
     const gain = !this.ctx || this.ctx.state === 'closed' || muted || this.resumeFailed ? 0 : peak;
-    this.log[this.next] = { timeMs: performance.now(), sound, freqHz, combo, gain: gain * MASTER_LEVEL, muted, ...details };
+    this.log[this.next] = { timeMs, sound, freqHz, combo, gain: gain * MASTER_LEVEL, muted, ...details };
     this.next = (this.next + 1) % LOG_CAPACITY;
     return gain;
   }
@@ -240,10 +248,8 @@ export class ProceduralAudio {
   }
 
   playSlide(): void {
-    const now = performance.now();
-    if (now - this.lastSlideMs < 55) return;
-    this.lastSlideMs = now;
     const gain = this.level('slide', 330, 0.26);
+    if (!gain) return;
     this.noise(1450, 580, 0.15, gain * 0.29);
     this.tone(330, 0.14, gain * 0.32, { wave: 'triangle', endHz: 196, attack: 0.012 });
     this.bubble(245, gain * 0.39, 0.064);
@@ -271,7 +277,10 @@ export class ProceduralAudio {
 
   playCannonShot(combo = 1): void {
     const hz = shotNote(combo);
-    const timbre = combo <= 10 ? 'marimba' : combo <= 20 ? 'bell' : 'chime';
+    // Preserve the classic 1-30 three-stage ascent, then cycle phrases every 10 hits
+    // so 400-520 voxel demolitions stay musically varied instead of locking on chime.
+    const phase = combo <= 10 ? 0 : combo <= 20 ? 1 : combo <= 30 ? 2 : Math.floor((combo - 1) / 10) % 3;
+    const timbre = phase === 0 ? 'marimba' : phase === 1 ? 'bell' : 'chime';
     const sparkle = timbre === 'chime' || (timbre === 'bell' && combo % 4 === 0);
     const octave = timbre === 'chime' ? combo % 2 === 0 : combo % 8 === 0;
     const accentHz = sparkle ? hz * (octave ? 2 : 1.5) : undefined;
@@ -295,6 +304,7 @@ export class ProceduralAudio {
     const note = shotNote(combo);
     const hz = note < 1050 ? note * 2 : note;
     const gain = this.level('voxel_shatter', hz, 0.125, combo);
+    if (!gain) return;
     this.noise(3700, 1650, 0.057, gain * 0.46);
     this.tone(hz, 0.135, gain * 0.38, { delay: 0.017 });
     this.tone(hz * (hz * 1.5 <= 2350 ? 1.5 : 0.75), 0.105, gain * 0.16, { delay: 0.041 });

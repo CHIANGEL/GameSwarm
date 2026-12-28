@@ -1,12 +1,13 @@
 {
   "slug": "001-alchemy-cannon-jam",
-  "title": "Juicy Critter Jam",
+  "title": "Juicy Critter Jam (3D Rotatable Edition)",
   "status": "playtest_certified",
+  "edition": "v3-3d-rotatable",
   "created_at": "2026-12-28",
   "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
   "verdict": "READY_FOR_BOSS",
-  "internal_playtest_score": 8.71,
-  "playtest_rounds": 3,
-  "bundle_kb": 104.5,
+  "internal_playtest_score": 8.72,
+  "playtest_rounds": 2,
+  "bundle_kb": 644.9,
   "playtest_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/"
 }

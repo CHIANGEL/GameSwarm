@@ -36,6 +36,7 @@ export class HapticsEngine {
   private autoSuspended = false;
   private nextPulseMs = 0;
   private nextImpactMs = 0;
+  private comboAccentTick = 0;
   private readonly log: HapticsLogEntry[] = [];
   private next = 0;
 
@@ -52,8 +53,8 @@ export class HapticsEngine {
       if (PRIORITY[events[i]] > PRIORITY[events[winner]]) winner = i;
     }
     const timeMs = performance.now();
-    events.forEach((event, i) => {
-      const pattern = PATTERNS[event];
+    events.forEach((rawEvent, i) => {
+      let event = rawEvent;
       const impact = event === 'hit' || event === 'combo';
       const terminal = event === 'win' || event === 'fail';
       let reason: HapticsLogEntry['reason'];
@@ -62,6 +63,16 @@ export class HapticsEngine {
       else if (i !== winner) reason = 'batch';
       else if (!terminal && timeMs < this.nextPulseMs) reason = 'cooldown';
       else if (impact && timeMs < this.nextImpactMs) reason = 'impact_interval';
+
+      // Shape long rapid volleys into 1 accented double-pulse per 4 impacts so dense
+      // 3D salvos feel crisp and rhythmic instead of fatiguing continuous buzzes.
+      if (!reason && event === 'combo') {
+        if (this.comboAccentTick % 4 !== 0) event = 'hit';
+        this.comboAccentTick++;
+      } else if (!reason && (terminal || event === 'charge' || event === 'unlock')) {
+        this.comboAccentTick = 0;
+      }
+      const pattern = PATTERNS[event];
 
       if (!reason) {
         // Model the same cadence on devices without a motor for QA. Only a
@@ -115,5 +126,6 @@ export class HapticsEngine {
 
   clearLog(): void {
     this.next = this.log.length = 0;
+    this.comboAccentTick = 0;
   }
 }

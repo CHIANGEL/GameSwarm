@@ -1,7 +1,7 @@
+import { OPEN_FACES, viewAt, VoxelGrid } from './voxelGrid';
 import type { AlchemyColor, CannonSlot, CoreState, GolemVoxel, HintMove, LevelDef, SimEvent } from './types';
 
 const CHARGE = 0.32;
-const INTERVAL = 0.085;
 const EPSILON = 1e-9;
 const COMBO_IDLE_SECONDS = 3.5;
 
@@ -9,35 +9,24 @@ function emptyCounts(): Record<AlchemyColor, number> {
   return { red: 0, green: 0, blue: 0, amber: 0 };
 }
 
-/** Geometry stays fixed through every shot and every branch of a search. */
-class Armor {
-  readonly front: number[];
-  readonly behind: number[];
-  readonly priority: number[];
-
-  constructor(voxels: GolemVoxel[]) {
-    const adjacent = (v: GolemVoxel, delta: number) => voxels.findIndex(
-      w => w.gx === v.gx && w.gy === v.gy && w.gz === v.gz + delta,
-    );
-    this.front = voxels.map(v => adjacent(v, 1));
-    this.behind = voxels.map(v => adjacent(v, -1));
-    const center = Math.max(...voxels.map(v => v.gx)) / 2;
-    this.priority = voxels.map((_, i) => i).sort((i, j) => {
-      const a = voxels[i], b = voxels[j];
-      return b.gz - a.gz || Math.abs(a.gx - center) - Math.abs(b.gx - center) || a.gy - b.gy || a.gx - b.gx;
-    });
-  }
+const TAU = Math.PI * 2;
+function normalizeAngle(angle: number) {
+  const rad = angle % TAU;
+  return rad < 0 ? (rad + TAU) % TAU : rad || 0;
 }
 
-// Internally the shape offsets are immutable and shared by all search branches.
-export function copyState(s: CoreState, copyShapes = false): CoreState {
+// Search branches share shape offsets and immutable voxel records. Public
+// snapshots get their own records, even for already shattered voxels.
+export function copyState(s: CoreState, copyShapes = false, shareVoxels = false): CoreState {
   return {
     ...s,
     blocks: s.blocks.map(b => ({ ...b, cells: copyShapes ? b.cells.map(cell => ({ ...cell })) : b.cells })),
     gates: s.gates.map(g => ({ ...g })),
     cannons: s.cannons.map(c => c && { ...c }),
-    golemVoxels: s.golemVoxels.map(v => ({ ...v })),
+    golemVoxels: shareVoxels ? s.golemVoxels.slice() : s.golemVoxels.map(v => ({ ...v })),
+    bounds3d: { ...s.bounds3d },
     exposedColorCounts: { ...s.exposedColorCounts },
+    frontFacingColorCounts: { ...s.frontFacingColorCounts },
     tools: { ...s.tools },
     hintMove: s.hintMove && { ...s.hintMove },
   };
@@ -46,19 +35,54 @@ export function copyState(s: CoreState, copyShapes = false): CoreState {
 /** Only validated coordinates enter this layer. Searches omit the event sink. */
 export class Engine {
   readonly state: CoreState;
-  private readonly armor: Armor;
-  private readonly events?: SimEvent[];
+  private readonly grid: VoxelGrid;
+  private readonly masks: Uint8Array;
+  private readonly occluded: Set<number>;
+  private readonly facing: Uint8Array;
+  private readonly shattered: GolemVoxel[];
+  private readonly exposedIndices: Record<AlchemyColor, number[]>;
   private warned = false;
 
-  constructor(state: CoreState, events?: SimEvent[], armor = new Armor(state.golemVoxels)) {
+  constructor(state: CoreState, private readonly events?: SimEvent[], source?: Engine) {
     this.state = state;
-    this.armor = armor;
-    this.events = events;
+    const voxels = state.golemVoxels;
+    this.facing = new Uint8Array(voxels.length);
+    if (source) {
+      this.grid = source.grid;
+      this.shattered = source.shattered;
+      this.warned = source.warned;
+      this.masks = source.masks.slice();
+      this.occluded = new Set(source.occluded);
+      const { red, green, blue, amber } = source.exposedIndices;
+      this.exposedIndices = { red: red.slice(), green: green.slice(), blue: blue.slice(), amber: amber.slice() };
+      this.facing.set(source.facing);
+      return;
+    }
+
+    this.grid = new VoxelGrid(voxels, state.bounds3d);
+    this.shattered = voxels.map(v => ({ ...v, alive: false, hp: 0 }));
+    this.masks = new Uint8Array(voxels.length);
+    this.occluded = new Set();
+    this.exposedIndices = { red: [], blue: [], green: [], amber: [] };
+    state.exposedColorCounts = emptyCounts();
+    for (let i = 0; i < voxels.length; i++) {
+      if (!voxels[i].alive) continue;
+      let mask = OPEN_FACES;
+      for (let d = 0; d < 5; d++) {
+        if (voxels[this.grid.neighbors[i * 6 + d]]?.alive) mask &= ~(1 << d);
+      }
+      this.masks[i] = mask;
+      if (mask) this.expose(i);
+    }
+    this.refreshFacing();
   }
 
   static start(def: LevelDef, maxLevels: number, events?: SimEvent[]) {
     const { level, name, rows, cols, maxSlots, blocks, gates, golemVoxels, tools } = def;
-    const engine = new Engine({
+    return new Engine({
+      sculptureTheme: def.sculptureTheme, bounds3d: { ...def.bounds3d }, fireInterval: def.fireInterval,
+      turntableAngle: 0, autoRotate: true, autoRotateSpeed: Math.PI / 9, autoRotateResumeIn: 0,
+      frontFacingColorCounts: emptyCounts(), needsRotate: false,
       level, maxLevels, levelName: name, status: 'playing',
       score: 0, moves: 0, combo: 0, elapsedSec: 0, rows, cols, maxSlots,
       initialBlockCount: blocks.length, hintsUsed: 0, undosUsed: 0, meltsUsed: 0,
@@ -71,17 +95,66 @@ export class Engine {
       exposedColorCounts: emptyCounts(), tools: { ...tools },
       hintMove: null, tutorialActive: !!def.tutorialHint, canUndo: false,
     }, events);
-    for (const v of engine.exposed()) engine.state.exposedColorCounts[v.color]++;
-    return engine;
   }
 
-  fork(): Engine {
-    return new Engine(copyState(this.state), undefined, this.armor);
+  fork(events?: SimEvent[]): Engine {
+    return new Engine(copyState(this.state, false, true), events, this);
+  }
+
+  /** Free-turn volleys pop the most recently revealed matching target. Two
+   * identical sets of survivors can therefore still have different futures. */
+  exposureOrderKey() {
+    const { red, green, blue, amber } = this.exposedIndices;
+    return [red, green, blue, amber, [...this.occluded]].join('/');
+  }
+
+  private expose(i: number) {
+    const voxels = this.state.golemVoxels;
+    if (!this.grid.hasOpening(voxels[i], this.masks[i], voxels)) {
+      this.occluded.add(i);
+      return;
+    }
+    this.occluded.delete(i);
+    const color = voxels[i].color;
+    this.exposedIndices[color].push(i);
+    this.state.exposedColorCounts[color]++;
   }
 
   exposed(): GolemVoxel[] {
-    const voxels = this.state.golemVoxels;
-    return voxels.filter((v, i) => v.alive && !voxels[this.armor.front[i]]?.alive);
+    return this.state.golemVoxels.filter((_, i) => this.masks[i] && !this.occluded.has(i));
+  }
+
+  getTargetableVoxels(theta: number, color?: AlchemyColor) {
+    if (!Number.isFinite(theta)) return [];
+    const view = viewAt(theta), voxels = this.state.golemVoxels;
+    return voxels.filter((v, i) => this.masks[i] && !this.occluded.has(i) && (!color || color === v.color)
+      && this.grid.isFrontFacing(v, this.masks[i], view, voxels));
+  }
+
+  setTurntableAngle(rad: number, pauseAutoSec = 0) {
+    if (!Number.isFinite(rad)) return;
+    const s = this.state;
+    s.turntableAngle = normalizeAngle(rad);
+    if (Number.isFinite(pauseAutoSec)) s.autoRotateResumeIn = Math.max(s.autoRotateResumeIn, pauseAutoSec);
+    this.refreshFacing();
+  }
+
+  private refreshFacing() {
+    const s = this.state, voxels = s.golemVoxels, view = viewAt(s.turntableAngle);
+    const counts = s.frontFacingColorCounts;
+    counts.red = counts.green = counts.blue = counts.amber = 0;
+    for (let i = 0; i < voxels.length; i++) {
+      const mask = this.masks[i];
+      const visible = mask && !this.occluded.has(i) && this.grid.isFrontFacing(voxels[i], mask, view, voxels);
+      this.facing[i] = visible ? 1 : 0;
+      if (visible) counts[voxels[i].color]++;
+    }
+    s.needsRotate = false;
+    for (const c of s.cannons) {
+      if (!c || c.state === 'charging') continue;
+      c.state = counts[c.color] ? 'firing' : 'waiting';
+      if (c.state === 'waiting' && s.exposedColorCounts[c.color]) s.needsRotate = true;
+    }
   }
 
   move({ blockId, targetR, targetC, gateId }: HintMove) {
@@ -123,23 +196,59 @@ export class Engine {
     }
   }
 
-  private shoot(cannon: CannonSlot) {
+  /** Select in world space. Only compare lateral aim within the nearest plane. */
+  private aim(cannon: CannonSlot, candidates: number[]) {
+    const s = this.state, view = viewAt(s.turntableAngle);
+    const slotX = (cannon.slotIndex - (s.maxSlots - 1) / 2) * 2;
+    let best = -1, bestZ = -Infinity, bestDistance = Infinity, bestY = -Infinity;
+    for (let k = 0; k < candidates.length; k++) {
+      const i = candidates[k];
+      if (!this.facing[i]) continue;
+      const v = s.golemVoxels[i], x = v.gx - this.grid.cx, z = v.gz - this.grid.cz;
+      const worldZ = x * view.x + z * view.z;
+      const distance = Math.abs(x * view.z - z * view.x - slotX);
+      if (worldZ > bestZ + EPSILON || (Math.abs(worldZ - bestZ) <= EPSILON
+        && (distance < bestDistance - EPSILON || (Math.abs(distance - bestDistance) <= EPSILON && v.gy > bestY)))) {
+        best = k;
+        bestZ = worldZ;
+        bestDistance = distance;
+        bestY = v.gy;
+      }
+    }
+    return best;
+  }
+
+  private shoot(cannon: CannonSlot, instant: boolean) {
     const s = this.state;
     const { color, slotIndex } = cannon;
-    const voxels = s.golemVoxels;
-    const i = this.armor.priority.find(k => {
-      const v = voxels[k];
-      return v.alive && v.color === color && !voxels[this.armor.front[k]]?.alive;
-    })!;
+    const voxels = s.golemVoxels, candidates = this.exposedIndices[color];
+    const k = instant ? candidates.length - 1 : this.aim(cannon, candidates);
+    const i = candidates[k];
+    candidates[k] = candidates[candidates.length - 1];
+    candidates.pop();
     const voxel = voxels[i];
-    voxel.alive = false;
-    voxel.hp = 0;
+    voxels[i] = this.shattered[i];
+    this.masks[i] = 0;
     s.remainingVoxels--;
     s.exposedColorCounts[color]--;
-    const next = voxels[this.armor.behind[i]];
-    if (next?.alive) s.exposedColorCounts[next.color]++;
+    // Only immediate neighbors gain faces. Skip the voxel above this one,
+    // whose newly opened underside is outside the firing rules.
+    for (let d = 0; d < 6; d++) {
+      if (d === 4) continue;
+      const j = this.grid.neighbors[i * 6 + d];
+      if (j < 0 || !voxels[j].alive) continue;
+      const wasBuried = !this.masks[j];
+      this.masks[j] |= 1 << (d ^ 1);
+      if (wasBuried) this.expose(j);
+    }
+    // Removing a distant blocker can uncover a recess on the same floor,
+    // or directly below it, even when none of its adjacent cells changed.
+    for (const j of this.occluded) {
+      const v = voxels[j];
+      if (v.gy === voxel.gy || (v.gx === voxel.gx && v.gz === voxel.gz)) this.expose(j);
+    }
     cannon.lastTargetVoxelId = voxel.id;
-    cannon.fireCooldown = INTERVAL;
+    cannon.fireCooldown = s.fireInterval;
     s.idleSinceHitSec = 0;
     s.maxCombo = Math.max(s.maxCombo, ++s.combo);
     const damagePopup = 10 + Math.min(20, s.combo);
@@ -155,6 +264,7 @@ export class Engine {
       s.cannons[slotIndex] = null;
       this.events?.push({ type: 'cannon_empty', slotIndex, color });
     }
+    if (!instant) this.refreshFacing();
   }
 
   private win() {
@@ -170,10 +280,23 @@ export class Engine {
     this.events?.push({ type: 'level_won', level: s.level, score: s.score });
   }
 
-  /** Jump to the next charge or shot, preserving fractional time across frame boundaries.
-   * Without a time budget the very same loop runs until idle, without advancing the clock. */
+  /** Time-free searches can turn to any exposed target between shots. Real
+   * volleys recheck the actual sight line after every shot, even in one tick. */
   advance(seconds?: number) {
+    this.step(seconds);
+    if (seconds === undefined) this.refreshFacing();
+  }
+
+  /** Search-only branches never render or tick in real time. Skip projecting
+   * the surface at an unused angle after every board move. */
+  settleForSearch() {
+    this.step();
+  }
+
+  private step(seconds?: number) {
     const s = this.state;
+    const instant = seconds === undefined;
+    const targets = instant ? s.exposedColorCounts : s.frontFacingColorCounts;
     let budget = seconds ?? Infinity;
     while (s.status === 'playing') {
       for (const cannon of s.cannons) {
@@ -187,53 +310,62 @@ export class Engine {
       let fired = false;
       for (const cannon of s.cannons) {
         if (!cannon || cannon.state === 'charging') continue;
-        if (s.exposedColorCounts[cannon.color] && cannon.fireCooldown <= EPSILON) {
-          this.shoot(cannon);
+        if (targets[cannon.color] && cannon.fireCooldown <= EPSILON) {
+          this.shoot(cannon, instant);
           fired = true;
         }
       }
       if (!s.remainingVoxels) {
         this.win();
-        return;
+        break;
       }
       if (fired) continue;
 
-      let next = Infinity, waiting = 0;
+      let next = Infinity, buried = 0;
+      s.needsRotate = false;
       for (const cannon of s.cannons) {
         if (!cannon) continue;
         if (cannon.state === 'charging') {
           next = Math.min(next, (1 - cannon.chargeProgress) * CHARGE);
-        } else if (s.exposedColorCounts[cannon.color]) {
+        } else if (targets[cannon.color]) {
           cannon.state = 'firing';
           next = Math.min(next, cannon.fireCooldown);
         } else {
           cannon.state = 'waiting';
-          waiting++;
+          if (s.exposedColorCounts[cannon.color]) s.needsRotate = true;
+          else buried++;
         }
       }
-      if (waiting === s.maxSlots) {
+      if (buried === s.maxSlots) {
         s.status = 'lost';
         this.events?.push({ type: 'level_lost', level: s.level });
-        return;
+        break;
       }
-      if (waiting === s.maxSlots - 1 && !this.warned) {
-        this.events?.push({ type: 'slot_jam_warn', occupiedSlots: waiting });
+      if (buried === s.maxSlots - 1 && !this.warned) {
+        this.events?.push({ type: 'slot_jam_warn', occupiedSlots: buried });
       }
-      this.warned = waiting === s.maxSlots - 1;
-      if (budget <= 0) return;
-      const dt = Math.min(next, budget);
-      if (seconds !== undefined) s.elapsedSec += dt;
-      if (next === Infinity) {
-        // Only unused real time counts as idle. Solver flushes have no wall clock.
-        if (seconds !== undefined) {
+      this.warned = buried === s.maxSlots - 1;
+      if (budget <= EPSILON || (instant && next === Infinity)) break;
+      let dt = Math.min(next, budget);
+      if (!instant) {
+        // Split at resume time. When waiting for a rotating target, sample
+        // inside long ticks so that a whole firing opportunity can't slip by.
+        if (s.autoRotateResumeIn > 0) {
+          dt = Math.min(dt, s.autoRotateResumeIn);
+          s.autoRotateResumeIn -= dt;
+        } else if (s.autoRotate) {
+          if (s.needsRotate) dt = Math.min(dt, 1 / 120);
+          this.setTurntableAngle(s.turntableAngle + s.autoRotateSpeed * dt);
+        }
+        s.elapsedSec += dt;
+        if (next === Infinity) {
           s.idleSinceHitSec += dt;
           if (s.idleSinceHitSec > COMBO_IDLE_SECONDS + EPSILON) s.combo = 0;
         }
-        return;
       }
       for (const cannon of s.cannons) {
         if (cannon?.state === 'charging') cannon.chargeProgress += dt / CHARGE;
-        else if (cannon?.state === 'firing') cannon.fireCooldown -= dt;
+        else if (cannon) cannon.fireCooldown = Math.max(0, cannon.fireCooldown - dt);
       }
       budget -= dt;
     }
