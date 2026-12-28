@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T00:32:18Z",
+  "updated_at": "2026-12-28T00:32:53Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -122,9 +122,12 @@
       "path": "games/005-firefly-canals",
       "brief": "ideation/pitches/005-firefly-canals/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
-      "dispatched_at": "2026-12-28T00:32:18Z"
+      "dispatched_at": "2026-12-28T00:32:18Z",
+      "branch": "game/005-firefly-canals",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/005-firefly-canals",
+      "sublead_session_id": "orca_session_id:ee8338a3-6cfc-4c17-bff6-0e8688dfc3f7"
     }
   ]
 }
