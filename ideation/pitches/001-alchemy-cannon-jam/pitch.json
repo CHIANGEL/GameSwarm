@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "slug": "001-alchemy-cannon-jam",
+  "candidate_id": "C001",
+  "working_title": "Alchemy Cannon Jam (魔药流沙炮台)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-28",
+  "one_line_pitch": "下方紧凑华容道推块对接同色玻璃魔药管，流沙灌满至 100% 瞬间触发上方对应炼金炮台“哒哒哒”高频连射，逐层剥碎 2.5D/3D 体素晶石怪兽外甲——外甲露出的新颜色反过来决定你下一手必须先救哪一块。",
+  "scores": {
+    "platform_whitespace": 4,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 4,
+    "crazygames_fit": 5,
+    "total": 28
+  },
+  "assets": {
+    "key_art": "assets/key_art.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg",
+    "asset_sheet": "assets/asset_sheet.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "双平台结构性错位空缺：Poki 已有推槽灌沙（M002，但仅 187 票早期样本）却完全空缺限槽同色连射炮（M003）；CrazyGames 已有轨道炮清像素（M003）却完全空缺华容道滑块灌沙（M002）。两大主力海外 H5 站目前均无将 M002 空间解谜与 M003 剥层连射无缝耦合的混合形态。",
+    "red_ocean_avoided": "主动放弃了已严重红海的纯落果合成（M007，Poki 68.8 万票）、纯 8×8 摆块清线（M008，Poki 81.8 万票）、纯拧螺丝（M004，两站均饱和）以及 CrazyGames 已有直接近邻 Pixel Jam Bus Puzzle 的 C002（M001+M003）。",
+    "platform_comparison": [
+      {
+        "platform": "Poki（主冲高阶站）",
+        "status": "M003 空白 · M002 刚冒头",
+        "existing": "Sand Block Fill (187 票，仅灌沙)；M003 零同构竞品",
+        "our_edge": "首次把“流沙灌满 100% 解压”直接转化为“连射剥碎体素怪兽”的双倍多巴胺闭环，质感与创意远超纯灌沙单玩法。"
+      },
+      {
+        "platform": "CrazyGames（核心主战场）",
+        "status": "M002 空白 · M003 刚冒头",
+        "existing": "Pixel Blast (7405 票) / Pixel Pop (327 票)；缺滑块灌沙",
+        "our_edge": "用华容道空间腾挪 + 冰块/钥匙锁替代单调点炮台，策略深度与重玩性远超纯点炮轨道竞品，轻松过 Inspired vs Clone 审查。"
+      },
+      {
+        "platform": "itch.io（L1 草稿验证）",
+        "status": "M002 空白 · M003 早期原型",
+        "existing": "零散的 Color Block Jam / Pixel Flow 简易 Clone",
+        "our_edge": "作为首周公开试玩与手感/留存快速收集阵地，验证 3 秒上手率与关卡卡点曲线。"
+      },
+      {
+        "platform": "YouTube Playables（L3 扩量备选）",
+        "status": "两者均处早期分化",
+        "existing": "Pixel Color Flow / Sand Loop 各自独立，无融合体",
+        "our_edge": "纯 Web 轻量离线包（< 4MB）跑通 CrazyGames 后可零重构顺手接入 Playgama / Playables。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M002 · 华容道滑块 + 物理流沙灌注",
+    "mechanic_a_role": "提供紧凑空间腾挪策略与 ASMR 级“流沙 0%→100% 灌满腾位”即时解压，并通过冰块、钥匙锁、双色块拉升中后期卡点。",
+    "mechanic_b_title": "M003 · 炼金炮台连射 + 体素外甲逐层剥离",
+    "mechanic_b_role": "把下方消除升级为“哒哒哒”高射速连发破甲与体素方块崩碎视觉爽感，并用“外露层颜色依赖图”反向驱动下方推块顺序。",
+    "skin_title": "S003 + S004 · 暗岩炼金工坊 × 晶石体素怪兽",
+    "skin_role": "深蓝岩板工作台衬托 4 色高饱和发光流体与光滑积木体素，无需外部贴图即可靠纯程序化 Canvas/2.5D 达到统一高级质感，欧美全年龄通吃。"
+  },
+  "coupling_loop": "观察上方体素怪兽当前外露装甲颜色（如红/蓝） → 在下方 6×6 华容道盘面挪腾障碍块，将对应红块贴合边界红玻璃管道 → 红块化作霓虹流沙疯狂涌入玻璃管（0%→100% 腾出下方空间） → 充能完成的红炼金炮自动高速连射轰碎上方全部外露红体素 → 外层剥落后暴露出内层绿/金装甲，立刻改写下方下一手最优推块目标；若误将无法命中的颜色强行灌入占满 4 格炮台暂存槽，则触发满槽卡死失败。",
+  "anti_clone_diffs": [
+    "双向因果耦合（而非单向消除）：传统 Color Block Jam 推块只为清盘，传统 Pixel Flow 点炮只看下方队列；本作由“上方怪兽当前外露甲色”动态约束“下方华容道先推哪一块”，同时下方清出的空间决定能否救出下一色块。",
+    "双段复合爽感（ASMR 流沙 → 连发破甲）：一手操作连续触发“流沙颗粒倾泻填满 100%”与“炮台哒哒哒扫射炸碎体素”两段截然不同的解压峰值，且半弹未打完的炮台会滞留占槽，形成极强策略张力。",
+    "纯原创炼金工坊主题与色盲友好符号：用深岩炼金台、黄铜玻璃管、带几何炼金印记（菱形/叶片/水滴/星芒）的晶石滑块彻底脱离汽车/塑料块/像素小猪视觉。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "采用 100% 纯程序化 Canvas 2D + 等轴测 2.5D 伪立体体素渲染（首版不必引入重型 Three.js 依赖，控制总包体 < 1.5MB 且保证无头 SwiftShader 与低端手机稳定 60–144fps）；粒子流沙采用轻量对象池，音效全由 Web Audio API 实时合成（流沙白噪滤波 + 玻璃滴答 + 升调连射哒哒声 + 破甲晶脆音）。",
+    "palette": [
+      { "name": "Dark Slate Workbench", "role": "主背景与棋盘底色（凸显发光流体）", "hex": "#0F172A" },
+      { "name": "Warm Brass Frame", "role": "黄铜边框、轨道与玻璃管接口", "hex": "#D4A359" },
+      { "name": "Ruby Alchemy", "role": "红宝石色块/炮台（菱形印记）", "hex": "#FF4D6D" },
+      { "name": "Emerald Alchemy", "role": "翡翠色块/炮台（叶片印记）", "hex": "#2EE59D" },
+      { "name": "Sapphire Alchemy", "role": "蓝宝石色块/炮台（水滴印记）", "hex": "#38BDF8" },
+      { "name": "Amber Alchemy", "role": "琥珀金色块/炮台（星芒印记）", "hex": "#FBBF24" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 3s",
+      "stage": "零文字直入首关",
+      "player_action": "打开即进入第 1 关（无需注册/长教程），一道发光虚线箭头将红方块指向顶边红玻璃管，上方体素小怪外层全是红方块。",
+      "feedback": "玻璃管呼吸灯脉动，3 秒内一眼看懂“拖过去就会发生大事”。"
+    },
+    {
+      "time": "3s – 8s",
+      "stage": "第一手双段爽感爆发",
+      "player_action": "单指把红方块滑向红玻璃管口。",
+      "feedback": "红块瞬间化作细密发光流沙灌入玻璃管（0%→100% 伴随清脆液流音），上方红炮立刻哒哒哒连射 8 发，把怪兽红色外甲炸成漫天碎片！"
+    },
+    {
+      "time": "8s – 18s",
+      "stage": "剥层反转认知建立",
+      "player_action": "红甲剥落露出蓝色内核，玩家顺势把刚才被红块挡住的蓝块推向蓝管。",
+      "feedback": "下方棋盘豁然开朗 + 蓝炮连射清场，触发全清爆裂慢动作与欢快和弦，15 秒通关第 1 关！"
+    },
+    {
+      "time": "18s – 30s",
+      "stage": "第 2–3 关引入张力钩子",
+      "player_action": "第 2 关出现 3 色嵌套外甲 + 4 格炮台轨道；若提前把未露出的绿块推进绿管，绿炮会上轨占槽等待。",
+      "feedback": "槽位警示微闪，玩家瞬间悟透“必须按外甲剥离顺序规划推块”，正式上头进入心流。"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – Lv 3（黄金上手期）",
+        "goal": "建立“推块→流沙→连射→剥层”肌肉记忆，100% 顺滑爽感",
+        "new_twist": "2 色 → 3 色无障碍 5×5 小盘，零时间压力，4 格宽裕炮台槽",
+        "target_clear_rate": "95% – 100%（启发式求解器 100% 可解）"
+      },
+      {
+        "range": "Lv 4 – Lv 10（策略展开期）",
+        "goal": "体会“外甲遮挡 × 盘面拥堵”的双向权衡，拉长单次留存",
+        "new_twist": "6×6 盘面、4 色体素、L/T 异形块、冰冻块（需先灌 2 次解冻）",
+        "target_clear_rate": "65% – 80%（100% 有解，随机乱点死局率 ~35%）"
+      },
+      {
+        "range": "Lv 11 – Lv 15（卡点上头期）",
+        "goal": "制造“就差一步 / 差一个槽位”的高粘性复玩与激励视频需求",
+        "new_twist": "钥匙锁管道、双层厚甲体素 Boss、单向滑轨障碍块",
+        "target_clear_rate": "35% – 55%（100% 有解，需提前 3 步规划）"
+      },
+      {
+        "range": "Lv 16 – Lv 20（终局挑战期）",
+        "goal": "撑起 CrazyGames Basic Launch 所需 15–20 分钟核心游玩时长",
+        "new_twist": "多色混合 Boss + 限时充能波次 + 紧凑 3+1 槽位极限调度",
+        "target_clear_rate": "25% – 40%（100% 求解器背书无死关）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "纯免费零广告试玩版",
+        "guardrail": "零弹窗干扰，专注采集老板 5 分钟爽感体验与玩家首关留存",
+        "expected_impact": "快速验证核心手感，筛选是否值得投入精修提审"
+      },
+      {
+        "channel_or_hook": "L2 CrazyGames Basic Launch（免费测池）",
+        "trigger": "免接广告 SDK，吃平台自然推荐流量测留存与时长",
+        "guardrail": "严格满足 10 秒进局、首包 < 3MB、deltaTime 与切后台静音",
+        "expected_impact": "目标单人平均游玩时长 ≥ 8 分钟，拿到 Full Launch 邀请"
+      },
+      {
+        "channel_or_hook": "L2 CrazyGames Full Launch · 激励视频（主力变现）",
+        "trigger": "玩家主动点击底部道具（临时 +1 炮台槽 / 立即融冰 1 格 / 撤回 3 步 / 满槽清空复活）",
+        "guardrail": "100% 玩家自愿触发，绝不强制卡死逼看；前 3 关不引导广告",
+        "expected_impact": "欧美高 eCPM 核心收入来源，兼顾高评分与高复玩率"
+      },
+      {
+        "channel_or_hook": "L2 CrazyGames Full Launch · 插屏广告（辅助变现）",
+        "trigger": "从第 4 关起，每通关 2–3 关或主动重开后的自然结算间隙",
+        "guardrail": "两次插屏间隔 ≥ 120 秒，绝不在操作中途或刚点 Play 时弹出",
+        "expected_impact": "稳定贡献约 25–35% 补充广告流水，不伤留存"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · 核心解耦逻辑 + 20 关 + 500x 求解器",
+        "owner": "Codex (Chat Mode, max/ultra)",
+        "estimate": "约 35% AI Token · 1 轮迭代",
+        "risk_and_mitigation": "风险：手工编关易出现无解死局。兜底：用反向剥层算法生成关卡，再用 500x 无头启发式求解器强制校验 20/20 关 100% 有解。"
+      },
+      {
+        "module": "Worker B · 2.5D 体素/流沙程序化渲染 + Web Audio 合成器",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 40% AI Token · 1–2 轮手感精修",
+        "risk_and_mitigation": "风险：流沙颗粒过多拖慢移动端帧率。兜底：定长粒子对象池（上限 400 粒）+ deltaTime 钳位（≤0.05s）+ 等轴测 2D 伪体素，避免重 WebGL 兼容坑。"
+      },
+      {
+        "module": "Worker C · UI 自适应 + 调试桥 + Playwright 双端 QA",
+        "owner": "Codex (Chat Mode, max) + Sub-Lead Gemini Neon VLM 审片",
+        "estimate": "约 25% AI Token · 自动化回归",
+        "risk_and_mitigation": "风险：横屏 16:9 与竖屏 9:16 布局错位。兜底：竖屏采用上下双区布局、横屏自动切换左右双区布局（左华容道盘 + 右体素怪兽），Playwright 双视口截图 + VLM 严审。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "核心玩法与空缺方向：是否认可优先切入《Alchemy Cannon Jam（魔药流沙炮台）》（28/30，利用 Poki 缺 M003 + CrazyGames 缺 M002 的错位空缺），还是希望同时再为第 2 名《Firefly Canals（萤河灯市）》（27/30，M010 三平台全空白）也出一份立项包对比二选一？",
+    "视觉方向与概念图评审：查看 pitch.html 里的 3 张概念图（主视觉封面、对局实机图、元件色板表）后，暗岩炼金 + 发光流沙 + 晶石体素怪兽的风格是否符合你的审美预期？需要微调色调还是直接定调？",
+    "首版 MVP 规模：按 20 关（含冰块/钥匙锁递进）+ 纯程序化 2.5D（包体 < 2MB）直接下发给独立工作区的 Gemini Neon 子项目负责人开发吗？"
+  ]
+}
