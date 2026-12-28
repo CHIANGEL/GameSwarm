@@ -161,7 +161,26 @@ def main() -> int:
         run(["git", "commit", "-m", msg], cwd=args.stage_dir)
         run(["git", "branch", "-M", "main"], cwd=args.stage_dir)
         run(["git", "push", "-u", "origin", "main"], cwd=args.stage_dir)
-        print("Published cleanly to CHIANGEL/games (https://linjianghao.com/games/).")
+        print("Pushed to CHIANGEL/games. Verifying live HTTP status...")
+        check_urls = ["https://linjianghao.com/games/"] + [
+            f"https://linjianghao.com/games/{s}/" for s in args.slug
+        ]
+        all_ok = True
+        for u in check_urls:
+            chk = run(["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "-L", u], check=False)
+            code = chk.stdout.strip()
+            print(f"  LIVE CHECK {u} -> HTTP {code}")
+            if code != "200":
+                all_ok = False
+        if not all_ok:
+            print(
+                "WARNING: Live URL is not returning HTTP 200 yet! "
+                "Verify GitHub Pages is enabled at https://github.com/CHIANGEL/games/settings/pages "
+                "and wait 30-60s for deployment before handing URLs to the user.",
+                file=sys.stderr,
+            )
+            return 2
+        print("Verified HTTP 200 LIVE on https://linjianghao.com/games/.")
     else:
         print("Staged locally without pushing (pass --push to publish).")
     return 0
