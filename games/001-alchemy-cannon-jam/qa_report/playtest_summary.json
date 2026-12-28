@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T06:34:48.835Z",
+  "generatedAt": "2026-12-28T09:58:48.846Z",
   "distDir": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/dist",
   "allPassed": true,
   "results": [
@@ -25,7 +25,7 @@
           "maxZ": 3
         },
         "fireInterval": 0.048,
-        "turntableAngle": 0.25590017492740863,
+        "turntableAngle": 0.27338837403239175,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
@@ -43,7 +43,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 0.7331000000000002,
+        "elapsedSec": 0.7831999999999999,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -52,7 +52,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 0.7331000000000002,
+        "idleSinceHitSec": 0.7831999999999999,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -1324,7 +1324,7 @@
           "maxZ": 3
         },
         "fireInterval": 0.047,
-        "turntableAngle": 0.2559350815124481,
+        "turntableAngle": 0.2501754949808674,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
@@ -1342,7 +1342,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 0.7331999999999991,
+        "elapsedSec": 0.7167000000000009,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -1351,7 +1351,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 0.7331999999999991,
+        "idleSinceHitSec": 0.7167000000000009,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -2738,14 +2738,14 @@
           "maxZ": 3
         },
         "fireInterval": 0.048,
-        "turntableAngle": 0.23265238929084409,
+        "turntableAngle": 0.29087657313737497,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 24,
+          "red": 23,
           "green": 0,
-          "blue": 11,
+          "blue": 10,
           "amber": 0
         },
         "needsRotate": false,
@@ -2756,7 +2756,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 0.6665000000000001,
+        "elapsedSec": 0.8333,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,
@@ -2765,7 +2765,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 0.6665000000000001,
+        "idleSinceHitSec": 0.8333,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -4037,7 +4037,7 @@
           "maxZ": 3
         },
         "fireInterval": 0.048,
-        "turntableAngle": 1.3754939834967332,
+        "turntableAngle": 1.4337181673432624,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
@@ -4055,7 +4055,7 @@
         "score": 3040,
         "moves": 3,
         "combo": 96,
-        "elapsedSec": 3.940500000000003,
+        "elapsedSec": 4.107300000000001,
         "rows": 5,
         "cols": 5,
         "maxSlots": 4,

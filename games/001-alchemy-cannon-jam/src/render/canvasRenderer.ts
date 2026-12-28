@@ -4,7 +4,7 @@ import type { BoardBlock, BoardGate, CoreState, InteractiveTarget, Position, Sim
 import { CAFE, ALCHEMY_PALETTE as palette, type ThemeColorKey } from './theme';
 import {
   drawRoundedRect, drawAlchemyLabel, drawAlchemyRune, drawCrystalTile, drawIceOverlay,
-  drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon,
+  drawIsoVoxel, drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon,
 } from './primitives';
 import { VoxelStage3D } from './voxelStage3d';
 import { VfxPool } from './particles';
@@ -21,6 +21,14 @@ export interface DragView extends Position {
   outside?: boolean;
   gateId?: string;
   readyGateId?: string;
+}
+
+export interface TutorialView {
+  step: 0 | 1 | 2 | 3;
+  slot: number;
+  age: number;
+  celebrate: boolean;
+  mechanicToast: string | null;
 }
 
 const REVEAL_SEC = 0.65;
@@ -132,38 +140,47 @@ function label(ctx: Ctx, text: string, x: number, y: number, height: number, pai
   ctx.restore();
 }
 
+type Rect = Point & { w: number; h: number };
+
 function layout(w: number, h: number) {
   const portrait = w / h < 1.05;
-  const hud = Math.min(64, h * (portrait ? 0.069 : 0.098), w * 0.16);
-  const dock = Math.min(w * 0.21, h * (portrait ? 0.088 : 0.132), 98);
-  const toolD = Math.min(w * 0.205, dock * 0.79);
-  const field = h - dock - hud;
+  const hud = portrait ? Math.min(52, Math.max(46, h * 0.064)) : Math.min(64, h * 0.098);
+  const hudRect = { x: 0, y: 0, w, h: hud };
+  const shelf = portrait ? Math.min(58, Math.max(54, h * 0.071)) : Math.min(w * 0.21, h * 0.132, 98);
+  const toolD = Math.min(w * 0.205, shelf * (portrait ? 0.84 : 0.79));
+  const field = h - hud - shelf;
   const span = Math.min(w, (h - hud) * 2.14);
   const left = (w - span) / 2;
-  const size = portrait ? Math.min(w * 0.69, field * 0.303) : Math.min(span * 0.32, field * 0.81);
+  // The outer bounds include the carved rim. Protect the stage on short phones.
+  const dockH = Math.min(66, Math.max(58, h * 0.08));
+  const outer = portrait ? Math.max(1, Math.min(w * 0.90, (field - dockH) * 0.515, field - dockH - h * 0.37))
+    : Math.min(span * 0.32, field * 0.81) * 1.12;
+  const size = outer / (portrait ? 1.1 : 1.12);
   const board = point(portrait ? w / 2 : left + span * 0.196,
-    portrait ? h - dock - size * 0.585 : hud + field / 2);
-  const step = portrait ? Math.min(w * 0.214, field * 0.1) : Math.min(span * 0.084, field * 0.218);
-  const rail = portrait ? point(board.x, board.y - size * 0.56 - step * 0.79)
-    : point(left + span * 0.46, board.y);
+    portrait ? h - shelf - outer / 2 : hud + field / 2);
+  const boardRect = { x: board.x - outer / 2, y: board.y - outer / 2, w: outer, h: outer };
+  const toolsRect = { x: 0, y: h - shelf, w: portrait ? w : span * 0.4 + left, h: shelf };
+  const step = portrait ? Math.min(w * 0.216, outer * 0.283) : Math.min(span * 0.084, field * 0.218);
+  const rail = portrait ? point(board.x, boardRect.y - dockH * 0.6) : point(left + span * 0.46, board.y);
   const slots = Array.from({ length: 4 }, (_, i) => {
     const d = (i - 1.5) * step;
     return point(rail.x + (portrait ? d : 0), rail.y + (portrait ? 0 : d));
   });
-  const stageH = portrait ? rail.y - hud - step * 0.51 : h - hud - dock * 0.66;
+  const dockRect = portrait ? { x: rail.x - step * 2.09, y: boardRect.y - dockH, w: step * 4.18, h: dockH }
+    : { x: boardRect.x + outer, y: rail.y - step * 2.03, w: rail.x + step * 0.51 - boardRect.x - outer, h: step * 4.12 };
+  const stageH = portrait ? dockRect.y - hud : h - hud - shelf * 0.66;
   const stageW = portrait ? w : span * 0.484;
   const stageRect = { x: portrait ? 0 : left + span * 0.51, y: hud, w: stageW, h: stageH };
-  const chip = Math.min(stageW / 10.6, stageH * 0.078, portrait ? 34 : 48);
-  const footer = portrait ? chip * 1.37 : 0;
-  const hero = point(stageRect.x + stageW / 2, hud + (stageH - footer) / 2);
-  const toyScale = Math.min(stageW / 245, (stageH - footer) / 240);
+  const chip = Math.min(stageW / 10.6, stageH * 0.091, portrait ? 29 : 48);
+  const hero = point(stageRect.x + stageW / 2, hud + stageH / 2);
+  const toyScale = Math.min(stageW / 245, stageH / 240);
   const modalScale = Math.min(w / 366, h / 370, 1.23);
   const modal = point(w / 2, h / 2);
-  const hudWidth = Math.min(w - Math.min(w * 0.05, hud * 0.8), portrait ? 640 : 1320);
-  const hudY = hud * (portrait ? 0.59 : 0.5);
-  const hudHeight = hud * (portrait ? 0.66 : 0.72);
-  return { w, h, portrait, hud, hudWidth, hudY, hudHeight, dock, toolD, step, size, board, rail, slots,
-    hero, stageW, stageH, stageRect, chip, footer, toyScale, modal, modalScale };
+  const hudWidth = Math.min(w - Math.min(w * 0.04, hud * 0.8), portrait ? 640 : 1320);
+  const hudY = portrait ? Math.max(22, hud * 0.47) : hud / 2;
+  const hudHeight = hud * (portrait ? 0.78 : 0.72);
+  return { w, h, portrait, hud, hudRect, hudWidth, hudY, hudHeight, shelf, toolD, step, size, board, rail, slots,
+    hero, stageW, stageH, stageRect, chip, toyScale, modal, modalScale, dockRect, boardRect, toolsRect };
 }
 type Layout = ReturnType<typeof layout>;
 
@@ -176,8 +193,29 @@ function enabled(s: State, id: string) {
   }
 }
 
-function controls(l: Layout, s: State, selecting: boolean, revealing = false, justCompletedAll = false) {
-  const { w, h, hudWidth, hudY, hudHeight, portrait, modal, modalScale: k, dock, board, toolD } = l;
+function ruleLayout(l: Layout) {
+  const rows = l.portrait ? 4 : 2;
+  const width = l.portrait ? 360 : 780, height = l.portrait ? 666 : 594;
+  const k = Math.min((l.w - 18) / width, (l.h - 20) / height, l.portrait ? 1.3 : 1.12);
+  return { width, height, k, rows };
+}
+
+function bannerLayout(l: Layout, s: State) {
+  const w = Math.min(l.w - 20, l.portrait ? 410 : l.size);
+  // Lv1 has at most four occupied rows. Follow free play so that even a
+  // piece parked in the bottom corner remains visible and tappable.
+  let row = s.rows - 1;
+  while (row > 0 && s.blocks.some(b => b.cells.some(c => b.r + c.dr === row))) row--;
+  // Keep the top row clear for the loading gesture. The dock is still
+  // empty until the first drain, and landscape has room above the tray.
+  const above = row === 0 && s.blocks.length === s.initialBlockCount;
+  const y = above ? (l.portrait ? l.rail.y : l.boardRect.y - 26)
+    : l.board.y + l.size * ((row + 0.5) / s.rows - 0.5) * 0.992;
+  return { x: l.board.x, y, w, h: Math.min(l.size / 6.6, above ? 37 : 46) };
+}
+
+function controls(l: Layout, s: State, selecting: boolean, revealing = false, justCompletedAll = false, rulesOpen = false, tutorial = false) {
+  const { w, h, hudWidth, hudY, hudHeight, portrait, modal, modalScale: k, shelf, board, toolD } = l;
   const buttons: Control[] = [];
   function add(id: string, name: string, x: number, y: number, w: number, h = w, round = false) {
     buttons.push({ id, label: name, x, y, w, h, radius: Math.min(w, h) / 2, round });
@@ -185,7 +223,15 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false, ju
   function orb(id: string, name: string, x: number, y: number, d: number) {
     add(id, name, x, y, d, d, true);
   }
-  if (revealing) {
+  if (rulesOpen) {
+    const { width, height, k } = ruleLayout(l);
+    const y = modal.y + (height / 2 - 47) * k;
+    const space = (width / 2 - 30) * k;
+    const shift = (space + 12 * k) / 2;
+    orb('ui:rules_x', 'Close rules', modal.x + (width / 2 - 37) * k, modal.y - (height / 2 - 38) * k, Math.max(44, 44 * k));
+    add('ui:replay_tutorial', 'Replay Tutorial', modal.x - shift, y, space, 48 * k);
+    add('ui:close_rules', 'Got It!', modal.x + shift, y, space, 48 * k);
+  } else if (revealing) {
     add('ui:skip', 'Show results', w / 2, h / 2, w, h);
   } else if (selecting) {
     for (let i = 0; i < s.maxLevels; i++) {
@@ -195,20 +241,25 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false, ju
     orb('ui:close', 'Close', modal.x + 130 * k, modal.y - 128 * k, 40 * k);
   } else if (s.status === 'playing') {
     const pad = hudHeight * 0.18;
-    const levelW = Math.min(hudWidth * (portrait ? 0.211 : 0.265), hudHeight * (portrait ? 1.86 : 5.16));
-    const d = Math.min(hudWidth * (portrait ? 0.145 : 0.087), Math.max(44, hudHeight * 0.8));
+    const levelW = portrait ? Math.min(70, hudWidth * 0.18) : Math.min(hudWidth * 0.265, hudHeight * 5.16);
+    const d = portrait ? 44 : Math.min(hudWidth * 0.087, Math.max(44, hudHeight * 0.8));
     add('ui:levels', 'Levels', (w - hudWidth + levelW) / 2 + pad, hudY, levelW, d);
     const end = (w + hudWidth - d) / 2 - pad;
     const gap = d + Math.min(hudWidth * 0.009, d * 0.24);
+    orb('ui:rules', 'How to play', end - gap * 3, hudY, d);
     orb('ui:mute', 'Sound', end - gap * 2, hudY, d);
     orb('ui:haptics', 'Haptics', end - gap, hudY, d);
     orb('ui:retry', 'Restart', end, hudY, d);
-    const dial = Math.min(portrait ? 46 : 58, l.stageH * 0.18);
+    const dial = portrait ? 44 : Math.min(58, l.stageH * 0.18);
     orb('ui:autorotate', s.autoRotate ? 'Pause rotation' : 'Resume rotation',
       l.stageRect.x + l.stageW - dial * 0.8, l.hud + dial * 0.83, dial);
-    orb('tool:undo', 'Undo', board.x - toolD * 1.47, h - dock * 0.54, toolD);
-    orb('tool:melt', 'Melt', board.x, h - dock * 0.54, toolD);
-    orb('tool:hint', 'Hint', board.x + toolD * 1.47, h - dock * 0.54, toolD);
+    orb('tool:undo', 'Undo', board.x - toolD * 1.47, h - shelf * (portrait ? 0.51 : 0.54), toolD);
+    orb('tool:melt', 'Melt', board.x, h - shelf * (portrait ? 0.51 : 0.54), toolD);
+    orb('tool:hint', 'Hint', board.x + toolD * 1.47, h - shelf * (portrait ? 0.51 : 0.54), toolD);
+    if (tutorial) {
+      const banner = bannerLayout(l, s);
+      add('ui:tutorial_skip', 'Skip', banner.x + banner.w / 2 - 34, banner.y, 60, 44);
+    }
     if (!s.blocks.length && s.remainingVoxels) orb('ui:fast', 'Fast forward', board.x, board.y, Math.min(toolD, l.size * 0.18));
   } else {
     const y = modal.y + 98 * k;
@@ -302,8 +353,8 @@ function woodTray(ctx: Ctx, x: number, y: number, w: number, h: number, radius: 
 function railBounds(l: Layout) {
   const { rail, step, portrait } = l;
   const w = step * (portrait ? 4.18 : 1.02);
-  const h = step * (portrait ? 0.66 : 4.12);
-  const y = rail.y - h / 2 + step * (portrait ? 0.07 : 0.03);
+  const h = portrait ? l.dockRect.h - 19 : step * 4.12;
+  const y = portrait ? l.dockRect.y + 3 : rail.y - h / 2 + step * 0.03;
   return { x: rail.x - w / 2, y, w, h };
 }
 
@@ -322,6 +373,10 @@ function turnArrow(ctx: Ctx, paint: string) {
 function icon(ctx: Ctx, id: string, disabled: boolean) {
   const cocoa = '#99562E';
   switch (id) {
+    case 'ui:rules':
+      shape(ctx, 'M-9 -8C-9 -19 10 -19 10 -8C10 -1 0 -3 0 4', null, cocoa, 5.8);
+      circle(ctx, 0, 13, 3.3, cocoa);
+      break;
     case 'ui:mute':
       shape(ctx, 'M-16 -5H-10L-3 -12V12L-10 5H-16Z', cocoa, cocoa, 1.8);
       shape(ctx, 'M3 -6Q10 0 3 6M9 -11Q21 0 9 11', null, cocoa, 3.4);
@@ -344,6 +399,7 @@ function icon(ctx: Ctx, id: string, disabled: boolean) {
       shape(ctx, 'M4 -10A11.2 11.2 0 1 0 11 1', null, cocoa, 4.5);
       shape(ctx, 'M0 -17L10 -11L0 -4Z', cocoa, cocoa, 2);
       break;
+    case 'ui:rules_x':
     case 'ui:close': shape(ctx, 'M-9 -9L9 9M-9 9L9 -9', null, cocoa, 4.7); break;
     case 'ui:fast': shape(ctx, 'M-15 -11L0 0L-15 11ZM2 -11L17 0L2 11Z', cocoa, cocoa, 2); break;
     case 'tool:undo':
@@ -443,7 +499,7 @@ function progress(ctx: Ctx, s: State, left: number, right: number, y: number, he
 function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: string, muted: boolean, haptics: boolean) {
   const { w, hudWidth: width, hudHeight: height, hudY: y, portrait } = l;
   const level = buttons.find(b => b.id === 'ui:levels')!;
-  const sound = buttons.find(b => b.id === 'ui:mute')!;
+  const rules = buttons.find(b => b.id === 'ui:rules')!;
   const x = (w - width) / 2, top = y - height / 2;
   box(ctx, x, top + 8, width, height, height * 0.39, '#A457312B');
   box(ctx, x, top + 4, width, height, height * 0.39, '#EFC28D', border, 2);
@@ -454,12 +510,6 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
     box(ctx, cx - height * 1.47, cy - height * 0.17, height * 2.94, height * 0.34, height * 0.14, card, border, 1.5);
     label(ctx, 'JUICY CRITTER JAM', cx, cy, height * 0.183, inkSoft);
     for (const side of [-1, 1]) sparkle(ctx, cx + side * height * 1.32, cy, height * 0.09, '#E6872F');
-  } else if (portrait) {
-    const tw = height * 2.65;
-    box(ctx, w / 2 - tw / 2, top - height * 0.29, tw, height * 0.41, height * 0.19, card, border, 2);
-    ctx.fillStyle = card;
-    ctx.fillRect(w / 2 - tw / 2 + 1, top - 1, tw - 2, height * 0.17);
-    label(ctx, 'JUICY CRITTER JAM', w / 2, top - height * 0.067, height * 0.17, inkSoft, tw * 0.89);
   }
   const lh = height * 0.64, lx = level.x - level.w / 2, ly = y - lh / 2 + (pressed === level.id ? 2 : 0);
   box(ctx, lx, ly + 2, level.w, lh, lh, '#E99431', '#C0793F', 1.5);
@@ -474,7 +524,7 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
   ctx.lineTo(tip + lh * 0.1, y - 1);
   stroke(ctx, ink, lh * 0.077);
   const left = lx + level.w + height * (portrait ? 0.14 : 0.52);
-  const end = sound.x - sound.radius - height * (portrait ? 0.15 : 0.32);
+  const end = rules.x - rules.radius - height * (portrait ? 0.15 : 0.32);
   const stats = portrait ? 0 : Math.min((end - left) * 0.4, height * 4.6);
   progress(ctx, s, left, end - stats, y, height);
   if (!portrait) {
@@ -499,6 +549,147 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
       drawKeyBadge(ctx, b.x - b.radius * 0.66, b.y - b.radius * 0.62, b.radius * 0.38);
     }
   }
+}
+
+// A single coordinate system keeps the swipe and the small rule illustration
+// consistent on phone and desktop.
+function swipeArc(ctx: Ctx, x: number, y: number, scale: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  const bow = 'M-68 -9Q0 28 68 -9';
+  shape(ctx, bow, null, '#AF5129', 10);
+  shape(ctx, bow, null, '#FFD447', 7);
+  shape(ctx, bow, null, '#FFFBE3', 3);
+  for (const dir of [-1, 1]) {
+    ctx.save();
+    ctx.scale(dir, 1);
+    shape(ctx, 'M54 -15L77 -13L65 6Z', '#FFF678', '#B7592A', 2.6);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function pointer(ctx: Ctx, x: number, y: number, scale: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.rotate(-0.35);
+  const glove = 'M-5 24V5C-5 -2 5 -2 5 5V16C5 10 14 10 14 16C16 10 23 13 23 19C26 14 32 17 32 23V32Q32 38 26 45H3Q-1 42 -13 28C-19 21 -12 17 -5 24Z';
+  ctx.translate(1, 3);
+  shape(ctx, glove, '#96482477');
+  ctx.translate(-1, -3);
+  shape(ctx, glove, gradient(ctx, 20, 24, white, '#FFE1A3'), ink, 2.8);
+  box(ctx, 1, 42, 27, 9, 4, '#FFB136', ink, 2.4);
+  shape(ctx, 'M5 16V20M14 16V20M23 19V22', null, ink, 2.2);
+  ctx.restore();
+}
+
+function ruleArt(ctx: Ctx, i: number) {
+  if (i === 0) {
+    drawCrystalTile(ctx, -77, 1, 42, 'red');
+    guideArrow(ctx, point(-54, -3), point(-8, -27), 37, 0);
+    box(ctx, -14, -35, 54, 15, 6, gradient(ctx, -35, 15, '#FF98A6', '#F12555'), '#9F2842', 2);
+    circle(ctx, 13, -28, 13, cream, '#C03F4B', 2);
+    drawAlchemyRune(ctx, 'red', 13, -28, 21);
+    drawAlchemyCannon(ctx, 44, 15, 0.94, -2.23, 'red', { state: 'firing', ammo: 8 });
+    sparkle(ctx, -66, -21, 8, '#FCA329');
+  } else if (i === 1) {
+    for (let j = 0; j < 4; j++) {
+      const x = -53 + 34 * j;
+      oval(ctx, x, 33, 15, 8, honey, bark, 1.8);
+      oval(ctx, x, 32, 11, 4, caramel);
+    }
+    drawIsoVoxel(ctx, -52, -24, 28, 'blue', { exposed: false });
+    drawIsoVoxel(ctx, 51, -24, 28, 'blue', { exposed: false });
+    drawIsoVoxel(ctx, 0, -28, 34, 'red');
+    shape(ctx, 'M-41 -13Q0 14 41 -13', null, '#E48019', 8);
+    shape(ctx, 'M-41 -13Q0 14 41 -13', null, '#FFF05B', 5);
+    shape(ctx, 'M-11 13L0 -17', null, '#FD505F', 6);
+    shape(ctx, 'M-11 13L0 -17', null, white, 2.5);
+    sparkle(ctx, 0, -16, 11);
+    drawAlchemyCannon(ctx, -19, 23, 0.66, -1.11, 'red', { state: 'firing' });
+    label(ctx, '±52°', 40, 11, 14, ink);
+  } else if (i === 2) {
+    oval(ctx, 0, 18, 61, 21, caramel, bark, 2);
+    oval(ctx, 0, 10, 61, 21, maple, bark, 2);
+    for (const [x, y] of [[-16,-21],[16,-21],[0,-31],[0,-9],[-17,0],[17,0],[0,10]]) {
+      drawIsoVoxel(ctx, x, y, 30, x < 0 ? 'red' : 'blue');
+    }
+    swipeArc(ctx, 0, 24, 0.98);
+  } else {
+    drawCrystalTile(ctx, -71, -42, 36, 'blue');
+    drawIceOverlay(ctx, -71, -42, 36, 2);
+    drawKeyBadge(ctx, -9, -27, 16);
+    drawPadlockBadge(ctx, 11, -18, 14);
+    drawCrystalTile(ctx, 35, -42, 36, 'green');
+    drawAxisLock(ctx, 53, -23, 39, false);
+    ['tool:undo', 'tool:melt', 'tool:hint'].forEach((id, j) => {
+      orb(ctx, { id, label: id, x: (j - 1) * 53, y: 21, radius: 17, w: 34, h: 34, round: true }, false);
+    });
+  }
+}
+
+const rules = [
+  ['1. TAP OR DRAG', 'SLIDE BLOCKS TO MATCHING GATE', 'TAP FOR AUTO SLIDE', 'LOAD UP TO 4 CANNONS'],
+  ['2. FRONT BLAST', 'HITS FRONT CUBES ONLY!', 'MATCH THE EXPOSED COLOR', 'TRAY JAMMED? UNDO OR RETRY'],
+  ['3. SPIN 360°', 'DRAG 3D TOY TO AIM BACK', 'BRING HIDDEN COLORS FORWARD', 'TAP PAUSE TO STOP AUTO SPIN'],
+  ['4. SPECIALS', 'CLEAR TO THAW · KEY UNLOCKS', 'RAIL BLOCKS FOLLOW ARROWS', 'UNDO MOVE · MELT ICE · HINT'],
+];
+
+function drawRules(ctx: Ctx, l: Layout, buttons: Control[], pressed: string) {
+  const { width, height, k, rows } = ruleLayout(l);
+  const mobile = rows === 4;
+  const cols = 4 / rows;
+  const cw = (width - 40 - 10 * (cols - 1)) / cols, ch = (height - 154 - 10 * (rows - 1)) / rows;
+  ctx.save();
+  ctx.fillStyle = '#47232088';
+  ctx.fillRect(0, 0, l.w, l.h);
+  ctx.translate(l.modal.x, l.modal.y);
+  ctx.scale(k, k);
+  const x = -width / 2, y = -height / 2;
+  box(ctx, x, y, width, height, 28, '#FFF6DA');
+  drawBrassFrame(ctx, x, y, width, height, 13);
+  star(ctx, x + 39, y + 38, 17);
+  label(ctx, 'HOW TO PLAY', 0, y + 39, mobile ? 24 : 29, ink);
+  for (const [i, [heading, ...lines]] of rules.entries()) {
+    const accent = ['#C8274B', '#BD530A', '#246FC1', '#16775B'][i];
+    const cx = x + 20 + cw / 2 + (i % cols) * (cw + 10);
+    const cy = y + 68 + ch / 2 + Math.floor(i / cols) * (ch + 10);
+    ctx.save();
+    ctx.translate(cx, cy);
+    box(ctx, -cw / 2, -ch / 2 + 3, cw, ch, 16, '#EEC893');
+    box(ctx, -cw / 2, -ch / 2, cw, ch, 16, gradient(ctx, -ch / 2, ch, white, '#FFFCF3'), '#E6B57C', 1.6);
+    ctx.save();
+    ctx.translate(mobile ? -97 : 0, mobile ? 0 : -19);
+    ctx.scale(mobile ? 0.76 : 1, mobile ? 0.76 : 1);
+    oval(ctx, 0, 0, 78, 53, accent + '18');
+    ruleArt(ctx, i);
+    ctx.restore();
+    const tx = mobile ? 58 : 0, max = mobile ? 185 : cw - 22;
+    label(ctx, heading, tx, mobile ? -34 : -82, mobile ? 16.5 : 19, accent, max, white);
+    lines.forEach((line, j) => {
+      const ly = mobile ? -6 + j * 21 : 45 + j * 20;
+      label(ctx, line, tx, ly, mobile ? 12.3 : 14, j ? inkSoft : ink, max);
+    });
+    ctx.restore();
+  }
+  ctx.restore();
+  for (const b of buttons) {
+    if (b.round) { orb(ctx, b, pressed === b.id); continue; }
+    const ok = b.id === 'ui:close_rules';
+    const edge = ok ? '#117646' : bark;
+    const top = b.y - b.h / 2 + (pressed === b.id ? 3 : 0);
+    const bx = b.x - b.w / 2;
+    const face = ok ? gradient(ctx, top, b.h, '#8CF0AE', '#21C878', '#129357')
+      : gradient(ctx, top, b.h, '#FFEEBB', '#FFCF73', '#F6A742');
+    box(ctx, bx, top + 4, b.w, b.h, b.h / 2, edge);
+    box(ctx, bx, top, b.w, b.h, b.h / 2, face, edge, 2);
+    box(ctx, bx + 9, top + 3, b.w - 18, b.h * 0.38, b.h / 4, '#FFFFFF40');
+    label(ctx, b.label.toUpperCase(), b.x, top + b.h / 2, (ok ? 19 : 16) * k,
+      ok ? white : ink, b.w * 0.86, ok ? edge : undefined);
+  }
+  return 'HOW TO PLAY. ' + rules.flat().join('. ');
 }
 
 function progressLine(ctx: Ctx, text: string, y: number, height: number) {
@@ -597,7 +788,7 @@ function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], selecting:
 function gatePosition(l: Layout, s: State, gate: BoardGate) {
   const { size, board } = l;
   const along = size * ((gate.start + gate.span / 2) / s.cols - 0.5);
-  const edge = size * 0.53;
+  const edge = (l.boardRect.w + size) / 4;
   switch (gate.side) {
     case 'top': return point(board.x + along, board.y - edge);
     case 'bottom': return point(board.x + along, board.y + edge);
@@ -649,7 +840,8 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
   const { board, rail, slots, size, step, portrait } = l;
   const width = Math.min(step * 0.183, size * 0.054);
   const distance = portrait ? board.y - rail.y : rail.x - board.x;
-  const start = -0.561 * size, end = -distance + step * (portrait ? 0.468 : 0.51);
+  const start = -l.boardRect.w / 2 + 1;
+  const end = portrait ? start - 13 : -distance + step * 0.51;
   ctx.save();
   ctx.translate(board.x, board.y);
   if (!portrait) ctx.rotate(Math.PI / 2);
@@ -660,18 +852,18 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
     const x = portrait ? mouth.x - board.x : mouth.y - board.y;
     const y = portrait ? mouth.y - board.y : board.x - mouth.x;
     if (y < -0.5 * size) continue;
-    const rim = size * 0.582;
+    const rim = l.boardRect.w / 2 + width * 0.32;
     const side = (Math.sign(x) || (portrait ? 1 : -1)) * rim;
     const path = [point(x, y)];
     if (y > size * 0.5) path.push(point(x, rim), point(side, rim));
     else path.push(point(side, y));
-    path.push(point(side, -rim), point((i - 1.5) * size * 0.166, -rim));
+    path.push(point(side, -rim), point((i - 1.5) * (portrait ? step : size * 0.166), -rim));
     drawGlassPipe(ctx, path, width * 0.57, c.color, Math.min(1, c.chargeProgress * 2), false, t, false);
   }
   for (const [i, c] of s.cannons.entries()) {
     if (!staticOnly && !c) continue;
     const x = (i - 1.5) * step;
-    const inlet = (i - 1.5) * size * 0.166;
+    const inlet = portrait ? x : (i - 1.5) * size * 0.166;
     const offset = (end - start) * 0.31;
     const path = [[inlet, start], [inlet, start + offset], [x, end - offset], [x, end]] as const;
     ctx.globalAlpha = !staticOnly && c?.state === 'waiting' ? 0.5 : 1;
@@ -685,12 +877,12 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
     const turn = waiting && s.exposedColorCounts[c.color] > 0;
     const p = slots[i];
     const mid = (start + end) / 2;
-    const x = portrait ? p.x : board.x - mid;
-    const y = portrait ? board.y + mid : p.y;
-    const u = Math.min(step * 0.0116, portrait ? 1 : Math.abs(end - start) / 55, 1.19);
+    const x = portrait ? p.x - step * 0.10 : board.x - mid;
+    const y = portrait ? l.boardRect.y - 11 : p.y;
+    const u = Math.min(step * 0.0116, portrait ? 0.63 : Math.abs(end - start) / 55, 1.19);
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(0.08);
+    ctx.rotate(portrait ? 0 : 0.08);
     ctx.scale(u, u);
     box(ctx, -27, -11, 54, 24, 8, '#C17026', '#984A21', 1.6);
     box(ctx, -27, -12, 54, 22, 8, gradient(ctx, -12, 23, '#FFF69E', '#FFC038'), '#C17026', 1.5);
@@ -707,7 +899,7 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
 function boardBase(ctx: Ctx, l: Layout, s: State) {
   const { board, size } = l;
   const x = board.x - size / 2, y = board.y - size / 2;
-  const frame = size * 0.06, cell = size / s.cols;
+  const frame = (l.boardRect.w - size) / 2, cell = size / s.cols;
   box(ctx, x - frame, y - frame, size + 2 * frame, size + 2 * frame, frame * 1.84, CAFE.bevel);
   drawBrassFrame(ctx, x - frame, y - frame, size + 2 * frame, size + 2 * frame, frame);
   for (let r = 0; r < s.rows; r++) {
@@ -799,6 +991,10 @@ function guideArrow(ctx: Ctx, a: Point, b: Point, cell: number, t: number) {
   ctx.restore();
 }
 
+function cannonScale(l: Layout) {
+  return l.portrait ? (l.dockRect.h - 6) / 80 : l.step / 80;
+}
+
 function socket(ctx: Ctx, p: Point, step: number) {
   ctx.save();
   ctx.translate(p.x, p.y + step * 0.063);
@@ -820,8 +1016,8 @@ function colorChips(ctx: Ctx, l: Layout, s: State, danger: number) {
   for (const [i, c] of exposed.entries()) {
     const p = palette[c];
     const offset = i - (exposed.length - 1) / 2;
-    const x = l.hero.x + offset * 2.45 * unit;
-    const y = l.hud + l.stageH + (l.portrait ? -l.footer / 2 : l.dock * 0.29);
+    const x = l.portrait ? (i % 2 ? l.w - unit * 1.48 : unit * 1.48) : l.hero.x + offset * 2.45 * unit;
+    const y = l.hud + l.stageH + (l.portrait ? -unit * (0.81 + 1.4 * Math.floor(i / 2)) : l.shelf * 0.29);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(unit / 40, unit / 40);
@@ -852,6 +1048,37 @@ function blockCenter(b: BoardBlock, p: Point, cell: number) {
   return point(p.x + ((inside ? x : closest.dc) + 0.5) * cell, p.y + ((inside ? y : closest.dr) + 0.5) * cell);
 }
 
+type Drain = Extract<SimEvent, { type: 'sand_drain' }>;
+type SlideSample = Position & { tMs: number; phase: 'slide' | 'suction' };
+interface SlideAnim {
+  block: BoardBlock;
+  waypoints: Position[];
+  slideSec: number;
+  drain?: Drain;
+  elapsed: number;
+  samples: SlideSample[];
+  completed: boolean;
+}
+
+function slidePose(a: SlideAnim) {
+  const { elapsed, slideSec, waypoints, drain } = a;
+  const progress = slideSec ? Math.min(1, elapsed / slideSec) : 1;
+  const suction = drain ? Math.max(0, Math.min(1, (elapsed - slideSec) / drain.suctionSec)) : 0;
+  // Ease distance, then interpolate just one BFS edge. A missed frame may
+  // span several corners, but the ribbon still visits every intervening cell.
+  const distance = (progress - Math.sin(tau * progress) * 0.28 / tau) * (waypoints.length - 1);
+  const i = Math.min(Math.floor(distance), waypoints.length - 1);
+  const from = waypoints[i], to = waypoints[i + 1] ?? from;
+  const pull = 0.42 * suction * suction;
+  const phase: SlideSample['phase'] = progress < 1 || !drain ? 'slide' : 'suction';
+  return {
+    r: from.r + (to.r - from.r) * (distance - i) + pull * (drain?.exitVector.dr ?? 0),
+    c: from.c + (to.c - from.c) * (distance - i) + pull * (drain?.exitVector.dc ?? 0),
+    horizontal: from.c !== to.c || (from === to && !!drain?.exitVector.dc),
+    progress, suction, phase, i,
+  };
+}
+
 export class CanvasRenderer {
   private readonly ctx: Ctx;
   private readonly playLabel: string | null;
@@ -866,10 +1093,11 @@ export class CanvasRenderer {
   justCompletedAll = false;
   private readonly stage = new VoxelStage3D();
   private readonly vfx = new VfxPool();
-  private readonly motion = new Map<string, Position>();
+  private readonly slides = new Map<string, SlideAnim>();
+  private lastSlide?: SlideAnim;
+  private totalAnimatedDrains = 0;
   private scoreBadge?: { time: number; points: number };
   private readonly barrels = Array.from({ length: 4 }, () => ({ angle: 0, kick: 0 }));
-  private readonly draining: Array<{ block: BoardBlock; start: Position; end: Position; age: number }> = [];
   private l!: Layout;
   private time = 0;
   private dpr = 1;
@@ -877,9 +1105,10 @@ export class CanvasRenderer {
   drag?: DragView;
   pressed = '';
   selecting = false;
+  rulesOpen = false;
   readonly records: Records = {};
 
-  constructor(private canvas: HTMLCanvasElement, private state: State) {
+  constructor(private canvas: HTMLCanvasElement, private state: State, private readonly tutorial: TutorialView) {
     const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
     if (!ctx) throw new Error('2D Canvas context unavailable');
     this.ctx = ctx;
@@ -895,11 +1124,11 @@ export class CanvasRenderer {
     this.canvas.height = this.staticCache.height = Math.ceil(this.l.h * this.dpr);
     this.boardLayer.width = this.boardLayer.height = Math.ceil(this.l.size * 1.22 * this.dpr);
     this.cachedLevel = 0;
-    const { selecting, winRevealTimer, justCompletedAll } = this;
-    this.reset(this.state);
-    this.selecting = selecting;
-    this.winRevealTimer = winRevealTimer;
-    this.justCompletedAll = justCompletedAll;
+    // Active slides use grid coordinates, so a resize need not interrupt a pour.
+    this.boardKey = '';
+    this.cacheScene();
+    this.vfx.clear();
+    this.stage.reset(this.state);
   }
 
   private cacheScene() {
@@ -909,32 +1138,32 @@ export class CanvasRenderer {
       c.lineCap = c.lineJoin = 'round';
     }
     backdrop(bg, this.l);
-    const { board, h, dock, toolD } = this.l;
+    const { board, h, shelf, toolD, portrait } = this.l;
     const dw = toolD * 4.44;
-    woodTray(bg, board.x - dw / 2, h - dock * 0.59, dw, dock * 1.1, dock * 0.29, 4);
+    woodTray(bg, board.x - dw / 2, h - shelf * 0.59, dw, shelf * 1.1, shelf * 0.29, 4);
     const { slots, step } = this.l;
     const tray = railBounds(this.l);
-    woodTray(bg, tray.x, tray.y, tray.w, tray.h, step * 0.27, step * 0.095);
+    woodTray(bg, tray.x, tray.y, tray.w, tray.h, step * 0.27, portrait ? 4 : step * 0.095);
     boardBase(bg, this.l, this.state);
     conduits(bg, this.l, this.state, 0, true);
-    for (const p of slots) socket(bg, p, step);
+    for (const p of slots) socket(bg, p, portrait ? Math.min(step, tray.h * 1.63) : step);
     this.cachedLevel = this.state.level;
   }
 
   reset(s: State) {
     this.state = s;
-    this.motion.clear();
+    this.slides.clear();
+    this.lastSlide = undefined;
     if (this.cachedLevel !== s.level) this.cacheScene();
     this.scoreBadge = this.frost = undefined;
     this.waitStart = -Infinity;
     this.skipReveal();
     this.boardKey = '';
-    this.draining.length = 0;
     this.justCompletedAll = false;
     this.vfx.clear();
     this.drag = undefined;
     this.pressed = '';
-    this.selecting = false;
+    this.selecting = this.rulesOpen = false;
     this.stage.reset(s);
     this.barrels.forEach((v, i) => {
       v.kick = 0;
@@ -966,7 +1195,8 @@ export class CanvasRenderer {
   }
 
   private blockPosition(b: BoardBlock) {
-    const p = this.corner(this.motion.get(b.id) ?? b);
+    const a = this.slides.get(b.id);
+    const p = this.corner(this.drag?.id === b.id ? this.drag : a ? slidePose(a) : b);
     if (this.frost?.id === b.id) {
       const age = this.time - this.frost.time;
       p.x += Math.sin(age * 96) * Math.exp(-age * 12) * this.cell * 0.12;
@@ -980,12 +1210,52 @@ export class CanvasRenderer {
   }
 
   blockAt(x: number, y: number) {
-    if (this.selecting || this.state.status !== 'playing') return;
+    if (this.rulesOpen || this.selecting || this.state.status !== 'playing') return;
     return this.state.blocks.find(b => {
       const p = this.blockPosition(b);
       return b.cells.some(({ dr, dc }) => Math.abs((x - p.x) / this.cell - dc - 0.5) <= 0.5
         && Math.abs((y - p.y) / this.cell - dr - 0.5) <= 0.5);
     });
+  }
+
+  getLayoutMetrics() {
+    const { w, h, portrait, hudRect, stageRect, dockRect, boardRect, toolsRect } = this.l;
+    const regions = { hudRect, stageRect, dockRect, boardRect, toolsRect };
+    function collisions(items: [string, Rect][]) {
+      const pairs: string[][] = [];
+      items.forEach(([name, a], i) => {
+        for (const [other, b] of items.slice(i + 1)) {
+          if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1e-6
+            && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 1e-6) pairs.push([name, other]);
+        }
+      });
+      return pairs;
+    }
+    const buttonOverlaps = collisions(this.buttons.map(({ id, x, y, w, h }) => [id, { x: x - w / 2, y: y - h / 2, w, h }]));
+    return {
+      viewportW: w, viewportH: h, portrait, ...structuredClone(regions),
+      boardWidthRatio: boardRect.w / w, stageHeightRatio: stageRect.h / h, boardHeightRatio: boardRect.h / h,
+      overlapCount: collisions(Object.entries(regions)).length + buttonOverlaps.length, buttonOverlaps,
+    };
+  }
+
+  get sliding() { return this.slides.size > 0; }
+
+  getSlideAnimTelemetry() {
+    const a = this.lastSlide;
+    return {
+      last: a ? {
+        blockId: a.block.id, color: a.block.color, waypoints: a.waypoints.map(p => ({ ...p })),
+        waypointCount: a.waypoints.length, durationMs: Math.round(a.slideSec * 1000),
+        suctionMs: Math.round((a.drain?.suctionSec ?? 0) * 1000), frameSampleCount: a.samples.length,
+        samplePositions: a.samples.map(p => ({ ...p })), completed: a.completed,
+      } : null,
+      active: Array.from(this.slides, ([blockId, a]) => {
+        const { phase, progress, suction, r, c } = slidePose(a);
+        return { blockId, phase, progress: phase === 'slide' ? progress : suction, r, c };
+      }),
+      totalAnimatedDrains: this.totalAnimatedDrains,
+    };
   }
 
   getControls(): InteractiveTarget[] {
@@ -996,6 +1266,11 @@ export class CanvasRenderer {
     return this.buttons.find(b => b.round
       ? Math.hypot(x - b.x, y - b.y) <= b.radius
       : Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2);
+  }
+
+  outsideRules(x: number, y: number) {
+    const { width, height, k } = ruleLayout(this.l);
+    return Math.abs(x - this.l.modal.x) > width * k / 2 || Math.abs(y - this.l.modal.y) > height * k / 2;
   }
 
   outsideModal(x: number, y: number) {
@@ -1009,19 +1284,21 @@ export class CanvasRenderer {
   }
 
   private effect(ev: SimEvent, previous: State) {
-    const { slots, step, hero, stageW, stageH } = this.l;
+    const { slots, hero, stageW, stageH } = this.l;
     const s = this.state;
     switch (ev.type) {
+      case 'block_moved':
       case 'sand_drain': {
-        const b = previous.blocks.find(b => b.id === ev.blockId)!;
-        const gate = gatePosition(this.l, s, s.gates.find(g => g.id === ev.gateId)!);
-        const end = { r: ev.cells[0].r - b.cells[0].dr, c: ev.cells[0].c - b.cells[0].dc };
-        this.draining.push({ block: b, start: this.motion.get(b.id) ?? b, end, age: 0 });
-        this.motion.delete(b.id);
-        for (const p of ev.cells) {
-          const { x, y } = this.corner(p);
-          this.vfx.emitSandStream(x + this.cell / 2, y + this.cell / 2, gate.x, gate.y, ev.color, 30);
-        }
+        const block = previous.blocks.find(b => b.id === ev.blockId)!;
+        const drain = ev.type === 'sand_drain' ? ev : undefined;
+        this.slides.delete(block.id);
+        if (!drain && !ev.slideSec) break;
+        const anim: SlideAnim = {
+          block, drain, waypoints: ev.path, slideSec: ev.slideSec, elapsed: 0, samples: [], completed: false,
+        };
+        this.slides.set(block.id, anim);
+        if (drain) this.totalAnimatedDrains++;
+        this.lastSlide = anim;
         break;
       }
       case 'cannon_fire': {
@@ -1030,7 +1307,7 @@ export class CanvasRenderer {
         barrel.kick = 1;
         barrel.angle = this.aim(ev.slotIndex, target);
         // The critter spout retracts by six local units on impact.
-        const length = (40 - 6 * barrel.kick) * step / 80;
+        const length = (40 - 6 * barrel.kick) * cannonScale(this.l);
         this.vfx.emitBeam(slot.x + length * Math.cos(barrel.angle), slot.y + length * Math.sin(barrel.angle),
           target.x, target.y, ev.color);
         break;
@@ -1063,7 +1340,7 @@ export class CanvasRenderer {
     const { ctx, l, time } = this;
     const scale = Math.min(l.stageW / 300, l.stageH / 350, 1.3);
     ctx.save();
-    ctx.translate(l.hero.x, l.hud + l.stageH - l.footer - scale * (31 + 3 * Math.sin(time * 5)));
+    ctx.translate(l.hero.x, l.hud + l.stageH - scale * (31 + 3 * Math.sin(time * 5)));
     ctx.scale(scale, scale);
     box(ctx, -94, -15, 188, 32, 16, '#AE581D');
     box(ctx, -94, -17, 188, 31, 16, gradient(ctx, -17, 31, '#FFF9BA', '#FFD23D'), '#C57026', 1.7);
@@ -1082,10 +1359,7 @@ export class CanvasRenderer {
     const { l, state: s, cell } = this;
     const x = Math.round((l.board.x - l.size * 0.61) * this.dpr) / this.dpr;
     const y = Math.round((l.board.y - l.size * 0.61) * this.dpr) / this.dpr;
-    const idle = s.blocks.filter(b => {
-      const p = this.motion.get(b.id)!;
-      return b.id !== this.drag?.id && b.id !== this.frost?.id && Math.abs(p.r - b.r) + Math.abs(p.c - b.c) < 0.001;
-    });
+    const idle = s.blocks.filter(b => b.id !== this.drag?.id && b.id !== this.frost?.id && !this.slides.has(b.id));
     const key = s.gates.map(g => +g.locked).join('') + '/' + idle.map(b => b.id + ':' + b.r + ',' + b.c + ',' + b.iceCount).join('/');
     if (key !== this.boardKey) {
       const ctx = this.boardLayer.getContext('2d', { willReadFrequently: true })!;
@@ -1101,8 +1375,53 @@ export class CanvasRenderer {
     const size = this.boardLayer.width / this.dpr;
     this.ctx.drawImage(this.boardLayer, x, y, size, size);
     for (const b of s.blocks) {
-      if (!idle.includes(b) && b.id !== this.drag?.id) piece(this.ctx, b, this.blockPosition(b), cell);
+      if (!idle.includes(b) && !this.slides.has(b.id) && b.id !== this.drag?.id) piece(this.ctx, b, this.blockPosition(b), cell);
     }
+  }
+
+  private drawSlide(a: SlideAnim) {
+    const { ctx, cell } = this;
+    const { block, elapsed, samples } = a;
+    const { r, c, progress, suction, horizontal, phase, i } = slidePose(a);
+    const tMs = elapsed * 1000;
+    if (samples.at(-1)?.tMs !== tMs) samples.push({ tMs, r, c, phase });
+    const pos = this.corner({ r, c });
+    const center = blockCenter(block, pos, cell);
+    const p = palette[block.color];
+    ctx.save();
+    if (a.waypoints.length > 1) {
+      ctx.globalAlpha = 1 - suction;
+      ctx.beginPath();
+      for (let j = 0; j <= i; j++) {
+        const q = blockCenter(block, this.corner(a.waypoints[j]), cell);
+        ctx.lineTo(q.x, q.y);
+      }
+      ctx.lineTo(center.x, center.y);
+      ctx.shadowColor = p.main;
+      ctx.shadowBlur = cell * 0.22;
+      stroke(ctx, p.main + '59', cell * 0.23);
+      ctx.shadowBlur = 0;
+      ctx.setLineDash([cell * 0.09, cell * 0.18]);
+      stroke(ctx, p.main, cell * 0.11);
+      stroke(ctx, '#FFFCDF', cell * 0.05);
+      ctx.setLineDash([]);
+    }
+    const stretch = 0.07 * Math.sin(progress * Math.PI);
+    const along = (1 + stretch) * (1 - suction * 0.94);
+    const across = (1 - stretch * 0.55) * (1 - suction * 0.62);
+    // Collapse toward the leading cells of a long piece, so its front edge
+    // stays at the mouth as the last row or column is swallowed.
+    if (suction && a.drain) {
+      const { dr, dc } = a.drain.exitVector;
+      if (dr) center.y = pos.y + cell * (0.5 + dr * Math.max(...block.cells.map(p => p.dr * dr)));
+      if (dc) center.x = pos.x + cell * (0.5 + dc * Math.max(...block.cells.map(p => p.dc * dc)));
+    }
+    ctx.globalAlpha = 1 - suction * suction;
+    ctx.translate(center.x, center.y);
+    ctx.scale(horizontal ? along : across, horizontal ? across : along);
+    ctx.translate(-center.x, -center.y);
+    piece(ctx, block, pos, cell);
+    ctx.restore();
   }
 
   private drawBoard() {
@@ -1110,8 +1429,7 @@ export class CanvasRenderer {
     const age = time - this.hintStart;
     const pulse = Math.cos(age * 5.2) * 0.5 + 0.5;
     const melt = this.pressed === 'tool:melt' ? meltTarget(s) : null;
-    const tutorial = s.tutorialActive && s.level === 1 && !s.moves ? getLevel(1).tutorialHint : undefined;
-    const hint = drag || melt ? undefined : s.hintMove ?? tutorial;
+    const hint = drag || melt ? undefined : s.hintMove;
     this.drawTiles();
     for (const gate of s.gates) {
       const lit = hint?.gateId === gate.id || (!drag?.outside && drag?.gateId === gate.id);
@@ -1137,14 +1455,8 @@ export class CanvasRenderer {
         }
       }
     }
-    for (const d of this.draining) {
-      const t = Math.min(1, d.age / 0.16);
-      const a = 1 - (1 - t) ** 4;
-      const pos = this.corner({ r: d.start.r + (d.end.r - d.start.r) * a, c: d.start.c + (d.end.c - d.start.c) * a });
-      ctx.save();
-      ctx.globalAlpha = 1 - t * t;
-      piece(ctx, d.block, pos, cell);
-      ctx.restore();
+    for (const a of this.slides.values()) {
+      if (a.block.id !== selected?.id) this.drawSlide(a);
     }
     if (selected) {
       const p = this.blockPosition(selected);
@@ -1185,6 +1497,117 @@ export class CanvasRenderer {
     from.x += (dx * inset - dy * offset) * scale;
     from.y += (dy * inset + dx * offset) * scale;
     guideArrow(ctx, from, target, cell, age);
+  }
+
+  private drawTutorial() {
+    const { tutorial, ctx, l, cell, state: s } = this;
+    const { age, step, mechanicToast, celebrate } = tutorial;
+    if (!step && !mechanicToast && !celebrate) return;
+    const wave = (1 + Math.sin(age * 5)) / 2;
+    const banner = bannerLayout(l, s);
+    if (mechanicToast || celebrate) {
+      const text = mechanicToast ?? 'YOU GOT IT!';
+      const w = celebrate ? 178 : Math.min(l.w - 20, 446);
+      const x = l.board.x, y = celebrate ? banner.y : l.portrait ? l.rail.y : l.boardRect.y - 26;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ((celebrate ? 1.4 : 3.8) - age) * 4);
+      box(ctx, x - w / 2, y - 17, w, 34, 17, '#FFF5CE', bark, 2);
+      label(ctx, text, x, y, celebrate ? 16 : 13, ink, w - 20);
+      if (celebrate) {
+        for (const side of [-1, 1]) {
+          star(ctx, x + side * 82, y, 13);
+          sparkle(ctx, x + side * 101, y - 8, 6 + wave * 6, '#FFA219');
+        }
+      }
+      ctx.restore();
+      return text;
+    }
+    const skip = this.buttons.find(b => b.id === 'ui:tutorial_skip');
+    if (!skip) return;
+    const text = ['', 'TAP OR DRAG TO MATCHING GATE!', 'CANNONS BLAST FRONT CUBES!', 'DRAG 3D TOY TO SPIN BACK COLORS!'][step];
+    const { stageRect: stage, hero } = l;
+    ctx.save();
+    if (!this.drag && !s.hintMove && step === 1) {
+      const first = getLevel(1).tutorialHint!;
+      const b = s.blocks.find(b => b.id === first.blockId)!;
+      const gate = s.gates.find(g => g.id === first.gateId)!;
+      const pos = this.blockPosition(b);
+      const from = blockCenter(b, pos, cell), to = gatePosition(l, s, gate);
+      // Use holes in one translucent wash so the actual fruit and pipe remain crisp.
+      ctx.beginPath();
+      ctx.rect(0, l.hud, l.w, l.h - l.hud);
+      ctx.roundRect(pos.x - 7, pos.y - 7, cell * 2 + 14, cell + 14, cell * 0.27);
+      ctx.roundRect(to.x - 1.63 * cell, to.y - 0.27 * cell, 3.26 * cell, 0.54 * cell, cell * 0.27);
+      ctx.fillStyle = 'rgba(74,44,42,0.28)';
+      ctx.fill('evenodd');
+      ctx.shadowColor = '#FFB313';
+      ctx.shadowBlur = 9 + 8 * wave;
+      outline(ctx, b, pos, cell, '#FFFF8E', wave);
+      mouth(ctx, l, s, gate, 0.55 + wave);
+      ctx.shadowBlur = 0;
+      const cycle = age % 2.35;
+      const u = Math.max(0, Math.min(1, (cycle - 0.8) / 1.1));
+      const slide = u * u * (3 - 2 * u);
+      const tap = Math.min(1, cycle / 0.74);
+      const end = point(Math.max(to.x - cell / 2, Math.min(to.x + cell / 2, from.x)), to.y);
+      guideArrow(ctx, point(from.x, from.y - cell * 0.22), end, cell, age);
+      if (tap < 1) {
+        ctx.globalAlpha = 1 - tap;
+        circle(ctx, from.x, from.y, cell * (0.14 + tap * 0.52), '#FFF6A650', white, 4);
+      }
+      ctx.globalAlpha = Math.min(1, (2.35 - cycle) * 3);
+      pointer(ctx, from.x + (end.x - from.x) * slide - cell * 0.15 * Math.sin(Math.PI * slide),
+        from.y + (end.y - from.y + cell * 0.26) * slide, Math.min(1.05, cell / 65) * (1 - 0.16 * Math.sin(tap * Math.PI)));
+    } else if (step === 2) {
+      const p = l.slots[tutorial.slot];
+      const r = cannonScale(l) * (40 + wave * 3);
+      ctx.shadowColor = '#FFAE14';
+      ctx.shadowBlur = 12;
+      const ry = l.portrait ? r * 0.77 : r;
+      oval(ctx, p.x, p.y - 2, r, ry, '#FFF27917', '#FFE04F', 5);
+      oval(ctx, p.x, p.y - 2, r, ry, '#FFFFFF00', '#FFFDE0', 2);
+      const span = Math.min(stage.w * 0.31, stage.h * 0.31);
+      const bottom = stage.y + stage.h * 0.907;
+      ctx.beginPath();
+      ctx.moveTo(hero.x - span, bottom - span * 0.31);
+      ctx.quadraticCurveTo(hero.x, bottom + span * 0.3, hero.x + span, bottom - span * 0.31);
+      stroke(ctx, '#FFBC09', 5 + wave * 5);
+      stroke(ctx, '#FFFECA', 3);
+      for (const d of [-1, 1]) sparkle(ctx, hero.x + d * span, bottom - span * 0.31, 9 + wave * 5);
+      ctx.shadowBlur = 0;
+      box(ctx, hero.x - 30, bottom - 13, 60, 25, 13, '#FFEA74', '#BF6825', 2);
+      label(ctx, '±52°', hero.x, bottom, 14, ink);
+    } else if (step === 3) {
+      const scale = Math.min(stage.h / 240, stage.w / 280, 2.1);
+      const cy = stage.y + stage.h * 0.79;
+      const u = Math.sin(age * 3.2);
+      ctx.shadowColor = '#FFA500';
+      ctx.shadowBlur = 10 + 8 * wave;
+      swipeArc(ctx, hero.x, cy, scale);
+      ctx.shadowBlur = 0;
+      pointer(ctx, hero.x + u * 55 * scale, cy + scale * (9 - 12 * u * u), scale * 0.73);
+    }
+    ctx.restore();
+    const { x, y, w, h } = banner;
+    const bx = x - w / 2;
+    ctx.save();
+    // Leave the board readable as a hand or a sliding piece crosses the banner.
+    if (this.drag || [...this.slides.values()].some(a => {
+      const pos = this.corner(slidePose(a));
+      return a.block.cells.some(c => Math.abs(pos.y + (c.dr + 0.5) * cell - y) < (cell + h) / 2);
+    })) ctx.globalAlpha = 0.15;
+    box(ctx, bx, y - h / 2 + 3, w, h, h / 2, '#9B542B');
+    box(ctx, bx, y - h / 2, w, h, h / 2, gradient(ctx, y - h / 2, h, '#FFFDF3', '#FFE1A8'), '#C7803C', 2);
+    grain(ctx, bx + 12, y - h / 2 + 2, w - 24, h - 4, 5);
+    const badge = Math.min(40, h - 4);
+    box(ctx, bx + 5, y - badge / 2, 42, badge, badge / 2, '#FFE075', '#E59A33', 1.5);
+    label(ctx, step + '/3', bx + 26, y, 13.5, ink);
+    label(ctx, text, x - 7, y, l.portrait ? 13.5 : 15, ink, w - 122);
+    ctx.restore();
+    const sy = y + (this.pressed === skip.id ? 2 : 0);
+    box(ctx, skip.x - 28, sy - 15, 56, 30, 15, '#A25B32', '#7B411F', 1.5);
+    label(ctx, 'SKIP', skip.x, sy, 12.5, white);
+    return step + '/3 · ' + text + ' · SKIP';
   }
 
   private drawSlotWait() {
@@ -1233,19 +1656,22 @@ export class CanvasRenderer {
     this.time += dt;
     if (s.cannons.includes(null)) this.waitStart = -Infinity;
     this.winRevealTimer = Math.min(REVEAL_SEC, this.winRevealTimer + dt);
-    this.stage.update(s, dt, events, l.stageRect, l.footer, this.time);
+    this.stage.update(s, dt, events, l.stageRect, 0, this.time);
     this.vfx.update(dt);
     if (this.frost && this.time - this.frost.time > 0.24) this.frost = undefined;
-    for (let i = this.draining.length - 1; i >= 0; i--) {
-      if ((this.draining[i].age += dt) >= 0.16) this.draining.splice(i, 1);
-    }
-    for (const b of s.blocks) {
-      const prev = this.motion.get(b.id) ?? b;
-      const drag = this.drag?.id === b.id ? this.drag : null;
-      this.motion.set(b.id, {
-        r: drag?.r ?? ease(prev.r, b.r, dt, 26),
-        c: drag?.c ?? ease(prev.c, b.c, dt, 26),
-      });
+    let pours = 0;
+    for (const [id, a] of this.slides) {
+      const { drain, slideSec } = a;
+      const before = a.elapsed;
+      a.elapsed += dt;
+      if (drain && before < slideSec && a.elapsed >= slideSec) {
+        this.pour(drain);
+        pours++;
+      }
+      if (a.elapsed >= slideSec + (drain?.suctionSec ?? 0)) {
+        a.completed = true;
+        this.slides.delete(id);
+      }
     }
     s.cannons.forEach((c, i) => {
       const target = c?.lastTargetVoxelId ? this.stage.projectById(c.lastTargetVoxelId, l.stageRect) : l.hero;
@@ -1253,9 +1679,24 @@ export class CanvasRenderer {
       barrel.angle = ease(barrel.angle, this.aim(i, target), dt, 24);
       barrel.kick *= Math.exp(-dt * 19);
     });
-    for (const ev of events) this.effect(ev, previous);
+    for (const ev of events) {
+      this.effect(ev, previous);
+      if (ev.type === 'sand_drain' && !ev.slideSec) {
+        this.pour(ev);
+        pours++;
+      }
+    }
     const revealing = s.status === 'won' && this.winRevealTimer < REVEAL_SEC;
-    this.buttons = controls(l, s, this.selecting, revealing, this.justCompletedAll);
+    this.buttons = controls(l, s, this.selecting, revealing, this.justCompletedAll, this.rulesOpen, !!this.tutorial.step);
+    return pours;
+  }
+
+  private pour(drain: Drain) {
+    const gate = gatePosition(this.l, this.state, this.state.gates.find(g => g.id === drain.gateId)!);
+    for (const p of drain.cells) {
+      const { x, y } = this.corner(p);
+      this.vfx.emitSandStream(x + this.cell / 2, y + this.cell / 2, gate.x, gate.y, drain.color, 30);
+    }
   }
 
   render(muted: boolean, haptics: boolean) {
@@ -1270,12 +1711,13 @@ export class CanvasRenderer {
     this.vfx.render(ctx);
     ctx.restore();
     colorChips(ctx, l, s, danger);
-    if (s.needsRotate) this.drawTurnHint();
+    if (s.needsRotate && !this.tutorial.step) this.drawTurnHint();
     this.drawScore();
-    const hudButtons = this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, false) : this.buttons;
+    const hudButtons = this.rulesOpen || this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, false) : this.buttons;
     hudBar(ctx, l, s, hudButtons, this.pressed, muted, haptics);
-    const description = modal ? modalCard(ctx, l, s, this.buttons, this.selecting, this.records, this.pressed, this.justCompletedAll)
-      : this.time - this.waitStart < SLOT_WAIT_SEC ? this.drawSlotWait() : this.playLabel;
+    const description = this.rulesOpen ? drawRules(ctx, l, this.buttons, this.pressed)
+      : modal ? modalCard(ctx, l, s, this.buttons, this.selecting, this.records, this.pressed, this.justCompletedAll)
+      : this.time - this.waitStart < SLOT_WAIT_SEC ? this.drawSlotWait() : this.drawTutorial() ?? this.playLabel;
     if (this.canvas.ariaLabel !== description) this.canvas.ariaLabel = description;
   }
 
@@ -1285,11 +1727,22 @@ export class CanvasRenderer {
     const danger = s.cannons.filter(c => c?.state === 'waiting' && !s.exposedColorCounts[c.color]).length >= 3
       ? 0.55 + 0.45 * Math.sin(this.time * 7) : 0;
     sunlight(ctx, l, this.time);
-    conduits(ctx, l, s, this.time);
+    // A slot is reserved immediately in core. Reveal juice and the critter
+    // together only as the corresponding fruit reaches its mouth.
+    const cannons = s.cannons.slice();
+    for (const a of this.slides.values()) {
+      if (!a.drain) continue;
+      const slot = a.drain.slotIndex;
+      const cannon = cannons[slot];
+      if (cannon?.state !== 'charging') continue;
+      const fill = (a.elapsed - a.slideSec) / ((cannon.chargeDuration ?? 0.32) - a.slideSec);
+      cannons[slot] = fill < 0 ? null : { ...cannon, chargeProgress: Math.min(1, fill) };
+    }
+    conduits(ctx, l, { ...s, cannons }, this.time);
     this.drawBoard();
     const crowded = s.cannons.filter(Boolean).length >= 3;
     l.slots.forEach((p, i) => {
-      const cannon = s.cannons[i];
+      const cannon = cannons[i];
       if (!cannon) {
         if (danger) {
           const u = l.step / 100;
@@ -1301,7 +1754,8 @@ export class CanvasRenderer {
         return;
       }
       const { angle, kick } = this.barrels[i];
-      drawAlchemyCannon(ctx, p.x, p.y, l.step / 80, angle, cannon.color, {
+      const pop = cannon.state === 'charging' ? 1 - 0.72 * Math.max(0, 1 - cannon.chargeProgress * 2) ** 3 : 1;
+      drawAlchemyCannon(ctx, p.x, p.y, cannonScale(l) * pop, angle, cannon.color, {
         chargeProgress: cannon.chargeProgress, recoil: kick, ammo: cannon.ammo,
         state: cannon.state, crowded, pulseTime: this.time,
       });

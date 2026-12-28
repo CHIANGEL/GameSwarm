@@ -2,7 +2,7 @@ import type { HapticsLogEntry } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
 import type { GameSimulation } from '../core/simulation';
 import type { CoreState, InteractiveTarget, Voxel3DStats } from '../core/types';
-import type { CanvasRenderer } from '../render/canvasRenderer';
+import type { CanvasRenderer, TutorialView } from '../render/canvasRenderer';
 
 export interface GameTelemetry {
   p50FrameMs: number;
@@ -22,6 +22,12 @@ export interface GameTelemetry {
 }
 
 interface Diagnostics {
+  openRulesModal: () => void;
+  closeRulesModal: () => void;
+  getTutorialState: () => {
+    active: boolean; step: TutorialView['step']; stepId: 'done' | 'load' | 'front_fire' | 'rotate_3d';
+    completed: boolean; skipped: boolean; mechanicToast: string | null;
+  };
   getHapticsLog: () => HapticsLogEntry[];
   getAudioLog: () => AudioLogEntry[];
   getTelemetry: () => GameTelemetry;
@@ -32,6 +38,9 @@ interface Diagnostics {
 
 export interface GameDebugBridge extends Diagnostics {
   version: '1.0';
+  isRulesOpen: () => boolean;
+  getLayoutMetrics: CanvasRenderer['getLayoutMetrics'];
+  getSlideAnimTelemetry: CanvasRenderer['getSlideAnimTelemetry'];
   getState: () => Readonly<CoreState>;
   getInteractiveTargets: () => InteractiveTarget[];
   getControls: () => InteractiveTarget[];
@@ -51,6 +60,7 @@ declare global {
 function targets(sim: GameSimulation, renderer: CanvasRenderer) {
   const state = sim.getState();
   const controls = renderer.getControls();
+  if (renderer.rulesOpen) return controls;
   if (renderer.selecting) return controls.filter(b => b.id.startsWith('level:'));
   if (state.status !== 'playing') {
     const finale = state.level === state.maxLevels || renderer.justCompletedAll;
@@ -86,6 +96,9 @@ export function attachDebugBridge(sim: GameSimulation, renderer: CanvasRenderer,
   window.__GAME_DEBUG__ = {
     ...diagnostics,
     version: '1.0',
+    isRulesOpen: () => renderer.rulesOpen,
+    getLayoutMetrics: () => renderer.getLayoutMetrics(),
+    getSlideAnimTelemetry: () => renderer.getSlideAnimTelemetry(),
     getState: () => sim.getState(),
     getInteractiveTargets: () => onScreen(targets(sim, renderer)),
     getControls: () => onScreen(renderer.getControls()),

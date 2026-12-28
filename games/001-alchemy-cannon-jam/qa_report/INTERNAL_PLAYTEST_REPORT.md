@@ -1,62 +1,56 @@
-# Internal 4-Persona Live H5 Playtest & Certification Report (`001-alchemy-cannon-jam` · Juicy Critter Jam v3)
+# Internal 4-Persona Live H5 Playtest & Certification Report (`001-alchemy-cannon-jam` · Juicy Critter Jam v4)
 
-- **Certification Status**: **`PLAYTEST_CERTIFIED`** ✅（v3 True 3D Rotatable Voxel Edition）
-- **Project**: `games/001-alchemy-cannon-jam` — **Juicy Critter Jam v3 (真 3D 鲜果萌宠旋转流沙炮)**
-- **Final Certified Build**: Commit `7aa959e` (`dist/` = `660,384 B` / `644.9 KB`, gzip `183.0 KB`, `check_bundle.py` 0 errors 0 warnings)
-- **Independent QA Methodology**: Strictly followed `docs/INTERNAL_PLAYTEST_PROTOCOL.md` & `ops/specs/upgrade_001_3d_rotatable_voxels.md` — independent non-developer **Codex (`gpt-6.3-astra`, `--surface chat`, `--effort ultra`)** certification officers served `dist/` locally and executed real Playwright Chromium (SwiftShader WebGL 2) playthroughs across `1280×720` (mouse) & `390×844` (CDP touch emulation), auditing 3D multi-angle visuals, 180°/0° firing cones, 360° gesture rotation, audio/haptics/frame telemetry, and adversarial edge cases.
+- **Certification Status**: **`PLAYTEST_CERTIFIED`** ✅（v4 Path Slide + Full-Width Mobile + Interactive Onboarding & Rules Modal）
+- **Project**: `games/001-alchemy-cannon-jam` — **Juicy Critter Jam v4 (真 3D 鲜果萌宠旋转流沙炮)**
+- **Final Certified Build**: Commit `a7c207c`（audit baseline `9e04d55`，`dist/` = `676,445 B` / `660.6 KB`，JS gzip `189,286 B` / `184.9 KB`，`check_bundle.py` 0 errors 0 warnings，测试前后 SHA-256 逐字节一致）
+- **Independent QA Methodology**: Strictly followed `docs/INTERNAL_PLAYTEST_PROTOCOL.md` & `ops/specs/upgrade_001_v4_polish_onboarding.md` — independent non-developer **Codex (`gpt-6.3-astra`, `--surface chat`, `--effort ultra`)** certification officer served `dist/` locally (read-only) and executed real Playwright Chromium 1.49.1 (ANGLE SwiftShader WebGL 2) playthroughs across `1280×720` (mouse), `390×844` (CDP touch), `375×667`, and `412×915`, auditing all 5 mandatory v4 test suites (A–E), 20-level live playthrough (`205` moves, `200` tap-to-slide exits), and 44 complete auditable browser sessions (`0` console/page/request errors).
 
 ---
 
-## 1. v3 认证闭环演进（Round 1 → Round 2）
+## 1. 认证闭环演进（v2 → v3 → v4）
 
-| 审计轮次 | 送审提交 | 独立审计报告 | 28 项均分 | 低于 8.5 项数 | 未结 P0 / P1 / P2 | 认证结论 |
+| 版本与轮次 | 送审提交 | 独立审计报告 | 28 项均分 | 低于 8.5 项数 | 未结 P0 / P1 / P2 | 认证结论 |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **v2 Round 3** | `748f8ae` | [playtest_round3_audit.md](playtest_round3_audit.md) | `8.71 / 10` | `0` | `0 / 0 / 1` | `PLAYTEST_CERTIFIED` |
 | **v3 Round 1** | `92a28dc` | [playtest_v3_round1_audit.md](playtest_v3_round1_audit.md) | `8.65 / 10` | `2` | `0 / 1 / 3` | `REJECTED_NEEDS_FIX` |
-| **v3 Round 2** | `7aa959e` | [playtest_v3_round2_audit.md](playtest_v3_round2_audit.md) | **`8.72 / 10`** | **`0`** | **`0 / 0 / 2`** | **`PLAYTEST_CERTIFIED`** ✅ |
-
-> （注：此前 v2 阳光换皮版亦经三轮独立内测达成 `PLAYTEST_CERTIFIED` `8.71/10`，历史审计归档于 `playtest_round1_audit.md` / `playtest_round2_audit.md` / `playtest_round3_audit.md`。）
+| **v3 Round 2** | `7aa959e` | [playtest_v3_round2_audit.md](playtest_v3_round2_audit.md) | `8.72 / 10` | `0` | `0 / 0 / 2` | `PLAYTEST_CERTIFIED` |
+| **v4 Round 1** | `a7c207c` | [playtest_v4_round1_audit.md](playtest_v4_round1_audit.md) | **`8.80 / 10`** | **`0`** | **`0 / 0 / 5`** | **`PLAYTEST_CERTIFIED`** ✅ |
 
 ---
 
-## 2. v3 终审四类人群 × 七大维度打分矩阵（Round 2）
+## 2. v4 终审四类人群 × 七大维度打分矩阵（v3 Round 2 → v4 Round 1）
 
-> 放行红线：4 类人群 28 项全部 `≥ 8.5 / 10`、`P0 = 0`、`P1 = 0`。**实测最低单项 8.5，28/28 全部达标！**
+> 放行红线：4 类人群 28 项全部 `≥ 8.5 / 10`、`P0 = 0`、`P1 = 0`。**实测最低单项 8.5，28/28 全部达标，均分提升至 8.80 / 10！**
 
-| 维度 | P1 · 海外零耐心新客 (`1280×720`) | P2 · 手机单手通勤 (`390×844` Touch) | P3 · 音画爽感老饕 (5 章 8 主题) | P4 · 刁钻 QA 破坏者 (Lv 15–20) |
+| 维度 | P1 · 海外零耐心新客 (`1280×720`) | P2 · 手机单手通勤 (`390×844` Touch) | P3 · 音画爽感老饕 (20 关全通) | P4 · 刁钻 QA 破坏者 (极限并发/边界) |
 | :--- | :---: | :---: | :---: | :---: |
-| **视觉与平台契合** | 9.0 | 8.7 | 8.6 | 8.6 |
-| **3 秒无文字上手** | 9.1 | 8.7 | 8.6 | 8.6 |
-| **点击与拖动操作** | 8.9 | 8.7 | 8.6 | 8.5 |
-| **解压爽感与动效** | 9.0 | 8.8 | 9.0 | 8.5 |
-| **音效层次与耐听度** | 8.8 | 8.7 | 9.0 | 8.7 |
-| **触觉震动节奏** | 8.7 | 8.8 | 8.7 | 8.6 |
-| **上头度与留存欲望** | 8.6 | 8.6 | 8.6 | 8.5 |
-| **R1 → R2 画像均分** | 8.87 → **8.87** | 8.57 → **8.71** | 8.67 → **8.73** | 8.50 → **8.57** |
+| **视觉与平台契合** | 9.0 → **9.0** | 8.7 → **9.0** | 8.6 → **8.7** | 8.6 → **8.7** |
+| **3 秒无文字上手** | 9.1 → **9.3** | 8.7 → **8.8** | 8.6 → **8.5** | 8.6 → **8.5** |
+| **点击与拖动操作** | 8.9 → **9.0** | 8.7 → **9.0** | 8.6 → **8.9** | 8.5 → **8.6** |
+| **解压爽感与动效** | 9.0 → **9.1** | 8.8 → **8.9** | 9.0 → **9.1** | 8.5 → **8.6** |
+| **音效层次与耐听度** | 8.8 → **8.8** | 8.7 → **8.8** | 9.0 → **9.0** | 8.7 → **8.7** |
+| **触觉震动节奏** | 8.7 → **8.7** | 8.8 → **8.8** | 8.7 → **8.7** | 8.6 → **8.6** |
+| **上头度与留存欲望** | 8.6 → **8.7** | 8.6 → **8.7** | 8.6 → **8.7** | 8.5 → **8.5** |
+| **v3 → v4 画像均分** | 8.87 → **8.94** | 8.71 → **8.86** | 8.73 → **8.80** | 8.57 → **8.60** |
 
 ---
 
-## 3. v3 核心 3D 特性与 Round 1 问题整改闭环验证
+## 3. v4 五大专项实机验证结论（Sections A–E）
 
-| 核验项 | 整改内容 (`7aa959e`) 与实机验证结论 | 判定 |
+| 核验模块 | 实机验证结论（`playtest_v4_round1_audit.md`） | 判定 |
 | :--- | :--- | :---: |
-| **真 3D 雕塑四向外观** | Lv 1 (96 块柯基)、Lv 9 (244 块双层生日蛋糕)、Lv 13 (335 块萌鸭)、Lv 18 (446 块恐龙)、Lv 20 (520 块招财猫) 共 20/20 个 0°/90°/180°/270° 视角 `webglActive=true`、`gl.getError()=0`，零黑屏、零裁切；3D 靶区竖屏占高 44.1%、桌面占宽 48.4%。 | **PASS** |
-| **朝向正面锁定开火（背面绝不穿打）** | 三关合计 146 帧背面待机 0 发 0 伤，清晰展示 `TURN` / `ROTATE TO AIM`；旋转回 0° 下一帧立刻锁定连射（22–32.4 发/秒）；293 次击碎独立射线复核 **0 次背穿**。 | **PASS** |
-| **360° 手势旋转 + 惯性 + 隔离** | 桌面鼠标与手机单指拖转 360°、松手惯性滑行（+25°）、约 1.8s 恢复自转、15°–38° 垂直俯仰、暂停/恢复按钮、靶区与棋盘跨区拖动隔离全部通过。 | **PASS** |
-| **P1-01（Undo 保留自转开关与视角）** | `src/core/simulation.ts` 撤回时保留最新 `autoRotate`、`turntableAngle` 与 `autoRotateResumeIn`。双端 180° 装红 27+20 → 暂停 → Undo → 离手静置 **6,128ms / 6,078ms** 全程保持暂停、96/96 块与 27 发 0 炮声，手拖回正首伤 22.0 / 6.7ms；反向恢复+撤回及 Lv9/15 Melt 退费保暂停全通过。 | **FIXED & VERIFIED** |
-| **P2-02（长连击音色循环）** | `src/audio/synth.ts` 30 击后每 10 击循环 `marimba/bell/chime`。Lv18/20 全连 446/520 击分布均衡（`46/44/42` 与 `56/51/50`），2,638 炮声错配 0，最小间隔 55ms，峰值 gain `0.2232 ≤ 0.85`。 | **FIXED & VERIFIED** |
-| **P2-03（高连击触觉 1/4 双脉冲降疲）** | `src/audio/haptics.ts` 长连射改为“1 重 3 轻”节拍。手机 Lv1–6 全三星，41/41 完整四拍全吻合，双脉冲占比降 69.7%–75%，232 次放行逐笔匹配 `navigator.vibrate`。 | **FIXED & VERIFIED** |
-| **稳定性与平台防拒审红线** | 39 个 Round 2 页面 + 4 个对照会话 `consoleErrors = 0`、`pageErrors = 0`、`failedRequests = 0`；满槽重开最慢 `137.2 ms`（<500ms）；后台/失焦 **101/101 条静音** 且 **0 次非零振动**；禁 `localStorage` 与跨序补齐 Lv20 `ALL 20 CLEAR!` 全通过。 | **PASS** |
+| **A · BFS 路径滑行、连点与滑行中 Undo** | 20 关全通实打 `205` 步、**`200/200` 次 Tap-to-Slide 均为精确最短合法正交路径**（`33` 次多拐弯），滑行 **`150–290 ms` + 吸入 `85 ms`**（`4–11` 帧），发光虚线轨迹清晰；`6` 组滑行中极速连点（`36.7–94.0 ms` 间隔）+ `24` 对极快输入（`5.5–59.9 ms`）零锁死零吞操作；双端滑行中/结束后 `Undo` 零鬼块、零残留线，手拖入门平滑 `0 + 85 ms`。 | **PASS** |
+| **B · 四屏满幅对称构图量化** | `390×844` 棋盘占宽 **`88.21%`（≥85%）**、3D 舞台占高 **`38.39%`（≥37%）**、棋盘占高 **`40.76%`（≥37%）**，左右对称边距 `22.99 px`，6×6 净格宽 `52.12 px`；`390×844` / `375×667` / `412×915` / `1280×720` 四屏 `16/16` 次 `overlapCount === 0`；HUD `?` 热区 `44 px`，三工具热区 `45.36–75.08 px`；外露颜色胶囊停靠转盘边角无遮挡。 | **PASS** |
+| **C · Lv 1 三步聚光新手引导 + 首见轻提示** | 桌面与手机空档盲玩均顺畅完成 Step 1（装填）→ Step 2（`±52°` 正面齐射）→ Step 3（拖转 3D 雕塑）并持久化存档，冷页首奖 `1.14–1.21 s`；`Skip` 秒跳不阻断老手；Lv 5 / Lv 8 / Lv 11 首见单行微提示均不遮挡棋盘且首步即清。 | **PASS** |
+| **D · HUD 常驻 `?` 图解规则书弹窗** | 双端点击 `?` 弹出 4 张纯程序化绘制图文卡（`TAP OR DRAG` / `FRONT BLAST` / `SPIN 360°` / `SPECIALS`），含 `375×667` 均零裁切零重叠；**炮击 + 自转 + 滑行中途打开弹窗静置 `1,695–1,771 ms`，损失体素/角度/计时/炮声增量全为 `0`**；`Got It!` / 点遮罩 / `Escape` 均无缝续玩；Lv 5 点击 `Replay Tutorial` 准确跳回 Lv 1 Step 1 并走通。 | **PASS** |
+| **E · v3 3D 特性与海外平台合规全量回归** | 全 20 关实通 `60/60★`（另空档直通 Lv 20 准确显示 `1/20`）；背面 `395` 帧 Undo 零漂移、`374` 击零背穿；`1,514` 炮声三音色零错段、事件 gain 峰值 `0.2232 ≤ 0.85`；手机高连击触觉 `33/33` 完整四拍一重三轻；切后台/失焦 **`69/69` 静音且 `0` 非零振动**；满槽重开最慢 `96.3 ms`；Lv 18/20 SwiftShader 桌面 `23.84/23.45 FPS`、手机仿真 `38.50/38.30 FPS`；44 个可核浏览器会话 `0` console/page/request 错误；`10,000` 局求解器 `stuck = 0`。 | **PASS** |
 
-> 保留 2 项非阻断轻微润色建议供下轮迭代参考：`P2-01`（Lv20 招财猫正侧面抬爪轮廓可进一步外凸）、`P2-04`（自转已恢复后撤回偶带旧 `autoRotateResumeIn` 短暂休眠 ~1.6s，零误射且可随时手拖）。
+> 保留 5 项非阻断轻微 P2 润色项（不阻塞发版，供后续版本微调）：`P2-01`（终章招财猫正侧面爪脸连片）、`P2-04`（自转恢复后撤回偶带旧休眠计时）、`P2-05`（Lv5 冰提示 `NEARBY` 措辞可更贴近全局融冰）、`P2-06`（Lv11 滑轨提示 `1-WAY` 可改为 `SLIDE ALONG ARROWS`）、`P2-07`（首见提示无人操作自动淡出约 `3.8s`，可收紧至 `3.0s`）。
 
 ---
 
-## 4. 关键代表截图与本地证据索引
+## 4. 关键证据索引
 
-- **本地代表实机截图**（位于 `games/001-alchemy-cannon-jam/qa_report/`，未把上百张临时过程 PNG 强行入库）：
-  - `qa_report/desktop_00_initial.png`（1280×720 桌面首屏：大靶区 3D 萌柯基 + 奶油木盘 + 引导箭头）
-  - `qa_report/desktop_step_03.png`（1280×720 桌面实战：双草莓猫 + 蓝莓鸭高频齐射 + 3D 翻滚碎片）
-  - `qa_report/mobile_00_initial.png`（390×844 竖屏首屏：44.1% 高 3D 靶区 + 金色瞄准弧 + 单手果冻棋盘）
-  - `qa_report/mobile_step_03.png`（390×844 竖屏实战：三萌宠齐射爆碎 3D 体素）
-- **独立审计原文**：[playtest_v3_round1_audit.md](playtest_v3_round1_audit.md) · [playtest_v3_round2_audit.md](playtest_v3_round2_audit.md)
-- **求解器与官方试玩 JSON**：[solver_report.json](solver_report.json) · [playtest_summary.json](playtest_summary.json)
+- **独立审计原文**：[playtest_v4_round1_audit.md](playtest_v4_round1_audit.md)（历史归档：[playtest_v3_round2_audit.md](playtest_v3_round2_audit.md) · [playtest_round3_audit.md](playtest_round3_audit.md)）
+- **求解器与官方双端试玩 JSON**：[solver_report.json](solver_report.json) · [playtest_summary.json](playtest_summary.json)
+- **原始临时截图与遥测归档**（存于 gitignored 本地目录，未把上百张过程 PNG 塞入 Git）：`games/001-alchemy-cannon-jam/test-results/v4_round1/`

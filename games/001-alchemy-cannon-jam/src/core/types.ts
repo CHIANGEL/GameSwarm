@@ -3,14 +3,21 @@ export type GameStatus = 'playing' | 'won' | 'lost';
 export type GateSide = 'top' | 'bottom' | 'left' | 'right';
 export type AxisLock = 'horizontal' | 'vertical' | null;
 export interface Position { r: number; c: number }
+export interface CellOffset { dr: number; dc: number }
 /** An empty gateId indicates a setup slide to the target anchor. */
 export interface HintMove { blockId: string; gateId: string; targetR: number; targetC: number }
+export interface MoveRequest extends HintMove {
+  path?: Position[];
+  viaDrag?: boolean;
+  /** Solver choices retain the BFS distance without the waypoint array. */
+  distance?: number;
+}
 export interface DrainPath extends Omit<HintMove, 'blockId'> { path: Position[] }
 
 export interface BoardBlock extends Position {
   id: string;
   color: AlchemyColor;
-  cells: Array<{ dr: number; dc: number }>;
+  cells: CellOffset[];
   ammo: number;
   iceCount: number;
   hasKey: boolean;
@@ -36,6 +43,7 @@ export interface CannonSlot {
   fireCooldown: number;
   state: 'charging' | 'firing' | 'waiting';
   chargeProgress: number;
+  chargeDuration?: number;
   sourceGateId: string;
   lastTargetVoxelId: string | null;
 }
@@ -56,8 +64,15 @@ export interface GolemVoxel {
 
 type VoxelHit = { voxelId: string; color: AlchemyColor; gx: number; gy: number; gz: number };
 export type SimEvent =
-  | { type: 'block_moved'; blockId: string; fromR: number; fromC: number; toR: number; toC: number }
-  | { type: 'sand_drain'; blockId: string; gateId: string; color: AlchemyColor; slotIndex: number; cells: Position[] }
+  | {
+      type: 'block_moved'; blockId: string; fromR: number; fromC: number; toR: number; toC: number;
+      path: Position[]; slideSec: number;
+    }
+  | {
+      type: 'sand_drain'; blockId: string; gateId: string; color: AlchemyColor; slotIndex: number;
+      cells: Position[]; cellsLocal: CellOffset[]; ammo: number; hasKey: boolean; axisLock: AxisLock;
+      path: Position[]; exitSide: GateSide; exitVector: CellOffset; slideSec: number; suctionSec: number;
+    }
   | { type: 'cannon_charged'; slotIndex: number; color: AlchemyColor }
   | ({ type: 'cannon_fire'; slotIndex: number; combo: number } & VoxelHit)
   | ({ type: 'voxel_shatter'; damagePopup: number } & VoxelHit)

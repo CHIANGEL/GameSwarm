@@ -1,8 +1,8 @@
-import { drainPath, matchingGate, reachable, smartSlide } from './board';
+import { drainPath, findSlidePath, matchingGate, reachable, smartSlide } from './board';
 import { getLevel, LEVELS } from './levels';
 import { copyState, Engine } from './rules';
 import { computeHintMove } from './solver';
-import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, HintMove, Position, SimEvent, Voxel3DStats } from './types';
+import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, MoveRequest, Position, SimEvent, Voxel3DStats } from './types';
 
 export function railTemporarilyFull(s: Readonly<CoreState>): boolean {
   return !s.cannons.includes(null) && (s.needsRotate || s.cannons.some(c => c && c.state !== 'waiting'));
@@ -155,7 +155,7 @@ export class GameSimulation {
     return true;
   }
 
-  private resolveMove(actionId: string): HintMove | null {
+  private resolveMove(actionId: string): MoveRequest | null {
     const s = this.engine.state;
     const [kind, blockId, a, b, extra] = actionId.split(':');
     if (extra !== undefined) return null;
@@ -165,10 +165,9 @@ export class GameSimulation {
     let target: Position | null;
     if (kind === 'slide' && /^\d+$/.test(a) && /^\d+$/.test(b)) {
       target = { r: Number(a), c: Number(b) };
-      if (!this.canSlideTo(blockId, target.r, target.c)) return null;
-    } else if (kind === 'drain' && a && b === undefined && free) {
+    } else if (kind === 'drain' && a && (b === undefined || b === 'drag') && free) {
       const path = drainPath(s, block, a);
-      return path && { blockId, ...path };
+      return path && { blockId, ...path, viaDrag: b === 'drag' };
     } else if (kind === 'tap_block' && a === undefined) {
       const path = drainPath(s, block);
       if (path && free) return { blockId, ...path };
@@ -180,9 +179,11 @@ export class GameSimulation {
     } else {
       return null;
     }
+    const path = findSlidePath(s, block, target.r, target.c);
+    if (!path) return null;
     const gateId = free ? matchingGate(s, block, target.r, target.c)?.id ?? '' : '';
     if (!gateId && target.r === block.r && target.c === block.c) return null;
-    return { blockId, gateId, targetR: target.r, targetC: target.c };
+    return { blockId, gateId, targetR: target.r, targetC: target.c, path };
   }
 
   applyAction(actionId: string): CoreActionResult {

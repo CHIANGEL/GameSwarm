@@ -1,7 +1,13 @@
+import { findSlidePath } from './board';
 import { OPEN_FACES, viewAt, VoxelGrid } from './voxelGrid';
-import type { AlchemyColor, CannonSlot, CoreState, GolemVoxel, HintMove, LevelDef, SimEvent } from './types';
+import type { AlchemyColor, CannonSlot, CellOffset, CoreState, GateSide, GolemVoxel, LevelDef, MoveRequest, SimEvent } from './types';
 
 const CHARGE = 0.32;
+const SUCTION = 0.085;
+const EXIT_VECTORS: Record<GateSide, CellOffset> = {
+  top: { dr: -1, dc: 0 }, bottom: { dr: 1, dc: 0 },
+  left: { dr: 0, dc: -1 }, right: { dr: 0, dc: 1 },
+};
 const EPSILON = 1e-9;
 const COMBO_IDLE_SECONDS = 3.5;
 
@@ -157,16 +163,24 @@ export class Engine {
     }
   }
 
-  move({ blockId, targetR, targetC, gateId }: HintMove) {
+  move({ blockId, targetR, targetC, gateId, path, viaDrag, distance }: MoveRequest) {
     const s = this.state;
     const index = s.blocks.findIndex(b => b.id === blockId);
     const block = s.blocks[index];
     const { color, r, c, ammo } = block;
+    // Search branches already know the distance and never render a path.
+    if (this.events || distance === undefined) {
+      path ??= findSlidePath(s, block, targetR, targetC)!;
+      distance = Math.max(0, path.length - 1);
+    }
+    const slideSec = viaDrag && distance === 0 ? 0 : Math.min(0.29, Math.max(0.15, distance * 0.048));
     s.moves++;
     s.tutorialActive = false;
     s.hintMove = null;
     if (r !== targetR || c !== targetC) {
-      this.events?.push({ type: 'block_moved', blockId, fromR: r, fromC: c, toR: targetR, toC: targetC });
+      if (this.events && path) this.events.push({
+        type: 'block_moved', blockId, fromR: r, fromC: c, toR: targetR, toC: targetC, path, slideSec,
+      });
       block.r = targetR;
       block.c = targetC;
     }
@@ -177,11 +191,17 @@ export class Engine {
     s.cannons[slotIndex] = {
       id: 'cannon-' + blockId, slotIndex, color, ammo, maxAmmo: ammo,
       fireCooldown: 0, state: 'charging', chargeProgress: 0, sourceGateId: gateId, lastTargetVoxelId: null,
+      chargeDuration: Math.max(CHARGE, slideSec + SUCTION),
     };
-    this.events?.push({
-      type: 'sand_drain', blockId, gateId, color, slotIndex,
-      cells: block.cells.map(({ dr, dc }) => ({ r: targetR + dr, c: targetC + dc })),
-    });
+    if (this.events && path) {
+      const exitSide = s.gates.find(g => g.id === gateId)!.side;
+      this.events.push({
+        type: 'sand_drain', blockId, gateId, color, slotIndex,
+        cells: block.cells.map(({ dr, dc }) => ({ r: targetR + dr, c: targetC + dc })),
+        cellsLocal: block.cells.map(cell => ({ ...cell })), ammo, hasKey: block.hasKey, axisLock: block.axisLock,
+        path, exitSide, exitVector: { ...EXIT_VECTORS[exitSide] }, slideSec, suctionSec: SUCTION,
+      });
+    }
     for (const other of s.blocks) {
       if (other.iceCount <= 0) continue;
       other.iceCount--;
@@ -326,7 +346,7 @@ export class Engine {
       for (const cannon of s.cannons) {
         if (!cannon) continue;
         if (cannon.state === 'charging') {
-          next = Math.min(next, (1 - cannon.chargeProgress) * CHARGE);
+          next = Math.min(next, (1 - cannon.chargeProgress) * (cannon.chargeDuration ?? CHARGE));
         } else if (targets[cannon.color]) {
           cannon.state = 'firing';
           next = Math.min(next, cannon.fireCooldown);
@@ -364,7 +384,7 @@ export class Engine {
         }
       }
       for (const cannon of s.cannons) {
-        if (cannon?.state === 'charging') cannon.chargeProgress += dt / CHARGE;
+        if (cannon?.state === 'charging') cannon.chargeProgress += dt / (cannon.chargeDuration ?? CHARGE);
         else if (cannon) cannon.fireCooldown = Math.max(0, cannon.fireCooldown - dt);
       }
       budget -= dt;

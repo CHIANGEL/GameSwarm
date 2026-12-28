@@ -65,13 +65,21 @@ export function matchingGate(board: Board, block: BoardBlock, r: number, c: numb
   return null;
 }
 
+function pathTo(step: Step): Position[] {
+  const path: Position[] = [];
+  for (let p: Step | undefined = step; p; p = p.previous) path.push({ r: p.r, c: p.c });
+  return path.reverse();
+}
+
+export function findSlidePath(board: Readonly<CoreState>, block: BoardBlock, targetR: number, targetC: number): Position[] | null {
+  const step = reachable(board, block).find(p => p.r === targetR && p.c === targetC);
+  return step ? pathTo(step) : null;
+}
+
 export function drainPath(board: Board, block: BoardBlock, gateId?: string): DrainPath | null {
   for (const step of reachable(board, block)) {
     const gate = matchingGate(board, block, step.r, step.c, gateId);
-    if (!gate) continue;
-    const path: Position[] = [];
-    for (let p: Step | undefined = step; p; p = p.previous) path.push({ r: p.r, c: p.c });
-    return { gateId: gate.id, targetR: step.r, targetC: step.c, path: path.reverse() };
+    if (gate) return { gateId: gate.id, targetR: step.r, targetC: step.c, path: pathTo(step) };
   }
   return null;
 }

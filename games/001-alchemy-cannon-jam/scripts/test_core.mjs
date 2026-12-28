@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { core } from './load_core.mjs';
 
-const { LEVELS, Engine, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo, meltTarget } = core;
+const { LEVELS, Engine, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo, meltTarget, findSlidePath } = core;
 const colors = ['red', 'green', 'blue', 'amber'];
 const horizontal = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
 const reachableFaces = [...horizontal, [0, 1, 0]];
@@ -203,28 +203,95 @@ function checkExposure(game) {
     && s.exposedColorCounts[c.color] > 0 && s.frontFacingColorCounts[c.color] === 0));
 }
 
+const manhattan = (a, b) => Math.abs(a.r - b.r) + Math.abs(a.c - b.c);
+const cellsAt = (block, { r, c } = block) => block.cells.map(({ dr, dc }) => ({ r: r + dr, c: c + dc }));
+
+// Independent distance oracle. Enumerate complete legal footprints first, then
+// connect adjacent placements without using the game's reachable() or gate tests.
+function placements({ rows, cols, blocks }, block) {
+  const others = blocks.filter(b => b !== block && !b.draining).flatMap(b => cellsAt(b));
+  const legal = [];
+  for (let r = 0; r < rows; r++) {
+    if (block.axisLock === 'horizontal' && r !== block.r) continue;
+    for (let c = 0; c < cols; c++) {
+      if (block.axisLock === 'vertical' && c !== block.c) continue;
+      const cells = cellsAt(block, { r, c });
+      if (cells.every(p => p.r >= 0 && p.r < rows && p.c >= 0 && p.c < cols
+        && !others.some(q => manhattan(p, q) === 0))) legal.push({ r, c, cells, distance: Infinity });
+    }
+  }
+  const start = legal.find(p => manhattan(p, block) === 0);
+  start.distance = 0;
+  const queue = [start];
+  for (const p of queue) {
+    for (const q of legal) {
+      if (q.distance !== Infinity || manhattan(p, q) !== 1) continue;
+      q.distance = p.distance + 1;
+      queue.push(q);
+    }
+  }
+  return queue;
+}
+
+function checkMotion(s, action, events) {
+  const [kind, id, a, b] = action.split(':');
+  const block = s.blocks.find(piece => piece.id === id);
+  assert.ok(!block.iceCount && !block.draining);
+  const moved = events.find(e => e.type === 'block_moved' && e.blockId === id);
+  const drain = events.find(e => e.type === 'sand_drain' && e.blockId === id);
+  const path = drain?.path ?? moved?.path;
+  assert.ok(path?.length, action);
+  assert.deepEqual(path[0], { r: block.r, c: block.c });
+  const legal = placements(s, block);
+  for (const [i, p] of path.entries()) {
+    if (i) assert.equal(manhattan(path[i - 1], p), 1, action);
+    assert.equal(legal.find(q => manhattan(p, q) === 0)?.distance, i, action + ' waypoint ' + i);
+  }
+  const end = path.at(-1), steps = path.length - 1;
+  const slideSec = !steps && b === 'drag' ? 0 : Math.min(290, Math.max(150, steps * 48)) / 1000;
+  if (kind === 'slide') assert.deepEqual(end, { r: Number(a), c: Number(b) });
+  if (kind === 'drain') assert.equal(drain?.gateId, a);
+  assert.equal(!!moved, steps > 0);
+  if (moved) {
+    assert.deepEqual(moved.path, path);
+    assert.deepEqual([moved.fromR, moved.fromC, moved.toR, moved.toC], [block.r, block.c, end.r, end.c]);
+    close(moved.slideSec, slideSec);
+  }
+  if (!drain) return;
+  const gate = s.gates.find(g => g.id === drain.gateId);
+  assert.ok(!gate.locked && gate.color === block.color);
+  const [dr, dc] = { top: [-1, 0], bottom: [1, 0], left: [0, -1], right: [0, 1] }[gate.side];
+  const fits = cells => cells.some(p => p.r + dr < 0 || p.r + dr >= s.rows || p.c + dc < 0 || p.c + dc >= s.cols)
+    && cells.every(p => (dr ? p.c : p.r) >= gate.start && (dr ? p.c : p.r) < gate.start + gate.span);
+  assert.deepEqual(drain.cells, cellsAt(block, end));
+  assert.ok(fits(drain.cells));
+  if (kind !== 'slide') assert.equal(legal.find(p => fits(p.cells)).distance, steps, 'Nearest gate placement');
+  assert.equal(drain.exitSide, gate.side);
+  assert.deepEqual(drain.exitVector, { dr, dc });
+  assert.deepEqual(drain.cellsLocal, block.cells);
+  for (const key of ['color', 'ammo', 'hasKey', 'axisLock']) assert.equal(drain[key], block[key]);
+  close(drain.slideSec, slideSec);
+  assert.equal(drain.suctionSec, 0.085);
+}
+
 function replay(def, moves) {
   const game = new GameSimulation(def.level);
   const trace = [];
   for (const action of moves) {
     const [kind, id, gate] = action.split(':');
-    if (kind === 'drain') {
-      const { path } = game.findDrainPath(id, gate);
-      const block = game.getState().blocks.find(b => b.id === id);
-      assert.deepEqual(path[0], { r: block.r, c: block.c });
-      for (let i = 1; i < path.length; i++) {
-        const a = path[i - 1], b = path[i];
-        assert.equal(Math.abs(a.r - b.r) + Math.abs(a.c - b.c), 1);
-      }
-    }
+    const preview = kind === 'drain' ? game.findDrainPath(id, gate) : null;
     const before = performance.now();
-    const hint = computeHintMove(game.getState());
+    const state = game.getState();
+    const hint = computeHintMove(state);
     maxHintMs = Math.max(maxHintMs, performance.now() - before);
     assert.ok(hint && game.canSlideTo(hint.blockId, hint.targetR, hint.targetC));
     assert.ok(game.applyAction(action).accepted, action);
     game.flushAnimations();
     checkExposure(game);
-    trace.push(...game.drainEvents());
+    const events = game.drainEvents();
+    checkMotion(state, action, events);
+    if (kind === 'drain') assert.deepEqual(events.find(e => e.type === 'sand_drain').path, preview.path);
+    trace.push(...events);
     assert.deepEqual(game.drainEvents(), []);
   }
   const s = game.getState();
@@ -267,6 +334,98 @@ for (const def of LEVELS) {
 }
 console.log('20 levels passed 3D shell depth, ammo, exposure, hints and identical volleys at 30/60/120 Hz.');
 console.log('Slowest hint along the proofs: ' + maxHintMs.toFixed(2) + ' ms');
+
+// Ice blocks the second column of each shape, leaving its anchor column clear.
+// The narrow gate forces the piece to return to its starting column after the detour.
+function checkDetours() {
+  const def = LEVELS[0];
+  const ice = { ...def.blocks[1], r: 2, c: 2, cells: [{ dr: 0, dc: 0 }], iceCount: 2 };
+  for (const shape of ['##', '##/#.', '##/##', '###/.#.']) {
+    const rows = shape.split('/');
+    const cells = rows.flatMap((row, dr) => [...row].flatMap((ch, dc) => ch === '#' ? [{ dr, dc }] : []));
+    const piece = { ...def.blocks[0], r: 4, c: 1, cells };
+    const gate = { ...def.gates[0], span: rows[0].length };
+    const board = { ...def, rows: 6, cols: 6, blocks: [piece, ice], gates: [gate] };
+    const events = [];
+    const engine = Engine.start(board, 1, events);
+    const s = engine.state;
+    assert.equal(findSlidePath(s, ice, 2, 1), null);
+    assert.equal(findSlidePath(s, piece, 2, 1), null);
+    const path = findSlidePath(s, piece, 0, 1);
+    assert.equal(path.length - 1, gate.span === 3 ? 8 : 6, shape);
+    assert.deepEqual(core.drainPath(s, piece).path, path);
+    engine.move({ blockId: piece.id, gateId: gate.id, targetR: 0, targetC: 1 });
+    checkMotion(board, 'drain:0:top', events);
+    assert.deepEqual(events.find(e => e.type === 'sand_drain').path, path);
+  }
+}
+checkDetours();
+
+// Explicit setup, a smart nudge, an exact gate target, and zero-step releases.
+for (const [level, action, drains] of [
+  [2, 'slide:2:3:3', false], [4, 'tap_block:3', false], [1, 'slide:0:0:2', true],
+  [3, 'tap_block:0', true], [3, 'drain:0:top', true], [3, 'drain:0:top:drag', true],
+]) {
+  const game = new GameSimulation(level);
+  const before = game.getState();
+  assert.ok(game.applyAction(action).accepted, action);
+  const events = game.drainEvents();
+  checkMotion(before, action, events);
+  assert.equal(events.some(e => e.type === 'sand_drain'), drains);
+  if (!drains) {
+    const move = events.find(e => e.type === 'block_moved');
+    const piece = game.getState().blocks.find(b => b.id === move.blockId);
+    assert.deepEqual(move.path.at(-1), { r: piece.r, c: piece.c });
+  }
+}
+const rails = new GameSimulation(11);
+for (const invalid of ['slide:2:1:3', 'slide:4:1:1', 'slide:1:1:4', 'drain:2:bottom:drag']) {
+  assert.equal(rails.applyAction(invalid).accepted, false, invalid);
+}
+assert.deepEqual(rails.drainEvents(), []);
+
+function checkRapidTaps() {
+  const game = new GameSimulation(5);
+  const before = game.getState();
+  assert.equal(game.findDrainPath('8'), null);
+  assert.ok(game.applyAction('tap_block:0').accepted);
+  const afterFirst = game.getState();
+  assert.ok(game.applyAction('tap_block:8').accepted);
+  const events = game.drainEvents();
+  checkMotion(before, 'tap_block:0', events);
+  checkMotion(afterFirst, 'tap_block:8', events);
+  const drains = events.filter(e => e.type === 'sand_drain');
+  assert.deepEqual(drains.map(e => [e.blockId, e.slotIndex]), [['0', 0], ['8', 1]]);
+  assert.ok(drains[1].path.slice(1, -1).some(p => manhattan(p, drains[0].path[0]) === 0));
+  const slots = game.getState().cannons.slice(0, 2);
+  assert.ok(slots.every(c => c.state === 'charging' && c.chargeProgress === 0));
+  close(slots[0].chargeDuration, 0.373);
+  close(slots[1].chargeDuration, 0.375);
+
+  // Undo mid-slide, then repeat the tap and cross both charge deadlines.
+  game.tick(0.1);
+  drains[1].cellsLocal[0].dr = 99;
+  assert.ok(game.applyAction('tool:undo').accepted);
+  assert.deepEqual(game.getState().blocks, afterFirst.blocks);
+  assert.deepEqual(game.getState().cannons, afterFirst.cannons);
+  assert.deepEqual(game.drainEvents(), []);
+  assert.ok(game.applyAction('tap_block:8').accepted);
+  const charged = () => game.drainEvents().filter(e => e.type === 'cannon_charged').map(e => e.slotIndex);
+  game.tick(0.372);
+  assert.deepEqual(charged(), []);
+  game.tick(0.001);
+  assert.deepEqual(charged(), [0]);
+  game.tick(0.002);
+  assert.deepEqual(charged(), [1]);
+  assert.ok(game.applyAction('tool:undo').accepted);
+  assert.ok(game.applyAction('tool:undo').accepted);
+  assert.deepEqual(game.getState().blocks, before.blocks);
+  assert.deepEqual(game.getState().cannons, before.cannons);
+  game.tick(1);
+  assert.deepEqual(game.drainEvents(), []);
+}
+checkRapidTaps();
+console.log('Shortest grid paths, shape detours, rails, drag timing, rapid taps and mid-slide undo passed.');
 
 const sim = new GameSimulation();
 const starting = JSON.stringify(sim.getState());
