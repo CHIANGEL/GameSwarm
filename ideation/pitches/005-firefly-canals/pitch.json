@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "slug": "005-firefly-canals",
+  "candidate_id": "C005",
+  "working_title": "Firefly Canals (萤河灯船 · 欧美卡通版)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-28",
+  "one_line_pitch": "操控呆萌水獭船长驾驶发光灯船，一笔画走完卡通运河村的每条水道不回头；经过不同卡通灯桥按顺序触发 +3 / ×2 亮度倍率（零扑克门槛的 Balatro 加乘排序），点亮全村并赢取每 3 夜一次的木牌护符构筑！",
+  "scores": {
+    "platform_whitespace": 5,
+    "clarity_3s": 4,
+    "juice_ceiling": 4,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 5,
+    "crazygames_fit": 4,
+    "total": 27
+  },
+  "assets": {
+    "key_art": "assets/key_art.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg",
+    "asset_sheet": "assets/asset_sheet.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "三平台满分空缺（5/5）：Steam 现象级爆款 Balatro 的核心灵魂“按顺序编排加乘以跨过分数门槛（M010）”目前在 CrazyGames、Poki、YouTube Playables 三大海外主力 H5 站均为 100% WHITE_SPACE！而一笔画（M011）在这三站已有 8.7 万票与 990 万次启动验证，玩家 1 秒就懂操作，我们把两者融合并彻底去卡牌化、卡通化，直接吃下整片蓝海。",
+    "red_ocean_avoided": "刻意避开 itch.io 已拥挤（39 款）的“扑克牌面 Balatro-like”红海与高门槛英文牌效文案，同时避开纯一笔画无数值爽感的单调天花板，用“运河航线顺序 = 加乘结算顺序”把硬核策略降维成全年龄 3 秒看懂的卡通益智。",
+    "platform_comparison": [
+      {
+        "platform": "Poki（主攻卡通合家欢）",
+        "status": "M010 100% 空白 · M011 刚冒头",
+        "existing": "仅零散传统一笔画，零 Balatro 式加乘排序作品",
+        "our_edge": "严格按 Poki 官方卡通缩略图规范设计（皇家蓝夜景避开 Poki 薄荷绿 #83FFE7 底色 + 呆萌水獭船长强表情剪影 + 零文字封面），极易获得 Poki 人工精选青睐。"
+      },
+      {
+        "platform": "CrazyGames（核心主战场）",
+        "status": "M010 100% 空白 · M011 8.7万票验证",
+        "existing": "Single Line: Drawing Puzzle (8.75 万票) 证明一笔画需求极强，但纯几何连线后期乏味",
+        "our_edge": "保留一笔画直觉手感，叠加“先加后乘”瞬间数字暴涨爽感与每 3 关轻肉鸽木牌护符，大幅拉升 10 分钟以上中长期留存。"
+      },
+      {
+        "platform": "YouTube Playables（扩量阵地）",
+        "status": "M010 100% 空白 · M011 990万次启动",
+        "existing": "Single Line Drawing Puzzle 约 990 万次启动，但无加乘构筑变体",
+        "our_edge": "纯 2D 矢量卡通 Canvas（包体预计 < 1.2MB），零外链秒开，天然契合油管碎片化竖屏游玩。"
+      },
+      {
+        "platform": "itch.io（L1 创意口碑场）",
+        "status": "卡牌 Balatro 红海 · 物理/解谜化蓝海",
+        "existing": "39 款扑克牌面克隆，几乎无“欧拉路径 × 加乘排序”创新体",
+        "our_edge": "极易在独立游戏社区收获高口碑传播与早期留存反馈。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M011 · 欧拉路径一笔画（不抬手、不重走）",
+    "mechanic_a_role": "提供零门槛 1 秒触屏/鼠标拖拽交互与清晰的空间拓扑约束（选错起点或过早切断唯一桥即困死）。",
+    "mechanic_b_title": "M010 · Balatro 式按序加乘 + 轻肉鸽护符",
+    "mechanic_b_role": "每座桥首次经过时按序结算 +3 / ×2，把“能不能走完”升级为“走哪条顺才能先加后乘爆分达标”，并每 3 夜三选一木牌护符放大爽感。",
+    "skin_title": "S010 升级 · 欧美童话卡通运河村 × 呆萌水獭船长",
+    "skin_role": "全面对齐海外 Poki / CrazyGames 头部卡通审美（Cut the Rope / Happy Glass / Overcooked 基因）：粗描边、双色赛璐璐平涂、高对比皇家蓝×暖金×珊瑚红、强表情吉祥物，彻底告别国内堆砌感 UI。"
+  },
+  "coupling_loop": "观察当前运河村各座卡通桥上的超大数字牌（+3 珊瑚灯桥、×2 紫风车桥）与顶部目标亮度（如 18） → 选好起点按下拖动呆萌水獭灯船一笔滑过所有水道 → 小船每钻过一座桥，船头灯笼立刻弹出“+3!”或“×2!”升调弹跳动画并沿河点亮两岸卡通小屋 → 若“先×2后+3”则亮度不足触发水獭挠头晕眩搞笑表情，若“先+3再×2”则亮度爆表触发全村烟花与萤火虫齐飞 → 每 3 夜三选一纯图标木牌护符（如“首桥+2金桨”“每4桥双倍回声铃”），越玩数字越爽。",
+  "anti_clone_diffs": [
+    "彻底脱离扑克牌面与英语牌效门槛：把 Balatro 最核心的“加法在前、乘法在后”数学爽感直接具象成卡通运河上的过桥路线，小学生到硬核玩家 3 秒全部秒懂。",
+    "同图异分策略深度：传统一笔画走通任意一条欧拉路径即胜；本作每张运河图刻意设计多条可走通路径，只有精准规划过桥顺序先攒基数再吃乘法桥才能达标，且岔口实时预显下一桥得分避免挫败感。",
+    "海外定制卡通视听美学：专为 Poki（避开 #83FFE7 薄荷绿背景）与 CrazyGames 打造的粗描边欧美卡通视觉 + 水獭船长 4 种喜剧微表情（准备/冲刺/懵逼/欢呼），在缩略图网格中辨识度拉满。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯 2D 矢量 Canvas 渲染（带粗描边 `#141B38` + 双色高光块 + 弹簧果冻缓动），无需任何重型 3D 引擎，总包体可压至 < 1.2MB！卡通水獭船长、风车桥、闪烁小屋窗户与金色萤火粒子全部程序化矢量绘制，支持任意 DPR 视网膜清晰度；Web Audio 合成木船水波声 + 马林巴琴音阶递增（经过 +N 桥叮咚升调、经过 ×N 桥触发清脆风铃和弦爆响）。",
+    "palette": [
+      { "name": "Twilight Royal Canal", "role": "主运河水色（强对比，完美避开 Poki 薄荷绿底色）", "hex": "#1D317A" },
+      { "name": "Comic Ink Outline", "role": "欧美卡通粗轮廓描边（保证缩略图极小尺寸依然清晰）", "hex": "#141B38" },
+      { "name": "Storybook Meadow", "role": "圆润卡通河岸草岛与村庄绿地", "hex": "#4ADE80" },
+      { "name": "Firefly Lantern Gold", "role": "发光一笔画轨迹、灯笼与胜利烟花主色", "hex": "#FFD166" },
+      { "name": "Coral Additive Bridge", "role": "加法灯桥 (+3 / +5) 与水獭红围巾高辨识色", "hex": "#FF5964" },
+      { "name": "Berry Multiplier Arch", "role": "乘法风车桥 (×2 / ×3) 视觉兴奋点", "hex": "#A855F7" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 3s",
+      "stage": "呆萌水獭招手 · 1 秒看懂",
+      "player_action": "打开即进入 Night 1（极简三角形 3 条水道），黄帽水獭船长在发光码头朝你眨眼挥桨，虚线动画轻轻划过第一条河道。",
+      "feedback": "零文字教程，水面波纹轻晃，玩家本能按住船头顺河一划。"
+    },
+    {
+      "time": "3s – 10s",
+      "stage": "第一笔点亮全村",
+      "player_action": "一笔顺次划过 +3 珊瑚灯桥 → ×2 紫风车桥 → 终点灯塔。",
+      "feedback": "小船过桥果冻弹跳，数字从 2 → 5 → 10 随马林巴琴升调暴涨，两岸卡通小屋窗户“啪啪啪”亮起暖黄灯光，水獭举桨欢呼！"
+    },
+    {
+      "time": "10s – 22s",
+      "stage": "Night 2 顿悟“先加后乘”魔力",
+      "player_action": "Night 2 出现两条都能一笔画完的岔路（目标 16）。若先过 ×2 桥只得 11，水獭冒出搞笑晕眩小星星并弹出“2 秒秒重划”提示。",
+      "feedback": "玩家瞬间秒懂改从另一端起笔先吃 +3/+4 再过 ×2 爆出 22 分，爽感与智商优越感同时拉满！"
+    },
+    {
+      "time": "22s – 30s",
+      "stage": "Night 3 首次木牌护符三选一",
+      "player_action": "连过 3 夜弹出 3 张纯图标卡通木牌（金桨 / 回声铃 / 双萤瓶），选一张挂在底部。",
+      "feedback": "瞬间建立“我想再开一夜看看叠加护符能爆出多大数字”的 Balatro 级长尾粘性！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Night 1 – 3（顿悟上手期）",
+        "goal": "学会一笔画 + 亲身体验一次“先加后乘 vs 先乘后加”的巨大分差",
+        "new_twist": "4–6 条边极简运河图，仅含 +N 与 ×2 桥，第 3 夜解锁首枚木牌护符",
+        "target_clear_rate": "90% – 100%（图论精确枚举 100% 有解）"
+      },
+      {
+        "range": "Night 4 – 10（多路径博弈期）",
+        "goal": "同图多条欧拉路径竞速，开始思考起点选择与乘法桥延后策略",
+        "new_twist": "7–10 条边、双 ×2 桥、单向急流河道、高分三星宝箱门槛",
+        "target_clear_rate": "60% – 75%（合法欧拉路径中约 35% 达标，逼出策略思考）"
+      },
+      {
+        "range": "Night 11 – 16（护符联动爆分期）",
+        "goal": "用护符构筑逆转高门槛大城运河，制造“差 2 分达标”的强复玩钩子",
+        "new_twist": "10–13 条边、×3 灯塔桥、负向迷雾桥(-2 需尽早踩掉或绕后)、第 2/3 枚护符槽",
+        "target_clear_rate": "35% – 50%（精确图搜索验证存在 ≥2 条达标最优路径）"
+      },
+      {
+        "range": "Night 17 – 20（大运河终局灯会）",
+        "goal": "高倍率连爆 100+ 亮度点亮整座大灯市，撑起 Poki/CrazyGames 高留存口碑",
+        "new_twist": "大型双环运河 + 多重护符协同爆发 + 每日无尽灯会模式入口",
+        "target_clear_rate": "25% – 40%（精确求解器 100% 保证无死关）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "零广告纯享试玩版",
+        "guardrail": "重点验证欧美卡通观感、岔口分数预览是否清晰以及单人连玩夜数",
+        "expected_impact": "收集真实手感反馈，与 001 魔药炮台赛马对比留存"
+      },
+      {
+        "channel_or_hook": "L2 CrazyGames / Poki（双站主力冲刺）",
+        "trigger": "CrazyGames 先走 Basic Launch 自然测池；因 Poki 对高质量原创卡通解谜极为偏爱，同步准备 Poki 提审版",
+        "guardrail": "包体 < 1.5MB、零文字上手、100% deltaTime、严格切后台静音",
+        "expected_impact": "吃下 M010 三平台全空白红利，争夺 Poki 精选推荐位"
+      },
+      {
+        "channel_or_hook": "激励视频（主力变现）",
+        "trigger": "玩家主动点击：显示最优起笔前 3 步萤火指引 / 重抽护符三选一 / 本夜临时多带 1 枚彩虹灯笼护符",
+        "guardrail": "全部关卡不看广告 100% 可过；绝不设体力墙锁关",
+        "expected_impact": "解谜卡关时提示转化率极高，且护符重抽带来天然 Balatro 式激励视频高频点"
+      },
+      {
+        "channel_or_hook": "插屏广告（温和辅助）",
+        "trigger": "从 Night 4 起，每完成 1 个 3 夜章节（点亮一片大区后）自然转场弹出",
+        "guardrail": "冷却 ≥ 120 秒，绝不在失败重划的瞬间打断心流",
+        "expected_impact": "保持极高好评率的同时稳定贡献底仓分成"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · 欧拉图引擎 + 精确全路径求解器 + 20 关 + 护符系统",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token · 算法极其干净",
+        "risk_and_mitigation": "风险：关卡出现“一笔画得通但怎么排都差 1 分”的伪死关。兜底：编写精确 DFS 欧拉全路径枚举器，同时校验“可行路径数”与“最高可达分 ≥ 目标分 × 1.15”且“普通乱走分 < 目标分”，从数学上彻底杜绝坏关。"
+      },
+      {
+        "module": "Worker B · 欧美卡通矢量渲染器 + 水獭表情动画 + 马林巴合成音",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 40% AI Token · 卡通手感精修",
+        "risk_and_mitigation": "风险：程序化矢量画得生硬像几何课本。兜底：强制统一粗描边 `#141B38`、双色赛璐璐高光、贝塞尔弯曲河道、船体晃动与水獭 4 态面部表情，严格对照 3 张概念图通过 VLM 视觉审片。"
+      },
+      {
+        "module": "Worker C · 岔口实时得分预览 + 调试桥 + 双端 Playwright QA",
+        "owner": "Codex (Chat Mode, max) + Sub-Lead Gemini Neon VLM 审片",
+        "estimate": "约 25% AI Token · 自动化验收",
+        "risk_and_mitigation": "风险：手机手指粗导致选岔路误触。兜底：增大节点吸附半径 + 实时磁吸预览高光线 + 支持回退一格（往回拖即可撤销上一段，零摩擦手感）。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "海外卡通视觉方向：对照 Poki/CrazyGames 头部卡通规范生成的这 3 张概念图（皇家蓝运河避开 Poki 薄荷绿底色 + 呆萌水獭船长 + 粗描边扁平赛璐璐风），这个卡通度与海外审美契合度是否达到你的预期？",
+    "机制轻重拿捏：你希望首版 MVP 保留“每 3 夜三选一木牌护符（轻肉鸽构筑）”，还是先做更纯粹的“20 关一笔画 × 按序加乘解谜”？",
+    "批准立项与双线赛马：确认 `APPROVED` 后，是否立刻为 `005-firefly-canals` 开辟第二个独立 Git worktree 工作区并移交新的 Gemini Neon 子项目负责人，与 `001-alchemy-cannon-jam` 并行研发？"
+  ]
+}

@@ -276,6 +276,14 @@ def main() -> int:
     print(f"\nScaffolded games/{args.slug}/ and updated ops/ledger.json.")
 
     if args.launch_orca:
+        if mode == "worktree":
+            # Ensure scaffolded files are committed on current branch before branching a Git worktree
+            print("\nCommitting scaffolded project files before creating Git worktree...")
+            subprocess.run(["git", "-C", ROOT_DIR, "add", f"games/{args.slug}", "ops/ledger.json"], check=True)
+            subprocess.run(
+                ["git", "-C", ROOT_DIR, "commit", "-m", f"[dispatch] scaffold games/{args.slug} for sub-project worktree"],
+                check=False,
+            )
         print("\nExecuting Orca workspace provisioning...")
         for cmd in orca_cmds:
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
