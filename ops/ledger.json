@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T06:54:28Z",
+  "updated_at": "2026-12-28T07:43:16Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -324,6 +324,16 @@
       "playtest_url": "https://linjianghao.com/games/005-firefly-canals/",
       "bundle_kb": 83.1,
       "merged_at": "2026-12-28T01:20:11Z"
+    },
+    {
+      "slug": "006-pinwheel-harvest",
+      "title": "Pinwheel Harvest",
+      "path": "games/006-pinwheel-harvest",
+      "brief": "ideation/pitches/006-pinwheel-harvest/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-28T07:43:16Z"
     }
   ]
 }
