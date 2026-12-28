@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-28",
   "target_platforms": [
     "crazygames",
     "poki",
@@ -426,6 +426,122 @@
         ],
         "evidence_note": "低置信。12 月 27 日列第 21，标为 Line-Saga，仅确认连线题材。是否每边恰走一次仍需端内核验。 [连线](https://gamehot.makegame.store/en/minigames/tiktok/mg5f9v649liopf1p) [GameHot 日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular)"
       }
+    },
+    "M012": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Find The Cow",
+          "Catdoku: Meow Brain Puzzle"
+        ],
+        "confidence": "high",
+        "evidence_note": "两款竖屏萌宠竞品。奶牛版明写行列区各一和八邻禁，4×4 起、三心、单点叉双击揭牛，8.9 分约 6200 票。猫版约 360 票，所链 iOS 版明确四条。已有卡通供给，未证实长期霸榜。 [奶牛](https://www.crazygames.com/game/find-the-cow-lqn) [猫](https://www.crazygames.com/game/catdoku-meow-brain-puzzle) [猫版规则](https://apps.apple.com/us/app/catdoku-brain-puzzle-game/id6793512191)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "英文目录 20 页共 1935 个不同游戏路径，覆盖英文地图 1565 条。查名称和规则描述，Find a cat 为寻物与配对，Sudoku Calendar 是数字九宫日题，未核到分区各一且八邻禁的卡通版。中置信，优先补查别名和地区。 [目录](https://poki.com/en/all-games) [地图](https://poki.com/en/sitemaps/games.xml) [寻猫](https://poki.com/en/g/find-a-cat) [日题](https://poki.com/en/g/sudoku-calendar)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Piggy Logic",
+          "Crown Logic",
+          "Paper Queens"
+        ],
+        "confidence": "high",
+        "evidence_note": "已有中英双语猪版教最后一格，猫公主版做拖划、提示理由与连胜周礼，纸笔版含问号候选和双星。网页原型密集，未获畅玩排名。 [小猪](https://z2441520172-afk.itch.io/piggy-logic) [皇冠](https://lexostudio.itch.io/crown-logic) [纸笔](https://etched-elk.itch.io/paper-queens)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Shy Ducks Sudoku",
+          "Bugsdoku",
+          "SuDogu",
+          "Sheepdoku"
+        ],
+        "confidence": "high",
+        "evidence_note": "官方页和实机图已核多款。鸭版 200 题加日题，昆虫版 1126 关加禅模式，狗版 150 关。卡通换皮拥挤，部分页面仅直链可见。未证实持续霸榜。Find The Pig 是黑白场景寻物。 [鸭](https://www.youtube.com/playables/UgkxVK-qgTDGlDO_Sk-ad2qt3orHCou2f_Gc?hl=en) [虫](https://www.youtube.com/playables/UgkxGPuJ9UWlbITh9Kbyrg5MsqIrsedPoNyY?hl=en) [狗](https://www.youtube.com/playables/UgkxdB5C_gQcadFfs8rzgXtEAKonzi9E_Wm8?hl=en) [羊实机](https://playablesradar.com/game/sheepdoku) [寻物反例](https://playablesradar.com/game/find-the-pig-spot-it)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 28 日 GameHot 日榜数据前 200 项。未核到四约束。第 67 名 Star Crown Rush 被列为模拟建造，皇冠标题不能算同核。 须分区端内复查，TikTok 已停收 H5，不计机会分。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [皇冠](https://gamehot.makegame.store/en/minigames/tiktok/mgztxbvuchjkvtcp) [平台迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M013": {
+      "crazygames": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "英文地图 5114 条游戏路径及逻辑类检索未核到 Tango、0h h1、Takuzu 或 Binairo 同核。Nonogram Square 是有序段长画像素图，无两色各半及禁三连。 [地图](https://www.crazygames.com/en/sitemap) [逻辑分类](https://www.crazygames.com/t/logic) [数织](https://www.crazygames.com/game/nonogram-square)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "查目录及谜题分类未见均分和禁三连同时成立。Nonogram 的二元填空遵循数字段长，Sudoku Calendar 要填 1 至 9。 [目录](https://poki.com/en/all-games) [数织](https://poki.com/en/g/nonogram) [数独](https://poki.com/en/g/sudoku-calendar)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "0h h1",
+          "Tango Puzzle Game"
+        ],
+        "confidence": "high",
+        "evidence_note": "Q42 作者的网页版支持 4、6、8、10 阶及完整行列互异。另有同异边版本。两条规则分支均可试玩。 [0h h1](https://mrtnkl.itch.io/0hh1) [Tango](https://knitout.itch.io/tango-puzzle-game)"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Color Balance（近邻）"
+        ],
+        "confidence": "low",
+        "evidence_note": "低置信。官方描述为平衡红蓝格，截图为有预置子的 4×4 二元盘。未核实禁三连、同异边或互异规则。按近邻保守计竞争，不认定为 Tango 复刻。 [官方介绍](https://www.youtube.com/playables/Ugkx_djEgcaGFUKGtjaTUK9alekTZ6RjJOnO?hl=en) [实机](https://playablesradar.com/game/color-balance)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 49 名 Paint Master 仅标脑力益智，未核到二元均分及禁三连。 须分区端内复查，TikTok 已停收 H5，不计机会分。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [涂色](https://gamehot.makegame.store/en/minigames/tiktok/mgslnhgf229instw) [平台迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
+    },
+    "M014": {
+      "crazygames": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "地图及逻辑类检索未见树帐一一配对。Akagram 同有行列计数，但灯光传播及墙数约束不要求每灯独占一树。 [地图](https://www.crazygames.com/en/sitemap) [灯光](https://www.crazygames.com/game/akagram)"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "查 20 页目录。Funny Camping Day 是露营任务，Nonogram 是按段填色，均无锚点配对和八邻禁。 [目录](https://poki.com/en/all-games) [露营](https://poki.com/en/g/funny-camping-day) [数织](https://poki.com/en/g/nonogram)"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Tents and Trees · HopToPlay",
+          "Garden Tents · mangofunplay"
+        ],
+        "confidence": "high",
+        "evidence_note": "HopToPlay 的 110 题支持点零扫线和营地收集。另一版明确一一配对和唯一解。仅通关亮灯已有先例。 [湖边营地](https://hoptoplay.itch.io/tents-and-trees) [配对](https://mangofunplay.itch.io/garden-tents)"
+      },
+      "youtube_playables": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "medium",
+        "evidence_note": "Radar 英文地图按 tents、trees、campsite 和配对规则检索未核到同核。Forest Match 是森林三消，不能由题材推定。别名和直链仍有漏检可能。 [地图](https://playablesradar.com/sitemap-en.xml) [森林三消](https://playablesradar.com/game/forest-match)"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 30 名 Treetop Twist 归动作类，未核到树帐配对和行列数字。 须分区端内复查，TikTok 已停收 H5，不计机会分。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [树梢](https://gamehot.makegame.store/en/minigames/tiktok/mgirkv4180sjkeza) [平台迁移](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
+      }
     }
   },
   "top_whitespace_opportunities": [
@@ -459,7 +575,35 @@
       "avoid_trap": "避开扑克牌、商店和原作界面。岔口直接预显两条路的亮度，防止画完仍差分让人误判。"
     },
     {
-      "rank": 3,
+      "title": "让同一道题有不同的麦收顺序",
+      "mechanics": [
+        "M012",
+        "M010"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ],
+      "thesis": "Poki 未核到四约束宠物盘，上轮 M010 也为空缺。CrazyGames 有奶牛与猫，适合检验第二层决策。两只猪都已可确定时，先收哪块田决定本次入仓麦粒和下次翻倍收益。",
+      "avoid_trap": "同一终盘至少要有两种可解释的收益。手动叉不计分，错序可以回看，基础通关不设分数门槛。",
+      "rank": 3
+    },
+    {
+      "title": "把每盏灯限制为只能接一封信",
+      "mechanics": [
+        "M012",
+        "M014"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ],
+      "thesis": "两站未核到正交配对的树帐题。预填双星盘允许两只獾隔灯同排，需要给每只獾分配不同灯塔。一星盘已经排除了这种争用，不能验证这层选择。",
+      "avoid_trap": "不能仅通关后点灯。评审要看到拿掉灯塔规则就重新出现第二个解，且玩家能从灯臂读出原因。",
+      "rank": 4
+    },
+    {
+      "rank": 5,
       "title": "把翻堆集三变成下一波配装",
       "mechanics": [
         "M005",

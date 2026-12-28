@@ -100,15 +100,19 @@ def render_audit(run: Dict, out_path: str, backlog: Dict) -> str:
             <p class="muted">仍为候选，尚未批准开发。</p>
           </div>""")
     if spot:
-        figures = "".join(
-            f'<figure><img class="zoomable" src="{esc(rel_from_report(img["path"], out_path))}" '
-            f'alt="{esc(img["caption"])}"><figcaption>{esc(img["caption"])}</figcaption></figure>'
-            for img in spot["images"]
-        )
+        figures = []
+        for img in spot["images"]:
+            caption = esc(img["caption"])
+            if img.get("url", "").startswith("https://"):
+                caption = f'<a href="{esc(img["url"])}" target="_blank" rel="noopener">{caption} ↗</a>'
+            figures.append(
+                f'<figure><img class="zoomable" src="{esc(rel_from_report(img["path"], out_path))}" '
+                f'alt="{esc(img["caption"])}"><figcaption>{caption}</figcaption></figure>'
+            )
         sections.append(f"""
           <div class="spot">
             <a href="{esc(spot['source'])}" target="_blank" rel="noopener">{esc(spot['title'])} ↗</a>
-            <div class="pair">{figures}</div>
+            <div class="pair">{"".join(figures)}</div>
             <p>{esc(spot['observation'])}</p>
           </div>""")
     return '<section class="audit">' + "".join(sections) + '</section>' if sections else ""
@@ -120,10 +124,11 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
     titles = {h["id"]: h["title"] for h in hits}
     rows = []
     for hid in run.get("accepted_hits", []):
-        rows.append((titles.get(hid, hid), "新收录", hid, "—"))
-    for key, label in [("merged_variants", "合并变体"), ("rejected", "重复拦截")]:
+        score = run.get("accepted_scores", {}).get(hid)
+        rows.append((titles.get(hid, hid), "新收录", hid, f"{score:.3f}" if score is not None else "—"))
+    for key, label in [("merged_variants", "合并变体"), ("rejected", "重复拦截"), ("screened", "观察，暂缓")]:
         for item in run.get(key, []):
-            rows.append((item["title"], label, item["hit_id"], f'{item["score"]:.3f}'))
+            rows.append((item["title"], label, item.get("hit_id", "—"), f'{item["score"]:.3f}'))
     body = "".join(
         f'<tr><td>{html.escape(name)}</td><td>{label}</td><td>{html.escape(hid)}</td><td>{score}</td></tr>'
         for name, label, hid, score in rows
@@ -132,10 +137,10 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
     return f"""
     <section id="decisions">
       <h2>判重记录</h2>
-      <p class="sec-note">本轮共核查 {len(rows)} 项。补图沿用已有档案，未重复入库。
+      <p class="sec-note">本轮共核查 {len(rows)} 项。{html.escape(run.get("dedup_note", "补图沿用已有档案，未重复入库。"))}
         <a href="{report}">查阅原始评分、信源及判重依据 ↗</a></p>
       <div class="table-wrap"><table>
-        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>合并或拦截相似度</th></tr></thead>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>最高相似度</th></tr></thead>
         <tbody>{body}</tbody>
       </table></div>
     </section>"""
@@ -153,6 +158,18 @@ def build_html(out_path: str) -> str:
     hits = index.get("hits", [])
     mechs = index.get("mechanics", [])
     mech_map = {m["id"]: m for m in mechs}
+    # A specialist run has its own shortlist. Keep the HQ-wide recommendation intact.
+    focus = run.get("focus", {})
+    heading = html.escape(focus.get("title", "爆款侦察与平台空缺"))
+    opportunities = landscape.get("top_whitespace_opportunities", [])
+    if focus:
+        hits = [h for h in hits if h["id"] in run["accepted_hits"]]
+        mechs = [m for m in mechs if m["id"] in run["new_mechanics"]]
+        skins = [s for s in skins if s["id"] in run["new_skins"]]
+        candidates = {c["id"]: c for c in backlog["candidates"]}
+        backlog = {"candidates": [candidates[cid] for cid in run["backlog_candidates"]],
+                   "top_recommendation": focus["recommendation"]}
+        opportunities = [o for o in opportunities if set(o["mechanics"]).intersection(run["new_mechanics"])]
     platforms = landscape.get(
         "target_platforms",
         ["crazygames", "poki", "itch", "youtube_playables", "tiktok_mini_games"],
@@ -211,13 +228,16 @@ def build_html(out_path: str) -> str:
 
     # Top White-Space Opportunity callouts
     ws_cards = []
-    for opp in landscape.get("top_whitespace_opportunities", []):
+    visible_ids = {m["id"] for m in mechs}
+    mech_links = {mid: "#" + mid if mid in visible_ids else rel_from_report(m["file"], out_path)
+                  for mid, m in mech_map.items()}
+    for rank, opp in enumerate(opportunities, 1):
         ws_cards.append(
             f"""
         <div class="opp-card">
           <div class="opp-head">
-            <span class="badge-green">机会 {opp["rank"]:02}</span>
-            <span class="opp-mechs">{" · ".join(f'<a href="#{html.escape(mid)}">{html.escape(mid)}</a>' for mid in opp.get("mechanics", []))}</span>
+            <span class="badge-green">机会 {rank if focus else opp["rank"]:02}</span>
+            <span class="opp-mechs">{" · ".join(f'<a href="{html.escape(mech_links[mid])}">{html.escape(mid)}</a>' for mid in opp.get("mechanics", []))}</span>
           </div>
           <h3>{html.escape(opp.get("title", ""))}</h3>
           <p>{html.escape(opp.get("thesis", ""))}</p>
@@ -255,7 +275,7 @@ def build_html(out_path: str) -> str:
 
         actions = []
         if playable_url:
-            label = "在线试玩" if any(p in h["platforms"] for p in ("poki", "playgama", "crazygames")) else "原站 / 商店"
+            label = "在线试玩" if any(p in h["platforms"] for p in ("poki", "playgama", "crazygames", "web")) else "原站 / 商店"
             actions.append(
                 f'<a class="btn btn-play" href="{html.escape(playable_url)}" target="_blank" rel="noopener">{label} ↗</a>'
             )
@@ -287,7 +307,11 @@ def build_html(out_path: str) -> str:
         variants_html = ""
         if h.get("variants"):
             v_items = "".join(f"<li>{html.escape(v)}</li>" for v in h["variants"])
-            variants_html = f'<div class="variants"><strong>已合并微创新变体：</strong><ul>{v_items}</ul></div>'
+            if len(h["variants"]) > 2:
+                variants_html = (f'<details class="variants"><summary>查看 {len(h["variants"])} 项合并变体</summary>'
+                                 f'<ul>{v_items}</ul></details>')
+            else:
+                variants_html = f'<div class="variants"><strong>已合并微创新变体</strong><ul>{v_items}</ul></div>'
 
         region = h.get("region_origin", "global")
         data_plats = " ".join(h.get("platforms", []))
@@ -370,7 +394,7 @@ def build_html(out_path: str) -> str:
         </div>"""
         )
 
-    updated = html.escape(landscape.get("updated_at") or datetime.date.today().isoformat())
+    updated = html.escape(run["date"] if focus else landscape.get("updated_at") or datetime.date.today().isoformat())
     plat_headers = "".join(f"<th>{html.escape(platform_labels.get(p, p))}</th>" for p in platforms)
 
     return f"""<!doctype html>
@@ -378,7 +402,7 @@ def build_html(out_path: str) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameSwarm 爆款侦察与平台空缺可视化报告</title>
+  <title>GameSwarm {heading}可视化报告</title>
   <style>
     :root {{
       --bg: #070d1a; --surface: #111b2e; --surface2: #17233b; --border: #253554;
@@ -407,7 +431,7 @@ def build_html(out_path: str) -> str:
     .audit .muted, .spot p, figcaption {{ color: #aabbd1; font-size: .85rem; margin-bottom: 0; }}
     .pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }}
     figure {{ margin: 0; }}
-    .pair img {{ width: 100%; display: block; border-radius: 8px; cursor: zoom-in; }}
+    .pair img {{ width: 100%; max-height: 320px; object-fit: contain; display: block; border-radius: 8px; cursor: zoom-in; }}
     figcaption {{ margin-top: 5px; }}
     .lead, .spot, figure {{ min-width: 0; }}
     section {{ margin-bottom: 44px; }}
@@ -474,6 +498,7 @@ def build_html(out_path: str) -> str:
     .mini-head.tension {{ color: var(--amber); }}
     .variants {{ font-size: 0.8rem; color: #cbd5e1; background: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; }}
     .variants ul {{ margin: 4px 0 0; padding-left: 16px; }}
+    .variants summary {{ cursor: pointer; font-weight: 700; }}
     .action-row {{ margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }}
     .btn {{ display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; }}
     .btn-play {{ background: var(--accent); color: #041220; }}
@@ -519,7 +544,7 @@ def build_html(out_path: str) -> str:
   <div class="wrap">
     <header>
       <div>
-        <h1>GameSwarm · 爆款侦察与平台空缺</h1>
+        <h1>GameSwarm · {heading}</h1>
         <p class="subtitle">{updated} 调研快照 · {len(platforms)} 个目标平台 · {len(ws_cards)} 个优先机会</p>
       </div>
       <div class="kpi-row">
@@ -534,6 +559,7 @@ def build_html(out_path: str) -> str:
       <a href="#whitespace">平台空缺</a><a href="#candidates">候选排名</a>
       <a href="#hits">实机与视频</a><a href="#skins">视觉主题</a>
       {'<a href="#decisions">判重记录</a>' if run else ''}
+      {f'<a href="{html.escape(rel_from_report(run["report"], out_path))}">完整调研与信源 ↗</a>' if focus else ''}
     </nav>
     {render_audit(run, out_path, backlog)}
     <section id="whitespace">
@@ -563,7 +589,7 @@ def build_html(out_path: str) -> str:
     <section id="hits">
       <h2>实机与视频</h2>
       <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
-      <div class="filters">
+      <div class="filters" {'style="display:none"' if focus else ''}>
         <button class="filter-btn active" data-filter="all">全部 ({len(hits)})</button>
         <button class="filter-btn" data-filter="overseas">海外原型</button>
         <button class="filter-btn" data-filter="domestic">国内小游戏</button>
@@ -623,7 +649,9 @@ def build_html(out_path: str) -> str:
       modal.showModal();
     }}
     document.getElementById('close-modal').onclick = () => modal.close();
-    modal.addEventListener('close', () => modalContent.replaceChildren());
+    modal.addEventListener('close', () => {{
+      if (!modal.open) modalContent.replaceChildren();
+    }});
     modal.addEventListener('click', (e) => {{ if (e.target === modal) modal.close(); }});
     document.querySelectorAll('.evidence').forEach(btn => {{
       btn.onclick = () => openModal(btn.nextElementSibling.content.cloneNode(true));

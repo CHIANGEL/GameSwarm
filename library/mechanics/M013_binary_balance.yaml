@@ -1,0 +1,29 @@
+id: M013
+slug: binary-balance
+name: 二元均分与禁三连
+role: binary_constraint
+source_hits:
+  - H013
+core_rule: >
+  偶数阶盘每格选两种符号之一，每行每列两者各占一半，横竖都禁止三个相同符号连续。
+  同异边模式规定标注边两端相同或相反。互异模式禁止两个完整行相同、两个完整列相同。
+  两种附加约束分别开关。
+dopamine_triggers:
+  - 同色双连迫使端点变色
+  - 同异边串起连续翻转
+  - 一色满额即可补齐整线
+tension_levers:
+  - 给定格的分布与长链交叉
+  - 另一方向的余量
+  - 两条仅差一位的平行线
+combinatorial_hooks:
+  can_be_input_for:
+    - M004 (证实一条同异链后解除对应扣件)
+  can_be_combined_with:
+    - M012 (用已推定的二元属性限制区域候选，保持两层可单独阅读)
+h5_implementation_notes:
+  renderer: Canvas 2D / line masks
+  solver_friendly: true
+  notes: >
+    枚举均分且无三连的行掩码，再与列域及同异边交替过滤。只在互异模式检查重复完整行列。
+    提示指向最短的矛盾段，色彩之外保留两种轮廓。

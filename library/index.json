@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-28",
   "mechanics": [
     {
       "id": "M001",
@@ -111,6 +111,51 @@
       "tags": ["one-stroke", "edge-cover", "no-retrace", "path-planning"],
       "h5_tech": "Canvas 2D / graph traversal",
       "file": "library/mechanics/M011_single_stroke.yaml"
+    },
+    {
+      "id": "M012",
+      "slug": "region-exclusion",
+      "name": "分区定额与八邻排他",
+      "role": "placement_constraint",
+      "description": "每行、每列、每区各放 k 个目标，目标不能共边或碰角。锁定后八邻禁放，只有配额用完的行、列或区才整体封闭。",
+      "tags": [
+        "row-column-quota",
+        "region-quota",
+        "king-exclusion",
+        "grid-deduction"
+      ],
+      "h5_tech": "Canvas 2D / bitsets",
+      "file": "library/mechanics/M012_region_exclusion.yaml"
+    },
+    {
+      "id": "M013",
+      "slug": "binary-balance",
+      "name": "二元均分与禁三连",
+      "role": "binary_constraint",
+      "description": "偶数阶方阵每格二选一，行列各半且横竖禁三连。可叠加相邻同异边或平行线互异规则。",
+      "tags": [
+        "binary-balance",
+        "no-three",
+        "grid-deduction",
+        "edge-relation"
+      ],
+      "h5_tech": "Canvas 2D / line masks",
+      "file": "library/mechanics/M013_binary_balance.yaml"
+    },
+    {
+      "id": "M014",
+      "slug": "orthogonal-pairing",
+      "name": "正交配对与行列计数",
+      "role": "matching_constraint",
+      "description": "按边缘给定的行列数量放互不接触的目标，每个目标必须能与不同的正交相邻锚点配对，所有锚点均须覆盖。",
+      "tags": [
+        "row-column-quota",
+        "orthogonal-pairing",
+        "king-exclusion",
+        "grid-deduction"
+      ],
+      "h5_tech": "Canvas 2D / bipartite matching",
+      "file": "library/mechanics/M014_orthogonal_pairing.yaml"
     }
   ],
   "hits": [
@@ -522,6 +567,287 @@
       },
       "file": "library/hits/H011_single_line_drawing_puzzle.md",
       "added_at": "2026-12-27"
+    },
+    {
+      "id": "H012",
+      "slug": "queens-star-battle",
+      "title": "找猪 / LinkedIn Queens / Star Battle",
+      "aliases": [
+        "找猪",
+        "小猪逻辑",
+        "Piggy Logic",
+        "Queens",
+        "LinkedIn Queens",
+        "Star Battle",
+        "1-Star Star Battle",
+        "2-Star Star Battle",
+        "3-Star Star Battle",
+        "Two Not Touch",
+        "Netflix Starstruck",
+        "Find The Cow",
+        "Catdoku: Meow Brain Puzzle",
+        "Meowdoku",
+        "猫咪数独",
+        "牛独",
+        "魔性消消消 · 双牛",
+        "Paper Queens",
+        "Crown Logic",
+        "Bugsdoku",
+        "Sheepdoku",
+        "SuDogu",
+        "Shy Ducks Sudoku"
+      ],
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "row-column-quota",
+        "region-quota",
+        "king-exclusion",
+        "grid-deduction"
+      ],
+      "core_loop_fingerprint": "标记禁格并锁定落点，使每行每列每区恰好各有一个目标，任意两个目标八邻不接触",
+      "juice_hooks": [
+        "一落多排",
+        "交叉锁定",
+        "最后一格揭晓"
+      ],
+      "tension_hooks": [
+        "角邻误判",
+        "狭长区抢线",
+        "多星剩余容量"
+      ],
+      "platforms": [
+        "linkedin",
+        "web",
+        "netflix",
+        "wechat",
+        "douyin",
+        "googleplay",
+        "crazygames",
+        "itch",
+        "youtube"
+      ],
+      "region_origin": "global",
+      "genre": "region-placement-puzzle",
+      "variants": [
+        "2-Star Star Battle（含 Two Not Touch）每线每区两星，第一星只封八邻，满额才封整线。",
+        "3-Star Star Battle 每线每区三星，结合相邻两行和 2×2 容量排除整片。",
+        "Piggy Logic 预置四猪，从空行空列的交点入手，三盘接力免体力、不限时。",
+        "牛独把连划标记与可补签的双难度日题配在一起，银金两枚章区分进度。",
+        "魔性消消消双牛版用十二类底纹和带原因的提示降低进阶门槛。",
+        "Find The Cow 从 4×4 起，单点标记、双击揭牛，失误扣三心预算。",
+        "Paper Queens 支持长按问号、可选自动叉与双星，按周递进，日历可回玩。",
+        "Crown Logic 拖划排除，按需解释下一步，连胜配周礼。LinkedIn 原版另有 Auto-X 和红纹冲突提示。"
+      ],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H012/cover.jpg",
+        "screenshots": [
+          "library/media/H012/screen_1.png",
+          "library/media/H012/screen_2.png"
+        ],
+        "playable_url": "https://z2441520172-afk.itch.io/piggy-logic",
+        "demo_video_url": "https://www.youtube.com/watch?v=Devp-XMY1uI",
+        "sources": [
+          {
+            "label": "封面 · CrazyGames 奶牛版",
+            "url": "https://www.crazygames.com/game/find-the-cow-lqn"
+          },
+          {
+            "label": "两图 · 小猪逻辑原作",
+            "url": "https://z2441520172-afk.itch.io/piggy-logic"
+          },
+          {
+            "label": "LinkedIn · 规则与纠错",
+            "url": "https://www.linkedin.com/help/linkedin/answer/a6269510"
+          },
+          {
+            "label": "WPC 渊源与多星",
+            "url": "https://krazydad.com/starbattle/"
+          },
+          {
+            "label": "Netflix · Starstruck",
+            "url": "https://help.netflix.com/en/node/747784896099428"
+          },
+          {
+            "label": "微信 · 猫咪数独",
+            "url": "https://www.taptap.cn/moment/846664445936534377"
+          },
+          {
+            "label": "移动端 · Meowdoku",
+            "url": "https://play.google.com/store/apps/details?gl=US&hl=en-US&id=com.oakever.meowdoku"
+          }
+        ],
+        "image_urls": [
+          "https://imgs.crazygames.com/find-the-cow-lqn_16x9/20260416083431/find-the-cow-lqn_16x9-cover?metadata=none&quality=85&width=800&height=450&fit=crop",
+          "https://img.itch.zone/aW1hZ2UvNTY4ODUzNy8zNDM4ODEwMy5wbmc=/original/vgx26O.png",
+          "https://img.itch.zone/aW1hZ2UvNTY4ODUzNy8zNDM4ODEwMS5wbmc=/original/uU1PRp.png"
+        ]
+      },
+      "file": "library/hits/H012_queens_star_battle.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H013",
+      "slug": "tango-binary",
+      "title": "LinkedIn Tango / Binairo",
+      "aliases": [
+        "LinkedIn Tango",
+        "Tango",
+        "Binairo",
+        "Takuzu",
+        "0h h1",
+        "0hh1",
+        "二进制数独"
+      ],
+      "mechanics": [
+        "M013"
+      ],
+      "tags": [
+        "binary-balance",
+        "no-three",
+        "grid-deduction",
+        "edge-relation"
+      ],
+      "core_loop_fingerprint": "按同行同列两符号等量、横竖禁三连及相邻同异线索补满整盘",
+      "juice_hooks": [
+        "两连逼出第三格",
+        "同异链连翻",
+        "行列同时平衡"
+      ],
+      "tension_hooks": [
+        "跨线冲突",
+        "远端配额耗尽"
+      ],
+      "platforms": [
+        "linkedin",
+        "web",
+        "itch",
+        "googleplay"
+      ],
+      "region_origin": "overseas",
+      "genre": "binary-logic-puzzle",
+      "variants": [
+        "0h h1 / Takuzu 保留均分与禁三连，改用各行互异、各列互异。Tango 的等号与叉号边线索须独立配置。"
+      ],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H013/cover.png",
+        "screenshots": [
+          "library/media/H013/screen_1.png",
+          "library/media/H013/screen_2.png"
+        ],
+        "playable_url": "https://0hh1.com/",
+        "demo_video_url": "https://www.youtube.com/watch?v=LWXQ5oiKKXI",
+        "sources": [
+          {
+            "label": "封面 · 0h h1 官网",
+            "url": "https://0hh1.com/"
+          },
+          {
+            "label": "两图 · 作者 itch.io 页",
+            "url": "https://mrtnkl.itch.io/0hh1"
+          },
+          {
+            "label": "Tango · 同异规则",
+            "url": "https://www.linkedin.com/help/linkedin/answer/a6861672/"
+          },
+          {
+            "label": "试玩 · Tango",
+            "url": "https://www.linkedin.com/games/tango/"
+          },
+          {
+            "label": "Q42 · Google Play",
+            "url": "https://play.google.com/store/apps/details?id=com.q42.ohhi"
+          }
+        ],
+        "image_urls": [
+          "https://0hh1.com/img/facebook-promotion.png",
+          "https://img.itch.zone/aW1hZ2UvMTQxNzcvNDg1NzIucG5n/original/AxTPsw.png",
+          "https://img.itch.zone/aW1hZ2UvMTQxNzcvNDg1NzMucG5n/original/zuEmpz.png"
+        ]
+      },
+      "file": "library/hits/H013_tango_binary.md",
+      "added_at": "2026-12-28"
+    },
+    {
+      "id": "H014",
+      "slug": "tents-and-trees",
+      "title": "Tents and Trees",
+      "aliases": [
+        "Tents",
+        "Tents & Trees",
+        "Tents and Trees Puzzles",
+        "帐篷与树",
+        "树与帐篷"
+      ],
+      "mechanics": [
+        "M014"
+      ],
+      "tags": [
+        "row-column-quota",
+        "orthogonal-pairing",
+        "king-exclusion",
+        "grid-deduction"
+      ],
+      "core_loop_fingerprint": "按行列数字排除草地，放置互不接触的帐篷，让每棵树都能与一顶正交相邻的帐篷一一配对",
+      "juice_hooks": [
+        "零线扫空",
+        "孤树锁定",
+        "营地逐步成形"
+      ],
+      "tension_hooks": [
+        "两树争一格",
+        "行列余量错配",
+        "角邻封路"
+      ],
+      "platforms": [
+        "steam",
+        "googleplay",
+        "web",
+        "itch"
+      ],
+      "region_origin": "overseas",
+      "genre": "adjacency-matching-puzzle",
+      "variants": [
+        "HopToPlay 允许点零整线铺草，按需依次看位置、理由和落子。解完一题在营地添一顶亮灯帐篷。"
+      ],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H014/cover.jpg",
+        "screenshots": [
+          "library/media/H014/screen_1.jpg",
+          "library/media/H014/screen_2.jpg"
+        ],
+        "playable_url": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/tents.html",
+        "demo_video_url": "https://www.youtube.com/watch?v=ivJDmGfg2tc",
+        "sources": [
+          {
+            "label": "封面与两图 · Steam 原作",
+            "url": "https://store.steampowered.com/app/2310810/Tents_and_Trees/"
+          },
+          {
+            "label": "Simon Tatham · 配对规则",
+            "url": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/tents.html"
+          },
+          {
+            "label": "Frozax · Google Play",
+            "url": "https://play.google.com/store/apps/details?id=com.frozax.tentsandtrees"
+          },
+          {
+            "label": "试玩 · HopToPlay",
+            "url": "https://hoptoplay.itch.io/tents-and-trees"
+          }
+        ],
+        "image_urls": [
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2310810/header.jpg?t=1784195100",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2310810/ss_586b38fb30698d81e9204dd880b73467690fbb8b.1920x1080.jpg?t=1784195100",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2310810/ss_e43afecedf0f39fb72625bdc51ac76eeb1218fde.1920x1080.jpg?t=1784195100"
+        ]
+      },
+      "file": "library/hits/H014_tents_and_trees.md",
+      "added_at": "2026-12-28"
     }
   ]
 }

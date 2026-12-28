@@ -1,0 +1,28 @@
+id: M012
+slug: region-exclusion
+name: 分区定额与八邻排他
+role: placement_constraint
+source_hits:
+  - H012
+core_rule: >
+  n 阶盘有 n 个分区。每行、每列、每区各放 k 个目标，任意两目标不能共边或碰角。
+  k 默认为 1。已落目标立即排除八邻，行、列、区须达到配额才排除其余空位。远距离对角线允许共存。
+dopamine_triggers:
+  - 一次确认排除多格，露出下一处必选位置
+  - 排完相邻两区后锁定最后一格
+tension_levers:
+  - 狭长区域占用同一组行列
+  - 多星时每个 2×2 至多一星，剩余位置须能互相避让
+  - 手动排除、候选标记和已确认三种状态容易混淆
+combinatorial_hooks:
+  can_be_input_for:
+    - M010 (只给本手首次排除的格计分，锁定次序影响加乘)
+    - M004 (锁定支点，掀开对应遮板)
+  can_be_combined_with:
+    - M014 (双星盘每个落点还要配到一座独占灯塔)
+h5_implementation_notes:
+  renderer: Canvas 2D / bitsets
+  solver_friendly: true
+  notes: >
+    分开保存手动叉、自动排除和已落点，撤销后按现存落点重算。用行列区余量和八邻掩码剪枝，
+    发现第二个解即停止计数。唯一解另需通过允许的推理规则逐步重放，卡住的种子不能标成免猜。

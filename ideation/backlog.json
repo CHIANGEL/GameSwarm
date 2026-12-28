@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-28",
   "candidates": [
     {
       "id": "C001",
@@ -45,6 +45,28 @@
         "total": 27
       },
       "status": "dispatched"
+    },
+    {
+      "id": "C006",
+      "slug": "006-pinwheel-harvest",
+      "working_title": "Pinwheel Harvest (风车麦收队)",
+      "formula": {
+        "mechanic_a": "M012 (分区定额与八邻排他)",
+        "mechanic_b": "M010 (按序加成与分数门槛)",
+        "skin": "S012 (风车麦田的瞌睡猪)"
+      },
+      "pitch": "点醒一只确定的小猪，它刚排除的空田就倒下一排麦浪，每格一粒。风车地先把仓中麦粒翻倍再收本手。两只都能确定时，先收普通田还是先转风车会改变总收成。找齐即过关，额外麦穗章才看分数。",
+      "anti_clone_notes": "首看 Poki。CrazyGames 有奶牛、YouTube 有鸭和狗，差异要落到确认顺序。用同一张四阶盘演示前两手 19 粒与 11 粒。手动叉不计，撤销连分数回滚，避免反复标记刷分。",
+      "scores": {
+        "clarity_3s": 4,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "platform_whitespace": 4,
+        "total": 27
+      },
+      "status": "candidate"
     },
     {
       "id": "C003",
@@ -109,6 +131,50 @@
         "crazygames_fit": 5,
         "platform_whitespace": 1,
         "total": 25
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C007",
+      "slug": "007-lantern-post",
+      "working_title": "Lantern Post (獾獾夜邮局)",
+      "formula": {
+        "mechanic_a": "M012 (分区定额与八邻排他)",
+        "mechanic_b": "M014 (正交配对与行列计数)",
+        "skin": "S013 (暮林獾獾邮局)"
+      },
+      "pitch": "从只剩两封信的预填双星盘开始。每行、列、区各两只獾，每只必须投递给上下左右一盏独占灯。两只隔灯相望时，先追踪谁只够得到这一盏，再决定另一只落在哪里。配完一组，灯臂啪地合拢、邮戳连响。",
+      "anti_clone_notes": "首看 Poki，复核 CrazyGames。单星盘禁止两只同排、同列或碰角，会提前消除灯塔争用。只收双星残盘。拿掉独占条件须出现额外解，且不能靠猜。HopToPlay 已有营地亮灯。",
+      "scores": {
+        "clarity_3s": 3,
+        "juice_ceiling": 4,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "platform_whitespace": 4,
+        "total": 25
+      },
+      "status": "candidate"
+    },
+    {
+      "id": "C008",
+      "slug": "008-shutter-orchard",
+      "working_title": "Shutter Orchard (翻篱果园)",
+      "formula": {
+        "mechanic_a": "M012 (分区定额与八邻排他)",
+        "mechanic_b": "M004 (移除支点揭开遮板)",
+        "skin": "S012 (风车麦田的瞌睡猪)"
+      },
+      "pitch": "每块果篱有两枚可见扣件，锁定与扣件相连的小猪才能松扣。最后一扣甩开整片篱笆，露出新落点。前两手有多只确定目标时，选择能同时松开两片篱笆的那只，赢得连揭章。",
+      "anti_clone_notes": "Poki 先看。三站拆件玩法拥挤，避开螺丝槽位。始终展示区界与余量，只遮可操作格，必须能仅凭可见信息推到下一次开篱。若两种顺序可操作集合相同或被遮格反锁，淘汰该盘。",
+      "scores": {
+        "clarity_3s": 4,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 4,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 4,
+        "platform_whitespace": 3,
+        "total": 24
       },
       "status": "candidate"
     }

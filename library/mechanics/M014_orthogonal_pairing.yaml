@@ -1,0 +1,28 @@
+id: M014
+slug: orthogonal-pairing
+name: 正交配对与行列计数
+role: matching_constraint
+source_hits:
+  - H014
+core_rule: >
+  在空格放与固定锚点等量的目标，满足逐行逐列给定数量。目标相互八邻禁接触。
+  每个目标与其锚点必须正交相邻，且存在覆盖双方的一一配对。目标可同时靠近其他锚点。
+dopamine_triggers:
+  - 点击零线整排排除
+  - 唯一邻位锁定配对
+  - 共用候选被占后引发连续安置
+tension_levers:
+  - 多锚点争同一落点
+  - 行列配额与局部配对冲突
+  - 角邻排除使远端锚点失去搭档
+combinatorial_hooks:
+  can_be_input_for:
+    - M010 (成对次序触发不同收益)
+  can_be_combined_with:
+    - M012 (双星分区叠加灯塔独占，允许同排隔灯的两只动物争用灯塔)
+h5_implementation_notes:
+  renderer: Canvas 2D / bipartite matching
+  solver_friendly: true
+  notes: >
+    枚举目标格集合时按余量、八邻剪枝，用二分图最大匹配检查完整配对。
+    仅检查每个锚点有邻居会漏掉争用。以落点集合判唯一，同一落点集的多条匹配不重复计解。

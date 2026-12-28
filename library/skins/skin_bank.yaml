@@ -100,3 +100,23 @@ skins:
     audio_vibe: 竹筐翻料、铁盘落台、收摊铃
     replaces: 杂物堆与战斗背包
     why_it_works: 把 H005 的翻找动作放进夜市备料场景。乱筐和齐整餐盘可同屏对比，适合短视频展示装盘前后，不依赖现成吉祥物。
+
+  - id: S012
+    slug: pinwheel-piglets
+    name: 风车麦田的瞌睡猪 (Pinwheel Piglets)
+    target_market: global
+    visual_style: 奶油纸底、金麦黄、番茄红与靛蓝篱笆，用粗描边画圆鼻小猪，麦穗、豆荚和格纹缝线区分地块
+    audio_vibe: 麦秆刷响、木槽落粒、风车棘轮逐齿轻敲
+    replaces: 皇冠、单色区域与计分条
+    why_it_works: 玩家划过的空田倒向风车，确认后麦粒顺沟飞进量杯。小猪留在原格，纹样和粗边在缩略图里仍能指示排除范围。
+    palette: "#FFF1D1 #EFB643 #DC5440 #344478 #9BBD67"
+
+  - id: S013
+    slug: lantern-badgers
+    name: 暮林獾獾邮局 (Lantern Badgers)
+    target_market: global
+    visual_style: 深紫拼布林、杏色窗光、珊瑚邮包与奶白獾脸，用直角灯臂、圆邮戳和叶片底纹分开位置、归属与排除
+    audio_vibe: 信封滑动、邮戳闷响、灯罩弹开和小爪踏木声
+    replaces: 棋子、锚点、遮板与提示连线
+    why_it_works: 两只獾伸手够同一盏灯就能看出争用。合上邮袋时只亮相邻一段灯臂，中央格保持清晰，适合竖屏单指辨读。
+    palette: "#342856 #FFCB73 #E96860 #FFF3DB #719585"

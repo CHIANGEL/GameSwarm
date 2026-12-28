@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameSwarm 找猪 / Queens / Star Battle 专项可视化报告</title>
+  <style>
+    :root {
+      --bg: #070d1a; --surface: #111b2e; --surface2: #17233b; --border: #253554;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --rose: #fb7185; --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 80px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .kpi-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; min-width: 110px; }
+    .kpi .num { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    button { font: inherit; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 0 0 18px; font-size: 0.9rem; }
+    nav a { text-decoration: none; }
+    .audit { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: center;
+      padding: 22px; border-radius: 16px; background: linear-gradient(120deg,#0d2e35,#111b2e 70%); border: 1px solid var(--border); margin-bottom: 28px; }
+    .audit h2 { margin: 12px 0 0; font-size: 1.55rem; }
+    .audit p { color: #d1ddeb; margin: 10px 0; }
+    .audit .muted, .spot p, figcaption { color: #aabbd1; font-size: .85rem; margin-bottom: 0; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    figure { margin: 0; }
+    .pair img { width: 100%; max-height: 320px; object-fit: contain; display: block; border-radius: 8px; cursor: zoom-in; }
+    figcaption { margin-top: 5px; }
+    .lead, .spot, figure { min-width: 0; }
+    section { margin-bottom: 44px; }
+    h2 { font-size: 1.35rem; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .sec-note { color: var(--muted); font-size: 0.9rem; margin: -6px 0 16px; }
+    /* Heatmap */
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface2); color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .mech-col, #whitespace th:first-child { width: 190px; min-width: 160px; position: sticky; left: 0; background: var(--surface2); }
+    .mech-name { color: var(--muted); font-size: 0.8rem; }
+    .sat-cell { width: 16%; min-width: 142px; padding: 0; }
+    .evidence { display: block; padding: 10px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
+    .evidence:hover, .evidence:focus-visible { background: var(--surface2); }
+    .sat-pill::after { content: " ＋"; }
+    .proof { width: min(480px, 82vw); font-size: .95rem; line-height: 1.75; padding: 16px; }
+    .proof a { display: inline-block; padding: 4px 5px; }
+    .proof p { color: #c5d2e0; }
+    .sat-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+    .sat-white .sat-pill { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .sat-emerging .sat-pill { background: rgba(251, 191, 36, 0.16); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .sat-saturated .sat-pill { background: rgba(251, 113, 133, 0.15); color: var(--rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .sat-unknown .sat-pill { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .sat-sub { display: block; font-size: 0.78rem; color: #abbdd2; margin-top: 6px; overflow-wrap: anywhere; }
+    .ws-score { text-align: center; color: var(--green); font-size: 0.95rem; }
+    /* Opp cards */
+    .opp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 20px; }
+    .opp-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .opp-card .trap { margin-top: auto; color: #f5d192; }
+    .opp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge-green { background: rgba(52, 211, 153, 0.2); color: var(--green); font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .opp-mechs { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+    .opp-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .opp-card p { margin: 0 0 10px; font-size: 0.87rem; color: #cbd5e1; }
+    .opp-platforms { font-size: 0.78rem; color: var(--green); }
+    /* Filter bar */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .filter-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 600; }
+    .filter-btn.active { background: var(--accent); color: #041220; border-color: var(--accent); }
+    /* Hit cards */
+    .hit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 20px; }
+    .hit-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .hit-media { position: relative; display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; padding: 12px; background: #090f1d; }
+    .hit-cover { width: 100%; height: 200px; object-fit: contain; display: block; cursor: zoom-in; }
+    .hit-cover.placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); background: linear-gradient(135deg, #16233d, #0d1629); cursor: default; }
+    .hit-cover.placeholder span { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+    .hit-id-tag { position: absolute; top: 10px; left: 10px; background: rgba(7, 13, 26, 0.82); backdrop-filter: blur(6px); padding: 3px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.12); }
+    .thumb-strip { display: flex; gap: 6px; min-width: 0; }
+    .thumb { flex: 1; min-width: 0; width: 100%; height: 200px; object-fit: contain; cursor: zoom-in; }
+    .thumb-strip.wide { flex-direction: column; }
+    .wide .thumb { height: 0; min-height: 0; }
+    .hit-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+    .chip-mech { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .chip-plat { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .hit-body h3 { margin: 0 0 8px; font-size: 1.12rem; }
+    .loop { margin: 0 0 12px; font-size: 0.86rem; color: #cbd5e1; background: var(--surface2); padding: 10px 12px; border-radius: 10px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; font-size: 0.82rem; }
+    .two-col ul { margin: 4px 0 0; padding-left: 16px; color: #cbd5e1; }
+    .mini-head { font-weight: 700; font-size: 0.78rem; }
+    .mini-head.juice { color: var(--green); }
+    .mini-head.tension { color: var(--amber); }
+    .variants { font-size: 0.8rem; color: #cbd5e1; background: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.25); padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; }
+    .variants ul { margin: 4px 0 0; padding-left: 16px; }
+    .variants summary { cursor: pointer; font-weight: 700; }
+    .action-row { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 9px; text-decoration: none; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: none; }
+    .btn-play { background: var(--accent); color: #041220; }
+    .btn-video { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.45); }
+    .btn-ghost { width: 100%; color: #b4c7df; font-weight: 400; padding: 2px 0; }
+    /* Candidates & Skins */
+    .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+    .cand-card p { margin: 5px 0; }
+    .cand-card small { color: #b8c8dd; }
+    .cand-card, .skin-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+    .cand-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .score-pill { font-size: 0.78rem; font-weight: 700; color: var(--green); background: rgba(52, 211, 153, 0.14); padding: 3px 9px; border-radius: 999px; }
+    .formula { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: var(--accent); background: var(--surface2); padding: 8px 10px; border-radius: 9px; margin-bottom: 10px; }
+    .anti-clone { font-size: 0.82rem; color: var(--muted); }
+    .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .skin-card h4 { margin: 0 0 6px; font-size: 0.98rem; }
+    .skin-card p { margin: 0 0 6px; font-size: 0.82rem; color: #cbd5e1; }
+    /* Modal */
+    dialog { color: var(--text); background: var(--surface); padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+    dialog::backdrop { background: rgba(0,0,0,.85); }
+    dialog img { max-width: 86vw; max-height: 76vh; display: block; }
+    dialog iframe { width: min(900px, 86vw); aspect-ratio: 16/9; border: 0; display: block; margin-bottom: 10px; }
+    .modal-close { display: block; margin: 0 0 6px auto; width: auto; padding: 5px 12px; background: var(--surface2); color: var(--text); }
+    @media (max-width: 840px) { .audit { grid-template-columns: 1fr; gap: 16px; } }
+    @media (max-width: 640px) {
+      .wrap { padding: 16px 12px 50px; }
+      .audit { padding: 14px; }
+      h1 { font-size: clamp(1rem, 5vw, 1.4rem); }
+      nav { gap: 8px 12px; font-size: .78rem; }
+      .lead h2 { text-wrap: balance; }
+      h2, .audit h2 { font-size: 1.18rem; }
+      .hit-grid, .two-col { grid-template-columns: 1fr; }
+      .hit-cover, .thumb { height: 156px; }
+      .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; width: 100%; }
+      .kpi { min-width: 0; padding: 6px; }
+      .kpi .lbl { font-size: .69rem; }
+      .mech-col, #whitespace th:first-child { min-width: 104px; max-width: 110px; padding: 8px; }
+      .mech-name { font-size: .72rem; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>GameSwarm · 找猪 / Queens / Star Battle 专项</h1>
+        <p class="subtitle">2026-12-28 调研快照 · 5 个目标平台 · 2 个优先机会</p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="num">3</div><div class="lbl">去重爆款档案</div></div>
+        <div class="kpi"><div class="num">3</div><div class="lbl">原子机制卡</div></div>
+        <div class="kpi"><div class="num">2</div><div class="lbl">原创视觉皮囊</div></div>
+        <div class="kpi"><div class="num">3</div><div class="lbl">组合立项候选</div></div>
+      </div>
+    </header>
+
+    <nav aria-label="报告目录">
+      <a href="#whitespace">平台空缺</a><a href="#candidates">候选排名</a>
+      <a href="#hits">实机与视频</a><a href="#skins">视觉主题</a>
+      <a href="#decisions">判重记录</a>
+      <a href="2026-12-28_scout_logic_deduction.md">完整调研与信源 ↗</a>
+    </nav>
+    <section class="audit">
+          <div class="lead">
+            <span class="badge-green">TOP 1 · C006 · 27/30</span>
+            <h2>Pinwheel Harvest (风车麦收队)</h2>
+            <p>优先看 Poki。CrazyGames 已有奶牛和猫，YouTube 已有鸭、狗和昆虫，单换萌宠很难拉开距离。风车麦收队让锁定顺序影响收益。同一张四阶盘，前两手都正确，先收普通田得 19 粒，先翻倍只得 11 粒。找齐仍然过关。</p>
+            <a href="#candidates">建议进入纸面机制评审 →</a>
+            <p class="muted">仍为候选，尚未批准开发。</p>
+          </div>
+          <div class="spot">
+            <a href="https://playablesradar.com/game/shy-ducks-sudoku" target="_blank" rel="noopener">YouTube Playables · 看实机辨认同类 ↗</a>
+            <div class="pair"><figure><img class="zoomable" src="2026-12-28_evidence/shy_ducks.webp" alt="Shy Ducks Sudoku · 分区推理"><figcaption><a href="https://playablesradar.com/game/shy-ducks-sudoku" target="_blank" rel="noopener">Shy Ducks Sudoku · 分区推理 ↗</a></figcaption></figure><figure><img class="zoomable" src="2026-12-28_evidence/spot_it.webp" alt="Find The Pig · 场景寻物"><figcaption><a href="https://playablesradar.com/game/find-the-pig-spot-it" target="_blank" rel="noopener">Find The Pig · 场景寻物 ↗</a></figcaption></figure></div>
+            <p>左图的行、列、色区决定鸭子落点。右图同样叫找猪，却要在黑白插画里搜索。两图来自 Playables Radar 公开截图，未作端内手感评分。</p>
+          </div></section>
+    <section id="whitespace">
+      <h2>优先机会</h2>
+      <div class="opp-grid">
+
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 01</span>
+            <span class="opp-mechs"><a href="#M012">M012</a> · <a href="../mechanics/M010_ordered_modifiers.yaml">M010</a></span>
+          </div>
+          <h3>让同一道题有不同的麦收顺序</h3>
+          <p>Poki 未核到四约束宠物盘，上轮 M010 也为空缺。CrazyGames 有奶牛与猫，适合检验第二层决策。两只猪都已可确定时，先收哪块田决定本次入仓麦粒和下次翻倍收益。</p>
+          <p class="trap">同一终盘至少要有两种可解释的收益。手动叉不计分，错序可以回看，基础通关不设分数门槛。</p>
+          <div class="opp-platforms">Poki · CrazyGames</div>
+        </div>
+        <div class="opp-card">
+          <div class="opp-head">
+            <span class="badge-green">机会 02</span>
+            <span class="opp-mechs"><a href="#M012">M012</a> · <a href="#M014">M014</a></span>
+          </div>
+          <h3>把每盏灯限制为只能接一封信</h3>
+          <p>两站未核到正交配对的树帐题。预填双星盘允许两只獾隔灯同排，需要给每只獾分配不同灯塔。一星盘已经排除了这种争用，不能验证这层选择。</p>
+          <p class="trap">不能仅通关后点灯。评审要看到拿掉灯塔规则就重新出现第二个解，且玩家能从灯臂读出原因。</p>
+          <div class="opp-platforms">Poki · CrazyGames</div>
+        </div>
+      </div>
+      <h2>平台空缺矩阵</h2>
+      <p class="sec-note">点格子查看证据与原站。绿色表示样本中未核实完整机制，黄色表示已有少量作品或近邻，红色表示相近玩法反复出现。票数、启动量和下载档各自独立。</p>
+      <p class="sec-note">12 月 28 日核对 CrazyGames 英文地图 5114 条路径、Poki 20 页目录、itch.io 作者页、YouTube 官方直链与 Radar 实机图。TikTok 只查到公开榜单样本，空缺置信度低，已停收 H5，勿计入直投机会。格内链接可复核。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>原子机制</th>
+              <th>CrazyGames</th><th>Poki</th><th>itch.io</th><th>YouTube Playables</th><th>TikTok Mini Games</th>
+              <th>样本空缺</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="M012"><td class="mech-col"><strong>M012</strong><div class="mech-name">分区定额与八邻排他</div></td><td class="sat-cell sat-emerging"><button class="evidence" title="两款竖屏萌宠竞品。奶牛版明写行列区各一和八邻禁，4×4 起、三心、单点叉双击揭牛，8.9 分约 6200 票。猫版约 360 票，所链 iOS 版明确四条。已有卡通供给，未证实长期霸榜。" aria-label="M012 · CrazyGames · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Find The Cow · Catdoku: Meow Brain Puzzle</span></button><template><div class="proof"><h3>M012 · CrazyGames · 刚冒头</h3><strong>分区定额与八邻排他</strong><p>Find The Cow · Catdoku: Meow Brain Puzzle</p><div>两款竖屏萌宠竞品。奶牛版明写行列区各一和八邻禁，4×4 起、三心、单点叉双击揭牛，8.9 分约 6200 票。猫版约 360 票，所链 iOS 版明确四条。已有卡通供给，未证实长期霸榜。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/find-the-cow-lqn">奶牛 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/catdoku-meow-brain-puzzle">猫 ↗</a> <a target="_blank" rel="noopener" href="https://apps.apple.com/us/app/catdoku-brain-puzzle-game/id6793512191">猫版规则 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="英文目录 20 页共 1935 个不同游戏路径，覆盖英文地图 1565 条。查名称和规则描述，Find a cat 为寻物与配对，Sudoku Calendar 是数字九宫日题，未核到分区各一且八邻禁的卡通版。中置信，优先补查别名和地区。" aria-label="M012 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M012 · Poki · 空缺机会</h3><strong>分区定额与八邻排他</strong><p></p><div>英文目录 20 页共 1935 个不同游戏路径，覆盖英文地图 1565 条。查名称和规则描述，Find a cat 为寻物与配对，Sudoku Calendar 是数字九宫日题，未核到分区各一且八邻禁的卡通版。中置信，优先补查别名和地区。 <a target="_blank" rel="noopener" href="https://poki.com/en/all-games">目录 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/sitemaps/games.xml">地图 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/find-a-cat">寻猫 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/sudoku-calendar">日题 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="已有中英双语猪版教最后一格，猫公主版做拖划、提示理由与连胜周礼，纸笔版含问号候选和双星。网页原型密集，未获畅玩排名。" aria-label="M012 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Piggy Logic · Crown Logic · Paper Queens</span></button><template><div class="proof"><h3>M012 · itch.io · 刚冒头</h3><strong>分区定额与八邻排他</strong><p>Piggy Logic · Crown Logic · Paper Queens</p><div>已有中英双语猪版教最后一格，猫公主版做拖划、提示理由与连胜周礼，纸笔版含问号候选和双星。网页原型密集，未获畅玩排名。 <a target="_blank" rel="noopener" href="https://z2441520172-afk.itch.io/piggy-logic">小猪 ↗</a> <a target="_blank" rel="noopener" href="https://lexostudio.itch.io/crown-logic">皇冠 ↗</a> <a target="_blank" rel="noopener" href="https://etched-elk.itch.io/paper-queens">纸笔 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="官方页和实机图已核多款。鸭版 200 题加日题，昆虫版 1126 关加禅模式，狗版 150 关。卡通换皮拥挤，部分页面仅直链可见。未证实持续霸榜。Find The Pig 是黑白场景寻物。" aria-label="M012 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Shy Ducks Sudoku · Bugsdoku · SuDogu · Sheepdoku</span></button><template><div class="proof"><h3>M012 · YouTube Playables · 刚冒头</h3><strong>分区定额与八邻排他</strong><p>Shy Ducks Sudoku · Bugsdoku · SuDogu · Sheepdoku</p><div>官方页和实机图已核多款。鸭版 200 题加日题，昆虫版 1126 关加禅模式，狗版 150 关。卡通换皮拥挤，部分页面仅直链可见。未证实持续霸榜。Find The Pig 是黑白场景寻物。 <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/UgkxVK-qgTDGlDO_Sk-ad2qt3orHCou2f_Gc?hl=en">鸭 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/UgkxGPuJ9UWlbITh9Kbyrg5MsqIrsedPoNyY?hl=en">虫 ↗</a> <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/UgkxdB5C_gQcadFfs8rzgXtEAKonzi9E_Wm8?hl=en">狗 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/sheepdoku">羊实机 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/find-the-pig-spot-it">寻物反例 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。12 月 28 日 GameHot 日榜数据前 200 项。未核到四约束。第 67 名 Star Crown Rush 被列为模拟建造，皇冠标题不能算同核。 须分区端内复查，TikTok 已停收 H5，不计机会分。" aria-label="M012 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M012 · TikTok Mini Games · 空缺机会</h3><strong>分区定额与八邻排他</strong><p></p><div>低置信。12 月 28 日 GameHot 日榜数据前 200 项。未核到四约束。第 67 名 Star Crown Rush 被列为模拟建造，皇冠标题不能算同核。 须分区端内复查，TikTok 已停收 H5，不计机会分。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">日榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgztxbvuchjkvtcp">皇冠 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">平台迁移 ↗</a></div></div></template></td><td class="ws-score"><strong>2/5</strong></td></tr><tr id="M013"><td class="mech-col"><strong>M013</strong><div class="mech-name">二元均分与禁三连</div></td><td class="sat-cell sat-white"><button class="evidence" title="英文地图 5114 条游戏路径及逻辑类检索未核到 Tango、0h h1、Takuzu 或 Binairo 同核。Nonogram Square 是有序段长画像素图，无两色各半及禁三连。" aria-label="M013 · CrazyGames · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M013 · CrazyGames · 空缺机会</h3><strong>二元均分与禁三连</strong><p></p><div>英文地图 5114 条游戏路径及逻辑类检索未核到 Tango、0h h1、Takuzu 或 Binairo 同核。Nonogram Square 是有序段长画像素图，无两色各半及禁三连。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/en/sitemap">地图 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/t/logic">逻辑分类 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/nonogram-square">数织 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="查目录及谜题分类未见均分和禁三连同时成立。Nonogram 的二元填空遵循数字段长，Sudoku Calendar 要填 1 至 9。" aria-label="M013 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M013 · Poki · 空缺机会</h3><strong>二元均分与禁三连</strong><p></p><div>查目录及谜题分类未见均分和禁三连同时成立。Nonogram 的二元填空遵循数字段长，Sudoku Calendar 要填 1 至 9。 <a target="_blank" rel="noopener" href="https://poki.com/en/all-games">目录 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/nonogram">数织 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/sudoku-calendar">数独 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="Q42 作者的网页版支持 4、6、8、10 阶及完整行列互异。另有同异边版本。两条规则分支均可试玩。" aria-label="M013 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">0h h1 · Tango Puzzle Game</span></button><template><div class="proof"><h3>M013 · itch.io · 刚冒头</h3><strong>二元均分与禁三连</strong><p>0h h1 · Tango Puzzle Game</p><div>Q42 作者的网页版支持 4、6、8、10 阶及完整行列互异。另有同异边版本。两条规则分支均可试玩。 <a target="_blank" rel="noopener" href="https://mrtnkl.itch.io/0hh1">0h h1 ↗</a> <a target="_blank" rel="noopener" href="https://knitout.itch.io/tango-puzzle-game">Tango ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="低置信。官方描述为平衡红蓝格，截图为有预置子的 4×4 二元盘。未核实禁三连、同异边或互异规则。按近邻保守计竞争，不认定为 Tango 复刻。" aria-label="M013 · YouTube Playables · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Color Balance（近邻）</span></button><template><div class="proof"><h3>M013 · YouTube Playables · 刚冒头</h3><strong>二元均分与禁三连</strong><p>Color Balance（近邻）</p><div>低置信。官方描述为平衡红蓝格，截图为有预置子的 4×4 二元盘。未核实禁三连、同异边或互异规则。按近邻保守计竞争，不认定为 Tango 复刻。 <a target="_blank" rel="noopener" href="https://www.youtube.com/playables/Ugkx_djEgcaGFUKGtjaTUK9alekTZ6RjJOnO?hl=en">官方介绍 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/color-balance">实机 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 49 名 Paint Master 仅标脑力益智，未核到二元均分及禁三连。 须分区端内复查，TikTok 已停收 H5，不计机会分。" aria-label="M013 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M013 · TikTok Mini Games · 空缺机会</h3><strong>二元均分与禁三连</strong><p></p><div>低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 49 名 Paint Master 仅标脑力益智，未核到二元均分及禁三连。 须分区端内复查，TikTok 已停收 H5，不计机会分。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">日榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgslnhgf229instw">涂色 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">平台迁移 ↗</a></div></div></template></td><td class="ws-score"><strong>3/5</strong></td></tr><tr id="M014"><td class="mech-col"><strong>M014</strong><div class="mech-name">正交配对与行列计数</div></td><td class="sat-cell sat-white"><button class="evidence" title="地图及逻辑类检索未见树帐一一配对。Akagram 同有行列计数，但灯光传播及墙数约束不要求每灯独占一树。" aria-label="M014 · CrazyGames · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M014 · CrazyGames · 空缺机会</h3><strong>正交配对与行列计数</strong><p></p><div>地图及逻辑类检索未见树帐一一配对。Akagram 同有行列计数，但灯光传播及墙数约束不要求每灯独占一树。 <a target="_blank" rel="noopener" href="https://www.crazygames.com/en/sitemap">地图 ↗</a> <a target="_blank" rel="noopener" href="https://www.crazygames.com/game/akagram">灯光 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="查 20 页目录。Funny Camping Day 是露营任务，Nonogram 是按段填色，均无锚点配对和八邻禁。" aria-label="M014 · Poki · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M014 · Poki · 空缺机会</h3><strong>正交配对与行列计数</strong><p></p><div>查 20 页目录。Funny Camping Day 是露营任务，Nonogram 是按段填色，均无锚点配对和八邻禁。 <a target="_blank" rel="noopener" href="https://poki.com/en/all-games">目录 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/funny-camping-day">露营 ↗</a> <a target="_blank" rel="noopener" href="https://poki.com/en/g/nonogram">数织 ↗</a></div></div></template></td><td class="sat-cell sat-emerging"><button class="evidence" title="HopToPlay 的 110 题支持点零扫线和营地收集。另一版明确一一配对和唯一解。仅通关亮灯已有先例。" aria-label="M014 · itch.io · 刚冒头，查看依据" aria-haspopup="dialog"><span class="sat-pill">刚冒头</span><span class="sat-sub">Tents and Trees · HopToPlay · Garden Tents · mangofunplay</span></button><template><div class="proof"><h3>M014 · itch.io · 刚冒头</h3><strong>正交配对与行列计数</strong><p>Tents and Trees · HopToPlay · Garden Tents · mangofunplay</p><div>HopToPlay 的 110 题支持点零扫线和营地收集。另一版明确一一配对和唯一解。仅通关亮灯已有先例。 <a target="_blank" rel="noopener" href="https://hoptoplay.itch.io/tents-and-trees">湖边营地 ↗</a> <a target="_blank" rel="noopener" href="https://mangofunplay.itch.io/garden-tents">配对 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="Radar 英文地图按 tents、trees、campsite 和配对规则检索未核到同核。Forest Match 是森林三消，不能由题材推定。别名和直链仍有漏检可能。" aria-label="M014 · YouTube Playables · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">未见同构样本</span></button><template><div class="proof"><h3>M014 · YouTube Playables · 空缺机会</h3><strong>正交配对与行列计数</strong><p></p><div>Radar 英文地图按 tents、trees、campsite 和配对规则检索未核到同核。Forest Match 是森林三消，不能由题材推定。别名和直链仍有漏检可能。 <a target="_blank" rel="noopener" href="https://playablesradar.com/sitemap-en.xml">地图 ↗</a> <a target="_blank" rel="noopener" href="https://playablesradar.com/game/forest-match">森林三消 ↗</a></div></div></template></td><td class="sat-cell sat-white"><button class="evidence" title="低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 30 名 Treetop Twist 归动作类，未核到树帐配对和行列数字。 须分区端内复查，TikTok 已停收 H5，不计机会分。" aria-label="M014 · TikTok Mini Games · 空缺机会，查看依据" aria-haspopup="dialog"><span class="sat-pill">空缺机会</span><span class="sat-sub">低置信 · 待复核</span></button><template><div class="proof"><h3>M014 · TikTok Mini Games · 空缺机会</h3><strong>正交配对与行列计数</strong><p></p><div>低置信。12 月 28 日 GameHot 日榜数据前 200 项。第 30 名 Treetop Twist 归动作类，未核到树帐配对和行列数字。 须分区端内复查，TikTok 已停收 H5，不计机会分。 <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames?platform=tiktok&amp;chart=popular">日榜 ↗</a> <a target="_blank" rel="noopener" href="https://gamehot.makegame.store/en/minigames/tiktok/mgirkv4180sjkeza">树梢 ↗</a> <a target="_blank" rel="noopener" href="https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime">平台迁移 ↗</a></div></div></template></td><td class="ws-score"><strong>4/5</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hits">
+      <h2>实机与视频</h2>
+      <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
+      <div class="filters" style="display:none">
+        <button class="filter-btn active" data-filter="all">全部 (3)</button>
+        <button class="filter-btn" data-filter="overseas">海外原型</button>
+        <button class="filter-btn" data-filter="domestic">国内小游戏</button>
+        <button class="filter-btn" data-filter="poki">Poki / CrazyGames</button>
+        <button class="filter-btn" data-filter="steam">Steam 降维源</button>
+      </div>
+      <div class="hit-grid">
+
+        <article class="hit-card" id="H012" data-region="global" data-platforms="linkedin web netflix wechat douyin googleplay crazygames itch youtube">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H012/cover.jpg" alt="找猪 / LinkedIn Queens / Star Battle" loading="lazy" />
+            <div class="hit-id-tag">H012 · GLOBAL</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H012/screen_1.png" alt="找猪 / LinkedIn Queens / Star Battle · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H012/screen_2.png" alt="找猪 / LinkedIn Queens / Star Battle · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="分区定额与八邻排他">M012</span><span class="chip chip-plat">linkedin</span><span class="chip chip-plat">web</span><span class="chip chip-plat">netflix</span><span class="chip chip-plat">wechat</span><span class="chip chip-plat">douyin</span><span class="chip chip-plat">googleplay</span><span class="chip chip-plat">crazygames</span><span class="chip chip-plat">itch</span><span class="chip chip-plat">youtube</span></div>
+            <h3>找猪 / LinkedIn Queens / Star Battle</h3>
+            <p class="loop">标记禁格并锁定落点，使每行每列每区恰好各有一个目标，任意两个目标八邻不接触</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>一落多排</li><li>交叉锁定</li><li>最后一格揭晓</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>角邻误判</li><li>狭长区抢线</li><li>多星剩余容量</li></ul>
+              </div>
+            </div>
+            <details class="variants"><summary>查看 8 项合并变体</summary><ul><li>2-Star Star Battle（含 Two Not Touch）每线每区两星，第一星只封八邻，满额才封整线。</li><li>3-Star Star Battle 每线每区三星，结合相邻两行和 2×2 容量排除整片。</li><li>Piggy Logic 预置四猪，从空行空列的交点入手，三盘接力免体力、不限时。</li><li>牛独把连划标记与可补签的双难度日题配在一起，银金两枚章区分进度。</li><li>魔性消消消双牛版用十二类底纹和带原因的提示降低进阶门槛。</li><li>Find The Cow 从 4×4 起，单点标记、双击揭牛，失误扣三心预算。</li><li>Paper Queens 支持长按问号、可选自动叉与双星，按周递进，日历可回玩。</li><li>Crown Logic 拖划排除，按需解释下一步，连胜配周礼。LinkedIn 原版另有 Auto-X 和红纹冲突提示。</li></ul></details>
+            <div class="action-row"><a class="btn btn-play" href="https://z2441520172-afk.itch.io/piggy-logic" target="_blank" rel="noopener">在线试玩 ↗</a><button class="btn btn-video" data-yt="Devp-XMY1uI" data-title="找猪 / LinkedIn Queens / Star Battle">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=Devp-XMY1uI" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://www.crazygames.com/game/find-the-cow-lqn" target="_blank" rel="noopener">封面 · CrazyGames 奶牛版 ↗</a><a class="btn btn-ghost" href="https://z2441520172-afk.itch.io/piggy-logic" target="_blank" rel="noopener">两图 · 小猪逻辑原作 ↗</a><a class="btn btn-ghost" href="https://www.linkedin.com/help/linkedin/answer/a6269510" target="_blank" rel="noopener">LinkedIn · 规则与纠错 ↗</a><a class="btn btn-ghost" href="https://krazydad.com/starbattle/" target="_blank" rel="noopener">WPC 渊源与多星 ↗</a><a class="btn btn-ghost" href="https://help.netflix.com/en/node/747784896099428" target="_blank" rel="noopener">Netflix · Starstruck ↗</a><a class="btn btn-ghost" href="https://www.taptap.cn/moment/846664445936534377" target="_blank" rel="noopener">微信 · 猫咪数独 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?gl=US&amp;hl=en-US&amp;id=com.oakever.meowdoku" target="_blank" rel="noopener">移动端 · Meowdoku ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H013" data-region="overseas" data-platforms="linkedin web itch googleplay">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H013/cover.png" alt="LinkedIn Tango / Binairo" loading="lazy" />
+            <div class="hit-id-tag">H013 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H013/screen_1.png" alt="LinkedIn Tango / Binairo · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H013/screen_2.png" alt="LinkedIn Tango / Binairo · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="二元均分与禁三连">M013</span><span class="chip chip-plat">linkedin</span><span class="chip chip-plat">web</span><span class="chip chip-plat">itch</span><span class="chip chip-plat">googleplay</span></div>
+            <h3>LinkedIn Tango / Binairo</h3>
+            <p class="loop">按同行同列两符号等量、横竖禁三连及相邻同异线索补满整盘</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>两连逼出第三格</li><li>同异链连翻</li><li>行列同时平衡</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>跨线冲突</li><li>远端配额耗尽</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体</strong><ul><li>0h h1 / Takuzu 保留均分与禁三连，改用各行互异、各列互异。Tango 的等号与叉号边线索须独立配置。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://0hh1.com/" target="_blank" rel="noopener">在线试玩 ↗</a><button class="btn btn-video" data-yt="LWXQ5oiKKXI" data-title="LinkedIn Tango / Binairo">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=LWXQ5oiKKXI" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://0hh1.com/" target="_blank" rel="noopener">封面 · 0h h1 官网 ↗</a><a class="btn btn-ghost" href="https://mrtnkl.itch.io/0hh1" target="_blank" rel="noopener">两图 · 作者 itch.io 页 ↗</a><a class="btn btn-ghost" href="https://www.linkedin.com/help/linkedin/answer/a6861672/" target="_blank" rel="noopener">Tango · 同异规则 ↗</a><a class="btn btn-ghost" href="https://www.linkedin.com/games/tango/" target="_blank" rel="noopener">试玩 · Tango ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.q42.ohhi" target="_blank" rel="noopener">Q42 · Google Play ↗</a></div>
+          </div>
+        </article>
+        <article class="hit-card" id="H014" data-region="overseas" data-platforms="steam googleplay web itch">
+          <div class="hit-media">
+            <img class="hit-cover zoomable" src="../media/H014/cover.jpg" alt="Tents and Trees" loading="lazy" />
+            <div class="hit-id-tag">H014 · OVERSEAS</div>
+            <div class="thumb-strip"><img class="thumb zoomable" src="../media/H014/screen_1.jpg" alt="Tents and Trees · 图 1" loading="lazy" /><img class="thumb zoomable" src="../media/H014/screen_2.jpg" alt="Tents and Trees · 图 2" loading="lazy" /></div>
+          </div>
+          <div class="hit-body">
+            <div class="chip-row"><span class="chip chip-mech" title="正交配对与行列计数">M014</span><span class="chip chip-plat">steam</span><span class="chip chip-plat">googleplay</span><span class="chip chip-plat">web</span><span class="chip chip-plat">itch</span></div>
+            <h3>Tents and Trees</h3>
+            <p class="loop">按行列数字排除草地，放置互不接触的帐篷，让每棵树都能与一顶正交相邻的帐篷一一配对</p>
+            <div class="two-col">
+              <div>
+                <div class="mini-head juice">爽点</div>
+                <ul><li>零线扫空</li><li>孤树锁定</li><li>营地逐步成形</li></ul>
+              </div>
+              <div>
+                <div class="mini-head tension">卡点</div>
+                <ul><li>两树争一格</li><li>行列余量错配</li><li>角邻封路</li></ul>
+              </div>
+            </div>
+            <div class="variants"><strong>已合并微创新变体</strong><ul><li>HopToPlay 允许点零整线铺草，按需依次看位置、理由和落子。解完一题在营地添一顶亮灯帐篷。</li></ul></div>
+            <div class="action-row"><a class="btn btn-play" href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/tents.html" target="_blank" rel="noopener">在线试玩 ↗</a><button class="btn btn-video" data-yt="ivJDmGfg2tc" data-title="Tents and Trees">▶ 页内播放</button><a class="btn btn-video" href="https://www.youtube.com/watch?v=ivJDmGfg2tc" target="_blank" rel="noopener">演示原片 ↗</a><a class="btn btn-ghost" href="https://store.steampowered.com/app/2310810/Tents_and_Trees/" target="_blank" rel="noopener">封面与两图 · Steam 原作 ↗</a><a class="btn btn-ghost" href="https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/tents.html" target="_blank" rel="noopener">Simon Tatham · 配对规则 ↗</a><a class="btn btn-ghost" href="https://play.google.com/store/apps/details?id=com.frozax.tentsandtrees" target="_blank" rel="noopener">Frozax · Google Play ↗</a><a class="btn btn-ghost" href="https://hoptoplay.itch.io/tents-and-trees" target="_blank" rel="noopener">试玩 · HopToPlay ↗</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="candidates">
+      <h2>候选排名</h2>
+      <p class="sec-note">保留初筛五项评分，补入平台空缺度，每项 5 分。同分优先考虑 H5 实现。竞品重合风险以本次复核说明为准。</p>
+      <div class="cand-grid">
+
+        <div class="cand-card" id="C006">
+          <div class="cand-top">
+            <span class="chip chip-mech">#1 · C006</span>
+            <span class="score-pill">总分 27/30 · 空缺分 4</span>
+          </div>
+          <h3>Pinwheel Harvest (风车麦收队)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M012 (分区定额与八邻排他)</span>
+            <span><strong>+ B:</strong> M010 (按序加成与分数门槛)</span>
+            <span><strong>+ 皮:</strong> S012 (风车麦田的瞌睡猪)</span>
+          </div>
+          <small>易懂 4 · 爽感 5 · 独创 5 · H5 5 · 平台 4 · 空缺 4</small>
+          <p>点醒一只确定的小猪，它刚排除的空田就倒下一排麦浪，每格一粒。风车地先把仓中麦粒翻倍再收本手。两只都能确定时，先收普通田还是先转风车会改变总收成。找齐即过关，额外麦穗章才看分数。</p>
+          <p class="anti-clone">首看 Poki。CrazyGames 有奶牛、YouTube 有鸭和狗，差异要落到确认顺序。用同一张四阶盘演示前两手 19 粒与 11 粒。手动叉不计，撤销连分数回滚，避免反复标记刷分。</p>
+          <div class="action-row"></div>
+        </div>
+        <div class="cand-card" id="C007">
+          <div class="cand-top">
+            <span class="chip chip-mech">#2 · C007</span>
+            <span class="score-pill">总分 25/30 · 空缺分 4</span>
+          </div>
+          <h3>Lantern Post (獾獾夜邮局)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M012 (分区定额与八邻排他)</span>
+            <span><strong>+ B:</strong> M014 (正交配对与行列计数)</span>
+            <span><strong>+ 皮:</strong> S013 (暮林獾獾邮局)</span>
+          </div>
+          <small>易懂 3 · 爽感 4 · 独创 5 · H5 5 · 平台 4 · 空缺 4</small>
+          <p>从只剩两封信的预填双星盘开始。每行、列、区各两只獾，每只必须投递给上下左右一盏独占灯。两只隔灯相望时，先追踪谁只够得到这一盏，再决定另一只落在哪里。配完一组，灯臂啪地合拢、邮戳连响。</p>
+          <p class="anti-clone">首看 Poki，复核 CrazyGames。单星盘禁止两只同排、同列或碰角，会提前消除灯塔争用。只收双星残盘。拿掉独占条件须出现额外解，且不能靠猜。HopToPlay 已有营地亮灯。</p>
+          <div class="action-row"></div>
+        </div>
+        <div class="cand-card" id="C008">
+          <div class="cand-top">
+            <span class="chip chip-mech">#3 · C008</span>
+            <span class="score-pill">总分 24/30 · 空缺分 3</span>
+          </div>
+          <h3>Shutter Orchard (翻篱果园)</h3>
+          <div class="formula">
+            <span><strong>A:</strong> M012 (分区定额与八邻排他)</span>
+            <span><strong>+ B:</strong> M004 (移除支点揭开遮板)</span>
+            <span><strong>+ 皮:</strong> S012 (风车麦田的瞌睡猪)</span>
+          </div>
+          <small>易懂 4 · 爽感 5 · 独创 4 · H5 4 · 平台 4 · 空缺 3</small>
+          <p>每块果篱有两枚可见扣件，锁定与扣件相连的小猪才能松扣。最后一扣甩开整片篱笆，露出新落点。前两手有多只确定目标时，选择能同时松开两片篱笆的那只，赢得连揭章。</p>
+          <p class="anti-clone">Poki 先看。三站拆件玩法拥挤，避开螺丝槽位。始终展示区界与余量，只遮可操作格，必须能仅凭可见信息推到下一次开篱。若两种顺序可操作集合相同或被遮格反锁，淘汰该盘。</p>
+          <div class="action-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skins">
+      <h2>原创视觉主题</h2>
+      <div class="skin-grid">
+
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S012</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>风车麦田的瞌睡猪 (Pinwheel Piglets)</h4>
+          <p><strong>风格：</strong>奶油纸底、金麦黄、番茄红与靛蓝篱笆，用粗描边画圆鼻小猪，麦穗、豆荚和格纹缝线区分地块</p>
+          <p><strong>卖点：</strong>玩家划过的空田倒向风车，确认后麦粒顺沟飞进量杯。小猪留在原格，纹样和粗边在缩略图里仍能指示排除范围。</p>
+        </div>
+        <div class="skin-card">
+          <div class="cand-top">
+            <span class="chip chip-mech">S013</span>
+            <span class="chip chip-plat">global</span>
+          </div>
+          <h4>暮林獾獾邮局 (Lantern Badgers)</h4>
+          <p><strong>风格：</strong>深紫拼布林、杏色窗光、珊瑚邮包与奶白獾脸，用直角灯臂、圆邮戳和叶片底纹分开位置、归属与排除</p>
+          <p><strong>卖点：</strong>两只獾伸手够同一盏灯就能看出争用。合上邮袋时只亮相邻一段灯臂，中央格保持清晰，适合竖屏单指辨读。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <h2>判重记录</h2>
+      <p class="sec-note">本轮共核查 26 项。19 项被脚本拦下，其中 10 项仅合并微创新，9 项重复。另有 4 项虽低相似，暂留观察。
+        <a href="2026-12-28_scout_logic_deduction.md">查阅原始评分、信源及判重依据 ↗</a></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>样本</th><th>处置</th><th>对应档案</th><th>最高相似度</th></tr></thead>
+        <tbody><tr><td>找猪 / LinkedIn Queens / Star Battle</td><td>新收录</td><td>H012</td><td>0.114</td></tr><tr><td>LinkedIn Tango / Binairo</td><td>新收录</td><td>H013</td><td>0.103</td></tr><tr><td>Tents and Trees</td><td>新收录</td><td>H014</td><td>0.102</td></tr><tr><td>2-Star Star Battle</td><td>合并变体</td><td>H012</td><td>0.736</td></tr><tr><td>3-Star Star Battle</td><td>合并变体</td><td>H012</td><td>0.738</td></tr><tr><td>Piggy Logic · 小猪逻辑</td><td>合并变体</td><td>H012</td><td>0.720</td></tr><tr><td>牛独</td><td>合并变体</td><td>H012</td><td>0.720</td></tr><tr><td>魔性消消消 · 双牛</td><td>合并变体</td><td>H012</td><td>0.720</td></tr><tr><td>Find The Cow</td><td>合并变体</td><td>H012</td><td>0.720</td></tr><tr><td>Paper Queens</td><td>合并变体</td><td>H012</td><td>0.720</td></tr><tr><td>Crown Logic</td><td>合并变体</td><td>H012</td><td>0.720</td></tr><tr><td>0h h1 / Takuzu</td><td>合并变体</td><td>H013</td><td>0.720</td></tr><tr><td>HopToPlay · Tents and Trees</td><td>合并变体</td><td>H014</td><td>0.741</td></tr><tr><td>1-Star Star Battle</td><td>重复拦截</td><td>H012</td><td>0.784</td></tr><tr><td>Netflix Starstruck</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>Two Not Touch</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>微信猫咪数独</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>Catdoku: Meow Brain Puzzle</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>Shy Ducks Sudoku</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>Bugsdoku: Logic Puzzle</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>SuDogu</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>Sheepdoku</td><td>重复拦截</td><td>H012</td><td>0.720</td></tr><tr><td>Nonogram / Picross</td><td>观察，暂缓</td><td>—</td><td>0.136</td></tr><tr><td>14 Minesweeper Variants</td><td>观察，暂缓</td><td>—</td><td>0.136</td></tr><tr><td>Tametsi</td><td>观察，暂缓</td><td>—</td><td>0.136</td></tr><tr><td>Murdle</td><td>观察，暂缓</td><td>—</td><td>0.083</td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <dialog id="lightbox" aria-label="调研详情">
+    <button class="btn btn-ghost modal-close" id="close-modal" autofocus>✕ 关闭</button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <script>
+    const btns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.hit-card');
+    btns.forEach(btn => btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      cards.forEach(c => {
+        const reg = c.dataset.region || '';
+        const plats = c.dataset.platforms || '';
+        let show = true;
+        if (f === 'overseas') show = reg === 'overseas';
+        else if (f === 'domestic') show = reg === 'domestic';
+        else if (f === 'poki') show = plats.includes('poki') || plats.includes('crazygames');
+        else if (f === 'steam') show = plats.includes('steam');
+        c.style.display = show ? '' : 'none';
+      });
+    }));
+
+    const modal = document.getElementById('lightbox');
+    const modalContent = document.getElementById('modal-content');
+    function openModal(...items) {
+      modalContent.replaceChildren(...items);
+      modal.showModal();
+    }
+    document.getElementById('close-modal').onclick = () => modal.close();
+    modal.addEventListener('close', () => {
+      if (!modal.open) modalContent.replaceChildren();
+    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+    document.querySelectorAll('.evidence').forEach(btn => {
+      btn.onclick = () => openModal(btn.nextElementSibling.content.cloneNode(true));
+    });
+
+    document.querySelectorAll('.zoomable').forEach(img => {
+      if (img.classList.contains('thumb')) {
+        const orient = () => img.parentElement.classList.toggle('wide', img.naturalWidth > img.naturalHeight);
+        if (img.complete) orient();
+        else img.addEventListener('load', orient, {once:true});
+      }
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); img.click(); }
+      };
+      img.onclick = () => {
+        const photo = new Image();
+        photo.src = img.src;
+        photo.alt = img.alt;
+        openModal(photo);
+      };
+    });
+    document.querySelectorAll('.btn-video[data-yt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const player = document.createElement('iframe');
+        player.src = 'https://www.youtube.com/embed/' + btn.dataset.yt + '?autoplay=1';
+        player.title = btn.dataset.title;
+        player.allow = 'autoplay; encrypted-media; fullscreen';
+        openModal(player, btn.nextElementSibling.cloneNode(true));
+      });
+    });
+  </script>
+</body>
+</html>

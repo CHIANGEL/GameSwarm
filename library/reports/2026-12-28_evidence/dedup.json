@@ -1,0 +1,508 @@
+{
+  "base_commit": "4a560d96b0b33d9440d8e450655438fbd1a5bb99",
+  "command": "python3 scripts/vault_dedup.py --title TITLE --mechanics IDS --tags TAGS --summary SUMMARY --json",
+  "stages": {
+    "base": "原库 H001–H011。列表参数用英文逗号连接。",
+    "canonical": "--index 快照在原库追加 H012–H014 三条主档，aliases 暂为空，避免别名自命中。",
+    "screen": "沿用 canonical 快照，不预设新机制 ID，只作观察。"
+  },
+  "results": [
+    {
+      "stage": "base",
+      "title": "找猪 / LinkedIn Queens / Star Battle",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "标记禁格并锁定落点，使每行每列每区恰好各有一个目标，任意两个目标八邻不接触",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.114,
+      "nearest": "H011",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "base",
+      "title": "LinkedIn Tango / Binairo",
+      "mechanics": [
+        "M013"
+      ],
+      "tags": [
+        "binary-balance",
+        "edge-relation",
+        "grid-deduction",
+        "no-three"
+      ],
+      "summary": "按同行同列两符号等量、横竖禁三连及相邻同异线索补满整盘",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.103,
+      "nearest": "H006",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H013"
+    },
+    {
+      "stage": "base",
+      "title": "Tents and Trees",
+      "mechanics": [
+        "M014"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "orthogonal-pairing",
+        "row-column-quota"
+      ],
+      "summary": "按行列数字排除草地，放置互不接触的帐篷，让每棵树都能与一顶正交相邻的帐篷一一配对",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.102,
+      "nearest": "H007",
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H014"
+    },
+    {
+      "stage": "canonical",
+      "title": "1-Star Star Battle",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "按行列和分区各放一星，星星不能相邻或碰角",
+      "verdict": "REJECT",
+      "score": 0.784,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Netflix Starstruck",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "每行每列每色区各放一星，星星之间至少隔开一格",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "2-Star Star Battle",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "multi-star",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "行列区各二星，八邻互斥，第一星后须保留第二星空间",
+      "verdict": "REJECT",
+      "score": 0.736,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "3-Star Star Battle",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "multi-star",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "行列区各三星，八邻互斥，需检查相邻行带的星位容量",
+      "verdict": "REJECT",
+      "score": 0.738,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Two Not Touch",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "multi-star",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "每行每列每区放两星，星与星不碰边角",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Piggy Logic · 小猪逻辑",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "last-cell",
+        "region-quota",
+        "relay",
+        "row-column-quota"
+      ],
+      "summary": "预置四猪，先找空行空列交点，三盘接力，行列区各一且禁止碰角",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "微信猫咪数独",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "每行每列每个色区放一猫，猫不能接边碰角",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "牛独",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "catch-up",
+        "dual-daily",
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "滑动打叉，每行列区各一且不挨，双难度日题可补签",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "魔性消消消 · 双牛",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "multi-star",
+        "pattern-aid",
+        "reasoned-hint",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "每行列区两牛且不接触，十二类纹样辅助，提示解释排除理由",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Find The Cow",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota",
+        "three-lives"
+      ],
+      "summary": "行列色区各一且八邻不接触，点叉双击揭牛，三次失误预算",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Catdoku: Meow Brain Puzzle",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "按行列色区各一放猫，八邻禁，先标不可能的格再落猫",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Paper Queens",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "auto-x",
+        "candidate-mark",
+        "grid-deduction",
+        "king-exclusion",
+        "multi-star",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "按行列区定额禁相邻，长按暂存问号候选，可切自动叉及双星",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Crown Logic",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "drag-cross",
+        "grid-deduction",
+        "king-exclusion",
+        "reasoned-hint",
+        "region-quota",
+        "row-column-quota",
+        "streak"
+      ],
+      "summary": "行列区各一不碰角，拖动划叉，解释下一步，连胜周礼",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Shy Ducks Sudoku",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "每行列色区一鸭且互不接触，闯关与每日题并存",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Bugsdoku: Logic Puzzle",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "分区放虫，不共行列不碰角，附每日与休闲模式",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "SuDogu",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "行列颜色各一狗且互不接触，四阶到十阶",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "Sheepdoku",
+      "mechanics": [
+        "M012"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "region-quota",
+        "row-column-quota"
+      ],
+      "summary": "行列色区各一羊且不能接触，双击落子",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H012",
+      "decision": "REJECT",
+      "hit_id": "H012"
+    },
+    {
+      "stage": "canonical",
+      "title": "0h h1 / Takuzu",
+      "mechanics": [
+        "M013"
+      ],
+      "tags": [
+        "binary-balance",
+        "distinct-lines",
+        "grid-deduction",
+        "no-three"
+      ],
+      "summary": "红蓝各半横竖禁三连，完成的行与行、列与列不能相同",
+      "verdict": "REJECT",
+      "score": 0.72,
+      "nearest": "H013",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H013"
+    },
+    {
+      "stage": "canonical",
+      "title": "HopToPlay · Tents and Trees",
+      "mechanics": [
+        "M014"
+      ],
+      "tags": [
+        "grid-deduction",
+        "king-exclusion",
+        "orthogonal-pairing",
+        "reasoned-hint",
+        "row-column-quota",
+        "zero-sweep"
+      ],
+      "summary": "帐篷八邻不接触且正交配树，点零整线铺草，提示分两步揭晓",
+      "verdict": "REJECT",
+      "score": 0.741,
+      "nearest": "H014",
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H014"
+    },
+    {
+      "stage": "screen",
+      "title": "Nonogram / Picross",
+      "mechanics": [],
+      "tags": [
+        "grid-deduction",
+        "pixel-reveal",
+        "run-length"
+      ],
+      "summary": "按行列有序段长及同色段间隔着色还原像素图",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.136,
+      "nearest": "H013",
+      "decision": "WATCH"
+    },
+    {
+      "stage": "screen",
+      "title": "14 Minesweeper Variants",
+      "mechanics": [],
+      "tags": [
+        "grid-deduction",
+        "mines",
+        "rule-stack"
+      ],
+      "summary": "改变布雷与读数规则，叠加约束推断雷和安全格",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.136,
+      "nearest": "H012",
+      "decision": "WATCH"
+    },
+    {
+      "stage": "screen",
+      "title": "Tametsi",
+      "mechanics": [],
+      "tags": [
+        "grid-deduction",
+        "mines",
+        "tile-adjacency"
+      ],
+      "summary": "按不同拼块邻接与数字线索标雷，使用标注排除",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.136,
+      "nearest": "H014",
+      "decision": "WATCH"
+    },
+    {
+      "stage": "screen",
+      "title": "Murdle",
+      "mechanics": [],
+      "tags": [
+        "logic-matrix",
+        "matching",
+        "verbal-clues"
+      ],
+      "summary": "阅读证词在属性矩阵划叉确认人物地点凶器的配对",
+      "verdict": "ACCEPT_NEW",
+      "score": 0.083,
+      "nearest": "H012",
+      "decision": "WATCH"
+    }
+  ]
+}

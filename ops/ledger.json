@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T05:04:49Z",
+  "updated_at": "2026-12-28T06:54:28Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -96,6 +96,192 @@
             {
               "path": "library/reports/2026-12-27_evidence/poki_sand_filled.jpg",
               "caption": "接通后 · 橙槽 100%"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2026-12-28_scout_logic_deduction",
+      "date": "2026-12-28",
+      "report": "library/reports/2026-12-28_scout_logic_deduction.md",
+      "html_report": "library/reports/2026-12-28_scout_logic_deduction.html",
+      "candidate_count": 26,
+      "accepted_hits": [
+        "H012",
+        "H013",
+        "H014"
+      ],
+      "accepted_scores": {
+        "H012": 0.114,
+        "H013": 0.103,
+        "H014": 0.102
+      },
+      "new_mechanics": [
+        "M012",
+        "M013",
+        "M014"
+      ],
+      "new_skins": [
+        "S012",
+        "S013"
+      ],
+      "merged_variants": [
+        {
+          "title": "2-Star Star Battle",
+          "hit_id": "H012",
+          "score": 0.736
+        },
+        {
+          "title": "3-Star Star Battle",
+          "hit_id": "H012",
+          "score": 0.738
+        },
+        {
+          "title": "Piggy Logic · 小猪逻辑",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "牛独",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "魔性消消消 · 双牛",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Find The Cow",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Paper Queens",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Crown Logic",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "0h h1 / Takuzu",
+          "hit_id": "H013",
+          "score": 0.72
+        },
+        {
+          "title": "HopToPlay · Tents and Trees",
+          "hit_id": "H014",
+          "score": 0.741
+        }
+      ],
+      "rejected": [
+        {
+          "title": "1-Star Star Battle",
+          "hit_id": "H012",
+          "score": 0.784
+        },
+        {
+          "title": "Netflix Starstruck",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Two Not Touch",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "微信猫咪数独",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Catdoku: Meow Brain Puzzle",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Shy Ducks Sudoku",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Bugsdoku: Logic Puzzle",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "SuDogu",
+          "hit_id": "H012",
+          "score": 0.72
+        },
+        {
+          "title": "Sheepdoku",
+          "hit_id": "H012",
+          "score": 0.72
+        }
+      ],
+      "screened": [
+        {
+          "title": "Nonogram / Picross",
+          "score": 0.136
+        },
+        {
+          "title": "14 Minesweeper Variants",
+          "score": 0.136
+        },
+        {
+          "title": "Tametsi",
+          "score": 0.136
+        },
+        {
+          "title": "Murdle",
+          "score": 0.083
+        }
+      ],
+      "dedup_log": "library/reports/2026-12-28_evidence/dedup.json",
+      "dedup_note": "19 项被脚本拦下，其中 10 项仅合并微创新，9 项重复。另有 4 项虽低相似，暂留观察。",
+      "backlog_candidates": [
+        "C006",
+        "C007",
+        "C008"
+      ],
+      "validation": "VALIDATION OK: 14 mechanics, 14 hits, 13 skins verified.",
+      "focus": {
+        "title": "找猪 / Queens / Star Battle 专项",
+        "recommendation": {
+          "id": "C006",
+          "next_step": "纸面机制评审",
+          "reason": "优先看 Poki。CrazyGames 已有奶牛和猫，YouTube 已有鸭、狗和昆虫，单换萌宠很难拉开距离。风车麦收队让锁定顺序影响收益。同一张四阶盘，前两手都正确，先收普通田得 19 粒，先翻倍只得 11 粒。找齐仍然过关。"
+        }
+      },
+      "platform_audit": {
+        "matrix": "library/platform_landscape.json",
+        "cells": 15,
+        "total_cells": 70,
+        "opportunities": 2,
+        "covers": 3,
+        "screenshots": 6,
+        "demos": 3,
+        "sampling_note": "12 月 28 日核对 CrazyGames 英文地图 5114 条路径、Poki 20 页目录、itch.io 作者页、YouTube 官方直链与 Radar 实机图。TikTok 只查到公开榜单样本，空缺置信度低，已停收 H5，勿计入直投机会。格内链接可复核。",
+        "spot_check": {
+          "title": "YouTube Playables · 看实机辨认同类",
+          "source": "https://playablesradar.com/game/shy-ducks-sudoku",
+          "observation": "左图的行、列、色区决定鸭子落点。右图同样叫找猪，却要在黑白插画里搜索。两图来自 Playables Radar 公开截图，未作端内手感评分。",
+          "images": [
+            {
+              "path": "library/reports/2026-12-28_evidence/shy_ducks.webp",
+              "caption": "Shy Ducks Sudoku · 分区推理",
+              "url": "https://playablesradar.com/game/shy-ducks-sudoku"
+            },
+            {
+              "path": "library/reports/2026-12-28_evidence/spot_it.webp",
+              "caption": "Find The Pig · 场景寻物",
+              "url": "https://playablesradar.com/game/find-the-pig-spot-it"
             }
           ]
         }
