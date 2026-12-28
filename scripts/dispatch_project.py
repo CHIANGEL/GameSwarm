@@ -61,10 +61,10 @@ def build_sublead_prompt(slug: str, title: str, hq_session: str) -> str:
     rel_game = f"games/{slug}"
     lines = [
         f"你是 GameSwarm 子游戏项目「{title}」({slug}) 的 Sub-Project Lead（Gemini Neon）。",
-        f"请先阅读以下文件：{rel_game}/BRIEF.md、{rel_game}/AGENTS.md、docs/SOP_SUBPROJECT_LEAD.md、docs/CRAZYGAMES_QA_CHECKLIST.md。",
-        f"文件边界：你和你的 Codex (gpt-6.3-astra) 工人仅允许修改 {rel_game}/ 目录内的文件。",
-        "请按照 SOP_SUBPROJECT_LEAD.md 的 5 阶段流水线，组织 Codex 工人并行实现：核心解耦逻辑(src/core/) + 500x 无头关卡求解器验证 + 程序化高质感渲染与合成音效 + window.__GAME_DEBUG__ 调试桥 + 静态预检与 Playwright 试玩截图审片。",
-        f"交付时请在 {rel_game}/DELIVERY_REPORT.md 汇总数值、构建体积、试玩日志与视觉审片结论，并提交当前分支。",
+        f"请先阅读以下文件：{rel_game}/BRIEF.md、{rel_game}/AGENTS.md、docs/SOP_SUBPROJECT_LEAD.md、docs/CRAZYGAMES_QA_CHECKLIST.md、docs/INTERNAL_PLAYTEST_PROTOCOL.md，并查看 {rel_game}/concept_art/ 中的全部概念视觉参考图。",
+        f"文件边界与调度铁律：你和你的 Codex (gpt-6.3-astra) 工人仅允许修改 {rel_game}/ 目录内的文件；所有 Codex 工人严禁终端模式，必须通过 `{ORCA_BIN} agent launch --agent codex --worktree current --surface chat --model gpt-6.3-astra --effort ultra`（或 `max`）以非终端聊天模式启动。",
+        "请按照 SOP_SUBPROJECT_LEAD.md 的流水线，组织 Codex 工人并行实现：核心解耦逻辑(src/core/) + 精确无头关卡求解器验证 + 严格对标概念图的程序化高质感渲染、Web Audio 合成音效与分级震动引擎(src/audio/haptics.ts) + window.__GAME_DEBUG__ 调试桥 + 静态预检(check_bundle.py)。",
+        f"强制内测认证门禁：严禁交付毛坯原型！在向 HQ 提交 merge_ready 前，必须严格执行 docs/INTERNAL_PLAYTEST_PROTOCOL.md，派发独立非研发 Codex 认证官通过 Playwright 直接操作编译后的 dist/ 网页模拟 4 类真实人群（1280x720 与 390x844），直至 28/28 单项全 >= 8.5/10、P0=0、P1=0 且产出 {rel_game}/qa_report/INTERNAL_PLAYTEST_REPORT.md（PLAYTEST_CERTIFIED）与 {rel_game}/DELIVERY_REPORT.md（临时大量 QA 过程 PNG 请勿塞入 Git，仅保留代表图与完整 markdown/json 证据），再提交当前分支。",
     ]
     if hq_session:
         lines.append(

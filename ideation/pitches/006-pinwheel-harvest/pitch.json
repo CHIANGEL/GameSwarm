@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "slug": "006-pinwheel-harvest",
+  "candidate_id": "C006",
+  "working_title": "Pinwheel Harvest (风车麦收队 · 欧美童话卡通版)",
+  "greenlight_status": "APPROVED",
+  "approved_at": "2026-12-28",
+  "created_at": "2026-12-28",
+  "one_line_pitch": "在阳光 patchwork 农场网格里，按“每行、每列、每块色田各一只瞌睡猪且八邻不碰”的 Queens/找猪直觉规则点醒小猪；每确认一只小猪，它新排除的空田就卷起金色麦浪收割 +1 麦粒，而风车田（×2）会先将粮仓翻倍再收割——同一唯一解盘面，先收普通田还是先转风车会直接改写收成（19 vs 11）！找齐即过关，巧排顺序冲三星金麦穗章！",
+  "scores": {
+    "platform_whitespace": 4,
+    "clarity_3s": 4,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 5,
+    "crazygames_fit": 4,
+    "total": 27
+  },
+  "assets": {
+    "key_art": "assets/key_art.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg",
+    "asset_sheet": "assets/asset_sheet.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "双核切入 Poki 核心蓝海：专项侦察核实 Poki 20 页目录（1,935 款去重）中 M012（找猪/Queens/Star Battle）与 M010（按序加乘）双双处于 WHITE_SPACE！同时 CrazyGames（Find The Cow / Catdoku）与 YouTube Playables（Shy Ducks / Bugsdoku / SuDogu / Sheepdoku）已有纯换皮萌宠版，证明赛道需求极旺但单纯换皮无优势；我们用“确认顺序改写麦粒收成”建立品类唯一差异化护城河。",
+    "red_ocean_avoided": "坚决拒绝做成又一款纯动物换皮的“找猪/找牛/找猫”克隆体；同时避开 TikTok Mini Games（官方已于 2026-08-28 停收 HTML5）。保留 100% 唯一解免猜推理底盘，用“风车 ×2 先翻倍再收割”赋予同一唯一解全新的策略第二维度。",
+    "platform_comparison": [
+      {
+        "platform": "Poki（头号主攻阵地）",
+        "status": "M012 WHITE_SPACE（中置信）· M010 100% WHITE_SPACE",
+        "existing": "核查 1,935 款去重目录，仅见传统九宫数独与 Nonogram，未见 Queens/找猪同构精品",
+        "our_edge": "暖金麦田 + 珊瑚三叶草 + 粗描边卡通瞌睡猪高饱和色板彻底避开 Poki 薄荷绿底色（#83FFE7），兼顾零文字 3 秒上手与高爽感金麦浪动效，极度契合 Poki 精选标准。"
+      },
+      {
+        "platform": "CrazyGames（差异化切入）",
+        "status": "M012 EMERGING · M010 WHITE_SPACE",
+        "existing": "已有 Find The Cow (8.9分 6200票) 与 Catdoku (360票)，均为纯经典规则",
+        "our_edge": "除了稳过“找齐小猪”底线，独创“同盘不同顺序 19 vs 11 麦粒暴涨”三星金穗章 + 零惩罚草稿防误触，直接把纯逻辑题升级为爽感爆棚的分数优化局。"
+      },
+      {
+        "platform": "YouTube Playables（次级扩量）",
+        "status": "M012 EMERGING · M010 WHITE_SPACE",
+        "existing": "Shy Ducks / Bugsdoku / SuDogu / Sheepdoku 均属纯换皮，缺乏连击反馈与加乘排序",
+        "our_edge": "纯 2D 矢量轻包体（目标 < 300 KB，上限 1.2 MB）、竖屏单手友好、短局秒开，完美承接碎片化流量。"
+      },
+      {
+        "platform": "itch.io（首轮口碑验证）",
+        "status": "M012 EMERGING（纸笔/小猪/皇冠）",
+        "existing": "Piggy Logic / Paper Queens / Crown Logic 证明独立玩家热爱 Queens 手感微创新",
+        "our_edge": "首次将“Balatro 式顺序加乘”无缝嵌入无猜逻辑网格，极易在益智核心圈引发自发晒分传播。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M012 · 分区定额与八邻排他（找猪 / Queens / Star Battle）",
+    "mechanic_a_role": "提供极低认知门槛（无需填 1–9 数字）、高确定性推理爽感的网格底盘：每行、每列、每个彩色农田区恰有 1 只小猪（高阶可拓展双猪），且任意两只小猪八邻（含斜角）不相邻。",
+    "mechanic_b_title": "M010 · 按序收割与风车翻倍（确认顺序改写收益）",
+    "mechanic_b_role": "每次确认放下一只小猪时，它**本手新排除的空白农田格**（同行+同列+同区+八邻的并集，扣除已被排除格）立刻掀起金色麦浪，每格产出 +1 麦粒；若该小猪位于风车田（×2），则**先将粮仓现有麦粒 ×2，再收割本手新排除格**！手动标叉不计分，撤销同步回滚粮仓，彻底杜绝刷分漏洞。",
+    "skin_title": "S012 · 风车麦田的瞌睡猪（欧美阳光绘本卡通）",
+    "skin_role": "暖蜂蜜奶油木桌 + 6 色盲友好的纹理田块（金麦/珊瑚三叶草/青草/碧塘/薰衣草/南瓜）+ 粗奶白木篱笆 + 戴草帽粉红瞌睡猪 + 旋转金风车，温暖治愈且在 Poki 薄荷绿页面中一眼跳出。"
+  },
+  "coupling_loop": "观察彩色农田分区与闪着金光的 ×2 风车田 → 单击/滑划打木桩小花标记排除（草稿），双击或切猪模式点醒确定格里的瞌睡小猪 → 确认瞬间，小猪顶起小草帽欢呼，同排/同列/同区/八邻刚被新排除的空田“唰”地掀起金色麦浪，+1 麦粒沿弧线飞进顶栏粮仓并按音阶飙升 → 若先点普通田攒足 8 粒再点风车田翻倍，粮仓轰然飙至 19 粒（vs 先点风车只得 11 粒），爆出三星金麦穗奖章！即使顺序不完美，找齐全部小猪依然丝滑过关（1 星保底），想冲 3 星金麦穗可 1 秒重开改序！",
+  "anti_clone_diffs": [
+    "全球首创“同解不同序、同盘异收成”的 Queens × Order-Multiplier 耦合机制：保留 100% 唯一终盘与无猜逻辑纯粹性，同时让玩家在面对 2 个以上已可确定的落点时，多出一层“先收大片空田、后踩风车 ×2 爆仓”的 Balatro 级爽感策略。",
+    "绝不卡死新手的“保底通关 + 排序冲星”双目标曲线：找齐全部小猪即可 1 星通关，零焦虑；想要点亮 3 星金麦穗章，必须主动发现“晚点风车、最大化新排除格”的最优确认序列，兼顾休闲与硬核复玩。",
+    "行业顶格逻辑交互与无障碍打磨：6 块色区兼具高区分色彩与微纹理（麦穗/花瓣/水波等）防色盲混淆；支持“单点打叉/拖拽连划/再点放猪”与“智能防误触草稿”、可选 Auto-X 自动标叉、冲突红纹即时标明违反的行列/八邻规则、分步说理提示（先圈定推理区而非直接剧透）。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯 2D 高清矢量 Canvas 程序化绘制（支持全 DPR 视网膜锐度），粗暖可可描边（#4A2C1D）+ 柔和立体木质倒角 + 6 种细微田地纹样 + 旋转 3D 透视风车翼片 + 弹簧果冻小猪 4 态表情（Zzz 打盹 / 戴草帽醒来 / 冲突晕眩摇晃 / 满星金冠欢呼）+ 弧线飞粒麦浪粒子系统。总包体严格控制在 < 350 KB（上限 1 MB），零外部 CDN。Web Audio 合成轻快木琴/拨弦音阶（每粒飞入粮仓升调叮咚、风车触发清亮和弦风铃、麦浪沙沙白噪包络）+ 分级触觉震动引擎（`src/audio/haptics.ts`）。",
+    "palette": [
+      { "name": "Warm Farmhouse Table", "role": "阳光奶油木桌背景（彻底避开 Poki #83FFE7 薄荷绿）", "hex": "#FFF5E1" },
+      { "name": "Cocoa Cartoon Ink", "role": "欧美绘本粗描边与高对比数字字色", "hex": "#4A2C1D" },
+      { "name": "Golden Wheat & Pinwheel", "role": "金麦田、风车 ×2 标识与麦浪飞粒主高亮色", "hex": "#F5B82E" },
+      { "name": "Berry Clover Plot", "role": "珊瑚粉三叶草田与小猪腮红暖色点缀", "hex": "#F06D7E" },
+      { "name": "Sunlit Meadow", "role": "鲜嫩草地田与通过徽章正反馈色", "hex": "#6BC463" },
+      { "name": "Sky Pond & Fence", "role": "晴空水塘田（蓝）配奶白木篱笆（#FFFBF2）界线", "hex": "#5BAEE6" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 4s",
+      "stage": "4×4 顿悟第一关 · 一眼看懂 19 vs 11",
+      "player_action": "零文字进入 Lv1（4×4 经典四田盘，已预留 2 只就位或两单格田 A/B 皆可直接落猪）：普通单格田 A 闪烁柔和手势环，风车田 B（×2）轻轻旋转。",
+      "feedback": "悬停或轻按前，棋盘实时用微光虚影预显“此手将收割 +8 粒 / 先翻倍 ×2”，3 秒无字秒懂核心规则。"
+    },
+    {
+      "time": "4s – 12s",
+      "stage": "第一波金色麦浪爆仓",
+      "player_action": "点醒 A 格瞌睡猪 → 再点醒风车 B 格瞌睡猪。",
+      "feedback": "A 格 8 格空田瞬间掀起金色麦浪 +8 粒飞入粮仓；紧接着 B 格风车狂转“×2! → 16”，再收新排除 3 格飙至 **19 粒**，三星金麦穗炸响礼花！"
+    },
+    {
+      "time": "12s – 22s",
+      "stage": "Lv2 体验“拖划打叉 + 推理找猪”",
+      "player_action": "5×5 农场盘中，先单指滑过一排打上可爱木桩小花叉，瞬间锁定唯一空位放猪触发 Auto-X 连锁排除。",
+      "feedback": "清脆木桩叩击声配合微妙震动，放猪后整行整列顺滑掀浪收麦，零误触无挫败。"
+    },
+    {
+      "time": "22s – 30s",
+      "stage": "策略上头 · 主动重开改序冲三星",
+      "player_action": "Lv3 出现两个风车田，玩家顺利找齐 5 只猪拿了 2 星过关，结算卡紧挨着 3 星差 4 粒并闪着“重排冲三星”快捷钮。",
+      "feedback": "玩家立刻秒懂“刚把风车点太早了！”，忍不住一键重开把两座风车留到压轴，打出翻倍爆分爽感！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 4（4×4 ~ 5×5 · 规则与排序顿悟期）",
+        "goal": "10 秒掌握行列区八邻规则，并亲身尝到“晚点 ×2 风车”分数翻倍的甜头",
+        "new_twist": "4×4 教学演示盘（严格复现 19 vs 11）→ 5×5 单风车 → 5×5 双可选序盘，100% 人类零猜步推导",
+        "target_clear_rate": "95% – 100%（过关）；3 星金麦穗达成率约 70%+"
+      },
+      {
+        "range": "Lv 5 – 10（6×6 ~ 7×7 · 农田扩展与多风车博弈期）",
+        "goal": "熟练运用“单区限行/限列排除法”，同时权衡何时开启风车田以最大化新排除格",
+        "new_twist": "6×6 ~ 7×7 异形田块、1–2 座 ×2 风车田、黄金丰收格（被排除时额外 +2 粒，鼓励先收黄金格再踩风车）",
+        "target_clear_rate": "75% – 88%（过关）；3 星达成率约 45%–60%"
+      },
+      {
+        "range": "Lv 11 – 16（7×7 ~ 8×8 · 深度免猜推理 × 爆仓连击期）",
+        "goal": "拉满逻辑推演与顺序规划双重爽感，制造“找齐轻松，冲三星极度烧脑上头”的长尾粘性",
+        "new_twist": "8×8 经典 Queens 尺寸、双风车串联、谷仓丰收格、分步说理提示（高亮推理行/区）",
+        "target_clear_rate": "55% – 70%（过关）；3 星达成率约 30%–45%"
+      },
+      {
+        "range": "Lv 17 – 20（8×8 ~ 9×9 · 金秋大丰收终局 + 每日一题入口）",
+        "goal": "百粒级风车连乘爆仓 + 可无限复刷的 Daily Harvest（按日期种子生成的无猜唯一解盘）",
+        "new_twist": "9×9 丰收大农场 + 双风车 × 黄金麦田高分爆发 + Daily Harvest 每日同题计时晒分",
+        "target_clear_rate": "45% – 60%（过关）；所有 20 关 + 每日盘 100% 精确求解器验证唯一解且免猜"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "零广告纯享版，内置 20 手工/求解器精选关 + Daily Harvest 日题",
+        "guardrail": "重点验证“第一次玩能否看懂先收普通田再踩风车”以及触屏打叉/放猪零误触手感",
+        "expected_impact": "快速获取核心逻辑玩家复玩率与冲三星重开率数据"
+      },
+      {
+        "channel_or_hook": "L2 Poki（头号主战场） & CrazyGames",
+        "trigger": "直攻 Poki M012+M010 双空白高潜赛道；同步上架 CrazyGames 与 Find The Cow 形成差异化降维打击",
+        "guardrail": "包体 < 500 KB、纯离线零外链、严格 deltaTime、切后台静音+零震动、100% 过审预检",
+        "expected_impact": "凭借高留存益智品类 + 独特翻倍爆分记忆点争夺平台推荐位"
+      },
+      {
+        "channel_or_hook": "激励视频（核心变现）",
+        "trigger": "玩家主动点击：触发“稻草人说理提示”（高亮下一步必推区域与逻辑理由）/ 免费解锁“最佳收割顺序预览”以冲刺 3 星金麦穗",
+        "guardrail": "全部关卡零广告 100% 免猜可通；绝不设体力墙或错步扣命强看广告",
+        "expected_impact": "8×8/9×9 中后期卡步与冲三星玩家主动看提示的转化极高"
+      },
+      {
+        "channel_or_hook": "插屏广告（克制底仓）",
+        "trigger": "从 Lv 4 起每完成 3 关章节结算时自然弹出",
+        "guardrail": "冷却 ≥ 120 秒，绝不在玩家“一键重开改序冲三星”时插播打断心流",
+        "expected_impact": "在保证 9.0 级玩家口碑的前提下稳定贡献展示收益"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · 纯逻辑核心引擎 + 精确唯一解/免猜推导器 + 最优收割序求解器 + 20 关",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token · 数学严谨零瑕疵",
+        "risk_and_mitigation": "风险：关卡存在多解、必须靠蒙猜、或任意顺序收成无差异。兜底：编写严格无头求解器 `scripts/solve_levels.mjs`，对 20/20 关逐关证明：① 恰好 1 个唯一解；② 人类纯推理规则集（无回溯猜步）100% 可推完；③ 精确 DP/搜索算出最高收成 `maxScore` 与最低合法收成 `minScore`，强制每关 `maxScore > minScore`（至少存在明确排序红利）并校准 1/2/3 星门槛。"
+      },
+      {
+        "module": "Worker B · 欧美绘本卡通 Canvas 渲染 + 金色麦浪粒子 + 瞌睡猪表情 + 音效与震动引擎",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token · 爽感与质感拉满",
+        "risk_and_mitigation": "风险：逻辑网格显得干巴巴像表格。兜底：严格对标 3 张 Nano Banana 概念图，实现 6 色田地纹理 + 奶白篱笆圆角 + 小猪呼吸/草帽弹跳/晕眩摇晃 + 麦浪逐格扫过与弧线飞粒 + 马林巴升调音效（`getAudioLog`）与分级震动（`getHapticsLog`）。"
+      },
+      {
+        "module": "Worker C · 零误触交互（点叉/拖划/放猪/Auto-X/撤销回滚）+ 调试桥 + 独立四人群真机内测认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token · 强制 PLAYTEST_CERTIFIED 门禁",
+        "risk_and_mitigation": "风险：手机竖屏手指误触把打叉点成放猪、或手动叉刷分漏洞。兜底：严格执行 `docs/INTERNAL_PLAYTEST_PROTOCOL.md`，独立 Codex 评估员通过 Playwright 模拟 4 类真实人群（零耐心新客/手机单手通勤/音画老饕/破坏 QA）在 1280×720 与 390×844 真机验证，直至 28/28 单项全 ≥ 8.5、P0=0、P1=0 方可回报 HQ。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "老板已明确批准 `C006 风车麦收队` 立项（`greenlight_status: APPROVED`），本立项包补齐 3 张概念视觉资产与完整数学/拆账规格后即刻开辟独立工作区启动研发。",
+    "若老板审阅本批概念视觉后希望微调小猪形象、风车视觉或 3 星难度梯度，可随时告知 HQ，HQ 将实时下发调整指令给 `006` 子项目组。"
+  ]
+}
