@@ -1,10 +1,11 @@
 import { drainPath, findSlidePath, matchingGate, reachable, smartSlide } from './board';
 import { getLevel, LEVELS } from './levels';
-import { copyState, Engine } from './rules';
+import { cellCount, COLORS, copyState, emptyCounts, Engine, slotForColor } from './rules';
 import { computeHintMove } from './solver';
-import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, MoveRequest, Position, SimEvent, Voxel3DStats } from './types';
+import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, MoveRequest, Position, SimEvent, Voxel3DStats, WaveQueueState } from './types';
 
-export function railTemporarilyFull(s: Readonly<CoreState>): boolean {
+export function railTemporarilyFull(s: Readonly<CoreState>, color?: AlchemyColor): boolean {
+  if (color && s.cannons.some(c => c?.color === color)) return false;
   return !s.cannons.includes(null) && (s.needsRotate || s.cannons.some(c => c && c.state !== 'waiting'));
 }
 
@@ -78,6 +79,26 @@ export class GameSimulation {
     return this.engine.getTargetableVoxels(theta, color).map(v => ({ ...v }));
   }
 
+  getWaveQueueState(): WaveQueueState {
+    const { blocks, spawnQueue, initialTotalCells, totalSpawnedCount, cannons, golemVoxels } = this.engine.state;
+    const balance = emptyCounts();
+    let valid = true;
+    for (const b of [...blocks, ...spawnQueue]) {
+      if (b.ammo !== b.cells.length) valid = false;
+      balance[b.color] += b.cells.length;
+    }
+    for (const c of cannons) if (c) balance[c.color] += c.ammo;
+    for (const v of golemVoxels) if (v.alive) balance[v.color]--;
+    return {
+      initialTotalCells, totalSpawnedCount,
+      queueRemainingBlocks: spawnQueue.length, queueRemainingCells: cellCount(spawnQueue),
+      onBoardBlocks: blocks.length, onBoardCells: cellCount(blocks),
+      nextPreview: spawnQueue.slice(0, 3).map(({ id, color, cells, ammo, hasKey, iceCount, axisLock }) =>
+        ({ id, color, cells: cells.map(cell => ({ ...cell })), ammo, hasKey, iceCount, axisLock })),
+      exact1to1Verified: valid && COLORS.every(c => balance[c] === 0),
+    };
+  }
+
   get3DVoxelStats(): Voxel3DStats {
     const s = this.engine.state;
     return {
@@ -128,10 +149,11 @@ export class GameSimulation {
     previous.canUndo = previous.tools.undo > 0 && this.history.length > 0;
     // Preserve the player's latest turntable preference and viewing angle across undo.
     previous.autoRotate = autoRotate;
+    previous.autoRotateResumeIn = autoRotateResumeIn;
     // This exact board may already have a paid hint. Its snapshot is still valid.
     this.events.length = 0;
     this.engine = engine;
-    this.engine.setTurntableAngle(turntableAngle, autoRotateResumeIn);
+    this.engine.setTurntableAngle(turntableAngle);
     return true;
   }
 
@@ -161,7 +183,7 @@ export class GameSimulation {
     if (extra !== undefined) return null;
     const block = s.blocks.find(piece => piece.id === blockId);
     if (!block || block.draining || block.iceCount > 0) return null;
-    const free = s.cannons.includes(null);
+    const free = slotForColor(s, block.color) >= 0;
     let target: Position | null;
     if (kind === 'slide' && /^\d+$/.test(a) && /^\d+$/.test(b)) {
       target = { r: Number(a), c: Number(b) };
@@ -173,7 +195,7 @@ export class GameSimulation {
       if (path && free) return { blockId, ...path };
       // A tap on an open route still means "load". Only an explicit drag may
       // reposition this block while the previous volley occupies every slot.
-      if (path && railTemporarilyFull(s)) return null;
+      if (path) return null;
       target = smartSlide(s, block);
       if (!target) return null;
     } else {

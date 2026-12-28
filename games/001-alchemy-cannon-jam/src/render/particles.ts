@@ -8,13 +8,15 @@ export const MAX_POPUPS = 32;
 const TAU = Math.PI * 2;
 const BEAM_SECONDS = 0.19;
 const POPUP_SECONDS = 0.84;
-const COLORS: readonly ThemeColorKey[] = ['red', 'green', 'blue', 'amber'];
+const COLORS: readonly ThemeColorKey[] = ['red', 'green', 'blue', 'amber', 'purple'];
+// Even a whole level's payload fits. Never build a string in a burst.
+const AMMO_LABELS = Array.from({ length: 233 }, (_, n) => '+' + n);
 const ICE: AlchemyPalette = {
   ...ALCHEMY_PALETTE.blue, main: '#BEEFFF', light: '#F5FFFF', dark: '#66BCE5', deep: '#377EA7',
 };
 
 type Ctx = CanvasRenderingContext2D;
-type Kind = 'juice' | 'foam' | 'cube' | 'splash' | 'spark' | 'ice' | 'star' | 'confetti';
+type Kind = 'juice' | 'foam' | 'cube' | 'splash' | 'spark' | 'ice' | 'star' | 'confetti' | 'puff';
 
 class Effect {
   age = 0;
@@ -55,6 +57,9 @@ class Beam extends Effect {
 class Popup extends Effect {
   text = '';
   tilt = 0;
+  ammo = 0;
+  slotX = 0;
+  slotY = 0;
 }
 
 /** Each ring recycles its oldest slot on overflow, with independent budgets for text and beams. */
@@ -95,6 +100,59 @@ export class VfxPool {
       p.bendX = -dy * bend;
       p.bendY = dx * bend;
       p.size = foam ? 1.25 + Math.random() * 1.6 : 2 + Math.random() * 3.5;
+    }
+  }
+
+  emitBlockSpawn(x: number, y: number, color: ThemeColorKey): void {
+    const fruit = ALCHEMY_PALETTE[color];
+    this.spawn('puff', x, y, fruit, 0.28).size = 39;
+    for (let i = 0; i < 12; i++) {
+      const a = (i + Math.random() * 0.55) * TAU / 12;
+      const speed = 86 + 75 * Math.random();
+      const p = this.spawn(i % 3 ? 'spark' : 'star', x + Math.cos(a) * 16, y + Math.sin(a) * 11,
+        i % 2 ? fruit : ALCHEMY_PALETTE.amber, 0.22 + 0.16 * Math.random());
+      p.vx = Math.cos(a) * speed;
+      p.vy = Math.sin(a) * speed * 0.74 - 22;
+      p.drag = 3.8;
+      p.gravity = 96;
+      p.spin = 9;
+      p.size = 3 + 2 * Math.random();
+    }
+  }
+
+  emitCannonMerge(x: number, y: number, color: ThemeColorKey, addedAmmo: number): void {
+    const fruit = ALCHEMY_PALETTE[color];
+    // Match the cannon origin, since portrait moves the label above NEXT.
+    let popup: Popup | undefined;
+    for (let i = 0; i < MAX_POPUPS; i++) {
+      const p = this.popups[i];
+      if (!p.ammo || p.age >= p.life || p.color !== fruit) continue;
+      if ((p.slotX - x) ** 2 + (p.slotY - y) ** 2 <= 30 ** 2) {
+        popup = p;
+        break;
+      }
+    }
+    if (popup) {
+      popup.ammo += addedAmmo;
+      popup.text = AMMO_LABELS[popup.ammo];
+      popup.age = 0;
+    } else {
+      popup = this.emitPopup(x, y - 43, AMMO_LABELS[addedAmmo], color);
+      popup.ammo = addedAmmo;
+      popup.slotX = x;
+      popup.slotY = y;
+    }
+    for (let i = 0; i < 18; i++) {
+      const a = (i + Math.random()) / 18 * 2.8 - 1.4;
+      const speed = 180 + 156 * Math.random();
+      const p = this.spawn(i % 3 ? 'spark' : 'splash', x + Math.sin(a) * 8, y - 16,
+        i % 4 === 1 ? ALCHEMY_PALETTE.amber : fruit, 0.29 + 0.19 * Math.random());
+      p.vx = Math.sin(a) * speed * 0.75;
+      p.vy = -Math.cos(a) * speed;
+      p.drag = 2.4;
+      p.gravity = 490;
+      p.spin = 12 * Math.sin(a);
+      p.size = 3.5 + 2.8 * Math.random();
     }
   }
 
@@ -156,12 +214,14 @@ export class VfxPool {
     beam.toY = toY;
   }
 
-  emitPopup(x: number, y: number, text: string, colorKey: ThemeColorKey): void {
+  emitPopup(x: number, y: number, text: string, colorKey: ThemeColorKey) {
     const popup = this.popups[this.nextPopup];
     this.nextPopup = (this.nextPopup + 1) % MAX_POPUPS;
     popup.start(x, y, ALCHEMY_PALETTE[colorKey], POPUP_SECONDS);
+    popup.ammo = 0;
     popup.text = text;
     popup.tilt = Math.random() * 0.25 - 0.125;
+    return popup;
   }
 
   update(dt: number): void {
@@ -178,7 +238,7 @@ export class VfxPool {
         const curve = 4 * u * (1 - u);
         p.x = p.originX + p.vx * u + p.bendX * curve;
         p.y = p.originY + p.vy * u + p.bendY * curve;
-      } else {
+      } else if (p.kind !== 'puff') {
         // Closed form of dv/dt = gravity - drag * v, independent of frame partition.
         const travel = (1 - Math.exp(-p.drag * p.age)) / p.drag;
         p.x = p.originX + p.vx * travel;
@@ -373,6 +433,23 @@ function drawParticle(ctx: Ctx, p: Particle, alpha: number): void {
   const color = p.color;
   const r = p.size;
   ctx.globalAlpha = alpha * Math.min(1, (1 - t) * 3.2);
+  if (p.kind === 'puff') {
+    const radius = r * (1 - 0.66 * (1 - t) ** 2);
+    ctx.globalAlpha = alpha * (1 - t);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, radius, radius * 0.74, 0, 0, TAU);
+    ctx.lineWidth = 8 - t * 6;
+    ctx.strokeStyle = color.glow;
+    ctx.stroke();
+    ctx.lineWidth = 3 - t * 2;
+    ctx.strokeStyle = '#FFE392';
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = p.angle + i * TAU / 8;
+      dot(ctx, p.x + radius * Math.cos(a), p.y + radius * 0.74 * Math.sin(a), 5 * (1 - t), '#FFF9DF');
+    }
+    return;
+  }
   if (p.kind === 'juice' || p.kind === 'foam') {
     const radius = r * (0.91 + Math.sin(p.angle + t * 12) * 0.09);
     if (p.kind === 'juice') bubble(ctx, p.x, p.y, radius, color);

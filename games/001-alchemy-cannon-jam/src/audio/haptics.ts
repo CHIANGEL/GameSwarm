@@ -1,5 +1,5 @@
 export type HapticEventName =
-  | 'tap' | 'slide' | 'warn' | 'charge' | 'hit' | 'combo' | 'ice_melt' | 'unlock' | 'win' | 'fail';
+  | 'tap' | 'slide' | 'spawn' | 'warn' | 'charge' | 'merge' | 'hit' | 'combo' | 'ice_melt' | 'unlock' | 'win' | 'fail';
 
 export interface HapticsLogEntry {
   timeMs: number;
@@ -15,8 +15,10 @@ export interface HapticsLogEntry {
 const PATTERNS: Record<HapticEventName, number[]> = {
   tap: [10],
   slide: [10],
+  spawn: [8],
   warn: [14, 35, 14],
   charge: [12, 22, 14],
+  merge: [12, 18, 16],
   hit: [16],
   combo: [18, 20, 26],
   ice_melt: [14, 18, 12],
@@ -25,10 +27,12 @@ const PATTERNS: Record<HapticEventName, number[]> = {
   fail: [40, 30, 40],
 };
 const PRIORITY: Record<HapticEventName, number> = {
-  tap: 0, slide: 0, warn: 0, hit: 1, combo: 1, charge: 2, ice_melt: 2, unlock: 3, win: 4, fail: 4,
+  tap: 0, slide: 0, spawn: 0, warn: 0, hit: 1, combo: 1,
+  charge: 2, merge: 2, ice_melt: 2, unlock: 3, win: 4, fail: 4,
 };
 const MIN_INTERVAL_MS = 70;
 const HIT_INTERVAL_MS = 95;
+const COMBO_GAP_MS = 1200;
 const LOG_CAPACITY = 200;
 
 export class HapticsEngine {
@@ -37,6 +41,7 @@ export class HapticsEngine {
   private nextPulseMs = 0;
   private nextImpactMs = 0;
   private comboAccentTick = 0;
+  private lastComboImpactMs = -Infinity;
   private readonly log: HapticsLogEntry[] = [];
   private next = 0;
 
@@ -64,13 +69,16 @@ export class HapticsEngine {
       else if (!terminal && timeMs < this.nextPulseMs) reason = 'cooldown';
       else if (impact && timeMs < this.nextImpactMs) reason = 'impact_interval';
 
-      // Shape long rapid volleys into 1 accented double-pulse per 4 impacts so dense
-      // 3D salvos feel crisp and rhythmic instead of fatiguing continuous buzzes.
-      if (!reason && event === 'combo') {
-        if (this.comboAccentTick % 4 !== 0) event = 'hit';
-        this.comboAccentTick++;
-      } else if (!reason && (terminal || event === 'charge' || event === 'unlock')) {
-        this.comboAccentTick = 0;
+      // All impacts define the volley, but only delivered pulses advance its beat.
+      // A light high-combo pulse is still part of the same volley.
+      if (terminal || rawEvent === 'hit') this.resetCombo();
+      else if (rawEvent === 'combo' && !this.autoSuspended && this.enabled) {
+        if (timeMs - this.lastComboImpactMs > COMBO_GAP_MS) this.comboAccentTick = 0;
+        this.lastComboImpactMs = timeMs;
+        if (!reason) {
+          if (this.comboAccentTick % 4 !== 0) event = 'hit';
+          this.comboAccentTick++;
+        }
       }
       const pattern = PATTERNS[event];
 
@@ -97,17 +105,29 @@ export class HapticsEngine {
     });
   }
 
+  private stopMotor(): void {
+    try { navigator.vibrate?.(0); } catch { /* Optional in embedded games. */ }
+  }
+
+  resetCombo(): void {
+    this.comboAccentTick = 0;
+    this.lastComboImpactMs = -Infinity;
+  }
+
   setAutoSuspended(suspended: boolean): void {
     if (this.autoSuspended === suspended) return;
     this.autoSuspended = suspended;
     if (suspended) {
+      this.resetCombo();
       this.nextPulseMs = this.nextImpactMs = 0;
-      try { navigator.vibrate?.(0); } catch { /* Optional in embedded games. */ }
+      this.stopMotor();
     }
   }
 
   setEnabled(enabled: boolean): void {
+    if (this.enabled === enabled) return;
     this.enabled = enabled;
+    if (!enabled && !this.autoSuspended) this.stopMotor();
   }
 
   isEnabled(): boolean {
@@ -126,6 +146,5 @@ export class HapticsEngine {
 
   clearLog(): void {
     this.next = this.log.length = 0;
-    this.comboAccentTick = 0;
   }
 }

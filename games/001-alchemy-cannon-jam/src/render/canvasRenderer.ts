@@ -1,10 +1,13 @@
-import { meltTarget } from '../core/simulation';
+import { drainPath } from '../core/board';
+import { slotForColor } from '../core/rules';
+import { meltTarget, railTemporarilyFull } from '../core/simulation';
 import { getLevel } from '../core/levels';
 import type { BoardBlock, BoardGate, CoreState, InteractiveTarget, Position, SimEvent } from '../core/types';
 import { CAFE, ALCHEMY_PALETTE as palette, type ThemeColorKey } from './theme';
 import {
   drawRoundedRect, drawAlchemyLabel, drawAlchemyRune, drawCrystalTile, drawIceOverlay,
-  drawIsoVoxel, drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon,
+  drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon,
+  drawPolyominoPreview, drawRulesCardIllustration,
 } from './primitives';
 import { VoxelStage3D } from './voxelStage3d';
 import { VfxPool } from './particles';
@@ -21,6 +24,7 @@ export interface DragView extends Position {
   outside?: boolean;
   gateId?: string;
   readyGateId?: string;
+  blocked?: boolean;
 }
 
 export interface TutorialView {
@@ -31,13 +35,16 @@ export interface TutorialView {
   mechanicToast: string | null;
 }
 
+export const MECHANIC_TOAST_SEC = 3.0;
+const SPAWN_SEC = 0.22;
+const MERGE_SEC = 0.35;
 const REVEAL_SEC = 0.65;
 const SLOT_WAIT_SEC = 0.55;
 const tau = Math.PI * 2;
 const { ink, inkSoft, card, border } = CAFE;
 const [maple, honey, caramel, bark] = CAFE.wood;
 const cream = '#FFF5DA', white = '#FFFFFF';
-const colors: ThemeColorKey[] = ['red', 'green', 'blue', 'amber'];
+const colors: ThemeColorKey[] = ['red', 'green', 'blue', 'amber', 'purple'];
 const point = (x: number, y: number) => ({ x, y });
 const ease = (a: number, b: number, dt: number, rate = 22) => a + (b - a) * (1 - Math.exp(-dt * rate));
 
@@ -136,6 +143,19 @@ function label(ctx: Ctx, text: string, x: number, y: number, height: number, pai
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(Math.min(1, maxWidth / (text.length * height * 0.8)), 1);
+  // Parentheses are absent from the shared vector alphabet. Keep the ±52°
+  // lines entirely vector based, including on WebViews with no system font.
+  if (text.includes('(')) {
+    ctx.beginPath();
+    text = text.replace(/[()]/g, (glyph, i: number) => {
+      const cx = (i + 0.5 - text.length / 2) * height * 0.8;
+      const dx = (glyph === '(' ? 1 : -1) * height * 0.125;
+      ctx.moveTo(cx + dx, -height * 0.4);
+      ctx.quadraticCurveTo(cx - dx * 2.5, 0, cx + dx, height * 0.4);
+      return ' ';
+    });
+    stroke(ctx, paint, height * 0.18);
+  }
   drawAlchemyLabel(ctx, text, 0, 0, height, paint, edge);
   ctx.restore();
 }
@@ -144,34 +164,46 @@ type Rect = Point & { w: number; h: number };
 
 function layout(w: number, h: number) {
   const portrait = w / h < 1.05;
-  const hud = portrait ? Math.min(52, Math.max(46, h * 0.064)) : Math.min(64, h * 0.098);
+  // On short phones the space beside the sculpture fits a column of
+  // controls. Reclaim the bottom shelf for full-size fruit and gates.
+  const sideTools = portrait && w / h > 0.515 && h >= 560;
+  const sideW = sideTools ? Math.min(72, w * 0.17) : 0;
+  const hud = portrait ? Math.min(52, Math.max(46, h * 0.057)) : Math.min(64, h * 0.098);
   const hudRect = { x: 0, y: 0, w, h: hud };
-  const shelf = portrait ? Math.min(58, Math.max(54, h * 0.071)) : Math.min(w * 0.21, h * 0.132, 98);
-  const toolD = Math.min(w * 0.205, shelf * (portrait ? 0.84 : 0.79));
-  const field = h - hud - shelf;
+  const shelf = portrait ? Math.min(58, Math.max(50, h * 0.062)) : Math.min(w * 0.21, h * 0.132, 98);
+  const toolD = Math.min(w * 0.205, shelf * (portrait ? 0.88 : 0.79));
+  const bottom = sideTools ? 8 : shelf;
+  const field = h - hud - bottom;
   const span = Math.min(w, (h - hud) * 2.14);
   const left = (w - span) / 2;
-  // The outer bounds include the carved rim. Protect the stage on short phones.
-  const dockH = Math.min(66, Math.max(58, h * 0.08));
-  const outer = portrait ? Math.max(1, Math.min(w * 0.90, (field - dockH) * 0.515, field - dockH - h * 0.37))
+  // Divide the space left after the HUD, tools, supply strip and rail. The
+  // square includes the entire wooden frame, just as it does in landscape.
+  const dockH = Math.min(66, Math.max(56, h * 0.071));
+  const nextH = portrait ? Math.min(30, Math.max(26, h * 0.035)) : Math.min(40, field * 0.066);
+  const available = field - dockH - nextH;
+  const outer = portrait ? Math.max(1, Math.min(w * 0.90, available * (sideTools ? 0.54 : 0.516), available - h * 0.371))
     : Math.min(span * 0.32, field * 0.81) * 1.12;
   const size = outer / (portrait ? 1.1 : 1.12);
   const board = point(portrait ? w / 2 : left + span * 0.196,
-    portrait ? h - shelf - outer / 2 : hud + field / 2);
+    portrait ? h - bottom - outer / 2 : hud + field / 2);
   const boardRect = { x: board.x - outer / 2, y: board.y - outer / 2, w: outer, h: outer };
-  const toolsRect = { x: 0, y: h - shelf, w: portrait ? w : span * 0.4 + left, h: shelf };
   const step = portrait ? Math.min(w * 0.216, outer * 0.283) : Math.min(span * 0.084, field * 0.218);
-  const rail = portrait ? point(board.x, boardRect.y - dockH * 0.6) : point(left + span * 0.46, board.y);
+  const rail = portrait ? point(board.x, boardRect.y - dockH * 0.535) : point(left + span * 0.46, board.y);
   const slots = Array.from({ length: 4 }, (_, i) => {
     const d = (i - 1.5) * step;
     return point(rail.x + (portrait ? d : 0), rail.y + (portrait ? 0 : d));
   });
   const dockRect = portrait ? { x: rail.x - step * 2.09, y: boardRect.y - dockH, w: step * 4.18, h: dockH }
     : { x: boardRect.x + outer, y: rail.y - step * 2.03, w: rail.x + step * 0.51 - boardRect.x - outer, h: step * 4.12 };
-  const stageH = portrait ? dockRect.y - hud : h - hud - shelf * 0.66;
-  const stageW = portrait ? w : span * 0.484;
-  const stageRect = { x: portrait ? 0 : left + span * 0.51, y: hud, w: stageW, h: stageH };
-  const chip = Math.min(stageW / 10.6, stageH * 0.091, portrait ? 29 : 48);
+  const nextW = Math.min(outer * 0.95, nextH * 10);
+  const nextRect = { x: board.x - nextW / 2, w: nextW, h: nextH,
+    y: portrait ? dockRect.y - nextH : board.y + (field + outer) / 4 - nextH / 2 };
+  const stageH = portrait ? nextRect.y - hud : h - hud - shelf * 0.66;
+  const stageW = portrait ? w - sideW * 2 : span * 0.484;
+  const stageRect = { x: portrait ? sideW : left + span * 0.51, y: hud, w: stageW, h: stageH };
+  const toolsRect = sideTools ? { x: w - sideW, y: hud, w: sideW, h: stageH }
+    : { x: 0, y: h - shelf, w: portrait ? w : span * 0.4 + left, h: shelf };
+  const chip = Math.min(stageW / 10.6, stageH * 0.091, sideTools ? sideW / 2.7 : portrait ? 29 : 48);
   const hero = point(stageRect.x + stageW / 2, hud + stageH / 2);
   const toyScale = Math.min(stageW / 245, stageH / 240);
   const modalScale = Math.min(w / 366, h / 370, 1.23);
@@ -179,15 +211,31 @@ function layout(w: number, h: number) {
   const hudWidth = Math.min(w - Math.min(w * 0.04, hud * 0.8), portrait ? 640 : 1320);
   const hudY = portrait ? Math.max(22, hud * 0.47) : hud / 2;
   const hudHeight = hud * (portrait ? 0.78 : 0.72);
-  return { w, h, portrait, hud, hudRect, hudWidth, hudY, hudHeight, shelf, toolD, step, size, board, rail, slots,
-    hero, stageW, stageH, stageRect, chip, toyScale, modal, modalScale, dockRect, boardRect, toolsRect };
+  return { w, h, portrait, sideTools, hud, hudRect, hudWidth, hudY, hudHeight, shelf, toolD, step, size, board, rail, slots,
+    hero, stageW, stageH, stageRect, chip, toyScale, modal, modalScale, nextRect, dockRect, boardRect, toolsRect };
 }
 type Layout = ReturnType<typeof layout>;
+
+// The cannon burst stays at the muzzle. On phones its floating +ammo
+// travels above NEXT, in the gap between the two stacks of fruit counts.
+class SceneEffects extends VfxPool {
+  constructor(private readonly layout: () => Layout) { super(); }
+
+  override emitPopup(x: number, y: number, text: string, color: ThemeColorKey) {
+    const l = this.layout();
+    if (l.portrait && text.startsWith('+')) {
+      x = l.hero.x + (x - l.hero.x) * (l.sideTools ? 0.5 : 0.64);
+      y = l.nextRect.y - Math.min(64, l.stageH * 0.23);
+    }
+    return super.emitPopup(x, y, text, color);
+  }
+}
 
 function enabled(s: State, id: string) {
   switch (id) {
     case 'tool:undo': return s.canUndo && s.tools.undo > 0;
-    case 'tool:hint': return s.status === 'playing' && s.tools.hint > 0 && s.blocks.length > 0 && s.cannons.includes(null);
+    case 'tool:hint': return s.status === 'playing' && s.tools.hint > 0 &&
+      s.blocks.some(b => !b.iceCount && slotForColor(s, b.color) >= 0 && (s.cannons.includes(null) || drainPath(s, b)));
     case 'tool:melt': return !!meltTarget(s);
     default: return true;
   }
@@ -201,17 +249,17 @@ function ruleLayout(l: Layout) {
 }
 
 function bannerLayout(l: Layout, s: State) {
-  const w = Math.min(l.w - 20, l.portrait ? 410 : l.size);
-  // Lv1 has at most four occupied rows. Follow free play so that even a
-  // piece parked in the bottom corner remains visible and tappable.
-  let row = s.rows - 1;
-  while (row > 0 && s.blocks.some(b => b.cells.some(c => b.r + c.dr === row))) row--;
-  // Keep the top row clear for the loading gesture. The dock is still
-  // empty until the first drain, and landscape has room above the tray.
-  const above = row === 0 && s.blocks.length === s.initialBlockCount;
-  const y = above ? (l.portrait ? l.rail.y : l.boardRect.y - 26)
-    : l.board.y + l.size * ((row + 0.5) / s.rows - 0.5) * 0.992;
-  return { x: l.board.x, y, w, h: Math.min(l.size / 6.6, above ? 37 : 46) };
+  // The first load always takes seat zero. Use the free seats for coaching
+  // until another cannon needs them, leaving the 3D toy and board clear.
+  if (l.portrait && !s.cannons.slice(1).some(Boolean)) {
+    const right = Math.min(l.w - 10, l.rail.x + 220);
+    const left = s.cannons[0] ? l.slots[0].x + l.step * 0.44 : l.w - right;
+    return { x: (left + right) / 2, y: l.rail.y, w: right - left, h: 39 };
+  }
+  const w = l.portrait ? Math.min(440, l.w - 74) : Math.min(490, l.boardRect.w);
+  return l.portrait
+    ? { x: Math.min(l.w / 2, l.w - 64 - w / 2), y: l.hud + 28, w, h: 42 }
+    : { x: l.board.x, y: (l.hud + l.boardRect.y) / 2, w, h: Math.min(40, l.boardRect.y - l.hud - 9) };
 }
 
 function controls(l: Layout, s: State, selecting: boolean, revealing = false, justCompletedAll = false, rulesOpen = false, tutorial = false) {
@@ -251,11 +299,16 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false, ju
     orb('ui:haptics', 'Haptics', end - gap, hudY, d);
     orb('ui:retry', 'Restart', end, hudY, d);
     const dial = portrait ? 44 : Math.min(58, l.stageH * 0.18);
+    const inset = dial / 2 + 3;
+    const column = w - l.toolsRect.w / 2;
     orb('ui:autorotate', s.autoRotate ? 'Pause rotation' : 'Resume rotation',
-      l.stageRect.x + l.stageW - dial * 0.8, l.hud + dial * 0.83, dial);
-    orb('tool:undo', 'Undo', board.x - toolD * 1.47, h - shelf * (portrait ? 0.51 : 0.54), toolD);
-    orb('tool:melt', 'Melt', board.x, h - shelf * (portrait ? 0.51 : 0.54), toolD);
-    orb('tool:hint', 'Hint', board.x + toolD * 1.47, h - shelf * (portrait ? 0.51 : 0.54), toolD);
+      l.sideTools ? column : l.stageRect.x + l.stageW - (portrait ? inset : dial * 0.8),
+      l.stageRect.y + (l.sideTools ? l.stageH / 8 : portrait ? inset : dial * 0.83), dial);
+    for (const [i, name] of ['Undo', 'Melt', 'Hint'].entries()) {
+      const x = l.sideTools ? column : board.x + (i - 1) * toolD * 1.47;
+      const y = l.sideTools ? l.hud + (i + 1.5) * l.stageH / 4 : h - shelf * (portrait ? 0.51 : 0.54);
+      orb('tool:' + name.toLowerCase(), name, x, y, toolD);
+    }
     if (tutorial) {
       const banner = bannerLayout(l, s);
       add('ui:tutorial_skip', 'Skip', banner.x + banner.w / 2 - 34, banner.y, 60, 44);
@@ -543,16 +596,14 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
     const inactive = !enabled(s, b.id);
     if (inactive) ctx.globalAlpha = 0.64;
     const button = b.id === 'ui:autorotate' && !s.autoRotate ? { ...b, id: 'ui:resume' } : b;
-    orb(ctx, button, b.id === pressed, off || inactive, count);
+    orb(ctx, portrait && count !== undefined ? { ...button, radius: b.radius * 0.94 } : button, b.id === pressed, off || inactive, count);
     ctx.globalAlpha = 1;
     if (!inactive && b.id === 'tool:melt' && s.gates.some(g => g.locked)) {
-      drawKeyBadge(ctx, b.x - b.radius * 0.66, b.y - b.radius * 0.62, b.radius * 0.38);
+      drawKeyBadge(ctx, b.x - b.radius * 0.79, b.y - b.radius * 0.52, b.radius * 0.38);
     }
   }
 }
 
-// A single coordinate system keeps the swipe and the small rule illustration
-// consistent on phone and desktop.
 function swipeArc(ctx: Ctx, x: number, y: number, scale: number) {
   ctx.save();
   ctx.translate(x, y);
@@ -585,56 +636,11 @@ function pointer(ctx: Ctx, x: number, y: number, scale: number) {
   ctx.restore();
 }
 
-function ruleArt(ctx: Ctx, i: number) {
-  if (i === 0) {
-    drawCrystalTile(ctx, -77, 1, 42, 'red');
-    guideArrow(ctx, point(-54, -3), point(-8, -27), 37, 0);
-    box(ctx, -14, -35, 54, 15, 6, gradient(ctx, -35, 15, '#FF98A6', '#F12555'), '#9F2842', 2);
-    circle(ctx, 13, -28, 13, cream, '#C03F4B', 2);
-    drawAlchemyRune(ctx, 'red', 13, -28, 21);
-    drawAlchemyCannon(ctx, 44, 15, 0.94, -2.23, 'red', { state: 'firing', ammo: 8 });
-    sparkle(ctx, -66, -21, 8, '#FCA329');
-  } else if (i === 1) {
-    for (let j = 0; j < 4; j++) {
-      const x = -53 + 34 * j;
-      oval(ctx, x, 33, 15, 8, honey, bark, 1.8);
-      oval(ctx, x, 32, 11, 4, caramel);
-    }
-    drawIsoVoxel(ctx, -52, -24, 28, 'blue', { exposed: false });
-    drawIsoVoxel(ctx, 51, -24, 28, 'blue', { exposed: false });
-    drawIsoVoxel(ctx, 0, -28, 34, 'red');
-    shape(ctx, 'M-41 -13Q0 14 41 -13', null, '#E48019', 8);
-    shape(ctx, 'M-41 -13Q0 14 41 -13', null, '#FFF05B', 5);
-    shape(ctx, 'M-11 13L0 -17', null, '#FD505F', 6);
-    shape(ctx, 'M-11 13L0 -17', null, white, 2.5);
-    sparkle(ctx, 0, -16, 11);
-    drawAlchemyCannon(ctx, -19, 23, 0.66, -1.11, 'red', { state: 'firing' });
-    label(ctx, '±52°', 40, 11, 14, ink);
-  } else if (i === 2) {
-    oval(ctx, 0, 18, 61, 21, caramel, bark, 2);
-    oval(ctx, 0, 10, 61, 21, maple, bark, 2);
-    for (const [x, y] of [[-16,-21],[16,-21],[0,-31],[0,-9],[-17,0],[17,0],[0,10]]) {
-      drawIsoVoxel(ctx, x, y, 30, x < 0 ? 'red' : 'blue');
-    }
-    swipeArc(ctx, 0, 24, 0.98);
-  } else {
-    drawCrystalTile(ctx, -71, -42, 36, 'blue');
-    drawIceOverlay(ctx, -71, -42, 36, 2);
-    drawKeyBadge(ctx, -9, -27, 16);
-    drawPadlockBadge(ctx, 11, -18, 14);
-    drawCrystalTile(ctx, 35, -42, 36, 'green');
-    drawAxisLock(ctx, 53, -23, 39, false);
-    ['tool:undo', 'tool:melt', 'tool:hint'].forEach((id, j) => {
-      orb(ctx, { id, label: id, x: (j - 1) * 53, y: 21, radius: 17, w: 34, h: 34, round: true }, false);
-    });
-  }
-}
-
 const rules = [
-  ['1. TAP OR DRAG', 'SLIDE BLOCKS TO MATCHING GATE', 'TAP FOR AUTO SLIDE', 'LOAD UP TO 4 CANNONS'],
-  ['2. FRONT BLAST', 'HITS FRONT CUBES ONLY!', 'MATCH THE EXPOSED COLOR', 'TRAY JAMMED? UNDO OR RETRY'],
-  ['3. SPIN 360°', 'DRAG 3D TOY TO AIM BACK', 'BRING HIDDEN COLORS FORWARD', 'TAP PAUSE TO STOP AUTO SPIN'],
-  ['4. SPECIALS', 'CLEAR TO THAW · KEY UNLOCKS', 'RAIL BLOCKS FOLLOW ARROWS', 'UNDO MOVE · MELT ICE · HINT'],
+  ['1. 1 CELL = 1 SHOT', 'EACH FRUIT CELL = 1 AMMO', 'TAP TO SLIDE OR DRAG OUT', 'SAME COLOR MERGES AMMO!'],
+  ['2. FRONT BLAST', 'HITS FRONT CUBES ONLY (±52°)', 'MATCH EXPOSED 3D COLORS', 'TRAY JAMMED? UNDO OR RETRY'],
+  ['3. CONTINUOUS WAVES', 'NEW BLOCKS DROP IN AS YOU CLEAR', 'WATCH NEXT BAR FOR UPCOMING', 'MAKE ROOM FOR BIG BLOCKS'],
+  ['4. SPIN 360° & SPECIALS', 'DRAG 3D TOY TO AIM BACK', 'CLEAR TO THAW · KEY UNLOCKS', 'RAIL BLOCKS FOLLOW ARROWS'],
 ];
 
 function drawRules(ctx: Ctx, l: Layout, buttons: Control[], pressed: string) {
@@ -664,7 +670,7 @@ function drawRules(ctx: Ctx, l: Layout, buttons: Control[], pressed: string) {
     ctx.translate(mobile ? -97 : 0, mobile ? 0 : -19);
     ctx.scale(mobile ? 0.76 : 1, mobile ? 0.76 : 1);
     oval(ctx, 0, 0, 78, 53, accent + '18');
-    ruleArt(ctx, i);
+    drawRulesCardIllustration(ctx, i);
     ctx.restore();
     const tx = mobile ? 58 : 0, max = mobile ? 185 : cw - 22;
     label(ctx, heading, tx, mobile ? -34 : -82, mobile ? 16.5 : 19, accent, max, white);
@@ -827,6 +833,7 @@ function mouth(ctx: Ctx, l: Layout, s: State, gate: BoardGate, highlight: number
     }
   }
   ctx.rotate(-angle);
+  if (l.portrait && gate.side === 'bottom') ctx.scale(0.79, 0.79);
   circle(ctx, 0, 0, 4.15, p.light, p.deep, 0.4);
   circle(ctx, 0, 0, 3.63, '#FFF5DE', white, 0.42);
   if (gate.locked) drawPadlockBadge(ctx, 0, 0, 4.03);
@@ -834,36 +841,51 @@ function mouth(ctx: Ctx, l: Layout, s: State, gate: BoardGate, highlight: number
   ctx.restore();
 }
 
-// Work in board-local coordinates with the rail above the tray, then rotate for
-// landscape. The long routes stay outside the playable cells and feed the rim.
+// In rail-local coordinates the dock is always above the board. Feed the
+// ends of its wooden base on separate lanes. The four short tubes stay in
+// slot order no matter which order the fruit reached the gates.
 function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) {
   const { board, rail, slots, size, step, portrait } = l;
   const width = Math.min(step * 0.183, size * 0.054);
   const distance = portrait ? board.y - rail.y : rail.x - board.x;
-  const start = -l.boardRect.w / 2 + 1;
+  const rim = l.boardRect.w / 2;
+  const split = s.gates.some(g => g.side === 'right' && g.start === 0);
+  const start = !portrait && split ? -rim - width * 0.36 : -rim + 1;
   const end = portrait ? start - 13 : -distance + step * 0.51;
   ctx.save();
   ctx.translate(board.x, board.y);
   if (!portrait) ctx.rotate(Math.PI / 2);
-  for (const [i, c] of s.cannons.entries()) {
+  for (const c of s.cannons) {
     if (staticOnly || !c || c.state !== 'charging') continue;
     const gate = s.gates.find(g => g.id === c.sourceGateId)!;
     const mouth = gatePosition(l, s, gate);
     const x = portrait ? mouth.x - board.x : mouth.y - board.y;
     const y = portrait ? mouth.y - board.y : board.x - mouth.x;
     if (y < -0.5 * size) continue;
-    const rim = l.boardRect.w / 2 + width * 0.32;
-    const side = (Math.sign(x) || (portrait ? 1 : -1)) * rim;
+    // The far gate wraps around the left, the lower right gate around
+    // the upper one. Keep both outer runs clear of the nearer fruit badge.
+    const far = y > size * 0.5;
+    const outer = far || (portrait && split && gate.side === 'right' && gate.start > 0);
+    const side = far ? -1 : Math.sign(x);
+    const tube = Math.min(width * 0.42, (l.w / 2 - rim) / 3.1, portrait ? 6.6 : 4.6);
+    const lane = side * (rim + tube * (outer ? 2.45 : 0.82));
+    const bend = -rim - tube * (outer ? (portrait ? 1.85 : 3) : 0.72);
+    const port = side * step * (outer ? 1.92 : 1.77);
     const path = [point(x, y)];
-    if (y > size * 0.5) path.push(point(x, rim), point(side, rim));
-    else path.push(point(side, y));
-    path.push(point(side, -rim), point((i - 1.5) * (portrait ? step : size * 0.166), -rim));
-    drawGlassPipe(ctx, path, width * 0.57, c.color, Math.min(1, c.chargeProgress * 2), false, t, false);
+    if (far) path.push(point(x, rim - tube * 0.55), point(lane, rim - tube * 0.55));
+    else path.push(point(lane, y));
+    path.push(point(lane, bend), point(port, bend), point(port, end));
+    drawGlassPipe(ctx, path, tube, c.color, Math.min(1, c.chargeProgress * 2), false, t, false);
+  }
+  // The four outlets take their colors in loading order. Keep them separate
+  // from the two adjacent gates with a common wooden inlet in landscape.
+  if (staticOnly && !portrait && split) {
+    box(ctx, -size / 4, start - 2, size / 2, width * 0.48, 4, honey, bark, 1.4);
   }
   for (const [i, c] of s.cannons.entries()) {
     if (!staticOnly && !c) continue;
     const x = (i - 1.5) * step;
-    const inlet = portrait ? x : (i - 1.5) * size * 0.166;
+    const inlet = portrait ? x : (i - 1.5) * size * (split ? 0.136 : 0.166);
     const offset = (end - start) * 0.31;
     const path = [[inlet, start], [inlet, start + offset], [x, end - offset], [x, end]] as const;
     ctx.globalAlpha = !staticOnly && c?.state === 'waiting' ? 0.5 : 1;
@@ -877,9 +899,9 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
     const turn = waiting && s.exposedColorCounts[c.color] > 0;
     const p = slots[i];
     const mid = (start + end) / 2;
-    const x = portrait ? p.x - step * 0.10 : board.x - mid;
-    const y = portrait ? l.boardRect.y - 11 : p.y;
-    const u = Math.min(step * 0.0116, portrait ? 0.63 : Math.abs(end - start) / 55, 1.19);
+    const x = portrait ? p.x - step * 0.06 : board.x - mid;
+    const y = portrait ? l.boardRect.y - 8 : p.y;
+    const u = Math.min(step * 0.0116, portrait ? 0.57 : Math.abs(end - start) / 55, 1.19);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(portrait ? 0 : 0.08);
@@ -922,24 +944,17 @@ function piece(ctx: Ctx, b: BoardBlock, pos: Point, cell: number) {
     drawCrystalTile(ctx, x, y, cell, b.color, {
       connectLeft: has(dr, dc - 1), connectRight: has(dr, dc + 1),
       connectTop: has(dr - 1, dc), connectBottom: has(dr + 1, dc),
-      showRune: c !== top,
+      showRune: c !== top || !(b.axisLock || b.hasKey),
     });
-    if (c === top) {
-      const cy = b.hasKey ? 0.625 : b.axisLock ? 0.53 : 0.565;
-      drawAlchemyRune(ctx, b.color, x + cell * 0.51, y + cell * cy, cell * (b.axisLock ? 0.5 : 0.57));
+    if (c === top && (b.axisLock || b.hasKey)) {
+      drawAlchemyRune(ctx, b.color, x + cell * (b.hasKey ? 0.44 : 0.5), y + cell * (b.hasKey ? 0.58 : 0.49), cell * 0.52);
     }
     if (b.iceCount) drawIceOverlay(ctx, x, y, cell, b.iceCount);
   }
-  const size = Math.min(24, cell * 0.35);
-  const width = size * (b.ammo > 9 ? 1.39 : 1);
-  const x = pos.x + top.dc * cell + size * 0.12 + width / 2;
-  const y = pos.y + top.dr * cell + size * 0.59;
-  box(ctx, x - width / 2, y - size * 0.46, width, size * 0.92, size / 2, '#FFF7D9', ink, size * 0.08);
-  drawAlchemyLabel(ctx, String(b.ammo), x, y, size * 0.58, ink, undefined, width * 0.83);
-  if (b.hasKey) drawKeyBadge(ctx, pos.x + (top.dc + 0.75) * cell, pos.y + (top.dr + 0.24) * cell, cell * 0.23);
+  if (b.hasKey) drawKeyBadge(ctx, pos.x + (top.dc + 0.78) * cell, pos.y + (top.dr + 0.22) * cell, cell * 0.22);
   if (b.axisLock) {
-    const cy = b.axisLock === 'vertical' ? 0.5 : b.hasKey ? 0.64 : 0.54;
-    drawAxisLock(ctx, pos.x + (top.dc + 0.5) * cell, pos.y + (top.dr + cy) * cell, cell, b.axisLock === 'vertical');
+    const anchor = b.hasKey ? b.cells.at(-1)! : top;
+    drawAxisLock(ctx, pos.x + (anchor.dc + 0.5) * cell, pos.y + (anchor.dr + 0.5) * cell, cell, b.axisLock === 'vertical');
   }
 }
 
@@ -992,7 +1007,32 @@ function guideArrow(ctx: Ctx, a: Point, b: Point, cell: number, t: number) {
 }
 
 function cannonScale(l: Layout) {
-  return l.portrait ? (l.dockRect.h - 6) / 80 : l.step / 80;
+  return l.portrait ? l.dockRect.h / 98 : l.step / 80;
+}
+
+function nextStrip(ctx: Ctx, { x, y, w, h }: Rect, queue: State['spawnQueue']) {
+  const cy = y + h / 2, pad = h * 0.11;
+  const titleW = w * 0.2, countW = w * 0.17;
+  box(ctx, x, y + 2, w, h - 3, h / 2, caramel, bark);
+  box(ctx, x, y + 1, w, h - 4, h / 2, gradient(ctx, y, h, white, cream), border);
+  box(ctx, x + pad, y + pad, titleW - pad, h - pad * 2 - 1, h / 2,
+    gradient(ctx, y, h, '#FFEE93', '#FFB231'), '#DF8D30');
+  label(ctx, 'NEXT', x + (titleW + pad) / 2, cy, h * 0.44, ink, titleW - pad * 3);
+  if (!queue.length) {
+    label(ctx, 'ALL ON BOARD', x + (w + titleW) / 2, cy, h * 0.42, inkSoft, w - titleW - pad * 4);
+    return;
+  }
+  const n = Math.min(queue.length, 3);
+  const stride = (w - titleW - countW) / 3;
+  for (let i = 0; i < n; i++) {
+    const b = queue[i], left = x + titleW + (i + (3 - n) / 2) * stride;
+    if (i) box(ctx, left, y + h * 0.24, 1.4, h * 0.46, 1, '#E7BF8C');
+    drawPolyominoPreview(ctx, left + pad, y + 1, stride - pad * 2, h - 3, b.color, b.cells,
+      { hasKey: b.hasKey, iceCount: b.iceCount, axisLock: b.axisLock, showCount: true });
+  }
+  const remaining = queue.length > n ? '+' + (queue.length - n) : String(n);
+  box(ctx, x + w - countW, y + pad, countW - pad, h - pad * 2 - 1, h / 2, inkSoft, bark);
+  label(ctx, remaining, x + w - (countW + pad) / 2, cy, h * 0.45, white, countW - pad * 3, ink);
 }
 
 function socket(ctx: Ctx, p: Point, step: number) {
@@ -1016,8 +1056,10 @@ function colorChips(ctx: Ctx, l: Layout, s: State, danger: number) {
   for (const [i, c] of exposed.entries()) {
     const p = palette[c];
     const offset = i - (exposed.length - 1) / 2;
-    const x = l.portrait ? (i % 2 ? l.w - unit * 1.48 : unit * 1.48) : l.hero.x + offset * 2.45 * unit;
-    const y = l.hud + l.stageH + (l.portrait ? -unit * (0.81 + 1.4 * Math.floor(i / 2)) : l.shelf * 0.29);
+    const x = l.sideTools ? l.stageRect.x / 2
+      : l.portrait ? (i % 2 ? l.w - unit * 1.48 : unit * 1.48) : l.hero.x + offset * 2.45 * unit;
+    const y = l.sideTools ? l.hero.y + offset * 1.68 * unit
+      : l.hud + l.stageH + (l.portrait ? -unit * (0.81 + 1.4 * Math.floor(i / 2)) : l.shelf * 0.29);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(unit / 40, unit / 40);
@@ -1049,6 +1091,8 @@ function blockCenter(b: BoardBlock, p: Point, cell: number) {
 }
 
 type Drain = Extract<SimEvent, { type: 'sand_drain' }>;
+type Spawn = Extract<SimEvent, { type: 'block_spawned' }>;
+type SpawnAnim = { event: Spawn; elapsed: number | null };
 type SlideSample = Position & { tMs: number; phase: 'slide' | 'suction' };
 interface SlideAnim {
   block: BoardBlock;
@@ -1079,6 +1123,18 @@ function slidePose(a: SlideAnim) {
   };
 }
 
+// Adjacent BFS anchors cover the whole swept area of each orthogonal edge.
+// Keep the last anchor occupied through suction, including a zero-step drag.
+function crossesLanding(a: SlideAnim, spawn: Spawn) {
+  const { i } = slidePose(a);
+  for (let j = i; j < a.waypoints.length; j++) {
+    const { r, c } = a.waypoints[j];
+    if (a.block.cells.some(p => spawn.cells.some(q =>
+      r + p.dr === spawn.r + q.dr && c + p.dc === spawn.c + q.dc))) return true;
+  }
+  return false;
+}
+
 export class CanvasRenderer {
   private readonly ctx: Ctx;
   private readonly playLabel: string | null;
@@ -1089,15 +1145,17 @@ export class CanvasRenderer {
   private winRevealTimer = REVEAL_SEC;
   private hintStart = 0;
   private waitStart = -Infinity;
+  private waitColor?: ThemeColorKey;
   private frost?: { id: string; time: number };
   justCompletedAll = false;
   private readonly stage = new VoxelStage3D();
-  private readonly vfx = new VfxPool();
+  private readonly vfx = new SceneEffects(() => this.l);
   private readonly slides = new Map<string, SlideAnim>();
+  private readonly spawns = new Map<string, SpawnAnim>();
   private lastSlide?: SlideAnim;
   private totalAnimatedDrains = 0;
   private scoreBadge?: { time: number; points: number };
-  private readonly barrels = Array.from({ length: 4 }, () => ({ angle: 0, kick: 0 }));
+  private readonly barrels = Array.from({ length: 4 }, () => ({ angle: 0, kick: 0, mergePulse: 0 }));
   private l!: Layout;
   private time = 0;
   private dpr = 1;
@@ -1128,7 +1186,7 @@ export class CanvasRenderer {
     this.boardKey = '';
     this.cacheScene();
     this.vfx.clear();
-    this.stage.reset(this.state);
+    this.stage.reset(this.state, this.l.portrait && !this.l.sideTools);
   }
 
   private cacheScene() {
@@ -1140,7 +1198,7 @@ export class CanvasRenderer {
     backdrop(bg, this.l);
     const { board, h, shelf, toolD, portrait } = this.l;
     const dw = toolD * 4.44;
-    woodTray(bg, board.x - dw / 2, h - shelf * 0.59, dw, shelf * 1.1, shelf * 0.29, 4);
+    if (!this.l.sideTools) woodTray(bg, board.x - dw / 2, h - shelf * 0.59, dw, shelf * 1.1, shelf * 0.29, 4);
     const { slots, step } = this.l;
     const tray = railBounds(this.l);
     woodTray(bg, tray.x, tray.y, tray.w, tray.h, step * 0.27, portrait ? 4 : step * 0.095);
@@ -1153,6 +1211,7 @@ export class CanvasRenderer {
   reset(s: State) {
     this.state = s;
     this.slides.clear();
+    this.spawns.clear();
     this.lastSlide = undefined;
     if (this.cachedLevel !== s.level) this.cacheScene();
     this.scoreBadge = this.frost = undefined;
@@ -1164,9 +1223,9 @@ export class CanvasRenderer {
     this.drag = undefined;
     this.pressed = '';
     this.selecting = this.rulesOpen = false;
-    this.stage.reset(s);
+    this.stage.reset(s, this.l.portrait && !this.l.sideTools);
     this.barrels.forEach((v, i) => {
-      v.kick = 0;
+      v.kick = v.mergePulse = 0;
       v.angle = this.aim(i, this.l.hero);
     });
   }
@@ -1174,7 +1233,10 @@ export class CanvasRenderer {
   enabled(id: string) { return enabled(this.state, id); }
   skipReveal() { this.winRevealTimer = REVEAL_SEC; }
   pulseHint() { this.hintStart = this.time; }
-  waitForSlot() { this.waitStart = this.time; }
+  waitForSlot(color: ThemeColorKey) {
+    this.waitColor = color;
+    this.waitStart = this.time;
+  }
 
   knock(b: BoardBlock) {
     this.frost = { id: b.id, time: this.time };
@@ -1209,9 +1271,15 @@ export class CanvasRenderer {
     return { id: 'tap_block:' + b.id, label: b.color + ' · ' + b.ammo, ...center, radius: this.cell * 0.42 };
   }
 
+  isBlockInteractable(blockId: string): boolean {
+    const spawn = this.spawns.get(blockId);
+    return !spawn || (spawn.elapsed ?? 0) > 0;
+  }
+
   blockAt(x: number, y: number) {
     if (this.rulesOpen || this.selecting || this.state.status !== 'playing') return;
     return this.state.blocks.find(b => {
+      if (!this.isBlockInteractable(b.id)) return false;
       const p = this.blockPosition(b);
       return b.cells.some(({ dr, dc }) => Math.abs((x - p.x) / this.cell - dc - 0.5) <= 0.5
         && Math.abs((y - p.y) / this.cell - dr - 0.5) <= 0.5);
@@ -1219,8 +1287,8 @@ export class CanvasRenderer {
   }
 
   getLayoutMetrics() {
-    const { w, h, portrait, hudRect, stageRect, dockRect, boardRect, toolsRect } = this.l;
-    const regions = { hudRect, stageRect, dockRect, boardRect, toolsRect };
+    const { w, h, portrait, hudRect, stageRect, nextRect, dockRect, boardRect, toolsRect } = this.l;
+    const regions = { hudRect, stageRect, nextRect, dockRect, boardRect, toolsRect };
     function collisions(items: [string, Rect][]) {
       const pairs: string[][] = [];
       items.forEach(([name, a], i) => {
@@ -1254,6 +1322,10 @@ export class CanvasRenderer {
         const { phase, progress, suction, r, c } = slidePose(a);
         return { blockId, phase, progress: phase === 'slide' ? progress : suction, r, c };
       }),
+      spawns: Array.from(this.spawns, ([blockId, { elapsed }]) => ({
+        blockId, waiting: elapsed === null, progress: (elapsed ?? 0) / SPAWN_SEC, durationMs: SPAWN_SEC * 1000,
+      })),
+      mergePulse: this.barrels.map(b => b.mergePulse),
       totalAnimatedDrains: this.totalAnimatedDrains,
     };
   }
@@ -1287,11 +1359,23 @@ export class CanvasRenderer {
     const { slots, hero, stageW, stageH } = this.l;
     const s = this.state;
     switch (ev.type) {
+      case 'block_spawned':
+        this.spawns.set(ev.blockId, { event: ev, elapsed: null });
+        break;
       case 'block_moved':
       case 'sand_drain': {
         const block = previous.blocks.find(b => b.id === ev.blockId)!;
         const drain = ev.type === 'sand_drain' ? ev : undefined;
         this.slides.delete(block.id);
+        this.spawns.delete(block.id);
+        if (drain) {
+          this.waitStart = -Infinity;
+          this.barrels[drain.slotIndex].mergePulse = drain.merged ? 1 : 0;
+          if (drain.merged) {
+            const slot = slots[drain.slotIndex];
+            this.vfx.emitCannonMerge(slot.x, slot.y, drain.color, drain.ammo);
+          }
+        }
         if (!drain && !ev.slideSec) break;
         const anim: SlideAnim = {
           block, drain, waypoints: ev.path, slideSec: ev.slideSec, elapsed: 0, samples: [], completed: false,
@@ -1359,7 +1443,8 @@ export class CanvasRenderer {
     const { l, state: s, cell } = this;
     const x = Math.round((l.board.x - l.size * 0.61) * this.dpr) / this.dpr;
     const y = Math.round((l.board.y - l.size * 0.61) * this.dpr) / this.dpr;
-    const idle = s.blocks.filter(b => b.id !== this.drag?.id && b.id !== this.frost?.id && !this.slides.has(b.id));
+    const idle = s.blocks.filter(b => b.id !== this.drag?.id && b.id !== this.frost?.id
+      && !this.slides.has(b.id) && !this.spawns.has(b.id));
     const key = s.gates.map(g => +g.locked).join('') + '/' + idle.map(b => b.id + ':' + b.r + ',' + b.c + ',' + b.iceCount).join('/');
     if (key !== this.boardKey) {
       const ctx = this.boardLayer.getContext('2d', { willReadFrequently: true })!;
@@ -1375,8 +1460,36 @@ export class CanvasRenderer {
     const size = this.boardLayer.width / this.dpr;
     this.ctx.drawImage(this.boardLayer, x, y, size, size);
     for (const b of s.blocks) {
-      if (!idle.includes(b) && !this.slides.has(b.id) && b.id !== this.drag?.id) piece(this.ctx, b, this.blockPosition(b), cell);
+      if (idle.includes(b) || this.slides.has(b.id) || b.id === this.drag?.id) continue;
+      const anim = this.spawns.get(b.id);
+      if (!anim) piece(this.ctx, b, this.blockPosition(b), cell);
+      else if (anim.elapsed !== null && anim.elapsed > 0) this.drawSpawn(b, anim.elapsed / SPAWN_SEC);
     }
+  }
+
+  private drawSpawn(b: BoardBlock, t: number) {
+    const { ctx, cell } = this;
+    const pos = this.corner(b), center = blockCenter(b, pos, cell);
+    const back = 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+    const scale = 0.58 + 0.42 * back;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, 0.3 + t * 3);
+    // Clip to the actual footprint so the spring cannot sweep across a
+    // neighbor tucked into the notch of a U or an L.
+    ctx.beginPath();
+    for (const { dr, dc } of b.cells) ctx.rect(pos.x + dc * cell, pos.y + dr * cell, cell, cell);
+    ctx.clip();
+    ctx.translate(center.x, center.y - (1 - back) * cell * 0.26);
+    ctx.scale(scale, scale);
+    ctx.translate(-center.x, -center.y);
+    piece(ctx, b, pos, cell);
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = 1 - t * t;
+    ctx.shadowColor = '#FFA917';
+    ctx.shadowBlur = cell * 0.22;
+    outline(ctx, b, pos, cell, '#FFFA99', 1 - t);
+    ctx.restore();
   }
 
   private drawSlide(a: SlideAnim) {
@@ -1508,9 +1621,9 @@ export class CanvasRenderer {
     if (mechanicToast || celebrate) {
       const text = mechanicToast ?? 'YOU GOT IT!';
       const w = celebrate ? 178 : Math.min(l.w - 20, 446);
-      const x = l.board.x, y = celebrate ? banner.y : l.portrait ? l.rail.y : l.boardRect.y - 26;
+      const x = banner.x, y = banner.y;
       ctx.save();
-      ctx.globalAlpha = Math.min(1, ((celebrate ? 1.4 : 3.8) - age) * 4);
+      ctx.globalAlpha = Math.min(1, ((celebrate ? 1.4 : MECHANIC_TOAST_SEC) - age) * 4);
       box(ctx, x - w / 2, y - 17, w, 34, 17, '#FFF5CE', bark, 2);
       label(ctx, text, x, y, celebrate ? 16 : 13, ink, w - 20);
       if (celebrate) {
@@ -1524,21 +1637,25 @@ export class CanvasRenderer {
     }
     const skip = this.buttons.find(b => b.id === 'ui:tutorial_skip');
     if (!skip) return;
-    const text = ['', 'TAP OR DRAG TO MATCHING GATE!', 'CANNONS BLAST FRONT CUBES!', 'DRAG 3D TOY TO SPIN BACK COLORS!'][step];
+    const [line1, line2] = [
+      ['', ''],
+      ['1 CELL = 1 SHOT · SAME COLOR STACKS!', 'TAP OR DRAG TO MATCHING GATE'],
+      ['NEW BLOCKS FLOW IN!', 'BLAST FRONT CUBES (±52°)'],
+      ['DRAG 3D TOY TO BRING', 'HIDDEN COLORS FORWARD!'],
+    ][step];
     const { stageRect: stage, hero } = l;
     ctx.save();
     if (!this.drag && !s.hintMove && step === 1) {
-      const first = getLevel(1).tutorialHint!;
+      const first = getLevel(s.level).tutorialHint!;
       const b = s.blocks.find(b => b.id === first.blockId)!;
       const gate = s.gates.find(g => g.id === first.gateId)!;
       const pos = this.blockPosition(b);
       const from = blockCenter(b, pos, cell), to = gatePosition(l, s, gate);
-      // Use holes in one translucent wash so the actual fruit and pipe remain crisp.
+      // Only shade the playfield. The strip and 3D target stay at full contrast.
       ctx.beginPath();
-      ctx.rect(0, l.hud, l.w, l.h - l.hud);
-      ctx.roundRect(pos.x - 7, pos.y - 7, cell * 2 + 14, cell + 14, cell * 0.27);
-      ctx.roundRect(to.x - 1.63 * cell, to.y - 0.27 * cell, 3.26 * cell, 0.54 * cell, cell * 0.27);
-      ctx.fillStyle = 'rgba(74,44,42,0.28)';
+      ctx.roundRect(l.board.x - l.size / 2, l.board.y - l.size / 2, l.size, l.size, cell * 0.2);
+      for (const { dr, dc } of b.cells) ctx.rect(pos.x + dc * cell, pos.y + dr * cell, cell, cell);
+      ctx.fillStyle = 'rgba(74,44,42,0.22)';
       ctx.fill('evenodd');
       ctx.shadowColor = '#FFB313';
       ctx.shadowBlur = 9 + 8 * wave;
@@ -1549,7 +1666,7 @@ export class CanvasRenderer {
       const u = Math.max(0, Math.min(1, (cycle - 0.8) / 1.1));
       const slide = u * u * (3 - 2 * u);
       const tap = Math.min(1, cycle / 0.74);
-      const end = point(Math.max(to.x - cell / 2, Math.min(to.x + cell / 2, from.x)), to.y);
+      const end = point(Math.max(to.x - cell, Math.min(to.x + cell, from.x)), to.y);
       guideArrow(ctx, point(from.x, from.y - cell * 0.22), end, cell, age);
       if (tap < 1) {
         ctx.globalAlpha = 1 - tap;
@@ -1564,8 +1681,10 @@ export class CanvasRenderer {
       ctx.shadowColor = '#FFAE14';
       ctx.shadowBlur = 12;
       const ry = l.portrait ? r * 0.77 : r;
-      oval(ctx, p.x, p.y - 2, r, ry, '#FFF27917', '#FFE04F', 5);
-      oval(ctx, p.x, p.y - 2, r, ry, '#FFFFFF00', '#FFFDE0', 2);
+      if (s.cannons[tutorial.slot]) {
+        oval(ctx, p.x, p.y - 2, r, ry, '#FFF27917', '#FFE04F', 5);
+        oval(ctx, p.x, p.y - 2, r, ry, '#FFFFFF00', '#FFFDE0', 2);
+      }
       const span = Math.min(stage.w * 0.31, stage.h * 0.31);
       const bottom = stage.y + stage.h * 0.907;
       ctx.beginPath();
@@ -1591,23 +1710,19 @@ export class CanvasRenderer {
     const { x, y, w, h } = banner;
     const bx = x - w / 2;
     ctx.save();
-    // Leave the board readable as a hand or a sliding piece crosses the banner.
-    if (this.drag || [...this.slides.values()].some(a => {
-      const pos = this.corner(slidePose(a));
-      return a.block.cells.some(c => Math.abs(pos.y + (c.dr + 0.5) * cell - y) < (cell + h) / 2);
-    })) ctx.globalAlpha = 0.15;
     box(ctx, bx, y - h / 2 + 3, w, h, h / 2, '#9B542B');
     box(ctx, bx, y - h / 2, w, h, h / 2, gradient(ctx, y - h / 2, h, '#FFFDF3', '#FFE1A8'), '#C7803C', 2);
     grain(ctx, bx + 12, y - h / 2 + 2, w - 24, h - 4, 5);
     const badge = Math.min(40, h - 4);
     box(ctx, bx + 5, y - badge / 2, 42, badge, badge / 2, '#FFE075', '#E59A33', 1.5);
     label(ctx, step + '/3', bx + 26, y, 13.5, ink);
-    label(ctx, text, x - 7, y, l.portrait ? 13.5 : 15, ink, w - 122);
+    label(ctx, line1, x - 7, y - 8, 13, ink, w - 118);
+    label(ctx, line2, x - 7, y + 8, 12, inkSoft, w - 118);
     ctx.restore();
     const sy = y + (this.pressed === skip.id ? 2 : 0);
     box(ctx, skip.x - 28, sy - 15, 56, 30, 15, '#A25B32', '#7B411F', 1.5);
     label(ctx, 'SKIP', skip.x, sy, 12.5, white);
-    return step + '/3 · ' + text + ' · SKIP';
+    return step + '/3 · ' + line1 + ' ' + line2 + ' · SKIP';
   }
 
   private drawSlotWait() {
@@ -1621,7 +1736,7 @@ export class CanvasRenderer {
     drawRoundedRect(ctx, x - pad, y - pad, w + pad * 2, h + pad * 2, step * 0.27);
     stroke(ctx, '#FF962FA8', step * 0.065);
     stroke(ctx, '#FFF4A9', step * 0.028);
-    const cy = rail.y + step * ((portrait ? -0.62 : 0.03) - 0.09 * t);
+    const cy = portrait ? l.nextRect.y - 22 - 6 * t : rail.y + step * (0.03 - 0.09 * t);
     const size = Math.min(17, step * 0.18);
     const text = 'WAIT SLOT!';
     box(ctx, rail.x - size * 4.6, cy - size, size * 9.2, size * 2, size, '#FFF6C9', '#D86D25', 2);
@@ -1637,7 +1752,7 @@ export class CanvasRenderer {
     if (age >= 0.64) return;
     const width = l.portrait ? Math.min(l.w * 0.185, 76) : 104;
     // Keep long score popups on the right rim, away from the face.
-    const x = Math.min(l.w - width / 2 - 5, l.hero.x + 91 * l.toyScale + width * 0.35);
+    const x = Math.min(l.stageRect.x + l.stageW - width / 2 - 5, l.hero.x + 91 * l.toyScale + width * 0.35);
     const y = l.hero.y + l.toyScale * (36 - 58 * age);
     const height = width * (0.4 + Math.exp(-age * 26) * 0.05);
     ctx.save();
@@ -1654,7 +1769,7 @@ export class CanvasRenderer {
     const previous = this.state;
     this.state = s;
     this.time += dt;
-    if (s.cannons.includes(null)) this.waitStart = -Infinity;
+    if (this.waitColor && !railTemporarilyFull(s, this.waitColor)) this.waitStart = -Infinity;
     this.winRevealTimer = Math.min(REVEAL_SEC, this.winRevealTimer + dt);
     this.stage.update(s, dt, events, l.stageRect, 0, this.time);
     this.vfx.update(dt);
@@ -1678,6 +1793,7 @@ export class CanvasRenderer {
       const barrel = this.barrels[i];
       barrel.angle = ease(barrel.angle, this.aim(i, target), dt, 24);
       barrel.kick *= Math.exp(-dt * 19);
+      barrel.mergePulse = Math.max(0, barrel.mergePulse - dt / MERGE_SEC);
     });
     for (const ev of events) {
       this.effect(ev, previous);
@@ -1686,9 +1802,30 @@ export class CanvasRenderer {
         pours++;
       }
     }
+    // Dispatch particles, sound and haptics together on the first visible
+    // frame. All pending work lives on the same pausable clock as the slides.
+    const spawns: Spawn[] = [];
+    for (const [id, anim] of this.spawns) {
+      if (anim.elapsed === null) {
+        if ([...this.slides.values()].some(a => crossesLanding(a, anim.event))) continue;
+        // This update cleared the outgoing slide. Start the pop on the next
+        // positive tick so the two animations never consume the same interval.
+        anim.elapsed = 0;
+        continue;
+      }
+      if (dt <= 0) continue;
+      if (anim.elapsed === 0) {
+        const b = s.blocks.find(b => b.id === id)!;
+        const p = blockCenter(b, this.corner(b), this.cell);
+        this.vfx.emitBlockSpawn(p.x, p.y, anim.event.color);
+        spawns.push(anim.event);
+      }
+      anim.elapsed += dt;
+      if (anim.elapsed >= SPAWN_SEC) this.spawns.delete(id);
+    }
     const revealing = s.status === 'won' && this.winRevealTimer < REVEAL_SEC;
     this.buttons = controls(l, s, this.selecting, revealing, this.justCompletedAll, this.rulesOpen, !!this.tutorial.step);
-    return pours;
+    return { pours, spawns };
   }
 
   private pour(drain: Drain) {
@@ -1710,8 +1847,11 @@ export class CanvasRenderer {
     ctx.clip();
     this.vfx.render(ctx);
     ctx.restore();
+    // The salvo travels behind the supply strip, so all previews remain
+    // readable even with four beams crossing from the dock to the toy.
+    nextStrip(ctx, l.nextRect, s.spawnQueue);
     colorChips(ctx, l, s, danger);
-    if (s.needsRotate && !this.tutorial.step) this.drawTurnHint();
+    if (s.needsRotate && !this.tutorial.step && this.time - this.waitStart >= SLOT_WAIT_SEC) this.drawTurnHint();
     this.drawScore();
     const hudButtons = this.rulesOpen || this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, false) : this.buttons;
     hudBar(ctx, l, s, hudButtons, this.pressed, muted, haptics);
@@ -1731,10 +1871,10 @@ export class CanvasRenderer {
     // together only as the corresponding fruit reaches its mouth.
     const cannons = s.cannons.slice();
     for (const a of this.slides.values()) {
-      if (!a.drain) continue;
+      if (!a.drain || a.drain.merged) continue;
       const slot = a.drain.slotIndex;
       const cannon = cannons[slot];
-      if (cannon?.state !== 'charging') continue;
+      if (cannon?.state !== 'charging' || this.barrels[slot].mergePulse) continue;
       const fill = (a.elapsed - a.slideSec) / ((cannon.chargeDuration ?? 0.32) - a.slideSec);
       cannons[slot] = fill < 0 ? null : { ...cannon, chargeProgress: Math.min(1, fill) };
     }
@@ -1753,11 +1893,11 @@ export class CanvasRenderer {
         }
         return;
       }
-      const { angle, kick } = this.barrels[i];
+      const { angle, kick, mergePulse } = this.barrels[i];
       const pop = cannon.state === 'charging' ? 1 - 0.72 * Math.max(0, 1 - cannon.chargeProgress * 2) ** 3 : 1;
       drawAlchemyCannon(ctx, p.x, p.y, cannonScale(l) * pop, angle, cannon.color, {
         chargeProgress: cannon.chargeProgress, recoil: kick, ammo: cannon.ammo,
-        state: cannon.state, crowded, pulseTime: this.time,
+        state: cannon.state, crowded, pulseTime: this.time, mergePulse,
       });
     });
     return danger;

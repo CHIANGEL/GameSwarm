@@ -1,6 +1,7 @@
 import type { HapticsLogEntry } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
-import type { GameSimulation } from '../core/simulation';
+import { slotForColor } from '../core/rules';
+import { type GameSimulation, railTemporarilyFull } from '../core/simulation';
 import type { CoreState, InteractiveTarget, Voxel3DStats } from '../core/types';
 import type { CanvasRenderer, TutorialView } from '../render/canvasRenderer';
 
@@ -41,6 +42,7 @@ export interface GameDebugBridge extends Diagnostics {
   isRulesOpen: () => boolean;
   getLayoutMetrics: CanvasRenderer['getLayoutMetrics'];
   getSlideAnimTelemetry: CanvasRenderer['getSlideAnimTelemetry'];
+  getWaveQueueState: GameSimulation['getWaveQueueState'];
   getState: () => Readonly<CoreState>;
   getInteractiveTargets: () => InteractiveTarget[];
   getControls: () => InteractiveTarget[];
@@ -71,10 +73,14 @@ function targets(sim: GameSimulation, renderer: CanvasRenderer) {
   const ready: InteractiveTarget[] = [], turn: InteractiveTarget[] = [];
   const drains: InteractiveTarget[] = [], slides: InteractiveTarget[] = [];
   for (const b of state.blocks) {
-    if (b.iceCount || b.draining) continue;
-    if (state.cannons.includes(null) && sim.findDrainPath(b.id)) {
+    if (b.iceCount || b.draining || !renderer.isBlockInteractable(b.id)) continue;
+    const path = sim.findDrainPath(b.id);
+    if (path && slotForColor(state, b.color) >= 0) {
       const group = state.frontFacingColorCounts[b.color] ? ready : state.exposedColorCounts[b.color] ? turn : drains;
       group.push(renderer.blockTarget(b));
+    } else if (path && railTemporarilyFull(state, b.color)) {
+      // Only a deliberate drag can reposition this piece. A tap would just warn.
+      continue;
     } else if (sim.getReachablePositions(b.id).length > 1) {
       slides.push(renderer.blockTarget(b));
     }
@@ -99,6 +105,7 @@ export function attachDebugBridge(sim: GameSimulation, renderer: CanvasRenderer,
     isRulesOpen: () => renderer.rulesOpen,
     getLayoutMetrics: () => renderer.getLayoutMetrics(),
     getSlideAnimTelemetry: () => renderer.getSlideAnimTelemetry(),
+    getWaveQueueState: () => sim.getWaveQueueState(),
     getState: () => sim.getState(),
     getInteractiveTargets: () => onScreen(targets(sim, renderer)),
     getControls: () => onScreen(renderer.getControls()),

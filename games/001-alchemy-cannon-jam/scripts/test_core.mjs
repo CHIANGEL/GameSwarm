@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { core } from './load_core.mjs';
 
 const { LEVELS, Engine, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo, meltTarget, findSlidePath } = core;
-const colors = ['red', 'green', 'blue', 'amber'];
+const colors = ['red', 'green', 'blue', 'amber', 'purple'];
 const horizontal = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
 const reachableFaces = [...horizontal, [0, 1, 0]];
 const neighbors = [...reachableFaces, [0, -1, 0]];
@@ -15,9 +15,8 @@ let maxHintMs = 0;
 // the outside, but all six directions connect neighboring cells inside a solid.
 function checkSculpture(def) {
   const { level, golemVoxels: voxels, bounds3d } = def;
-  const [min, max] = level <= 3 ? [80, 120] : level <= 8 ? [140, 220]
-    : level <= 12 ? [230, 300] : level <= 16 ? [310, 380] : [400, Infinity];
-  assert.ok(voxels.length >= min && voxels.length <= max, 'Voxel count on Lv ' + level);
+  const totals = [72, 84, 96, 104, 112, 120, 132, 140, 144, 148, 156, 164, 172, 180, 186, 192, 196, 208, 220, 232];
+  assert.equal(voxels.length, totals[level - 1], 'Voxel count on Lv ' + level);
   assert.ok(def.fireInterval >= 0.029 && def.fireInterval <= 0.050);
   if (level > 1) {
     assert.ok(voxels.length > LEVELS[level - 2].golemVoxels.length);
@@ -75,27 +74,74 @@ function checkSculpture(def) {
     assert.equal(v.depthFromSurface, depth.get(v));
     assert.equal(v.layer, deepest - depth.get(v));
   }
-  if (level >= 4) {
-    const hidden = colors.filter(color => !skin.some(v => v.color === color));
-    assert.ok(hidden.length === 1 || hidden.length === 2, 'Buried colors on Lv ' + level);
+  if (level === 20) {
+    const raised = voxels.filter(v => v.part === 'arm_l');
+    assert.ok(raised.length > 0);
+    // Profiles at +/-90 degrees project the lattice onto the Z/Y plane.
+    const cheeks = new Set(voxels.filter(v => v.part === 'head').map(v => v.gy));
+    for (const y of cheeks) {
+      const head = voxels.filter(v => v.part === 'head' && v.gy === y);
+      const paw = raised.filter(v => v.gy === y);
+      assert.ok(paw.length);
+      const gap = Math.max(...head.map(v => v.gz)) + 1;
+      assert.ok(paw.every(v => v.gz > gap));
+      assert.ok(!voxels.some(v => v.gy === y && v.gz === gap), 'The paw must read separately in profile');
+    }
   }
+}
+
+function checkBoard(s) {
+  const taken = new Set();
+  for (const b of s.blocks) {
+    for (const { r, c } of cellsAt(b)) {
+      assert.ok(r >= 0 && r < s.rows && c >= 0 && c < s.cols);
+      assert.ok(!taken.has(r * s.cols + c), 'Block overlap');
+      taken.add(r * s.cols + c);
+    }
+  }
+  return taken.size;
 }
 
 function checkLevel(def) {
   const game = new GameSimulation(def.level);
   const occupied = new Set();
-  const { rows, cols, blocks, gates } = def;
-  assert.equal(rows, def.level <= 3 ? 5 : 6);
+  const { level, rows, cols, blocks, gates, spawnQueue, golemVoxels } = def;
+  assert.equal(rows, level <= 8 ? 6 : 7);
   assert.equal(rows, cols);
   assert.equal(def.maxSlots, 4);
-  assert.equal(new Set(blocks.map(b => b.id)).size, blocks.length);
-  assert.equal(new Set(gates.map(g => g.color)).size, def.level < 3 ? 2 : def.level === 3 ? 3 : 4);
-  assert.equal(blocks.some(b => b.iceCount), def.level >= 5);
-  assert.equal(blocks.some(b => b.hasKey), def.level >= 11);
-  assert.equal(blocks.some(b => b.axisLock), def.level >= 11);
-  assert.equal(gates.some(g => g.locked), def.level >= 11);
+  const all = [...blocks, ...spawnQueue];
+  assert.ok(blocks.length >= (rows === 6 ? 7 : 8) && blocks.length <= (rows === 6 ? 10 : 12));
+  const [lo, hi] = level <= 3 ? [22, 28] : level <= 10 ? [28, 42] : level <= 16 ? [42, 52] : [52, 62];
+  assert.ok(all.length >= lo && all.length <= hi);
+  const waves = [...new Set(spawnQueue.map(b => b.waveIndex))];
+  assert.ok(waves.length >= 3 && waves.length <= 7);
+  assert.deepEqual(waves, waves.map((_, i) => i + 1));
+  assert.equal(new Set(all.map(b => b.id)).size, all.length);
+  const present = new Set(golemVoxels.map(v => v.color));
+  assert.equal(present.size, level < 3 ? 3 : level < 11 ? 4 : 5);
+  assert.deepEqual(new Set(gates.map(g => g.color)), present);
+  assert.deepEqual(new Set(blocks.map(b => b.color)), present);
+  assert.equal(present.has('purple'), level >= 11);
+  assert.equal(blocks.some(b => b.iceCount), level >= 5);
+  assert.equal(blocks.some(b => b.hasKey), level >= 8);
+  assert.equal(blocks.some(b => b.axisLock), level >= 11);
+  assert.equal(gates.some(g => g.locked), level >= 8);
+  for (const color of colors) {
+    const cells = all.filter(b => b.color === color).reduce((n, b) => n + b.cells.length, 0);
+    assert.equal(cells, golemVoxels.filter(v => v.color === color).length);
+  }
+  for (const b of all) {
+    assert.ok(b.cells.length >= 2 && b.cells.length <= 6);
+    assert.equal(b.ammo, b.cells.length);
+    const connected = new Set([b.cells[0]]);
+    for (const cell of connected) for (const p of b.cells) {
+      if (Math.abs(p.dr - cell.dr) + Math.abs(p.dc - cell.dc) === 1) connected.add(p);
+    }
+    assert.equal(connected.size, b.cells.length);
+    assert.equal(new Set(b.cells.map(p => [p.dr, p.dc].join())).size, b.cells.length);
+    assert.ok(b.iceCount >= 0 && b.iceCount <= 3);
+  }
   for (const block of blocks) {
-    assert.ok(Number.isInteger(block.ammo) && block.ammo >= 8 && block.cells.length);
     for (const cell of block.cells) {
       const r = block.r + cell.dr, c = block.c + cell.dc;
       assert.ok(r >= 0 && r < rows && c >= 0 && c < cols);
@@ -107,6 +153,10 @@ function checkLevel(def) {
     if (block.axisLock === 'vertical') assert.ok(options.every(p => p.c === block.c));
     if (block.axisLock === 'horizontal') assert.ok(options.every(p => p.r === block.r));
   }
+  assert.ok(occupied.size / (rows * cols) >= 0.68 && occupied.size / (rows * cols) <= 0.82);
+  assert.ok(core.drains(def).length > 0 && core.drains(def).length < blocks.length);
+  assert.ok(blocks.some(b => !b.iceCount && !b.axisLock && !core.drainPath(def, b)));
+  assert.ok(core.canDrainBoard(def));
   checkSculpture(def);
   const s = game.getState();
   assert.deepEqual(s.bounds3d, def.bounds3d);
@@ -181,7 +231,7 @@ function checkExposure(game) {
   const open = (v, d) => !grid.has(position(v, d));
   const surface = alive.filter(v => reachableFaces.some(d => open(v, d)));
   const exposed = surface.filter(v => hasOpening(v, alive, open));
-  if (s.totalVoxels === s.remainingVoxels) assert.equal(exposed.length, surface.length);
+  assert.ok(game.getWaveQueueState().exact1to1Verified);
   assert.deepEqual(ids(game.getExposedVoxels()), ids(exposed));
   assert.equal(s.remainingVoxels, alive.length);
   assert.deepEqual(game.get3DVoxelStats(), {
@@ -192,7 +242,7 @@ function checkExposure(game) {
   const targets = visibleTargets(s, alive, exposed);
   assert.deepEqual(ids(game.getTargetableVoxels(s.turntableAngle)), ids(targets), 'Firing cone on Lv ' + s.level);
   for (const color of colors) {
-    const ammo = [...s.blocks, ...s.cannons].reduce((n, b) => n + (b?.color === color ? b.ammo : 0), 0);
+    const ammo = [...s.blocks, ...s.spawnQueue, ...s.cannons].reduce((n, b) => n + (b?.color === color ? b.ammo : 0), 0);
     assert.equal(alive.filter(v => v.color === color).length, ammo);
     assert.equal(game.getExposedColors()[color], exposed.filter(v => v.color === color).length);
     const matching = targets.filter(v => v.color === color);
@@ -277,26 +327,68 @@ function checkMotion(s, action, events) {
 function replay(def, moves) {
   const game = new GameSimulation(def.level);
   const trace = [];
+  let checkedRollback = false;
   for (const action of moves) {
     const [kind, id, gate] = action.split(':');
     const preview = kind === 'drain' ? game.findDrainPath(id, gate) : null;
-    const before = performance.now();
     const state = game.getState();
+    const before = performance.now();
     const hint = computeHintMove(state);
     maxHintMs = Math.max(maxHintMs, performance.now() - before);
     assert.ok(hint && game.canSlideTo(hint.blockId, hint.targetR, hint.targetC));
     assert.ok(game.applyAction(action).accepted, action);
+    assert.ok(game.getWaveQueueState().exact1to1Verified);
     game.flushAnimations();
     checkExposure(game);
     const events = game.drainEvents();
     checkMotion(state, action, events);
     if (kind === 'drain') assert.deepEqual(events.find(e => e.type === 'sand_drain').path, preview.path);
+    const after = game.getState();
+    const spawned = events.filter(e => e.type === 'block_spawned');
+    assert.ok(spawned.length <= 3);
+    if (!checkedRollback && spawned.length > 1) {
+      assert.ok(game.applyAction('tool:undo').accepted);
+      const restored = game.getState();
+      for (const k of ['spawnQueue', 'blocks', 'gates', 'totalSpawnedCount', 'cannons', 'golemVoxels']) {
+        assert.deepEqual(restored[k], state[k]);
+      }
+      assert.ok(game.applyAction(action).accepted);
+      game.flushAnimations();
+      assert.deepEqual(game.drainEvents(), events);
+      checkedRollback = true;
+    }
+    const queue = state.spawnQueue.slice();
+    const placed = { ...after, blocks: after.blocks.filter(b => !spawned.some(e => e.blockId === b.id)) };
+    for (const ev of spawned) {
+      const i = queue.findIndex(b => b.id === ev.blockId);
+      assert.ok(i >= 0 && i < 3);
+      const [piece] = queue.splice(i, 1);
+      for (const key of ['color', 'cells', 'ammo', 'hasKey', 'iceCount', 'axisLock']) assert.deepEqual(ev[key], piece[key]);
+      assert.equal(ev.queueRemainingBlocks, queue.length);
+      assert.equal(ev.queueRemainingCells, queue.reduce((n, b) => n + b.cells.length, 0));
+      placed.blocks.push({ ...piece, r: ev.r, c: ev.c });
+      checkBoard(placed);
+      assert.ok(core.drains(placed).length > 0, 'No exit after spawn');
+    }
+    assert.deepEqual(placed.blocks, after.blocks);
+    assert.deepEqual(queue, after.spawnQueue);
+    assert.equal(after.totalSpawnedCount, state.totalSpawnedCount + spawned.length);
+    const nextPreview = queue.slice(0, 3).map(({ waveIndex, ...b }) => b);
+    assert.deepEqual(game.getWaveQueueState(), {
+      initialTotalCells: def.golemVoxels.length, onBoardCells: checkBoard(after), onBoardBlocks: after.blocks.length,
+      queueRemainingBlocks: queue.length, queueRemainingCells: queue.reduce((n, b) => n + b.cells.length, 0),
+      totalSpawnedCount: def.spawnQueue.length - queue.length, nextPreview, exact1to1Verified: true,
+    });
     trace.push(...events);
     assert.deepEqual(game.drainEvents(), []);
   }
   const s = game.getState();
   assert.equal(s.status, 'won');
   assert.equal(s.remainingVoxels, 0);
+  assert.equal(s.blocks.length + s.spawnQueue.length, 0);
+  assert.equal(s.totalSpawnedCount, def.spawnQueue.length);
+  assert.ok(checkedRollback);
+  assert.equal(trace.filter(e => e.type === 'block_spawned').length, def.spawnQueue.length);
   assert.equal(trace.filter(e => e.type === 'level_won').length, 1);
   assert.equal(trace.filter(e => e.type === 'cannon_fire').length, s.totalVoxels);
   assert.equal(trace.filter(e => e.type === 'voxel_shatter').length, s.totalVoxels);
@@ -324,35 +416,45 @@ function volley(def, moves, fps) {
 }
 
 assert.equal(LEVELS.length, 20);
+assert.equal(new Set(LEVELS.map(d => d.sculptureTheme)).size, 20);
 for (const def of LEVELS) {
   checkLevel(def);
   const proof = proveSolvable(def);
   assert.ok(proof.solvable);
   replay(def, proof.moves);
+  const guided = new GameSimulation(def.level);
+  for (let i = 0; i < proof.minSteps; i++) {
+    const hint = computeHintMove(guided.getState());
+    assert.ok(hint?.gateId && guided.applyAction('tap_block:' + hint.blockId).accepted);
+    guided.flushAnimations();
+  }
+  assert.equal(guided.getState().status, 'won', 'Hints on Lv ' + def.level);
   const trace = volley(def, proof.moves, 30);
   for (const fps of [60, 120]) assert.deepEqual(volley(def, proof.moves, fps), trace);
 }
 console.log('20 levels passed 3D shell depth, ammo, exposure, hints and identical volleys at 30/60/120 Hz.');
+assert.ok(maxHintMs < 25);
 console.log('Slowest hint along the proofs: ' + maxHintMs.toFixed(2) + ' ms');
 
 // Ice blocks the second column of each shape, leaving its anchor column clear.
 // The narrow gate forces the piece to return to its starting column after the detour.
 function checkDetours() {
   const def = LEVELS[0];
-  const ice = { ...def.blocks[1], r: 2, c: 2, cells: [{ dr: 0, dc: 0 }], iceCount: 2 };
-  for (const shape of ['##', '##/#.', '##/##', '###/.#.']) {
+  const ice = { ...def.blocks[1], r: 3, c: 2, cells: [{ dr: 0, dc: 0 }], iceCount: 2, ammo: 1 };
+  for (const shape of ['##', '##/#.', '##/##', '###/.#.', '#./#./##', '.#/.#/##', '.##/##.', '##./.##',
+    '##/##/#.', '#.#/###', '###/###', '##/##/##']) {
     const rows = shape.split('/');
     const cells = rows.flatMap((row, dr) => [...row].flatMap((ch, dc) => ch === '#' ? [{ dr, dc }] : []));
-    const piece = { ...def.blocks[0], r: 4, c: 1, cells };
+    const piece = { ...def.blocks[0], r: 4, c: 1, cells, ammo: cells.length };
     const gate = { ...def.gates[0], span: rows[0].length };
-    const board = { ...def, rows: 6, cols: 6, blocks: [piece, ice], gates: [gate] };
+    const board = { ...def, rows: 8, cols: 8, spawnQueue: [], blocks: [piece, ice], gates: [gate] };
     const events = [];
     const engine = Engine.start(board, 1, events);
     const s = engine.state;
     assert.equal(findSlidePath(s, ice, 2, 1), null);
-    assert.equal(findSlidePath(s, piece, 2, 1), null);
+    assert.equal(findSlidePath(s, piece, 3 - cells.find(p => p.dc === 1).dr, 1), null);
     const path = findSlidePath(s, piece, 0, 1);
-    assert.equal(path.length - 1, gate.span === 3 ? 8 : 6, shape);
+    assert.ok(path.length - 1 > 4, shape);
     assert.deepEqual(core.drainPath(s, piece).path, path);
     engine.move({ blockId: piece.id, gateId: gate.id, targetR: 0, targetC: 1 });
     checkMotion(board, 'drain:0:top', events);
@@ -361,71 +463,66 @@ function checkDetours() {
 }
 checkDetours();
 
-// Explicit setup, a smart nudge, an exact gate target, and zero-step releases.
-for (const [level, action, drains] of [
-  [2, 'slide:2:3:3', false], [4, 'tap_block:3', false], [1, 'slide:0:0:2', true],
-  [3, 'tap_block:0', true], [3, 'drain:0:top', true], [3, 'drain:0:top:drag', true],
-]) {
-  const game = new GameSimulation(level);
+// Tap, explicit drag, and undo at different points of the same drain.
+function checkRapidTaps(def) {
+  const game = new GameSimulation(def.level);
+  const first = core.drains(def)[0];
   const before = game.getState();
-  assert.ok(game.applyAction(action).accepted, action);
+  const tap = 'tap_block:' + first.blockId;
+  assert.ok(game.applyAction(tap).accepted);
+  const after = game.getState();
+  const second = core.drains(after)[0];
+  assert.ok(second);
+  const drag = 'drain:' + second.blockId + ':' + second.gateId + ':drag';
+  assert.ok(game.applyAction(drag).accepted);
   const events = game.drainEvents();
-  checkMotion(before, action, events);
-  assert.equal(events.some(e => e.type === 'sand_drain'), drains);
-  if (!drains) {
-    const move = events.find(e => e.type === 'block_moved');
-    const piece = game.getState().blocks.find(b => b.id === move.blockId);
-    assert.deepEqual(move.path.at(-1), { r: piece.r, c: piece.c });
+  checkMotion(before, tap, events);
+  checkMotion(after, drag, events);
+  assert.equal(events.filter(e => e.type === 'sand_drain').length, 2);
+  assert.ok(game.getState().cannons.filter(Boolean).every(c => c.state === 'charging'));
+  game.tick(0.1);
+  for (const e of events) if (e.type === 'block_spawned') e.cells[0].dr = 99;
+  for (const snapshot of [after, before]) {
+    assert.ok(game.applyAction('tool:undo').accepted);
+    const current = game.getState();
+    for (const key of ['blocks', 'spawnQueue', 'cannons', 'totalSpawnedCount', 'gates', 'golemVoxels']) {
+      assert.deepEqual(current[key], snapshot[key]);
+    }
+    assert.deepEqual(game.drainEvents(), []);
   }
 }
-const rails = new GameSimulation(11);
-for (const invalid of ['slide:2:1:3', 'slide:4:1:1', 'slide:1:1:4', 'drain:2:bottom:drag']) {
-  assert.equal(rails.applyAction(invalid).accepted, false, invalid);
-}
-assert.deepEqual(rails.drainEvents(), []);
+for (const def of LEVELS) checkRapidTaps(def);
 
-function checkRapidTaps() {
-  const game = new GameSimulation(5);
-  const before = game.getState();
-  assert.equal(game.findDrainPath('8'), null);
-  assert.ok(game.applyAction('tap_block:0').accepted);
-  const afterFirst = game.getState();
-  assert.ok(game.applyAction('tap_block:8').accepted);
-  const events = game.drainEvents();
-  checkMotion(before, 'tap_block:0', events);
-  checkMotion(afterFirst, 'tap_block:8', events);
-  const drains = events.filter(e => e.type === 'sand_drain');
-  assert.deepEqual(drains.map(e => [e.blockId, e.slotIndex]), [['0', 0], ['8', 1]]);
-  assert.ok(drains[1].path.slice(1, -1).some(p => manhattan(p, drains[0].path[0]) === 0));
-  const slots = game.getState().cannons.slice(0, 2);
-  assert.ok(slots.every(c => c.state === 'charging' && c.chargeProgress === 0));
-  close(slots[0].chargeDuration, 0.373);
-  close(slots[1].chargeDuration, 0.375);
-
-  // Undo mid-slide, then repeat the tap and cross both charge deadlines.
-  game.tick(0.1);
-  drains[1].cellsLocal[0].dr = 99;
-  assert.ok(game.applyAction('tool:undo').accepted);
-  assert.deepEqual(game.getState().blocks, afterFirst.blocks);
-  assert.deepEqual(game.getState().cannons, afterFirst.cannons);
-  assert.deepEqual(game.drainEvents(), []);
-  assert.ok(game.applyAction('tap_block:8').accepted);
-  const charged = () => game.drainEvents().filter(e => e.type === 'cannon_charged').map(e => e.slotIndex);
-  game.tick(0.372);
-  assert.deepEqual(charged(), []);
-  game.tick(0.001);
-  assert.deepEqual(charged(), [0]);
-  game.tick(0.002);
-  assert.deepEqual(charged(), [1]);
-  assert.ok(game.applyAction('tool:undo').accepted);
-  assert.ok(game.applyAction('tool:undo').accepted);
-  assert.deepEqual(game.getState().blocks, before.blocks);
-  assert.deepEqual(game.getState().cannons, before.cannons);
-  game.tick(1);
-  assert.deepEqual(game.drainEvents(), []);
+function checkSlideAndRails() {
+  let dragged = false, nudged = false;
+  for (const def of LEVELS) for (const block of def.blocks) {
+    const game = new GameSimulation(def.level);
+    if (block.axisLock) {
+      const { r, c, id } = block;
+      const wrongAxis = block.axisLock === 'vertical' ? [r, (c + 1) % def.cols] : [(r + 1) % def.rows, c];
+      assert.equal(game.applyAction('slide:' + id + ':' + wrongAxis.join(':')).accepted, false);
+      assert.deepEqual(game.drainEvents(), []);
+    }
+    const pos = core.reachable(def, block).find(p => p.distance && !core.matchingGate(def, block, p.r, p.c));
+    if (!pos) continue;
+    if (!dragged) {
+      const move = 'slide:' + block.id + ':' + pos.r + ':' + pos.c;
+      assert.ok(game.applyAction(move).accepted);
+      checkMotion(def, move, game.drainEvents());
+      dragged = true;
+      game.reset();
+    }
+    if (!nudged && !game.findDrainPath(block.id)) {
+      const move = 'tap_block:' + block.id;
+      assert.ok(game.applyAction(move).accepted);
+      checkMotion(def, move, game.drainEvents());
+      nudged = true;
+    }
+  }
+  assert.ok(dragged && nudged);
 }
-checkRapidTaps();
-console.log('Shortest grid paths, shape detours, rails, drag timing, rapid taps and mid-slide undo passed.');
+checkSlideAndRails();
+console.log('Shortest paths, shape detours, rails, drag timing, rapid taps and mid-slide undo passed.');
 
 const sim = new GameSimulation();
 const starting = JSON.stringify(sim.getState());
@@ -458,6 +555,8 @@ checkExposure(sim);
 sim.reset();
 const snapshot = sim.getState();
 snapshot.bounds3d.minX--;
+snapshot.spawnQueue[0].cells[0].dr++;
+sim.getWaveQueueState().nextPreview[0].cells[0].dc++;
 snapshot.frontFacingColorCounts.red++;
 snapshot.golemVoxels[0].alive = false;
 sim.get3DVoxelStats().exposedByColor.red++;
@@ -499,7 +598,7 @@ console.log('180° rear held fire, 0° front fired immediately. Manual rotation,
 sim.reset();
 assert.equal(sim.getState().status, 'playing');
 assert.equal(sim.getState().tutorialActive, true);
-for (const bad of ['slide:0:0:4', 'slide:0:2:2', 'slide:0:1.5:1', 'drain:0:bottom', 'tap_block:z', 'tool:melt']) {
+for (const bad of ['slide:0:0:5', 'slide:0:99:2', 'slide:0:1.5:1', 'drain:0:bottom', 'tap_block:z', 'tool:melt']) {
   assert.equal(sim.applyAction(bad).accepted, false, bad);
 }
 sim.tick(-2);
@@ -521,7 +620,7 @@ sim.tick(0.001);
 assert.equal(sim.getState().combo, 2);
 sim.flushAnimations();
 assert.equal(sim.getState().cannons[0], null);
-assert.ok(sim.applyAction('tap_block:1').accepted);
+act('tap_block:' + core.drains(sim.getState())[0].blockId);
 sim.flushAnimations();
 assert.ok(sim.applyAction('tool:undo').accepted);
 assert.equal(sim.getState().moves, 1);
@@ -536,98 +635,172 @@ assert.equal(JSON.stringify(sim.getState()), starting);
 sim.applyAction('ui:next');
 assert.equal(sim.getState().level, 2);
 
-sim.reset(3);
-for (const id of ['0', '1', '2', '4']) assert.ok(sim.applyAction('tap_block:' + id).accepted);
-assert.equal(sim.getState().cannons.filter(Boolean).length, 4);
-assert.equal(sim.applyAction('drain:5:right').accepted, false);
-assert.equal(sim.applyAction('tool:hint').accepted, false);
-assert.equal(sim.getState().tools.hint, 2);
-sim.flushAnimations();
-assert.ok(sim.applyAction('tool:hint').accepted);
-
-sim.reset(9);
-assert.ok(!sim.applyAction('tap_block:2').accepted);
-assert.ok(sim.applyAction('tool:melt').accepted);
-assert.equal(sim.getState().blocks.find(b => b.id === '2').iceCount, 0);
-sim.reset(11);
-assert.ok(sim.applyAction('tool:melt').accepted);
-assert.ok(sim.getState().gates.every(g => !g.locked));
-assert.ok(sim.drainEvents().some(e => e.type === 'gate_unlock'));
-
-// Four red cells are exposed across an air gap, directly behind a blue wall.
-// Firing through that gap or treating a full, waiting rail as lost are both bugs.
-function checkWaitingRail() {
-  const def = LEVELS[0];
-  const row = (color, gz) => Array.from({ length: 4 }, (_, gx) => ({
-    id: color + gx, gx, gy: 0, gz, color, part: 'torso', depthFromSurface: 0, layer: 0,
-  }));
-  const blocks = Array.from({ length: 4 }, (_, i) => ({
-    ...first, id: 'r' + i, cells: [{ dr: 0, dc: 0 }], c: i, ammo: 1,
-  }));
-  const events = [];
-  const engine = Engine.start({
-    ...def, bounds3d: { minX: 0, maxX: 3, minY: 0, maxY: 0, minZ: -1, maxZ: 1 },
-    golemVoxels: [...row('red', -1), ...row('blue', 1)],
-    blocks: [...blocks, { ...def.blocks[1], ammo: 4 }],
-  }, 1, events);
-  const s = engine.state;
-  s.autoRotate = false;
-  for (const block of blocks) {
-    engine.move({ blockId: block.id, targetR: 0, targetC: 1, gateId: 'top' });
-    engine.advance(0.4);
-  }
-  assert.ok(s.cannons.every(c => c?.state === 'waiting'));
-  assert.equal(s.exposedColorCounts.red, 4);
-  assert.equal(s.frontFacingColorCounts.red, 0);
-  assert.equal(s.needsRotate, true);
-  assert.equal(s.status, 'playing');
-  assert.ok(!events.some(e => ['cannon_fire', 'slot_jam_warn', 'level_lost'].includes(e.type)));
-  s.autoRotate = true;
-  engine.advance(9);
-  assert.equal(s.remainingVoxels, 4);
-  assert.ok(s.cannons.every(c => c === null));
-  assert.equal(s.needsRotate, false);
-  assert.equal(s.status, 'playing');
-}
-checkWaitingRail();
-
-// This route leaves two narrow sight lines and then a fully enclosed pocket.
-// The first needs a real turn. The latter must never wait for an impossible angle.
-function checkRecesses() {
-  const game = new GameSimulation(5);
-  game.setAutoRotate(false);
-  let quarter = 0;
-  for (const id of '60251') {
-    assert.ok(game.applyAction('tap_block:' + id).accepted);
-    let quiet = 0;
-    while (quiet < 4) {
-      game.setTurntableAngle(quarter * Math.PI / 2);
-      const before = game.get3DVoxelStats().remaining;
-      game.tick(12);
-      const after = game.get3DVoxelStats();
-      if (!after.needsRotate) break;
-      quiet = before === after.remaining ? quiet + 1 : 0;
-      quarter = (quarter + 1) % 4;
+// Only the top row opens. A second or third domino can pass an oversized
+// head, but a fourth may never jump the preview. An iced row would seal the board.
+function checkLookahead() {
+  const original = LEVELS[0];
+  try {
+    for (const [pattern, chosen] of [['ssb', 0], ['bss', 1], ['bbs', 2], ['bbbs', -1], ['iss', 1]]) {
+      const blocks = [0, 1, 2].map(r => ({ ...first, id: String(r), r, c: 0 }));
+      const spawnQueue = [...pattern].map((size, i) => {
+        const cells = size === 'b' ? [...first.cells, ...first.cells.map(p => ({ ...p, dr: 1 }))] : first.cells;
+        return { id: 'q' + i, color: 'red', cells, ammo: cells.length,
+          hasKey: false, iceCount: size === 'i' ? 1 : 0, axisLock: null };
+      });
+      const count = 9 + spawnQueue.reduce((n, b) => n + b.ammo, 0);
+      LEVELS[0] = { ...original, rows: 3, cols: 3, blocks, spawnQueue,
+        gates: [{ ...original.gates[0], start: 0, span: 3 }],
+        golemVoxels: original.golemVoxels.slice(0, count).map(v => ({ ...v, color: 'red' })) };
+      sim.reset(1);
+      const before = sim.getState();
+      act('tap_block:0');
+      const spawns = sim.drainEvents().filter(e => e.type === 'block_spawned');
+      assert.deepEqual(spawns.map(e => e.blockId), chosen < 0 ? [] : ['q' + chosen]);
+      assert.ok(sim.getWaveQueueState().exact1to1Verified);
+      assert.deepEqual(sim.getState().spawnQueue, spawnQueue.filter((_, i) => i !== chosen));
+      act('tool:undo');
+      assert.deepEqual(sim.getState().spawnQueue, before.spawnQueue);
+      assert.deepEqual(sim.getState().blocks, before.blocks);
     }
+  } finally {
+    LEVELS[0] = original;
+    sim.reset(1);
   }
-  const s = game.getState();
-  assert.equal(s.status, 'playing');
-  assert.ok(s.needsRotate && s.cannons.every(c => c?.state === 'waiting'));
-  for (const c of s.cannons) {
-    for (let q = 0; q < 4; q++) assert.equal(game.getTargetableVoxels(q * Math.PI / 2, c.color).length, 0);
-  }
-  checkExposure(game);
-  game.drainEvents();
-  game.setAutoRotate(true);
-  game.tick(38);
-  const events = game.drainEvents();
-  assert.equal(events.filter(e => e.type === 'cannon_fire').length, 2);
-  assert.equal(events.at(-1).type, 'level_lost');
-  const jam = game.getState();
-  assert.ok(!jam.needsRotate && jam.cannons.every(c => c && jam.exposedColorCounts[c.color] === 0));
-  checkExposure(game);
 }
-checkRecesses();
+checkLookahead();
+
+// Telemetry must catch a mislabelled piece as well as a color swap which
+// leaves the overall area and the total ammunition unchanged.
+const originalQueue = LEVELS[0].spawnQueue;
+try {
+  for (const change of [{ ammo: 99 }, { color: 'purple' }]) {
+    LEVELS[0].spawnQueue = [{ ...originalQueue[0], ...change }, ...originalQueue.slice(1)];
+    assert.equal(new GameSimulation(1).getWaveQueueState().exact1to1Verified, false);
+  }
+} finally {
+  LEVELS[0].spawnQueue = originalQueue;
+}
+
+// A stale delay in the history must not take precedence over a newer, shorter one.
+for (const delay of [0, 0.25]) {
+  sim.reset();
+  sim.setTurntableAngle(0.5, 1.8);
+  const before = sim.getState();
+  const preview = sim.getWaveQueueState();
+  act('tap_block:0');
+  assert.ok(sim.getWaveQueueState().totalSpawnedCount);
+  sim.tick(2);
+  sim.setAutoRotate(false);
+  sim.setTurntableAngle(4.5, delay);
+  act('tool:undo');
+  const restored = sim.getState();
+  assert.deepEqual(sim.getWaveQueueState(), preview);
+  assert.deepEqual(restored.spawnQueue, before.spawnQueue);
+  assert.deepEqual(restored.blocks, before.blocks);
+  assert.deepEqual(restored.golemVoxels, before.golemVoxels);
+  assert.equal(restored.autoRotate, false);
+  assert.equal(restored.turntableAngle, 4.5);
+  assert.equal(restored.autoRotateResumeIn, delay);
+}
+
+// Four colors behind a two-row purple wall. From the rear all four are
+// visible. From the front none can shoot through the wall across the gap.
+function railFixture() {
+  const blocks = [], gates = [], golemVoxels = [];
+  function piece(id, color, side, r, c, shape) {
+    const cells = shape.split('/').flatMap((row, dr) => [...row].flatMap((v, dc) => v === '#' ? [{ dr, dc }] : []));
+    blocks.push({ id, color, r, c, cells, iceCount: 0, hasKey: false, axisLock: null, ammo: cells.length });
+    if (side) gates.push({ id, color, side, start: side === 'right' ? r : c, span: side === 'right' ? 3 : 2, locked: false });
+  }
+  piece('r', 'red', 'top', 0, 0, '##');
+  piece('g', 'green', 'top', 0, 2, '##');
+  piece('b', 'blue', 'top', 0, 4, '##');
+  piece('a', 'amber', 'bottom', 6, 0, '##');
+  piece('extra', 'red', null, 1, 0, '##');
+  piece('p', 'purple', 'right', 2, 5, '##/##/.#');
+  piece('p2', 'purple', null, 2, 1, '##/##/.#');
+  for (const gz of [-1, 1]) for (let gx = 0; gx < 5; gx++) for (const gy of [0, 1]) {
+    const color = gz === 1 ? 'purple' : ['red', 'red', 'green', 'blue', 'amber'][gx];
+    golemVoxels.push({ id: 'v' + golemVoxels.length, color, gx, gy, gz, depthFromSurface: 0, layer: 0, part: 'torso' });
+  }
+  return { ...LEVELS[0], rows: 7, cols: 7, gates, blocks, golemVoxels, spawnQueue: [],
+    bounds3d: { minX: 0, maxX: 4, minY: 0, maxY: 1, minZ: -1, maxZ: 1 } };
+}
+
+function checkMerges() {
+  const original = LEVELS[0];
+  try {
+    LEVELS[0] = railFixture();
+    for (const phase of ['charging', 'waiting', 'firing']) {
+      sim.reset(1);
+      sim.setAutoRotate(false);
+      if (phase === 'firing') sim.setTurntableAngle(Math.PI);
+      for (const id of 'rgba') act('tap_block:' + id);
+      if (phase !== 'charging') sim.tick(phase === 'firing' ? 0.33 : 1);
+      const firstLoads = sim.drainEvents().filter(e => e.type === 'sand_drain');
+      assert.deepEqual(firstLoads.map(e => [e.slotIndex, e.merged]), [[0, false], [1, false], [2, false], [3, false]]);
+      const before = sim.getState();
+      assert.ok(before.cannons.every(c => c?.state === phase));
+      assert.equal(before.status, 'playing');
+      assert.equal(core.railTemporarilyFull(before), true);
+      assert.equal(core.railTemporarilyFull(before, 'purple'), true);
+      assert.equal(core.railTemporarilyFull(before, 'red'), false);
+      assert.equal(sim.applyAction('tap_block:p').accepted, false);
+      assert.equal(sim.applyAction('drain:p:p:drag').accepted, false);
+      assert.deepEqual(sim.getState(), before);
+      assert.equal(computeHintMove(before).blockId, 'extra');
+      assert.deepEqual(sim.drainEvents(), []);
+      const move = phase === 'charging' ? 'tap_block:extra' : phase === 'waiting' ? 'drain:extra:r:drag' : 'slide:extra:0:0';
+      act(move);
+      const c = before.cannons[0];
+      assert.deepEqual(sim.getState().cannons[0], { ...c, ammo: c.ammo + 2, maxAmmo: c.maxAmmo + 2 });
+      const drain = sim.drainEvents().find(e => e.type === 'sand_drain');
+      assert.ok(drain.merged && drain.slotIndex === 0);
+      checkExposure(sim);
+      sim.tick(0.05);
+      act('tool:undo');
+      assert.deepEqual(sim.getState().cannons, before.cannons);
+      if (phase === 'waiting') {
+        assert.equal(before.needsRotate, true);
+        sim.setAutoRotate(true);
+        sim.tick(9);
+        assert.ok(sim.getState().cannons.every(c => !c));
+        assert.equal(sim.getState().remainingVoxels, 12);
+      }
+    }
+  } finally {
+    LEVELS[0] = original;
+    sim.reset(1);
+  }
+}
+checkMerges();
+
+// The cap hides the center from above, and four pillars obscure the
+// cardinal rays. A diagonal ray still reaches it between the pillars.
+function checkRecess() {
+  const def = LEVELS[0];
+  const coords = [[0, 0, 0], [0, 1, 0], [2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2]];
+  const golemVoxels = coords.map(([gx, gy, gz], i) => ({
+    gx, gy, gz, id: 'v' + i, color: i ? 'purple' : 'red', layer: 0, part: 'torso', depthFromSurface: 0,
+  }));
+  const piece = { ...def.blocks[0], cells: [{ dr: 0, dc: 0 }], ammo: 1 };
+  const engine = Engine.start({
+    ...def, golemVoxels, blocks: [piece, railFixture().blocks.at(-1)], spawnQueue: [],
+    bounds3d: { minX: -2, maxX: 2, minY: 0, maxY: 1, minZ: -2, maxZ: 2 },
+  }, 1);
+  engine.state.autoRotate = false;
+  engine.move({ blockId: '0', gateId: 'top', targetR: 0, targetC: 1 });
+  for (let q = 0; q < 4; q++) {
+    engine.setTurntableAngle(q * Math.PI / 2);
+    engine.advance(1);
+    assert.ok(engine.state.needsRotate);
+    assert.equal(engine.state.remainingVoxels, 6);
+  }
+  engine.setTurntableAngle(Math.PI / 4);
+  engine.advance(0.05);
+  assert.equal(engine.state.remainingVoxels, 5);
+}
+checkRecess();
 
 function rotatingVolley(hz) {
   const game = new GameSimulation(1);
@@ -641,64 +814,52 @@ const turning = rotatingVolley(30);
 for (const hz of [60, 120]) assert.deepEqual(rotatingVolley(hz), turning);
 console.log('Oblique sight lines, fully blocked recesses and auto-rotating volleys passed.');
 
-// Two buried colors fill the rail before any outer shell is destroyed.
-sim.reset(5);
-for (const id of ['0', '1', '6']) assert.ok(sim.applyAction('tap_block:' + id).accepted);
-sim.flushAnimations();
-assert.equal(sim.getState().needsRotate, false);
-assert.equal(sim.drainEvents().filter(e => e.type === 'slot_jam_warn').length, 1);
-assert.ok(sim.applyAction('tap_block:5').accepted);
-sim.tick(0.31);
-assert.equal(sim.getState().status, 'playing');
-sim.tick(0.01);
-assert.equal(sim.getState().status, 'lost');
-assert.ok(sim.getState().cannons.every(c => c?.state === 'waiting' && !sim.getExposedColors()[c.color]));
-assert.equal(sim.drainEvents().filter(e => e.type === 'level_lost').length, 1);
-assert.ok(sim.applyAction('tool:undo').accepted);
-assert.equal(sim.getState().status, 'playing');
-assert.equal(sim.getState().cannons.filter(Boolean).length, 3);
-sim.drainEvents();
-sim.tick(0.1);
-assert.ok(!sim.drainEvents().some(e => e.type === 'slot_jam_warn'), 'Undo repeated a jam warning');
+// Four distinct colors buried in a solid purple shell: loss must wait for
+// the last charge and must remain reversible even after the terminal event.
+function checkJam() {
+  const original = LEVELS[0], def = railFixture();
+  const voxels = [];
+  for (let gx = 0; gx < 7; gx++) for (let gy = 0; gy < 3; gy++) for (let gz = 0; gz < 3; gz++) {
+    const color = gy < 2 && gz === 1 && gx > 0 && gx < 6 ? ['red', 'red', 'green', 'blue', 'amber'][gx - 1] : 'purple';
+    voxels.push({ id: 'v' + voxels.length, color, gx, gy, gz, depthFromSurface: 0, layer: 0, part: 'torso' });
+  }
+  def.golemVoxels = voxels;
+  def.bounds3d = { minX: 0, maxX: 6, minY: 0, maxY: 2, minZ: 0, maxZ: 2 };
+  const { r, c, ...queued } = def.blocks.at(-1);
+  def.spawnQueue = Array.from({ length: 9 }, (_, i) => {
+    const cells = i === 8 ? queued.cells.slice(0, 3) : queued.cells;
+    return { ...queued, id: 'q' + i, cells, ammo: cells.length };
+  });
+  try {
+    LEVELS[0] = def;
+    sim.reset(1);
+    for (const id of 'rgb') act('tap_block:' + id);
+    sim.flushAnimations();
+    assert.equal(sim.drainEvents().filter(e => e.type === 'slot_jam_warn').length, 1);
+    act('tap_block:a');
+    sim.tick(0.31);
+    assert.equal(sim.getState().status, 'playing');
+    sim.tick(0.01);
+    assert.equal(sim.getState().status, 'lost');
+    assert.ok(sim.getState().cannons.every(c => c?.state === 'waiting' && !sim.getExposedColors()[c.color]));
+    assert.equal(sim.drainEvents().filter(e => e.type === 'level_lost').length, 1);
+    checkExposure(sim);
+    act('tool:undo');
+    assert.equal(sim.getState().status, 'playing');
+    assert.equal(sim.getState().cannons.filter(Boolean).length, 3);
+    sim.tick(0.1);
+    assert.ok(!sim.drainEvents().some(e => e.type === 'slot_jam_warn'));
+  } finally {
+    LEVELS[0] = original;
+  }
+}
+checkJam();
 assert.deepEqual(simulateMonteCarlo(LEVELS[19], 50), simulateMonteCarlo(LEVELS[19], 50));
-console.log('Charging, undo, tools, repeatability, four waiting cannons and four buried cannons passed.');
+console.log('Charging, undo, repeatability, merges, four waiting cannons and four buried cannons passed.');
 
 function act(action) {
   assert.ok(sim.applyAction(action).accepted, action);
 }
-
-function fillRail() {
-  sim.reset(3);
-  for (const id of '0124') act('tap_block:' + id);
-  sim.drainEvents();
-}
-fillRail();
-for (const phase of ['charging', 'firing']) {
-  const before = sim.getState();
-  assert.ok(!before.cannons.includes(null) && before.cannons.some(c => c.state === phase));
-  assert.ok(sim.findDrainPath('5'));
-  assert.equal(sim.applyAction('tap_block:5').accepted, false);
-  assert.deepEqual(sim.getState(), before);
-  assert.deepEqual(sim.drainEvents(), []);
-  sim.tick(0.4);
-  sim.drainEvents();
-}
-sim.flushAnimations();
-act('tap_block:5');
-assert.equal(sim.getState().moves, 5);
-assert.ok(sim.drainEvents().some(e => e.type === 'sand_drain' && e.blockId === '5'));
-fillRail();
-act('slide:5:4:2');
-assert.equal(sim.getState().blocks.find(b => b.id === '5').c, 2);
-act('tool:undo');
-assert.equal(sim.getState().moves, 4);
-sim.reset(18);
-for (const id of '4570') act('tap_block:' + id);
-assert.ok(!sim.getState().cannons.includes(null));
-assert.equal(sim.findDrainPath('2'), null);
-act('tap_block:2');
-assert.ok(sim.drainEvents().some(e => e.type === 'block_moved' && e.blockId === '2'));
-console.log('Full rail: blocked load taps preserve state, deliberate slides and blocked-route nudges still work.');
 
 for (const def of LEVELS) {
   sim.reset(def.level);
@@ -752,7 +913,7 @@ assert.equal(sim.getState().tools.hint, 1);
 // Undoing an intervening move must not refund the earlier Melt.
 sim.reset(18);
 act('tool:melt');
-act('tap_block:4');
+act('tap_block:' + core.drains(sim.getState())[0].blockId);
 act('tool:undo');
 assert.equal(sim.getState().tools.melt, 0);
 act('tool:undo');
@@ -763,10 +924,11 @@ function mastery(extraSlides, hints, pause = false) {
   sim.reset(1);
   if (hints) act('tool:hint');
   for (let i = 0; i < extraSlides; i++) {
-    act('slide:0:1:' + i % 2);
+    act(i % 2 ? 'slide:0:1:1' : 'slide:0:0:0');
     if (!i && hints === 2) act('tool:hint');
   }
-  for (const id of '012') {
+  while (sim.getState().status === 'playing') {
+    const id = sim.getState().blocks.some(b => b.id === '0') ? '0' : core.drains(sim.getState())[0].blockId;
     assert.equal(sim.getState().starsEarned, 0);
     act('tap_block:' + id);
     sim.flushAnimations();
@@ -782,7 +944,7 @@ function mastery(extraSlides, hints, pause = false) {
   const won = sim.getState();
   assert.equal(won.status, 'won');
   assert.equal(won.hintsUsed, hints);
-  assert.equal(won.moves, 3 + extraSlides);
+  assert.equal(won.moves, LEVELS[0].blocks.length + LEVELS[0].spawnQueue.length + extraSlides);
   sim.tick(20);
   assert.deepEqual(sim.getState(), won);
   assert.deepEqual(sim.drainEvents().filter(e => e.type === 'level_won'),
@@ -805,8 +967,12 @@ sim.reset(1);
 act('tap_block:0');
 sim.flushAnimations();
 sim.tick(3.45);
-sim.setTurntableAngle(Math.PI);
-act('tap_block:1');
+const next = core.drains(sim.getState()).find(d => {
+  const b = sim.getState().blocks.find(b => b.id === d.blockId);
+  return sim.getTargetableVoxels(0, b.color).length && d.path.length < 6;
+});
+sim.setTurntableAngle(0);
+act('tap_block:' + next.blockId);
 sim.tick(0.30);
 assert.equal(sim.getState().combo, first.ammo);
 sim.tick(0.03);

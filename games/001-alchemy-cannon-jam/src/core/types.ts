@@ -1,4 +1,4 @@
-export type AlchemyColor = 'red' | 'green' | 'blue' | 'amber';
+export type AlchemyColor = 'red' | 'green' | 'blue' | 'amber' | 'purple';
 export type GameStatus = 'playing' | 'won' | 'lost';
 export type GateSide = 'top' | 'bottom' | 'left' | 'right';
 export type AxisLock = 'horizontal' | 'vertical' | null;
@@ -14,7 +14,7 @@ export interface MoveRequest extends HintMove {
 }
 export interface DrainPath extends Omit<HintMove, 'blockId'> { path: Position[] }
 
-export interface BoardBlock extends Position {
+export interface QueuedBlock {
   id: string;
   color: AlchemyColor;
   cells: CellOffset[];
@@ -22,6 +22,21 @@ export interface BoardBlock extends Position {
   iceCount: number;
   hasKey: boolean;
   axisLock: AxisLock;
+  waveIndex?: number;
+}
+
+export interface WaveQueueState {
+  initialTotalCells: number;
+  queueRemainingBlocks: number;
+  queueRemainingCells: number;
+  onBoardBlocks: number;
+  onBoardCells: number;
+  totalSpawnedCount: number;
+  nextPreview: Array<Omit<QueuedBlock, 'waveIndex'>>;
+  exact1to1Verified: boolean;
+}
+
+export interface BoardBlock extends QueuedBlock, Position {
   draining?: boolean;
 }
 
@@ -69,9 +84,14 @@ export type SimEvent =
       path: Position[]; slideSec: number;
     }
   | {
-      type: 'sand_drain'; blockId: string; gateId: string; color: AlchemyColor; slotIndex: number;
+      type: 'sand_drain'; merged?: boolean; blockId: string; gateId: string; color: AlchemyColor; slotIndex: number;
       cells: Position[]; cellsLocal: CellOffset[]; ammo: number; hasKey: boolean; axisLock: AxisLock;
       path: Position[]; exitSide: GateSide; exitVector: CellOffset; slideSec: number; suctionSec: number;
+    }
+  | {
+      type: 'block_spawned'; blockId: string; color: AlchemyColor; r: number; c: number;
+      cells: CellOffset[]; ammo: number; hasKey: boolean; iceCount: number; axisLock: AxisLock;
+      queueRemainingBlocks: number; queueRemainingCells: number;
     }
   | { type: 'cannon_charged'; slotIndex: number; color: AlchemyColor }
   | ({ type: 'cannon_fire'; slotIndex: number; combo: number } & VoxelHit)
@@ -86,13 +106,16 @@ export type SimEvent =
 export interface LevelDef {
   level: number;
   name: string;
-  sculptureTheme: 'corgi' | 'cupcake' | 'sundae' | 'pineapple' | 'cake' | 'duck' | 'dino' | 'luckycat';
+  sculptureTheme: 'corgi' | 'cupcake' | 'sundae' | 'pineapple' | 'icecream' | 'penguin' | 'mushroom'
+    | 'cake' | 'teapot' | 'duck' | 'owl' | 'boba' | 'fox' | 'cactus' | 'train' | 'carousel'
+    | 'dino' | 'rocket' | 'castle' | 'luckycat';
   bounds3d: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
   fireInterval: number;
   rows: number;
   cols: number;
   maxSlots: number;
   blocks: Array<Omit<BoardBlock, 'draining'>>;
+  spawnQueue: QueuedBlock[];
   gates: BoardGate[];
   golemVoxels: Array<Omit<GolemVoxel, 'alive' | 'hp'>>;
   tutorialHint?: { blockId: string; gateId: string };
@@ -115,6 +138,8 @@ export interface CoreState {
   score: number;
   moves: number;
   initialBlockCount: number;
+  initialTotalCells: number;
+  totalSpawnedCount: number;
   hintsUsed: number;
   undosUsed: number;
   meltsUsed: number;
@@ -128,6 +153,7 @@ export interface CoreState {
   cols: number;
   maxSlots: number;
   blocks: BoardBlock[];
+  spawnQueue: QueuedBlock[];
   gates: BoardGate[];
   cannons: Array<CannonSlot | null>;
   golemVoxels: GolemVoxel[];

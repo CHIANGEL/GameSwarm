@@ -48,7 +48,10 @@ export class ProceduralAudio {
   private resumeFailed = false;
   private readonly log: AudioLogEntry[] = [];
   private next = 0;
-  private readonly lastPlayMs = { slide: -Infinity, cannon_shot: -Infinity, voxel_shatter: -Infinity };
+  private readonly lastPlayMs = {
+    slide: -Infinity, cannon_shot: -Infinity, voxel_shatter: -Infinity,
+    block_spawn: -Infinity, cannon_merge: -Infinity,
+  };
 
   getAudioLog(): AudioLogEntry[] {
     return this.log.slice(this.next).concat(this.log.slice(0, this.next)).map(entry => ({ ...entry }));
@@ -66,13 +69,16 @@ export class ProceduralAudio {
   // post-master gain before compression, including silent playback attempts.
   private level(sound: string, freqHz: number, peak: number, combo = 0, details?: SoundDetails): number {
     const timeMs = performance.now();
+    const muted = this.isMuted();
     // Share each sound's budget across cannons. Keep the shot and shatter
     // independent so a simultaneous hit can still play both layers.
-    if (sound === 'slide' || sound === 'cannon_shot' || sound === 'voxel_shatter') {
-      if (timeMs - this.lastPlayMs[sound] < MIN_SPACING_MS) return 0;
+    // Silent wave events are logged without spending the next audible pop.
+    if (sound === 'slide' || sound === 'cannon_shot' || sound === 'voxel_shatter'
+        || (!muted && (sound === 'block_spawn' || sound === 'cannon_merge'))) {
+      const spacing = sound === 'block_spawn' ? 60 : sound === 'cannon_merge' ? 80 : MIN_SPACING_MS;
+      if (timeMs - this.lastPlayMs[sound] < spacing) return 0;
       this.lastPlayMs[sound] = timeMs;
     }
-    const muted = this.isMuted();
     const gain = !this.ctx || this.ctx.state === 'closed' || muted || this.resumeFailed ? 0 : peak;
     this.log[this.next] = { timeMs, sound, freqHz, combo, gain: gain * MASTER_LEVEL, muted, ...details };
     this.next = (this.next + 1) % LOG_CAPACITY;
@@ -255,6 +261,23 @@ export class ProceduralAudio {
     this.bubble(245, gain * 0.39, 0.064);
   }
 
+  playBlockSpawn(cells = 3): void {
+    // A heavier piece lands slightly lower. Keep the knock shorter than the note.
+    const hz = 300 - 6 * (Math.max(1, Math.min(6, cells)) - 3);
+    const gain = this.level('block_spawn', hz, 0.18, 0, { count: cells });
+    if (!gain) return;
+    this.noise(950, 360, 0.022, gain * 0.14);
+    this.tone(hz, 0.07, gain * 0.68, { bendHz: 440, endHz: 460, attack: 0.002, hold: 0.013 });
+    this.tone(460, 0.042, gain * 0.18, { wave: 'triangle', delay: 0.026, attack: 0.002 });
+  }
+
+  playCannonMerge(addedAmmo = 3): void {
+    const gain = this.level('cannon_merge', 560, 0.24, 0, { count: addedAmmo, accentHz: 880 });
+    if (!gain) return;
+    this.tone(560, 0.11, gain * 0.73, { bendHz: 875, endHz: 880, attack: 0.003, hold: 0.023 });
+    this.tone(1120, 0.095, gain * 0.27, { bendHz: 1760, delay: 0.015, hold: 0.012 });
+  }
+
   playSandPour(durationSec = 0.32): void {
     const gain = this.level('sand_pour', NOTES[0], 0.22);
     if (!gain) return;
@@ -278,7 +301,7 @@ export class ProceduralAudio {
   playCannonShot(combo = 1): void {
     const hz = shotNote(combo);
     // Preserve the classic 1-30 three-stage ascent, then cycle phrases every 10 hits
-    // so 400-520 voxel demolitions stay musically varied instead of locking on chime.
+    // so long volleys stay musically varied instead of locking on chime.
     const phase = combo <= 10 ? 0 : combo <= 20 ? 1 : combo <= 30 ? 2 : Math.floor((combo - 1) / 10) % 3;
     const timbre = phase === 0 ? 'marimba' : phase === 1 ? 'bell' : 'chime';
     const sparkle = timbre === 'chime' || (timbre === 'bell' && combo % 4 === 0);

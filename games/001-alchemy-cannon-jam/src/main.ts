@@ -1,9 +1,10 @@
 import { HapticsEngine, type HapticEventName } from './audio/haptics';
 import { ProceduralAudio } from './audio/synth';
+import { slotForColor } from './core/rules';
 import { GameSimulation, railTemporarilyFull } from './core/simulation';
 import type { BoardBlock, Position, SimEvent } from './core/types';
 import { attachDebugBridge, type GameTelemetry } from './debug/debugBridge';
-import { CanvasRenderer, type TutorialView } from './render/canvasRenderer';
+import { CanvasRenderer, MECHANIC_TOAST_SEC, type TutorialView } from './render/canvasRenderer';
 
 const sessionStart = performance.now();
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -11,7 +12,7 @@ const sim = new GameSimulation();
 const audio = new ProceduralAudio();
 const haptics = new HapticsEngine();
 let state = sim.getState();
-const tutorialKey = 'juicy-critter-jam:tutorial_v4_done';
+const tutorialKey = 'juicy-critter-jam:tutorial_v5_done';
 const seen = new Set<string>();
 function flagged(key: string) {
   try { if (localStorage.getItem(key) === '1') seen.add(key); } catch { /* In-memory fallback. */ }
@@ -45,23 +46,16 @@ function tutorialStep(step: TutorialView['step']) {
 
 function startTutorial() {
   tutorialStep(state.level === 1 && !completed ? 1 : 0);
-  const fresh = (name: string, present: boolean) => {
-    const key = 'juicy-critter-jam:v4_seen_' + name;
-    if (!present || flagged(key)) return false;
+  const showOnce = (name: string, message: string) => {
+    const key = 'juicy-critter-jam:v5_seen_' + name;
+    if (flagged(key)) return;
     flag(key);
-    return true;
+    tutorial.mechanicToast = message;
   };
-  const key = fresh('key', state.blocks.some(b => b.hasKey) || state.gates.some(g => g.locked));
-  const rail = fresh('rail', state.blocks.some(b => b.axisLock !== null));
-  // Lv8 is still an ice board. Preview the upcoming key without consuming
-  // the first real key encounter, which shares a board with rails in Lv11.
-  if (key && rail) tutorial.mechanicToast = 'KEY UNLOCKS GATE · ARROWS SLIDE 1-WAY!';
-  else if (key) tutorial.mechanicToast = 'SLIDE KEY BLOCK OUT TO UNLOCK GATE!';
-  else if (rail) tutorial.mechanicToast = 'SLIDE ALONG THE RAIL ARROWS!';
-  else if (fresh('preview', state.level === 8 && !flagged('juicy-critter-jam:v4_seen_key')))
-    tutorial.mechanicToast = 'COMING UP · SLIDE KEY OUT TO UNLOCK GATE!';
-  else if (fresh('ice', state.blocks.some(b => b.iceCount > 0)))
-    tutorial.mechanicToast = 'MELT ICE BY CLEARING NEARBY BLOCKS!';
+  // Jumping ahead in level select must not consume the earlier lessons.
+  if (state.blocks.some(b => b.axisLock)) showOnce('rail', 'SLIDE ALONG ARROWS! 5TH COLOR: GRAPE FOX!');
+  else if (state.blocks.some(b => b.hasKey)) showOnce('key', 'SLIDE KEY BLOCK OUT TO UNLOCK GATE!');
+  else if (state.blocks.some(b => b.iceCount)) showOnce('ice', 'CLEAR BLOCKS TO THAW ICE COUNTDOWN!');
 }
 
 function finishTutorial(skip: boolean) {
@@ -75,7 +69,8 @@ function finishTutorial(skip: boolean) {
 
 function updateTutorial(events: SimEvent[], dt: number) {
   tutorial.age += dt;
-  if (tutorial.age >= 3.8 || state.moves || state.meltsUsed) tutorial.mechanicToast = null;
+  // 60 capped updates of 0.05 s can sum to just below three seconds.
+  if (tutorial.age + 1e-9 >= MECHANIC_TOAST_SEC || state.moves || state.meltsUsed) tutorial.mechanicToast = null;
   if (tutorial.age >= 1.4) tutorial.celebrate = false;
   if (!tutorial.step) return;
   if (state.status === 'won') return finishTutorial(false);
@@ -130,9 +125,13 @@ function getTelemetry(): GameTelemetry {
   };
 }
 
-function playEvents(events: SimEvent[], tap: boolean, pours: number) {
-  if (!events.length && !tap && !pours) return;
+function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnType<CanvasRenderer['update']>) {
+  if (!events.length && !tap && !pours && !spawns.length) return;
   const pulses: HapticEventName[] = [];
+  for (const ev of spawns) {
+    pulses.push('spawn');
+    audio.playBlockSpawn(ev.ammo);
+  }
   let combo = state.combo, melts = 0, unlock = false, poured = false, ready = false, warning = false;
   for (const ev of events) {
     if (firstRewardSec === null && (ev.type === 'sand_drain' || ev.type === 'voxel_shatter')) {
@@ -141,7 +140,13 @@ function playEvents(events: SimEvent[], tap: boolean, pours: number) {
     switch (ev.type) {
       case 'block_moved':
       case 'sand_drain':
-        if (ev.type === 'sand_drain') poured = true;
+        if (ev.type === 'sand_drain') {
+          poured = true;
+          if (ev.merged) {
+            pulses.push('merge');
+            audio.playCannonMerge(ev.ammo);
+          }
+        }
         if (ev.slideSec > 0) { pulses.push('slide'); audio.playSlide(); }
         break;
       case 'cannon_charged': ready = true; break;
@@ -225,13 +230,13 @@ function syncSimulation(dt = 0, reset = false, tap = false, viaDrag = false) {
   if (reset) {
     renderer.reset(state);
     if (!tap) startTutorial();
-    else if (tutorial.step && state.blocks.length === state.initialBlockCount) tutorialStep(1);
+    else if (tutorial.step && state.remainingVoxels === state.totalVoxels && state.cannons.every(c => !c)) tutorialStep(1);
   }
   if (reset || state.status !== 'playing' || renderer.selecting) spin = 0;
   if (state.status !== 'playing' && (renderer.drag || press?.turn)) release();
   updateTutorial(events, dt);
-  const pours = renderer.update(state, dt, events);
-  playEvents(events, tap, pours);
+  const effects = renderer.update(state, dt, events);
+  playEvents(events, tap, effects);
 }
 
 function redraw(reset = false) {
@@ -242,6 +247,7 @@ function redraw(reset = false) {
 function loadLevel(level: number) {
   release();
   fastForward = false;
+  haptics.resetCombo();
   sim.reset(level);
   redraw(true);
 }
@@ -283,9 +289,9 @@ function action(id: string) {
       else actions.dragMissteps++;
     }
     if (!result.accepted) {
-      if (id.startsWith('tap_block:') && railTemporarilyFull(state) && sim.findDrainPath(id.slice('tap_block:'.length))) {
-        renderer.waitForSlot();
-        haptics.trigger('warn');
+      if (id.startsWith('tap_block:')) {
+        const block = state.blocks.find(b => b.id === id.slice('tap_block:'.length));
+        if (block && sim.findDrainPath(block.id)) warnIfFull(block);
       }
       return;
     }
@@ -299,6 +305,12 @@ function action(id: string) {
     return syncSimulation(0, id === 'tool:undo', true, id.startsWith('slide:') || id.startsWith('drain:'));
   }
   syncSimulation();
+}
+
+function warnIfFull(block: BoardBlock) {
+  if (!railTemporarilyFull(state, block.color)) return;
+  renderer.waitForSlot(block.color);
+  haptics.trigger('warn');
 }
 
 function isOutsideViewport(x: number, y: number, rect: DOMRect): boolean {
@@ -370,6 +382,7 @@ canvas.addEventListener('pointerdown', e => {
   const block = button ? undefined : renderer.blockAt(x, y);
   const turning = !button && !block && onStage(x, y);
   if (button && !renderer.enabled(button.id)) return;
+  // Only bind a press to what was visible on down. A later spawn cannot claim its release.
   if (!button && !turning && (!block || block.draining)) return;
   if (block?.iceCount) {
     renderer.knock(block);
@@ -437,12 +450,16 @@ function dragTo(p: Press, { x, y, outside }: ReturnType<typeof pointerPosition>)
     drag[axis] = anchor[axis];
   }
 
-  const gate = state.cannons.includes(null) && sim.findMatchingGateAt(block, anchor.r, anchor.c);
+  const gate = sim.findMatchingGateAt(block, anchor.r, anchor.c);
+  drag.blocked = false;
   if (!gate) return;
   const entered = anchor.r !== block.r || anchor.c !== block.c;
   const outward = { left: -dx, right: dx, top: -dy, bottom: dy }[gate.side];
   const across = gate.side === 'top' || gate.side === 'bottom' ? col - anchor.c : row - anchor.r;
-  if (entered || (outward >= 10 && Math.abs(across) <= 0.6)) drag.readyGateId = gate.id;
+  if (entered || (outward >= 10 && Math.abs(across) <= 0.6)) {
+    if (slotForColor(state, block.color) >= 0) drag.readyGateId = gate.id;
+    else drag.blocked = true;
+  }
 }
 
 function misstep() {
@@ -484,11 +501,13 @@ canvas.addEventListener('pointerup', e => {
   dragTo(press, pos);
   const { button, block, anchor, moved } = press;
   const ready = renderer.drag?.readyGateId;
+  const blocked = renderer.drag?.blocked;
   const { x, y } = pos;
   release();
   if (button) {
     if (renderer.controlAt(x, y)?.id === button && renderer.enabled(button)) action(button);
   } else if (block) {
+    if (blocked) warnIfFull(block);
     if (!moved) action('tap_block:' + block.id);
     else if (ready && block.r === anchor.r && block.c === anchor.c) action('drain:' + block.id + ':' + ready + ':drag');
     else if (block.r !== anchor.r || block.c !== anchor.c) action('slide:' + block.id + ':' + anchor.r + ':' + anchor.c);

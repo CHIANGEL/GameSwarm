@@ -1,4 +1,4 @@
-export type ThemeColorKey = 'red' | 'green' | 'blue' | 'amber';
+export type ThemeColorKey = 'red' | 'green' | 'blue' | 'amber' | 'purple';
 
 export interface AlchemyPalette {
   main: string;
@@ -6,7 +6,7 @@ export interface AlchemyPalette {
   dark: string;
   deep: string;
   glow: string;
-  rune: 'diamond' | 'leaf' | 'droplet' | 'star';
+  rune: 'diamond' | 'leaf' | 'droplet' | 'star' | 'grape';
 }
 
 export const WOOD = ['#F3D3A6', '#E0B078', '#C48A52', '#8E5A31'] as const;
@@ -44,5 +44,9 @@ export const ALCHEMY_PALETTE: Record<ThemeColorKey, AlchemyPalette> = {
   amber: {
     main: '#F59E0B', light: '#FDE68A', dark: '#D97706', deep: '#92400E',
     glow: 'rgba(245, 158, 11, 0.55)', rune: 'star',
+  },
+  purple: {
+    main: '#9B5DE5', light: '#D8B4FE', dark: '#7C3AED', deep: '#4C1D95',
+    glow: 'rgba(155, 93, 229, 0.58)', rune: 'grape',
   },
 };

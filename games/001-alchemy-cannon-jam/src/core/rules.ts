@@ -1,6 +1,6 @@
-import { findSlidePath } from './board';
+import { findSlidePath, nextSpawn } from './board';
 import { OPEN_FACES, viewAt, VoxelGrid } from './voxelGrid';
-import type { AlchemyColor, CannonSlot, CellOffset, CoreState, GateSide, GolemVoxel, LevelDef, MoveRequest, SimEvent } from './types';
+import type { AlchemyColor, BoardGate, CannonSlot, CellOffset, CoreState, GateSide, GolemVoxel, LevelDef, MoveRequest, QueuedBlock, SimEvent } from './types';
 
 const CHARGE = 0.32;
 const SUCTION = 0.085;
@@ -11,8 +11,24 @@ const EXIT_VECTORS: Record<GateSide, CellOffset> = {
 const EPSILON = 1e-9;
 const COMBO_IDLE_SECONDS = 3.5;
 
-function emptyCounts(): Record<AlchemyColor, number> {
-  return { red: 0, green: 0, blue: 0, amber: 0 };
+export const COLORS: readonly AlchemyColor[] = ['red', 'green', 'blue', 'amber', 'purple'];
+
+/** A same-color slot always takes priority, including on a full rail. */
+export function slotForColor(s: Readonly<CoreState>, color: AlchemyColor) {
+  const match = s.cannons.findIndex(c => c?.color === color);
+  return match >= 0 ? match : s.cannons.indexOf(null);
+}
+
+export function cellCount(blocks: readonly QueuedBlock[]) {
+  return blocks.reduce((n, b) => n + b.cells.length, 0);
+}
+
+function clonePiece<T extends QueuedBlock>(b: T): T {
+  return { ...b, cells: b.cells.map(cell => ({ ...cell })) };
+}
+
+export function emptyCounts(): Record<AlchemyColor, number> {
+  return { red: 0, green: 0, blue: 0, amber: 0, purple: 0 };
 }
 
 const TAU = Math.PI * 2;
@@ -26,7 +42,8 @@ function normalizeAngle(angle: number) {
 export function copyState(s: CoreState, copyShapes = false, shareVoxels = false): CoreState {
   return {
     ...s,
-    blocks: s.blocks.map(b => ({ ...b, cells: copyShapes ? b.cells.map(cell => ({ ...cell })) : b.cells })),
+    blocks: copyShapes ? s.blocks.map(clonePiece) : s.blocks.map(b => ({ ...b })),
+    spawnQueue: copyShapes ? s.spawnQueue.map(clonePiece) : s.spawnQueue.slice(),
     gates: s.gates.map(g => ({ ...g })),
     cannons: s.cannons.map(c => c && { ...c }),
     golemVoxels: shareVoxels ? s.golemVoxels.slice() : s.golemVoxels.map(v => ({ ...v })),
@@ -59,8 +76,8 @@ export class Engine {
       this.warned = source.warned;
       this.masks = source.masks.slice();
       this.occluded = new Set(source.occluded);
-      const { red, green, blue, amber } = source.exposedIndices;
-      this.exposedIndices = { red: red.slice(), green: green.slice(), blue: blue.slice(), amber: amber.slice() };
+      const { red, green, blue, amber, purple } = source.exposedIndices;
+      this.exposedIndices = { red: red.slice(), green: green.slice(), blue: blue.slice(), amber: amber.slice(), purple: purple.slice() };
       this.facing.set(source.facing);
       return;
     }
@@ -69,7 +86,7 @@ export class Engine {
     this.shattered = voxels.map(v => ({ ...v, alive: false, hp: 0 }));
     this.masks = new Uint8Array(voxels.length);
     this.occluded = new Set();
-    this.exposedIndices = { red: [], blue: [], green: [], amber: [] };
+    this.exposedIndices = { red: [], blue: [], green: [], amber: [], purple: [] };
     state.exposedColorCounts = emptyCounts();
     for (let i = 0; i < voxels.length; i++) {
       if (!voxels[i].alive) continue;
@@ -84,7 +101,7 @@ export class Engine {
   }
 
   static start(def: LevelDef, maxLevels: number, events?: SimEvent[]) {
-    const { level, name, rows, cols, maxSlots, blocks, gates, golemVoxels, tools } = def;
+    const { level, name, rows, cols, maxSlots, blocks, spawnQueue, gates, golemVoxels, tools } = def;
     return new Engine({
       sculptureTheme: def.sculptureTheme, bounds3d: { ...def.bounds3d }, fireInterval: def.fireInterval,
       turntableAngle: 0, autoRotate: true, autoRotateSpeed: Math.PI / 9, autoRotateResumeIn: 0,
@@ -93,7 +110,8 @@ export class Engine {
       score: 0, moves: 0, combo: 0, elapsedSec: 0, rows, cols, maxSlots,
       initialBlockCount: blocks.length, hintsUsed: 0, undosUsed: 0, meltsUsed: 0,
       maxCombo: 0, idleSinceHitSec: 0, efficiencyBonus: 0, starsEarned: 0,
-      blocks: blocks.map(b => ({ ...b, cells: b.cells.map(cell => ({ ...cell })) })),
+      blocks: blocks.map(clonePiece), spawnQueue: spawnQueue.map(clonePiece),
+      initialTotalCells: cellCount(blocks) + cellCount(spawnQueue), totalSpawnedCount: 0,
       gates: gates.map(g => ({ ...g })),
       cannons: Array(maxSlots).fill(null),
       golemVoxels: golemVoxels.map(v => ({ ...v, alive: true, hp: 1 })),
@@ -110,8 +128,8 @@ export class Engine {
   /** Free-turn volleys pop the most recently revealed matching target. Two
    * identical sets of survivors can therefore still have different futures. */
   exposureOrderKey() {
-    const { red, green, blue, amber } = this.exposedIndices;
-    return [red, green, blue, amber, [...this.occluded]].join('/');
+    const { red, green, blue, amber, purple } = this.exposedIndices;
+    return [red, green, blue, amber, purple, [...this.occluded]].join('/');
   }
 
   private expose(i: number) {
@@ -148,7 +166,7 @@ export class Engine {
   private refreshFacing() {
     const s = this.state, voxels = s.golemVoxels, view = viewAt(s.turntableAngle);
     const counts = s.frontFacingColorCounts;
-    counts.red = counts.green = counts.blue = counts.amber = 0;
+    counts.red = counts.green = counts.blue = counts.amber = counts.purple = 0;
     for (let i = 0; i < voxels.length; i++) {
       const mask = this.masks[i];
       const visible = mask && !this.occluded.has(i) && this.grid.isFrontFacing(voxels[i], mask, view, voxels);
@@ -168,6 +186,8 @@ export class Engine {
     const index = s.blocks.findIndex(b => b.id === blockId);
     const block = s.blocks[index];
     const { color, r, c, ammo } = block;
+    const slotIndex = gateId ? slotForColor(s, color) : -1;
+    if (gateId && slotIndex < 0) throw new Error('Cannot load a full rail');
     // Search branches already know the distance and never render a path.
     if (this.events || distance === undefined) {
       path ??= findSlidePath(s, block, targetR, targetC)!;
@@ -186,17 +206,23 @@ export class Engine {
     }
     if (!gateId) return;
 
-    const slotIndex = s.cannons.indexOf(null);
+    const existing = s.cannons[slotIndex];
+    const exit = s.gates.find(g => g.id === gateId)!;
     s.blocks.splice(index, 1);
-    s.cannons[slotIndex] = {
-      id: 'cannon-' + blockId, slotIndex, color, ammo, maxAmmo: ammo,
-      fireCooldown: 0, state: 'charging', chargeProgress: 0, sourceGateId: gateId, lastTargetVoxelId: null,
-      chargeDuration: Math.max(CHARGE, slideSec + SUCTION),
-    };
+    if (existing) {
+      existing.ammo += ammo;
+      existing.maxAmmo += ammo;
+    } else {
+      s.cannons[slotIndex] = {
+        id: 'cannon-' + blockId, slotIndex, color, ammo, maxAmmo: ammo,
+        fireCooldown: 0, state: 'charging', chargeProgress: 0, sourceGateId: gateId, lastTargetVoxelId: null,
+        chargeDuration: Math.max(CHARGE, slideSec + SUCTION),
+      };
+    }
     if (this.events && path) {
-      const exitSide = s.gates.find(g => g.id === gateId)!.side;
+      const exitSide = exit.side;
       this.events.push({
-        type: 'sand_drain', blockId, gateId, color, slotIndex,
+        type: 'sand_drain', merged: !!existing, blockId, gateId, color, slotIndex,
         cells: block.cells.map(({ dr, dc }) => ({ r: targetR + dr, c: targetC + dc })),
         cellsLocal: block.cells.map(cell => ({ ...cell })), ammo, hasKey: block.hasKey, axisLock: block.axisLock,
         path, exitSide, exitVector: { ...EXIT_VECTORS[exitSide] }, slideSec, suctionSec: SUCTION,
@@ -212,6 +238,28 @@ export class Engine {
         if (!gate.locked) continue;
         gate.locked = false;
         this.events?.push({ type: 'gate_unlock', gateId: gate.id });
+      }
+    }
+    this.replenish(exit);
+  }
+
+  private replenish(exit: BoardGate) {
+    const s = this.state;
+    let area = cellCount(s.blocks);
+    for (let n = 0; n < 3 && s.spawnQueue.length && area < s.rows * s.cols * 0.78; n++) {
+      const placement = nextSpawn(s, exit);
+      if (!placement) break;
+      const { index, block } = placement;
+      s.spawnQueue.splice(index, 1);
+      s.blocks.push(block);
+      s.totalSpawnedCount++;
+      area += block.cells.length;
+      if (this.events) {
+        const { id: blockId, color, r, c, cells, ammo, hasKey, iceCount, axisLock } = clonePiece(block);
+        this.events.push({
+          type: 'block_spawned', blockId, color, r, c, cells, ammo, hasKey, iceCount, axisLock,
+          queueRemainingBlocks: s.spawnQueue.length, queueRemainingCells: cellCount(s.spawnQueue),
+        });
       }
     }
   }
@@ -289,7 +337,7 @@ export class Engine {
 
   private win() {
     const s = this.state;
-    const par = s.initialBlockCount + 2;
+    const par = s.initialBlockCount + s.totalSpawnedCount + 2;
     const assists = s.hintsUsed + s.undosUsed;
     s.status = 'won';
     s.starsEarned = assists === 0 && s.moves <= par ? 3

@@ -117,3 +117,62 @@ export function smartSlide(state: CoreState, block: BoardBlock): Position | null
   }
   return target;
 }
+
+/** Removing a piece can only widen the other paths, melt ice or unlock a gate.
+ * So if any drain order clears this placement without nudges, greedy removal
+ * also does. Check the whole board to avoid filling the last escape two moves
+ * down the line. Temporary rail occupancy is independent of this geometry. */
+export function canDrainBoard(board: Board): boolean {
+  const blocks = board.blocks.slice();
+  const test = { ...board, blocks };
+  let removed = 0;
+  while (blocks.length) {
+    const index = blocks.findIndex(b => {
+      if (b.iceCount > removed) return false;
+      const active = b.iceCount ? { ...b, iceCount: 0 } : b;
+      return reachable(test, active).some(p => matchingGate(test, active, p.r, p.c));
+    });
+    if (index < 0) return false;
+    if (blocks[index].hasKey) test.gates = test.gates.map(g => ({ ...g, locked: false }));
+    blocks.splice(index, 1);
+    removed++;
+  }
+  return true;
+}
+
+/** Stable ties use row-major order. An unsafe fit cannot skip a safe one
+ * for the same preview piece, even if the latter scores much lower. */
+export function nextSpawn(s: CoreState, exit: BoardGate) {
+  const { rows, cols, blocks, spawnQueue } = s;
+  const stride = cols + 2;
+  const occupied = new Uint8Array((rows + 2) * stride).fill(1);
+  for (let r = 1; r <= rows; r++) occupied.fill(0, r * stride + 1, r * stride + 1 + cols);
+  for (const b of blocks) {
+    for (const { dr, dc } of b.cells) occupied[(b.r + dr + 1) * stride + b.c + dc + 1] = 1;
+  }
+  for (let i = 0; i < Math.min(spawnQueue.length, 3); i++) {
+    const piece = spawnQueue[i];
+    const height = 1 + Math.max(...piece.cells.map(p => p.dr));
+    const width = 1 + Math.max(...piece.cells.map(p => p.dc));
+    const options = [];
+    for (let r = 0; r <= rows - height; r++) {
+      anchor: for (let c = 0; c <= cols - width; c++) {
+        let score = 0;
+        for (const { dr, dc } of piece.cells) {
+          const y = r + dr, x = c + dc, k = (y + 1) * stride + x + 1;
+          if (occupied[k]) continue anchor;
+          const distance = exit.side === 'top' ? y : exit.side === 'bottom' ? rows - 1 - y
+            : exit.side === 'left' ? x : cols - 1 - x;
+          score += distance + occupied[k - 1] + occupied[k + 1] + occupied[k - stride] + occupied[k + stride];
+        }
+        options.push({ r, c, score });
+      }
+    }
+    options.sort((a, b) => b.score - a.score);
+    for (const { r, c } of options) {
+      const block = { ...piece, r, c };
+      if (canDrainBoard({ ...s, blocks: [...blocks, block] })) return { index: i, block };
+    }
+  }
+  return null;
+}

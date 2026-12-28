@@ -19,6 +19,8 @@ export interface CrystalTileOptions {
 export interface CannonOptions {
   chargeProgress?: number;
   recoil?: number;
+  /** Remaining merge animation, from 1 at impact to 0 at rest. */
+  mergePulse?: number;
   ammo?: number;
   state?: 'charging' | 'firing' | 'waiting';
   crowded?: boolean;
@@ -121,6 +123,8 @@ const marks: Record<string, number[][]> = {
   '8': [[2,6, 0,4, 0,2, 2,0, 6,0, 8,2, 8,4, 6,6, 2,6, 0,8, 0,10, 2,12, 6,12, 8,10, 8,8, 6,6]],
   '9': [[1,12, 4,12, 8,7, 8,2, 6,0, 2,0, 0,2, 0,5, 2,7, 5,7, 8,5]],
   '+': [[0,6, 8,6], [4,2, 4,10]],
+  '=': [[0,3.5, 8,3.5], [0,8.5, 8,8.5]],
+  '&': [[8,12, 1,4, 1,2, 3,0, 5,0, 7,2, 7,3, 0,9, 0,10, 2,12, 4,12, 8,7]],
   '%': [[0,12, 8,0], [0,1, 0.35,1.5], [7.65,10.5, 8,11]],
   '°': [[3,0, 5,0, 6,1, 6,3, 5,4, 3,4, 2,3, 2,1, 3,0]],
   '±': [[0,4, 8,4], [4,0, 4,8], [0,12, 8,12]],
@@ -266,6 +270,26 @@ export function drawAlchemyRune(ctx: Ctx, colorKey: ThemeColorKey, cx: number, c
       shape(ctx, 'M-22 -3 Q-21 -16 -9 -19', null, '#FFFFDE', 5.6);
       sparkle(ctx, 12, 9, 12);
       break;
+    case 'purple': {
+      // Bottom berry first so the three scallops along the crown stay distinct.
+      const skin = ramp(ctx, -7, -14, 6, 15, '#F6D5FF', p.main, '#6824BC');
+      for (let row = 2; row >= 0; row--) {
+        for (let col = 0; col < 3 - row; col++) {
+          ctx.save();
+          ctx.translate((col - 1 + row / 2) * 29, -13 + row * 23);
+          disc(ctx, 0, 0, 15.6, skin, p.deep, 3.6);
+          shape(ctx, 'M-10 -2 Q-9 -9 -2 -10', null, '#FFF9FF', 4.3);
+          shape(ctx, 'M4 10 Q10 8 10 3', null, '#E0ABFF', 2.1);
+          ctx.restore();
+        }
+      }
+      shape(ctx, 'M0 -24 Q-2 -39 -14 -43', null, '#355921', 7);
+      shape(ctx, 'M0 -24 Q-2 -39 -14 -43', null, '#98D937', 3);
+      shape(ctx, 'M-1 -30 Q6 -51 32 -45 Q25 -43 29 -37 Q18 -23 -1 -30Z',
+        ramp(ctx, 8, -47, 17, -26, '#DBFF76', '#45B43D'), '#315925', 3.7);
+      shape(ctx, 'M1 -31 Q8 -36 19 -39', null, '#F3FFB1', 2.3);
+      break;
+    }
   }
   ctx.restore();
 }
@@ -340,6 +364,65 @@ export function drawCrystalTile(ctx: Ctx, x: number, y: number, size: number,
   }
   if (opts.showRune !== false) drawAlchemyRune(ctx, colorKey, 50, 49, 61);
   ctx.restore();
+}
+
+/** The NEXT strip uses the actual cell offsets, including gaps and nonzero anchors. */
+export function drawPolyominoPreview(
+  ctx: Ctx, x: number, y: number, w: number, h: number, color: ThemeColorKey,
+  cells: ReadonlyArray<{ dr: number; dc: number }>,
+  opts?: { hasKey?: boolean; iceCount?: number; axisLock?: 'horizontal' | 'vertical' | null; showCount?: boolean },
+): void {
+  if (!cells.length || w <= 0 || h <= 0) return;
+  let top = Infinity, left = Infinity, bottom = -Infinity, right = -Infinity;
+  for (const cell of cells) {
+    top = Math.min(top, cell.dr);
+    bottom = Math.max(bottom, cell.dr);
+    left = Math.min(left, cell.dc);
+    right = Math.max(right, cell.dc);
+  }
+  const cols = right - left + 1, rows = bottom - top + 1;
+  const frost = (opts?.iceCount ?? 0) > 0;
+  const badges = Number(!!opts?.hasKey) + Number(frost) + Number(!!opts?.axisLock);
+  const pad = Math.min(w, h) * 0.065;
+  const r = Math.min(6.5, h * 0.235, w * 0.16);
+  const br = badges ? Math.min(r, w * 0.12, h / (2.2 * badges)) : 0;
+  const margin = Math.max(pad, br * 2.1, opts?.showCount ? r * 1.62 : 0);
+  const step = Math.min((w - margin * 2) / cols, (h - pad * 2) / rows);
+  const x0 = x + (w - cols * step) / 2, y0 = y + (h - rows * step) / 2;
+  const p = ALCHEMY_PALETTE[color];
+  ctx.save();
+  ctx.lineJoin = ctx.lineCap = 'round';
+  const jelly = ramp(ctx, 0, 0, 0, step, p.light, p.main, p.dark);
+  for (const cell of cells) {
+    ctx.save();
+    ctx.translate(x0 + (cell.dc - left) * step, y0 + (cell.dr - top) * step);
+    panel(ctx, 0.06 * step, 0.06 * step, step * 0.88, step * 0.88, step * 0.22,
+      jelly, p.deep, Math.min(1.4, step * 0.12));
+    panel(ctx, step * 0.17, step * 0.16, step * 0.45, step * 0.13, step * 0.07, '#FFFFFFD9');
+    ctx.restore();
+  }
+  if (badges) {
+    ctx.translate(x + br * 1.06, y + br * 1.06);
+    ctx.scale(br, br);
+    if (opts?.hasKey) {
+      drawKeyBadge(ctx, 0, 0, 1);
+      ctx.translate(0, 2.1);
+    }
+    if (frost) {
+      disc(ctx, 0, 0, 0.93, '#68DAFF', '#166695', 0.14);
+      shape(ctx, 'M0 -.69V.69M-.6 -.35L.6 .35M-.6 .35L.6 -.35', null, white, 0.22);
+      ctx.translate(0, 2.1);
+    }
+    if (opts?.axisLock) {
+      if (opts.axisLock === 'vertical') ctx.rotate(Math.PI / 2);
+      disc(ctx, 0, 0, 0.93, inkSoft, ink, 0.14);
+      shape(ctx, 'M-.64 0H.64M-.32 -.32L-.64 0L-.32 .32M.32 -.32L.64 0L.32 .32', null, white, 0.23);
+    }
+  }
+  ctx.restore();
+  if (opts?.showCount) {
+    drawAlchemyLabel(ctx, String(cells.length), x + w - r, y + h - r, 1.56 * r, white, ink, 1.55 * r);
+  }
 }
 
 // Local coordinates span a 100-unit face. The two rims give a fracture depth.
@@ -632,11 +715,15 @@ export function drawGlassPipe(ctx: Ctx, points: readonly PipePoint[], width: num
 }
 
 function saucer(ctx: Ctx, p: AlchemyPalette): void {
-  oval(ctx, 0, 16, 32.5, 13.3, '#93471738');
+  ctx.save();
+  // The outer rim, including its stroke, spans 52 units on all five bases.
+  ctx.scale(52 / 64, 1);
+  oval(ctx, 0, 16, 32, 13.3, '#93471738');
   oval(ctx, 0, 13, 31.2, 14.8, ramp(ctx, -30, 13, 30, 13, p.dark, p.main, p.dark), ink, 1.6);
   oval(ctx, 0, 9.6, 31.2, 14.2, ramp(ctx, 0, -4, 0, 24, p.main, p.light, p.main), p.deep, 1.3);
   oval(ctx, 0, 8.8, 26.6, 11.4, ramp(ctx, 0, 5, 0, 21, p.deep, p.dark), p.dark);
   shape(ctx, 'M-28 12 Q-24 19 -10 20.8 M-6 21.3 L-3 21.5', null, '#FFFFFFAB', 1.5);
+  ctx.restore();
 }
 
 // The mouth of the spout is always at (0, 0) in this local frame. Breathing,
@@ -690,7 +777,7 @@ function blush(ctx: Ctx, x: number, y: number, puff: number, blushColor = '#FF8D
   }
 }
 
-function ears(ctx: Ctx, key: 'red' | 'amber', aim: number): void {
+function ears(ctx: Ctx, key: 'red' | 'amber' | 'purple', aim: number): void {
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side, 1);
@@ -698,6 +785,12 @@ function ears(ctx: Ctx, key: 'red' | 'amber', aim: number): void {
       shape(ctx, 'M6 -17 Q14 -28 20 -27 Q25 -26 21 -5Z',
         ramp(ctx, 11, -28, 18, -7, '#FFADAD', '#FF5465'), ink, 1.5);
       shape(ctx, 'M12 -18 Q18 -25 19 -23 Q21 -22 19 -13Z', '#FFB0BD', '#CC374F', 0.9);
+    } else if (key === 'purple') {
+      shape(ctx, 'M6 -16 Q11 -28 22 -33 Q25 -34 24 -20 L21 -5Z',
+        ramp(ctx, 10, -28, 20, -10, '#B976FB', '#8541D3'), ink, 1.55);
+      shape(ctx, 'M13 -26 Q18 -31 22 -32 Q24 -32 23 -22 L20 -25 L18 -23Z', '#4C1D95');
+      shape(ctx, 'M10 -16 Q14 -23 20 -25 Q21 -20 19 -11Z', '#FFF0D4', '#713184', 1);
+      shape(ctx, 'M14 -16 Q16 -21 19 -22 L17 -15Z', '#FFB49A');
     } else {
       // Fold the near ear away from the spout as it swings overhead.
       const fold = Math.max(0, Math.cos(aim) * side * 0.46 - Math.sin(aim) * 0.888) ** 10;
@@ -718,18 +811,19 @@ const COATS: Record<ThemeColorKey, [string, string, string]> = {
   green: ['#D5F986', '#8ED947', '#459B43'],
   blue: ['#ADDFFF', '#599FF6', '#3064CE'],
   amber: ['#FFF3AC', '#FFCA52', '#F79023'],
+  purple: ['#E7C8FF', '#A66AF0', '#7231C9'],
 };
 
 function critter(ctx: Ctx, key: ThemeColorKey, recoil: number, firing: boolean, aim: number): void {
-  if (key === 'red' || key === 'amber') ears(ctx, key, aim);
+  if (key === 'red' || key === 'amber' || key === 'purple') ears(ctx, key, aim);
   const coat = ctx.createRadialGradient(-8, -15, 1.4, -3, -7, 28);
   const [light, mid, shade] = COATS[key];
   coat.addColorStop(0, light);
   coat.addColorStop(0.68, mid);
   coat.addColorStop(1, shade);
-  const head = key === 'green'
-    ? 'M-22 -9 C-26 -23 -16 -31 -6 -21 Q0 -22 6 -21 C16 -31 26 -23 22 -9 C34 26 -34 26 -22 -9Z'
-    : 'M-24 1 C-24 -13 -14 -22 0 -22 C14 -22 24 -13 24 1 C24 23 -24 23 -24 1Z';
+  let head = 'M-24 1 C-24 -13 -14 -22 0 -22 C14 -22 24 -13 24 1 C24 23 -24 23 -24 1Z';
+  if (key === 'green') head = 'M-22 -9 C-26 -23 -16 -31 -6 -21 Q0 -22 6 -21 C16 -31 26 -23 22 -9 C34 26 -34 26 -22 -9Z';
+  if (key === 'purple') head = 'M-21 -5 C-19 -28 19 -28 21 -5 L26 -7 Q26 -2 22 1 L27 2 Q23 8 17 9 Q0 24 -17 9 Q-23 8 -27 2 L-22 1 Q-26 -2 -26 -7Z';
   shape(ctx, head, coat, ink, 1.55);
   shape(ctx, 'M-17 9 Q-4 19 12 12 Q-4 22 -17 9Z', '#FFFFFF31');
 
@@ -774,6 +868,16 @@ function critter(ctx: Ctx, key: ThemeColorKey, recoil: number, firing: boolean, 
       shape(ctx, 'M-4 3 Q-2 7 0 3 Q2 7 4 3 M0 3 V1', null, ink, 1.25);
       shape(ctx, 'M-2.8 -.5 Q0 -2.4 2.8 -.5 Q2 2 0 2.4 Q-2 2 -2.8 -.5Z', '#FC8493', '#AC5050', 0.9);
       break;
+    case 'purple':
+      shape(ctx, 'M-24 2 L-19 2 L-22 -3 Q-12 -2 -6 2 Q0 -2 6 2 Q12 -2 22 -3 L19 2 L24 2 Q18 8 15 8 Q0 21 -15 8 Q-18 8 -24 2Z',
+        ramp(ctx, 0, -2, 0, 15, '#FFFDF1', '#FFDEA9'));
+      blush(ctx, 15.8, 2.2, recoil, '#FF98AB');
+      eyes(ctx, 9.3, -5.4, 3.55);
+      shape(ctx, 'M-5 5 Q-2.5 9 0 5 Q2.5 9 5 5 M0 5 V3', null, ink, 1.4);
+      shape(ctx, 'M-3.5 1 C-4 -2 4 -2 3.5 1 Q0 7 -3.5 1Z', '#341735');
+      oval(ctx, -1.1, 0.4, 1.18, 0.62, white);
+      drawAlchemyRune(ctx, 'purple', 0, -17.5, 14);
+      break;
   }
   if (key !== 'green') {
     oval(ctx, -14.6, -12.2, 2.7, 1.13, '#FFFFFF9C', undefined, 1, -0.73);
@@ -787,6 +891,8 @@ export function drawAlchemyCannon(ctx: Ctx, cx: number, cy: number, scale: numbe
   const p = ALCHEMY_PALETTE[colorKey];
   const charge = clamp01(opts.chargeProgress ?? (opts.state === 'charging' ? 0 : 1));
   const recoil = clamp01(opts.recoil ?? 0);
+  const merge = clamp01(opts.mergePulse ?? 0);
+  const bounce = merge * Math.cos((1 - merge) * TAU * 1.4);
   const time = opts.pulseTime ?? 0;
   const breath = Math.sin(time * 3.2);
   const crowded = opts.state === 'waiting' && opts.crowded;
@@ -797,6 +903,21 @@ export function drawAlchemyCannon(ctx: Ctx, cx: number, cy: number, scale: numbe
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
   ctx.lineJoin = ctx.lineCap = 'round';
+  if (merge > 0) {
+    ctx.save();
+    ctx.globalAlpha *= merge;
+    const radius = 31 + 14 * (1 - merge);
+    const halo = ctx.createRadialGradient(0, -3, 14, 0, -3, radius + 6);
+    halo.addColorStop(0, p.glow);
+    halo.addColorStop(0.7, '#FFF2A4');
+    halo.addColorStop(1, '#FFBE3800');
+    disc(ctx, 0, -3, radius + 6, halo);
+    disc(ctx, 0, -3, radius, '#00000000', '#FFB329', 4);
+    stroke(ctx, '#FFFDEA', 2.2);
+    sparkle(ctx, -radius * 0.9, -radius * 0.44 - 3, 8);
+    sparkle(ctx, radius * 0.96, radius * 0.28 - 3, 6);
+    ctx.restore();
+  }
   saucer(ctx, p);
   ctx.save();
   ctx.rotate(angleRad + Math.PI / 2);
@@ -809,7 +930,8 @@ export function drawAlchemyCannon(ctx: Ctx, cx: number, cy: number, scale: numbe
   ctx.save();
   ctx.translate(0, 16);
   ctx.rotate(wobble * 0.065);
-  ctx.scale(1 + 0.14 * recoil - 0.014 * breath, 1 - 0.18 * recoil + 0.031 * breath);
+  ctx.scale(1 + 0.14 * recoil - 0.014 * breath + 0.12 * bounce,
+    1 - 0.18 * recoil + 0.031 * breath + 0.16 * bounce);
   ctx.translate(0, -16);
   critter(ctx, colorKey, recoil, firing, angleRad);
   ctx.restore();
@@ -866,6 +988,115 @@ export function drawIsoVoxel(ctx: Ctx, cx: number, cy: number, size: number,
     fracture(ctx, -44, -6, 0.49, 48);
     fracture(ctx, 0, 18, -0.57, 46);
     fracture(ctx, 0, 18, 1.21, 23);
+  }
+  ctx.restore();
+}
+
+const rulePieces = [
+  [{ dr: 0, dc: 0 }, { dr: 0, dc: 1 }],
+  [{ dr: 0, dc: 0 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 }],
+  [{ dr: 0, dc: 0 }, { dr: 0, dc: 1 }, { dr: 0, dc: 2 }, { dr: 1, dc: 1 }],
+];
+
+function ruleArrow(ctx: Ctx, x: number, y: number, down = false): void {
+  ctx.save();
+  ctx.translate(x, y);
+  if (down) ctx.rotate(Math.PI / 2);
+  shape(ctx, 'M-10 -3H0V-7L10 0L0 7V3H-10Z', '#FFD744', '#AD531E', 1.7);
+  shape(ctx, 'M-8 -1H2', null, '#FFFFDB', 1.5);
+  ctx.restore();
+}
+
+function ruleSpecials(ctx: Ctx): void {
+  drawCrystalTile(ctx, 0, -28, 25, 'blue');
+  drawIceOverlay(ctx, 0, -28, 25, 2);
+  drawKeyBadge(ctx, 34, -21, 10);
+  drawPadlockBadge(ctx, 44, -11, 10);
+  drawCrystalTile(ctx, 54, -27, 23, 'green', { showRune: false });
+  drawAxisLock(ctx, 65.5, -15.5, 23, false);
+  shape(ctx, 'M61 -15.5H70', null, white, 2);
+  // Match the blue undo, orange melt and violet hint buttons on the shelf.
+  disc(ctx, 12, 15, 11.6, '#139DE0', '#19588C', 1.4);
+  shape(ctx, 'M10 8L4 13L10 18V15H14Q19 15 17 21Q23 12 14 11H10Z', white, white, 1);
+  disc(ctx, 39, 15, 11.6, '#FF9732', '#BC5114', 1.4);
+  shape(ctx, 'M39 5C40 10 30 14 33 20C38 29 51 20 43 11L42 15Q42 8 39 5Z', '#FFEE70', '#CB4A1A', 1);
+  shape(ctx, 'M39 15Q33 23 39 23Q45 23 39 15Z', white);
+  disc(ctx, 66, 15, 11.6, '#A959EB', '#672C90', 1.4);
+  shape(ctx, 'M63 18A6 6 0 1 1 69 18V20H63Z', '#FFEE73', ink, 1);
+  shape(ctx, 'M64 22H68M58 13H57M74 13H75M66 6V5', null, white, 1.8);
+  disc(ctx, 64, 11, 1.5, white);
+}
+
+/** Drop-in art for the rules modal's centered 156 × 106 illustration area. */
+export function drawRulesCardIllustration(ctx: Ctx, i: number): void {
+  ctx.save();
+  ctx.lineJoin = ctx.lineCap = 'round';
+  const berry = ALCHEMY_PALETTE.red;
+  if (i === 0) {
+    for (let j = 0; j < 3; j++) {
+      drawCrystalTile(ctx, -67 + j * 26, -34, 26, 'red', { connectLeft: j > 0, connectRight: j < 2 });
+    }
+    ruleArrow(ctx, 24, -21);
+    panel(ctx, 43, -42, 14, 42, 5, ramp(ctx, 43, 0, 57, 0, berry.light, berry.main, berry.dark), berry.deep, 2);
+    disc(ctx, 50, -21, 12, '#FFF7E4', berry.deep, 1.7);
+    drawAlchemyRune(ctx, 'red', 50, -21, 20);
+    drawAlchemyLabel(ctx, '=', -57, 19, 21, ink);
+    for (let j = 0; j < 3; j++) drawAlchemyRune(ctx, 'red', -33 + j * 24, 19, 26);
+    panel(ctx, 30, 7, 36, 25, 9, ramp(ctx, 30, 7, 30, 32, '#FFF9B6', '#FFBE38'), ink, 1.8);
+    drawAlchemyLabel(ctx, '+3', 48, 19, 16, ink);
+  } else if (i === 1) {
+    const aim = -Math.PI / 2, half = 52 * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(0, 24);
+    ctx.arc(0, 24, 49, aim - half, aim + half);
+    ctx.closePath();
+    fill(ctx, '#FFDC564D', '#ECB553', 1.5);
+    ctx.beginPath();
+    ctx.arc(0, 24, 49, aim - half, aim + half);
+    stroke(ctx, '#DA751E', 7);
+    stroke(ctx, '#FFE858', 4);
+    for (const side of [-1, 1]) drawIsoVoxel(ctx, side * 56, -19, 25, 'blue', { exposed: false });
+    drawIsoVoxel(ctx, 0, -30, 33, 'red');
+    shape(ctx, 'M0 -4V-24', null, berry.main, 7);
+    shape(ctx, 'M0 -4V-24', null, white, 3);
+    sparkle(ctx, 0, -22, 10);
+    drawAlchemyCannon(ctx, 0, 24, 0.73, aim, 'red', { state: 'firing', ammo: 6, mergePulse: 0.77 });
+    drawAlchemyRune(ctx, 'red', -59, 9, 21);
+    drawAlchemyLabel(ctx, '+3', -57, 29, 14, white, berry.deep);
+    ruleArrow(ctx, -33, 19);
+    drawAlchemyLabel(ctx, '±52°', 49, 16, 15, ink);
+  } else if (i === 2) {
+    panel(ctx, -72, -39, 144, 30, 10, '#FFF9DE', bark, 1.8);
+    drawAlchemyLabel(ctx, 'NEXT', -46, -24, 13, ink);
+    drawPolyominoPreview(ctx, -20, -36, 29, 24, 'red', rulePieces[0]);
+    drawPolyominoPreview(ctx, 11, -36, 26, 24, 'purple', rulePieces[1]);
+    drawPolyominoPreview(ctx, 39, -36, 30, 24, 'green', rulePieces[2]);
+    ruleArrow(ctx, -6, 2, true);
+    panel(ctx, -66, 12, 123, 31, 8, maple, bark, 1.6);
+    drawCrystalTile(ctx, -62, 16, 23, 'amber');
+    drawCrystalTile(ctx, 30, 16, 23, 'blue');
+    panel(ctx, -32, 13, 52, 29, 7, '#FFF7A0', '#FFA512', 2);
+    drawCrystalTile(ctx, -29, 16, 23, 'red', { connectRight: true });
+    drawCrystalTile(ctx, -6, 16, 23, 'red', { connectLeft: true });
+    shape(ctx, 'M-34 0L-31 7M-45 6L-39 10M22 0L19 7M33 6L27 10', null, '#F59414', 3.2);
+    sparkle(ctx, -31, 15, 8);
+    sparkle(ctx, 19, 16, 10);
+  } else if (i === 3) {
+    oval(ctx, -40, 17, 35, 13, caramel, bark, 1.5);
+    oval(ctx, -40, 12, 35, 13, maple, bark, 1.5);
+    drawIsoVoxel(ctx, -40, -30, 23, 'purple');
+    for (const side of [-1, 1]) {
+      drawIsoVoxel(ctx, -40 + side * 12, -18, 24, side < 0 ? 'green' : 'blue');
+      drawIsoVoxel(ctx, -40 + side * 12, -1, 24, 'amber');
+    }
+    drawIsoVoxel(ctx, -40, -10, 24, 'red');
+    drawIsoVoxel(ctx, -40, 7, 24, 'purple');
+    const turn = 'M-72 12Q-40 33 -8 12';
+    shape(ctx, turn, null, '#AC5022', 6);
+    shape(ctx, turn, null, '#FFE250', 3.3);
+    shape(ctx, 'M-64 11L-77 8L-72 21Z M-16 11L-3 8L-8 21Z', '#FFE250', '#AC5022', 1.5);
+    drawAlchemyLabel(ctx, '360°', -40, 37, 13, ink);
+    ruleSpecials(ctx);
   }
   ctx.restore();
 }

@@ -1,6 +1,7 @@
-import { drains, matchingGate, reachable } from './board';
-import { copyState, Engine } from './rules';
-import type { CoreState, HintMove, LevelDef } from './types';
+import { canDrainBoard, drains, matchingGate, reachable } from './board';
+import { Engine, slotForColor } from './rules';
+import { getLevel } from './levels';
+import type { AlchemyColor, CoreState, HintMove, LevelDef } from './types';
 
 interface Choice extends HintMove { distance: number }
 
@@ -12,6 +13,7 @@ function exits(state: CoreState): Choice[] {
 function boardKey(s: CoreState): string {
   let key = '';
   for (const b of s.blocks) key += b.id + ',' + b.r + ',' + b.c + ',' + b.iceCount + '|';
+  key += '/' + s.spawnQueue.map(b => b.id).join(',') + '/';
   for (const g of s.gates) key += g.locked ? '1' : '0';
   return key;
 }
@@ -40,7 +42,9 @@ function slides(s: CoreState): Choice[] {
 function priority(s: CoreState, move: Choice) {
   const b = s.blocks.find(b => b.id === move.blockId)!;
   const exposed = s.exposedColorCounts[b.color];
-  return (exposed >= b.ammo ? 100 : exposed ? 50 : 0) + (b.hasKey ? 20 : 0) - move.distance;
+  const merge = s.cannons.some(c => c?.color === b.color);
+  return (exposed >= b.ammo ? 100 : exposed ? 50 : 0) + (merge ? 30 : 0)
+    + (b.hasKey ? 20 : 0) + Math.min(15, exposed) - move.distance;
 }
 
 function action(move: HintMove): string {
@@ -51,7 +55,7 @@ function action(move: HintMove): string {
 function successor(engine: Engine, move: HintMove): Engine {
   const next = engine.fork();
   next.move(move);
-  next.advance();
+  next.settleForSearch();
   return next;
 }
 
@@ -94,16 +98,31 @@ export function proveSolvable(levelDef: LevelDef) {
 }
 
 export function computeHintMove(state: Readonly<CoreState>): HintMove | null {
-  if (state.status !== 'playing' || !state.cannons.includes(null)) return null;
-  const start = new Engine(copyState(state));
-  start.advance();
-  if (start.state.status !== 'playing') return null;
-  const proof = search(start, 100, 2);
-  const s = start.state;
-  const move = proof.moves[0] ?? exits(s).sort((a, b) => priority(s, b) - priority(s, a))[0] ?? slides(s)[0];
+  if (state.status !== 'playing') return null;
+  const full = !state.cannons.includes(null);
+  const choices = exits(state).filter(move => {
+    if (!full) return true;
+    const piece = state.blocks.find(b => b.id === move.blockId)!;
+    return slotForColor(state, piece.color) >= 0;
+  });
+  const tutorial = state.tutorialActive && getLevel(state.level).tutorialHint;
+  const first = tutorial && choices.find(m => m.blockId === tutorial.blockId && m.gateId === tutorial.gateId);
+  let move = first || choices.sort((a, b) => priority(state, b) - priority(state, a))[0];
+  if (!move && !full) move = openingSlides(state)[0] ?? slides(state)[0];
   if (!move) return null;
   const { blockId, gateId, targetR, targetC } = move;
   return { blockId, gateId, targetR, targetC };
+}
+
+/** Short setup moves which uncover a new drain without trading it for a dead end. */
+function openingSlides(s: CoreState, open: Choice[] = []) {
+  const ready = new Set(open.map(m => m.blockId));
+  return slides(s).filter(m => {
+    if (m.distance > 2) return false;
+    const blocks = s.blocks.map(b => b.id === m.blockId ? { ...b, r: m.targetR, c: m.targetC } : b);
+    const board = { ...s, blocks };
+    return drains(board).some(d => !ready.has(d.blockId)) && canDrainBoard(board);
+  });
 }
 
 function randomStream(seed: number) {
@@ -114,61 +133,70 @@ function randomStream(seed: number) {
   };
 }
 
-/** The same player on every board. Short paths draw attention, visible colors
- * and keys get extra weight. When boxed in, try moving a piece to free an exit.
- * Only the engine can award a win or declare a four-slot jam. */
+/** One policy for all levels. The timing model measures a human-paced clear
+ * separately from an eventual win. Always play to completion, including slow
+ * clears, so a time budget can never hide a jam or a board with no moves.
+ * Paid tools and retries are disabled. */
 export function simulateMonteCarlo(levelDef: LevelDef, runs = 500, seed = 42) {
   if (!Number.isSafeInteger(runs) || runs <= 0) throw new RangeError('runs must be a positive integer');
   const start = Engine.start(levelDef, levelDef.level);
   const random = randomStream(seed);
-  const cache = new Map<string, Choice[]>();
-  let wins = 0, jams = 0, moves = 0, shifts = 0;
+  const pieces = levelDef.blocks.length + levelDef.spawnQueue.length;
+  // A finite play session, scaled to the 35–95 s design envelope. This is
+  // a player model assumption, never a timer in the engine. In particular
+  // with <=4 colors, merging and conservation rule out a four-color jam.
+  const budgetSec = Math.min(95, 15 + 1.25 * pieces);
+  let wins = 0, lateClears = 0, jams = 0, moves = 0, shifts = 0, seconds = 0;
   for (let trial = 0; trial < runs; trial++) {
     const game = start.fork();
     const s = game.state;
-    while (s.status === 'playing' && s.moves < levelDef.blocks.length * 4) {
-      const key = boardKey(s);
-      let choices = cache.get(key);
-      if (!choices) {
-        choices = exits(s);
-        if (!choices.length) {
-          const candidates = slides(s);
-          choices = candidates.filter(move => {
-            // A setup slide can only change its own anchor. No need to fork
-            // the entire sculpture to check whether this opens a gate.
-            const block = s.blocks.find(b => b.id === move.blockId)!;
-            const { r, c } = block;
-            block.r = move.targetR;
-            block.c = move.targetC;
-            const open = exits(s).length > 0;
-            block.r = r;
-            block.c = c;
-            return open;
-          });
-          if (!choices.length) choices = candidates;
-        }
-        cache.set(key, choices);
+    const pace = 0.80 + 0.40 * random();
+    let elapsed = 2, nudged = false;
+    let lastColor: AlchemyColor | undefined, streak = 0;
+    while (s.status === 'playing' && s.moves < pieces * 4) {
+      let choices = exits(s);
+      if (!choices.length || (!nudged && choices.length <= 2 && random() < 0.10)) {
+        const setup = openingSlides(s, choices);
+        if (setup.length) choices = setup;
+        else if (!choices.length) choices = slides(s);
       }
       if (!choices.length) break;
       let total = 0;
       const cutoffs = choices.map(move => {
         const b = s.blocks.find(b => b.id === move.blockId)!;
-        const interest = (s.exposedColorCounts[b.color] ? 2.3 : 1) * (b.hasKey ? 1.4 : 1);
+        const merge = s.cannons.some(c => c?.color === b.color);
+        const interest = (s.exposedColorCounts[b.color] ? 2.3 : 1) * (b.hasKey ? 1.4 : 1) * (merge ? 1.2 : 1);
         total += interest / (1 + 0.55 * move.distance);
         return total;
       });
       const draw = random() * total;
       const move = choices[cutoffs.findIndex(cutoff => cutoff > draw)];
-      if (!move.gateId) shifts++;
+      nudged = !move.gateId;
+      if (nudged) shifts++;
+      const block = s.blocks.find(b => b.id === move.blockId)!;
+      // Scan the crowded board, track a route, tap and wait for feedback.
+      // The model recognizes repeated colors and matching slots faster.
+      // A setup drag or a color without visible targets costs additional time.
+      streak = block.color === lastColor && !nudged ? streak + 1 : 1;
+      const merge = s.cannons.some(c => c?.color === block.color);
+      const scan = streak >= 3 || merge ? 0.32 : 1.08 + 0.018 * s.blocks.length;
+      elapsed += pace * (scan + 0.11 * move.distance + 0.25 * random()
+        + (block.axisLock ? 0.3 : 0) + (nudged || !s.exposedColorCounts[block.color] ? 0.3 : 0));
+      lastColor = nudged ? undefined : block.color;
       game.move(move);
       game.settleForSearch();
     }
-    if (s.status === 'won') wins++;
+    if (s.status === 'won') {
+      if (elapsed <= budgetSec) wins++;
+      else lateClears++;
+    }
     if (s.status === 'lost') jams++;
     moves += s.moves;
+    seconds += elapsed;
   }
   return {
-    runs, seed, wins, jams, stuck: runs - wins - jams, winRate: wins / runs, jamRate: jams / runs,
+    runs, seed, wins, lateClears, jams, stuck: runs - wins - lateClears - jams, winRate: wins / runs,
+    completionRate: (wins + lateClears) / runs, jamRate: jams / runs, budgetSec, avgSeconds: seconds / runs,
     avgMoves: moves / runs, avgSlides: shifts / runs,
   };
 }
