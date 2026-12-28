@@ -21,7 +21,7 @@
 - 将研发拆解为可并行/分阶段交付的 Codex 任务包：
   1. **Worker A（核心规则 + 关卡 + 求解器）**：纯 TypeScript 实现 `src/core/`，零 DOM/Canvas 依赖；编写 `scripts/solve_levels.mjs` 对全部关卡跑 500 次模拟，保证每关可解且死局可控。
   2. **Worker B（渲染器 + 爽感 Juice + 合成音效）**：实现程序化高质感画面（Canvas 2D / PixiJS / Three.js 体素）、粒子/震屏/弹性缓动（全部绑定 `deltaTime`）及 `src/audio/synth.ts` 清脆合成音效。
-  3. **Worker C（调试桥 + UI 适配 + 自动化试玩）**：完善 `window.__GAME_DEBUG__`、横竖屏自适应、10 秒进局、失焦自动静音，并跑通 `qa/run_playtest.mjs` 与 `qa/check_bundle.py`。
+  3. **Worker C（调试桥 + UI 适配 + 新手引导/规则弹窗 + 自动化试玩）**：完善 `window.__GAME_DEBUG__`、横竖屏自适应（尤其确保移动端主操作区足够饱满对称）、10 秒进局、**首关分步交互式新手引导（带手势与简短步骤提示，可随时 Skip）+ 顶栏常驻 `?` 图解规则书弹窗（How-to-Play，打开暂停、关闭续玩、支持重看教程）**、失焦自动静音，并跑通 `qa/run_playtest.mjs` 与 `qa/check_bundle.py`。
 
 ### 阶段 2：向 Codex 工人派活（强制非终端聊天模式 `--surface chat`）
 使用 `orca agent launch --surface chat` 在本工作区启动 Codex 工人（**严禁使用终端模式**，统一使用 Chat 模式 + 普通速度；请把你自己的 HQ/Sub-Lead `orca_session_id` 写入 spec 方便回传）：
