@@ -1,0 +1,7279 @@
+{
+  "summary": {
+    "zeroCollision": 20,
+    "threeStar": 20,
+    "unsolved": 0,
+    "lowerBoundsMatched": 20,
+    "replaysPassed": 280,
+    "introReplays": 42,
+    "directShots": 490,
+    "directHits": 490,
+    "bouncedBullets": 0,
+    "introMaxRemainingPct": 8,
+    "introMaxSecondsToFinish": 0.95,
+    "totalRuns": 10000,
+    "endlessWaves": 5,
+    "barricadeWalls": 0,
+    "runtimeErrors": 0
+  },
+  "tiers": [
+    {
+      "tier": "intro",
+      "runs": 1500,
+      "wins": 1458,
+      "clearRate": 0.972,
+      "target": [
+        0.88,
+        1
+      ],
+      "inBand": true
+    },
+    {
+      "tier": "standard",
+      "runs": 3500,
+      "wins": 2710,
+      "clearRate": 0.7742857142857142,
+      "target": [
+        0.68,
+        0.88
+      ],
+      "inBand": true
+    },
+    {
+      "tier": "tactical",
+      "runs": 2500,
+      "wins": 1462,
+      "clearRate": 0.5848,
+      "target": [
+        0.48,
+        0.72
+      ],
+      "inBand": true
+    },
+    {
+      "tier": "master",
+      "runs": 2500,
+      "wins": 1044,
+      "clearRate": 0.4176,
+      "target": [
+        0.32,
+        0.58
+      ],
+      "inBand": true
+    }
+  ],
+  "tutorialShots": [
+    {
+      "z": 202.35,
+      "prompt": "ahead",
+      "hpAfter": 2,
+      "flightSeconds": 0.4
+    },
+    {
+      "z": 205.149,
+      "prompt": "ahead",
+      "hpAfter": 2,
+      "flightSeconds": 0.35
+    },
+    {
+      "z": 206.25,
+      "prompt": "shoot",
+      "hpAfter": 0,
+      "flightSeconds": 2.15
+    },
+    {
+      "z": 212.273,
+      "prompt": "shoot",
+      "hpAfter": 0,
+      "flightSeconds": 1.6
+    },
+    {
+      "z": 223.217,
+      "prompt": "shoot",
+      "hpAfter": 0,
+      "flightSeconds": 0.65
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "name": "Canyon Warmup",
+      "tier": "intro",
+      "lowerBound": 2,
+      "minAmmoUsed": 2,
+      "maxStars": 3,
+      "peakWeaponTier": 2,
+      "crystalsTriggered": 2,
+      "clearSeconds": 22.75,
+      "conservative": {
+        "shots": 2,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 1,
+        "hits": 0,
+        "clearSeconds": 22.65,
+        "inputs": [
+          [
+            70,
+            "right"
+          ],
+          [
+            276,
+            "left"
+          ],
+          [
+            278,
+            "left"
+          ],
+          [
+            348,
+            "right"
+          ],
+          [
+            350,
+            "fire"
+          ],
+          [
+            430,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 230.251,
+            "remainingPct": 7.9,
+            "secondsToFinish": 0.95,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.2
+          },
+          {
+            "hz": 30,
+            "killZ": 230.221,
+            "remainingPct": 7.91,
+            "secondsToFinish": 0.933,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.2
+          },
+          {
+            "hz": 60,
+            "killZ": 230.005,
+            "remainingPct": 8,
+            "secondsToFinish": 0.933,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.183
+          },
+          {
+            "hz": 90,
+            "killZ": 230.058,
+            "remainingPct": 7.98,
+            "secondsToFinish": 0.933,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.189
+          },
+          {
+            "hz": 120,
+            "killZ": 230.084,
+            "remainingPct": 7.97,
+            "secondsToFinish": 0.925,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.192
+          },
+          {
+            "hz": 144,
+            "killZ": 230.035,
+            "remainingPct": 7.99,
+            "secondsToFinish": 0.931,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.187
+          },
+          {
+            "hz": 165,
+            "killZ": 230.057,
+            "remainingPct": 7.98,
+            "secondsToFinish": 0.927,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.188
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 3,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 22.75,
+        "inputs": [
+          [
+            70,
+            "right"
+          ],
+          [
+            116,
+            "fire"
+          ],
+          [
+            276,
+            "left"
+          ],
+          [
+            278,
+            "left"
+          ],
+          [
+            350,
+            "right"
+          ],
+          [
+            352,
+            "fire"
+          ],
+          [
+            434,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 230.138,
+            "remainingPct": 7.94,
+            "secondsToFinish": 0.95,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 30,
+            "killZ": 230.108,
+            "remainingPct": 7.96,
+            "secondsToFinish": 0.933,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 60,
+            "killZ": 230.079,
+            "remainingPct": 7.97,
+            "secondsToFinish": 0.933,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 90,
+            "killZ": 230.069,
+            "remainingPct": 7.97,
+            "secondsToFinish": 0.933,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 120,
+            "killZ": 230.064,
+            "remainingPct": 7.97,
+            "secondsToFinish": 0.925,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 144,
+            "killZ": 230.039,
+            "remainingPct": 7.98,
+            "secondsToFinish": 0.931,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.097
+          },
+          {
+            "hz": 165,
+            "killZ": 230.046,
+            "remainingPct": 7.98,
+            "secondsToFinish": 0.927,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 2,
+            "finishingShots": 1,
+            "lastShotToKillSeconds": 0.097
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 500,
+        "threeStars": 451,
+        "noHit": 469,
+        "bossLosses": 0,
+        "clearRate": 1,
+        "maxSecondsToFinish": 0.95,
+        "maxRemainingPct": 8
+      }
+    },
+    {
+      "level": 2,
+      "name": "Powder Keg",
+      "tier": "intro",
+      "lowerBound": 3,
+      "minAmmoUsed": 3,
+      "maxStars": 3,
+      "peakWeaponTier": 2,
+      "crystalsTriggered": 2,
+      "clearSeconds": 23.1,
+      "conservative": {
+        "shots": 3,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 1,
+        "hits": 0,
+        "clearSeconds": 23.1,
+        "inputs": [
+          [
+            50,
+            "right"
+          ],
+          [
+            106,
+            "left"
+          ],
+          [
+            134,
+            "right"
+          ],
+          [
+            236,
+            "left"
+          ],
+          [
+            304,
+            "left"
+          ],
+          [
+            324,
+            "right"
+          ],
+          [
+            326,
+            "right"
+          ],
+          [
+            362,
+            "fire"
+          ],
+          [
+            386,
+            "fire"
+          ],
+          [
+            388,
+            "left"
+          ],
+          [
+            442,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 244.069,
+            "remainingPct": 7.55,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 30,
+            "killZ": 244.038,
+            "remainingPct": 7.56,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 60,
+            "killZ": 244.007,
+            "remainingPct": 7.57,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 90,
+            "killZ": 244.126,
+            "remainingPct": 7.53,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.111
+          },
+          {
+            "hz": 120,
+            "killZ": 244.089,
+            "remainingPct": 7.54,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.108
+          },
+          {
+            "hz": 144,
+            "killZ": 244.019,
+            "remainingPct": 7.57,
+            "secondsToFinish": 0.903,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.104
+          },
+          {
+            "hz": 165,
+            "killZ": 244.043,
+            "remainingPct": 7.56,
+            "secondsToFinish": 0.897,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.103
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 7,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 23.1,
+        "inputs": [
+          [
+            8,
+            "fire"
+          ],
+          [
+            10,
+            "right"
+          ],
+          [
+            18,
+            "fire"
+          ],
+          [
+            42,
+            "left"
+          ],
+          [
+            44,
+            "left"
+          ],
+          [
+            46,
+            "fire"
+          ],
+          [
+            48,
+            "right"
+          ],
+          [
+            50,
+            "right"
+          ],
+          [
+            230,
+            "left"
+          ],
+          [
+            232,
+            "left"
+          ],
+          [
+            234,
+            "fire"
+          ],
+          [
+            366,
+            "right"
+          ],
+          [
+            368,
+            "fire"
+          ],
+          [
+            386,
+            "fire"
+          ],
+          [
+            388,
+            "left"
+          ],
+          [
+            440,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 244.018,
+            "remainingPct": 7.57,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.2
+          },
+          {
+            "hz": 30,
+            "killZ": 244.374,
+            "remainingPct": 7.43,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.233
+          },
+          {
+            "hz": 60,
+            "killZ": 244.15,
+            "remainingPct": 7.52,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.217
+          },
+          {
+            "hz": 90,
+            "killZ": 244.075,
+            "remainingPct": 7.55,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.211
+          },
+          {
+            "hz": 120,
+            "killZ": 244.038,
+            "remainingPct": 7.56,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.208
+          },
+          {
+            "hz": 144,
+            "killZ": 244.035,
+            "remainingPct": 7.56,
+            "secondsToFinish": 0.903,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.208
+          },
+          {
+            "hz": 165,
+            "killZ": 244.007,
+            "remainingPct": 7.57,
+            "secondsToFinish": 0.903,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 3,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.206
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 498,
+        "threeStars": 433,
+        "noHit": 445,
+        "bossLosses": 0,
+        "clearRate": 0.996,
+        "maxSecondsToFinish": 0.9,
+        "maxRemainingPct": 7.57
+      }
+    },
+    {
+      "level": 3,
+      "name": "Split Decision",
+      "tier": "intro",
+      "lowerBound": 3,
+      "minAmmoUsed": 3,
+      "maxStars": 3,
+      "peakWeaponTier": 2,
+      "crystalsTriggered": 2,
+      "clearSeconds": 23.7,
+      "conservative": {
+        "shots": 3,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 1,
+        "hits": 0,
+        "clearSeconds": 23.7,
+        "inputs": [
+          [
+            48,
+            "left"
+          ],
+          [
+            90,
+            "right"
+          ],
+          [
+            92,
+            "right"
+          ],
+          [
+            134,
+            "left"
+          ],
+          [
+            136,
+            "left"
+          ],
+          [
+            200,
+            "right"
+          ],
+          [
+            292,
+            "left"
+          ],
+          [
+            378,
+            "fire"
+          ],
+          [
+            400,
+            "fire"
+          ],
+          [
+            402,
+            "right"
+          ],
+          [
+            454,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 260.125,
+            "remainingPct": 7.1,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 30,
+            "killZ": 260.093,
+            "remainingPct": 7.11,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 60,
+            "killZ": 260.061,
+            "remainingPct": 7.12,
+            "secondsToFinish": 0.883,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 90,
+            "killZ": 260.051,
+            "remainingPct": 7.12,
+            "secondsToFinish": 0.878,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 120,
+            "killZ": 260.045,
+            "remainingPct": 7.13,
+            "secondsToFinish": 0.875,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.1
+          },
+          {
+            "hz": 144,
+            "killZ": 260.019,
+            "remainingPct": 7.14,
+            "secondsToFinish": 0.875,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.097
+          },
+          {
+            "hz": 165,
+            "killZ": 260.026,
+            "remainingPct": 7.13,
+            "secondsToFinish": 0.873,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.097
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 8,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 23.7,
+        "inputs": [
+          [
+            48,
+            "left"
+          ],
+          [
+            66,
+            "fire"
+          ],
+          [
+            82,
+            "right"
+          ],
+          [
+            84,
+            "right"
+          ],
+          [
+            110,
+            "fire"
+          ],
+          [
+            176,
+            "fire"
+          ],
+          [
+            246,
+            "left"
+          ],
+          [
+            248,
+            "fire"
+          ],
+          [
+            250,
+            "right"
+          ],
+          [
+            344,
+            "fire"
+          ],
+          [
+            374,
+            "left"
+          ],
+          [
+            376,
+            "left"
+          ],
+          [
+            378,
+            "fire"
+          ],
+          [
+            400,
+            "fire"
+          ],
+          [
+            402,
+            "right"
+          ],
+          [
+            452,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 260.315,
+            "remainingPct": 7.03,
+            "secondsToFinish": 0.9,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.2
+          },
+          {
+            "hz": 30,
+            "killZ": 260.284,
+            "remainingPct": 7.04,
+            "secondsToFinish": 0.867,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.2
+          },
+          {
+            "hz": 60,
+            "killZ": 260.052,
+            "remainingPct": 7.12,
+            "secondsToFinish": 0.883,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.183
+          },
+          {
+            "hz": 90,
+            "killZ": 260.108,
+            "remainingPct": 7.1,
+            "secondsToFinish": 0.867,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.189
+          },
+          {
+            "hz": 120,
+            "killZ": 260.036,
+            "remainingPct": 7.13,
+            "secondsToFinish": 0.875,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.183
+          },
+          {
+            "hz": 144,
+            "killZ": 260.064,
+            "remainingPct": 7.12,
+            "secondsToFinish": 0.875,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.187
+          },
+          {
+            "hz": 165,
+            "killZ": 260.014,
+            "remainingPct": 7.14,
+            "secondsToFinish": 0.873,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0,
+            "hpAfterCrystal": 4,
+            "finishingShots": 2,
+            "lastShotToKillSeconds": 0.182
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 460,
+        "threeStars": 250,
+        "noHit": 258,
+        "bossLosses": 2,
+        "clearRate": 0.92,
+        "maxSecondsToFinish": 0.9,
+        "maxRemainingPct": 7.14
+      }
+    },
+    {
+      "level": 4,
+      "name": "Tin Helmets",
+      "tier": "standard",
+      "lowerBound": 1,
+      "minAmmoUsed": 1,
+      "maxStars": 3,
+      "peakWeaponTier": 2,
+      "crystalsTriggered": 2,
+      "clearSeconds": 21.75,
+      "conservative": {
+        "shots": 1,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 1,
+        "hits": 0,
+        "clearSeconds": 21.7,
+        "inputs": [
+          [
+            52,
+            "right"
+          ],
+          [
+            186,
+            "left"
+          ],
+          [
+            232,
+            "left"
+          ],
+          [
+            304,
+            "right"
+          ],
+          [
+            306,
+            "right"
+          ],
+          [
+            350,
+            "left"
+          ],
+          [
+            380,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 234.24,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.5,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 234.24,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.467,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 234.24,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.467,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 234.24,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.456,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 234.24,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.458,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 234.257,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.451,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 234.24,
+            "remainingPct": 20.86,
+            "secondsToFinish": 2.455,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 2,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 21.75,
+        "inputs": [
+          [
+            52,
+            "left"
+          ],
+          [
+            80,
+            "fire"
+          ],
+          [
+            82,
+            "right"
+          ],
+          [
+            84,
+            "right"
+          ],
+          [
+            142,
+            "fire"
+          ],
+          [
+            230,
+            "left"
+          ],
+          [
+            232,
+            "left"
+          ],
+          [
+            242,
+            "right"
+          ],
+          [
+            244,
+            "right"
+          ],
+          [
+            246,
+            "fire"
+          ],
+          [
+            266,
+            "left"
+          ],
+          [
+            268,
+            "left"
+          ],
+          [
+            284,
+            "fire"
+          ],
+          [
+            304,
+            "right"
+          ],
+          [
+            306,
+            "fire"
+          ],
+          [
+            308,
+            "right"
+          ],
+          [
+            380,
+            "left"
+          ],
+          [
+            382,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 234.484,
+            "remainingPct": 20.78,
+            "secondsToFinish": 2.45,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 234.484,
+            "remainingPct": 20.78,
+            "secondsToFinish": 2.467,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 234.484,
+            "remainingPct": 20.78,
+            "secondsToFinish": 2.45,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 234.484,
+            "remainingPct": 20.78,
+            "secondsToFinish": 2.444,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 234.484,
+            "remainingPct": 20.78,
+            "secondsToFinish": 2.442,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 234.467,
+            "remainingPct": 20.79,
+            "secondsToFinish": 2.444,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 234.521,
+            "remainingPct": 20.77,
+            "secondsToFinish": 2.442,
+            "directShots": 0,
+            "directHits": 0,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 467,
+        "threeStars": 191,
+        "noHit": 220,
+        "bossLosses": 0,
+        "clearRate": 0.934,
+        "maxSecondsToFinish": 3,
+        "maxRemainingPct": 25.32
+      }
+    },
+    {
+      "level": 5,
+      "name": "Switchback Pass",
+      "tier": "standard",
+      "lowerBound": 2,
+      "minAmmoUsed": 2,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 2,
+      "clearSeconds": 23.95,
+      "conservative": {
+        "shots": 2,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 1,
+        "hits": 0,
+        "clearSeconds": 23.85,
+        "inputs": [
+          [
+            48,
+            "right"
+          ],
+          [
+            106,
+            "left"
+          ],
+          [
+            108,
+            "left"
+          ],
+          [
+            174,
+            "right"
+          ],
+          [
+            332,
+            "left"
+          ],
+          [
+            366,
+            "right"
+          ],
+          [
+            394,
+            "right"
+          ],
+          [
+            400,
+            "fire"
+          ],
+          [
+            444,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 274.608,
+            "remainingPct": 11.42,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 274.576,
+            "remainingPct": 11.43,
+            "secondsToFinish": 1.467,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 274.544,
+            "remainingPct": 11.44,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 274.534,
+            "remainingPct": 11.44,
+            "secondsToFinish": 1.456,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 274.529,
+            "remainingPct": 11.44,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 274.546,
+            "remainingPct": 11.44,
+            "secondsToFinish": 1.451,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 274.524,
+            "remainingPct": 11.44,
+            "secondsToFinish": 1.448,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 23.95,
+        "inputs": [
+          [
+            48,
+            "right"
+          ],
+          [
+            106,
+            "left"
+          ],
+          [
+            108,
+            "left"
+          ],
+          [
+            120,
+            "right"
+          ],
+          [
+            122,
+            "right"
+          ],
+          [
+            124,
+            "fire"
+          ],
+          [
+            126,
+            "left"
+          ],
+          [
+            128,
+            "left"
+          ],
+          [
+            174,
+            "right"
+          ],
+          [
+            178,
+            "fire"
+          ],
+          [
+            180,
+            "right"
+          ],
+          [
+            298,
+            "left"
+          ],
+          [
+            308,
+            "right"
+          ],
+          [
+            310,
+            "fire"
+          ],
+          [
+            326,
+            "left"
+          ],
+          [
+            328,
+            "fire"
+          ],
+          [
+            330,
+            "left"
+          ],
+          [
+            404,
+            "right"
+          ],
+          [
+            406,
+            "fire"
+          ],
+          [
+            408,
+            "left"
+          ],
+          [
+            446,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 274.757,
+            "remainingPct": 11.37,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 274.725,
+            "remainingPct": 11.38,
+            "secondsToFinish": 1.467,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 274.692,
+            "remainingPct": 11.39,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 274.682,
+            "remainingPct": 11.39,
+            "secondsToFinish": 1.444,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 274.676,
+            "remainingPct": 11.39,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 274.622,
+            "remainingPct": 11.41,
+            "secondsToFinish": 1.444,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 274.65,
+            "remainingPct": 11.4,
+            "secondsToFinish": 1.448,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 362,
+        "threeStars": 94,
+        "noHit": 94,
+        "bossLosses": 0,
+        "clearRate": 0.724,
+        "maxSecondsToFinish": 2,
+        "maxRemainingPct": 16.1
+      }
+    },
+    {
+      "level": 6,
+      "name": "Sawtooth Ridge",
+      "tier": "standard",
+      "lowerBound": 3,
+      "minAmmoUsed": 3,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 2,
+      "clearSeconds": 24.55,
+      "conservative": {
+        "shots": 3,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 24.45,
+        "inputs": [
+          [
+            42,
+            "right"
+          ],
+          [
+            84,
+            "left"
+          ],
+          [
+            130,
+            "left"
+          ],
+          [
+            186,
+            "right"
+          ],
+          [
+            188,
+            "right"
+          ],
+          [
+            260,
+            "left"
+          ],
+          [
+            272,
+            "left"
+          ],
+          [
+            314,
+            "fire"
+          ],
+          [
+            412,
+            "fire"
+          ],
+          [
+            456,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 286.286,
+            "remainingPct": 11.09,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 286.254,
+            "remainingPct": 11.1,
+            "secondsToFinish": 1.467,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 286.222,
+            "remainingPct": 11.11,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 286.211,
+            "remainingPct": 11.11,
+            "secondsToFinish": 1.444,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 286.206,
+            "remainingPct": 11.12,
+            "secondsToFinish": 1.442,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 286.203,
+            "remainingPct": 11.12,
+            "secondsToFinish": 1.444,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 286.202,
+            "remainingPct": 11.12,
+            "secondsToFinish": 1.442,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 9,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 24.55,
+        "inputs": [
+          [
+            28,
+            "left"
+          ],
+          [
+            30,
+            "fire"
+          ],
+          [
+            32,
+            "right"
+          ],
+          [
+            34,
+            "right"
+          ],
+          [
+            60,
+            "fire"
+          ],
+          [
+            120,
+            "fire"
+          ],
+          [
+            196,
+            "left"
+          ],
+          [
+            198,
+            "fire"
+          ],
+          [
+            218,
+            "right"
+          ],
+          [
+            220,
+            "fire"
+          ],
+          [
+            222,
+            "left"
+          ],
+          [
+            224,
+            "left"
+          ],
+          [
+            240,
+            "fire"
+          ],
+          [
+            296,
+            "fire"
+          ],
+          [
+            414,
+            "fire"
+          ],
+          [
+            458,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 286.779,
+            "remainingPct": 10.94,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 286.746,
+            "remainingPct": 10.95,
+            "secondsToFinish": 1.433,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 286.714,
+            "remainingPct": 10.96,
+            "secondsToFinish": 1.433,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 286.703,
+            "remainingPct": 10.96,
+            "secondsToFinish": 1.422,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 286.697,
+            "remainingPct": 10.96,
+            "secondsToFinish": 1.425,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 286.674,
+            "remainingPct": 10.97,
+            "secondsToFinish": 1.424,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 286.67,
+            "remainingPct": 10.97,
+            "secondsToFinish": 1.424,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 423,
+        "threeStars": 221,
+        "noHit": 226,
+        "bossLosses": 1,
+        "clearRate": 0.846,
+        "maxSecondsToFinish": 2,
+        "maxRemainingPct": 15.77
+      }
+    },
+    {
+      "level": 7,
+      "name": "Fuel Depot",
+      "tier": "standard",
+      "lowerBound": 4,
+      "minAmmoUsed": 4,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 2,
+      "clearSeconds": 25.1,
+      "conservative": {
+        "shots": 4,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 25.05,
+        "inputs": [
+          [
+            44,
+            "right"
+          ],
+          [
+            122,
+            "left"
+          ],
+          [
+            136,
+            "right"
+          ],
+          [
+            186,
+            "left"
+          ],
+          [
+            220,
+            "fire"
+          ],
+          [
+            280,
+            "left"
+          ],
+          [
+            310,
+            "right"
+          ],
+          [
+            312,
+            "right"
+          ],
+          [
+            336,
+            "left"
+          ],
+          [
+            338,
+            "left"
+          ],
+          [
+            358,
+            "fire"
+          ],
+          [
+            396,
+            "right"
+          ],
+          [
+            398,
+            "right"
+          ],
+          [
+            424,
+            "left"
+          ],
+          [
+            426,
+            "fire"
+          ],
+          [
+            468,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 298.447,
+            "remainingPct": 10.64,
+            "secondsToFinish": 1.45,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 298.414,
+            "remainingPct": 10.65,
+            "secondsToFinish": 1.433,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 298.381,
+            "remainingPct": 10.66,
+            "secondsToFinish": 1.417,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 298.37,
+            "remainingPct": 10.67,
+            "secondsToFinish": 1.411,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 298.365,
+            "remainingPct": 10.67,
+            "secondsToFinish": 1.417,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 298.394,
+            "remainingPct": 10.66,
+            "secondsToFinish": 1.417,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 298.36,
+            "remainingPct": 10.67,
+            "secondsToFinish": 1.412,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 12,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 25.1,
+        "inputs": [
+          [
+            20,
+            "fire"
+          ],
+          [
+            34,
+            "right"
+          ],
+          [
+            36,
+            "fire"
+          ],
+          [
+            42,
+            "left"
+          ],
+          [
+            44,
+            "left"
+          ],
+          [
+            78,
+            "fire"
+          ],
+          [
+            100,
+            "right"
+          ],
+          [
+            102,
+            "right"
+          ],
+          [
+            104,
+            "fire"
+          ],
+          [
+            188,
+            "left"
+          ],
+          [
+            200,
+            "fire"
+          ],
+          [
+            240,
+            "right"
+          ],
+          [
+            242,
+            "fire"
+          ],
+          [
+            278,
+            "left"
+          ],
+          [
+            280,
+            "left"
+          ],
+          [
+            290,
+            "fire"
+          ],
+          [
+            316,
+            "fire"
+          ],
+          [
+            318,
+            "right"
+          ],
+          [
+            320,
+            "right"
+          ],
+          [
+            336,
+            "left"
+          ],
+          [
+            338,
+            "left"
+          ],
+          [
+            352,
+            "fire"
+          ],
+          [
+            354,
+            "right"
+          ],
+          [
+            356,
+            "right"
+          ],
+          [
+            360,
+            "fire"
+          ],
+          [
+            424,
+            "left"
+          ],
+          [
+            426,
+            "fire"
+          ],
+          [
+            470,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 298.677,
+            "remainingPct": 10.58,
+            "secondsToFinish": 1.4,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 298.644,
+            "remainingPct": 10.59,
+            "secondsToFinish": 1.433,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 298.611,
+            "remainingPct": 10.6,
+            "secondsToFinish": 1.417,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 298.6,
+            "remainingPct": 10.6,
+            "secondsToFinish": 1.411,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 298.595,
+            "remainingPct": 10.6,
+            "secondsToFinish": 1.408,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 298.603,
+            "remainingPct": 10.6,
+            "secondsToFinish": 1.41,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 298.613,
+            "remainingPct": 10.59,
+            "secondsToFinish": 1.406,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 415,
+        "threeStars": 118,
+        "noHit": 242,
+        "bossLosses": 13,
+        "clearRate": 0.83,
+        "maxSecondsToFinish": 1.95,
+        "maxRemainingPct": 15.21
+      }
+    },
+    {
+      "level": 8,
+      "name": "Copper Narrows",
+      "tier": "standard",
+      "lowerBound": 3,
+      "minAmmoUsed": 3,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 3,
+      "clearSeconds": 25.7,
+      "conservative": {
+        "shots": 3,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 25.6,
+        "inputs": [
+          [
+            78,
+            "left"
+          ],
+          [
+            124,
+            "right"
+          ],
+          [
+            126,
+            "right"
+          ],
+          [
+            128,
+            "fire"
+          ],
+          [
+            268,
+            "left"
+          ],
+          [
+            270,
+            "left"
+          ],
+          [
+            298,
+            "right"
+          ],
+          [
+            334,
+            "left"
+          ],
+          [
+            422,
+            "right"
+          ],
+          [
+            442,
+            "fire"
+          ],
+          [
+            444,
+            "left"
+          ],
+          [
+            480,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 310.75,
+            "remainingPct": 10.19,
+            "secondsToFinish": 1.4,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 310.716,
+            "remainingPct": 10.2,
+            "secondsToFinish": 1.4,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 310.682,
+            "remainingPct": 10.21,
+            "secondsToFinish": 1.383,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 310.671,
+            "remainingPct": 10.21,
+            "secondsToFinish": 1.389,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 310.665,
+            "remainingPct": 10.21,
+            "secondsToFinish": 1.383,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 310.673,
+            "remainingPct": 10.21,
+            "secondsToFinish": 1.382,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 310.661,
+            "remainingPct": 10.21,
+            "secondsToFinish": 1.382,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 12,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 3,
+        "hits": 0,
+        "clearSeconds": 25.7,
+        "inputs": [
+          [
+            18,
+            "fire"
+          ],
+          [
+            32,
+            "fire"
+          ],
+          [
+            112,
+            "left"
+          ],
+          [
+            124,
+            "right"
+          ],
+          [
+            126,
+            "right"
+          ],
+          [
+            128,
+            "fire"
+          ],
+          [
+            144,
+            "left"
+          ],
+          [
+            146,
+            "left"
+          ],
+          [
+            228,
+            "right"
+          ],
+          [
+            230,
+            "right"
+          ],
+          [
+            262,
+            "fire"
+          ],
+          [
+            264,
+            "left"
+          ],
+          [
+            266,
+            "left"
+          ],
+          [
+            270,
+            "fire"
+          ],
+          [
+            272,
+            "right"
+          ],
+          [
+            276,
+            "right"
+          ],
+          [
+            278,
+            "fire"
+          ],
+          [
+            294,
+            "fire"
+          ],
+          [
+            332,
+            "left"
+          ],
+          [
+            334,
+            "left"
+          ],
+          [
+            346,
+            "fire"
+          ],
+          [
+            376,
+            "fire"
+          ],
+          [
+            378,
+            "right"
+          ],
+          [
+            380,
+            "right"
+          ],
+          [
+            392,
+            "fire"
+          ],
+          [
+            438,
+            "fire"
+          ],
+          [
+            482,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 310.904,
+            "remainingPct": 10.14,
+            "secondsToFinish": 1.4,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 310.87,
+            "remainingPct": 10.15,
+            "secondsToFinish": 1.4,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 310.836,
+            "remainingPct": 10.16,
+            "secondsToFinish": 1.383,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 310.825,
+            "remainingPct": 10.17,
+            "secondsToFinish": 1.378,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 310.82,
+            "remainingPct": 10.17,
+            "secondsToFinish": 1.383,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 310.753,
+            "remainingPct": 10.19,
+            "secondsToFinish": 1.382,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 310.792,
+            "remainingPct": 10.18,
+            "secondsToFinish": 1.382,
+            "directShots": 1,
+            "directHits": 1,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 367,
+        "threeStars": 143,
+        "noHit": 164,
+        "bossLosses": 0,
+        "clearRate": 0.734,
+        "maxSecondsToFinish": 1.95,
+        "maxRemainingPct": 14.62
+      }
+    },
+    {
+      "level": 9,
+      "name": "Rattler Run",
+      "tier": "standard",
+      "lowerBound": 5,
+      "minAmmoUsed": 5,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 3,
+      "clearSeconds": 26.4,
+      "conservative": {
+        "shots": 5,
+        "stars": 2,
+        "tier": 2,
+        "crystals": 3,
+        "hits": 0,
+        "clearSeconds": 26.2,
+        "inputs": [
+          [
+            38,
+            "left"
+          ],
+          [
+            68,
+            "right"
+          ],
+          [
+            94,
+            "fire"
+          ],
+          [
+            96,
+            "left"
+          ],
+          [
+            188,
+            "right"
+          ],
+          [
+            296,
+            "right"
+          ],
+          [
+            348,
+            "left"
+          ],
+          [
+            350,
+            "left"
+          ],
+          [
+            352,
+            "fire"
+          ],
+          [
+            450,
+            "fire"
+          ],
+          [
+            470,
+            "fire"
+          ],
+          [
+            472,
+            "right"
+          ],
+          [
+            474,
+            "right"
+          ],
+          [
+            492,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 323.618,
+            "remainingPct": 10.11,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 323.585,
+            "remainingPct": 10.12,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 323.553,
+            "remainingPct": 10.12,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 323.542,
+            "remainingPct": 10.13,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 323.536,
+            "remainingPct": 10.13,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 323.522,
+            "remainingPct": 10.13,
+            "secondsToFinish": 1.403,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 323.532,
+            "remainingPct": 10.13,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 12,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 3,
+        "hits": 0,
+        "clearSeconds": 26.4,
+        "inputs": [
+          [
+            22,
+            "left"
+          ],
+          [
+            30,
+            "fire"
+          ],
+          [
+            32,
+            "right"
+          ],
+          [
+            38,
+            "right"
+          ],
+          [
+            46,
+            "fire"
+          ],
+          [
+            56,
+            "left"
+          ],
+          [
+            58,
+            "left"
+          ],
+          [
+            60,
+            "fire"
+          ],
+          [
+            108,
+            "right"
+          ],
+          [
+            110,
+            "fire"
+          ],
+          [
+            204,
+            "right"
+          ],
+          [
+            218,
+            "fire"
+          ],
+          [
+            246,
+            "fire"
+          ],
+          [
+            314,
+            "left"
+          ],
+          [
+            316,
+            "left"
+          ],
+          [
+            318,
+            "fire"
+          ],
+          [
+            320,
+            "right"
+          ],
+          [
+            324,
+            "right"
+          ],
+          [
+            326,
+            "fire"
+          ],
+          [
+            328,
+            "left"
+          ],
+          [
+            330,
+            "left"
+          ],
+          [
+            354,
+            "fire"
+          ],
+          [
+            454,
+            "fire"
+          ],
+          [
+            468,
+            "fire"
+          ],
+          [
+            470,
+            "right"
+          ],
+          [
+            472,
+            "right"
+          ],
+          [
+            496,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 324.945,
+            "remainingPct": 9.74,
+            "secondsToFinish": 1.4,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 324.91,
+            "remainingPct": 9.75,
+            "secondsToFinish": 1.367,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 324.876,
+            "remainingPct": 9.76,
+            "secondsToFinish": 1.367,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 324.865,
+            "remainingPct": 9.76,
+            "secondsToFinish": 1.356,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 324.859,
+            "remainingPct": 9.76,
+            "secondsToFinish": 1.358,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 324.802,
+            "remainingPct": 9.78,
+            "secondsToFinish": 1.361,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 324.807,
+            "remainingPct": 9.78,
+            "secondsToFinish": 1.358,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 338,
+        "threeStars": 106,
+        "noHit": 108,
+        "bossLosses": 0,
+        "clearRate": 0.676,
+        "maxSecondsToFinish": 1.7,
+        "maxRemainingPct": 12.44
+      }
+    },
+    {
+      "level": 10,
+      "name": "Scrapyard Sprint",
+      "tier": "standard",
+      "lowerBound": 4,
+      "minAmmoUsed": 4,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 3,
+      "clearSeconds": 26.55,
+      "conservative": {
+        "shots": 4,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 2,
+        "hits": 0,
+        "clearSeconds": 26.45,
+        "inputs": [
+          [
+            40,
+            "left"
+          ],
+          [
+            68,
+            "right"
+          ],
+          [
+            98,
+            "right"
+          ],
+          [
+            128,
+            "fire"
+          ],
+          [
+            178,
+            "left"
+          ],
+          [
+            180,
+            "left"
+          ],
+          [
+            210,
+            "right"
+          ],
+          [
+            334,
+            "right"
+          ],
+          [
+            368,
+            "left"
+          ],
+          [
+            456,
+            "fire"
+          ],
+          [
+            468,
+            "right"
+          ],
+          [
+            470,
+            "fire"
+          ],
+          [
+            472,
+            "left"
+          ],
+          [
+            474,
+            "left"
+          ],
+          [
+            498,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 334.876,
+            "remainingPct": 9.49,
+            "secondsToFinish": 1.35,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 334.84,
+            "remainingPct": 9.5,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 334.805,
+            "remainingPct": 9.51,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 334.794,
+            "remainingPct": 9.52,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 334.788,
+            "remainingPct": 9.52,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 334.763,
+            "remainingPct": 9.52,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 334.759,
+            "remainingPct": 9.52,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 11,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 3,
+        "hits": 0,
+        "clearSeconds": 26.55,
+        "inputs": [
+          [
+            22,
+            "right"
+          ],
+          [
+            44,
+            "fire"
+          ],
+          [
+            108,
+            "fire"
+          ],
+          [
+            130,
+            "left"
+          ],
+          [
+            132,
+            "left"
+          ],
+          [
+            192,
+            "right"
+          ],
+          [
+            194,
+            "fire"
+          ],
+          [
+            214,
+            "left"
+          ],
+          [
+            236,
+            "fire"
+          ],
+          [
+            258,
+            "right"
+          ],
+          [
+            266,
+            "right"
+          ],
+          [
+            268,
+            "fire"
+          ],
+          [
+            280,
+            "fire"
+          ],
+          [
+            368,
+            "left"
+          ],
+          [
+            376,
+            "right"
+          ],
+          [
+            378,
+            "fire"
+          ],
+          [
+            382,
+            "left"
+          ],
+          [
+            384,
+            "left"
+          ],
+          [
+            394,
+            "fire"
+          ],
+          [
+            396,
+            "right"
+          ],
+          [
+            458,
+            "fire"
+          ],
+          [
+            470,
+            "right"
+          ],
+          [
+            472,
+            "fire"
+          ],
+          [
+            474,
+            "left"
+          ],
+          [
+            476,
+            "left"
+          ],
+          [
+            500,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 334.755,
+            "remainingPct": 9.53,
+            "secondsToFinish": 1.35,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 334.72,
+            "remainingPct": 9.54,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 334.685,
+            "remainingPct": 9.54,
+            "secondsToFinish": 1.35,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 334.673,
+            "remainingPct": 9.55,
+            "secondsToFinish": 1.344,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 334.667,
+            "remainingPct": 9.55,
+            "secondsToFinish": 1.342,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 334.676,
+            "remainingPct": 9.55,
+            "secondsToFinish": 1.34,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 334.663,
+            "remainingPct": 9.55,
+            "secondsToFinish": 1.339,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 338,
+        "threeStars": 62,
+        "noHit": 68,
+        "bossLosses": 4,
+        "clearRate": 0.676,
+        "maxSecondsToFinish": 1.65,
+        "maxRemainingPct": 12.14
+      }
+    },
+    {
+      "level": 11,
+      "name": "Dry Gulch",
+      "tier": "tactical",
+      "lowerBound": 5,
+      "minAmmoUsed": 5,
+      "maxStars": 3,
+      "peakWeaponTier": 3,
+      "crystalsTriggered": 4,
+      "clearSeconds": 27.15,
+      "conservative": {
+        "shots": 5,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 27.15,
+        "inputs": [
+          [
+            38,
+            "right"
+          ],
+          [
+            66,
+            "left"
+          ],
+          [
+            78,
+            "fire"
+          ],
+          [
+            80,
+            "left"
+          ],
+          [
+            162,
+            "right"
+          ],
+          [
+            220,
+            "left"
+          ],
+          [
+            264,
+            "fire"
+          ],
+          [
+            410,
+            "right"
+          ],
+          [
+            440,
+            "right"
+          ],
+          [
+            472,
+            "fire"
+          ],
+          [
+            486,
+            "fire"
+          ],
+          [
+            488,
+            "left"
+          ],
+          [
+            490,
+            "left"
+          ],
+          [
+            512,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 346.523,
+            "remainingPct": 9.29,
+            "secondsToFinish": 1.35,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 346.488,
+            "remainingPct": 9.3,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 346.453,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 346.441,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 346.435,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 346.421,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 346.431,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 10,
+        "stars": 3,
+        "tier": 3,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 27.15,
+        "inputs": [
+          [
+            38,
+            "right"
+          ],
+          [
+            46,
+            "left"
+          ],
+          [
+            48,
+            "left"
+          ],
+          [
+            50,
+            "fire"
+          ],
+          [
+            90,
+            "right"
+          ],
+          [
+            92,
+            "fire"
+          ],
+          [
+            170,
+            "left"
+          ],
+          [
+            172,
+            "fire"
+          ],
+          [
+            184,
+            "right"
+          ],
+          [
+            186,
+            "right"
+          ],
+          [
+            196,
+            "fire"
+          ],
+          [
+            240,
+            "left"
+          ],
+          [
+            242,
+            "left"
+          ],
+          [
+            244,
+            "fire"
+          ],
+          [
+            364,
+            "fire"
+          ],
+          [
+            366,
+            "right"
+          ],
+          [
+            368,
+            "right"
+          ],
+          [
+            372,
+            "fire"
+          ],
+          [
+            378,
+            "left"
+          ],
+          [
+            380,
+            "left"
+          ],
+          [
+            438,
+            "right"
+          ],
+          [
+            440,
+            "right"
+          ],
+          [
+            472,
+            "fire"
+          ],
+          [
+            486,
+            "fire"
+          ],
+          [
+            488,
+            "left"
+          ],
+          [
+            490,
+            "left"
+          ],
+          [
+            512,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 346.523,
+            "remainingPct": 9.29,
+            "secondsToFinish": 1.35,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 346.488,
+            "remainingPct": 9.3,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 346.453,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 346.441,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 346.435,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 346.421,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 346.431,
+            "remainingPct": 9.31,
+            "secondsToFinish": 1.333,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 283,
+        "threeStars": 86,
+        "noHit": 87,
+        "bossLosses": 1,
+        "clearRate": 0.566,
+        "maxSecondsToFinish": 1.65,
+        "maxRemainingPct": 11.65
+      }
+    },
+    {
+      "level": 12,
+      "name": "High Voltage",
+      "tier": "tactical",
+      "lowerBound": 5,
+      "minAmmoUsed": 5,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 4,
+      "clearSeconds": 26.75,
+      "conservative": {
+        "shots": 5,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 26.8,
+        "inputs": [
+          [
+            38,
+            "left"
+          ],
+          [
+            64,
+            "right"
+          ],
+          [
+            78,
+            "right"
+          ],
+          [
+            120,
+            "fire"
+          ],
+          [
+            212,
+            "left"
+          ],
+          [
+            310,
+            "right"
+          ],
+          [
+            372,
+            "left"
+          ],
+          [
+            374,
+            "fire"
+          ],
+          [
+            450,
+            "left"
+          ],
+          [
+            476,
+            "right"
+          ],
+          [
+            484,
+            "left"
+          ],
+          [
+            486,
+            "fire"
+          ],
+          [
+            492,
+            "fire"
+          ],
+          [
+            498,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 347.013,
+            "remainingPct": 11.93,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 346.55,
+            "remainingPct": 12.04,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 346.55,
+            "remainingPct": 12.04,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 346.55,
+            "remainingPct": 12.04,
+            "secondsToFinish": 1.689,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 346.55,
+            "remainingPct": 12.04,
+            "secondsToFinish": 1.692,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 346.589,
+            "remainingPct": 12.03,
+            "secondsToFinish": 1.687,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 346.634,
+            "remainingPct": 12.02,
+            "secondsToFinish": 1.685,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 14,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 26.75,
+        "inputs": [
+          [
+            38,
+            "left"
+          ],
+          [
+            42,
+            "fire"
+          ],
+          [
+            46,
+            "right"
+          ],
+          [
+            48,
+            "right"
+          ],
+          [
+            50,
+            "fire"
+          ],
+          [
+            86,
+            "fire"
+          ],
+          [
+            196,
+            "fire"
+          ],
+          [
+            222,
+            "left"
+          ],
+          [
+            224,
+            "fire"
+          ],
+          [
+            310,
+            "right"
+          ],
+          [
+            318,
+            "left"
+          ],
+          [
+            320,
+            "left"
+          ],
+          [
+            322,
+            "fire"
+          ],
+          [
+            332,
+            "right"
+          ],
+          [
+            334,
+            "fire"
+          ],
+          [
+            336,
+            "right"
+          ],
+          [
+            380,
+            "fire"
+          ],
+          [
+            382,
+            "left"
+          ],
+          [
+            390,
+            "fire"
+          ],
+          [
+            404,
+            "left"
+          ],
+          [
+            406,
+            "fire"
+          ],
+          [
+            408,
+            "right"
+          ],
+          [
+            416,
+            "fire"
+          ],
+          [
+            450,
+            "left"
+          ],
+          [
+            452,
+            "fire"
+          ],
+          [
+            490,
+            "fire"
+          ],
+          [
+            496,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 345.137,
+            "remainingPct": 12.4,
+            "secondsToFinish": 1.75,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 345.137,
+            "remainingPct": 12.4,
+            "secondsToFinish": 1.733,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 344.905,
+            "remainingPct": 12.46,
+            "secondsToFinish": 1.75,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 344.828,
+            "remainingPct": 12.48,
+            "secondsToFinish": 1.744,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 344.79,
+            "remainingPct": 12.49,
+            "secondsToFinish": 1.75,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 344.847,
+            "remainingPct": 12.48,
+            "secondsToFinish": 1.743,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 344.8,
+            "remainingPct": 12.49,
+            "secondsToFinish": 1.745,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 288,
+        "threeStars": 101,
+        "noHit": 105,
+        "bossLosses": 4,
+        "clearRate": 0.576,
+        "maxSecondsToFinish": 1.75,
+        "maxRemainingPct": 12.4
+      }
+    },
+    {
+      "level": 13,
+      "name": "Smuggler Flats",
+      "tier": "tactical",
+      "lowerBound": 5,
+      "minAmmoUsed": 5,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 4,
+      "clearSeconds": 27.1,
+      "conservative": {
+        "shots": 5,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 27,
+        "inputs": [
+          [
+            74,
+            "right"
+          ],
+          [
+            140,
+            "fire"
+          ],
+          [
+            208,
+            "left"
+          ],
+          [
+            270,
+            "left"
+          ],
+          [
+            298,
+            "right"
+          ],
+          [
+            348,
+            "right"
+          ],
+          [
+            370,
+            "left"
+          ],
+          [
+            372,
+            "left"
+          ],
+          [
+            394,
+            "fire"
+          ],
+          [
+            476,
+            "right"
+          ],
+          [
+            484,
+            "fire"
+          ],
+          [
+            496,
+            "fire"
+          ],
+          [
+            502,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 357.343,
+            "remainingPct": 11.98,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 357.343,
+            "remainingPct": 11.98,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 357.106,
+            "remainingPct": 12.04,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 357.027,
+            "remainingPct": 12.06,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 356.988,
+            "remainingPct": 12.07,
+            "secondsToFinish": 1.708,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 357.027,
+            "remainingPct": 12.06,
+            "secondsToFinish": 1.701,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 357.042,
+            "remainingPct": 12.06,
+            "secondsToFinish": 1.703,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 12,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 27.1,
+        "inputs": [
+          [
+            36,
+            "right"
+          ],
+          [
+            40,
+            "fire"
+          ],
+          [
+            42,
+            "left"
+          ],
+          [
+            44,
+            "left"
+          ],
+          [
+            46,
+            "fire"
+          ],
+          [
+            100,
+            "right"
+          ],
+          [
+            102,
+            "right"
+          ],
+          [
+            108,
+            "fire"
+          ],
+          [
+            110,
+            "left"
+          ],
+          [
+            216,
+            "left"
+          ],
+          [
+            218,
+            "fire"
+          ],
+          [
+            232,
+            "right"
+          ],
+          [
+            234,
+            "right"
+          ],
+          [
+            264,
+            "fire"
+          ],
+          [
+            266,
+            "left"
+          ],
+          [
+            268,
+            "left"
+          ],
+          [
+            284,
+            "fire"
+          ],
+          [
+            346,
+            "right"
+          ],
+          [
+            348,
+            "right"
+          ],
+          [
+            350,
+            "left"
+          ],
+          [
+            352,
+            "left"
+          ],
+          [
+            354,
+            "fire"
+          ],
+          [
+            382,
+            "right"
+          ],
+          [
+            384,
+            "right"
+          ],
+          [
+            386,
+            "fire"
+          ],
+          [
+            388,
+            "left"
+          ],
+          [
+            412,
+            "left"
+          ],
+          [
+            414,
+            "fire"
+          ],
+          [
+            458,
+            "right"
+          ],
+          [
+            460,
+            "fire"
+          ],
+          [
+            498,
+            "fire"
+          ],
+          [
+            504,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 358.266,
+            "remainingPct": 11.76,
+            "secondsToFinish": 1.7,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 358.266,
+            "remainingPct": 11.76,
+            "secondsToFinish": 1.667,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 358.029,
+            "remainingPct": 11.82,
+            "secondsToFinish": 1.683,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 357.95,
+            "remainingPct": 11.83,
+            "secondsToFinish": 1.678,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 357.911,
+            "remainingPct": 11.84,
+            "secondsToFinish": 1.675,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 357.911,
+            "remainingPct": 11.84,
+            "secondsToFinish": 1.674,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 357.836,
+            "remainingPct": 11.86,
+            "secondsToFinish": 1.679,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 318,
+        "threeStars": 44,
+        "noHit": 102,
+        "bossLosses": 2,
+        "clearRate": 0.636,
+        "maxSecondsToFinish": 1.65,
+        "maxRemainingPct": 11.58
+      }
+    },
+    {
+      "level": 14,
+      "name": "Sunburn Circuit",
+      "tier": "tactical",
+      "lowerBound": 6,
+      "minAmmoUsed": 6,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 5,
+      "clearSeconds": 27.25,
+      "conservative": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 27.25,
+        "inputs": [
+          [
+            56,
+            "right"
+          ],
+          [
+            62,
+            "fire"
+          ],
+          [
+            64,
+            "left"
+          ],
+          [
+            72,
+            "left"
+          ],
+          [
+            140,
+            "right"
+          ],
+          [
+            226,
+            "fire"
+          ],
+          [
+            290,
+            "right"
+          ],
+          [
+            324,
+            "left"
+          ],
+          [
+            326,
+            "left"
+          ],
+          [
+            376,
+            "right"
+          ],
+          [
+            412,
+            "fire"
+          ],
+          [
+            488,
+            "right"
+          ],
+          [
+            490,
+            "fire"
+          ],
+          [
+            502,
+            "fire"
+          ],
+          [
+            508,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 368.59,
+            "remainingPct": 11.4,
+            "secondsToFinish": 1.65,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 368.59,
+            "remainingPct": 11.4,
+            "secondsToFinish": 1.633,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 368.348,
+            "remainingPct": 11.45,
+            "secondsToFinish": 1.633,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 368.268,
+            "remainingPct": 11.47,
+            "secondsToFinish": 1.633,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 368.228,
+            "remainingPct": 11.48,
+            "secondsToFinish": 1.633,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 368.248,
+            "remainingPct": 11.48,
+            "secondsToFinish": 1.632,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 368.151,
+            "remainingPct": 11.5,
+            "secondsToFinish": 1.636,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 13,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 27.25,
+        "inputs": [
+          [
+            36,
+            "fire"
+          ],
+          [
+            42,
+            "left"
+          ],
+          [
+            44,
+            "fire"
+          ],
+          [
+            70,
+            "right"
+          ],
+          [
+            72,
+            "right"
+          ],
+          [
+            74,
+            "fire"
+          ],
+          [
+            140,
+            "left"
+          ],
+          [
+            146,
+            "right"
+          ],
+          [
+            148,
+            "fire"
+          ],
+          [
+            164,
+            "left"
+          ],
+          [
+            210,
+            "fire"
+          ],
+          [
+            290,
+            "right"
+          ],
+          [
+            296,
+            "left"
+          ],
+          [
+            298,
+            "fire"
+          ],
+          [
+            340,
+            "left"
+          ],
+          [
+            352,
+            "fire"
+          ],
+          [
+            356,
+            "right"
+          ],
+          [
+            358,
+            "right"
+          ],
+          [
+            360,
+            "fire"
+          ],
+          [
+            362,
+            "left"
+          ],
+          [
+            370,
+            "fire"
+          ],
+          [
+            420,
+            "fire"
+          ],
+          [
+            450,
+            "right"
+          ],
+          [
+            452,
+            "fire"
+          ],
+          [
+            502,
+            "fire"
+          ],
+          [
+            508,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 368.083,
+            "remainingPct": 11.52,
+            "secondsToFinish": 1.65,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 368.083,
+            "remainingPct": 11.52,
+            "secondsToFinish": 1.633,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 367.841,
+            "remainingPct": 11.58,
+            "secondsToFinish": 1.65,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 367.76,
+            "remainingPct": 11.6,
+            "secondsToFinish": 1.644,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 367.72,
+            "remainingPct": 11.61,
+            "secondsToFinish": 1.65,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 367.74,
+            "remainingPct": 11.6,
+            "secondsToFinish": 1.646,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 367.731,
+            "remainingPct": 11.6,
+            "secondsToFinish": 1.648,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 313,
+        "threeStars": 83,
+        "noHit": 84,
+        "bossLosses": 3,
+        "clearRate": 0.626,
+        "maxSecondsToFinish": 1.65,
+        "maxRemainingPct": 11.4
+      }
+    },
+    {
+      "level": 15,
+      "name": "Railhead Rush",
+      "tier": "tactical",
+      "lowerBound": 6,
+      "minAmmoUsed": 6,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 5,
+      "clearSeconds": 27.6,
+      "conservative": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 4,
+        "hits": 0,
+        "clearSeconds": 27.55,
+        "inputs": [
+          [
+            32,
+            "right"
+          ],
+          [
+            54,
+            "left"
+          ],
+          [
+            68,
+            "left"
+          ],
+          [
+            112,
+            "fire"
+          ],
+          [
+            154,
+            "right"
+          ],
+          [
+            194,
+            "right"
+          ],
+          [
+            212,
+            "left"
+          ],
+          [
+            214,
+            "left"
+          ],
+          [
+            242,
+            "right"
+          ],
+          [
+            244,
+            "right"
+          ],
+          [
+            246,
+            "fire"
+          ],
+          [
+            324,
+            "left"
+          ],
+          [
+            346,
+            "right"
+          ],
+          [
+            368,
+            "left"
+          ],
+          [
+            370,
+            "left"
+          ],
+          [
+            392,
+            "right"
+          ],
+          [
+            394,
+            "right"
+          ],
+          [
+            428,
+            "fire"
+          ],
+          [
+            498,
+            "left"
+          ],
+          [
+            500,
+            "left"
+          ],
+          [
+            502,
+            "fire"
+          ],
+          [
+            510,
+            "fire"
+          ],
+          [
+            516,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 382.136,
+            "remainingPct": 10.72,
+            "secondsToFinish": 1.55,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 381.643,
+            "remainingPct": 10.83,
+            "secondsToFinish": 1.567,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 381.643,
+            "remainingPct": 10.83,
+            "secondsToFinish": 1.567,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 381.643,
+            "remainingPct": 10.83,
+            "secondsToFinish": 1.556,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 381.643,
+            "remainingPct": 10.83,
+            "secondsToFinish": 1.558,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 381.519,
+            "remainingPct": 10.86,
+            "secondsToFinish": 1.562,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 381.598,
+            "remainingPct": 10.84,
+            "secondsToFinish": 1.558,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 15,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 27.6,
+        "inputs": [
+          [
+            14,
+            "right"
+          ],
+          [
+            34,
+            "fire"
+          ],
+          [
+            38,
+            "left"
+          ],
+          [
+            40,
+            "left"
+          ],
+          [
+            42,
+            "fire"
+          ],
+          [
+            96,
+            "fire"
+          ],
+          [
+            122,
+            "fire"
+          ],
+          [
+            178,
+            "right"
+          ],
+          [
+            180,
+            "right"
+          ],
+          [
+            196,
+            "fire"
+          ],
+          [
+            214,
+            "left"
+          ],
+          [
+            216,
+            "fire"
+          ],
+          [
+            246,
+            "right"
+          ],
+          [
+            248,
+            "fire"
+          ],
+          [
+            326,
+            "left"
+          ],
+          [
+            332,
+            "right"
+          ],
+          [
+            334,
+            "fire"
+          ],
+          [
+            336,
+            "left"
+          ],
+          [
+            338,
+            "left"
+          ],
+          [
+            342,
+            "fire"
+          ],
+          [
+            348,
+            "fire"
+          ],
+          [
+            350,
+            "right"
+          ],
+          [
+            352,
+            "right"
+          ],
+          [
+            370,
+            "fire"
+          ],
+          [
+            408,
+            "left"
+          ],
+          [
+            410,
+            "left"
+          ],
+          [
+            430,
+            "right"
+          ],
+          [
+            432,
+            "fire"
+          ],
+          [
+            472,
+            "left"
+          ],
+          [
+            474,
+            "fire"
+          ],
+          [
+            510,
+            "fire"
+          ],
+          [
+            516,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 380.434,
+            "remainingPct": 11.11,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 380.434,
+            "remainingPct": 11.11,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 380.187,
+            "remainingPct": 11.17,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 380.105,
+            "remainingPct": 11.19,
+            "secondsToFinish": 1.611,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 380.064,
+            "remainingPct": 11.2,
+            "secondsToFinish": 1.608,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 380.023,
+            "remainingPct": 11.21,
+            "secondsToFinish": 1.604,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 379.986,
+            "remainingPct": 11.22,
+            "secondsToFinish": 1.606,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 260,
+        "threeStars": 91,
+        "noHit": 92,
+        "bossLosses": 5,
+        "clearRate": 0.52,
+        "maxSecondsToFinish": 1.6,
+        "maxRemainingPct": 10.96
+      }
+    },
+    {
+      "level": 16,
+      "name": "Redline Gorge",
+      "tier": "master",
+      "lowerBound": 6,
+      "minAmmoUsed": 6,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 5,
+      "clearSeconds": 28,
+      "conservative": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 28,
+        "inputs": [
+          [
+            30,
+            "left"
+          ],
+          [
+            52,
+            "right"
+          ],
+          [
+            70,
+            "right"
+          ],
+          [
+            90,
+            "left"
+          ],
+          [
+            110,
+            "fire"
+          ],
+          [
+            270,
+            "right"
+          ],
+          [
+            272,
+            "fire"
+          ],
+          [
+            326,
+            "left"
+          ],
+          [
+            328,
+            "left"
+          ],
+          [
+            372,
+            "right"
+          ],
+          [
+            394,
+            "left"
+          ],
+          [
+            426,
+            "fire"
+          ],
+          [
+            510,
+            "right"
+          ],
+          [
+            512,
+            "fire"
+          ],
+          [
+            518,
+            "fire"
+          ],
+          [
+            524,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 392.775,
+            "remainingPct": 10.73,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 392.775,
+            "remainingPct": 10.73,
+            "secondsToFinish": 1.567,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 392.525,
+            "remainingPct": 10.79,
+            "secondsToFinish": 1.583,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 392.442,
+            "remainingPct": 10.81,
+            "secondsToFinish": 1.578,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 392.4,
+            "remainingPct": 10.82,
+            "secondsToFinish": 1.575,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 392.4,
+            "remainingPct": 10.82,
+            "secondsToFinish": 1.576,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 392.32,
+            "remainingPct": 10.84,
+            "secondsToFinish": 1.576,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 17,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 28,
+        "inputs": [
+          [
+            8,
+            "left"
+          ],
+          [
+            10,
+            "fire"
+          ],
+          [
+            16,
+            "fire"
+          ],
+          [
+            20,
+            "right"
+          ],
+          [
+            26,
+            "right"
+          ],
+          [
+            32,
+            "fire"
+          ],
+          [
+            90,
+            "left"
+          ],
+          [
+            92,
+            "fire"
+          ],
+          [
+            114,
+            "fire"
+          ],
+          [
+            194,
+            "right"
+          ],
+          [
+            196,
+            "fire"
+          ],
+          [
+            200,
+            "left"
+          ],
+          [
+            202,
+            "left"
+          ],
+          [
+            204,
+            "fire"
+          ],
+          [
+            206,
+            "right"
+          ],
+          [
+            234,
+            "right"
+          ],
+          [
+            236,
+            "fire"
+          ],
+          [
+            238,
+            "left"
+          ],
+          [
+            328,
+            "left"
+          ],
+          [
+            338,
+            "right"
+          ],
+          [
+            340,
+            "right"
+          ],
+          [
+            342,
+            "fire"
+          ],
+          [
+            346,
+            "left"
+          ],
+          [
+            348,
+            "fire"
+          ],
+          [
+            350,
+            "left"
+          ],
+          [
+            352,
+            "right"
+          ],
+          [
+            354,
+            "right"
+          ],
+          [
+            358,
+            "fire"
+          ],
+          [
+            366,
+            "left"
+          ],
+          [
+            368,
+            "left"
+          ],
+          [
+            370,
+            "fire"
+          ],
+          [
+            420,
+            "right"
+          ],
+          [
+            422,
+            "right"
+          ],
+          [
+            424,
+            "fire"
+          ],
+          [
+            426,
+            "left"
+          ],
+          [
+            434,
+            "left"
+          ],
+          [
+            436,
+            "fire"
+          ],
+          [
+            464,
+            "right"
+          ],
+          [
+            466,
+            "fire"
+          ],
+          [
+            518,
+            "fire"
+          ],
+          [
+            524,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 392.25,
+            "remainingPct": 10.85,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 392.25,
+            "remainingPct": 10.85,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 392,
+            "remainingPct": 10.91,
+            "secondsToFinish": 1.6,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 391.917,
+            "remainingPct": 10.93,
+            "secondsToFinish": 1.589,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 391.875,
+            "remainingPct": 10.94,
+            "secondsToFinish": 1.592,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 391.875,
+            "remainingPct": 10.94,
+            "secondsToFinish": 1.59,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 391.886,
+            "remainingPct": 10.93,
+            "secondsToFinish": 1.588,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 263,
+        "threeStars": 32,
+        "noHit": 62,
+        "bossLosses": 4,
+        "clearRate": 0.526,
+        "maxSecondsToFinish": 1.55,
+        "maxRemainingPct": 10.56
+      }
+    },
+    {
+      "level": 17,
+      "name": "Dynamite Bend",
+      "tier": "master",
+      "lowerBound": 6,
+      "minAmmoUsed": 6,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 5,
+      "clearSeconds": 28.25,
+      "conservative": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 28.25,
+        "inputs": [
+          [
+            30,
+            "right"
+          ],
+          [
+            50,
+            "left"
+          ],
+          [
+            104,
+            "fire"
+          ],
+          [
+            160,
+            "right"
+          ],
+          [
+            210,
+            "left"
+          ],
+          [
+            212,
+            "left"
+          ],
+          [
+            232,
+            "right"
+          ],
+          [
+            284,
+            "fire"
+          ],
+          [
+            346,
+            "right"
+          ],
+          [
+            368,
+            "left"
+          ],
+          [
+            398,
+            "right"
+          ],
+          [
+            400,
+            "fire"
+          ],
+          [
+            480,
+            "left"
+          ],
+          [
+            482,
+            "left"
+          ],
+          [
+            502,
+            "right"
+          ],
+          [
+            510,
+            "right"
+          ],
+          [
+            512,
+            "fire"
+          ],
+          [
+            524,
+            "fire"
+          ],
+          [
+            530,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 405.756,
+            "remainingPct": 10.23,
+            "secondsToFinish": 1.55,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 405.246,
+            "remainingPct": 10.34,
+            "secondsToFinish": 1.533,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 405.246,
+            "remainingPct": 10.34,
+            "secondsToFinish": 1.533,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 405.246,
+            "remainingPct": 10.34,
+            "secondsToFinish": 1.522,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 405.246,
+            "remainingPct": 10.34,
+            "secondsToFinish": 1.525,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 405.246,
+            "remainingPct": 10.34,
+            "secondsToFinish": 1.521,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 405.246,
+            "remainingPct": 10.34,
+            "secondsToFinish": 1.521,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 17,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 28.25,
+        "inputs": [
+          [
+            12,
+            "left"
+          ],
+          [
+            18,
+            "fire"
+          ],
+          [
+            20,
+            "right"
+          ],
+          [
+            30,
+            "right"
+          ],
+          [
+            32,
+            "fire"
+          ],
+          [
+            70,
+            "left"
+          ],
+          [
+            86,
+            "fire"
+          ],
+          [
+            160,
+            "right"
+          ],
+          [
+            168,
+            "left"
+          ],
+          [
+            170,
+            "left"
+          ],
+          [
+            172,
+            "fire"
+          ],
+          [
+            192,
+            "fire"
+          ],
+          [
+            194,
+            "right"
+          ],
+          [
+            196,
+            "right"
+          ],
+          [
+            200,
+            "fire"
+          ],
+          [
+            266,
+            "left"
+          ],
+          [
+            268,
+            "fire"
+          ],
+          [
+            292,
+            "left"
+          ],
+          [
+            294,
+            "fire"
+          ],
+          [
+            316,
+            "fire"
+          ],
+          [
+            338,
+            "right"
+          ],
+          [
+            340,
+            "right"
+          ],
+          [
+            342,
+            "fire"
+          ],
+          [
+            344,
+            "left"
+          ],
+          [
+            348,
+            "right"
+          ],
+          [
+            350,
+            "left"
+          ],
+          [
+            352,
+            "fire"
+          ],
+          [
+            354,
+            "right"
+          ],
+          [
+            384,
+            "fire"
+          ],
+          [
+            440,
+            "fire"
+          ],
+          [
+            442,
+            "left"
+          ],
+          [
+            448,
+            "left"
+          ],
+          [
+            450,
+            "fire"
+          ],
+          [
+            480,
+            "right"
+          ],
+          [
+            482,
+            "right"
+          ],
+          [
+            488,
+            "fire"
+          ],
+          [
+            524,
+            "fire"
+          ],
+          [
+            530,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 404.685,
+            "remainingPct": 10.47,
+            "secondsToFinish": 1.55,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 404.685,
+            "remainingPct": 10.47,
+            "secondsToFinish": 1.567,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 404.43,
+            "remainingPct": 10.52,
+            "secondsToFinish": 1.55,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 404.345,
+            "remainingPct": 10.54,
+            "secondsToFinish": 1.544,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 404.302,
+            "remainingPct": 10.55,
+            "secondsToFinish": 1.55,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 404.281,
+            "remainingPct": 10.56,
+            "secondsToFinish": 1.549,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 404.268,
+            "remainingPct": 10.56,
+            "secondsToFinish": 1.552,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 219,
+        "threeStars": 72,
+        "noHit": 74,
+        "bossLosses": 8,
+        "clearRate": 0.438,
+        "maxSecondsToFinish": 1.6,
+        "maxRemainingPct": 10.69
+      }
+    },
+    {
+      "level": 18,
+      "name": "Bonebreaker",
+      "tier": "master",
+      "lowerBound": 6,
+      "minAmmoUsed": 6,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 5,
+      "clearSeconds": 28.5,
+      "conservative": {
+        "shots": 6,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 28.45,
+        "inputs": [
+          [
+            48,
+            "left"
+          ],
+          [
+            84,
+            "right"
+          ],
+          [
+            86,
+            "right"
+          ],
+          [
+            104,
+            "fire"
+          ],
+          [
+            140,
+            "left"
+          ],
+          [
+            162,
+            "left"
+          ],
+          [
+            192,
+            "right"
+          ],
+          [
+            194,
+            "right"
+          ],
+          [
+            210,
+            "left"
+          ],
+          [
+            212,
+            "left"
+          ],
+          [
+            256,
+            "fire"
+          ],
+          [
+            326,
+            "right"
+          ],
+          [
+            346,
+            "right"
+          ],
+          [
+            366,
+            "left"
+          ],
+          [
+            404,
+            "fire"
+          ],
+          [
+            472,
+            "left"
+          ],
+          [
+            492,
+            "right"
+          ],
+          [
+            514,
+            "left"
+          ],
+          [
+            516,
+            "fire"
+          ],
+          [
+            528,
+            "fire"
+          ],
+          [
+            534,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 416.832,
+            "remainingPct": 10.17,
+            "secondsToFinish": 1.55,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 416.832,
+            "remainingPct": 10.17,
+            "secondsToFinish": 1.533,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 416.572,
+            "remainingPct": 10.22,
+            "secondsToFinish": 1.517,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 416.485,
+            "remainingPct": 10.24,
+            "secondsToFinish": 1.522,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 416.442,
+            "remainingPct": 10.25,
+            "secondsToFinish": 1.517,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 416.442,
+            "remainingPct": 10.25,
+            "secondsToFinish": 1.514,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 416.407,
+            "remainingPct": 10.26,
+            "secondsToFinish": 1.515,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 18,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 28.5,
+        "inputs": [
+          [
+            8,
+            "fire"
+          ],
+          [
+            14,
+            "fire"
+          ],
+          [
+            18,
+            "right"
+          ],
+          [
+            52,
+            "left"
+          ],
+          [
+            54,
+            "left"
+          ],
+          [
+            68,
+            "fire"
+          ],
+          [
+            76,
+            "right"
+          ],
+          [
+            78,
+            "right"
+          ],
+          [
+            80,
+            "fire"
+          ],
+          [
+            140,
+            "left"
+          ],
+          [
+            142,
+            "fire"
+          ],
+          [
+            182,
+            "right"
+          ],
+          [
+            194,
+            "fire"
+          ],
+          [
+            210,
+            "left"
+          ],
+          [
+            212,
+            "left"
+          ],
+          [
+            214,
+            "fire"
+          ],
+          [
+            308,
+            "fire"
+          ],
+          [
+            316,
+            "right"
+          ],
+          [
+            318,
+            "right"
+          ],
+          [
+            320,
+            "fire"
+          ],
+          [
+            324,
+            "left"
+          ],
+          [
+            326,
+            "left"
+          ],
+          [
+            328,
+            "fire"
+          ],
+          [
+            330,
+            "right"
+          ],
+          [
+            332,
+            "right"
+          ],
+          [
+            360,
+            "fire"
+          ],
+          [
+            364,
+            "left"
+          ],
+          [
+            366,
+            "fire"
+          ],
+          [
+            408,
+            "right"
+          ],
+          [
+            410,
+            "fire"
+          ],
+          [
+            412,
+            "left"
+          ],
+          [
+            414,
+            "left"
+          ],
+          [
+            416,
+            "fire"
+          ],
+          [
+            424,
+            "right"
+          ],
+          [
+            450,
+            "fire"
+          ],
+          [
+            490,
+            "left"
+          ],
+          [
+            492,
+            "fire"
+          ],
+          [
+            530,
+            "fire"
+          ],
+          [
+            536,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 417.3,
+            "remainingPct": 10.06,
+            "secondsToFinish": 1.5,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 416.78,
+            "remainingPct": 10.18,
+            "secondsToFinish": 1.533,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 416.78,
+            "remainingPct": 10.18,
+            "secondsToFinish": 1.517,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 416.78,
+            "remainingPct": 10.18,
+            "secondsToFinish": 1.511,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 416.78,
+            "remainingPct": 10.18,
+            "secondsToFinish": 1.508,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 416.758,
+            "remainingPct": 10.18,
+            "secondsToFinish": 1.507,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 416.827,
+            "remainingPct": 10.17,
+            "secondsToFinish": 1.503,
+            "directShots": 2,
+            "directHits": 2,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 183,
+        "threeStars": 22,
+        "noHit": 54,
+        "bossLosses": 15,
+        "clearRate": 0.366,
+        "maxSecondsToFinish": 1.5,
+        "maxRemainingPct": 10.12
+      }
+    },
+    {
+      "level": 19,
+      "name": "Thunder Mile",
+      "tier": "master",
+      "lowerBound": 7,
+      "minAmmoUsed": 7,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 5,
+      "clearSeconds": 29,
+      "conservative": {
+        "shots": 7,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 29,
+        "inputs": [
+          [
+            28,
+            "right"
+          ],
+          [
+            46,
+            "left"
+          ],
+          [
+            58,
+            "right"
+          ],
+          [
+            94,
+            "fire"
+          ],
+          [
+            130,
+            "left"
+          ],
+          [
+            148,
+            "left"
+          ],
+          [
+            212,
+            "right"
+          ],
+          [
+            214,
+            "fire"
+          ],
+          [
+            296,
+            "right"
+          ],
+          [
+            314,
+            "left"
+          ],
+          [
+            346,
+            "right"
+          ],
+          [
+            362,
+            "left"
+          ],
+          [
+            364,
+            "left"
+          ],
+          [
+            384,
+            "right"
+          ],
+          [
+            398,
+            "left"
+          ],
+          [
+            400,
+            "fire"
+          ],
+          [
+            482,
+            "right"
+          ],
+          [
+            484,
+            "fire"
+          ],
+          [
+            538,
+            "fire"
+          ],
+          [
+            544,
+            "fire"
+          ],
+          [
+            550,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 436.581,
+            "remainingPct": 8.67,
+            "secondsToFinish": 1.35,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 436.332,
+            "remainingPct": 8.72,
+            "secondsToFinish": 1.333,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 436.317,
+            "remainingPct": 8.72,
+            "secondsToFinish": 1.333,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 436.312,
+            "remainingPct": 8.72,
+            "secondsToFinish": 1.322,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 436.309,
+            "remainingPct": 8.72,
+            "secondsToFinish": 1.325,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 436.288,
+            "remainingPct": 8.73,
+            "secondsToFinish": 1.326,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 436.349,
+            "remainingPct": 8.71,
+            "secondsToFinish": 1.321,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 18,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 29,
+        "inputs": [
+          [
+            28,
+            "left"
+          ],
+          [
+            30,
+            "fire"
+          ],
+          [
+            34,
+            "right"
+          ],
+          [
+            36,
+            "right"
+          ],
+          [
+            38,
+            "fire"
+          ],
+          [
+            78,
+            "fire"
+          ],
+          [
+            128,
+            "left"
+          ],
+          [
+            130,
+            "fire"
+          ],
+          [
+            180,
+            "left"
+          ],
+          [
+            188,
+            "right"
+          ],
+          [
+            190,
+            "right"
+          ],
+          [
+            192,
+            "fire"
+          ],
+          [
+            198,
+            "left"
+          ],
+          [
+            200,
+            "fire"
+          ],
+          [
+            202,
+            "left"
+          ],
+          [
+            218,
+            "right"
+          ],
+          [
+            282,
+            "right"
+          ],
+          [
+            298,
+            "fire"
+          ],
+          [
+            304,
+            "left"
+          ],
+          [
+            306,
+            "left"
+          ],
+          [
+            308,
+            "fire"
+          ],
+          [
+            330,
+            "right"
+          ],
+          [
+            340,
+            "right"
+          ],
+          [
+            342,
+            "fire"
+          ],
+          [
+            344,
+            "left"
+          ],
+          [
+            346,
+            "right"
+          ],
+          [
+            354,
+            "left"
+          ],
+          [
+            356,
+            "left"
+          ],
+          [
+            358,
+            "fire"
+          ],
+          [
+            398,
+            "right"
+          ],
+          [
+            400,
+            "fire"
+          ],
+          [
+            444,
+            "left"
+          ],
+          [
+            446,
+            "fire"
+          ],
+          [
+            448,
+            "right"
+          ],
+          [
+            450,
+            "right"
+          ],
+          [
+            452,
+            "fire"
+          ],
+          [
+            454,
+            "left"
+          ],
+          [
+            462,
+            "fire"
+          ],
+          [
+            504,
+            "fire"
+          ],
+          [
+            538,
+            "fire"
+          ],
+          [
+            544,
+            "fire"
+          ],
+          [
+            550,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 435.575,
+            "remainingPct": 8.88,
+            "secondsToFinish": 1.35,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 435.808,
+            "remainingPct": 8.83,
+            "secondsToFinish": 1.367,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 435.554,
+            "remainingPct": 8.88,
+            "secondsToFinish": 1.35,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 435.469,
+            "remainingPct": 8.9,
+            "secondsToFinish": 1.344,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 435.427,
+            "remainingPct": 8.91,
+            "secondsToFinish": 1.35,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 435.386,
+            "remainingPct": 8.92,
+            "secondsToFinish": 1.347,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 435.437,
+            "remainingPct": 8.9,
+            "secondsToFinish": 1.345,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 207,
+        "threeStars": 61,
+        "noHit": 62,
+        "bossLosses": 16,
+        "clearRate": 0.414,
+        "maxSecondsToFinish": 1.35,
+        "maxRemainingPct": 8.92
+      }
+    },
+    {
+      "level": 20,
+      "name": "Last Train Out",
+      "tier": "master",
+      "lowerBound": 7,
+      "minAmmoUsed": 7,
+      "maxStars": 3,
+      "peakWeaponTier": 4,
+      "crystalsTriggered": 7,
+      "clearSeconds": 29.9,
+      "conservative": {
+        "shots": 7,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 5,
+        "hits": 0,
+        "clearSeconds": 29.85,
+        "inputs": [
+          [
+            26,
+            "right"
+          ],
+          [
+            44,
+            "left"
+          ],
+          [
+            78,
+            "fire"
+          ],
+          [
+            114,
+            "left"
+          ],
+          [
+            130,
+            "right"
+          ],
+          [
+            142,
+            "left"
+          ],
+          [
+            160,
+            "right"
+          ],
+          [
+            162,
+            "right"
+          ],
+          [
+            178,
+            "left"
+          ],
+          [
+            194,
+            "fire"
+          ],
+          [
+            290,
+            "right"
+          ],
+          [
+            330,
+            "left"
+          ],
+          [
+            332,
+            "left"
+          ],
+          [
+            366,
+            "right"
+          ],
+          [
+            368,
+            "right"
+          ],
+          [
+            384,
+            "fire"
+          ],
+          [
+            468,
+            "left"
+          ],
+          [
+            498,
+            "right"
+          ],
+          [
+            506,
+            "fire"
+          ],
+          [
+            556,
+            "fire"
+          ],
+          [
+            562,
+            "fire"
+          ],
+          [
+            568,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 458.804,
+            "remainingPct": 8.24,
+            "secondsToFinish": 1.3,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 458.552,
+            "remainingPct": 8.29,
+            "secondsToFinish": 1.3,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 458.535,
+            "remainingPct": 8.29,
+            "secondsToFinish": 1.3,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 458.53,
+            "remainingPct": 8.29,
+            "secondsToFinish": 1.3,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 458.527,
+            "remainingPct": 8.29,
+            "secondsToFinish": 1.3,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 458.545,
+            "remainingPct": 8.29,
+            "secondsToFinish": 1.299,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 458.525,
+            "remainingPct": 8.3,
+            "secondsToFinish": 1.297,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "aggressive": {
+        "shots": 19,
+        "stars": 3,
+        "tier": 4,
+        "crystals": 7,
+        "hits": 0,
+        "clearSeconds": 29.9,
+        "inputs": [
+          [
+            26,
+            "right"
+          ],
+          [
+            28,
+            "fire"
+          ],
+          [
+            34,
+            "left"
+          ],
+          [
+            36,
+            "left"
+          ],
+          [
+            38,
+            "fire"
+          ],
+          [
+            60,
+            "right"
+          ],
+          [
+            62,
+            "fire"
+          ],
+          [
+            100,
+            "left"
+          ],
+          [
+            112,
+            "fire"
+          ],
+          [
+            122,
+            "right"
+          ],
+          [
+            124,
+            "fire"
+          ],
+          [
+            162,
+            "right"
+          ],
+          [
+            170,
+            "left"
+          ],
+          [
+            172,
+            "left"
+          ],
+          [
+            174,
+            "fire"
+          ],
+          [
+            180,
+            "right"
+          ],
+          [
+            182,
+            "fire"
+          ],
+          [
+            184,
+            "right"
+          ],
+          [
+            186,
+            "left"
+          ],
+          [
+            188,
+            "left"
+          ],
+          [
+            198,
+            "fire"
+          ],
+          [
+            268,
+            "right"
+          ],
+          [
+            274,
+            "fire"
+          ],
+          [
+            284,
+            "left"
+          ],
+          [
+            286,
+            "fire"
+          ],
+          [
+            338,
+            "fire"
+          ],
+          [
+            340,
+            "right"
+          ],
+          [
+            342,
+            "right"
+          ],
+          [
+            346,
+            "fire"
+          ],
+          [
+            352,
+            "fire"
+          ],
+          [
+            354,
+            "left"
+          ],
+          [
+            356,
+            "left"
+          ],
+          [
+            378,
+            "right"
+          ],
+          [
+            380,
+            "right"
+          ],
+          [
+            382,
+            "fire"
+          ],
+          [
+            428,
+            "left"
+          ],
+          [
+            430,
+            "left"
+          ],
+          [
+            432,
+            "fire"
+          ],
+          [
+            518,
+            "right"
+          ],
+          [
+            520,
+            "right"
+          ],
+          [
+            522,
+            "fire"
+          ],
+          [
+            556,
+            "fire"
+          ],
+          [
+            562,
+            "fire"
+          ],
+          [
+            568,
+            "fire"
+          ]
+        ],
+        "pacing": [
+          {
+            "hz": 20,
+            "killZ": 457.111,
+            "remainingPct": 8.58,
+            "secondsToFinish": 1.35,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 30,
+            "killZ": 457.356,
+            "remainingPct": 8.53,
+            "secondsToFinish": 1.333,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 60,
+            "killZ": 457.095,
+            "remainingPct": 8.58,
+            "secondsToFinish": 1.333,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 90,
+            "killZ": 457.008,
+            "remainingPct": 8.6,
+            "secondsToFinish": 1.333,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 120,
+            "killZ": 456.964,
+            "remainingPct": 8.61,
+            "secondsToFinish": 1.342,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 144,
+            "killZ": 457.069,
+            "remainingPct": 8.59,
+            "secondsToFinish": 1.333,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          },
+          {
+            "hz": 165,
+            "killZ": 456.928,
+            "remainingPct": 8.61,
+            "secondsToFinish": 1.339,
+            "directShots": 3,
+            "directHits": 3,
+            "bouncedBullets": 0
+          }
+        ]
+      },
+      "monteCarlo": {
+        "runs": 500,
+        "wins": 172,
+        "threeStars": 53,
+        "noHit": 53,
+        "bossLosses": 18,
+        "clearRate": 0.344,
+        "maxSecondsToFinish": 1.3,
+        "maxRemainingPct": 8.32
+      }
+    }
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "bossHp": 5,
+      "speed": 12.2,
+      "shots": 5,
+      "hits": 0,
+      "inputs": [
+        [
+          4,
+          "fire"
+        ],
+        [
+          42,
+          "fire"
+        ],
+        [
+          50,
+          "fire"
+        ],
+        [
+          68,
+          "left"
+        ],
+        [
+          144,
+          "fire"
+        ],
+        [
+          254,
+          "right"
+        ],
+        [
+          256,
+          "right"
+        ],
+        [
+          258,
+          "fire"
+        ]
+      ]
+    },
+    {
+      "wave": 2,
+      "bossHp": 6,
+      "speed": 12.799999999999999,
+      "shots": 4,
+      "hits": 0,
+      "inputs": [
+        [
+          60,
+          "fire"
+        ],
+        [
+          62,
+          "left"
+        ],
+        [
+          126,
+          "left"
+        ],
+        [
+          134,
+          "right"
+        ],
+        [
+          136,
+          "fire"
+        ],
+        [
+          142,
+          "right"
+        ],
+        [
+          162,
+          "fire"
+        ],
+        [
+          246,
+          "fire"
+        ]
+      ]
+    },
+    {
+      "wave": 3,
+      "bossHp": 7,
+      "speed": 13.399999999999999,
+      "shots": 6,
+      "hits": 0,
+      "inputs": [
+        [
+          32,
+          "left"
+        ],
+        [
+          40,
+          "fire"
+        ],
+        [
+          52,
+          "fire"
+        ],
+        [
+          62,
+          "left"
+        ],
+        [
+          78,
+          "right"
+        ],
+        [
+          80,
+          "right"
+        ],
+        [
+          82,
+          "fire"
+        ],
+        [
+          104,
+          "left"
+        ],
+        [
+          106,
+          "left"
+        ],
+        [
+          108,
+          "fire"
+        ],
+        [
+          186,
+          "fire"
+        ],
+        [
+          248,
+          "fire"
+        ]
+      ]
+    },
+    {
+      "wave": 4,
+      "bossHp": 8,
+      "speed": 14,
+      "shots": 6,
+      "hits": 0,
+      "inputs": [
+        [
+          0,
+          "fire"
+        ],
+        [
+          10,
+          "right"
+        ],
+        [
+          12,
+          "fire"
+        ],
+        [
+          14,
+          "right"
+        ],
+        [
+          72,
+          "left"
+        ],
+        [
+          74,
+          "fire"
+        ],
+        [
+          98,
+          "right"
+        ],
+        [
+          100,
+          "fire"
+        ],
+        [
+          102,
+          "left"
+        ],
+        [
+          196,
+          "right"
+        ],
+        [
+          198,
+          "fire"
+        ],
+        [
+          236,
+          "fire"
+        ]
+      ]
+    },
+    {
+      "wave": 5,
+      "bossHp": 9,
+      "speed": 14.6,
+      "shots": 6,
+      "hits": 0,
+      "inputs": [
+        [
+          6,
+          "left"
+        ],
+        [
+          8,
+          "left"
+        ],
+        [
+          20,
+          "fire"
+        ],
+        [
+          22,
+          "right"
+        ],
+        [
+          24,
+          "right"
+        ],
+        [
+          26,
+          "fire"
+        ],
+        [
+          72,
+          "left"
+        ],
+        [
+          74,
+          "left"
+        ],
+        [
+          76,
+          "fire"
+        ],
+        [
+          96,
+          "fire"
+        ],
+        [
+          98,
+          "right"
+        ],
+        [
+          112,
+          "left"
+        ],
+        [
+          190,
+          "right"
+        ],
+        [
+          192,
+          "fire"
+        ],
+        [
+          228,
+          "fire"
+        ]
+      ]
+    }
+  ],
+  "dt": 0.05,
+  "replayHz": [
+    20,
+    30,
+    60,
+    90,
+    120,
+    144,
+    165
+  ],
+  "replay": "Start campaign with tutorial off. Inputs are [tick, action] before that tick. Tick indices restart per wave."
+}

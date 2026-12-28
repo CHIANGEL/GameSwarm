@@ -741,12 +741,19 @@
       "path": "games/012-dead-track-reload",
       "brief": "ideation/pitches/012-dead-track-reload/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
-      "verdict": "PENDING",
+      "status": "playtest_certified",
+      "verdict": "READY_FOR_BOSS",
       "dispatched_at": "2026-12-28T14:54:11Z",
       "branch": "game/012-dead-track-reload",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/012-dead-track-reload",
-      "sublead_session_id": "orca_session_id:5c21ad63-7d03-408d-a0f3-d807164cc967"
+      "sublead_session_id": "orca_session_id:5c21ad63-7d03-408d-a0f3-d807164cc967",
+      "edition": "r3-certified-3d-runner",
+      "playtest_url": "https://linjianghao.com/games/012-dead-track-reload/",
+      "bundle_kb": 680.0,
+      "merged_at": "2026-12-28T18:35:00Z",
+      "internal_playtest_score": 8.69,
+      "playtest_rounds": 3,
+      "certified_at": "2026-12-28T18:31:00Z"
     },
     {
       "slug": "013-voxel-gate-blitz",
