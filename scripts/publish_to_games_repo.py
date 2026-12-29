@@ -2,7 +2,7 @@
 """
 GameSwarm Public Static Publisher (`scripts/publish_to_games_repo.py`)
 
-Publishes ONLY compiled static game builds (`dist/`) and the Playtest Arcade index
+Publishes compiled game builds (`dist/`), public card assets and the Arcade index
 to the public repository `git@github.com:CHIANGEL/games.git`, which automatically
 mounts under `https://linjianghao.com/games/` with ZERO changes to `chiangel.github.io`.
 
@@ -12,6 +12,9 @@ Usage:
 
   # Build & publish specific approved game(s)
   python3 scripts/publish_to_games_repo.py --slug 003-aurora-glasshouse --push
+
+  # Refresh every staged card without rebuilding games
+  python3 scripts/publish_to_games_repo.py --refresh-portal --push
 """
 
 import argparse
@@ -19,6 +22,12 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+if __package__:
+    from .portal_assets import SLUG, published_games, sync_card
+else:
+    from portal_assets import SLUG, published_games, sync_card
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GAMES_SRC_DIR = os.path.join(ROOT_DIR, "games")
@@ -65,7 +74,7 @@ Static compiled HTML5 builds published from the private `GameSwarm` AI game fact
 
 - Live Arcade URL (once GitHub Pages is enabled): `https://linjianghao.com/games/`
 - Individual games mount at: `https://linjianghao.com/games/<slug>/`
-- This repository contains **compiled static assets only** — zero source code, zero HQ strategy docs, and zero changes to `chiangel.github.io`.
+- This repository contains compiled builds, arcade covers and game metadata. No game sources or HQ documents.
 """
 
 
@@ -117,17 +126,39 @@ def write_scaffolding(stage_dir: str) -> None:
         f.write("")
 
 
+def refresh_portal(stage_dir: str) -> None:
+    for folder in published_games(Path(stage_dir)):
+        sync_card(Path(GAMES_SRC_DIR) / folder.name, folder)
+    run([sys.executable, os.path.join(ROOT_DIR, "scripts", "build_portal_index.py"), "--site-dir", stage_dir])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Publish compiled static games to CHIANGEL/games")
     parser.add_argument("--repo", default=DEFAULT_PUBLISH_REPO, help="Public publish git repo URL")
     parser.add_argument("--stage-dir", default=DEFAULT_STAGE_DIR, help="Local staging clone path")
     parser.add_argument("--slug", action="append", default=[], help="Game slug(s) under games/ to publish")
     parser.add_argument("--init-portal", action="store_true", help="Initialize portal index & Pages workflow")
+    parser.add_argument("--refresh-portal", action="store_true",
+                        help="Refresh covers, GAME_META.json and arcade index for already staged games")
     parser.add_argument("--push", action="store_true", help="Commit and push to origin main")
     args = parser.parse_args()
 
-    ensure_stage_repo(args.stage_dir, args.repo)
-    write_scaffolding(args.stage_dir)
+    stage = Path(args.stage_dir).resolve()
+    games = Path(GAMES_SRC_DIR).resolve()
+    if stage == games or games in stage.parents or stage == Path(ROOT_DIR):
+        parser.error("Use a separate staging directory outside the source game tree")
+    if any(not SLUG.fullmatch(slug) for slug in args.slug):
+        parser.error("Invalid game slug")
+
+    # A local refresh also works on a plain _site or a temporary QA copy with no Git or network.
+    local_refresh = args.refresh_portal and not args.push and not args.init_portal
+    if local_refresh:
+        if not stage.is_dir():
+            parser.error("Local refresh requires an existing --stage-dir")
+    else:
+        ensure_stage_repo(args.stage_dir, args.repo)
+    if not args.refresh_portal or args.init_portal:
+        write_scaffolding(args.stage_dir)
 
     for slug in args.slug:
         src_game = os.path.join(GAMES_SRC_DIR, slug)
@@ -143,8 +174,11 @@ def main() -> int:
         shutil.copytree(dist_dir, dest_dir)
         print(f"Staged compiled build: {slug} -> {dest_dir}")
 
-    # Regenerate mobile-friendly Playtest Arcade Portal
-    run(["python3", os.path.join(ROOT_DIR, "scripts", "build_portal_index.py"), "--site-dir", args.stage_dir])
+    # Copy storefront files only after staging dist/. Do not publish unbuilt projects.
+    refresh_portal(args.stage_dir)
+    if local_refresh:
+        print("Refreshed local arcade without pushing.")
+        return 0
 
     status = run(["git", "status", "--porcelain"], cwd=args.stage_dir)
     if not status.stdout.strip():
@@ -156,7 +190,7 @@ def main() -> int:
         msg = (
             f"[publish] update arcade portal ({', '.join(args.slug)})"
             if args.slug
-            else "[publish] initialize GameSwarm public playtest arcade portal"
+            else "[publish] refresh GameSwarm arcade covers and metadata"
         )
         run(["git", "commit", "-m", msg], cwd=args.stage_dir)
         run(["git", "branch", "-M", "main"], cwd=args.stage_dir)

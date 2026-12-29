@@ -47,7 +47,7 @@ jobs:
             mkdir -p "_site/${slug}"
             cp -r "${dir}dist/"* "_site/${slug}/"
           done
-          python3 scripts/build_portal_index.py --site-dir _site
+          python3 scripts/publish_to_games_repo.py --stage-dir _site --refresh-portal
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

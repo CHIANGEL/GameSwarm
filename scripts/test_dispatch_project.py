@@ -1,7 +1,10 @@
 """Run with python3 -m unittest scripts.test_dispatch_project."""
 
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -44,6 +47,57 @@ class SaveNamespaceTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "gameId"):
                         dispatch.copy_starter("mistake", str(target))
                     self.assertFalse(target.exists())
+
+
+class PortalDispatchTest(unittest.TestCase):
+    def test_cover_priority_and_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp)
+            self.assertIsNone(dispatch.pitch_cover(assets, {}))
+            for name in ("asset_sheet.jpg", "mockup_gameplay.jpeg", "hero.webp"):
+                (assets / name).touch()
+            self.assertEqual(dispatch.pitch_cover(assets, {}).name, "mockup_gameplay.jpeg")
+            (assets / "key_art.png").touch()
+            self.assertEqual(dispatch.pitch_cover(assets, {}).name, "key_art.png")
+            pitch = {
+                "assets": {"key_art": "assets/hero.webp"},
+                "working_title": "Old Name (旧名)", "one_line_pitch": "旧介绍",
+                "cn_title": "新名", "tagline": "新介绍", "genre": "Puzzle",
+            }
+            self.assertEqual(dispatch.pitch_cover(assets, pitch).name, "hero.webp")
+            self.assertEqual(dispatch.portal_fields(pitch), {
+                "cover": "cover.jpg", "cn_title": "新名", "tagline": "新介绍", "genre": "Puzzle",
+            })
+
+    def test_staged_cover_is_outside_game_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pitch = root / "pitch"
+            (pitch / "assets").mkdir(parents=True)
+            (pitch / "pitch.json").write_text(json.dumps({
+                "greenlight_status": "APPROVED",
+                "working_title": "Paper Planes（纸飞机）",
+                "one_line_pitch": "掠过云海，穿越星环。",
+            }), encoding="utf-8")
+            (pitch / "pitch.html").touch()
+            (pitch / "PITCH.md").touch()
+            art = pitch / "assets" / "key_art.jpg"
+            art.write_bytes(b"\xff\xd8\xff\xe0fixture\xff\xd9")
+            argv = ["dispatch_project.py", "--slug", "paper-planes", "--title", "Paper Planes",
+                    "--pitch-dir", str(pitch)]
+            with patch.object(dispatch, "GAMES_DIR", str(root / "output")), \
+                 patch.object(dispatch, "detect_orca_repo_kind", return_value=None), \
+                 patch.object(dispatch, "update_ledger"), patch("sys.argv", argv), redirect_stdout(io.StringIO()):
+                self.assertEqual(dispatch.main(), 0)
+            project = root / "output" / "paper-planes"
+            meta = json.loads((project / "GAME_META.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta["cover"], "cover.jpg")
+            self.assertEqual((project / meta["cover"]).read_bytes(), art.read_bytes())
+            self.assertEqual(meta["cn_title"], "纸飞机")
+            self.assertEqual(meta["tagline"], "掠过云海，穿越星环。")
+            self.assertEqual(meta["genre"], "Arcade")
+            self.assertFalse((project / "dist").exists())
+            self.assertFalse((project / "dist-crazygames").exists())
 
 
 if __name__ == "__main__":
