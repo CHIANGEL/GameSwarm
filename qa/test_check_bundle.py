@@ -86,6 +86,58 @@ class BundleCheck(unittest.TestCase):
                                 '<img src="data:image/png;base64,AAAA">')
         self.assertEqual(check_project(self.root, False), ([], []))
 
+    def test_threejs_and_css_namespace_constants(self):
+        for index, platform in ((self.offline, "offline"), (self.crazy, "crazygames")):
+            assets = index.parent / "assets"
+            for scheme in ("http", "https"):
+                with self.subTest(scheme=scheme, platform=platform):
+                    base = f"{scheme}://www.w3.org"
+                    (assets / "app.js").write_text(
+                        f'function ha(n){{return document.createElementNS("{base}/1999/xhtml",n)}}'
+                        f"const SVG_NS='{base}/2000/svg';"
+                        f'el.setAttributeNS(`{base}/1999/xlink`,"href","#id");'
+                    )
+                    (assets / "vector.css").write_text(
+                        f'@namespace url({base}/1999/xhtml); @namespace svg "{base}/2000/svg";'
+                        f"@namespace xlink url('{base}/1999/xlink');"
+                    )
+                    self.assertEqual(check_project(self.root, False, platform), ([], []))
+
+    def test_inline_and_escaped_namespaces(self):
+        self.offline.write_text(APP + r"""
+            <script>document.createElementNS("http:\/\/www.w3.org\/1999\/xhtml","canvas")</script>
+            <style>@namespace svg url("https://www.w3.org/2000/svg");</style>""")
+        (self.offline.parent / "assets/app.js").write_text(
+            'const a="http://www.w3.org/2000/svg",b="https://www.w3.org/1999/xlink";'
+            'document.createElementNS(a,"svg").setAttributeNS(b,"href","#local");'
+            """const mark='<svg xmlns="http://www.w3.org/2000/svg"></svg>';"""
+        )
+        self.assertEqual(check_project(self.root, False), ([], []))
+
+    def test_namespace_exception_does_not_allow_network_urls(self):
+        ns = "https://www.w3.org/2000/svg"
+        good = f'document.createElementNS("{ns}","svg");'
+        for ext, contents in (
+            ("js", good + 'import("https://cdn.example/app.js")'),
+            ("js", f'const a="{ns}",b="https://cdn.example/x.js";'),
+            ("mjs", good + 'fetch("//cdn.example/a")'),
+            ("cjs", good + f'fetch("{ns}")'),
+            ("js", f'script.src="{ns}"'),
+            ("js", f'const ns="{ns}/extra.js";'),
+            ("js", f'document.createElementNS("{ns}?query","svg")'),
+            ("js", f'document.createElementNS("{ns}"+"/more","svg")'),
+            ("js", good.replace("www.w3.org", "www.w3.org.example")),
+            ("css", f'@namespace svg "{ns}";body{{background:url({ns})}}'),
+            ("css", f'@import "{ns}";'),
+            ("html", f'<script src="{ns}"></script>'),
+            ("json", f'{{"src":"{ns}"}}'),
+        ):
+            with self.subTest(contents=contents):
+                chunk = self.offline.parent / "assets" / ("chunk." + ext)
+                chunk.write_text(contents)
+                self.assertTrue(check_project(self.root, False)[0])
+                chunk.unlink()
+
 
 if __name__ == "__main__":
     unittest.main()
