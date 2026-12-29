@@ -22,7 +22,10 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r))
 let browser
 try {
-  browser = await chromium.launch({ args: ['--no-sandbox'] })
+  const forceSwiftShader = process.argv.includes('--swiftshader')
+  const args = ['--no-sandbox']
+  if (forceSwiftShader) args.push('--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader')
+  browser = await chromium.launch({ args })
   const base = 'http://127.0.0.1:' + server.address().port + '/play/kites/'
   for (const [width, height] of [
     [1280, 720],
@@ -66,13 +69,35 @@ try {
     const metrics = () => page.evaluate(() => window.__GAME_DEBUG__.getTelemetry())
     const press = (id) => (touch ? page.locator('#' + id).tap() : page.locator('#' + id).click())
     const cdp = await context.newCDPSession(page)
-    const drag = async () => {
+    const demo = await page.evaluate(async () => {
+      const frames = []
+      // The guide caps individual frames at 50 ms. Observe a complete
+      // animation cycle, with the same three-second real-time clarity limit.
+      const start = await new Promise(requestAnimationFrame)
+      let last = start
+      let animationMs = 0
+      do {
+        const now = await new Promise(requestAnimationFrame)
+        animationMs += Math.min(50, now - last)
+        last = now
+        frames.push(window.__GAME_DEBUG__.getTelemetry().guide)
+      } while (animationMs < 1900 && last - start < 3000)
+      return frames
+    })
+    assert(demo.length >= 20)
+    assert(demo.every((f) => f.step === 'drag' && f.mask > 0.45 && f.socket && f.hand))
+    const range = (values) => Math.max(...values) - Math.min(...values)
+    assert(range(demo.map((f) => f.light)) > 0.73)
+    assert(range(demo.map((f) => f.scale)) > 0.07)
+    assert(range(demo.map((f) => f.dash)) > 15)
+    assert(range(demo.map((f) => f.hand.x)) > Math.min(width, height) * 0.58)
+    const drag = async (offset = 0) => {
       const targets = await page.evaluate(() => window.__GAME_DEBUG__.getInteractiveTargets())
       const pin = targets.find((t) => t.id === 'pin'),
         hole = targets.find((t) => t.label.includes('Gold'))
       assert(pin && hole)
       for (let i = 0; i <= 8; i++) {
-        const x = pin.x + ((hole.x - pin.x) * i) / 8,
+        const x = pin.x + ((hole.x - pin.x + offset) * i) / 8,
           y = pin.y + ((hole.y - pin.y) * i) / 8 - 40 * Math.sin((i / 8) * Math.PI)
         if (touch)
           await cdp.send('Input.dispatchTouchEvent', {
@@ -87,16 +112,20 @@ try {
       if (touch) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
       else await page.mouse.up()
     }
-    await drag()
+    // Release outside the old pick radius. The highlighted socket must win.
+    await drag(touch ? -81 : -90)
     assert.equal((await state()).moves, 1)
+    await page.waitForFunction(() => window.__GAME_DEBUG__.getTelemetry().guide.step === 'gate')
     await page.waitForFunction(() => window.__GAME_DEBUG__.getState().passed > 0)
     await press('help')
+    const guide = (await metrics()).guide
     const hold = await state(),
       quiet = await feedback()
     assert(hold.paused && hold.muted && hold.helpOpen)
     assert.equal(await page.locator('#rules svg').count(), 4)
     await page.waitForTimeout(520)
     assert.deepEqual(await state(), hold)
+    assert.deepEqual((await metrics()).guide, guide)
     assert.deepEqual(await feedback(), quiet)
     await press('resume')
     await page.waitForFunction(() => window.__GAME_DEBUG__.getState().crossed)
@@ -107,18 +136,45 @@ try {
     const [sounds, pulses] = await feedback()
     assert(sounds.some((e) => e.sound === 'win') && sounds.every((e) => e.gain <= 0.85 && !e.muted))
     assert(pulses.some((e) => e.kind === 'win'))
+    const { audio, impact } = await metrics()
+    assert.equal(audio.voiceLimit, 16)
+    assert(audio.voiceHighWater >= 3 && audio.voiceHighWater <= 16)
+    assert(audio.peakHighWater > 0 && audio.peakHighWater < 0.92)
+    const attacks = sounds.map((e) => e.audioTimeMs)
+    const max2s = Math.max(...attacks.map((t) => attacks.filter((a) => a >= t && a < t + 2000).length))
+    assert(max2s >= 20)
+    assert(
+      sounds.some((e) => {
+        if (e.sound !== 'gate' || e.index) return false
+        const burst = sounds.filter((f) => f.burstId === e.burstId)
+        return burst.length >= 4 && burst.every((a, i) => !i || a.pitch > burst[i - 1].pitch)
+      }),
+    )
+    for (const key of ['gateFlash', 'hitFlash', 'clashFlash', 'rebound', 'shake', 'shards', 'labels'])
+      assert(impact.peaks[key] > 0, key)
+    assert(impact.peaks.particles <= impact.particleBudget)
     console.log({
       width,
+      max2s,
+      voices: audio.voiceHighWater,
+      peak: audio.peakHighWater,
+      fx: impact.peaks,
       height,
       won: victory.level,
       frameMs: (await metrics()).frameMs,
       audio: sounds.length,
       pulses: pulses.length,
     })
+    if (forceSwiftShader) {
+      const { denseFrameMs } = await metrics()
+      console.log({ width, denseFrameMs })
+      assert(denseFrameMs.samples > 55 && denseFrameMs.p95 < 100, JSON.stringify(denseFrameMs))
+    }
     await press('next')
     assert.equal((await state()).level, 2)
     await drag()
     await page.waitForFunction(() => window.__GAME_DEBUG__.getState().passed > 0)
+    assert.equal((await metrics()).guide.step, 'gust')
     await press('help')
     const checkpoint = await state()
     await press('replay')

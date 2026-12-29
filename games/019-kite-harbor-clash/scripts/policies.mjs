@@ -9,14 +9,7 @@ export function generator(state) {
 export function choose(g, plan) {
   if (!g.started) return ['move', g.wind]
   const target = plan ? g.route : g.wind
-  if (plan && g.gustReady) {
-    const threats = g.danger()
-    for (const f of g.flights) if (f.red) threats[f.lane] += f.count * (1 - f.p)
-    const best = threats.indexOf(Math.max(...threats))
-    if (threats[best] >= 8) return ['gust', best]
-  }
   if (target !== g.lane) return ['move', target]
-  if (g.gustReady && (!plan || g.hp.filter(Boolean).length === 1)) return ['gust', g.wind]
 }
 export function play(level, plan, cadence, random, trace = false) {
   const g = new GameSimulation(level)
@@ -51,8 +44,8 @@ export function sample(level, n, seed) {
 
 // Adversarial inputs in addition to the paired skill comparison. One bot hits
 // physical positions without checking their status. The other can read the
-// cooldown and see valid slots, but cannot see the wind or lane pressure.
-export function randomTrial(level, seed, trial, ready, interval = 59) {
+// board and see valid slots, but cannot see the wind or lane pressure.
+export function randomTrial(level, seed, trial, liveOnly, interval = 59) {
   const g = new GameSimulation(level)
   const rand = generator(seed + 571 * level + 1123 * trial)
   const period = [25, 43, 61, 33][trial % 4]
@@ -61,10 +54,9 @@ export function randomTrial(level, seed, trial, ready, interval = 59) {
     lastMove = -100
   for (let time = 0; time < limit && g.status === 'playing'; time++) {
     if (time === next) {
-      if (ready) {
+      if (liveOnly) {
         const live = g.hp.map((h, i) => (h ? i : -1)).filter((i) => i >= 0)
         const pick = () => live[Math.floor(rand() * live.length)]
-        if (g.gustReady) g.gust(pick())
         if (time - lastMove >= interval) {
           const lane = pick()
           if (g.move(lane) || (!g.started && g.move(live.find((i) => i !== lane)))) lastMove = time
@@ -73,7 +65,6 @@ export function randomTrial(level, seed, trial, ready, interval = 59) {
       } else {
         const index = Math.floor(rand() * lanes * 2)
         if (index < lanes) g.move(index)
-        else g.gust(index - lanes)
         next += period
       }
     }

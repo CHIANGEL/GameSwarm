@@ -6,6 +6,7 @@ import nunito from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?url'
 
 import { GameSimulation, LEVELS } from './core/simulation'
 import { attachDebugBridge } from './debug/debugBridge'
+import { hasLesson, lesson } from './render/guide'
 import { CanvasRenderer } from './render/canvasRenderer'
 import { ProceduralAudio } from './audio/synth'
 import { HapticsController, type HapticEvent } from './audio/haptics'
@@ -69,6 +70,7 @@ async function start() {
       rollbacks++
     }
     view.rollback()
+    canvas.style.cursor = 'default'
     dragging = false
   }
   function sync() {
@@ -123,59 +125,47 @@ async function start() {
     const g = game
     let label = ''
     if (g.status === 'playing') {
-      const raid = g.danger()
-      const threat = raid.indexOf(Math.max(...raid))
-      if (g.forecast >= 0 && g.crossed)
-        label = g.counterRisk ? 'Take NEXT now to stop a counter!' : 'NEXT! Switch now to catch ×3.'
-      else if (hintTime > 0) label = previousHint
-      else if (!g.started && g.moving && tutorial) {
-        if (g.gustReady)
-          label =
-            (
-              {
-                3: 'Tap lightning on the red RAID tower.',
-                4: 'HARD! Stop raids. Switch early on NEXT.',
-                5: 'BONUS! Storms launch extra fish.',
-                8: 'Three blue rings summon a whale!',
-                10: 'BOSS! Sink escorts to recharge gusts.',
-                11: 'Save your gust for the next raid.',
-                21: 'Storms boost every third wind!',
-                31: 'Frost! Both red gates steal five.',
-                41: 'Split raid! Sweep the larger flock.',
-              } as Record<number, string>
-            )[g.level] || 'Sweep raids. Switch early on NEXT.'
-        else label = 'Go gold. Knots let birds through!'
-      } else if (!g.started && g.moving)
-        label = g.gustReady ? 'Plan your gust. Drag to launch.' : 'Take ×3 to launch!'
-      else if (g.started && g.crossed && !g.hp[g.lane]) label = 'Tower down! Switch to gold.'
-      else if (g.gustReady && raid[threat] > 0) label = 'Raid! Tap lightning to save a lane.'
-      else if (g.started && g.crossed) label = 'Wind shifted! Move blue to gold.'
-      else if (g.gustReady && !g.gusts && g.level === 2) label = 'Tap a tower to sweep its lane!'
+      if (g.forecast >= 0 && g.crossed) {
+        // The thumb can cover the slot label during a drag.
+        const target = laneName(g.forecast)
+        label = 'NEXT · ' + target + ' slot! ' + (g.counterRisk ? 'Block the counter.' : 'Catch ×3 now!')
+      } else if (hintTime > 0) label = previousHint
+      else if (!g.started) label = tutorial ? lesson(g) : g.moving ? 'Drag blue to gold. Watch for NEXT!' : ''
+      else if (g.crossed && !g.hp[g.lane]) label = 'Tower down! Drag blue to gold.'
+      else if (g.crossed) label = 'Untangle! Drag blue to gold.'
+      else if (g.hurry) label = g.forecast >= 0 ? 'Caught it! Here comes ×3!' : 'Get ready for NEXT!'
       else if (tutorial) {
-        if (g.crossed) label = g.level === 1 ? 'Drag blue to gold to untangle!' : 'Untangle to charge a gust!'
-        else if (!g.passed) label = 'Untangled! Watch your fish triple.'
-        else if (g.hurry) label = g.forecast >= 0 ? 'Ready for the new ×3!' : 'Watch for the NEXT socket!'
-        else if (g.rings && !g.whales) label = 'Three blue rings summon a whale!'
-        else if (g.level === 2 && !g.gusts) label = 'Five gate passes charge a gust.'
+        if (g.level === 1) {
+          if (g.turn) label = 'One tower left. Keep the line clear!'
+          else if (g.elapsedSec < 1.9) label = 'Untangled! Watch your fish triple.'
+          else label = 'Sink red towers. Protect blue HP!'
+        } else if (g.level === 2) {
+          label = g.gustReady
+            ? 'Gust charged! Keep your line clear.'
+            : g.gusts
+              ? 'Gust launched! Five boosts refill it.'
+              : lesson(g)
+        } else if (g.elapsedSec < 1.8) {
+          label = g.level === 3 ? 'Red gates steal five fish.' : lesson(g)
+        } else if (g.rings && !g.whales) label = 'Three blue rings summon a whale!'
         else if (g.storm) label = 'Storm! More fish in every wave.'
-        else if (g.hp.some((x) => !x)) label = 'Break the remaining red towers!'
-        else if (g.moving) label = 'Old fish keep flying. Watch the timer!'
-        else label = 'Sink red towers. Guard blue HP!'
-      } else if (g.hurry) label = g.forecast >= 0 ? 'Wind caught!' : 'Wind shifting soon!'
-      else if (g.elapsedSec >= 54) label = 'Red reinforcements incoming!'
+        else if (g.hp.filter(Boolean).length === 1) label = 'Finish the last tower!'
+        else label = 'Watch the timer. Switch on NEXT!'
+      } else if (g.elapsedSec >= 54) label = 'Red reinforcements incoming!'
     }
     view.tutorial = tutorial
     const caption = byId('caption')
+    const tips = byId('tips')
+    const skip = byId('skip')
+    const showSkip = tutorial && g.status === 'playing'
+    if (skip.hidden === showSkip) skip.hidden = !showSkip
+    if (tips.hidden === !!label) tips.hidden = !label
+    tips.classList.toggle('urgent', g.forecast >= 0 && g.crossed)
+    tips.classList.toggle('intro', !g.started && tutorial)
     if (caption.textContent !== label) {
       caption.textContent = label
       byId('tips').style.fontSize = ''
-    }
-    byId('skip').hidden = !tutorial
-    const action = suspended ? 'Skip & return' : 'Skip'
-    if (byId('skip').textContent !== action) byId('skip').textContent = action
-    byId('tips').hidden = !label
-    if (label && caption.offsetWidth + byId('skip').offsetWidth + 16 > innerWidth) {
-      byId('tips').style.fontSize = suspended ? 'min(3.45vw, 2.6vh)' : 'min(3.7vw, 2.7vh)'
+      if (label && caption.offsetWidth + 12 > innerWidth) byId('tips').style.fontSize = 'min(3.6vw, 2.8vh)'
     }
   }
   function toast(label: string, duration = 1) {
@@ -209,12 +199,13 @@ async function start() {
     audio.setAutoMuted(true)
     haptics.setAutoMuted(true)
     game = restore?.game ?? new GameSimulation(stage)
-    tutorial = restore?.tutorial ?? [1, 2, 3, 4, 5, 8, 10, 11, 21, 31, 41].includes(game.level)
+    tutorial = restore?.tutorial ?? hasLesson(game.level)
     byId('map').setAttribute(
       'aria-label',
       'Stage ' + game.level + ' · ' + chapters[game.chapter - 1] + '. Choose stage',
     )
     byId<HTMLButtonElement>('map').disabled = !!suspended
+    byId('skip').setAttribute('aria-label', suspended ? 'Skip and return' : 'Skip')
     byId('journey').textContent =
       'Chapter ' + game.chapter + ' · ' + chapters[game.chapter - 1] + ' · ' + game.level + '/50'
     view.reset(game)
@@ -240,10 +231,14 @@ async function start() {
     let pulse: HapticEvent['kind'] | undefined
     for (const e of game.effects) {
       view.event(e)
-      audio.play(e.kind, Math.max(1, e.combo))
+      audio.play(e.kind, Math.max(1, e.combo), e.n)
       switch (e.kind) {
+        case 'pop':
+          pulse ??= 'hit'
+          break
         case 'gust':
-          pulse = 'charge'
+          if (pulse !== 'break') pulse = 'charge'
+          if (game.hurry || (tutorial && game.ticks < 105)) break
           toast(e.n ? 'Gust! ' + e.n + ' birds swept away!' : 'Gust! Eight bonus fish!', 0.95)
           break
         case 'snap':
@@ -262,22 +257,23 @@ async function start() {
           }
           break
         case 'gate':
-          if (e.combo === 1 || e.combo % 5 === 0) pulse = 'combo'
+          if (e.combo === 1 || e.combo % 5 === 0) pulse ??= 'combo'
           break
         case 'whale':
           pulse = 'combo'
           break
         case 'hit':
-          if (!e.p || e.combo % 3 === 0) pulse = 'hit'
+          pulse ??= 'hit'
           if (!e.p && hintTime <= 0) toast(laneName(e.lane) + ' birds! −' + e.n + ' blue HP', 0.83)
           break
         case 'wind':
           hintTime = 0
-          if (e.n) toast('Counter! Catch NEXT before the swap.', 1)
-          if (game.crossed) pulse = 'charge'
+          if (e.n)
+            toast(e.n > 0 ? 'Counter! Catch NEXT before the swap.' : 'Late! Birds diving at your port.', 1)
+          if (game.crossed) pulse ??= 'charge'
           break
         case 'break':
-          pulse = 'combo'
+          pulse = 'break'
           break
         case 'win':
         case 'fail':
@@ -346,13 +342,11 @@ async function start() {
         ? 'Swap to gold when a tower falls.'
         : game.badDrops >= 2
           ? 'Knots released birds. Use gold or NEXT.'
-          : game.gustReady
-            ? 'Use your ready gust on ' + lossName.toLowerCase() + ' raids.'
-            : game.counters > 1 || (game.missedGates > 2 && game.earlyMoves === 0)
-              ? 'Move to NEXT before the gates swap.'
-              : !game.intercepted
-                ? 'Tap lightning on a RAID tower first.'
-                : 'Save a gust for the ' + lossName.toLowerCase() + ' lane.'
+          : game.lateSwaps || game.missedGates
+            ? 'Drag to NEXT before the timer runs out.'
+            : game.gustReady
+              ? 'Untangle to release the automatic gust.'
+              : 'Switch to gold as soon as a tower falls.'
     byId('again').hidden = !won
     byId('next').textContent = suspended
       ? 'Back to Stage ' + suspended.game.level
@@ -432,6 +426,7 @@ async function start() {
     if (returnFromTutorial()) return
     tap()
     tutorial = false
+    view.guide.clear()
     hintTime = 0
     hint()
   }
@@ -455,12 +450,6 @@ async function start() {
   canvas.onpointerdown = (e) => {
     if (paused() || game.status !== 'playing' || livePointer !== null || e.button !== 0 || !e.isPrimary)
       return
-    const tower = view.towerAt(e.clientX, e.clientY)
-    if (tower >= 0 && game.gust(tower)) {
-      audio.unlock()
-      consume()
-      return
-    }
     const lane = view.pick(e.clientX, e.clientY)
     if (lane === game.lane) {
       tap()
@@ -488,15 +477,15 @@ async function start() {
       if (dragging) view.drag = { x: e.clientX, y: e.clientY }
     } else if (livePointer === null) {
       const i = view.pick(e.clientX, e.clientY)
-      canvas.style.cursor =
-        i === game.lane ? 'grab' : i >= 0 || view.towerAt(e.clientX, e.clientY) >= 0 ? 'pointer' : 'default'
+      canvas.style.cursor = i === game.lane ? 'grab' : i >= 0 ? 'pointer' : 'default'
     }
   }
   canvas.onpointerup = (e) => {
     if (e.pointerId !== livePointer) return
     livePointer = null
     canvas.style.cursor = 'default'
-    const lane = view.pick(e.clientX, e.clientY)
+    view.selected = false
+    const lane = view.pick(e.clientX, e.clientY, true)
     if (dragging && lane === game.lane) {
       view.rollback()
       rollbacks++
@@ -548,12 +537,15 @@ async function start() {
       paused: paused(),
       tutorial,
       dragging,
+      guide: structuredClone(view.guide.frame),
+      audio: audio.getTelemetry(),
+      impact: view.getImpactTelemetry(),
       flightCount: game.flights.length,
       kites: game.flights.reduce((n, f) => n + f.count, 0),
     }
   }
   attachDebugBridge({
-    version: '2.0.2',
+    version: '3.0.1',
     save: {
       meta: () => save.meta(),
       get: () => save.get(),
@@ -611,6 +603,7 @@ async function start() {
       consume()
       hint()
       view.render(dt)
+      audio.sample()
       if (endDelay > 0 && (endDelay -= dt) <= 0) showOutcome()
     }
     requestAnimationFrame(frame)

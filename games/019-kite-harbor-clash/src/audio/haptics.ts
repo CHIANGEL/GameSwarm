@@ -4,8 +4,9 @@ const feedback = {
   charge: { pattern: [12, 24, 14], gapMs: 200, priority: 2 },
   hit: { pattern: [16], gapMs: 240, priority: 0 },
   combo: { pattern: [22], gapMs: 200, priority: 2 },
-  win: { pattern: [25, 45, 55], gapMs: 500, priority: 3 },
-  fail: { pattern: [40, 30, 40], gapMs: 500, priority: 3 },
+  break: { pattern: [34, 24, 46], gapMs: 340, priority: 3 },
+  win: { pattern: [25, 45, 55], gapMs: 500, priority: 4 },
+  fail: { pattern: [40, 30, 40], gapMs: 500, priority: 4 },
 }
 
 export interface HapticEvent {
@@ -18,8 +19,7 @@ export interface HapticEvent {
 function vibrate(pattern: number | number[]): boolean {
   try {
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false
-    navigator.vibrate(pattern)
-    return true
+    return navigator.vibrate(pattern)
   } catch {
     // Some embedded browsers expose the method but disallow calling it.
     return false
@@ -30,6 +30,8 @@ export class HapticsController {
   private enabled = true
   private autoMuted = false
   private nextMs = 0
+  private heavyMs = 0
+  private quietUntil = 0
   private priority = 0
   private readonly log: HapticEvent[] = []
 
@@ -50,8 +52,8 @@ export class HapticsController {
   }
 
   private stop(): void {
-    this.nextMs = 0
-    if (this.log.length) vibrate(0)
+    if (this.nextMs) vibrate(0)
+    this.nextMs = this.heavyMs = this.quietUntil = 0
   }
 
   getLog(): ReadonlyArray<HapticEvent> {
@@ -67,18 +69,16 @@ export class HapticsController {
     const { pattern: defaults, priority, gapMs } = feedback[kind]
     const now = typeof performance === 'undefined' ? Date.now() : performance.now()
     if (now < this.nextMs && priority <= this.priority) return
-    const previous = this.log.at(-1)
-    if (priority < 3 && previous && now - previous.timeMs < previous.pattern.reduce((a, b) => a + b, 0))
-      return
+    // Drop adjacent commands instead of delaying them. A collapse or result
+    // may cut the cooldown short, but never cut off the motor pattern itself.
+    if (now < (priority >= feedback.break.priority ? this.heavyMs : this.quietUntil)) return
 
     const pulse = (pattern ?? defaults).slice()
+    const length = pulse.reduce((sum, ms) => sum + ms, 0)
     this.priority = priority
-    this.nextMs =
-      now +
-      Math.max(
-        gapMs,
-        pulse.reduce((sum, ms) => sum + ms, 0),
-      )
+    this.heavyMs = now + Math.max(55, length + 35)
+    this.quietUntil = now + Math.max(90, length + 45)
+    this.nextMs = Math.max(this.quietUntil, now + gapMs)
     const supported = vibrate(pulse)
     // Keep the intended waveform on desktop too. Cancellation isn't a game event.
     this.log.push({ timeMs: Math.round(now), kind, pattern: pulse, supported })

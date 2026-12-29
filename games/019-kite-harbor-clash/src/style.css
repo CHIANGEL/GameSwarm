@@ -120,11 +120,53 @@ button:focus-visible {
   background: linear-gradient(#206e9c, #123c6d);
   text-shadow: 0 2px #133457;
 }
+#tips.intro #caption {
+  background: linear-gradient(#137bd5, #083474);
+  border-color: #ffe45e;
+  box-shadow:
+    0 3px 0 #0a284e,
+    0 0 18px #66ffff8c;
+  font-size: 1.11em;
+}
+#tips.urgent #caption {
+  background: linear-gradient(#da580f, #ac2535);
+  border-color: #fff661;
+}
 #skip {
+  position: absolute;
+  top: max(10.4%, 50px);
+  right: max(2.5vw, env(safe-area-inset-right));
+  font-size: clamp(14px, min(4vw, 2.3vh), 22px);
+  min-height: 36px;
+  text-transform: uppercase;
   pointer-events: auto;
   background: linear-gradient(#de904a, #a8542d);
   text-shadow: 0 2px #6c361f;
-  font-size: 0.95em;
+}
+/* On short phones the meter and fort share the space under Help.
+   Move Skip into the top row while the guide is visible. */
+@media (min-aspect-ratio: 13/25) and (max-aspect-ratio: 4/3) {
+  body:has(#skip:not([hidden])) #hud {
+    right: 12.5vw;
+    gap: 0.7vw;
+  }
+  body:has(#skip:not([hidden])) #hud button {
+    --d: min(8.45vw, 7.8vh);
+  }
+  #skip {
+    top: max(5.6%, 21px, calc(env(safe-area-inset-top) + 21px));
+    transform: translateY(-50%);
+    right: 0.9vw;
+    padding: 0;
+    width: 11vw;
+    min-height: min(8.45vw, 7.8vh);
+    font-size: min(3.55vw, 3vh);
+  }
+}
+@media (max-aspect-ratio: 13/25) {
+  #skip {
+    top: 14%;
+  }
 }
 dialog {
   padding: 5px;
@@ -180,7 +222,7 @@ h1 {
 }
 #rules div {
   font:
-    900 clamp(13px, 2vw, 16px)/1.23 Nunito,
+    900 clamp(13px, 2vw, 16px) / 1.23 Nunito,
     sans-serif;
   color: #603821;
   background: #fffbed;
@@ -351,7 +393,7 @@ footer button {
 #guide {
   margin-top: 10px;
   font:
-    900 clamp(12px, 1.8vw, 15px)/1.2 Nunito,
+    900 clamp(12px, 1.8vw, 15px) / 1.2 Nunito,
     sans-serif;
 }
 #guide b {

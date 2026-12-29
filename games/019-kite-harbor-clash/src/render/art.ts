@@ -98,12 +98,19 @@ export function sparkle(c: C, x: number, y: number, s: number, col = '#fff') {
   c.restore()
 }
 
+// Keep the board, mask and cached art on the same CPU raster path.
+// With a software GPU, moving a sprite between GPU and CPU backing
+// stores for every draw can stall the entire first volley.
+export function surface(canvas: HTMLCanvasElement, alpha = true): C {
+  return canvas.getContext('2d', { alpha, willReadFrequently: true })!
+}
+
 // Sprites are rasterised once from vector paths at the current display density.
 export function sprite(w: number, h: number, ratio: number, paintSprite: (c: C) => void) {
   const el = document.createElement('canvas')
   el.width = Math.ceil(w * ratio)
   el.height = Math.ceil(h * ratio)
-  const ctx = el.getContext('2d')!
+  const ctx = surface(el)
   ctx.scale(el.width / w, el.height / h)
   ctx.lineJoin = ctx.lineCap = 'round'
   paintSprite(ctx)

@@ -59,6 +59,7 @@ export class GameSimulation {
   private snapped = -1
   earlyMoves = 0
   counters = 0
+  lateSwaps = 0
   badDrops = 0
   missedGates = 0
   intercepted = 0
@@ -71,10 +72,18 @@ export class GameSimulation {
     return this.gustCharge === 5 && this.status === 'playing'
   }
 
-  // Five gate passes buy one tactical sweep. Spend it to protect a weak
-  // lane, or to send the escort directly towards a nearly captured tower.
-  gust(lane: number) {
-    if (!this.gustReady || !this.hp[lane]) return false
+  // A clear rope conducts a charged gust. Weight both raid strength
+  // and proximity to port. The player's only action is routing.
+  private autoGust() {
+    if (!this.gustReady || this.crossed) return
+    const pressure = this.danger()
+    for (const f of this.flights) if (f.red) pressure[f.lane] += f.count * (1 - f.p)
+    const lane = pressure.indexOf(Math.max(...pressure))
+    if (pressure[lane] < 8 && this.hp.filter(Boolean).length > 1) return
+    this.sweep(this.hp[lane] ? lane : this.lane)
+  }
+
+  private sweep(lane: number) {
     this.gustCharge = 0
     this.gusts++
     let cleared = 0
@@ -88,7 +97,6 @@ export class GameSimulation {
     this.kills += cleared
     this.launch(lane, false, 8, 0.68)
     this.emit('gust', lane, 0.68, cleared)
-    return true
   }
   stars = 0
   status: Status = 'playing'
@@ -271,19 +279,24 @@ export class GameSimulation {
     const to = Number(this.order[this.cursor])
     // Missing a telegraphed rotation lets the old tower counterattack.
     // A tower destroyed ahead of schedule can never counter.
-    const counter = this.counterRisk && !!this.hp[this.wind] && this.lane !== to
-    if (counter) {
-      const birds = this.launch(this.wind, true, Math.ceil(this.raidSize * 0.8), 0.97)
+    const missed = this.moving && !this.remaining && this.lane !== to
+    const counter = this.counterRisk && missed
+    if (missed) {
+      // A missed forecast exposes the old lane near port for 0.83s.
+      // Untangling in time can still release a banked gust to save it.
+      this.lateSwaps++
+      const flock = Math.ceil(this.raidSize * (counter ? 2 : 1.85))
+      const birds = this.launch(this.wind, true, flock, 0.26)
       birds.speed = -1 / (HZ * 3.2)
       birds.raid = true
-      this.counters++
+      if (counter) this.counters++
     }
     this.wind = to
     this.remaining = this.period
     this.turn++
     if (this.lane !== to) this.boosted = 0
     this.flank()
-    this.emit('wind', to, 0, Number(counter))
+    this.emit('wind', to, 0, counter ? 1 : missed ? -1 : 0)
   }
   // Killing extra birds by stalling or repeatedly knotting cannot earn points.
   // A missed gate costs a second of the speed bonus, a knot or counter costs two.
@@ -316,6 +329,7 @@ export class GameSimulation {
       if (this.nextWind !== this.wind) this.shift()
       else this.remaining = this.period
     }
+    this.autoGust()
     if (this.boosted > 0) this.boosted--
     if (this.ticks - this.lastReward > HZ * 1.7) this.combo = 0
     if (this.ticks >= this.nextBlue) {
@@ -417,6 +431,7 @@ export class GameSimulation {
       chapter: this.chapter,
       badge: this.badge,
       counters: this.counters,
+      lateSwaps: this.lateSwaps,
       badDrops: this.badDrops,
       counterRisk: this.counterRisk,
       raid: this.danger(),

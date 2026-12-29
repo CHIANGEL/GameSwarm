@@ -29,6 +29,7 @@ try {
       const debug = window.__GAME_DEBUG__
       return [debug.getState(), debug.getInteractiveTargets(), debug.save.get()]
     })
+  const finger = await page.context().newCDPSession(page)
   const tap = (id) => page.locator('#' + id).tap()
   await page.context().setOffline(true)
   const score = Array(50).fill(0)
@@ -77,22 +78,22 @@ try {
           await tap(greedy && g.status === 'won' ? 'again' : 'next')
           break
         }
-        let to = g.wind
-        let action
-        if (g.started && !greedy && g.forecast >= 0) to = g.forecast
-        if (!greedy && g.started && g.gustReady) {
-          const danger = g.raid.slice()
-          for (const f of g.flights) if (f.red) danger[f.lane] += f.count * (1 - f.p)
-          if (Math.max(...danger) >= 8) action = 'gust-' + danger.indexOf(Math.max(...danger))
+        const to = !greedy && g.forecast >= 0 ? g.forecast : g.wind
+        if (g.lane !== to) {
+          const start = t.find((i) => i.id === 'pin')
+          const dest = t.find((i) => i.id === 'slot-' + to)
+          assert(start && dest)
+          for (let step = 0; step <= 5; step++) {
+            const x = start.x + ((dest.x - start.x) * step) / 5
+            const y = start.y + ((dest.y - start.y) * step) / 5 - 26 * Math.sin((Math.PI * step) / 5)
+            await finger.send('Input.dispatchTouchEvent', {
+              type: step ? 'touchMove' : 'touchStart',
+              touchPoints: [{ x, y }],
+            })
+          }
+          await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         }
-        if (!action && g.lane !== to) action = 'slot-' + to
-        if (!action && g.gustReady && (greedy || g.hp.filter(Boolean).length === 1)) action = 'gust-' + g.wind
-        if (action) {
-          const p = t.find((i) => i.id === action)
-          assert(p, action)
-          await page.touchscreen.tap(p.x, p.y)
-        }
-        await page.waitForTimeout(485)
+        await page.waitForTimeout(275)
       }
       assert(readings < 200)
     }

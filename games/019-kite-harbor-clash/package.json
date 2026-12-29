@@ -1,6 +1,6 @@
 {
   "name": "gameswarm-019-kite-harbor-clash",
-  "version": "2.0.2",
+  "version": "3.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "test": "node --test scripts/core.test.mjs",
     "solve": "node scripts/solve_levels.mjs",
     "test:dist": "node scripts/playtest.mjs",
+    "test:swiftshader": "node scripts/playtest.mjs dist --swiftshader",
     "test:campaign": "node scripts/campaign.test.mjs",
     "test:qa": "node --import ./scripts/shared-playwright.mjs ../../qa/run_playtest.mjs --dir dist --out test-results/preflight --steps 3",
     "test:stress": "node scripts/render_stress.mjs",

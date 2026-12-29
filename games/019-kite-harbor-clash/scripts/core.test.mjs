@@ -99,27 +99,23 @@ test('wind shifts, double gate whale, storm, missed defenses and fresh retry', (
   }
 })
 
-test('gust spends five passes once and clears only the chosen lane', () => {
+test('five passes bank one automatic sweep, no separate skill action', () => {
   const game = new GameSimulation(2)
-  assert(!game.gust(1))
   assert(game.move(game.wind))
-  for (let i = 0; i < 5 * HZ && !game.gustReady; i++) game.tick(1 / HZ)
-  assert.equal(game.gustCharge, 5)
-  assert(!game.gust(-1))
-  const elsewhere = game.flights.filter((f) => f.lane !== 1)
-  const red = game.flights.filter((f) => f.lane === 1 && f.red).reduce((n, f) => n + f.count, 0)
-  const kills = game.kills
-  assert(red > 0)
-  assert(game.gust(1))
-  assert.equal(game.kills, kills + red)
+  for (let i = 0; i < 7 * HZ && !game.crossed; i++) {
+    if (game.passed < 5) assert.equal(game.gusts, 0)
+    advance(game, 1)
+  }
+  assert(game.gustReady)
+  assert.equal(game.gusts, 0)
+  assert(game.move(game.route))
+  advance(game, 1)
+  assert.equal(game.gusts, 1)
+  const last = game.effects.find((e) => e.kind === 'gust')
+  assert.equal(last.lane, game.route)
+  assert(!game.flights.some((f) => f.lane === last.lane && f.red))
   assert.equal(game.gustCharge, 0)
-  assert(!game.gust(0))
-  assert.deepEqual(
-    game.flights.filter((f) => f.lane !== 1),
-    elsewhere,
-  )
-  assert(!game.flights.some((f) => f.lane === 1 && f.red))
-  assert.equal(game.effects.at(-1).kind, 'gust')
+  assert.equal(typeof game.gust, 'undefined')
 })
 
 test('all five chapters carry two hard peaks, a bonus and a flagship', () => {
@@ -144,7 +140,6 @@ test('double knots slow launches, NEXT blocks counter and arrives after swap', (
     late = new GameSimulation(4)
   for (const g of [fast, late]) {
     assert.equal(g.knots, 2)
-    assert(g.gust(g.nextWind)) // Clear the birds that would intercept the advance party.
     const slow = g.flights.find((f) => !f.red && f.lane === g.lane)
     assert(g.move(g.wind))
     advance(g, 1)
@@ -164,13 +159,15 @@ test('double knots slow launches, NEXT blocks counter and arrives after swap', (
   assert.equal(fast.counters, 0)
   assert.equal(late.counters, 1)
 })
-test('a pre-launch sweep cannot advance combat or charge twice', () => {
+test('opening gust waits for untangle and picks the larger of two raids', () => {
   const g = new GameSimulation(49)
   const lane = g.danger().indexOf(Math.max(...g.danger()))
-  assert(g.gust(lane))
-  assert(!g.gust(lane))
   advance(g, 60)
   assert.equal(g.ticks, 0)
+  assert.equal(g.gusts, 0)
+  assert(g.move(g.wind))
+  advance(g, 1)
+  assert.equal(g.effects.find((e) => e.kind === 'gust').lane, lane)
   assert.equal(g.intercepted, 1)
   assert.equal(g.danger().filter(Boolean).length, 1)
 })
@@ -190,14 +187,16 @@ test('a misrouted peg exposes the open lane, an invalid drop does not', () => {
   assert.equal(g.danger()[g.wind], afterInterception + 16)
   assert.equal(g.flights.at(-1).p, GATE)
   assert.equal(g.badDrops, 2)
-  assert(g.gust(g.wind))
-  assert.equal(g.danger()[g.wind], 0)
+  assert(g.gustReady)
+  advance(g, 9)
+  assert(g.move(g.wind))
+  advance(g, 1)
+  assert.equal(g.gusts, 1)
+  assert(!g.gustReady)
 })
 
 test('victory rewards clean, quick finishes and cannot farm reinforcements for score', () => {
   const game = new GameSimulation(3)
-  assert(game.gust(1))
-  assert(game.kills > 0)
   assert.equal(game.score, 0)
   assert(game.move(1))
   assert.equal(game.speedBonus, 1160)

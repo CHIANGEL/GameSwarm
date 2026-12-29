@@ -10,7 +10,7 @@ const count = 500
 const rates = [30, 60, 120]
 // Keep independent cadence columns. Pooling them can conceal a weak stage.
 const cadences = [84, 117, 150, 190]
-const variants = ['weak', 'smart', 'mash', 'randomReady', ...cadences.map((t) => 'ready' + t)]
+const variants = ['weak', 'smart', 'mash', 'randomLive', ...cadences.map((t) => 'live' + t)]
 const pct = (a, n) => Math.round((10000 * a) / n) / 100
 const sum = (xs) => xs.reduce((a, b) => a + b, 0)
 
@@ -51,6 +51,7 @@ function solve(level) {
     hull: g.hull,
     stars: g.stars,
     gusts: g.gusts,
+    lateSwaps: g.lateSwaps,
     early: g.earlyMoves,
     actions,
   }
@@ -77,8 +78,8 @@ function analyze(level) {
   const noise = (ready, interval) =>
     stats(Array.from({ length: count }, (_, i) => randomTrial(level, seed, i, ready, interval)))
   const mash = noise(false),
-    randomReady = noise(true)
-  const sweep = Object.fromEntries(cadences.map((t) => ['ready' + t, noise(true, t)]))
+    randomLive = noise(true)
+  const sweep = Object.fromEntries(cadences.map((t) => ['live' + t, noise(true, t)]))
 
   console.log(
     level,
@@ -86,13 +87,13 @@ function analyze(level) {
     weak.winPct,
     smart.winPct,
     mash.winPct,
-    randomReady.winPct,
+    randomLive.winPct,
     ...Object.values(sweep).map((g) => g.winPct),
     'win',
     exact.actions.length,
     'inputs',
   )
-  return { level, badge, exact, weak, smart, mash, randomReady, ...sweep }
+  return { level, badge, exact, weak, smart, mash, randomLive, ...sweep }
 }
 
 // Shard by stage. Every sample is seeded from the stage and trial index,
@@ -135,8 +136,8 @@ function publish(levels) {
       weak,
       smart,
       mash: rate('mash'),
-      randomReady: rate('randomReady'),
-      ...Object.fromEntries(cadences.map((t) => ['ready' + t, rate('ready' + t)])),
+      randomLive: rate('randomLive'),
+      ...Object.fromEntries(cadences.map((t) => ['live' + t, rate('live' + t)])),
       pass: weak >= wl && (from === 31 ? weak < wh : weak <= wh) && smart >= sl && smart <= sh,
     }
   })
@@ -153,19 +154,19 @@ function publish(levels) {
     variants,
     additionalTests: {
       cadenceSweep:
-        'Repeat randomReady at minimum pin move intervals of 84, 117, 150 and 190 ticks. Poll after 15–18 ticks for 84, 18–21 for the slower intervals. Each column has its own 500 games and must pass the 75% single-stage ceiling.',
-      mash: 'Blind hits across all tower and pin positions, including invalid ones. One tap per 25, 43, 61 or 33 ticks.',
-      randomReady:
-        'Random live targets. Check every 15–18 ticks. Spend every available gust at once and attempt a random pin move after 59 ticks. No wind or danger information.',
+        'Repeat randomLive at minimum pin move intervals of 84, 117, 150 and 190 ticks. Poll after 15–18 ticks for 84, 18–21 for the slower intervals. Each column has its own 500 games and must pass the 75% single-stage ceiling.',
+      mash: 'Blind hits across the board, half at sockets and half away from sockets. One tap per 25, 43, 61 or 33 ticks.',
+      randomLive:
+        'Random live targets. Check every 15–18 ticks. Attempt a random pin move after 59 ticks. No wind or danger information.',
     },
     deadlocks,
     exactPolicy:
       'Search both policies at eight fixed cadences. Replay [tick, verb, zero-based lane] commands in fresh simulations and compare complete final state and event order. Existence, not shortest path.',
     monteCarlo:
       'Paired observations, identical seeded timing for both agents. First move to gold at tick 0. Base interval uniform 24–175 ticks per trial, jitter 70–130% each action. Both take at most one action per observation. No changes to production simulation.',
-    weakPolicy: 'Greedy. Follow current x3. Spend gust offensively on that tower as soon as possible.',
+    weakPolicy: 'Greedy. Only follow the current x3. Gusts and whales are automatic for all players.',
     smartPolicy:
-      'Use visible next wind in the last 1.15 s. Prioritize gust on the highest lane risk (raid size + proximity-weighted birds, threshold 8). Save spare gust until the last tower.',
+      'Route to the gold NEXT socket in the visible last 1.15 s, before gates swap. Untangled lines release defensive gusts automatically.',
     deadlockCheck:
       'Any nonterminal game at 120 s, missing live target or rejected policy action fails validation. Running out of hull is a loss.',
     bands,
