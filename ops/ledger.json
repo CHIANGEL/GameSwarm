@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T18:24:00Z",
+  "updated_at": "2026-12-29T18:31:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1183,11 +1183,17 @@
       "lead_session_id": "orca_session_id:fa37bc6f-3af9-4fe0-a2ca-bd0f9d5593b6",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.81,
-      "bundle_bytes": 133772,
+      "playtest_score": 8.82,
+      "open_beta_score": 8.85,
+      "open_beta_status": "OPEN_BETA_CERTIFIED",
+      "time_to_first_dopamine_ms": {
+        "desktop": 4485,
+        "mobile": 4443
+      },
+      "bundle_bytes": 138326,
       "live_url": "https://linjianghao.com/games/015-pinwheel-pack-jam/",
-      "certified_at": "2026-12-29T14:34:00Z",
-      "version": "v3.0",
+      "certified_at": "2026-12-29T18:29:00Z",
+      "version": "v3.1",
       "levels": 50,
       "save_sdk": true,
       "cover": "cover.jpg"

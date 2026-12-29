@@ -90,6 +90,7 @@ export function panel(
   unlocked: number,
   resumeLevel?: number,
   browsing = chapter(s.board.level),
+  runSeconds = 0,
 ) {
   const b = s.board;
   const title = (word: string) => '<h1 id="heading">' + word + '</h1>';
@@ -161,12 +162,14 @@ export function panel(
     );
   }
   if (page === 'won') {
+    const peak = s.bestDrop.shipments.length;
     const medals = [0, 1, 2]
       .map(
         (i) => '<svg viewBox="0 0 46 52">' + star(23, 24, 21, i < s.stars ? '#ffda30' : '#d5bea5') + '</svg>',
       )
       .join('');
     return (
+      '<div class="brand">PINWHEEL PACK JAM  ·  LV ' + b.level + '</div>' +
       title(
         b.level === maxLevels
           ? 'Parade Complete!'
@@ -174,12 +177,16 @@ export function panel(
             ? 'Chapter Complete!'
             : badge(b.level) === 'HARD'
               ? 'Hard Level Cleared!'
-              : 'Packed & Sent!',
+              : peak >= 3 ? 'Triple Drop!' : peak === 2 ? 'Double Drop!' : 'Packed & Sent!',
       ) +
       '<div class="medals">' +
       medals +
       '</div>' +
-      `<p class="score">Level ${b.level} · ${b.packed} boxes · ${s.score} pts</p>` +
+      '<div class="result"><div class="route"></div><div class="record">' +
+      `<div class="best">${peak} ${peak === 1 ? 'box' : 'boxes'} in 1 drop</div>` +
+      `<div class="challenge">Beat my ${runSeconds.toFixed(1)}s!</div>` +
+      `<div class="tally">${b.packed} boxes · ${b.moves} ${b.moves === 1 ? 'drop' : 'drops'} · ${s.score} pts</div>` +
+      '</div></div>' +
       (s.stars < 3 ? '<p>For three stars, save a turn or finish with a combo.</p>' : '') +
       '<nav>' +
       button('retry', 'Replay') +
@@ -187,7 +194,8 @@ export function panel(
         ? button('return', 'Resume Level ' + resumeLevel, 'ok')
         : button(
             'next',
-            b.level === maxLevels ? 'Play Again' : badge(b.level) === 'BOSS' ? 'Next Chapter' : 'Next Level',
+            b.level === maxLevels ? 'Play Again' : badge(b.level) === 'BOSS' ? 'Next Chapter'
+              : b.level === 1 ? 'Next · Go Triple!' : b.level === 2 ? 'Next · 4 Turns' : 'Next Level',
             'ok',
           )) +
       '</nav>'

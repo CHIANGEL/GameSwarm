@@ -27,7 +27,14 @@ export class GameSimulation {
   board: Board;
   pile: Pile;
   picked: Piece[] = [];
-  history: Turn[] = [];
+  history: (Turn & { cell: number; shipments: Extract<Change, { type: 'pack' }>[] })[] = [];
+  get bestDrop() {
+    let best = this.history[0];
+    for (const drop of this.history) {
+      if (drop.shipments.length > best.shipments.length) best = drop;
+    }
+    return best;
+  }
   time = 0;
   elapsedSec = 0;
   score = 0;
@@ -111,7 +118,7 @@ export class GameSimulation {
   place(cell: number) {
     const action = this.preview(cell);
     if (!action) return false;
-    this.history.push(this.start);
+    this.history.push({ ...this.start, cell, shipments: action.events.filter((e) => e.type === 'pack') });
     const b = this.board;
     this.board = {
       ...b,

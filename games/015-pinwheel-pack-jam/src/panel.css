@@ -311,17 +311,32 @@ dialog[data-page='won'] button:active {
 }
 dialog[data-page='won'] button {
   white-space: nowrap;
+  padding-inline: 14px;
 }
+.brand, .challenge, .tally, .best {
+  white-space: nowrap;
+  font: 400 16px/1.2 'Lilita One', sans-serif;
+}
+.brand { margin: 0 auto 7px; }
+.challenge { font-size: 32px; }
+.result { display: flex; align-items: center; padding: 7px; }
+.route { width: min(24vw, 90px, 21dvh); aspect-ratio: 1; }
+.record { flex: 1; min-width: 0; }
+.best { font-size: 20px; }
 @media (max-width: 380px) {
   dialog[data-page='won'] button {
     padding-inline: 10px;
   }
 }
 @media (max-height: 430px) {
-  dialog[data-page='won'] .score {
-    margin: 6px auto;
-    padding: 6px;
-  }
+  .best, .tally { font-size: 14px; }
+  .challenge { font-size: 21px; }
+  .result { padding: 4px 0; }
+  .brand { margin: 0; }
+  dialog[data-page='won'] p { margin: 4px 0; font-size: 12px; }
+  dialog[data-page='won'] h1 { white-space: nowrap; font-size: 23px; }
+  dialog[data-page='won'] .medals { max-height: 22dvh; }
+  dialog[data-page='won'] .medals svg { max-height: 22dvh; }
   dialog[data-page='won'] .medals {
     width: min(64%, 54dvh);
   }

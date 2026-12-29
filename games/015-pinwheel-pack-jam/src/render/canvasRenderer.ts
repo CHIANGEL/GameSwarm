@@ -30,6 +30,7 @@ type Effect = Point & {
   type: 'pick' | 'burst' | 'box' | 'blocked' | 'stir' | 'land';
   kind: number;
   slot: number;
+  firstGift: boolean;
 };
 export interface Display {
   guide: Guide;
@@ -106,13 +107,13 @@ export class CanvasRenderer {
     furniture(g, l, this.theme);
     this.effects = [];
   }
-  fx(type: Effect['type'], p: Point, born: number, kind = 0, slot = 0) {
-    this.effects.push({ type, ...p, born, kind, slot });
+  fx(type: Effect['type'], p: Point, born: number, kind = 0, slot = 0, firstGift = false) {
+    this.effects.push({ type, ...p, born, kind, slot, firstGift });
   }
   celebrate?: ReturnType<typeof celebration>;
-  showWin(dialog: HTMLDialogElement, stars: number, time: number) {
+  showWin(dialog: HTMLDialogElement, sim: GameSimulation, time: number) {
     this.cached = undefined;
-    this.celebrate = celebration(this.c, this.base, dialog, stars, this.dpr);
+    this.celebrate = celebration(this.c, this.base, dialog, sim, this.dpr);
     this.celebrate(time);
   }
   render(s: GameSimulation, d: Display) {
@@ -133,7 +134,11 @@ export class CanvasRenderer {
     const key = [s.pile.pieces.length, s.board.packed, s.active, s.score, Math.ceil(s.comboTime * 6)].join(
       '/',
     );
-    const moving = s.pile.moving || ['wave', 'forecast', 'bonus'].includes(d.guide.feature ?? '');
+    // A short wave ripples through the pile. The three spotlight
+    // targets remain anchored, so an immediate press is always valid.
+    const arrival = s.board.level === 1 && !s.board.moves && !s.pile.moving &&
+      d.guide.skip && !s.picked.length && t < 1.13;
+    const moving = arrival || s.pile.moving || ['wave', 'forecast', 'bonus'].includes(d.guide.feature ?? '');
     const box = this.effects.find((e) => e.type === 'box' && t - e.born < 0.24);
     const elapsed = box ? t - box.born : 0.24;
     const power = (1 - elapsed / 0.24) ** 2 * (l.wide ? 5 : 3.4);
@@ -153,9 +158,13 @@ export class CanvasRenderer {
       header(ctx, l, s, d.guide.feature, featureScale(t));
       for (const piece of s.pile.pieces) {
         const p = l.piece(piece);
-        const r = size * (1 + piece.z / 230);
+        const phase = arrival && !d.guide.targets?.includes(piece.id)
+          ? (t - 0.58 * (piece.x / pond.w)) / 0.55 : 0;
+        const hop = phase > 0 && phase < 1 ? 4 * phase * (1 - phase) : 0;
+        const r = size * (1 + piece.z / 230 + 0.12 * hop);
+        p.y -= hop * 26 * l.unit;
         if (piece.z > 3) oval(ctx, p.x, p.y + piece.z * 0.38, r * 0.41, r * 0.27, '#66380e36');
-        toy(ctx, piece.kind, p.x, p.y, r, piece.angle);
+        toy(ctx, piece.kind, p.x, p.y, r, piece.angle + hop * (piece.id % 2 ? 0.85 : -0.85));
         if (piece.glass) bubble(ctx, p.x, p.y, r * 0.52);
       }
       this.cached = moving ? undefined : s.board;
@@ -311,20 +320,20 @@ export class CanvasRenderer {
     const l = this.layout,
       c = this.c;
     const colors = ['#ffdd28', '#f32c56', '#27f4ec', '#ab58ff', '#fffbda', '#88ea28', '#ff8a23', '#30a1ff'];
-    const durations = { pick: 0.21, burst: 0.4, stir: 0.22, land: 0.28, box: 1.08, blocked: 0.34 };
+    const durations = { pick: 0.32, burst: 0.4, stir: 0.22, land: 0.28, box: 1.18, blocked: 0.34 };
     this.effects = this.effects.filter((e) => s.time - e.born < durations[e.type]);
     for (const e of this.effects) {
       const age = s.time - e.born;
       const t = clamp(age / durations[e.type]);
       if (e.type === 'pick') {
-        const p = arc(e, l.slot(e.slot), t, 42);
-        const q = arc(e, l.slot(e.slot), Math.max(0, t - 0.16), 42);
+        const p = arc(e, l.slot(e.slot), t, 78);
+        const q = arc(e, l.slot(e.slot), Math.max(0, t - 0.34), 78);
         trail(c, q, p, 2, s.time, true);
         c.save();
         c.translate(p.x, p.y);
         const bend = 0.23 * Math.sin(t * tau);
         c.scale(1 - bend, 1 + bend);
-        toy(c, e.kind, 0, 0, pond.size * l.unit * (1 + 0.2 * Math.sin(t * Math.PI) - 0.19 * t));
+        toy(c, e.kind, 0, 0, pond.size * l.unit * (1 + 0.69 * Math.sin(t * Math.PI) - 0.19 * t));
         c.restore();
         sparkle(c, p.x - 18, p.y - 9, 9);
         continue;
@@ -336,7 +345,8 @@ export class CanvasRenderer {
       const box = e.type === 'box',
         land = e.type === 'land',
         small = e.type === 'stir';
-      const radius = l.diameter * (box ? 0.56 : land ? 0.175 : small ? 0.12 : 0.22);
+      const first = e.firstGift;
+      const radius = l.diameter * (first ? 0.85 : box ? 0.66 : land ? 0.175 : small ? 0.12 : 0.22);
       const flash = clamp(1 - age / (box ? 0.145 : 0.088));
       if (flash > 0) {
         this.impact.flash = Math.max(this.impact.flash, flash);
@@ -349,15 +359,15 @@ export class CanvasRenderer {
       }
       c.save();
       c.globalAlpha = clamp((1 - t) * 3);
-      const count = box ? 84 : small ? 6 : land ? 9 : 14;
+      const count = first ? 128 : box ? 92 : small ? 6 : land ? 9 : 14;
       this.impact.particles += count;
       const spread = (1 - (1 - t) ** 4) * radius * (box ? 2.65 : 1.86);
       for (let i = 0; i < count; i++) {
         const a = i * 2.4 + e.born;
-        const speed = 0.57 + (i % 7) * 0.109;
+        const speed = 0.41 + (i % 11) * 0.09;
         const x = e.x + Math.cos(a) * speed * spread;
         const y = e.y + (Math.sin(a) * speed - 0.23) * spread + t * t * radius * (box ? 3.9 : 1.2);
-        const size = (box ? 1.18 : small ? 0.48 : 0.72) * (l.wide ? 1 : 0.82);
+        const size = (first ? 1.83 : box ? 1.38 : small ? 0.48 : 0.72) * (l.wide ? 1 : 0.82);
         if (i % 7 === 0) sparkle(c, x, y, 10 * size);
         else {
           c.save();
@@ -371,15 +381,52 @@ export class CanvasRenderer {
           c.restore();
         }
       }
-      if (box && age > 0.065 && age < 0.92) {
-        const launch = clamp((age - 0.065) / 0.23);
-        const u = clamp((age - 0.34) / 0.58);
-        const p = arc(e, l.gift, u * u, 62);
-        const size =
-          l.diameter * 0.8 * (1 - u * 0.79) * (1 - (1 - launch) ** 3 + 0.28 * Math.sin(Math.PI * launch));
+      if (box && age > 0.05 && age < 1.1) {
+        const launch = clamp((age - 0.05) / 0.24);
+        const u = clamp((age - 0.53) / 0.57);
+        const origin = point(
+          e.x + (first ? (l.cell(4).x - e.x) * 0.56 * launch : 0),
+          e.y - (first ? l.diameter * 0.24 * launch : 0),
+        );
+        const p = arc(origin, l.gift, u * u, 62);
+        const size = l.diameter * (first ? 1.56 : 1.02) *
+          (1 - u * 0.8) * (1 - (1 - launch) ** 3 + 0.26 * Math.sin(Math.PI * launch));
+        if (u > 0.05) trail(c, arc(origin, l.gift, Math.max(0, u * u - 0.21), 62), p, 5, s.time, true);
         c.translate(p.x, p.y);
         c.rotate((launch - 1) * 0.34 + u * 0.32);
+        if (size > 2 && u < 0.62) {
+          c.save();
+          c.globalAlpha *= 1 - u / 0.62;
+          c.rotate(age * 1.2);
+          const sun = c.createRadialGradient(0, 0, size * 0.28, 0, 0, size * 1.1);
+          sun.addColorStop(0, '#fffde4');
+          sun.addColorStop(0.36, '#ffe64ab0');
+          sun.addColorStop(1, '#ffb50000');
+          oval(c, 0, 0, size, size, sun);
+          for (let i = 0; i < 14; i++) {
+            c.rotate(tau / 14);
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(size, -size * 0.115);
+            c.lineTo(size, size * 0.115);
+            c.fillStyle = sun;
+            c.fill();
+          }
+          c.restore();
+        }
         present(c, 0, 0, size, e.kind);
+        const starJump = first ? Math.sin(Math.PI * clamp((age - 0.08) / 0.48)) : 0;
+        toy(c, e.kind, 0, size * (0.125 - 0.72 * starJump), size * (0.4 + 0.26 * starJump),
+          -0.12 + starJump * 0.4);
+        if (first && u < 0.6) {
+          for (const sign of [-1, 1]) {
+            const turn = age * 5 + sign;
+            const x = sign * size * (0.48 + 0.064 * Math.sin(turn));
+            const y = size * (0.18 * Math.cos(turn) - 0.1);
+            toy(c, e.kind, x, y, size * 0.27, sign * turn * 0.18);
+            sparkle(c, x + 8, y - size * 0.12, size * 0.075);
+          }
+        }
       }
       c.restore();
     }
@@ -389,9 +436,10 @@ export class CanvasRenderer {
       const t = clamp((s.time - e.born) / 1.08);
       c.save();
       c.globalAlpha = clamp((1 - t) * 3);
-      const bx = e.x,
-        by = e.y - l.diameter * (0.4 + 0.32 * t);
-      const w = l.wide ? 140 : 105;
+      const first = e.firstGift;
+      const w = (l.wide ? 140 : 105) * (first ? 1.25 : 1);
+      const bx = first ? e.x + (l.cell(4).x - e.x) * 0.56 : e.x,
+        by = e.y - l.diameter * ((first ? 1.6 : 0.61) + 0.26 * t);
       c.translate(bx, by);
       const bounce = 1 + 0.19 * Math.sin(Math.PI * clamp(t * 4.8));
       c.scale(bounce, bounce);
@@ -402,7 +450,7 @@ export class CanvasRenderer {
         e.slot > 1 ? '×' + e.slot + ' COMBO!' : '+1 PACK!',
         bx,
         by + 2,
-        l.wide ? 23 : 18,
+        (l.wide ? 23 : 18) * (first ? 1.19 : 1),
         '#fffdea',
         '#96450e',
         3,

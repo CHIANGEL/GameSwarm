@@ -56,7 +56,8 @@ function focus(l: Layout, s: GameSimulation, g: Guide): Spot[] {
     case 'lid':
       return s.board.hidden.map(tray);
   }
-  const r = pond.size * l.unit * 0.58;
+  const first = s.board.level === 1 && !s.board.moves && g.skip;
+  const r = pond.size * l.unit * (first ? 0.77 : 0.58);
   return (g.targets ?? []).flatMap((id) => {
     const piece = s.pile.pieces.find((p) => p.id === id);
     return piece ? [{ ...l.piece(piece), rx: r, ry: r, piece }] : [];
@@ -154,11 +155,12 @@ export const featureScale = (time: number) => 1 + 0.041 * (1 - Math.cos(2.15 * t
 export function spotlight(c: C, l: Layout, s: GameSimulation, g: Guide, press: string) {
   const t = s.time;
   const spots = focus(l, s, g);
-  if (!spots.length || !s.active || press === 'drop' || press === 'pile') return;
+  if (!spots.length || !s.active || press === 'drop') return;
   const guided = g.skip;
   const phase = (t * 2.15) % 1;
   const pulse = 0.5 - 0.5 * Math.cos(phase * tau);
-  const scale = spots[0].piece ? 1.02 + 0.115 * pulse : featureScale(t);
+  const first = guided && s.board.level === 1 && !s.board.moves && !!spots[0].piece;
+  const scale = first ? 1.32 + 0.21 * pulse : spots[0].piece ? 1.02 + 0.115 * pulse : featureScale(t);
   if (guided) {
     c.save();
     c.beginPath();
@@ -173,15 +175,30 @@ export function spotlight(c: C, l: Layout, s: GameSimulation, g: Guide, press: s
         windowPath(c, { ...l.cell(e.to), rx: l.diameter * 0.48, ry: l.diameter * 0.42 }, 1);
       }
     }
-    c.fillStyle = '#160f40a1';
+    // Keep the toy colours visible. Ease the shade back after shipping
+    // so the gift has time to clear the board before the next prompt.
+    const shade = c.createRadialGradient(l.mid.x, l.mid.y, 0, l.mid.x, l.mid.y, l.pool.w * 0.7);
+    shade.addColorStop(0, '#15276b38');
+    shade.addColorStop(0.68, '#16235d60');
+    shade.addColorStop(1, '#1a115475');
+    c.fillStyle = g.cell == null && !g.feature ? shade : '#160f408f';
+    const shadeIn = first ? 0.3 + 0.7 * clamp((t - 0.72) / 0.55) : 1;
+    c.globalAlpha = shadeIn * (0.12 + 0.88 * clamp((t - s.lastPack - 0.73) / 0.36));
     c.fill('evenodd');
     c.restore();
   }
   for (const p of spots) {
+    if (first) {
+      const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.rx * 1.53);
+      glow.addColorStop(0, '#fff');
+      glow.addColorStop(0.63, '#ffed88');
+      glow.addColorStop(1, '#ffbc0000');
+      oval(c, p.x, p.y, p.rx * 1.53, p.ry * 1.53, glow);
+    }
     halo(c, p, pulse, t, l.wide);
     if (p.piece) {
       const size = pond.size * l.unit * scale;
-      toy(c, p.piece.kind, p.x, p.y, size, p.piece.angle);
+      toy(c, p.piece.kind, p.x, p.y, size, p.piece.angle + (first ? 0.17 * Math.sin(t * 6) : 0));
       if (p.piece.glass) bubble(c, p.x, p.y, size * 0.52);
     }
     if (p.rx < p.ry * 2) {
@@ -189,7 +206,7 @@ export function spotlight(c: C, l: Layout, s: GameSimulation, g: Guide, press: s
       sparkle(c, p.x + p.rx * 0.85, p.y + p.ry * 0.46, (l.wide ? 6 : 5) * (1.4 - pulse));
     }
   }
-  const pointer = guided ? hand(c, l, spots[0], spots, g, t) : undefined;
+  const pointer = guided && press !== 'pile' ? hand(c, l, spots[0], spots, g, t) : undefined;
   return {
     phase,
     pulse,

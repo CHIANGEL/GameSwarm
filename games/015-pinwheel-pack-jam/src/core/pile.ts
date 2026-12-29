@@ -19,6 +19,7 @@ export class Pile {
   pieces: Piece[] = [];
   private seed: number;
   private awake = 0;
+  private anchored?: number[];
   get moving() {
     return this.awake > 0;
   }
@@ -126,7 +127,27 @@ export class Pile {
     }
     return candidate;
   }
+  // On a guided pickup push the loose layer aside. Keep the remaining
+  // lit toys on top, stationary until the user deliberately stirs.
+  part(at: Point, anchored: number[]) {
+    this.awake = Math.max(this.awake, 0.85);
+    this.anchored = anchored;
+    for (const p of this.pieces) {
+      if (anchored.includes(p.id)) continue;
+      const dx = p.x - at.x, dy = p.y - at.y;
+      const d = Math.max(1, Math.hypot(dx, dy));
+      const power = Math.max(0, 1 - d / 165);
+      if (!power) continue;
+      p.vx += (dx - dy * 0.52) * power * 550 / d;
+      p.vy += (dy + dx * 0.52) * power * 400 / d;
+      p.vz = Math.max(p.vz, 425 * power);
+      p.spin += (p.id % 2 ? 12 : -12) * power;
+    }
+    const depth = (p: Piece) => anchored.includes(p.id) ? 1000 : p.vz;
+    this.pieces.sort((a, b) => depth(a) - depth(b));
+  }
   stir(at: Point, delta: Point) {
+    this.anchored = undefined;
     this.awake = 1.6;
     const speed = Math.hypot(delta.x, delta.y);
     for (const p of this.pieces) {
@@ -142,6 +163,7 @@ export class Pile {
     this.pieces.sort((a, b) => a.vz - b.vz);
   }
   shake(want: number) {
+    this.anchored = undefined;
     this.awake = 2;
     for (const p of this.pieces) {
       p.vx = (this.random() - 0.5) * 950;
@@ -158,6 +180,7 @@ export class Pile {
     this.awake -= dt;
     if (this.awake < 1e-9) {
       this.awake = 0;
+      this.anchored = undefined;
       for (const p of this.pieces) p.vx = p.vy = p.vz = p.z = p.spin = 0;
       return;
     }
@@ -187,6 +210,7 @@ export class Pile {
           dy = b.y - a.y;
         const r2 = dx * dx + dy * dy;
         if (r2 > 32 * 32 || r2 < 1e-9 || Math.abs(a.z - b.z) > 10) continue;
+        if (this.anchored?.includes(a.id) || this.anchored?.includes(b.id)) continue;
         const d = Math.sqrt(r2),
           nx = dx / d,
           ny = dy / d;

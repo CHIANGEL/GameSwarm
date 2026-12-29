@@ -34,6 +34,8 @@ async function startGame() {
   let fontsReady = false;
   let last = performance.now();
   let start = last;
+  // Wall time in the foreground, independent of the physics catch-up limit.
+  let runSeconds = 0;
   let idle = 0,
     skipped = progress.currentLevel === 1 && progress.tutorialCompleted,
     stirred = false,
@@ -97,6 +99,7 @@ async function startGame() {
         stirred: boolean;
         idle: number;
         start: number;
+        runSeconds: number;
         since: number;
         reward: number | null;
       }
@@ -111,6 +114,7 @@ async function startGame() {
             stirred,
             idle,
             start,
+            runSeconds,
             since: performance.now(),
             reward: firstRewardSec,
           }
@@ -127,6 +131,7 @@ async function startGame() {
     stirred = saved.stirred;
     idle = saved.idle;
     start = saved.start + performance.now() - saved.since;
+    runSeconds = saved.runSeconds;
     firstRewardSec = saved.reward;
     saved = undefined;
     ended = false;
@@ -157,6 +162,7 @@ async function startGame() {
     if (remember) save.patch({ currentLevel: sim.board.level });
     view.effects = [];
     start = performance.now();
+    runSeconds = 0;
     firstRewardSec = null;
     previous = [];
     cachedBoard = undefined;
@@ -281,7 +287,7 @@ async function startGame() {
     const newWave = b.wave > 1 && b.waveStart === b.moves;
     const intro =
       !skipped &&
-      (b.level === 1 || (!!firstMechanic[b.level] && b.moves === 0 && (b.level === 2 || sim.time < 1.95)));
+      (b.level <= 2 || (!!firstMechanic[b.level] && b.moves === 0 && sim.time < 1.95));
     const g: Guide = { phrase: 'Tap 3 matching toys', skip: intro };
     if (n === 3) {
       const assist = (intro && b.level <= 2) || sim.time - idle > 9;
@@ -328,6 +334,7 @@ async function startGame() {
           if (b.level === 2) g.swipe = true;
         } else if (b.level === 1) g.phrase = 'Tap three glowing stars';
       }
+      if (intro && b.level === 2 && forced && !n) g.phrase = 'Tap one of each glowing toy!';
       if (!n && newWave && sim.glass) g.phrase = 'New wave! Pick bubbles first';
       if (prompt && !g.feature && need != null) {
         const wanted = intro ? (recipe.length ? recipe.slice(n) : [need, need, need]) : [need];
@@ -421,6 +428,10 @@ async function startGame() {
       return;
     }
     const n = sim.hand.length;
+    if (!skipped && !stirred && sim.board.level === 1 && !sim.board.moves && p.kind === 0) {
+      sim.pile.part(p, previous);
+      audio.play('stir', n);
+    }
     reward();
     audio.play('pick', n);
     if (n === 3) audio.play('ready');
@@ -450,10 +461,18 @@ async function startGame() {
     canvas.setPointerCapture(e.pointerId);
     const action = control?.id ?? (sim.picked.length === 3 ? 'drop' : l.inside(p, l.pool) ? 'pile' : 'other');
     const touch = e.pointerType === 'touch';
-    const toy =
-      action === 'pile'
-        ? sim.pile.aim(l.world(p), touch ? 7 : 5, (piece) => sim.canPick(piece), guide().targets)
-        : undefined;
+    let toy: Piece | undefined;
+    if (action === 'pile') {
+      const g = guide();
+      // The introductory stars are drawn in front of the heap, larger
+      // than their normal size. Pick their visible face first.
+      if (g.skip && sim.board.level === 1 && !sim.board.moves) {
+        toy = sim.pile.pieces.find(
+          (item) => g.targets?.includes(item.id) && dist(l.piece(item), p) <= 32 * l.unit,
+        );
+      }
+      toy ??= sim.pile.aim(l.world(p), touch ? 7 : 5, (piece) => sim.canPick(piece), g.targets);
+    }
     press = {
       action,
       id: e.pointerId,
@@ -552,7 +571,8 @@ async function startGame() {
         audio.play('land', e.pitch);
         view.fx('land', view.layout.hole(e.cell, e.slot), sim.time);
       } else if (e.type === 'pack') {
-        view.fx('box', view.layout.cell(e.cell), sim.time, e.kind, sim.combo);
+        const firstGift = sim.board.level === 1 && !sim.board.packed && e.cell === 3;
+        view.fx('box', view.layout.cell(e.cell), sim.time, e.kind, sim.combo, firstGift);
         audio.play('pack', sim.combo);
         haptics.trigger(sim.combo > 1 ? 'combo' : 'hit');
       } else if (e.type === 'refill') {
@@ -583,7 +603,7 @@ async function startGame() {
       page = sim.board.status;
       cancel();
       dialog.dataset.page = page;
-      dialog.innerHTML = panel(page, sim, unlocked, saved?.game.board.level);
+      dialog.innerHTML = panel(page, sim, unlocked, saved?.game.board.level, browsing, runSeconds);
       dialog.showModal();
       if (win) partyTime = 0;
     }
@@ -599,7 +619,7 @@ async function startGame() {
       muted,
       vibe: haptics.isEnabled(),
     });
-    if (page === 'won') view.showWin(dialog, sim.stars, partyTime);
+    if (page === 'won') view.showWin(dialog, sim, partyTime);
   }
   function targets(): InteractiveTarget[] {
     if (page)
@@ -654,7 +674,7 @@ async function startGame() {
     return items.map((b) => ({ ...b, ...l.px(b), radius: b.radius * l.scale }));
   }
   attachDebugBridge({
-    version: '3.0.0',
+    version: '3.1.0',
     save: saveDebug((restart) => {
       const data = save.get();
       muted = !data.soundEnabled;
@@ -742,6 +762,7 @@ async function startGame() {
         frames.push(raw);
         if (frames.length > 600) frames.shift();
       }
+      runSeconds += raw / 1000;
       const settling = sim.settling;
       sim.tick(Math.min(raw / 1000, 0.05));
       if (settling && sim.active) {

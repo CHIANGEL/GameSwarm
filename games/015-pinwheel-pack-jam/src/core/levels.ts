@@ -11,7 +11,7 @@ export const badge = (level: number) =>
 // A blank tail always allows free scoops. Each new wave needs an empty table.
 const tables = {
   start: '-1-a-C--- . bbc',
-  practice: 'a-b---c--',
+  practice: '-A-B-C-b- . abc',
   fork: '-AfCd-eB- . abc',
   elbow: '0d-f-cBe- . aab',
   trio: '-A-B-C-d- abc',

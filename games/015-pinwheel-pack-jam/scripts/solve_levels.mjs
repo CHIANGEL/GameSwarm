@@ -52,6 +52,30 @@ function advance(sim, hz, seconds) {
   for (let n = 0; n < hz * seconds; n++) sim.tick(1 / hz);
 }
 
+// Compare the whole displacement and the two remaining targets. This
+// catches frame-dependent kicks even if the pieces subsequently settle.
+function opening(hz) {
+  const sim = new GameSimulation(1);
+  const stars = sim.pile.visible().filter((p) => p.kind === 0);
+  const distance = (p) => Math.hypot(p.x - 171, p.y - 97);
+  stars.sort((a, b) => distance(a) - distance(b));
+  const [at, ...others] = stars;
+  const held = others.slice(0, 2);
+  const before = structuredClone(held);
+  assert(sim.pick(at));
+  sim.pile.part(at, held.map((p) => p.id));
+  advance(sim, hz, 0.2);
+  assert(sim.pile.pieces.some((p) => p.z > 10));
+  assert.deepEqual(held, before);
+  const midair = structuredClone(sim.pile.pieces);
+  advance(sim, hz, 0.8);
+  assert(!sim.pile.moving);
+  assert.deepEqual(held, before);
+  return { midair, settled: sim.pile.pieces };
+}
+const openingProof = opening(120);
+for (const hz of [30, 60]) assert.deepEqual(opening(hz), openingProof);
+
 // Reproduce the solution through the live simulation. Only exposed pieces may
 // be picked, with a free shake when the requested color is underneath.
 function replay(level, solution, hz) {
@@ -92,6 +116,9 @@ function replay(level, solution, hz) {
     );
     assert(arrivals.every((e) => e.slot >= 0 && e.slot < 6));
     assert.deepEqual(sim.board, expected.next);
+    const drop = sim.history.at(-1);
+    assert.equal(drop.cell, move.cell);
+    assert.deepEqual(drop.shipments, expected.events.filter((e) => e.type === 'pack'));
     assert.equal(
       sim.pile.pieces.length,
       sim.board.stock.reduce((a, n) => a + n, 0),
@@ -105,7 +132,12 @@ function replay(level, solution, hz) {
     afterSwipe,
     finalPile: sim.pile.pieces,
   };
-  for (let n = 0; n < solution.length; n++) assert(sim.undo());
+  for (let n = 0; n < solution.length; n++) {
+    const peak = Math.max(...sim.history.map((drop) => drop.shipments.length));
+    assert.equal(sim.bestDrop, sim.history.find((drop) => drop.shipments.length === peak));
+    assert(sim.undo());
+  }
+  assert.equal(sim.bestDrop, undefined);
   assert.deepEqual(sim.board, levelBoard(level));
   assert(!sim.undo());
   return result;
@@ -330,6 +362,7 @@ const report = {
     'Chase shipments, compare greedy continuations with a 3-turn horizon 65% of the time, 2 turns 28%, immediate 7%. Stop planning at a fresh wave. Policy is identical on every level.',
   physicalReplay:
     'Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score, every resolved table and every drop/transfer landing (tray, slot and semitone).',
+  opening: 'After the first pickup, two lit targets remain anchored and the rest of the pile matches at 30/60/120 Hz, both midair and settled. Best shipment and source cell checked after each drop and undo.',
   randomSeed: '0x15ca11 + level, LCG 1664525/1013904223',
   deadlockDefinition:
     'A playing state without a legal move or progress. Finite inventory bounds every trace. Explicit turn, space and supply losses are recoverable via undo or retry.',

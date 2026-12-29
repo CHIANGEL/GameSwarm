@@ -1,5 +1,7 @@
 import { type C, gloss, oval, path, rr, sparkle, text, vertical } from './art';
 import { clamp } from './layout';
+import type { GameSimulation } from '../core/simulation';
+import { toy } from './toys';
 
 const colors = ['#fa4565', '#ffe02f', '#18c1d7', '#9e5afb', '#87d228'];
 function medal(c: C, box: DOMRect, earned: boolean, t: number) {
@@ -21,6 +23,28 @@ function medal(c: C, box: DOMRect, earned: boolean, t: number) {
   c.restore();
 }
 
+// Recreate the highest-yield drop from the surviving undo history.
+function route(c: C, rect: DOMRect, drop: GameSimulation['bestDrop']) {
+  const unit = rect.width / 3;
+  const x = (i: number) => rect.left + (i % 3 + 0.5) * unit;
+  const y = (i: number) => rect.top + (Math.floor(i / 3) + 0.5) * unit;
+  for (let i = 0; i < 9; i++) {
+    oval(c, x(i), y(i), unit * 0.44, unit * 0.44, '#edc48e', '#bf753e', 1);
+  }
+  for (const { cell } of drop.shipments) {
+    c.beginPath();
+    c.moveTo(x(drop.cell), y(drop.cell));
+    c.lineTo(x(cell), y(cell));
+    c.lineWidth = unit * 0.21;
+    c.strokeStyle = '#1485d5';
+    c.stroke();
+  }
+  oval(c, x(drop.cell), y(drop.cell), unit * 0.32, unit * 0.32, '#1485d5', '#fff', 1.6);
+  for (const { cell, kind } of drop.shipments) {
+    toy(c, kind, x(cell), y(cell), unit * 0.91);
+  }
+}
+
 // Keep one paint surface for gameplay and victory. The native modal owns
 // text, layout, focus and activation. Capture its geometry once per layout
 // and paint the visible card in the same frame as the last shipment.
@@ -28,9 +52,10 @@ export function celebration(
   c: C,
   layer: HTMLCanvasElement,
   dialog: HTMLDialogElement,
-  stars: number,
+  sim: GameSimulation,
   dpr: number,
 ) {
+  const stars = sim.stars;
   const base = layer.getContext('2d', { willReadFrequently: true })!;
   const width = layer.width / dpr,
     height = layer.height / dpr;
@@ -57,11 +82,21 @@ export function celebration(
     5,
     head.width,
   );
-  const score = dialog.querySelector<HTMLElement>('.score')!;
-  const r = score.getBoundingClientRect();
+  const label = (selector: string, color: string, plate?: string) => {
+    const el = dialog.querySelector<HTMLElement>(selector)!;
+    const r = el.getBoundingClientRect();
+    if (plate) rr(base, r.x + 16, r.y - 2, r.width - 32, r.height + 4, 12, plate);
+    text(base, el.innerText, r.x + r.width / 2, r.y + r.height / 2 + 1, r.height * 0.86,
+      color, undefined, 0, r.width - (plate ? 50 : 20));
+  };
+  label('.brand', '#fffad4', '#156cb8');
+  const r = dialog.querySelector('.result')!.getBoundingClientRect();
   rr(base, r.x, r.y, r.width, r.height, 16, '#fff8e2', '#ebae63', 2);
-  text(base, score.innerText, width / 2, r.y + r.height / 2 + 1, 19, '#773c18', undefined, 0, r.width - 20);
-  const note = dialog.querySelector<HTMLElement>('.score + p');
+  route(base, dialog.querySelector('.route')!.getBoundingClientRect(), sim.bestDrop);
+  label('.best', '#1066b7');
+  label('.challenge', '#da3918');
+  label('.tally', '#773c18');
+  const note = dialog.querySelector<HTMLElement>('.result + p');
   if (note) {
     const rect = note.getBoundingClientRect();
     const lines =

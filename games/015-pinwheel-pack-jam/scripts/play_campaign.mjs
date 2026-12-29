@@ -65,7 +65,7 @@ try {
     41: [768, 1024],
     48: [390, 844],
   };
-  for (const { level, solution, goal } of levels.slice(count - 1)) {
+  for (const { level, solution, goal, chains } of levels.slice(count - 1)) {
     assert.equal((await state()).level, level);
     if (screens[level]) {
       const [width, height] = screens[level];
@@ -96,6 +96,11 @@ try {
     const win = await state();
     assert.equal(win.status, 'won');
     assert(win.packed >= goal);
+    const best = Math.max(...chains);
+    assert.equal(await page.locator('.best').textContent(), best + (best === 1 ? ' box' : ' boxes') + ' in 1 drop');
+    assert.match(await page.locator('.challenge').textContent(), /^Beat my \d+\.\ds!$/);
+    assert.match(await page.locator('.tally').textContent(), new RegExp('^' + win.packed + ' boxes · ' + win.moves + ' drop'));
+    assert(await page.locator('dialog').evaluate((d) => d.scrollHeight <= d.clientHeight && d.scrollWidth <= d.clientWidth));
     const progress = await page.evaluate(() => window.__GAME_DEBUG__.save.get());
     assert(progress['stars' + level] >= 2);
     assert(progress['best' + level] >= win.score);
