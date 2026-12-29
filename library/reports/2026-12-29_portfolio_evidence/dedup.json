@@ -1,0 +1,4498 @@
+{
+  "base_commit": "c0b3c11b98cd4c53d03f4f0ec81edca3c375c4b0",
+  "index_sha256": "012bc4a06dc4c7e09714687114b361afd422b22b764dd7259a648c36be686c37",
+  "script": "scripts/vault_dedup.py",
+  "script_sha256": "a957521731a2056f5ddd609782c9124b1e3759710d343f8c09069c1b4bd986c9",
+  "method": "按 results 顺序以 --title、--mechanics、--tags、--summary、--json 调用，列表以英文逗号连接。baseline 读原始索引。rolling 以 --index 读同一提交的临时副本，每项查完后只追加人工 ACCEPT_NEW 的 matching_fields，绝无自身比对。两轮保存完整 stdout JSON。score/nearest/verdict 是第二轮机器结果，decision/hit_id 是人工处置和归属或近邻，null 表示范围外。候选新机制使用拟编号，基线无法命中新编号，低分必须复核旧机制。 末项补查 Color Hexa Sort Puzzle Game 时以 --index 还原相同基线与滚动索引。",
+  "matching_fields": [
+    {
+      "id": "H023",
+      "title": "Hexa Sort",
+      "aliases": [
+        "ヘキサソート"
+      ],
+      "slug": "hexa-sort",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "core_loop_fingerprint": "落下混色叠片，相邻同色顶段自动翻叠，够数消去后新露顶色再触发，抢在满盘前腾格",
+      "juice_hooks": [
+        "成段翻片",
+        "揭色接龙",
+        "临满盘腾格"
+      ],
+      "tension_hooks": [
+        "异色埋底",
+        "桥位只剩一格",
+        "归并方向冲突"
+      ]
+    },
+    {
+      "id": "H024",
+      "title": "Coffee Pack",
+      "aliases": [],
+      "slug": "coffee-pack",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "auto-transfer",
+        "color-match",
+        "order-fulfillment"
+      ],
+      "core_loop_fingerprint": "放下混装托盘，邻盘同类按余位自动转移，满盒同品交单退场，桌面塞满前腾出下一格",
+      "juice_hooks": [
+        "跨盘跳杯",
+        "满盒扣盖",
+        "连续交单"
+      ],
+      "tension_hooks": [
+        "半盒占桌",
+        "两盒争杯",
+        "关键色缺一件"
+      ]
+    },
+    {
+      "id": "H025",
+      "title": "Vampire Survivors",
+      "aliases": [
+        "吸血鬼幸存者"
+      ],
+      "slug": "vampire-survivors",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "core_loop_fingerprint": "全向走位引开包围，武器自动出招，折返拾晶升级选技，配齐进化条件撕开下一波缺口",
+      "juice_hooks": [
+        "绕圈收晶",
+        "技能成套",
+        "突围清场"
+      ],
+      "tension_hooks": [
+        "回收路线封死",
+        "进化占槽",
+        "近身包围"
+      ]
+    },
+    {
+      "id": "H026",
+      "title": "Tangle Master 3D",
+      "aliases": [],
+      "slug": "tangle-master-3d",
+      "mechanics": [
+        "M026"
+      ],
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "move-budget"
+      ],
+      "core_loop_fingerprint": "将绳端挪到空位，改变绳路的上下交叉，解开后收绳，在空位与步数约束下理清余绳",
+      "juice_hooks": [
+        "紧绳松开",
+        "交叉消失",
+        "整束抽离"
+      ],
+      "tension_hooks": [
+        "空位位置",
+        "上下遮挡",
+        "限步挑战"
+      ]
+    },
+    {
+      "id": "H027",
+      "title": "Sand Balls",
+      "aliases": [],
+      "slug": "sand-balls",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "delivery-quota"
+      ],
+      "core_loop_fingerprint": "手指抹去地形，球群沿新坡滚落，碰白球扩群，绕开漏口汇入终点让装载达标",
+      "juice_hooks": [
+        "沙层随划随开",
+        "白球染色扩群",
+        "装车倾泻"
+      ],
+      "tension_hooks": [
+        "开口不可逆",
+        "狭道拱堵",
+        "外沿漏球"
+      ]
+    },
+    {
+      "id": "H028",
+      "title": "Ballz",
+      "aliases": [],
+      "slug": "ballz",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall",
+        "ball-growth"
+      ],
+      "core_loop_fingerprint": "瞄准一次连续发球，沿反射路径逐次削砖，收球增发，每轮砖墙逼近底线",
+      "juice_hooks": [
+        "一线变球雨",
+        "背侧连击",
+        "破砖开窗"
+      ],
+      "tension_hooks": [
+        "高耐久压底",
+        "反弹角偏差",
+        "尾球等待"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "branch": "A",
+      "title": "Hexa Sort",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "summary": "落下混色叠片，相邻同色顶段自动翻叠，够数消去后新露顶色再触发，抢在满盘前腾格",
+      "sources": [
+        "https://apps.apple.com/us/app/hexa-sort/id6463127238",
+        "https://play.google.com/store/apps/details?id=com.gamebrain.hexasort&hl=en&gl=US",
+        "https://tsukitama-blog.com/1241/hexa-sort-pk/",
+        "https://www.crazygames.com/game/hexa-sort",
+        "https://appmagic.rocks/research/casual-gaming-2024"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H023",
+      "reason": "M008 只看整行列占用。这里交换底层次序就会改变下一次吸合，局部满段即可清。",
+      "baseline": {
+        "candidate": {
+          "title": "Hexa Sort",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "chain-reaction",
+            "grid-placement",
+            "stack-transfer",
+            "threshold-clear",
+            "top-color"
+          ],
+          "summary": "落下混色叠片，相邻同色顶段自动翻叠，够数消去后新露顶色再触发，抢在满盘前腾格"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.12,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.3,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Hexa Sort",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "chain-reaction",
+            "grid-placement",
+            "stack-transfer",
+            "threshold-clear",
+            "top-color"
+          ],
+          "summary": "落下混色叠片，相邻同色顶段自动翻叠，够数消去后新露顶色再触发，抢在满盘前腾格"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.12,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.3,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.12,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H001"
+    },
+    {
+      "branch": "A",
+      "title": "Hexa Stack · SOFTGAMES",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "summary": "放置多层六角片，邻接同色自动叠合，清掉顶层再连消",
+      "sources": [
+        "https://www.crazygames.com/game/hexa-stack",
+        "https://www.youtube.com/playables/UgkxqzjSpveQv8X7PR2-Sd4xh2wZnNPUIJtp?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "多层露色和邻接迁移均已覆盖，关数和环境奖励不改变决策。",
+      "baseline": {
+        "candidate": {
+          "title": "Hexa Stack · SOFTGAMES",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "chain-reaction",
+            "grid-placement",
+            "stack-transfer",
+            "threshold-clear",
+            "top-color"
+          ],
+          "summary": "放置多层六角片，邻接同色自动叠合，清掉顶层再连消"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.13,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.13,
+            "breakdown": {
+              "title_sim": 0.52,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.462,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.113,
+            "breakdown": {
+              "title_sim": 0.45,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Hexa Stack · SOFTGAMES",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "chain-reaction",
+            "grid-placement",
+            "stack-transfer",
+            "threshold-clear",
+            "top-color"
+          ],
+          "summary": "放置多层六角片，邻接同色自动叠合，清掉顶层再连消"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H023",
+            "hit_title": "Hexa Sort",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.452,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 1.0,
+              "text_jaccard": 0.036
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.13,
+            "breakdown": {
+              "title_sim": 0.52,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.115,
+            "breakdown": {
+              "title_sim": 0.462,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H023"
+    },
+    {
+      "branch": "A",
+      "title": "Hexellent",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "chain-reaction"
+      ],
+      "summary": "把六边形色块放到空位，堆高同色并触发多堆连消",
+      "sources": [
+        "https://poki.com/en/g/hexellent"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "叠色连消已在 Poki 出现，未见可独立复用的额外状态。",
+      "baseline": {
+        "candidate": {
+          "title": "Hexellent",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "chain-reaction",
+            "grid-placement",
+            "stack-transfer",
+            "top-color"
+          ],
+          "summary": "把六边形色块放到空位，堆高同色并触发多堆连消"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.117,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.117,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.11,
+            "breakdown": {
+              "title_sim": 0.3,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.022
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Hexellent",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "chain-reaction",
+            "grid-placement",
+            "stack-transfer",
+            "top-color"
+          ],
+          "summary": "把六边形色块放到空位，堆高同色并触发多堆连消"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H023",
+            "hit_title": "Hexa Sort",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.8,
+              "text_jaccard": 0.024
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.117,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.11,
+            "breakdown": {
+              "title_sim": 0.3,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.022
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H023"
+    },
+    {
+      "branch": "A",
+      "title": "叠叠消方块",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "threshold-clear",
+        "hex-grid"
+      ],
+      "summary": "放六角块，相邻相同数值合并到十消去",
+      "sources": [
+        "https://www.17yoo.cn/detail/40487",
+        "https://www.4k99.com/detail/40487"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "微信目录能核到邻接与阈值，详述为数字相加，未证顶段迁移。只作近邻对照。",
+      "baseline": {
+        "candidate": {
+          "title": "叠叠消方块",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "grid-placement",
+            "hex-grid",
+            "threshold-clear"
+          ],
+          "summary": "放六角块，相邻相同数值合并到十消去"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.042,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.042,
+            "breakdown": {
+              "title_sim": 0.167,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.039,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.007
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.038,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "叠叠消方块",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "grid-placement",
+            "hex-grid",
+            "threshold-clear"
+          ],
+          "summary": "放六角块，相邻相同数值合并到十消去"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.437,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H023",
+            "hit_title": "Hexa Sort",
+            "composite_score": 0.437,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.333,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.042,
+            "breakdown": {
+              "title_sim": 0.167,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.039,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.007
+            }
+          }
+        ]
+      },
+      "score": 0.437,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H023"
+    },
+    {
+      "branch": "B",
+      "title": "Coffee Pack",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "auto-transfer",
+        "color-match",
+        "order-fulfillment"
+      ],
+      "summary": "放下混装托盘，邻盘同类按余位自动转移，满盒同品交单退场，桌面塞满前腾出下一格",
+      "sources": [
+        "https://apps.apple.com/us/app/coffee-pack/id6475177029",
+        "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US",
+        "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US",
+        "https://snrgames.itch.io/brew-pack-3d"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H024",
+      "reason": "M001 要出队等需求，M023 只读栈顶。此处一盘可同时供给多色，接收方剩余容量决定能否成盒。",
+      "baseline": {
+        "candidate": {
+          "title": "Coffee Pack",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "auto-transfer",
+            "color-match",
+            "grid-placement",
+            "order-fulfillment",
+            "tray-capacity"
+          ],
+          "summary": "放下混装托盘，邻盘同类按余位自动转移，满盒同品交单退场，桌面塞满前腾出下一格"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.112,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.007
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.101,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Coffee Pack",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "auto-transfer",
+            "color-match",
+            "grid-placement",
+            "order-fulfillment",
+            "tray-capacity"
+          ],
+          "summary": "放下混装托盘，邻盘同类按余位自动转移，满盒同品交单退场，桌面塞满前腾出下一格"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.112,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.112,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.007
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.101,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.097,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          }
+        ]
+      },
+      "score": 0.112,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H001"
+    },
+    {
+      "branch": "B",
+      "title": "Drink Pack",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "tray-capacity",
+        "auto-transfer",
+        "order-fulfillment",
+        "plate-drag"
+      ],
+      "summary": "拖近两盘使同类饮料自动转移，空盘退出，按订单分别凑数",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.kgames.drinkpack"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H024",
+      "reason": "玩家指定配对的两盘，空盘就能退出。可为腾桌先清空供盘，再补订单。",
+      "baseline": {
+        "candidate": {
+          "title": "Drink Pack",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "auto-transfer",
+            "order-fulfillment",
+            "plate-drag",
+            "tray-capacity"
+          ],
+          "summary": "拖近两盘使同类饮料自动转移，空盘退出，按订单分别凑数"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.104,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Drink Pack",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "auto-transfer",
+            "order-fulfillment",
+            "plate-drag",
+            "tray-capacity"
+          ],
+          "summary": "拖近两盘使同类饮料自动转移，空盘退出，按订单分别凑数"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H024",
+            "hit_title": "Coffee Pack",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.476,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.062
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.104,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H024"
+    },
+    {
+      "branch": "B",
+      "title": "Cafe Sort: Cup Jam Puzzle",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "queue-sorting",
+        "conveyor"
+      ],
+      "summary": "点色块进暂存位，接走带上同色杯，避免槽位塞满",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.puzzlio.cafesort&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "输送带依次喂给有限槽，H001 已收传送带。没有托盘间归并。",
+      "baseline": {
+        "candidate": {
+          "title": "Cafe Sort: Cup Jam Puzzle",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "color-match",
+            "conveyor",
+            "limited-slots",
+            "queue-sorting"
+          ],
+          "summary": "点色块进暂存位，接走带上同色杯，避免槽位塞满"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.452,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.394,
+            "breakdown": {
+              "title_sim": 0.578,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.531,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Cafe Sort: Cup Jam Puzzle",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "color-match",
+            "conveyor",
+            "limited-slots",
+            "queue-sorting"
+          ],
+          "summary": "点色块进暂存位，接走带上同色杯，避免槽位塞满"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.452,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.394,
+            "breakdown": {
+              "title_sim": 0.578,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.531,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H001"
+    },
+    {
+      "branch": "B",
+      "title": "Coffee Pack: Drink Box Sort",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "tray-capacity",
+        "color-match",
+        "order-fulfillment",
+        "manual-sort"
+      ],
+      "summary": "逐杯拖到同类盒，六件发货",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.mrlee.coffeepack"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H024",
+      "reason": "手工分杯，未证邻盘自动互吸。名称相似不能证明同一产品。",
+      "baseline": {
+        "candidate": {
+          "title": "Coffee Pack: Drink Box Sort",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "color-match",
+            "manual-sort",
+            "order-fulfillment",
+            "tray-capacity"
+          ],
+          "summary": "逐杯拖到同类盒，六件发货"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.162,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.162,
+            "breakdown": {
+              "title_sim": 0.524,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.126,
+            "breakdown": {
+              "title_sim": 0.378,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Coffee Pack: Drink Box Sort",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "color-match",
+            "manual-sort",
+            "order-fulfillment",
+            "tray-capacity"
+          ],
+          "summary": "逐杯拖到同类盒，六件发货"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H024",
+            "hit_title": "Coffee Pack",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.85,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.042
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.162,
+            "breakdown": {
+              "title_sim": 0.524,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.126,
+            "breakdown": {
+              "title_sim": 0.378,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H024"
+    },
+    {
+      "branch": "B",
+      "title": "Cake Sort Puzzle 3D",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "color-match",
+        "auto-transfer"
+      ],
+      "summary": "在空位摆盘，拼合同种蛋糕切片，整盘退出",
+      "sources": [
+        "https://www.crazygames.com/game/cake-sort-puzzle-3d"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H024",
+      "reason": "分片补圆与杯盘满盒共用容量约束，仅替换视觉。",
+      "baseline": {
+        "candidate": {
+          "title": "Cake Sort Puzzle 3D",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "auto-transfer",
+            "color-match",
+            "grid-placement",
+            "tray-capacity"
+          ],
+          "summary": "在空位摆盘，拼合同种蛋糕切片，整盘退出"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.169,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.169,
+            "breakdown": {
+              "title_sim": 0.55,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.148,
+            "breakdown": {
+              "title_sim": 0.591,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.131,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Cake Sort Puzzle 3D",
+          "mechanics": [
+            "M024"
+          ],
+          "tags": [
+            "auto-transfer",
+            "color-match",
+            "grid-placement",
+            "tray-capacity"
+          ],
+          "summary": "在空位摆盘，拼合同种蛋糕切片，整盘退出"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H024",
+            "hit_title": "Coffee Pack",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.267,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.8,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.169,
+            "breakdown": {
+              "title_sim": 0.55,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.148,
+            "breakdown": {
+              "title_sim": 0.591,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H024"
+    },
+    {
+      "branch": "C",
+      "title": "Vampire Survivors",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "summary": "全向走位引开包围，武器自动出招，折返拾晶升级选技，配齐进化条件撕开下一波缺口",
+      "sources": [
+        "https://poncle.itch.io/vampire-survivors",
+        "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=en&gl=US",
+        "https://store.steampowered.com/app/1794680/Vampire_Survivors/",
+        "https://www.digitaltrends.com/gaming/vampire-survivors-evolution-guide/",
+        "https://daynglsgameguides.com/2024/08/28/vampire-survivors-trophy-guide-roadmap/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H025",
+      "reason": "M019–021 强制沿轴穿门或绕障。这里可回头穿怪捡晶，自动攻击把操作留给路线与局内配装。",
+      "baseline": {
+        "candidate": {
+          "title": "Vampire Survivors",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "level-draft",
+            "weapon-evolution",
+            "xp-pickup"
+          ],
+          "summary": "全向走位引开包围，武器自动出招，折返拾晶升级选技，配齐进化条件撕开下一波缺口"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.157,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.157,
+            "breakdown": {
+              "title_sim": 0.529,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.093,
+            "breakdown": {
+              "title_sim": 0.37,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.091,
+            "breakdown": {
+              "title_sim": 0.364,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Vampire Survivors",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "level-draft",
+            "weapon-evolution",
+            "xp-pickup"
+          ],
+          "summary": "全向走位引开包围，武器自动出招，折返拾晶升级选技，配齐进化条件撕开下一波缺口"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.157,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.157,
+            "breakdown": {
+              "title_sim": 0.529,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H023",
+            "hit_title": "Hexa Sort",
+            "composite_score": 0.098,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.093,
+            "breakdown": {
+              "title_sim": 0.37,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.006
+            }
+          }
+        ]
+      },
+      "score": 0.157,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H019"
+    },
+    {
+      "branch": "C",
+      "title": "Survivor.io（弹壳特攻队）",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "summary": "单手绕开尸群，拾经验选技能，组合强化应对密集敌人",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.dxx.firenow&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H025",
+      "reason": "怪量和现代武器不改变走位、拾取与选技闭环。",
+      "baseline": {
+        "candidate": {
+          "title": "Survivor.io（弹壳特攻队）",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "level-draft",
+            "weapon-evolution",
+            "xp-pickup"
+          ],
+          "summary": "单手绕开尸群，拾经验选技能，组合强化应对密集敌人"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.111,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.343,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.065,
+            "breakdown": {
+              "title_sim": 0.258,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.062,
+            "breakdown": {
+              "title_sim": 0.25,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Survivor.io（弹壳特攻队）",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "level-draft",
+            "weapon-evolution",
+            "xp-pickup"
+          ],
+          "summary": "单手绕开尸群，拾经验选技能，组合强化应对密集敌人"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H025",
+            "hit_title": "Vampire Survivors",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.457,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 1.0,
+              "text_jaccard": 0.023
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.343,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.1,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.065,
+            "breakdown": {
+              "title_sim": 0.258,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H025"
+    },
+    {
+      "branch": "C",
+      "title": "Brotato",
+      "mechanics": [
+        "M025",
+        "M006"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "loadout",
+        "wave-defense",
+        "shop"
+      ],
+      "summary": "全向走位默认自动开火，拾材料，波间买卖并配置最多六把武器",
+      "sources": [
+        "https://store.steampowered.com/app/1942280/Brotato/"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H025",
+      "reason": "20–90 秒短波与波间商店分开战斗和采购。保留走位自动火力，材料还影响下一波换装。",
+      "baseline": {
+        "candidate": {
+          "title": "Brotato",
+          "mechanics": [
+            "M006",
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "loadout",
+            "shop",
+            "wave-defense"
+          ],
+          "summary": "全向走位默认自动开火，拾材料，波间买卖并配置最多六把武器"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.345,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.345,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.107,
+            "breakdown": {
+              "title_sim": 0.429,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Brotato",
+          "mechanics": [
+            "M006",
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "loadout",
+            "shop",
+            "wave-defense"
+          ],
+          "summary": "全向走位默认自动开火，拾材料，波间买卖并配置最多六把武器"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.345,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.345,
+            "breakdown": {
+              "title_sim": 0.417,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H025",
+            "hit_title": "Vampire Survivors",
+            "composite_score": 0.288,
+            "breakdown": {
+              "title_sim": 0.167,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.062
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.345,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H006"
+    },
+    {
+      "branch": "C",
+      "title": "Bacon Survivor",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft"
+      ],
+      "summary": "摇杆移动避开怪潮，收经验解锁技能",
+      "sources": [
+        "https://poki.com/en/g/bacon-survivor"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H025",
+      "reason": "Poki 展开说明可核走位拾经验，未见独立的新升级约束。",
+      "baseline": {
+        "candidate": {
+          "title": "Bacon Survivor",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "level-draft",
+            "xp-pickup"
+          ],
+          "summary": "摇杆移动避开怪潮，收经验解锁技能"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.157,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.157,
+            "breakdown": {
+              "title_sim": 0.516,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.122,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.014
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.103,
+            "breakdown": {
+              "title_sim": 0.414,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Bacon Survivor",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "auto-fire",
+            "level-draft",
+            "xp-pickup"
+          ],
+          "summary": "摇杆移动避开怪潮，收经验解锁技能"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H025",
+            "hit_title": "Vampire Survivors",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.645,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.8,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.157,
+            "breakdown": {
+              "title_sim": 0.516,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H022",
+            "hit_title": "Mob Control",
+            "composite_score": 0.122,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.014
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H025"
+    },
+    {
+      "branch": "C",
+      "title": "Marine Survivors",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "xp-pickup",
+        "level-draft",
+        "weapon-combo"
+      ],
+      "summary": "走位拾取掉落充满经验条，升级组合武器抵抗围攻",
+      "sources": [
+        "https://www.crazygames.com/game/marine-survivors"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H025",
+      "reason": "CrazyGames 存在同类网页，武器组合不足以再建档。",
+      "baseline": {
+        "candidate": {
+          "title": "Marine Survivors",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "level-draft",
+            "weapon-combo",
+            "xp-pickup"
+          ],
+          "summary": "走位拾取掉落充满经验条，升级组合武器抵抗围攻"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.136,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.136,
+            "breakdown": {
+              "title_sim": 0.545,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.093,
+            "breakdown": {
+              "title_sim": 0.37,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Marine Survivors",
+          "mechanics": [
+            "M025"
+          ],
+          "tags": [
+            "arena-kiting",
+            "level-draft",
+            "weapon-combo",
+            "xp-pickup"
+          ],
+          "summary": "走位拾取掉落充满经验条，升级组合武器抵抗围攻"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H025",
+            "hit_title": "Vampire Survivors",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.788,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.051
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.136,
+            "breakdown": {
+              "title_sim": 0.545,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H025"
+    },
+    {
+      "branch": "D",
+      "title": "Tangle Master 3D",
+      "mechanics": [
+        "M026"
+      ],
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "move-budget"
+      ],
+      "summary": "将绳端挪到空位，改变绳路的上下交叉，解开后收绳，在空位与步数约束下理清余绳",
+      "sources": [
+        "https://apps.apple.com/us/app/tangle-master-3d/id1512799121",
+        "https://play.google.com/store/apps/details?id=com.rollic.tanglemaster3D&hl=en&gl=US",
+        "https://appget.com/appli/view/74557/",
+        "https://www.crazygames.com/game/tangle-master"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H026",
+      "reason": "M004 的撤点越多遮板越少。此处端点移动仍连着，能解掉也能重新制造交叉，需保留绳路状态。",
+      "baseline": {
+        "candidate": {
+          "title": "Tangle Master 3D",
+          "mechanics": [
+            "M026"
+          ],
+          "tags": [
+            "crossing-removal",
+            "endpoint-drag",
+            "free-anchor",
+            "move-budget"
+          ],
+          "summary": "将绳端挪到空位，改变绳路的上下交叉，解开后收绳，在空位与步数约束下理清余绳"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.125,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.109,
+            "breakdown": {
+              "title_sim": 0.438,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.098,
+            "breakdown": {
+              "title_sim": 0.387,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Tangle Master 3D",
+          "mechanics": [
+            "M026"
+          ],
+          "tags": [
+            "crossing-removal",
+            "endpoint-drag",
+            "free-anchor",
+            "move-budget"
+          ],
+          "summary": "将绳端挪到空位，改变绳路的上下交叉，解开后收绳，在空位与步数约束下理清余绳"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.125,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.109,
+            "breakdown": {
+              "title_sim": 0.438,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.098,
+            "breakdown": {
+              "title_sim": 0.387,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          }
+        ]
+      },
+      "score": 0.125,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H013"
+    },
+    {
+      "branch": "D",
+      "title": "Twisted Tangle",
+      "mechanics": [
+        "M026"
+      ],
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "locked-pin"
+      ],
+      "summary": "在固定销和锁的限制下挪动绳端，解开绳结",
+      "sources": [
+        "https://www.crazygames.com/game/twisted-tangle-nmt",
+        "https://www.youtube.com/playables/UgkxUUIK_HoGrpuVrwu5RTAohyHdolgNW1Vm?hl=en"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H026",
+      "reason": "固定销与钥匙限制可移动端点，先解锁还是先搬端成为新取舍。",
+      "baseline": {
+        "candidate": {
+          "title": "Twisted Tangle",
+          "mechanics": [
+            "M026"
+          ],
+          "tags": [
+            "crossing-removal",
+            "endpoint-drag",
+            "free-anchor",
+            "locked-pin"
+          ],
+          "summary": "在固定销和锁的限制下挪动绳端，解开绳结"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.143,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.143,
+            "breakdown": {
+              "title_sim": 0.571,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.109,
+            "breakdown": {
+              "title_sim": 0.438,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Twisted Tangle",
+          "mechanics": [
+            "M026"
+          ],
+          "tags": [
+            "crossing-removal",
+            "endpoint-drag",
+            "free-anchor",
+            "locked-pin"
+          ],
+          "summary": "在固定销和锁的限制下挪动绳端，解开绳结"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H026",
+            "hit_title": "Tangle Master 3D",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.6,
+              "text_jaccard": 0.042
+            }
+          },
+          {
+            "hit_id": "H013",
+            "hit_title": "LinkedIn Tango / Binairo",
+            "composite_score": 0.143,
+            "breakdown": {
+              "title_sim": 0.571,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H026"
+    },
+    {
+      "branch": "D",
+      "title": "Knit Out",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "queue-sorting",
+        "bobbin"
+      ],
+      "summary": "按上方绳结颜色在下方选择线轴，收线逐排清空",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.sbg.knitout&hl=en&gl=US",
+        "https://appmagic.rocks/blog/q2hybridcasual-2025",
+        "https://appmagic.rocks/blog/q3hybrid2025"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "颜色需求驱动清线，缺少重排绳路的证据。只按 M001 需求侧对照，不推定支点或固定槽数。",
+      "baseline": {
+        "candidate": {
+          "title": "Knit Out",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "bobbin",
+            "color-match",
+            "limited-slots",
+            "queue-sorting"
+          ],
+          "summary": "按上方绳结颜色在下方选择线轴，收线逐排清空"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.25,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.034
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.299,
+            "breakdown": {
+              "title_sim": 0.211,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.151,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.034
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Knit Out",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "bobbin",
+            "color-match",
+            "limited-slots",
+            "queue-sorting"
+          ],
+          "summary": "按上方绳结颜色在下方选择线轴，收线逐排清空"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.25,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.034
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.299,
+            "breakdown": {
+              "title_sim": 0.211,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.151,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.034
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H001"
+    },
+    {
+      "branch": "D",
+      "title": "Knit Color 3D: Wool Sort",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "pattern-fill"
+      ],
+      "summary": "挑线轴放入同色位，织满图案后剪下",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.sy.wool.knit.sort.out.thread.color&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "图案逐步织满是完成反馈，未见交叉拓扑或独特约束。",
+      "baseline": {
+        "candidate": {
+          "title": "Knit Color 3D: Wool Sort",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "color-match",
+            "limited-slots",
+            "pattern-fill"
+          ],
+          "summary": "挑线轴放入同色位，织满图案后剪下"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.536,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.536,
+            "breakdown": {
+              "title_sim": 0.41,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.333,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.339,
+            "breakdown": {
+              "title_sim": 0.318,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.333,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.162,
+            "breakdown": {
+              "title_sim": 0.356,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Knit Color 3D: Wool Sort",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "color-match",
+            "limited-slots",
+            "pattern-fill"
+          ],
+          "summary": "挑线轴放入同色位，织满图案后剪下"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.536,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.536,
+            "breakdown": {
+              "title_sim": 0.41,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.333,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.339,
+            "breakdown": {
+              "title_sim": 0.318,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.333,
+              "text_jaccard": 0.01
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.162,
+            "breakdown": {
+              "title_sim": 0.356,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "score": 0.536,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H001"
+    },
+    {
+      "branch": "D",
+      "title": "Arrow Out · gamagic",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "spatial-unblock",
+        "direction",
+        "exit-ray",
+        "timer"
+      ],
+      "summary": "按指向让前方无遮挡的箭头在限时内退出",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.arrowoutpuzzle.game"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "只取 M001 的排堵前段，无排队匹配，也不能改线，不能冒充解绳。",
+      "baseline": {
+        "candidate": {
+          "title": "Arrow Out · gamagic",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "direction",
+            "exit-ray",
+            "spatial-unblock",
+            "timer"
+          ],
+          "summary": "按指向让前方无遮挡的箭头在限时内退出"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.481,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.481,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.242,
+            "breakdown": {
+              "title_sim": 0.267,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.533,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Arrow Out · gamagic",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "direction",
+            "exit-ray",
+            "spatial-unblock",
+            "timer"
+          ],
+          "summary": "按指向让前方无遮挡的箭头在限时内退出"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.481,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.481,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.242,
+            "breakdown": {
+              "title_sim": 0.267,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.533,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.481,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H001"
+    },
+    {
+      "branch": "D",
+      "title": "Snake Escape · Nikunj Limbani",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "spatial-unblock",
+        "direction",
+        "exit-ray"
+      ],
+      "summary": "点蛇头沿无遮挡方向移出棋盘",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.snakeescape.puzzle"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "蛇身改变遮挡形状，判断仍是出口射线。",
+      "baseline": {
+        "candidate": {
+          "title": "Snake Escape · Nikunj Limbani",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "direction",
+            "exit-ray",
+            "spatial-unblock"
+          ],
+          "summary": "点蛇头沿无遮挡方向移出棋盘"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.494,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.494,
+            "breakdown": {
+              "title_sim": 0.41,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.143,
+              "text_jaccard": 0.035
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.262,
+            "breakdown": {
+              "title_sim": 0.35,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.092,
+            "breakdown": {
+              "title_sim": 0.366,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Snake Escape · Nikunj Limbani",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "direction",
+            "exit-ray",
+            "spatial-unblock"
+          ],
+          "summary": "点蛇头沿无遮挡方向移出棋盘"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.494,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.494,
+            "breakdown": {
+              "title_sim": 0.41,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.143,
+              "text_jaccard": 0.035
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.262,
+            "breakdown": {
+              "title_sim": 0.35,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.092,
+            "breakdown": {
+              "title_sim": 0.366,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.494,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H001"
+    },
+    {
+      "branch": "D",
+      "title": "箭了又箭",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "spatial-unblock",
+        "direction",
+        "exit-ray",
+        "timer"
+      ],
+      "summary": "依次点击可沿朝向滑出的箭头，避免碰撞与超时",
+      "sources": [
+        "https://www.tmtpost.com/7834846.html",
+        "https://play.google.com/store/apps/details?id=com.ecffri.arrows&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "双榜报道支持题材热度。容错与倒计时没有引入绳端换位。",
+      "baseline": {
+        "candidate": {
+          "title": "箭了又箭",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "direction",
+            "exit-ray",
+            "spatial-unblock",
+            "timer"
+          ],
+          "summary": "依次点击可沿朝向滑出的箭头，避免碰撞与超时"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.385,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.385,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.175,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.002,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "箭了又箭",
+          "mechanics": [
+            "M001"
+          ],
+          "tags": [
+            "direction",
+            "exit-ray",
+            "spatial-unblock",
+            "timer"
+          ],
+          "summary": "依次点击可沿朝向滑出的箭头，避免碰撞与超时"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.385,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.385,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.025
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.175,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.5,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.002,
+            "breakdown": {
+              "title_sim": 0.0,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.013
+            }
+          }
+        ]
+      },
+      "score": 0.385,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H001"
+    },
+    {
+      "branch": "E",
+      "title": "Sand Balls",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "delivery-quota"
+      ],
+      "summary": "手指抹去地形，球群沿新坡滚落，碰白球扩群，绕开漏口汇入终点让装载达标",
+      "sources": [
+        "https://apps.apple.com/us/app/sand-balls-digger-puzzle/id1474046667",
+        "https://play.google.com/store/apps/details?id=com.water.balls&hl=en&gl=US",
+        "https://appget.com/appli/view/73667/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H027",
+      "reason": "M002 推块后播放流沙，M009 加实体挡线。这里直接删除介质，改变连续坡面和通道连通性。",
+      "baseline": {
+        "candidate": {
+          "title": "Sand Balls",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "delivery-quota",
+            "gravity-route",
+            "particle-flow",
+            "terrain-erase"
+          ],
+          "summary": "手指抹去地形，球群沿新坡滚落，碰白球扩群，绕开漏口汇入终点让装载达标"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.143,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.143,
+            "breakdown": {
+              "title_sim": 0.571,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.117,
+            "breakdown": {
+              "title_sim": 0.462,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Sand Balls",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "delivery-quota",
+            "gravity-route",
+            "particle-flow",
+            "terrain-erase"
+          ],
+          "summary": "手指抹去地形，球群沿新坡滚落，碰白球扩群，绕开漏口汇入终点让装载达标"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.143,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.143,
+            "breakdown": {
+              "title_sim": 0.571,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H014",
+            "hit_title": "Tents and Trees",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.48,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.117,
+            "breakdown": {
+              "title_sim": 0.462,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.01
+            }
+          }
+        ]
+      },
+      "score": 0.143,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H012"
+    },
+    {
+      "branch": "E",
+      "title": "Where's My Water?",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "fluid-types"
+      ],
+      "summary": "切开泥土引流，按不同物质与目标安排去向",
+      "sources": [
+        "https://apps.apple.com/us/app/wheres-my-water/id449735650"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H027",
+      "reason": "引入多种介质和不同目标，脏水可用于清藻。选错介质时再宽的通道也无益。",
+      "baseline": {
+        "candidate": {
+          "title": "Where's My Water?",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "fluid-types",
+            "gravity-route",
+            "particle-flow",
+            "terrain-erase"
+          ],
+          "summary": "切开泥土引流，按不同物质与目标安排去向"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.119,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.471,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H019",
+            "hit_title": "Last War: Survival · Frontline Breakthrough",
+            "composite_score": 0.088,
+            "breakdown": {
+              "title_sim": 0.353,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.081,
+            "breakdown": {
+              "title_sim": 0.323,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Where's My Water?",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "fluid-types",
+            "gravity-route",
+            "particle-flow",
+            "terrain-erase"
+          ],
+          "summary": "切开泥土引流，按不同物质与目标安排去向"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H027",
+            "hit_title": "Sand Balls",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.6,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.119,
+            "breakdown": {
+              "title_sim": 0.471,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H023",
+            "hit_title": "Hexa Sort",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H027"
+    },
+    {
+      "branch": "E",
+      "title": "Dig This!",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "ball-momentum"
+      ],
+      "summary": "手指挖土让球入杯，利用速度和碰撞过障",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=se.raketspel.digaround&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H027",
+      "reason": "单球与多球同靠挖出的坡度和开口，动量属于同一物理规则。",
+      "baseline": {
+        "candidate": {
+          "title": "Dig This!",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "ball-momentum",
+            "gravity-route",
+            "terrain-erase"
+          ],
+          "summary": "手指挖土让球入杯，利用速度和碰撞过障"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.105,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.105,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.095,
+            "breakdown": {
+              "title_sim": 0.381,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Dig This!",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "ball-momentum",
+            "gravity-route",
+            "terrain-erase"
+          ],
+          "summary": "手指挖土让球入杯，利用速度和碰撞过障"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.535,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H027",
+            "hit_title": "Sand Balls",
+            "composite_score": 0.535,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.4,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.105,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.096,
+            "breakdown": {
+              "title_sim": 0.385,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.535,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H027"
+    },
+    {
+      "branch": "E",
+      "title": "Cut the Rope",
+      "mechanics": [
+        "M018"
+      ],
+      "tags": [
+        "pendulum",
+        "momentum",
+        "timing",
+        "rope-cut"
+      ],
+      "summary": "切绳改变悬挂糖果的摆动轨迹并收星",
+      "sources": [
+        "https://www.crazygames.com/game/cut-the-rope-ebx"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H018",
+      "reason": "改变绳约束，未开挖地形。只与 M018 脱离时机相邻，缺少主动重挂。",
+      "baseline": {
+        "candidate": {
+          "title": "Cut the Rope",
+          "mechanics": [
+            "M018"
+          ],
+          "tags": [
+            "momentum",
+            "pendulum",
+            "rope-cut",
+            "timing"
+          ],
+          "summary": "切绳改变悬挂糖果的摆动轨迹并收星"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.501,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.501,
+            "breakdown": {
+              "title_sim": 0.32,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.168,
+            "breakdown": {
+              "title_sim": 0.667,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.144,
+            "breakdown": {
+              "title_sim": 0.56,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.025
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Cut the Rope",
+          "mechanics": [
+            "M018"
+          ],
+          "tags": [
+            "momentum",
+            "pendulum",
+            "rope-cut",
+            "timing"
+          ],
+          "summary": "切绳改变悬挂糖果的摆动轨迹并收星"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.501,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.501,
+            "breakdown": {
+              "title_sim": 0.32,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.168,
+            "breakdown": {
+              "title_sim": 0.667,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.011
+            }
+          },
+          {
+            "hit_id": "H009",
+            "hit_title": "Save The Pets",
+            "composite_score": 0.144,
+            "breakdown": {
+              "title_sim": 0.56,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.025
+            }
+          }
+        ]
+      },
+      "score": 0.501,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H018"
+    },
+    {
+      "branch": "E",
+      "title": "Flow Well",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "refill",
+        "rotate"
+      ],
+      "summary": "手挖沙路送水给花，可回填和转动盘面",
+      "sources": [
+        "https://www.crazygames.com/game/flow-well"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H027",
+      "reason": "允许回填与转盘，能先蓄住一支再改重力分流。CrazyGames 已经有这个解法。",
+      "baseline": {
+        "candidate": {
+          "title": "Flow Well",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "gravity-route",
+            "particle-flow",
+            "refill",
+            "rotate",
+            "terrain-erase"
+          ],
+          "summary": "手挖沙路送水给花，可回填和转动盘面"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.11,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.11,
+            "breakdown": {
+              "title_sim": 0.438,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.007
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.083,
+            "breakdown": {
+              "title_sim": 0.333,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Flow Well",
+          "mechanics": [
+            "M027"
+          ],
+          "tags": [
+            "gravity-route",
+            "particle-flow",
+            "refill",
+            "rotate",
+            "terrain-erase"
+          ],
+          "summary": "手挖沙路送水给花，可回填和转动盘面"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H027",
+            "hit_title": "Sand Balls",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.316,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H003",
+            "hit_title": "Pixel Flow! (3D 体素炮台轰碎消除)",
+            "composite_score": 0.11,
+            "breakdown": {
+              "title_sim": 0.438,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.007
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.1,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H027"
+    },
+    {
+      "branch": "F",
+      "title": "Ballz",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall",
+        "ball-growth"
+      ],
+      "summary": "瞄准一次连续发球，沿反射路径逐次削砖，收球增发，每轮砖墙逼近底线",
+      "sources": [
+        "https://apps.apple.com/us/app/ballz/id1139609950",
+        "https://play.google.com/store/apps/details?id=com.ketchapp.ballz&hl=en&gl=US",
+        "https://appget.com/appli/view/69355/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H028",
+      "reason": "M015 一球耗钉并主动补盘。这里同角连发，前球破砖改变后球轨道，增发跨轮继承，砖线逼近。",
+      "baseline": {
+        "candidate": {
+          "title": "Ballz",
+          "mechanics": [
+            "M028"
+          ],
+          "tags": [
+            "aimed-bounce",
+            "ball-growth",
+            "ball-volley",
+            "brick-hp",
+            "descending-wall"
+          ],
+          "summary": "瞄准一次连续发球，沿反射路径逐次削砖，收球增发，每轮砖墙逼近底线"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.125,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.094,
+            "breakdown": {
+              "title_sim": 0.375,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.094,
+            "breakdown": {
+              "title_sim": 0.375,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Ballz",
+          "mechanics": [
+            "M028"
+          ],
+          "tags": [
+            "aimed-bounce",
+            "ball-growth",
+            "ball-volley",
+            "brick-hp",
+            "descending-wall"
+          ],
+          "summary": "瞄准一次连续发球，沿反射路径逐次削砖，收球增发，每轮砖墙逼近底线"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.133,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H027",
+            "hit_title": "Sand Balls",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.533,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.094,
+            "breakdown": {
+              "title_sim": 0.375,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.133,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H027"
+    },
+    {
+      "branch": "F",
+      "title": "Chain Cube 2048: Number Merge",
+      "mechanics": [
+        "M007"
+      ],
+      "tags": [
+        "physics-merge",
+        "drop-aim",
+        "pair-upgrade",
+        "chain-reaction",
+        "launch"
+      ],
+      "summary": "发射数字方块使同值碰撞升级，追求连续翻倍",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H007",
+      "reason": "发射入场让切入角与前排遮挡影响能否撞到后排同值块。仍按同阶接触合大。",
+      "baseline": {
+        "candidate": {
+          "title": "Chain Cube 2048: Number Merge",
+          "mechanics": [
+            "M007"
+          ],
+          "tags": [
+            "chain-reaction",
+            "drop-aim",
+            "launch",
+            "pair-upgrade",
+            "physics-merge"
+          ],
+          "summary": "发射数字方块使同值碰撞升级，追求连续翻倍"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.226,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.667,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.098,
+            "breakdown": {
+              "title_sim": 0.393,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H016",
+            "hit_title": "Die in the Dungeon",
+            "composite_score": 0.087,
+            "breakdown": {
+              "title_sim": 0.348,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Chain Cube 2048: Number Merge",
+          "mechanics": [
+            "M007"
+          ],
+          "tags": [
+            "chain-reaction",
+            "drop-aim",
+            "launch",
+            "pair-upgrade",
+            "physics-merge"
+          ],
+          "summary": "发射数字方块使同值碰撞升级，追求连续翻倍"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H007",
+            "hit_title": "Watermelon Drop",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.226,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.667,
+              "text_jaccard": 0.013
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.098,
+            "breakdown": {
+              "title_sim": 0.393,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H026",
+            "hit_title": "Tangle Master 3D",
+            "composite_score": 0.091,
+            "breakdown": {
+              "title_sim": 0.364,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H007"
+    },
+    {
+      "branch": "F",
+      "title": "Bricks Breaker Quest",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall"
+      ],
+      "summary": "定角打出球串，清完砖且不许落底",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.mobirix.swipebrick2&hl=en&gl=US",
+        "https://www.youtube.com/playables/UgkxOzkpRWrwXM0__XRsh-t8n3mPLmQFv6w-?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H028",
+      "reason": "改为逐关清场，未发现独立弹道资源。",
+      "baseline": {
+        "candidate": {
+          "title": "Bricks Breaker Quest",
+          "mechanics": [
+            "M028"
+          ],
+          "tags": [
+            "aimed-bounce",
+            "ball-volley",
+            "brick-hp",
+            "descending-wall"
+          ],
+          "summary": "定角打出球串，清完砖且不许落底"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.129,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.129,
+            "breakdown": {
+              "title_sim": 0.516,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H006",
+            "hit_title": "指尖幻影",
+            "composite_score": 0.111,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Bricks Breaker Quest",
+          "mechanics": [
+            "M028"
+          ],
+          "tags": [
+            "aimed-bounce",
+            "ball-volley",
+            "brick-hp",
+            "descending-wall"
+          ],
+          "summary": "定角打出球串，清完砖且不许落底"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H028",
+            "hit_title": "Ballz",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.16,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.8,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.129,
+            "breakdown": {
+              "title_sim": 0.516,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.125,
+            "breakdown": {
+              "title_sim": 0.5,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H028"
+    },
+    {
+      "branch": "F",
+      "title": "holedown",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "shot-budget",
+        "fixed-block"
+      ],
+      "summary": "有限发数向下破块，遇到固定块，收晶升级继续深挖",
+      "sources": [
+        "https://store.steampowered.com/app/1268370/holedown/"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H028",
+      "reason": "以下钻深度和限发替换压底，锚固块改变优先瞄准点，水晶可在初始球数和发数间投资。",
+      "baseline": {
+        "candidate": {
+          "title": "holedown",
+          "mechanics": [
+            "M028"
+          ],
+          "tags": [
+            "aimed-bounce",
+            "ball-volley",
+            "brick-hp",
+            "fixed-block",
+            "shot-budget"
+          ],
+          "summary": "有限发数向下破块，遇到固定块，收晶升级继续深挖"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.133,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.118,
+            "breakdown": {
+              "title_sim": 0.471,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H017",
+            "hit_title": "All in Hole: Black Hole Games",
+            "composite_score": 0.105,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "holedown",
+          "mechanics": [
+            "M028"
+          ],
+          "tags": [
+            "aimed-bounce",
+            "ball-volley",
+            "brick-hp",
+            "fixed-block",
+            "shot-budget"
+          ],
+          "summary": "有限发数向下破块，遇到固定块，收晶升级继续深挖"
+        },
+        "verdict": "MERGE_VARIANT",
+        "top_score": 0.5,
+        "reason": "中等结构相似 (0.35 ~ 0.65)：底层骨架高度相关，建议合并为已有 Hit 的 Notable Variant，除非引入了全新原子机制。",
+        "top_matches": [
+          {
+            "hit_id": "H028",
+            "hit_title": "Ballz",
+            "composite_score": 0.5,
+            "breakdown": {
+              "title_sim": 0.154,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.429,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H015",
+            "hit_title": "Peglin",
+            "composite_score": 0.133,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H012",
+            "hit_title": "找猪 / LinkedIn Queens / Star Battle",
+            "composite_score": 0.118,
+            "breakdown": {
+              "title_sim": 0.471,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.5,
+      "verdict": "MERGE_VARIANT",
+      "nearest": "H028"
+    },
+    {
+      "branch": "F",
+      "title": "Slice Master",
+      "mechanics": [
+        "tap-flip"
+      ],
+      "tags": [
+        "timing",
+        "obstacle-course",
+        "slice",
+        "air-flip"
+      ],
+      "summary": "点按腾空旋刀切物，避开尖刺",
+      "sources": [
+        "https://poki.com/en/g/slice-master"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "短促切割可借鉴，缺少球列、耐久墙或碰撞合大。独立动作方向，按本轮范围排除。",
+      "baseline": {
+        "candidate": {
+          "title": "Slice Master",
+          "mechanics": [
+            "TAP-FLIP"
+          ],
+          "tags": [
+            "air-flip",
+            "obstacle-course",
+            "slice",
+            "timing"
+          ],
+          "summary": "点按腾空旋刀切物，避开尖刺"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.132,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.132,
+            "breakdown": {
+              "title_sim": 0.522,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.131,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H010",
+            "hit_title": "Balatro",
+            "composite_score": 0.105,
+            "breakdown": {
+              "title_sim": 0.421,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Slice Master",
+          "mechanics": [
+            "TAP-FLIP"
+          ],
+          "tags": [
+            "air-flip",
+            "obstacle-course",
+            "slice",
+            "timing"
+          ],
+          "summary": "点按腾空旋刀切物，避开尖刺"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.163,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H026",
+            "hit_title": "Tangle Master 3D",
+            "composite_score": 0.163,
+            "breakdown": {
+              "title_sim": 0.643,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.015
+            }
+          },
+          {
+            "hit_id": "H008",
+            "hit_title": "Block Blast!",
+            "composite_score": 0.132,
+            "breakdown": {
+              "title_sim": 0.522,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.012
+            }
+          },
+          {
+            "hit_id": "H018",
+            "hit_title": "Stickman Hook",
+            "composite_score": 0.131,
+            "breakdown": {
+              "title_sim": 0.4,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          }
+        ]
+      },
+      "score": 0.163,
+      "verdict": "ACCEPT_NEW",
+      "nearest": "H026"
+    },
+    {
+      "branch": "复核",
+      "title": "Moving Day · Xaplore",
+      "mechanics": [
+        "M005"
+      ],
+      "tags": [
+        "shake",
+        "occlusion",
+        "triple-match",
+        "limited-slots",
+        "packing-order"
+      ],
+      "summary": "翻堆点露出的物件，七格中集三入箱，重物后放会压坏易碎品",
+      "sources": [
+        "https://xaplore.itch.io/moving-day"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H005",
+      "reason": "作者页明确可摇堆、限槽集三和按开箱次序装货。易碎品怕后放重物，改变找第三件的优先级。itch.io 有同核。",
+      "baseline": {
+        "candidate": {
+          "title": "Moving Day · Xaplore",
+          "mechanics": [
+            "M005"
+          ],
+          "tags": [
+            "limited-slots",
+            "occlusion",
+            "packing-order",
+            "shake",
+            "triple-match"
+          ],
+          "summary": "翻堆点露出的物件，七格中集三入箱，重物后放会压坏易碎品"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.171,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.667,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.139,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.102,
+            "breakdown": {
+              "title_sim": 0.146,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.019
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Moving Day · Xaplore",
+          "mechanics": [
+            "M005"
+          ],
+          "tags": [
+            "limited-slots",
+            "occlusion",
+            "packing-order",
+            "shake",
+            "triple-match"
+          ],
+          "summary": "翻堆点露出的物件，七格中集三入箱，重物后放会压坏易碎品"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H005",
+            "hit_title": "抓大鹅",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.171,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.667,
+              "text_jaccard": 0.02
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.139,
+            "breakdown": {
+              "title_sim": 0.444,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.111,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.102,
+            "breakdown": {
+              "title_sim": 0.146,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.25,
+              "text_jaccard": 0.019
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H005"
+    },
+    {
+      "branch": "A",
+      "title": "Color Hexa Sort Puzzle Game",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "stack-transfer",
+        "threshold-clear",
+        "color-match"
+      ],
+      "summary": "六边形空位落栈，相邻同色自动合并，到量清栈，过关解锁建筑",
+      "sources": [
+        "https://play.google.com/store/apps/details?hl=en&id=sort.hexagon.stack.match.color"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "商店显示 1M+ 下载。建造是关后奖励，没有改变落位与迁移。",
+      "baseline": {
+        "candidate": {
+          "title": "Color Hexa Sort Puzzle Game",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "color-match",
+            "grid-placement",
+            "stack-transfer",
+            "threshold-clear"
+          ],
+          "summary": "六边形空位落栈，相邻同色自动合并，到量清栈，过关解锁建筑"
+        },
+        "verdict": "ACCEPT_NEW",
+        "top_score": 0.178,
+        "reason": "低相似度 (< 0.35)：具备独立新骨架/新机制潜力，允许分配新编号 Hxxx 入库。",
+        "top_matches": [
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.178,
+            "breakdown": {
+              "title_sim": 0.583,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.009
+            }
+          },
+          {
+            "hit_id": "H001",
+            "hit_title": "Bus Jam / Car Jam (小车传送带排堵消除)",
+            "composite_score": 0.124,
+            "breakdown": {
+              "title_sim": 0.372,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.0
+            }
+          },
+          {
+            "hit_id": "H002",
+            "hit_title": "Color Block Jam (华容道色块 + 流沙灌注变体)",
+            "composite_score": 0.12,
+            "breakdown": {
+              "title_sim": 0.468,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.0,
+              "text_jaccard": 0.02
+            }
+          }
+        ]
+      },
+      "rolling": {
+        "candidate": {
+          "title": "Color Hexa Sort Puzzle Game",
+          "mechanics": [
+            "M023"
+          ],
+          "tags": [
+            "color-match",
+            "grid-placement",
+            "stack-transfer",
+            "threshold-clear"
+          ],
+          "summary": "六边形空位落栈，相邻同色自动合并，到量清栈，过关解锁建筑"
+        },
+        "verdict": "REJECT",
+        "top_score": 0.72,
+        "reason": "高相似度重复/纯换皮嫌疑 (>= 0.65)：禁止新建独立 Hit 档案；如确有高价值微创新，仅可作为对应 Hit 的 variant 记录。",
+        "top_matches": [
+          {
+            "hit_id": "H023",
+            "hit_title": "Hexa Sort",
+            "composite_score": 0.72,
+            "breakdown": {
+              "title_sim": 0.85,
+              "mechanic_jaccard": 1.0,
+              "tag_jaccard": 0.5,
+              "text_jaccard": 0.07
+            }
+          },
+          {
+            "hit_id": "H004",
+            "hit_title": "打个螺丝",
+            "composite_score": 0.178,
+            "breakdown": {
+              "title_sim": 0.583,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.125,
+              "text_jaccard": 0.009
+            }
+          },
+          {
+            "hit_id": "H024",
+            "hit_title": "Coffee Pack",
+            "composite_score": 0.152,
+            "breakdown": {
+              "title_sim": 0.316,
+              "mechanic_jaccard": 0.0,
+              "tag_jaccard": 0.286,
+              "text_jaccard": 0.011
+            }
+          }
+        ]
+      },
+      "score": 0.72,
+      "verdict": "REJECT",
+      "nearest": "H023"
+    }
+  ],
+  "counts": {
+    "baseline": {
+      "ACCEPT_NEW": 24,
+      "REJECT": 4,
+      "MERGE_VARIANT": 5
+    },
+    "rolling": {
+      "ACCEPT_NEW": 8,
+      "REJECT": 17,
+      "MERGE_VARIANT": 8
+    },
+    "decision": {
+      "ACCEPT_NEW": 6,
+      "REJECT": 19,
+      "MERGE_VARIANT": 8
+    }
+  }
+}

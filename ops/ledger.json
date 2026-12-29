@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28T14:54:11Z",
+  "updated_at": "2026-12-29T04:22:43Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -679,6 +679,368 @@
       },
       "validation": "VALIDATION OK: 22 mechanics, 22 hits, 21 skins verified.",
       "playwright_log": "library/reports/2026-12-28_corridor_evidence/playwright.json"
+    },
+    {
+      "id": "2026-12-29_scout_portfolio_expansion",
+      "date": "2026-12-29",
+      "report": "library/reports/2026-12-29_scout_portfolio_expansion.md",
+      "html_report": "library/reports/2026-12-29_scout_portfolio_expansion.html",
+      "candidate_count": 33,
+      "accepted_hits": [
+        "H023",
+        "H024",
+        "H025",
+        "H026",
+        "H027",
+        "H028"
+      ],
+      "accepted_scores": {
+        "H023": 0.12,
+        "H024": 0.112,
+        "H025": 0.157,
+        "H026": 0.125,
+        "H027": 0.143,
+        "H028": 0.133
+      },
+      "new_mechanics": [
+        "M023",
+        "M024",
+        "M025",
+        "M026",
+        "M027",
+        "M028"
+      ],
+      "new_skins": [
+        "S022",
+        "S023",
+        "S024",
+        "S025",
+        "S026",
+        "S027"
+      ],
+      "merged_variants": [
+        {
+          "title": "Drink Pack",
+          "hit_id": "H024",
+          "score": 0.72,
+          "detail": "拖近两盘使同类饮料自动转移，空盘退出，按订单分别凑数。玩家指定配对的两盘，空盘就能退出。可为腾桌先清空供盘，再补订单。"
+        },
+        {
+          "title": "Brotato",
+          "hit_id": "H025",
+          "score": 0.345,
+          "detail": "全向走位默认自动开火，拾材料，波间买卖并配置最多六把武器。20–90 秒短波与波间商店分开战斗和采购。保留走位自动火力，材料还影响下一波换装。"
+        },
+        {
+          "title": "Twisted Tangle",
+          "hit_id": "H026",
+          "score": 0.72,
+          "detail": "在固定销和锁的限制下挪动绳端，解开绳结。固定销与钥匙限制可移动端点，先解锁还是先搬端成为新取舍。"
+        },
+        {
+          "title": "Where's My Water?",
+          "hit_id": "H027",
+          "score": 0.72,
+          "detail": "切开泥土引流，按不同物质与目标安排去向。引入多种介质和不同目标，脏水可用于清藻。选错介质时再宽的通道也无益。"
+        },
+        {
+          "title": "Flow Well",
+          "hit_id": "H027",
+          "score": 0.72,
+          "detail": "手挖沙路送水给花，可回填和转动盘面。允许回填与转盘，能先蓄住一支再改重力分流。CrazyGames 已经有这个解法。"
+        },
+        {
+          "title": "Chain Cube 2048: Number Merge",
+          "hit_id": "H007",
+          "score": 0.72,
+          "detail": "发射数字方块使同值碰撞升级，追求连续翻倍。发射入场让切入角与前排遮挡影响能否撞到后排同值块。仍按同阶接触合大。",
+          "platforms": [
+            "googleplay"
+          ],
+          "juice_hooks": [
+            "撞击升级",
+            "翻倍连合"
+          ],
+          "tension_hooks": [
+            "前排遮挡",
+            "发射位置"
+          ]
+        },
+        {
+          "title": "holedown",
+          "hit_id": "H028",
+          "score": 0.5,
+          "detail": "有限发数向下破块，遇到固定块，收晶升级继续深挖。以下钻深度和限发替换压底，锚固块改变优先瞄准点，水晶可在初始球数和发数间投资。"
+        },
+        {
+          "title": "Moving Day · Xaplore",
+          "hit_id": "H005",
+          "score": 0.72,
+          "detail": "翻堆点露出的物件，七格中集三入箱，重物后放会压坏易碎品。作者页明确可摇堆、限槽集三和按开箱次序装货。易碎品怕后放重物，改变找第三件的优先级。itch.io 有同核。",
+          "platforms": [
+            "itch"
+          ],
+          "juice_hooks": [
+            "翻出第三件",
+            "三件一箱"
+          ],
+          "tension_hooks": [
+            "七格全满",
+            "重物压坏易碎品"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "title": "Hexa Stack · SOFTGAMES",
+          "hit_id": "H023",
+          "score": 0.72
+        },
+        {
+          "title": "Hexellent",
+          "hit_id": "H023",
+          "score": 0.72
+        },
+        {
+          "title": "叠叠消方块",
+          "hit_id": "H023",
+          "score": 0.437
+        },
+        {
+          "title": "Cafe Sort: Cup Jam Puzzle",
+          "hit_id": "H001",
+          "score": 0.72
+        },
+        {
+          "title": "Coffee Pack: Drink Box Sort",
+          "hit_id": "H024",
+          "score": 0.72
+        },
+        {
+          "title": "Cake Sort Puzzle 3D",
+          "hit_id": "H024",
+          "score": 0.72
+        },
+        {
+          "title": "Survivor.io（弹壳特攻队）",
+          "hit_id": "H025",
+          "score": 0.72
+        },
+        {
+          "title": "Bacon Survivor",
+          "hit_id": "H025",
+          "score": 0.72
+        },
+        {
+          "title": "Marine Survivors",
+          "hit_id": "H025",
+          "score": 0.72
+        },
+        {
+          "title": "Knit Out",
+          "hit_id": "H001",
+          "score": 0.72
+        },
+        {
+          "title": "Knit Color 3D: Wool Sort",
+          "hit_id": "H001",
+          "score": 0.536
+        },
+        {
+          "title": "Arrow Out · gamagic",
+          "hit_id": "H001",
+          "score": 0.481
+        },
+        {
+          "title": "Snake Escape · Nikunj Limbani",
+          "hit_id": "H001",
+          "score": 0.494
+        },
+        {
+          "title": "箭了又箭",
+          "hit_id": "H001",
+          "score": 0.385
+        },
+        {
+          "title": "Dig This!",
+          "hit_id": "H027",
+          "score": 0.535
+        },
+        {
+          "title": "Cut the Rope",
+          "hit_id": "H018",
+          "score": 0.501
+        },
+        {
+          "title": "Bricks Breaker Quest",
+          "hit_id": "H028",
+          "score": 0.72
+        },
+        {
+          "title": "Slice Master",
+          "hit_id": null,
+          "score": 0.163
+        },
+        {
+          "title": "Color Hexa Sort Puzzle Game",
+          "hit_id": "H023",
+          "score": 0.72
+        }
+      ],
+      "backlog_candidates": [],
+      "dedup_note": "先对 22 个主档查重，再按收录顺序滚动复查。左为基线，右为滚动。机器建议新增 24 → 8，人工收 6、并 8、拦 19。对应档案含仅作边界对照的近邻。",
+      "dedup_log": "library/reports/2026-12-29_portfolio_evidence/dedup.json",
+      "sample_log": "library/reports/2026-12-29_portfolio_evidence/samples.json",
+      "catalog_log": "library/reports/2026-12-29_portfolio_evidence/catalog.json",
+      "playwright_log": "library/reports/2026-12-29_portfolio_evidence/playwright.json",
+      "dedup_counts": {
+        "baseline": {
+          "ACCEPT_NEW": 24,
+          "REJECT": 4,
+          "MERGE_VARIANT": 5
+        },
+        "rolling": {
+          "ACCEPT_NEW": 8,
+          "REJECT": 17,
+          "MERGE_VARIANT": 8
+        },
+        "decision": {
+          "ACCEPT_NEW": 6,
+          "REJECT": 19,
+          "MERGE_VARIANT": 8
+        }
+      },
+      "platform_audit": {
+        "sampling_note": "M023–028 为本次复核。M001–022 沿用库内快照，仅修订 M005 的 itch.io 格。分母为四个可计分平台。TikTok 只看题材，已停收 H5。YouTube 原站有地区或登录限制。点本次更新的格子可看原站与本地截图。",
+        "unscored_platforms": [
+          "tiktok_mini_games"
+        ],
+        "brief": {
+          "label": "4 款在列 · 6 席待选 · 1 个替补",
+          "title": "先看翻堆归箱与挖沙扩口",
+          "finding": "Poki 两项都只找到近邻。itch.io 已有可摇堆的 Moving Day，M005 的空缺从四站降为三站。多球、割草和叠片都有直接竞品，优先看新组合如何改变下一次操作。"
+        },
+        "spot_check": {
+          "title": "翻堆的边界在哪里",
+          "source": "https://xaplore.itch.io/moving-day",
+          "images": [
+            {
+              "path": "library/media/H005/moving-day-2.jpg",
+              "caption": "Moving Day · 摇堆与七格",
+              "url": "https://xaplore.itch.io/moving-day"
+            },
+            {
+              "path": "library/media/H024/screen_2.jpg",
+              "caption": "Coffee Pack · 邻盘与订单",
+              "url": "https://www.youtube.com/watch?v=J1uFYBVmtfc"
+            }
+          ],
+          "observation": "左图可以翻堆找齐三件，右图由邻盘余量决定出货。值得验证的是能否让空盘位置改变下一轮的翻找目标。"
+        }
+      },
+      "validation": "VALIDATION OK: 28 mechanics, 28 hits, 27 skins verified.",
+      "focus": {
+        "title": "十款旗舰矩阵 · 六席扩容调研",
+        "matrix_title": "十款旗舰矩阵·六席扩容空缺全景对比表",
+        "matrix_mechanics": [
+          "M001",
+          "M002",
+          "M003",
+          "M004",
+          "M005",
+          "M006",
+          "M007",
+          "M008",
+          "M009",
+          "M010",
+          "M011",
+          "M012",
+          "M013",
+          "M014",
+          "M015",
+          "M016",
+          "M017",
+          "M018",
+          "M019",
+          "M020",
+          "M021",
+          "M022",
+          "M023",
+          "M024",
+          "M025",
+          "M026",
+          "M027",
+          "M028"
+        ],
+        "matrix_notes": {
+          "M001": "近邻 · 001 已用排堵",
+          "M002": "已占 · 001 滑块",
+          "M003": "已占 · 001 体素炮",
+          "M004": "配件 · 揭层已拥挤",
+          "M005": "01 主核 · 翻堆找物",
+          "M006": "03 主核 · 波前配装",
+          "M007": "拦截 · 合大四站拥挤",
+          "M008": "拦截 · 清线四站拥挤",
+          "M009": "备选 · 临时隔离",
+          "M010": "已占 · 005 算分",
+          "M011": "已占 · 005 一笔画",
+          "M012": "暂缓 · 纯推理",
+          "M013": "暂缓 · 纯推理",
+          "M014": "暂缓 · 纯推理",
+          "M015": "06 配件 · 主动补盘",
+          "M016": "03 配件 · 骰位增幅",
+          "M017": "02 配件 · 扩径接球",
+          "M018": "04 配件 · 摆荡脱围",
+          "M019": "已占 · 013 射门",
+          "M020": "已占 · 013 火力升阶",
+          "M021": "已占 · 012 限弹",
+          "M022": "05 主核 · 后场分兵",
+          "M023": "备选 · 顶段叠消",
+          "M024": "01 配件 · 满盒出货",
+          "M025": "04 主核 · 自由走位",
+          "M026": "05 配件 · 绳端改路",
+          "M027": "02 主核 · 挖沙引流",
+          "M028": "06 主核 · 多球破砖"
+        },
+        "opportunity_ranks": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "observations": [
+          {
+            "title": "01 · 解谜整理 · M005 + M024 + S022",
+            "text": "翻一下露出第三枚星扣，点齐三枚就跳成半盘。把它挨着另一半放，六孔全满，鼓盖扣紧，空位马上能接下一组。 Poki 的 M005、M024 都未核到完整循环。CrazyGames 有蛋糕拼盘，尚未见主动翻堆集三。itch 已有 Moving Day，必须保留邻盘分配的取舍。 核心动作是翻、找、配盘。001 依靠推块供炮，这里由桌面余位决定下一次找什么。 离线 H5 实现难度为中等。Canvas 分层命中加离散货盘。两层缓存容易堵死，首局只让一对半盘互吸，预告腾出的格。"
+          },
+          {
+            "title": "02 · 物理解压 · M027 + M017 + S023",
+            "text": "一划放出三颗琥珀喂大翼龙的接球口。等圆兜撑开，再掏掉上方沙坝，一次接下整群。 Poki 的 M027 未核到送达目标，M017 有吞取近邻。CrazyGames 的 Flow Well 已支持回填转盘，单加重力切换难拉开距离。 005 沿既有边规划一笔，这里每划都改变地形，多次下笔，球量与落点实时反馈。 离线 H5 实现难度为中高。Canvas 掩码配圆形碰撞。狭口卡死和触控遮挡最危险，笔刷抬高，出口画真实接收半径。"
+          },
+          {
+            "title": "03 · 策略构筑 · M006 + M016 + S024",
+            "text": "拖入一颗太阳齿轮，邻格两台风扇一起加速。下一波前从三颗骰子里选一颗，挪盾让位给连动，或留盾承伤。 Poki 有 Elf Backpack 等装包近邻，M016 选骰增幅仍为空缺。CrazyGames 两核均有近邻，排在后面。 战前决定空间和预算，开波后看整套装置工作。与 001 的滑块发炮和 013 的途中换装分开。 离线 H5 实现难度为中等。离线格网枚举，战斗用批量精灵。风险是强力固定摆法，下一波要先亮出不同方向的威胁。"
+          },
+          {
+            "title": "04 · 动作割草 · M025 + M018 + S025",
+            "text": "拖动收星，靠近航标自动挂绳，松手沿切线射出。顺路捡满经验，三选一让尾风变成清场旋翼。 Poki 已有 Bacon Survivor，摆荡也拥挤，列实验席。可验证的差异是用脱钩路径回收经验，暂未核实这一组合有规模空缺。 012 和 013 都强制前进。这里能绕圈、折返，走位同时控制生存和升级速度。 离线 H5 实现难度为中高。离线 Canvas 与空间哈希，压缩首包目标低于 2 MB，3–5 分钟一局。首要风险是松手误触与满屏遮挡，吸附半径必须可见。"
+          },
+          {
+            "title": "05 · 兵潮攻防 · M022 + M026 + S026",
+            "text": "把被压住的红线端移进空孔，蓝队新兵改走短线。已经飞出的风筝仍走旧线，必须提前为下一次碰撞分兵。 Poki 的 M022 未见完整后场兵流，Yarn Untangle 已证移端可读。CrazyGames 的 Mob Rush 已有分兵过门。 013 是队伍自身穿门。这里玩家留在后方，同时守两处港口，换线不会传送在途部队。 离线 H5 实现难度为中等。按时间戳分批推进，矢量线分层。路线交叉易误读，必须保留旧流虚影和新流箭头。"
+          },
+          {
+            "title": "06 · 街机弹射 · M028 + M015 + S027",
+            "text": "拖一条瞄线，前球钻洞，后球打背面。偏半格能点亮刷新星，把下一轮的侧钉补回来，却可能漏掉眼前压底砖。 Poki 有 99 Balls，M015 主动补盘仍缺。itch 有 Salvo Bricks 的选卡，CrazyGames 多球竞品密集，避免只堆球数。 一次放手看完整反射结果。001 瞄颜色和剥层，012 选择车道与耗弹，这里要为下轮管理反射面。 离线 H5 实现难度为中等。扫掠圆逐次碰撞。补钉不能生成在球内，尾球可加速，必须用相同顺序结算伤害。"
+          },
+          {
+            "title": "备选 · 叠片连消 · M023 + M009 + S022",
+            "text": "落片前短划一条挡边，红片先向另一侧翻，隔板弹开又露出蓝塔，第二段连锁把盘面腾空。 Poki 两项均为 EMERGING，Hexellent 与 Bee Sort 已有落位叠色。仅在挡边确实能反转落子价值时替补整理席。 005 必须走完一笔，挡边只负责暂时切断相邻关系。与第一席同属整理，二选一。 离线 H5 实现难度为低至中等。六邻图按回合禁边。风险是优先级难懂，先演示无挡边的落向，再让玩家改道。"
+          }
+        ]
+      }
     }
   ],
   "projects": [

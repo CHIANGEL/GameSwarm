@@ -1,0 +1,823 @@
+{
+  "scope": "核查本轮样本、报告和矩阵新增来源。GET 状态码仅证明页面响应。演示核对 YouTube oEmbed 标题，不能保证本地区播放。历史矩阵外链未逐条回测。",
+  "results": [
+    {
+      "url": "https://appget.com/appli/view/69355/",
+      "request": "https://appget.com/appli/view/69355/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:33Z"
+    },
+    {
+      "url": "https://appget.com/appli/view/73667/",
+      "request": "https://appget.com/appli/view/73667/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:33Z"
+    },
+    {
+      "url": "https://appget.com/appli/view/74557/",
+      "request": "https://appget.com/appli/view/74557/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:33Z"
+    },
+    {
+      "url": "https://appmagic.rocks/blog/q2hybridcasual-2025",
+      "request": "https://appmagic.rocks/blog/q2hybridcasual-2025",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://appmagic.rocks/blog/q3hybrid2025",
+      "request": "https://appmagic.rocks/blog/q3hybrid2025",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://appmagic.rocks/blog/smash-fest-hybridcasual-trend",
+      "request": "https://appmagic.rocks/blog/smash-fest-hybridcasual-trend",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://appmagic.rocks/research/casual-gaming-2024",
+      "request": "https://appmagic.rocks/research/casual-gaming-2024",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://appmagic.rocks/research/casual-report-2025",
+      "request": "https://appmagic.rocks/research/casual-report-2025",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/ballz/id1139609950",
+      "request": "https://apps.apple.com/us/app/ballz/id1139609950",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/coffee-pack/id6475177029",
+      "request": "https://apps.apple.com/us/app/coffee-pack/id6475177029",
+      "status": 200,
+      "utc": "2026-12-29T04:19:33Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/hexa-sort/id6463127238",
+      "request": "https://apps.apple.com/us/app/hexa-sort/id6463127238",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/sand-balls-digger-puzzle/id1474046667",
+      "request": "https://apps.apple.com/us/app/sand-balls-digger-puzzle/id1474046667",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/tangle-master-3d/id1512799121",
+      "request": "https://apps.apple.com/us/app/tangle-master-3d/id1512799121",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/vampire-survivors/id6444525702",
+      "request": "https://apps.apple.com/us/app/vampire-survivors/id6444525702",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/app/wheres-my-water/id449735650",
+      "request": "https://apps.apple.com/us/app/wheres-my-water/id449735650",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://apps.apple.com/us/iphone/charts/6014",
+      "request": "https://apps.apple.com/us/iphone/charts/6014",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://cluebell.itch.io/matchapalooza",
+      "request": "https://cluebell.itch.io/matchapalooza",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://daynglsgameguides.com/2024/08/28/vampire-survivors-trophy-guide-roadmap/",
+      "request": "https://daynglsgameguides.com/2024/08/28/vampire-survivors-trophy-guide-roadmap/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:34Z"
+    },
+    {
+      "url": "https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime",
+      "request": "https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://empirefiles.itch.io/rope-escape",
+      "request": "https://empirefiles.itch.io/rope-escape",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://gamefoliage.com/2020/06/13/tangle_master_3d/",
+      "request": "https://gamefoliage.com/2020/06/13/tangle_master_3d/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=douyin&chart=popular",
+      "request": "https://gamehot.makegame.store/en/minigames?platform=douyin&chart=popular",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular",
+      "request": "https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://gamehot.makegame.store/en/minigames?platform=wechat&chart=play",
+      "request": "https://gamehot.makegame.store/en/minigames?platform=wechat&chart=play",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://handygames-studio.itch.io/hexa-stack",
+      "request": "https://handygames-studio.itch.io/hexa-stack",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://itch.io/games/html5/tag-bullet-heaven",
+      "request": "https://itch.io/games/html5/tag-bullet-heaven",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://izumain.itch.io/digifall",
+      "request": "https://izumain.itch.io/digifall",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://mangofunplay.itch.io/garden-rope-untangle",
+      "request": "https://mangofunplay.itch.io/garden-rope-untangle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://omniai.itch.io/salvo-bricks",
+      "request": "https://omniai.itch.io/salvo-bricks",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://piyushkalra.itch.io/hexa-sort",
+      "request": "https://piyushkalra.itch.io/hexa-sort",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:35Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.arrowoutpuzzle.game",
+      "request": "https://play.google.com/store/apps/details?id=com.arrowoutpuzzle.game",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.dxx.firenow&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.dxx.firenow&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.ecffri.arrows&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.ecffri.arrows&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.gamebrain.hexasort&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.gamebrain.hexasort&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.ketchapp.ballz&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.ketchapp.ballz&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.kgames.drinkpack",
+      "request": "https://play.google.com/store/apps/details?id=com.kgames.drinkpack",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.mobirix.swipebrick2&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.mobirix.swipebrick2&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.mrlee.coffeepack",
+      "request": "https://play.google.com/store/apps/details?id=com.mrlee.coffeepack",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.puzzlio.cafesort&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.puzzlio.cafesort&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.rollic.tanglemaster3D&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.rollic.tanglemaster3D&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.sbg.knitout&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.sbg.knitout&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.snakeescape.puzzle",
+      "request": "https://play.google.com/store/apps/details?id=com.snakeescape.puzzle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.sy.wool.knit.sort.out.thread.color&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.sy.wool.knit.sort.out.thread.color&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=com.water.balls&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=com.water.balls&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:36Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?id=se.raketspel.digaround&hl=en&gl=US",
+      "request": "https://play.google.com/store/apps/details?id=se.raketspel.digaround&hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://play.google.com/store/games?hl=en&gl=US",
+      "request": "https://play.google.com/store/games?hl=en&gl=US",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/99-balls-3d",
+      "request": "https://playablesradar.com/game/99-balls-3d",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/bricks-and-balls-crusher",
+      "request": "https://playablesradar.com/game/bricks-and-balls-crusher",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/bricks-breaker-quest",
+      "request": "https://playablesradar.com/game/bricks-breaker-quest",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/cake-sort-color-puzzle-game",
+      "request": "https://playablesradar.com/game/cake-sort-color-puzzle-game",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/coffee-match-block-puzzle",
+      "request": "https://playablesradar.com/game/coffee-match-block-puzzle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/dig-to-dog",
+      "request": "https://playablesradar.com/game/dig-to-dog",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/hexa-sort-3d-frvr",
+      "request": "https://playablesradar.com/game/hexa-sort-3d-frvr",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/hexa-sort-play-land",
+      "request": "https://playablesradar.com/game/hexa-sort-play-land",
+      "status": 200,
+      "utc": "2026-12-29T04:19:37Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/hexa-stack-sorting-asmr",
+      "request": "https://playablesradar.com/game/hexa-stack-sorting-asmr",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/hexwood-magic-survivors",
+      "request": "https://playablesradar.com/game/hexwood-magic-survivors",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/knot-off-rope-puzzle",
+      "request": "https://playablesradar.com/game/knot-off-rope-puzzle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/samurai-survival-io",
+      "request": "https://playablesradar.com/game/samurai-survival-io",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/slime-survivors",
+      "request": "https://playablesradar.com/game/slime-survivors",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/twisted-tangle",
+      "request": "https://playablesradar.com/game/twisted-tangle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/game/water-for-fish",
+      "request": "https://playablesradar.com/game/water-for-fish",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://playablesradar.com/sitemap-en.xml",
+      "request": "https://playablesradar.com/sitemap-en.xml",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/all-games",
+      "request": "https://poki.com/en/all-games",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/g/99-balls",
+      "request": "https://poki.com/en/g/99-balls",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/g/bacon-survivor",
+      "request": "https://poki.com/en/g/bacon-survivor",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/g/ball-vs-block",
+      "request": "https://poki.com/en/g/ball-vs-block",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/g/bee-sort-by-sam",
+      "request": "https://poki.com/en/g/bee-sort-by-sam",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/brick-breaker",
+      "request": "https://poki.com/en/g/brick-breaker",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/g/customer-sort",
+      "request": "https://poki.com/en/g/customer-sort",
+      "status": 200,
+      "utc": "2026-12-29T04:19:38Z"
+    },
+    {
+      "url": "https://poki.com/en/g/dig-drop-deep",
+      "request": "https://poki.com/en/g/dig-drop-deep",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/dirtnap-sandbox",
+      "request": "https://poki.com/en/g/dirtnap-sandbox",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/ground-digger",
+      "request": "https://poki.com/en/g/ground-digger",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/hexellent",
+      "request": "https://poki.com/en/g/hexellent",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/limited-survive",
+      "request": "https://poki.com/en/g/limited-survive",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/market-sort",
+      "request": "https://poki.com/en/g/market-sort",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/merge-cakes",
+      "request": "https://poki.com/en/g/merge-cakes",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/pack-a-bag",
+      "request": "https://poki.com/en/g/pack-a-bag",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/sandman",
+      "request": "https://poki.com/en/g/sandman",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/slice-master",
+      "request": "https://poki.com/en/g/slice-master",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/world-of-yarn",
+      "request": "https://poki.com/en/g/world-of-yarn",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/g/yarn-untangle",
+      "request": "https://poki.com/en/g/yarn-untangle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poki.com/en/sitemaps/games.xml",
+      "request": "https://poki.com/en/sitemaps/games.xml",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://poncle.itch.io/vampire-survivors",
+      "request": "https://poncle.itch.io/vampire-survivors",
+      "status": 200,
+      "utc": "2026-12-29T04:19:39Z"
+    },
+    {
+      "url": "https://punchify-studio.itch.io/balls-vs-bricks",
+      "request": "https://punchify-studio.itch.io/balls-vs-bricks",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://say.games/games/",
+      "request": "https://say.games/games/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://shivanagouda-l.itch.io/coffee-pack",
+      "request": "https://shivanagouda-l.itch.io/coffee-pack",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://snrgames.itch.io/brew-pack-3d",
+      "request": "https://snrgames.itch.io/brew-pack-3d",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://store.steampowered.com/app/1268370/holedown/",
+      "request": "https://store.steampowered.com/app/1268370/holedown/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://store.steampowered.com/app/1794680/Vampire_Survivors/",
+      "request": "https://store.steampowered.com/app/1794680/Vampire_Survivors/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://store.steampowered.com/app/1942280/Brotato/",
+      "request": "https://store.steampowered.com/app/1942280/Brotato/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://trickle1.itch.io/trickle",
+      "request": "https://trickle1.itch.io/trickle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://tsukitama-blog.com/1241/hexa-sort-pk/",
+      "request": "https://tsukitama-blog.com/1241/hexa-sort-pk/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.17yoo.cn/detail/40487",
+      "request": "https://www.17yoo.cn/detail/40487",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.4k99.com/detail/40487",
+      "request": "https://www.4k99.com/detail/40487",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/en/sitemap",
+      "request": "https://www.crazygames.com/en/sitemap",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/99-balls",
+      "request": "https://www.crazygames.com/game/99-balls",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/brick-bash-saga",
+      "request": "https://www.crazygames.com/game/brick-bash-saga",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/bricks-breaker",
+      "request": "https://www.crazygames.com/game/bricks-breaker",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/cake-sort-puzzle-3d",
+      "request": "https://www.crazygames.com/game/cake-sort-puzzle-3d",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/coffee-match-block-puzzle",
+      "request": "https://www.crazygames.com/game/coffee-match-block-puzzle",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/cut-the-rope-ebx",
+      "request": "https://www.crazygames.com/game/cut-the-rope-ebx",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/endless-waves-survival",
+      "request": "https://www.crazygames.com/game/endless-waves-survival",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/flow-well",
+      "request": "https://www.crazygames.com/game/flow-well",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/hexa-sort",
+      "request": "https://www.crazygames.com/game/hexa-sort",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/hexa-stack",
+      "request": "https://www.crazygames.com/game/hexa-stack",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/marine-survivors",
+      "request": "https://www.crazygames.com/game/marine-survivors",
+      "status": 200,
+      "utc": "2026-12-29T04:19:40Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/tangle-master",
+      "request": "https://www.crazygames.com/game/tangle-master",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/twisted-tangle-nmt",
+      "request": "https://www.crazygames.com/game/twisted-tangle-nmt",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/vampire-pixel-survivors",
+      "request": "https://www.crazygames.com/game/vampire-pixel-survivors",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.crazygames.com/game/water-the-plant-qiv",
+      "request": "https://www.crazygames.com/game/water-the-plant-qiv",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.digitaltrends.com/gaming/vampire-survivors-evolution-guide/",
+      "request": "https://www.digitaltrends.com/gaming/vampire-survivors-evolution-guide/",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.momorank.com/douyin",
+      "request": "https://www.momorank.com/douyin",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.momorank.com/wechat",
+      "request": "https://www.momorank.com/wechat",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.tmtpost.com/7834846.html",
+      "request": "https://www.tmtpost.com/7834846.html",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/playables/UgkxLw3iH-BTCWSOxlDhNgrRswAkXcZIa8pb?hl=en",
+      "request": "https://www.youtube.com/playables/UgkxLw3iH-BTCWSOxlDhNgrRswAkXcZIa8pb?hl=en",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/playables/UgkxOzkpRWrwXM0__XRsh-t8n3mPLmQFv6w-?hl=en",
+      "request": "https://www.youtube.com/playables/UgkxOzkpRWrwXM0__XRsh-t8n3mPLmQFv6w-?hl=en",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/playables/UgkxUUIK_HoGrpuVrwu5RTAohyHdolgNW1Vm?hl=en",
+      "request": "https://www.youtube.com/playables/UgkxUUIK_HoGrpuVrwu5RTAohyHdolgNW1Vm?hl=en",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/playables/UgkxqzjSpveQv8X7PR2-Sd4xh2wZnNPUIJtp?hl=en",
+      "request": "https://www.youtube.com/playables/UgkxqzjSpveQv8X7PR2-Sd4xh2wZnNPUIJtp?hl=en",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/playables/UgkxsHN0mqp9rERiZ842whn0rPMQeSTOQ9zf?hl=en",
+      "request": "https://www.youtube.com/playables/UgkxsHN0mqp9rERiZ842whn0rPMQeSTOQ9zf?hl=en",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/playables/UgkxuGW863fNuFOCutERJCiMa9n3ttKaiTCt?hl=en",
+      "request": "https://www.youtube.com/playables/UgkxuGW863fNuFOCutERJCiMa9n3ttKaiTCt?hl=en",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=8F9514WmqOc",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=8F9514WmqOc&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z",
+      "title": "Hexa Sort Game Gameplay"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=J1uFYBVmtfc",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=J1uFYBVmtfc&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z",
+      "title": "Coffee Pack Gameplay Levels 12-14/ One Tray At A Time"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QrQ4Wj8KWkg",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=QrQ4Wj8KWkg&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z",
+      "title": "Ballz (Ketchapp)"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=UIzhV5mu0Ec",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=UIzhV5mu0Ec&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:41Z",
+      "title": "*Coffee Pack Walk-through/ Review Levels 1-7 (Careful Now, Things Are A Little Hot)"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Vj-rJd62Qzk",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=Vj-rJd62Qzk&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z",
+      "title": "Tangle Master 3D - All Levels Gameplay Android,ios (Levels 1-11)"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=_hsORN2i0Ac",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=_hsORN2i0Ac&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z",
+      "title": "Vampire Survivors PlayStation Gameplay Trailer"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=j2nrUk9v9q0",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=j2nrUk9v9q0&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z",
+      "title": "Сhain Cube - Gameplay Trailer"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=vqt2_-zYQjY",
+      "request": "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=vqt2_-zYQjY&format=json",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z",
+      "title": "Sand Balls - All Levels"
+    },
+    {
+      "url": "https://xaplore.itch.io/moving-day",
+      "request": "https://xaplore.itch.io/moving-day",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z"
+    },
+    {
+      "url": "https://zane198302.itch.io/volleybricks",
+      "request": "https://zane198302.itch.io/volleybricks",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z"
+    },
+    {
+      "url": "https://zylostechsolutions.itch.io/hexa-sort-3d-color-stack-jam",
+      "request": "https://zylostechsolutions.itch.io/hexa-sort-3d-color-stack-jam",
+      "status": 200,
+      "utc": "2026-12-29T04:19:42Z"
+    },
+    {
+      "url": "https://play.google.com/store/apps/details?hl=en&id=sort.hexagon.stack.match.color",
+      "request": "https://play.google.com/store/apps/details?hl=en&id=sort.hexagon.stack.match.color",
+      "status": 200,
+      "utc": "2026-12-29T04:21:55Z"
+    }
+  ]
+}

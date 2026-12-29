@@ -1,0 +1,24 @@
+id: M027
+slug: terrain-carve
+name: 擦除地形与重力送达
+role: terrain_physics
+source_hits:
+- H027
+core_rule: 笔刷沿手势删除可挖区域，重力驱动颗粒或球沿新边界运动，固定岩架保留。抵达目标的数量单独累计，挖穿外沿会造成不可逆流失。
+dopamine_triggers:
+- 沙层随划随开
+- 白球染色扩群
+- 装车倾泻
+tension_levers:
+- 开口不可逆
+- 狭道拱堵
+- 外沿漏球
+combinatorial_hooks:
+  can_be_input_for:
+  - M017 (送达物扩大接收口)
+  can_be_combined_with:
+  - M009 (稀缺挡板抢救误挖漏口)
+h5_implementation_notes:
+  renderer: Canvas 2D / occupancy mask
+  solver_friendly: false
+  notes: 笔刷用插值胶囊扫过低分辨率掩码，仅重绘脏区。固定步扫掠圆和局部法线防穿壁，拥堵时限速并分桶查邻居。以初始加激活数核对在途、抵达和流失总数。

@@ -1,0 +1,24 @@
+id: M025
+slug: arena-auto-draft
+name: 自由走位、自动攻击与拾取选技
+role: survival_build
+source_hits:
+- H025
+core_rule: 移动角色引导全向敌潮，武器按各自周期自动攻击。拾取敌人掉落提升等级，从随机选项中构筑火力。进化可附加配件、等级与宝箱条件。
+dopamine_triggers:
+- 绕圈收晶
+- 技能成套
+- 突围清场
+tension_levers:
+- 回收路线封死
+- 进化占槽
+- 近身包围
+combinatorial_hooks:
+  can_be_input_for:
+  - M017 (收晶扩大安全收集半径)
+  can_be_combined_with:
+  - M018 (绕锚后松手冲出包围)
+h5_implementation_notes:
+  renderer: Canvas 2D / spatial hash
+  solver_friendly: false
+  notes: 空间哈希筛近邻，分离索敌和移动频率，同类弹体池化，伤害数字合批。按 deltaTime 累积固定步，保留伤害判定再裁掉远端粒子。对照回放包围、逆行拾取和技能池枯竭。

@@ -1,0 +1,896 @@
+{
+  "samples": [
+    {
+      "branch": "A",
+      "title": "Hexa Sort",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "summary": "落下混色叠片，相邻同色顶段自动翻叠，够数消去后新露顶色再触发，抢在满盘前腾格",
+      "sources": [
+        "https://apps.apple.com/us/app/hexa-sort/id6463127238",
+        "https://play.google.com/store/apps/details?id=com.gamebrain.hexasort&hl=en&gl=US",
+        "https://tsukitama-blog.com/1241/hexa-sort-pk/",
+        "https://www.crazygames.com/game/hexa-sort",
+        "https://appmagic.rocks/research/casual-gaming-2024"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H023",
+      "reason": "M008 只看整行列占用。这里交换底层次序就会改变下一次吸合，局部满段即可清。",
+      "baseline_score": 0.12,
+      "rolling_score": 0.12,
+      "nearest": "H001",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "A",
+      "title": "Hexa Stack · SOFTGAMES",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "summary": "放置多层六角片，邻接同色自动叠合，清掉顶层再连消",
+      "sources": [
+        "https://www.crazygames.com/game/hexa-stack",
+        "https://www.youtube.com/playables/UgkxqzjSpveQv8X7PR2-Sd4xh2wZnNPUIJtp?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "多层露色和邻接迁移均已覆盖，关数和环境奖励不改变决策。",
+      "baseline_score": 0.13,
+      "rolling_score": 0.72,
+      "nearest": "H023",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "A",
+      "title": "Hexellent",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "chain-reaction"
+      ],
+      "summary": "把六边形色块放到空位，堆高同色并触发多堆连消",
+      "sources": [
+        "https://poki.com/en/g/hexellent"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "叠色连消已在 Poki 出现，未见可独立复用的额外状态。",
+      "baseline_score": 0.117,
+      "rolling_score": 0.72,
+      "nearest": "H023",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "A",
+      "title": "叠叠消方块",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "threshold-clear",
+        "hex-grid"
+      ],
+      "summary": "放六角块，相邻相同数值合并到十消去",
+      "sources": [
+        "https://www.17yoo.cn/detail/40487",
+        "https://www.4k99.com/detail/40487"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "微信目录能核到邻接与阈值，详述为数字相加，未证顶段迁移。只作近邻对照。",
+      "baseline_score": 0.042,
+      "rolling_score": 0.437,
+      "nearest": "H023",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "B",
+      "title": "Coffee Pack",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "auto-transfer",
+        "color-match",
+        "order-fulfillment"
+      ],
+      "summary": "放下混装托盘，邻盘同类按余位自动转移，满盒同品交单退场，桌面塞满前腾出下一格",
+      "sources": [
+        "https://apps.apple.com/us/app/coffee-pack/id6475177029",
+        "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US",
+        "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US",
+        "https://snrgames.itch.io/brew-pack-3d"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H024",
+      "reason": "M001 要出队等需求，M023 只读栈顶。此处一盘可同时供给多色，接收方剩余容量决定能否成盒。",
+      "baseline_score": 0.112,
+      "rolling_score": 0.112,
+      "nearest": "H001",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "B",
+      "title": "Drink Pack",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "tray-capacity",
+        "auto-transfer",
+        "order-fulfillment",
+        "plate-drag"
+      ],
+      "summary": "拖近两盘使同类饮料自动转移，空盘退出，按订单分别凑数",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.kgames.drinkpack"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H024",
+      "reason": "玩家指定配对的两盘，空盘就能退出。可为腾桌先清空供盘，再补订单。",
+      "baseline_score": 0.104,
+      "rolling_score": 0.72,
+      "nearest": "H024",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "B",
+      "title": "Cafe Sort: Cup Jam Puzzle",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "queue-sorting",
+        "conveyor"
+      ],
+      "summary": "点色块进暂存位，接走带上同色杯，避免槽位塞满",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.puzzlio.cafesort&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "输送带依次喂给有限槽，H001 已收传送带。没有托盘间归并。",
+      "baseline_score": 0.72,
+      "rolling_score": 0.72,
+      "nearest": "H001",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "B",
+      "title": "Coffee Pack: Drink Box Sort",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "tray-capacity",
+        "color-match",
+        "order-fulfillment",
+        "manual-sort"
+      ],
+      "summary": "逐杯拖到同类盒，六件发货",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.mrlee.coffeepack"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H024",
+      "reason": "手工分杯，未证邻盘自动互吸。名称相似不能证明同一产品。",
+      "baseline_score": 0.162,
+      "rolling_score": 0.72,
+      "nearest": "H024",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "B",
+      "title": "Cake Sort Puzzle 3D",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "color-match",
+        "auto-transfer"
+      ],
+      "summary": "在空位摆盘，拼合同种蛋糕切片，整盘退出",
+      "sources": [
+        "https://www.crazygames.com/game/cake-sort-puzzle-3d"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H024",
+      "reason": "分片补圆与杯盘满盒共用容量约束，仅替换视觉。",
+      "baseline_score": 0.169,
+      "rolling_score": 0.72,
+      "nearest": "H024",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "C",
+      "title": "Vampire Survivors",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "summary": "全向走位引开包围，武器自动出招，折返拾晶升级选技，配齐进化条件撕开下一波缺口",
+      "sources": [
+        "https://poncle.itch.io/vampire-survivors",
+        "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=en&gl=US",
+        "https://store.steampowered.com/app/1794680/Vampire_Survivors/",
+        "https://www.digitaltrends.com/gaming/vampire-survivors-evolution-guide/",
+        "https://daynglsgameguides.com/2024/08/28/vampire-survivors-trophy-guide-roadmap/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H025",
+      "reason": "M019–021 强制沿轴穿门或绕障。这里可回头穿怪捡晶，自动攻击把操作留给路线与局内配装。",
+      "baseline_score": 0.157,
+      "rolling_score": 0.157,
+      "nearest": "H019",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "C",
+      "title": "Survivor.io（弹壳特攻队）",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "summary": "单手绕开尸群，拾经验选技能，组合强化应对密集敌人",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.dxx.firenow&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H025",
+      "reason": "怪量和现代武器不改变走位、拾取与选技闭环。",
+      "baseline_score": 0.111,
+      "rolling_score": 0.72,
+      "nearest": "H025",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "C",
+      "title": "Brotato",
+      "mechanics": [
+        "M025",
+        "M006"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "loadout",
+        "wave-defense",
+        "shop"
+      ],
+      "summary": "全向走位默认自动开火，拾材料，波间买卖并配置最多六把武器",
+      "sources": [
+        "https://store.steampowered.com/app/1942280/Brotato/"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H025",
+      "reason": "20–90 秒短波与波间商店分开战斗和采购。保留走位自动火力，材料还影响下一波换装。",
+      "baseline_score": 0.345,
+      "rolling_score": 0.345,
+      "nearest": "H006",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "C",
+      "title": "Bacon Survivor",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft"
+      ],
+      "summary": "摇杆移动避开怪潮，收经验解锁技能",
+      "sources": [
+        "https://poki.com/en/g/bacon-survivor"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H025",
+      "reason": "Poki 展开说明可核走位拾经验，未见独立的新升级约束。",
+      "baseline_score": 0.157,
+      "rolling_score": 0.72,
+      "nearest": "H025",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "C",
+      "title": "Marine Survivors",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "xp-pickup",
+        "level-draft",
+        "weapon-combo"
+      ],
+      "summary": "走位拾取掉落充满经验条，升级组合武器抵抗围攻",
+      "sources": [
+        "https://www.crazygames.com/game/marine-survivors"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H025",
+      "reason": "CrazyGames 存在同类网页，武器组合不足以再建档。",
+      "baseline_score": 0.136,
+      "rolling_score": 0.72,
+      "nearest": "H025",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "D",
+      "title": "Tangle Master 3D",
+      "mechanics": [
+        "M026"
+      ],
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "move-budget"
+      ],
+      "summary": "将绳端挪到空位，改变绳路的上下交叉，解开后收绳，在空位与步数约束下理清余绳",
+      "sources": [
+        "https://apps.apple.com/us/app/tangle-master-3d/id1512799121",
+        "https://play.google.com/store/apps/details?id=com.rollic.tanglemaster3D&hl=en&gl=US",
+        "https://appget.com/appli/view/74557/",
+        "https://www.crazygames.com/game/tangle-master"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H026",
+      "reason": "M004 的撤点越多遮板越少。此处端点移动仍连着，能解掉也能重新制造交叉，需保留绳路状态。",
+      "baseline_score": 0.125,
+      "rolling_score": 0.125,
+      "nearest": "H013",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "D",
+      "title": "Twisted Tangle",
+      "mechanics": [
+        "M026"
+      ],
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "locked-pin"
+      ],
+      "summary": "在固定销和锁的限制下挪动绳端，解开绳结",
+      "sources": [
+        "https://www.crazygames.com/game/twisted-tangle-nmt",
+        "https://www.youtube.com/playables/UgkxUUIK_HoGrpuVrwu5RTAohyHdolgNW1Vm?hl=en"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H026",
+      "reason": "固定销与钥匙限制可移动端点，先解锁还是先搬端成为新取舍。",
+      "baseline_score": 0.143,
+      "rolling_score": 0.72,
+      "nearest": "H026",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "D",
+      "title": "Knit Out",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "queue-sorting",
+        "bobbin"
+      ],
+      "summary": "按上方绳结颜色在下方选择线轴，收线逐排清空",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.sbg.knitout&hl=en&gl=US",
+        "https://appmagic.rocks/blog/q2hybridcasual-2025",
+        "https://appmagic.rocks/blog/q3hybrid2025"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "颜色需求驱动清线，缺少重排绳路的证据。只按 M001 需求侧对照，不推定支点或固定槽数。",
+      "baseline_score": 0.72,
+      "rolling_score": 0.72,
+      "nearest": "H001",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "D",
+      "title": "Knit Color 3D: Wool Sort",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "color-match",
+        "limited-slots",
+        "pattern-fill"
+      ],
+      "summary": "挑线轴放入同色位，织满图案后剪下",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.sy.wool.knit.sort.out.thread.color&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "图案逐步织满是完成反馈，未见交叉拓扑或独特约束。",
+      "baseline_score": 0.536,
+      "rolling_score": 0.536,
+      "nearest": "H001",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "D",
+      "title": "Arrow Out · gamagic",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "spatial-unblock",
+        "direction",
+        "exit-ray",
+        "timer"
+      ],
+      "summary": "按指向让前方无遮挡的箭头在限时内退出",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.arrowoutpuzzle.game"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "只取 M001 的排堵前段，无排队匹配，也不能改线，不能冒充解绳。",
+      "baseline_score": 0.481,
+      "rolling_score": 0.481,
+      "nearest": "H001",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "D",
+      "title": "Snake Escape · Nikunj Limbani",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "spatial-unblock",
+        "direction",
+        "exit-ray"
+      ],
+      "summary": "点蛇头沿无遮挡方向移出棋盘",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.snakeescape.puzzle"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "蛇身改变遮挡形状，判断仍是出口射线。",
+      "baseline_score": 0.494,
+      "rolling_score": 0.494,
+      "nearest": "H001",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "D",
+      "title": "箭了又箭",
+      "mechanics": [
+        "M001"
+      ],
+      "tags": [
+        "spatial-unblock",
+        "direction",
+        "exit-ray",
+        "timer"
+      ],
+      "summary": "依次点击可沿朝向滑出的箭头，避免碰撞与超时",
+      "sources": [
+        "https://www.tmtpost.com/7834846.html",
+        "https://play.google.com/store/apps/details?id=com.ecffri.arrows&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H001",
+      "reason": "双榜报道支持题材热度。容错与倒计时没有引入绳端换位。",
+      "baseline_score": 0.385,
+      "rolling_score": 0.385,
+      "nearest": "H001",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "E",
+      "title": "Sand Balls",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "delivery-quota"
+      ],
+      "summary": "手指抹去地形，球群沿新坡滚落，碰白球扩群，绕开漏口汇入终点让装载达标",
+      "sources": [
+        "https://apps.apple.com/us/app/sand-balls-digger-puzzle/id1474046667",
+        "https://play.google.com/store/apps/details?id=com.water.balls&hl=en&gl=US",
+        "https://appget.com/appli/view/73667/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H027",
+      "reason": "M002 推块后播放流沙，M009 加实体挡线。这里直接删除介质，改变连续坡面和通道连通性。",
+      "baseline_score": 0.143,
+      "rolling_score": 0.143,
+      "nearest": "H012",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "E",
+      "title": "Where's My Water?",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "fluid-types"
+      ],
+      "summary": "切开泥土引流，按不同物质与目标安排去向",
+      "sources": [
+        "https://apps.apple.com/us/app/wheres-my-water/id449735650"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H027",
+      "reason": "引入多种介质和不同目标，脏水可用于清藻。选错介质时再宽的通道也无益。",
+      "baseline_score": 0.119,
+      "rolling_score": 0.72,
+      "nearest": "H027",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "E",
+      "title": "Dig This!",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "ball-momentum"
+      ],
+      "summary": "手指挖土让球入杯，利用速度和碰撞过障",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=se.raketspel.digaround&hl=en&gl=US"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H027",
+      "reason": "单球与多球同靠挖出的坡度和开口，动量属于同一物理规则。",
+      "baseline_score": 0.105,
+      "rolling_score": 0.535,
+      "nearest": "H027",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "E",
+      "title": "Cut the Rope",
+      "mechanics": [
+        "M018"
+      ],
+      "tags": [
+        "pendulum",
+        "momentum",
+        "timing",
+        "rope-cut"
+      ],
+      "summary": "切绳改变悬挂糖果的摆动轨迹并收星",
+      "sources": [
+        "https://www.crazygames.com/game/cut-the-rope-ebx"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H018",
+      "reason": "改变绳约束，未开挖地形。只与 M018 脱离时机相邻，缺少主动重挂。",
+      "baseline_score": 0.501,
+      "rolling_score": 0.501,
+      "nearest": "H018",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "E",
+      "title": "Flow Well",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "refill",
+        "rotate"
+      ],
+      "summary": "手挖沙路送水给花，可回填和转动盘面",
+      "sources": [
+        "https://www.crazygames.com/game/flow-well"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H027",
+      "reason": "允许回填与转盘，能先蓄住一支再改重力分流。CrazyGames 已经有这个解法。",
+      "baseline_score": 0.11,
+      "rolling_score": 0.72,
+      "nearest": "H027",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "F",
+      "title": "Ballz",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall",
+        "ball-growth"
+      ],
+      "summary": "瞄准一次连续发球，沿反射路径逐次削砖，收球增发，每轮砖墙逼近底线",
+      "sources": [
+        "https://apps.apple.com/us/app/ballz/id1139609950",
+        "https://play.google.com/store/apps/details?id=com.ketchapp.ballz&hl=en&gl=US",
+        "https://appget.com/appli/view/69355/"
+      ],
+      "decision": "ACCEPT_NEW",
+      "hit_id": "H028",
+      "reason": "M015 一球耗钉并主动补盘。这里同角连发，前球破砖改变后球轨道，增发跨轮继承，砖线逼近。",
+      "baseline_score": 0.125,
+      "rolling_score": 0.133,
+      "nearest": "H027",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "F",
+      "title": "Chain Cube 2048: Number Merge",
+      "mechanics": [
+        "M007"
+      ],
+      "tags": [
+        "physics-merge",
+        "drop-aim",
+        "pair-upgrade",
+        "chain-reaction",
+        "launch"
+      ],
+      "summary": "发射数字方块使同值碰撞升级，追求连续翻倍",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H007",
+      "reason": "发射入场让切入角与前排遮挡影响能否撞到后排同值块。仍按同阶接触合大。",
+      "baseline_score": 0.72,
+      "rolling_score": 0.72,
+      "nearest": "H007",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "F",
+      "title": "Bricks Breaker Quest",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall"
+      ],
+      "summary": "定角打出球串，清完砖且不许落底",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=com.mobirix.swipebrick2&hl=en&gl=US",
+        "https://www.youtube.com/playables/UgkxOzkpRWrwXM0__XRsh-t8n3mPLmQFv6w-?hl=en"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H028",
+      "reason": "改为逐关清场，未发现独立弹道资源。",
+      "baseline_score": 0.129,
+      "rolling_score": 0.72,
+      "nearest": "H028",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "F",
+      "title": "holedown",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "shot-budget",
+        "fixed-block"
+      ],
+      "summary": "有限发数向下破块，遇到固定块，收晶升级继续深挖",
+      "sources": [
+        "https://store.steampowered.com/app/1268370/holedown/"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H028",
+      "reason": "以下钻深度和限发替换压底，锚固块改变优先瞄准点，水晶可在初始球数和发数间投资。",
+      "baseline_score": 0.133,
+      "rolling_score": 0.5,
+      "nearest": "H028",
+      "machine_verdict": "MERGE_VARIANT"
+    },
+    {
+      "branch": "F",
+      "title": "Slice Master",
+      "mechanics": [
+        "tap-flip"
+      ],
+      "tags": [
+        "timing",
+        "obstacle-course",
+        "slice",
+        "air-flip"
+      ],
+      "summary": "点按腾空旋刀切物，避开尖刺",
+      "sources": [
+        "https://poki.com/en/g/slice-master"
+      ],
+      "decision": "REJECT",
+      "hit_id": null,
+      "reason": "短促切割可借鉴，缺少球列、耐久墙或碰撞合大。独立动作方向，按本轮范围排除。",
+      "baseline_score": 0.132,
+      "rolling_score": 0.163,
+      "nearest": "H026",
+      "machine_verdict": "ACCEPT_NEW"
+    },
+    {
+      "branch": "复核",
+      "title": "Moving Day · Xaplore",
+      "mechanics": [
+        "M005"
+      ],
+      "tags": [
+        "shake",
+        "occlusion",
+        "triple-match",
+        "limited-slots",
+        "packing-order"
+      ],
+      "summary": "翻堆点露出的物件，七格中集三入箱，重物后放会压坏易碎品",
+      "sources": [
+        "https://xaplore.itch.io/moving-day"
+      ],
+      "decision": "MERGE_VARIANT",
+      "hit_id": "H005",
+      "reason": "作者页明确可摇堆、限槽集三和按开箱次序装货。易碎品怕后放重物，改变找第三件的优先级。itch.io 有同核。",
+      "baseline_score": 0.72,
+      "rolling_score": 0.72,
+      "nearest": "H005",
+      "machine_verdict": "REJECT"
+    },
+    {
+      "branch": "A",
+      "title": "Color Hexa Sort Puzzle Game",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "stack-transfer",
+        "threshold-clear",
+        "color-match"
+      ],
+      "summary": "六边形空位落栈，相邻同色自动合并，到量清栈，过关解锁建筑",
+      "sources": [
+        "https://play.google.com/store/apps/details?hl=en&id=sort.hexagon.stack.match.color"
+      ],
+      "decision": "REJECT",
+      "hit_id": "H023",
+      "reason": "商店显示 1M+ 下载。建造是关后奖励，没有改变落位与迁移。",
+      "baseline_score": 0.178,
+      "rolling_score": 0.72,
+      "nearest": "H023",
+      "machine_verdict": "REJECT"
+    }
+  ],
+  "base_commit": "c0b3c11b98cd4c53d03f4f0ec81edca3c375c4b0",
+  "checked_at": "2026-12-29",
+  "catalog": "library/reports/2026-12-29_portfolio_evidence/catalog.json",
+  "dedup_log": "library/reports/2026-12-29_portfolio_evidence/dedup.json",
+  "provenance": "可点图放大，图注直达来源。商店榜与国内榜取 12 月 29 日。Playables Radar 统计截至 12 月 28 日，均为累计启动，不能当作用户或留存。完整原站及限制截图见矩阵。",
+  "competitive_images": [
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/apple.jpg",
+      "url": "https://apps.apple.com/us/iphone/charts/6014",
+      "caption": "美国 iPhone 游戏免费榜 · Sort Streak 第 3"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/gp.jpg",
+      "url": "https://play.google.com/store/games?hl=en&gl=US",
+      "caption": "Google Play 美国免费榜 · 同作第 7"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/gpg.jpg",
+      "url": "https://play.google.com/store/games?hl=en&gl=US",
+      "caption": "Google Play 美国畅销榜 · Gossip Harbor 第 3"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/wechatplay.jpg",
+      "url": "https://gamehot.makegame.store/en/minigames?platform=wechat&chart=play",
+      "caption": "微信畅玩榜 · 抓大鹅第 4"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/douyinpopular.jpg",
+      "url": "https://gamehot.makegame.store/en/minigames?platform=douyin&chart=popular",
+      "caption": "抖音人气榜 · 抓大鹅第 4"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/moving.jpg",
+      "url": "https://xaplore.itch.io/moving-day",
+      "caption": "itch.io · Moving Day 可摇堆，有七个暂存格"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/ib2.jpg",
+      "url": "https://snrgames.itch.io/brew-pack-3d",
+      "caption": "itch.io · 邻盘六杯自动归箱"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/cg-flow-well.jpg",
+      "url": "https://www.crazygames.com/game/flow-well",
+      "caption": "CrazyGames · 挖沙、回填和转盘已有实例"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/pk-bacon-survivor.jpg",
+      "url": "https://poki.com/en/g/bacon-survivor",
+      "caption": "Poki · 展开说明可见拾经验解锁技能"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/pk-99-balls.jpg",
+      "url": "https://poki.com/en/g/99-balls",
+      "caption": "Poki · 数字耐久和压底已存在"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/yt-dig-to-dog.jpg",
+      "url": "https://playablesradar.com/game/dig-to-dog",
+      "caption": "YouTube · Dig to Dog 约 420 万次启动"
+    },
+    {
+      "path": "library/reports/2026-12-29_portfolio_evidence/migrate.jpg",
+      "url": "https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime",
+      "caption": "TikTok · HTML 迁移时间表"
+    }
+  ]
+}

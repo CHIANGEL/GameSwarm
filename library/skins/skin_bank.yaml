@@ -200,3 +200,63 @@ skins:
     replaces: 炮口、兵流、倍门和据点
     why_it_works: M022 把发射改作放车，转向时旧车仍走旧轨。车壳只需实例化一套，站台缺口和蒸汽柱高度显示哪路急需支援。
     palette: "#182F4C #D9883D #F5CB6C #E6F0FB #DE526D"
+
+  - id: S022
+    slug: pinwheel-parade
+    name: 彩扣游行 (Pinwheel Parade)
+    target_market: global
+    visual_style: 海蓝广场上，果红星扣、亮黄圆扣和紫色菱扣落进六孔鼓盒，金色细边标出最后一枚缺口
+    audio_vibe: 木扣落孔、鼓面绷紧、盖章脆响
+    replaces: 杂物堆、托盘和订单
+    why_it_works: M005 翻出三枚同形扣，M024 把两组装成一鼓。Canvas 复用三种轮廓和印纹，缩小或去色仍能认出目标。
+    palette: "#2354BA #FF4458 #FFDA32 #9D51FF #FFF6D6"
+
+  - id: S023
+    slug: sunny-fossil-bay
+    name: 晴湾化石岛 (Sunny Fossil Bay)
+    target_market: global
+    visual_style: 金黄断崖、天蓝海床和红珊瑚。小翼龙张开紫色圆兜接条纹琥珀，缺口有白色浪纹
+    audio_vibe: 砂砾摩擦、琥珀落兜、翅膜扑动
+    replaces: 沙土、滚珠和吞取口
+    why_it_works: M027 沙壁用双层色带遮罩，M017 的张口半径和碰撞半径一致。亮色琥珀的轨迹能提示哪处在漏。
+    palette: "#FFB82E #168CFF #F54653 #6939DA #FFF2BE"
+
+  - id: S024
+    slug: windup-camp
+    name: 发条露营队 (Windup Camp)
+    target_market: global
+    visual_style: 矢车菊蓝帐篷、橘红弹簧、柠黄齿轮和白色缝边。可联动的装备露出同形接口
+    audio_vibe: 棘轮上弦、插扣咔哒、篝火噼啪
+    replaces: 背包、增幅骰与防线
+    why_it_works: M006 配装和 M016 增幅共用接口。齿轮转速和扇叶跨度展示战力，圆环、矩形与少量扇形就能画。
+    palette: "#2448D4 #FF612E #FFDC26 #FCFAE4 #74C833"
+
+  - id: S025
+    slug: daystar-gliders
+    name: 追日滑翔团 (Daystar Gliders)
+    target_market: global
+    visual_style: 蓝紫高空衬着亮橙幼狮滑翔员，金色航标、粉红泡泡怪和白色翼尖，攻击圈用断线区分
+    audio_vibe: 短促风鸣、拾星叮响、伞翼弹开
+    replaces: 怪潮、经验晶石与摆锚
+    why_it_works: M025 收星时一排尾迹由暗变亮，M018 锚点伸出白绳显示切向出口。用局部图集与程序弧线保持角色轮廓清楚。
+    palette: "#4032B5 #FF7C19 #FFDB26 #FC4799 #FFFBE4"
+
+  - id: S026
+    slug: kite-harbor
+    name: 风筝港 (Kite Harbor)
+    target_market: global
+    visual_style: 青蓝晴空下，钴蓝鱼旗与朱红鸟旗沿金线起飞，白色卷线柱以高低帽区分压线次序
+    audio_vibe: 竹哨、卷筒换档、旗阵齐响
+    replaces: 兵流、锚点、倍率门与据点
+    why_it_works: M026 移端拆开航路，M022 已出发风筝沿旧线飞。用折线网格、重复菱形和旗尾朝向显示时差。
+    palette: "#39B7FF #1837B8 #FF383E #FFD136 #FFFAEA"
+
+  - id: S027
+    slug: jelly-jukebox
+    name: 果冻唱机 (Jelly Jukebox)
+    target_market: global
+    visual_style: 宝蓝唱机盘、亮粉果冻键、橙黄弹珠和白色星形回弹钉，砖体用大字与分瓣刻度双编码
+    audio_vibe: 橡胶回弹、薄壳破裂、弹珠落槽
+    replaces: 数字砖、球列与刷新点
+    why_it_works: M028 逐击让琴键变薄，M015 补盘时钉从空心变实心。Canvas 圆角矩形配缩放曲线，密集反弹时避免闪白。
+    palette: "#273DAE #FF489C #FF9C15 #FFED56 #FFFCED"

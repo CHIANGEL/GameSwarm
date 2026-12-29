@@ -1,0 +1,24 @@
+id: M026
+slug: endpoint-untangle
+name: 绳端换位与交叉消解
+role: spatial_untangle
+source_hits:
+- H026
+core_rule: 移动允许操作的绳端至合法空锚，保持连接并更新沿绳的交叉与上下顺序。解脱的绳退出。若移动制造新交叉，后续还得再解。
+dopamine_triggers:
+- 紧绳松开
+- 交叉消失
+- 整束抽离
+tension_levers:
+- 空位位置
+- 上下遮挡
+- 限步挑战
+combinatorial_hooks:
+  can_be_input_for:
+  - M022 (绳端决定后续队列的路线)
+  can_be_combined_with:
+  - M004 (抽出整绳才释放板上相应支点)
+h5_implementation_notes:
+  renderer: Canvas 2D / polyline crossings
+  solver_friendly: true
+  notes: 离线简版用锚点占位、折线和有序交叉对模拟合法移端，共端不算交叉。只对离散版做 BFS，随机构造后反解。弹性样条仅作表现，任意三维绳结不在此解法内。

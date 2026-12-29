@@ -156,7 +156,7 @@ def render_dedup(run: Dict, out_path: str, hits: List[Dict]) -> str:
     for hid in run.get("accepted_hits", []):
         score = run.get("accepted_scores", {}).get(hid)
         rows.append((titles.get(hid, hid), "新收录", hid, f"{score:.3f}" if score is not None else "—"))
-    for key, label in [("merged_variants", "合并变体"), ("rejected", "重复拦截"), ("screened", "观察，暂缓")]:
+    for key, label in [("merged_variants", "合并变体"), ("rejected", "拦截"), ("screened", "观察，暂缓")]:
         for item in run.get(key, []):
             rows.append((item["title"], label, item.get("hit_id") or "—", f'{item["score"]:.3f}'))
     audit = load_json(os.path.join(ROOT_DIR, run.get("dedup_log", "")), {})
@@ -232,7 +232,10 @@ def build_html(out_path: str) -> str:
         candidates = {c["id"]: c for c in backlog["candidates"]}
         backlog = {"candidates": [candidates[cid] for cid in run["backlog_candidates"]],
                    "top_recommendation": focus.get("recommendation", {})}
-        opportunities = [o for o in opportunities if set(o["mechanics"]).intersection(run["new_mechanics"])]
+        if "opportunity_ranks" in focus:
+            opportunities = [o for o in opportunities if o["rank"] in focus["opportunity_ranks"]]
+        else:
+            opportunities = [o for o in opportunities if set(o["mechanics"]).intersection(run["new_mechanics"])]
     platforms = landscape.get(
         "target_platforms",
         ["crazygames", "poki", "itch", "youtube_playables", "tiktok_mini_games"],
@@ -274,6 +277,11 @@ def build_html(out_path: str) -> str:
             examples = " · ".join(cell.get("top_existing_examples", []))
             tip = note.split(" [")[0] or "暂无记录"
             subject = f"{mid} · {platform_labels.get(p, p)} · {label_cn}"
+            proof_links = "".join(
+                f'<a href="{html.escape(rel_from_report(path, out_path))}" target="_blank" rel="noopener">'
+                f'证据截图 {i} ↗</a>'
+                for i, path in enumerate(cell.get("evidence_screenshots", []), 1)
+            )
             cells.append(
                 f'<td class="sat-cell {cls}"><button class="evidence" title="{html.escape(tip)}" '
                 f'aria-label="{html.escape(subject)}，查看依据" aria-haspopup="dialog">'
@@ -281,11 +289,13 @@ def build_html(out_path: str) -> str:
                 f'<span class="sat-sub">{html.escape(examples or ("低置信 · 待复核" if "低置信" in note else "未见同构样本"))}</span></button>'
                 f'<template><div class="proof"><h3>{html.escape(subject)}</h3>'
                 f'<strong>{html.escape(m.get("name", ""))}</strong><p>{html.escape(examples)}</p>'
-                f'<div>{evidence_html(note)}</div></div></template></td>'
+                f'<div>{evidence_html(note)}</div>{proof_links}</div></template></td>'
             )
+        fit = focus.get("matrix_notes", {}).get(mid, "")
+        fit_html = f'<div class="matrix-note">{html.escape(fit)}</div>' if fit else ""
         heatmap_rows.append(
             f'<tr id="{html.escape(mid)}">'
-            f'<td class="mech-col"><strong>{html.escape(mid)}</strong><div class="mech-name">{html.escape(m.get("name", ""))}</div></td>'
+            f'<td class="mech-col"><strong>{html.escape(mid)}</strong><div class="mech-name">{html.escape(m.get("name", ""))}</div>{fit_html}</td>'
             f'{"".join(cells)}'
             f'<td class="ws-score"><strong>{ws_count}/{len(set(platforms) - excluded)}</strong></td>'
             f"</tr>"
@@ -534,8 +544,9 @@ def build_html(out_path: str) -> str:
     th {{ background: var(--surface2); color: var(--muted); font-weight: 600; white-space: nowrap; }}
     .mech-col, #whitespace th:first-child {{ width: 190px; min-width: 160px; position: sticky; left: 0; background: var(--surface2); }}
     .mech-name {{ color: var(--muted); font-size: 0.8rem; }}
+    .matrix-note {{ color: var(--accent); font-size: .78rem; margin-top: 4px; }}
     .sat-cell {{ width: 16%; min-width: 142px; padding: 0; }}
-    .evidence {{ display: block; padding: 10px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }}
+    .evidence {{ display: block; padding: 10px; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }}
     .evidence:hover, .evidence:focus-visible {{ background: var(--surface2); }}
     .sat-pill::after {{ content: " ＋"; }}
     .proof {{ width: min(480px, 82vw); font-size: .95rem; line-height: 1.75; padding: 16px; }}
@@ -550,6 +561,7 @@ def build_html(out_path: str) -> str:
     .ws-score {{ text-align: center; color: var(--green); font-size: 0.95rem; }}
     /* Opp cards */
     .opp-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-bottom: 20px; }}
+    @media (min-width: 1000px) {{ .opp-grid:has(> :nth-child(6):last-child) {{ grid-template-columns: repeat(3, 1fr); }} }}
     .opp-card {{ display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }}
     .opp-card .trap {{ margin-top: auto; color: #f5d192; }}
     .opp-head {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }}
@@ -616,7 +628,7 @@ def build_html(out_path: str) -> str:
     @media (max-width: 640px) {{
       .wrap {{ padding: 16px 12px 50px; }}
       .audit {{ padding: 14px; }}
-      h1 {{ font-size: clamp(1rem, 5vw, 1.4rem); }}
+      h1 {{ font-size: clamp(1rem, 5vw, 1.4rem); text-wrap: balance; }}
       nav {{ gap: 8px 12px; font-size: .78rem; }}
       .lead h2 {{ text-wrap: balance; }}
       h2, .audit h2 {{ font-size: 1.18rem; }}
@@ -660,7 +672,7 @@ def build_html(out_path: str) -> str:
       <div class="opp-grid">
         {"".join(ws_cards) if ws_cards else '<div class="opp-card"><h3>等待平台空缺数据填充</h3><p>运行平台空缺侦察后将在此展示高价值切入点。</p></div>'}
       </div>
-      <h2>平台空缺矩阵</h2>
+      <h2>{html.escape(focus.get("matrix_title", "平台空缺矩阵"))}</h2>
       <p class="sec-note">点格子查看证据与原站。绿色表示样本中未核实完整机制，黄色表示已有少量作品或近邻，红色表示相近玩法反复出现。票数、启动量和下载档各自独立。</p>
       <p class="sec-note">{html.escape(sampling_note)}</p>
       <div class="table-wrap">
@@ -681,7 +693,7 @@ def build_html(out_path: str) -> str:
 
     <section id="hits">
       <h2>实机与视频</h2>
-      {f'<p class="sec-note">本轮新增 {len(hits)} 档，另有 {len(variant_cards)} 组合并变体。试玩版本见按钮，商店截图与网页原型可能不同。</p>' if variant_cards else ''}
+      {f'<p class="sec-note">本轮新增 {len(hits)} 档，合并 {len(run["merged_variants"])} 项变体，其中 {len(variant_cards)} 项另附图组。试玩版本见按钮，商店截图与网页原型可能不同。</p>' if variant_cards else ''}
       <p class="sec-note">点图放大。视频与原站需联网，页内播放受限时请点“演示原片”。图片仅供调研，商店版本与玩法变体的差异见各图来源。</p>
       <div class="filters" {'style="display:none"' if focus else ''}>
         <button class="filter-btn active" data-filter="all">全部 ({len(hits)})</button>

@@ -1,0 +1,24 @@
+id: M028
+slug: volley-bricks
+name: 定角球列与逐击破砖
+role: volley_pressure
+source_hits:
+- H028
+core_rule: 每轮锁定方向，连续发出一列弹球，每次有效碰撞削减砖的剩余耐久，归零立即移砖。尾球回收后砖阵压近，沿途收集的加球奖励扩大下一轮球列。
+dopamine_triggers:
+- 一线变球雨
+- 背侧连击
+- 破砖开窗
+tension_levers:
+- 高耐久压底
+- 反弹角偏差
+- 尾球等待
+combinatorial_hooks:
+  can_be_input_for:
+  - M015 (尾球前命中补盘钉才恢复下一轮侧壁)
+  can_be_combined_with:
+  - M006 (战前配装改变发球顺序)
+h5_implementation_notes:
+  renderer: Canvas 2D / swept circles
+  solver_friendly: false
+  notes: 按时间戳出球，格网筛选扫掠圆与扩张砖面交点，同刻按编号结算并立即移除碎砖。平行死弹需可加速回收。对角度微扰和 30/60/120 Hz 输入回放比较伤害与轮次。

@@ -1,0 +1,24 @@
+id: M024
+slug: tray-consolidation
+name: 邻盘分杯与满盒出货
+role: capacity_sort
+source_hits:
+- H024
+core_rule: 每个托盘有容量和各类物件计数。摆盘建立邻接，同类向有余位的盘归并，供盘可留下其他颜色。整盘单色满额后退场，符合订单才推进对应目标。
+dopamine_triggers:
+- 跨盘跳杯
+- 满盒扣盖
+- 连续交单
+tension_levers:
+- 半盒占桌
+- 两盒争杯
+- 关键色缺一件
+combinatorial_hooks:
+  can_be_input_for:
+  - M006 (整盒解锁对应装备模组)
+  can_be_combined_with:
+  - M005 (翻找到的三件作为半盒补给)
+h5_implementation_notes:
+  renderer: Canvas 2D / tray counters
+  solver_friendly: true
+  notes: 用颜色计数和空位表枚举合法转移，先满盒，再按落位和稳定编号决胜。禁止帧间反复搬移，记录待发货、已交单和余杯三本计数，随机检查每色守恒和无处落盘。

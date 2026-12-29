@@ -34,4 +34,4 @@ M005 允许主动重排遮挡，任何同类三件都能结算。H004 必须解�
 
 ## Notable Variants
 
-本轮无新增变体。
+- [Moving Day · Xaplore](https://xaplore.itch.io/moving-day)　翻堆点露出的物件，七格中集三入箱，重物后放会压坏易碎品。作者页明确可摇堆、限槽集三和按开箱次序装货。易碎品怕后放重物，改变找第三件的优先级。itch.io 有同核。 [作者封面](../media/H005/moving-day-cover.png) · [作者图 · 顶层取物与七个暂存格](../media/H005/moving-day-1.jpg) · [作者图 · 车库关遮挡、箱型和摇堆按钮](../media/H005/moving-day-2.jpg)

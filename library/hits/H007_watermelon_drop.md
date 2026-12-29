@@ -35,3 +35,5 @@ M007 的关键是连续空间中的接触。H006 的合并由玩家选择，落�
 ## Notable Variants
 
 - [Suika Game Planet](https://store.steampowered.com/app/4650440/Suika_Game_Planet/) 在球面四周找缝投放，连续进化时要赶在光环走完前续接，短时飞离后回落可以续局。角度和容错窗口改变出手时机，合成条件保持不变。
+
+- [Chain Cube 2048: Number Merge](https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US)　发射数字方块使同值碰撞升级，追求连续翻倍。发射入场让切入角与前排遮挡影响能否撞到后排同值块。仍按同阶接触合大。 [商店图标](../media/H007/chain-cube-cover.webp) · [商店图 · 前排阻挡后方目标](../media/H007/chain-cube-1.webp) · [商店图 · 锥桶使可用入射线路收窄](../media/H007/chain-cube-2.webp)

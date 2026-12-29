@@ -1,0 +1,51 @@
+{
+  "utc": "2026-12-29T04:22:44.182Z",
+  "file": "library/reports/2026-12-29_scout_portfolio_expansion.html",
+  "sha256": "e348e0972b706b1ae74171b6965756c1a43817377fac5db3d4387e13bb56432e",
+  "method": "加载 file:// 报告，联网播放不属静态验图。逐一解码、开关图像和矩阵弹窗，加载弹窗链接的证据图，核对本地文件、锚点、宽度和脚本错误。桌面鼠标，手机触控。",
+  "views": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 1000,
+      "images": 38,
+      "broken_images": [],
+      "rows": 28,
+      "evidence_cells": 140,
+      "candidate_rows": 33,
+      "gallery": 8,
+      "skins": 6,
+      "directions": 7,
+      "viewport_overflow": 0,
+      "duplicate_ids": [],
+      "opened_cells": 140,
+      "proof_images": 37,
+      "missing_local_links": [],
+      "https_links": 357,
+      "gallery_zoomed": 38,
+      "errors": []
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "images": 38,
+      "broken_images": [],
+      "rows": 28,
+      "evidence_cells": 140,
+      "candidate_rows": 33,
+      "gallery": 8,
+      "skins": 6,
+      "directions": 7,
+      "viewport_overflow": 0,
+      "duplicate_ids": [],
+      "opened_cells": 140,
+      "proof_images": 37,
+      "missing_local_links": [],
+      "https_links": 357,
+      "gallery_zoomed": 38,
+      "errors": []
+    }
+  ],
+  "version": "131.0.6778.33"
+}

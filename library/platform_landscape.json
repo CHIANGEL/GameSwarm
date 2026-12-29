@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "target_platforms": [
     "crazygames",
     "poki",
@@ -184,9 +184,17 @@
         "evidence_note": "Tiles Master 有顶层取牌与限位集三，Market Sort 以货架移物排序。均未见主动翻动整堆来改写可见集合。 [叠牌](https://poki.com/en/g/tiles-master) [货架](https://poki.com/en/g/market-sort)"
       },
       "itch": {
-        "saturation": "WHITE_SPACE",
-        "top_existing_examples": [],
-        "evidence_note": "Matchapalooza 的七槽托盘和顶层取物最接近。Picnic Pile 也能点外露食物，属下载版旁证，两作说明未列自由翻堆。 [浏览器](https://cluebell.itch.io/matchapalooza) [下载版](https://crystllabs.itch.io/picnicpile)"
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Moving Day · Xaplore",
+          "Matchapalooza（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "原先仅见七槽集三。补查 Moving Day 作者页明确列出顶层取物、七格凑三、每房可摇堆数次，手机摇动或按 S。另有限定开箱和易碎品。下调一票。 [原站](https://xaplore.itch.io/moving-day) [对照1](https://cluebell.itch.io/matchapalooza)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/moving.jpg"
+        ],
+        "checked_at": "2026-12-29"
       },
       "youtube_playables": {
         "saturation": "WHITE_SPACE",
@@ -906,6 +914,418 @@
         "confidence": "low",
         "evidence_note": "低置信，200 项日榜第 129 位 Times Two Runner。Runner 类别和名字不足以认定有后置炮台。 仅观察题材，空缺不加分。2026-08-28 停收 H5，09-09 线上 HTML 版退役，勿直投。 [公开榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [样本](https://gamehot.makegame.store/en/minigames/tiktok/mgebai8klfkyei23) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)"
       }
+    },
+    "M023": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Hexa Sort",
+          "Hexa Stack"
+        ],
+        "confidence": "high",
+        "evidence_note": "已有两款明确的自动并栈。前者有 41,503 票，后者说明清顶露色再连锁。复刻风险高。 [原站](https://www.crazygames.com/game/hexa-sort) [对照1](https://www.crazygames.com/game/hexa-stack)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/cg-hexa-sort.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Hexellent",
+          "Bee Sort by Sam"
+        ],
+        "confidence": "high",
+        "evidence_note": "Hexellent 选位叠色连消，50,078 票。Bee Sort 也拖蜂巢叠色，拼画为局外奖励。 [原站](https://poki.com/en/g/hexellent) [对照1](https://poki.com/en/g/bee-sort-by-sam)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/pk-hexellent.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Hexa Stack",
+          "Hexa Sort: Stack & Merge",
+          "Hexa Sort 3D"
+        ],
+        "confidence": "high",
+        "evidence_note": "三个 HTML5 作者页都写邻色归并。前两作明确十片阈值，首作还写明清顶露色并累乘。 [原站](https://handygames-studio.itch.io/hexa-stack) [对照1](https://piyushkalra.itch.io/hexa-sort) [对照2](https://zylostechsolutions.itch.io/hexa-sort-3d-color-stack-jam)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/ia2.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Hexa Stack Sorting ASMR",
+          "Hexa Sort · Play Land",
+          "Hexa Sort 3D FRVR"
+        ],
+        "confidence": "medium",
+        "evidence_note": "首作约 210 万次启动，叠色清盘已有多家。未逐款证实阈值相同。 启动量取 Radar 12 月 28 日快照，原站有限区或登录提示。 [YouTube](https://www.youtube.com/playables/UgkxqzjSpveQv8X7PR2-Sd4xh2wZnNPUIJtp?hl=en) [Radar2](https://playablesradar.com/game/hexa-stack-sorting-asmr) [Radar3](https://playablesradar.com/game/hexa-sort-play-land) [Radar4](https://playablesradar.com/game/hexa-sort-3d-frvr)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/yt-hexa-stack-sorting-asmr.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/youtube-hexa-stack-sorting-asmr.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 29 日公开日榜 200 项。未见标题明确指向六角翻叠，Merge Six 不能证明叠顶。 不加分。8 月 28 日停收 H5，9 月 9 日线上 HTML 版退役，勿直投。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/tktop.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/migrate.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      }
+    },
+    "M024": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Cake Sort Puzzle 3D",
+          "Coffee Match: Block Puzzle（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "已有摆盘补圆消盘。后者限时滑托盘配杯，不能仅凭咖啡题材认定邻盘互吸。 [原站](https://www.crazygames.com/game/cake-sort-puzzle-3d) [对照1](https://www.crazygames.com/game/coffee-match-block-puzzle)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/cg-cake-sort-puzzle-3d.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Market Sort（近邻）",
+          "Merge Cakes（近邻）",
+          "Pack a bag（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "前者逐件挪上同类货架，另有两两升级和按外形装包。未核到整盘落位后按邻盘余量分杯、满盒退场。Customer Sort 说明过短，仍有漏检可能。 [原站](https://poki.com/en/g/market-sort) [对照1](https://poki.com/en/g/merge-cakes) [对照2](https://poki.com/en/g/pack-a-bag) [对照3](https://poki.com/en/g/customer-sort)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/pk-market-sort.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Barista Tray: Coffee Pack 3D"
+        ],
+        "confidence": "high",
+        "evidence_note": "HTML5 作者页明确写落盘、同类自动跳杯、六件成盒及多盘连消。另一个 Coffee Pack 仅 Android 下载，排除。 [原站](https://snrgames.itch.io/brew-pack-3d) [对照1](https://shivanagouda-l.itch.io/coffee-pack)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/ib2.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Cake Sort: Color Puzzle Game",
+          "Coffee Match（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "约 340 万次启动的蛋糕拼盘已验证题材。配杯作只说明限时归盘，不能推定同一邻接算法。 启动量取 Radar 12 月 28 日快照，原站有限区或登录提示。 [YouTube](https://www.youtube.com/playables/UgkxLw3iH-BTCWSOxlDhNgrRswAkXcZIa8pb?hl=en) [Radar2](https://playablesradar.com/game/cake-sort-color-puzzle-game) [Radar3](https://playablesradar.com/game/coffee-match-block-puzzle)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/yt-cake-sort-color-puzzle-game.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/youtube-cake-sort-color-puzzle-game.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Ammo Pack（仅词面）"
+        ],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 29 日公开日榜 200 项。第 25 名 Ammo Pack 没有邻盘跳杯证据。 不加分。8 月 28 日停收 H5，9 月 9 日线上 HTML 版退役，勿直投。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/tk25.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/migrate.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      }
+    },
+    "M025": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Marine Survivors",
+          "Vampire Pixel Survivors",
+          "Endless Waves Survival"
+        ],
+        "confidence": "high",
+        "evidence_note": "拾经验配武器、环绕尸潮与连续波次选技均已有供给。第三作含商店。 [原站](https://www.crazygames.com/game/marine-survivors) [对照1](https://www.crazygames.com/game/vampire-pixel-survivors) [对照2](https://www.crazygames.com/game/endless-waves-survival)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/cg-marine-survivors.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Bacon Survivor",
+          "Limited Survive（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "Bacon 的短简介与长文冲突。按展开说明和操控表，摇杆走位打怪收经验，16,318 票。另有计时波次、金币买技能。完整武器配方需再验。 [原站](https://poki.com/en/g/bacon-survivor) [对照1](https://poki.com/en/g/limited-survive)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/pk-bacon-survivor.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Vampire Survivors · poncle",
+          "Bullet Heaven 标签"
+        ],
+        "confidence": "high",
+        "evidence_note": "作者直接提供可触控单关网页。HTML5 标签页显示 1,000 项，定义包含移位和自动火力。标签数不代表都能组合进化。 [原站](https://poncle.itch.io/vampire-survivors) [对照1](https://itch.io/games/html5/tag-bullet-heaven)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/ic.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/itch.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Samurai Survival IO",
+          "Hexwood: Magic Survivors",
+          "Slime Survivors"
+        ],
+        "confidence": "medium",
+        "evidence_note": "首作约 52.4 万次启动，明述升级选技抗波次。另有成长选魔法和单指对千怪，按家族密度评估。 启动量取 Radar 12 月 28 日快照，原站有限区或登录提示。 [YouTube](https://www.youtube.com/playables/UgkxsHN0mqp9rERiZ842whn0rPMQeSTOQ9zf?hl=en) [Radar2](https://playablesradar.com/game/samurai-survival-io) [Radar3](https://playablesradar.com/game/hexwood-magic-survivors) [Radar4](https://playablesradar.com/game/slime-survivors)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/yt-samurai-survival-io.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/youtube-samurai-survival-io.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Horde Hold（仅词面）"
+        ],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 29 日公开日榜 200 项。第 7 名 Horde Hold 与第 10 名 Real War - Survival 只作怪潮题材信号。 不加分。8 月 28 日停收 H5，9 月 9 日线上 HTML 版退役，勿直投。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/tk.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/migrate.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      }
+    },
+    "M026": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Twisted Tangle",
+          "Tangle Master"
+        ],
+        "confidence": "high",
+        "evidence_note": "固定销、钥匙锁和限步拖绳都已有实例。不能靠线材质或加一把锁区分。 [原站](https://www.crazygames.com/game/twisted-tangle-nmt) [对照1](https://www.crazygames.com/game/tangle-master)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/cg-twisted-tangle-nmt.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Yarn Untangle",
+          "World of Yarn（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "Yarn Untangle 拖球并把交叉状态显示为三色。后者展开后是按容器选色、旋转揭层，未计为移端。 [原站](https://poki.com/en/g/yarn-untangle) [对照1](https://poki.com/en/g/world-of-yarn)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/pk-yarn-untangle.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Untangle Rope",
+          "Rope Escape"
+        ],
+        "confidence": "high",
+        "evidence_note": "两作均拖端点清除交叉。前者区分共端与交叉，并设固定锚。更多是平面去交叉，不能断言模拟真实绳结。 [原站](https://mangofunplay.itch.io/garden-rope-untangle) [对照1](https://empirefiles.itch.io/rope-escape)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/id1.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Twisted Tangle",
+          "Knot Off: Rope Puzzle"
+        ],
+        "confidence": "medium",
+        "evidence_note": "Rollic 作品约 360 万次启动，统计页提示主列表暂未显示。另有三模式绳结近邻。 启动量取 Radar 12 月 28 日快照，原站有限区或登录提示。 [YouTube](https://www.youtube.com/playables/UgkxUUIK_HoGrpuVrwu5RTAohyHdolgNW1Vm?hl=en) [Radar2](https://playablesradar.com/game/twisted-tangle) [Radar3](https://playablesradar.com/game/knot-off-rope-puzzle)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/yt-twisted-tangle.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/youtube-twisted-tangle.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 29 日公开日榜 200 项。未见名称可核实换端解结，不能把线材主题计为同核。 不加分。8 月 28 日停收 H5，9 月 9 日线上 HTML 版退役，勿直投。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/tktop.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/migrate.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      }
+    },
+    "M027": {
+      "crazygames": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Flow Well",
+          "Water the Plant（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "Flow Well 明列单指挖沙、回填和转盘浇花，2026 年 12 月已上架。另一作画实体导水，方向相反。 [原站](https://www.crazygames.com/game/flow-well) [对照1](https://www.crazygames.com/game/water-the-plant-qiv)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/cg-flow-well.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "poki": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [
+          "Dirtnap（近邻）",
+          "Sandman（近邻）",
+          "Dig Drop Deep（待核）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "沙盒能挖土放水却无定量送达。Sandman 加沙造路。挖矿页不能证明划开连续坡面送球，Dig Drop Deep 缺细则，需复查。 [原站](https://poki.com/en/g/dirtnap-sandbox) [对照1](https://poki.com/en/g/sandman) [对照2](https://poki.com/en/g/ground-digger) [对照3](https://poki.com/en/g/dig-drop-deep)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/pk-dirtnap-sandbox.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "itch": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Trickle",
+          "DigiFall（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "Trickle 手划删沙，按擦除单元扣预算，球在固定岩架滚落。DigiFall 落铁球碎块，未算手挖。 [原站](https://trickle1.itch.io/trickle) [对照1](https://izumain.itch.io/digifall)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/ie1.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "youtube_playables": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Dig to Dog",
+          "Water for Fish（近邻）"
+        ],
+        "confidence": "medium",
+        "evidence_note": "Dig to Dog 约 420 万次启动，挖路绕障送达。另有物理灌缸，未证多球配额或可变坡面。 启动量取 Radar 12 月 28 日快照，原站有限区或登录提示。 [YouTube](https://www.youtube.com/playables/UgkxuGW863fNuFOCutERJCiMa9n3ttKaiTCt?hl=en) [Radar2](https://playablesradar.com/game/dig-to-dog) [Radar3](https://playablesradar.com/game/water-for-fish)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/yt-dig-to-dog.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/youtube-dig-to-dog.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "tiktok_mini_games": {
+        "saturation": "WHITE_SPACE",
+        "top_existing_examples": [],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 29 日公开日榜 200 项。未见名称可核实挖沙导流，挖矿也不足为据。 不加分。8 月 28 日停收 H5，9 月 9 日线上 HTML 版退役，勿直投。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/tktop.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/migrate.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      }
+    },
+    "M028": {
+      "crazygames": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Brick Bash Saga",
+          "99 Balls",
+          "Bricks Breaker"
+        ],
+        "confidence": "high",
+        "evidence_note": "首作明示一轮发多球、按耐久逐击削砖和触底失败。另有增发环和定角数字砖。 [原站](https://www.crazygames.com/game/brick-bash-saga) [对照1](https://www.crazygames.com/game/99-balls) [对照2](https://www.crazygames.com/game/bricks-breaker)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/cg-brick-bash-saga.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "poki": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "99 Balls",
+          "Brick Breaker（近邻）",
+          "Ball vs Block（近邻）"
+        ],
+        "confidence": "high",
+        "evidence_note": "99 Balls 有 17,026 票，瞄准反弹削数字并防压底。挡板保球和单球穿隧道不作多球直证。 [原站](https://poki.com/en/g/99-balls) [对照1](https://poki.com/en/g/brick-breaker) [对照2](https://poki.com/en/g/ball-vs-block)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/pk-99-balls.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "itch": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Volley Bricks",
+          "Salvo Bricks",
+          "Balls vs Bricks"
+        ],
+        "confidence": "high",
+        "evidence_note": "同角连发、逐轮下移和加球均可查。Salvo 已做三选一卡，简单加卡撞车。 [原站](https://zane198302.itch.io/volleybricks) [对照1](https://omniai.itch.io/salvo-bricks) [对照2](https://punchify-studio.itch.io/balls-vs-bricks)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/if3.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "youtube_playables": {
+        "saturation": "SATURATED",
+        "top_existing_examples": [
+          "Bricks Breaker Quest",
+          "99 Balls 3D",
+          "Bricks And Balls Crusher"
+        ],
+        "confidence": "medium",
+        "evidence_note": "首作约 130 万次启动，定角清砖守底。另两款反映数字耐久与破砖密度，发球次序待核。 启动量取 Radar 12 月 28 日快照，原站有限区或登录提示。 [YouTube](https://www.youtube.com/playables/UgkxOzkpRWrwXM0__XRsh-t8n3mPLmQFv6w-?hl=en) [Radar2](https://playablesradar.com/game/bricks-breaker-quest) [Radar3](https://playablesradar.com/game/99-balls-3d) [Radar4](https://playablesradar.com/game/bricks-and-balls-crusher)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/yt-bricks-breaker-quest.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/youtube-bricks-breaker-quest.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      },
+      "tiktok_mini_games": {
+        "saturation": "EMERGING",
+        "top_existing_examples": [
+          "Brick Break（仅词面）"
+        ],
+        "confidence": "low",
+        "evidence_note": "低置信。12 月 29 日公开日榜 200 项。第 34 名 Brick Break 与第 131 名 Bouncing Ball Master 只提示弹球题材。 不加分。8 月 28 日停收 H5，9 月 9 日线上 HTML 版退役，勿直投。 [日榜](https://gamehot.makegame.store/en/minigames?platform=tiktok&chart=popular) [迁移公告](https://developers.tiktok.com/docs/en/migrate-from-html-to-native-runtime)",
+        "evidence_screenshots": [
+          "library/reports/2026-12-29_portfolio_evidence/tk34.jpg",
+          "library/reports/2026-12-29_portfolio_evidence/migrate.jpg"
+        ],
+        "checked_at": "2026-12-29"
+      }
     }
   },
   "top_whitespace_opportunities": [
@@ -1061,6 +1481,86 @@
       ],
       "thesis": "两站都有能被射高的门。若反射点随命中消耗，这一发抬高加数，也可能打空下一扇乘门前的反射路径。",
       "avoid_trap": "要让玩家看懂下一枪为何换道，单靠红蓝变色没有新意。"
+    },
+    {
+      "rank": 12,
+      "title": "翻堆找齐一面鼓",
+      "mechanics": [
+        "M005",
+        "M024"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ],
+      "thesis": "翻一下露出第三枚星扣，点齐三枚就跳成半盘。把它挨着另一半放，六孔全满，鼓盖扣紧，空位马上能接下一组。",
+      "avoid_trap": "Poki 的 M005、M024 都未核到完整循环。CrazyGames 有蛋糕拼盘，尚未见主动翻堆集三。itch 已有 Moving Day，必须保留邻盘分配的取舍。"
+    },
+    {
+      "rank": 13,
+      "title": "先掏弯道再放洪流",
+      "mechanics": [
+        "M027",
+        "M017"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "一划放出三颗琥珀喂大翼龙的接球口。等圆兜撑开，再掏掉上方沙坝，一次接下整群。",
+      "avoid_trap": "Poki 的 M027 未核到送达目标，M017 有吞取近邻。CrazyGames 的 Flow Well 已支持回填转盘，单加重力切换难拉开距离。"
+    },
+    {
+      "rank": 14,
+      "title": "给营地风扇装上齿轮",
+      "mechanics": [
+        "M006",
+        "M016"
+      ],
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ],
+      "thesis": "拖入一颗太阳齿轮，邻格两台风扇一起加速。下一波前从三颗骰子里选一颗，挪盾让位给连动，或留盾承伤。",
+      "avoid_trap": "Poki 有 Elf Backpack 等装包近邻，M016 选骰增幅仍为空缺。CrazyGames 两核均有近邻，排在后面。"
+    },
+    {
+      "rank": 15,
+      "title": "抓住航标荡出包围圈",
+      "mechanics": [
+        "M025",
+        "M018"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "拖动收星，靠近航标自动挂绳，松手沿切线射出。顺路捡满经验，三选一让尾风变成清场旋翼。",
+      "avoid_trap": "Poki 已有 Bacon Survivor，摆荡也拥挤，列实验席。可验证的差异是用脱钩路径回收经验，暂未核实这一组合有规模空缺。"
+    },
+    {
+      "rank": 16,
+      "title": "挪一次线救下风筝港",
+      "mechanics": [
+        "M022",
+        "M026"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "把被压住的红线端移进空孔，蓝队新兵改走短线。已经飞出的风筝仍走旧线，必须提前为下一次碰撞分兵。",
+      "avoid_trap": "Poki 的 M022 未见完整后场兵流，Yarn Untangle 已证移端可读。CrazyGames 的 Mob Rush 已有分兵过门。"
+    },
+    {
+      "rank": 17,
+      "title": "先破砖还是先补侧钉",
+      "mechanics": [
+        "M028",
+        "M015"
+      ],
+      "target_platforms": [
+        "poki"
+      ],
+      "thesis": "拖一条瞄线，前球钻洞，后球打背面。偏半格能点亮刷新星，把下一轮的侧钉补回来，却可能漏掉眼前压底砖。",
+      "avoid_trap": "Poki 有 99 Balls，M015 主动补盘仍缺。itch 有 Salvo Bricks 的选卡，CrazyGames 多球竞品密集，避免只堆球数。"
     }
   ]
 }

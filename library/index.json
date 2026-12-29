@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "mechanics": [
     {
       "id": "M001",
@@ -285,6 +285,100 @@
       ],
       "h5_tech": "Canvas 2D / batched flow",
       "file": "library/mechanics/M022_multiplier_stream.yaml"
+    },
+    {
+      "id": "M023",
+      "slug": "top-stack-cascade",
+      "name": "顶色迁移与阈值翻叠",
+      "role": "cascade_sort",
+      "description": "每格存有序色段。落栈后只比较六邻的连续顶色，匹配则整段迁移，同色高度达到阈值时清段。新露出的颜色可在本次落子内继续触发。",
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "h5_tech": "Canvas 2D / axial grid",
+      "file": "library/mechanics/M023_top_stack_cascade.yaml"
+    },
+    {
+      "id": "M024",
+      "slug": "tray-consolidation",
+      "name": "邻盘分杯与满盒出货",
+      "role": "capacity_sort",
+      "description": "每个托盘有容量和各类物件计数。摆盘建立邻接，同类向有余位的盘归并，供盘可留下其他颜色。整盘单色满额后退场，符合订单才推进对应目标。",
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "auto-transfer",
+        "color-match",
+        "order-fulfillment"
+      ],
+      "h5_tech": "Canvas 2D / tray counters",
+      "file": "library/mechanics/M024_tray_consolidation.yaml"
+    },
+    {
+      "id": "M025",
+      "slug": "arena-auto-draft",
+      "name": "自由走位、自动攻击与拾取选技",
+      "role": "survival_build",
+      "description": "移动角色引导全向敌潮，武器按各自周期自动攻击。拾取敌人掉落提升等级，从随机选项中构筑火力。进化可附加配件、等级与宝箱条件。",
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "h5_tech": "Canvas 2D / spatial hash",
+      "file": "library/mechanics/M025_arena_auto_draft.yaml"
+    },
+    {
+      "id": "M026",
+      "slug": "endpoint-untangle",
+      "name": "绳端换位与交叉消解",
+      "role": "spatial_untangle",
+      "description": "移动允许操作的绳端至合法空锚，保持连接并更新沿绳的交叉与上下顺序。解脱的绳退出。若移动制造新交叉，后续还得再解。",
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "move-budget"
+      ],
+      "h5_tech": "Canvas 2D / polyline crossings",
+      "file": "library/mechanics/M026_endpoint_untangle.yaml"
+    },
+    {
+      "id": "M027",
+      "slug": "terrain-carve",
+      "name": "擦除地形与重力送达",
+      "role": "terrain_physics",
+      "description": "笔刷沿手势删除可挖区域，重力驱动颗粒或球沿新边界运动，固定岩架保留。抵达目标的数量单独累计，挖穿外沿会造成不可逆流失。",
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "delivery-quota"
+      ],
+      "h5_tech": "Canvas 2D / occupancy mask",
+      "file": "library/mechanics/M027_terrain_carve.yaml"
+    },
+    {
+      "id": "M028",
+      "slug": "volley-bricks",
+      "name": "定角球列与逐击破砖",
+      "role": "volley_pressure",
+      "description": "每轮锁定方向，连续发出一列弹球，每次有效碰撞削减砖的剩余耐久，归零立即移砖。尾球回收后砖阵压近，沿途收集的加球奖励扩大下一轮球列。",
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall",
+        "ball-growth"
+      ],
+      "h5_tech": "Canvas 2D / swept circles",
+      "file": "library/mechanics/M028_volley_bricks.yaml"
     }
   ],
   "hits": [
@@ -476,17 +570,40 @@
       "id": "H005",
       "slug": "catch-the-goose",
       "title": "抓大鹅",
-      "aliases": ["抓大鹅小游戏"],
-      "platforms": ["wechat", "douyin"],
+      "aliases": [
+        "抓大鹅小游戏"
+      ],
+      "platforms": [
+        "wechat",
+        "douyin"
+      ],
       "region_origin": "domestic",
       "genre": "hidden-object-triple-match",
-      "mechanics": ["M005"],
-      "tags": ["limited-slots", "triple-match", "hidden-object", "shake", "occlusion"],
+      "mechanics": [
+        "M005"
+      ],
+      "tags": [
+        "limited-slots",
+        "triple-match",
+        "hidden-object",
+        "shake",
+        "occlusion"
+      ],
       "core_loop_fingerprint": "翻动叠堆改变遮挡，点取可见物进入有限托盘，任三同物腾格，满盘无消则败",
-      "juice_hooks": ["翻出最后一件", "三件齐消腾格", "杂物堆逐渐见底"],
-      "tension_hooks": ["不成组的物件分占托盘", "翻动会重新掩埋目标", "轮廓相近难辨"],
+      "juice_hooks": [
+        "翻出最后一件",
+        "三件齐消腾格",
+        "杂物堆逐渐见底"
+      ],
+      "tension_hooks": [
+        "不成组的物件分占托盘",
+        "翻动会重新掩埋目标",
+        "轮廓相近难辨"
+      ],
       "h5_feasibility": "medium",
-      "variants": [],
+      "variants": [
+        "Moving Day · Xaplore · 作者页明确可摇堆、限槽集三和按开箱次序装货。易碎品怕后放重物，改变找第三件的优先级。itch.io 有同核。"
+      ],
       "media": {
         "cover_image": "library/media/H005/cover.jpg",
         "screenshots": [
@@ -504,7 +621,49 @@
             "label": "TapTap · 玩家青提涩实机图 1",
             "url": "https://www.taptap.cn/review/48812705"
           }
-        ]
+        ],
+        "variant_media": {
+          "Moving Day · Xaplore": {
+            "cover_image": "library/media/H005/moving-day-cover.png",
+            "screenshots": [
+              "library/media/H005/moving-day-1.jpg",
+              "library/media/H005/moving-day-2.jpg"
+            ],
+            "playable_url": "https://xaplore.itch.io/moving-day",
+            "playable_label": "itch.io · 网页试玩",
+            "sources": [
+              {
+                "label": "原站与截图出处",
+                "url": "https://xaplore.itch.io/moving-day"
+              }
+            ],
+            "image_urls": [
+              "https://img.itch.zone/aW1nLzM0MjAxMTcwLnBuZw==/original/MP0byD.png",
+              "https://img.itch.zone/aW1hZ2UvNTY1OTY1OS8zNDIwMTE4My5qcGc=/original/5lZ4RL.jpg",
+              "https://img.itch.zone/aW1hZ2UvNTY1OTY1OS8zNDIwMTE4NS5qcGc=/original/noedio.jpg"
+            ],
+            "image_provenance": [
+              {
+                "file": "library/media/H005/moving-day-cover.png",
+                "source_url": "https://img.itch.zone/aW1nLzM0MjAxMTcwLnBuZw==/original/MP0byD.png",
+                "caption": "作者封面",
+                "sha256": "a4cd5c4ef892452582cf633db95385c30676769f18a5ae4d2e59824770d5d773"
+              },
+              {
+                "file": "library/media/H005/moving-day-1.jpg",
+                "source_url": "https://img.itch.zone/aW1hZ2UvNTY1OTY1OS8zNDIwMTE4My5qcGc=/original/5lZ4RL.jpg",
+                "caption": "作者图 · 顶层取物与七个暂存格",
+                "sha256": "f704c0b6a44416d22b15afc51bc5d0e9735bb8af8904fbd02ab437290dbb7a52"
+              },
+              {
+                "file": "library/media/H005/moving-day-2.jpg",
+                "source_url": "https://img.itch.zone/aW1hZ2UvNTY1OTY1OS8zNDIwMTE4NS5qcGc=/original/noedio.jpg",
+                "caption": "作者图 · 车库关遮挡、箱型和摇堆按钮",
+                "sha256": "f69ca127bad5965d173fe12b529eda8a213a5e5063260f04121cfd21224c9f18"
+              }
+            ]
+          }
+        }
       },
       "file": "library/hits/H005_catch_the_goose.md",
       "added_at": "2026-12-27"
@@ -588,18 +747,39 @@
       "id": "H007",
       "slug": "watermelon-drop",
       "title": "Watermelon Drop",
-      "aliases": ["Watermelon Drop by yeqwep"],
-      "platforms": ["poki"],
+      "aliases": [
+        "Watermelon Drop by yeqwep"
+      ],
+      "platforms": [
+        "poki"
+      ],
       "region_origin": "overseas",
       "genre": "physics-merge",
-      "mechanics": ["M007"],
-      "tags": ["physics-merge", "drop-aim", "pair-upgrade", "overflow", "chain-reaction"],
+      "mechanics": [
+        "M007"
+      ],
+      "tags": [
+        "physics-merge",
+        "drop-aim",
+        "pair-upgrade",
+        "overflow",
+        "chain-reaction"
+      ],
       "core_loop_fingerprint": "选横向落点投放物体，同阶接触合大并滚动触发连锁，堆积越界则结束",
-      "juice_hooks": ["碰撞膨大", "滚落连锁合成", "堆顶骤降"],
-      "tension_hooks": ["异阶夹层", "斜面改变落点", "大件越过杯沿"],
+      "juice_hooks": [
+        "碰撞膨大",
+        "滚落连锁合成",
+        "堆顶骤降"
+      ],
+      "tension_hooks": [
+        "异阶夹层",
+        "斜面改变落点",
+        "大件越过杯沿"
+      ],
       "h5_feasibility": "medium",
       "variants": [
-        "Suika Game Planet（Steam）沿球面 360° 选投放角度，限时续合可延长奖励，越界后短时回落仍能继续。保留同阶碰撞合大的核心。"
+        "Suika Game Planet（Steam）沿球面 360° 选投放角度，限时续合可延长奖励，越界后短时回落仍能继续。保留同阶碰撞合大的核心。",
+        "Chain Cube 2048: Number Merge · 发射入场让切入角与前排遮挡影响能否撞到后排同值块。仍按同阶接触合大。"
       ],
       "media": {
         "cover_image": "library/media/H007/cover.jpg",
@@ -614,7 +794,50 @@
             "label": "Poki · yeqwep 原作封面与浏览器实机截屏",
             "url": "https://poki.com/en/g/watermelon-drop"
           }
-        ]
+        ],
+        "variant_media": {
+          "Chain Cube 2048: Number Merge": {
+            "cover_image": "library/media/H007/chain-cube-cover.webp",
+            "screenshots": [
+              "library/media/H007/chain-cube-1.webp",
+              "library/media/H007/chain-cube-2.webp"
+            ],
+            "playable_url": "https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US",
+            "playable_label": "Google Play · 安装",
+            "sources": [
+              {
+                "label": "原站与截图出处",
+                "url": "https://play.google.com/store/apps/details?id=com.colobolo.chainball&hl=en&gl=US"
+              }
+            ],
+            "image_urls": [
+              "https://play-lh.googleusercontent.com/40TW_fuFHrRyvXZP0sQ9ff-n3ANJ5I188ebx0_V9WmzTOu-JBnFNVC6ViJ-1aHEAUNDsswdvTg6esxxeLM6C=w480-h480-rw",
+              "https://play-lh.googleusercontent.com/NL8_CkfpEFyKfeNhz0H2A45f1uZet7JGXAZ8q0VOgMvqcFzrGt5uwTAUKAJzY5xwEnTqJaREFT3m67Rokj-QHA=w1080-h1080-rw",
+              "https://play-lh.googleusercontent.com/ugCf7xa54x9DNFzmOFVNDbTgdMBMovqWMgg1SYP3dD5seqDjINHGPzbMtVlykD4rJn_rjmyMhWIHX9nwnE4jyA=w1080-h1080-rw"
+            ],
+            "image_provenance": [
+              {
+                "file": "library/media/H007/chain-cube-cover.webp",
+                "source_url": "https://play-lh.googleusercontent.com/40TW_fuFHrRyvXZP0sQ9ff-n3ANJ5I188ebx0_V9WmzTOu-JBnFNVC6ViJ-1aHEAUNDsswdvTg6esxxeLM6C=w480-h480-rw",
+                "caption": "商店图标",
+                "sha256": "dc0a4e3c1bc87e5e8a0fb695d7617f02341607544e4d030d248206335d16965c"
+              },
+              {
+                "file": "library/media/H007/chain-cube-1.webp",
+                "source_url": "https://play-lh.googleusercontent.com/NL8_CkfpEFyKfeNhz0H2A45f1uZet7JGXAZ8q0VOgMvqcFzrGt5uwTAUKAJzY5xwEnTqJaREFT3m67Rokj-QHA=w1080-h1080-rw",
+                "caption": "商店图 · 前排阻挡后方目标",
+                "sha256": "ea7ce5173bb94eb7a709e7dd18d6c8a2772343d1977bb8aa7f5e42f8729d4c30"
+              },
+              {
+                "file": "library/media/H007/chain-cube-2.webp",
+                "source_url": "https://play-lh.googleusercontent.com/ugCf7xa54x9DNFzmOFVNDbTgdMBMovqWMgg1SYP3dD5seqDjINHGPzbMtVlykD4rJn_rjmyMhWIHX9nwnE4jyA=w1080-h1080-rw",
+                "caption": "商店图 · 锥桶使可用入射线路收窄",
+                "sha256": "badab1ab5501815b39b6232b1cbd89801e70ba36473a1a6d9310aa77800213a3"
+              }
+            ],
+            "demo_video_url": "https://www.youtube.com/watch?v=j2nrUk9v9q0"
+          }
+        }
       },
       "file": "library/hits/H007_watermelon_drop.md",
       "added_at": "2026-12-27"
@@ -1775,6 +1998,662 @@
       },
       "file": "library/hits/H022_mob_control.md",
       "added_at": "2026-12-28"
+    },
+    {
+      "id": "H023",
+      "title": "Hexa Sort",
+      "aliases": [
+        "ヘキサソート"
+      ],
+      "slug": "hexa-sort",
+      "mechanics": [
+        "M023"
+      ],
+      "tags": [
+        "grid-placement",
+        "top-color",
+        "stack-transfer",
+        "threshold-clear",
+        "chain-reaction"
+      ],
+      "core_loop_fingerprint": "落下混色叠片，相邻同色顶段自动翻叠，够数消去后新露顶色再触发，抢在满盘前腾格",
+      "juice_hooks": [
+        "成段翻片",
+        "揭色接龙",
+        "临满盘腾格"
+      ],
+      "tension_hooks": [
+        "异色埋底",
+        "桥位只剩一格",
+        "归并方向冲突"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay",
+        "crazygames"
+      ],
+      "region_origin": "overseas",
+      "genre": "hex-stack",
+      "variants": [],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H023/cover.jpg",
+        "screenshots": [
+          "library/media/H023/screen_1.jpg",
+          "library/media/H023/screen_2.jpg"
+        ],
+        "playable_url": "https://www.crazygames.com/game/hexa-sort",
+        "playable_label": "CrazyGames · Hexa Sort 网页版",
+        "demo_video_url": "https://www.youtube.com/watch?v=8F9514WmqOc",
+        "sources": [
+          {
+            "label": "App Store · 图标与原作",
+            "url": "https://apps.apple.com/us/app/hexa-sort/id6463127238"
+          },
+          {
+            "label": "Google Play · Lion Studios Plus · 1000 万+ 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.gamebrain.hexasort&hl=en&gl=US"
+          },
+          {
+            "label": "つきブログ · 两张实测原图与同色十片规则",
+            "url": "https://tsukitama-blog.com/1241/hexa-sort-pk/"
+          },
+          {
+            "label": "AppMagic · 2024 分类回顾",
+            "url": "https://appmagic.rocks/research/casual-gaming-2024"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1b/d3/a7/1bd3a760-555d-3120-830d-e85a6ad13974/Placeholder.mill/512x512bb.jpg",
+          "https://i0.wp.com/tsukitama-blog.com/wp-content/uploads/2024/09/hexasort-9.jpg?resize=563%2C1024&ssl=1",
+          "https://i0.wp.com/tsukitama-blog.com/wp-content/uploads/2024/09/hexasort.jpg?resize=473%2C1024&ssl=1"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H023/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1b/d3/a7/1bd3a760-555d-3120-830d-e85a6ad13974/Placeholder.mill/512x512bb.jpg",
+            "caption": "App Store · 原作图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "2a1ffcba6b4347dd9c6f2547406b9af0a764977f53b109ee61bc4f55d2e4543e"
+          },
+          {
+            "file": "library/media/H023/screen_1.jpg",
+            "source_url": "https://i0.wp.com/tsukitama-blog.com/wp-content/uploads/2024/09/hexasort-9.jpg?resize=563%2C1024&ssl=1",
+            "caption": "つきブログ实测，红绿叠片露出异色底层，三摞候选等待落位。",
+            "size": [
+              563,
+              1024
+            ],
+            "sha256": "f721d006d004be75374853b2f3db009c284b49e32757c34a585c80fb48f1c138"
+          },
+          {
+            "file": "library/media/H023/screen_2.jpg",
+            "source_url": "https://i0.wp.com/tsukitama-blog.com/wp-content/uploads/2024/09/hexasort.jpg?resize=473%2C1024&ssl=1",
+            "caption": "同一攻略中的拥挤残局，进度 397/400，空格和可接的顶色同时受限。",
+            "size": [
+              473,
+              1024
+            ],
+            "sha256": "9e8db1a7c73efdbe8caf6ca4c147c2c2671c7efff3cdcaf80778ed8acd099d83"
+          }
+        ],
+        "original_url": "https://apps.apple.com/us/app/hexa-sort/id6463127238",
+        "playable_kind": "web"
+      },
+      "file": "library/hits/H023_hexa_sort.md",
+      "added_at": "2026-12-29"
+    },
+    {
+      "id": "H024",
+      "title": "Coffee Pack",
+      "aliases": [],
+      "slug": "coffee-pack",
+      "mechanics": [
+        "M024"
+      ],
+      "tags": [
+        "grid-placement",
+        "tray-capacity",
+        "auto-transfer",
+        "color-match",
+        "order-fulfillment"
+      ],
+      "core_loop_fingerprint": "放下混装托盘，邻盘同类按余位自动转移，满盒同品交单退场，桌面塞满前腾出下一格",
+      "juice_hooks": [
+        "跨盘跳杯",
+        "满盒扣盖",
+        "连续交单"
+      ],
+      "tension_hooks": [
+        "半盒占桌",
+        "两盒争杯",
+        "关键色缺一件"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay"
+      ],
+      "region_origin": "overseas",
+      "genre": "tray-packing",
+      "variants": [
+        "Drink Pack · 玩家指定配对的两盘，空盘就能退出。可为腾桌先清空供盘，再补订单。"
+      ],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H024/cover.jpg",
+        "screenshots": [
+          "library/media/H024/screen_1.jpg",
+          "library/media/H024/screen_2.jpg"
+        ],
+        "playable_url": "https://snrgames.itch.io/brew-pack-3d",
+        "playable_label": "同机制试玩 · Barista Tray",
+        "demo_video_url": "https://www.youtube.com/watch?v=UIzhV5mu0Ec",
+        "sources": [
+          {
+            "label": "App Store · 图标与原作",
+            "url": "https://apps.apple.com/us/app/coffee-pack/id6475177029"
+          },
+          {
+            "label": "Google Play · Voodoo · 100 万+ 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.PubtrainGames.CoffeePack&hl=en&gl=US"
+          },
+          {
+            "label": "YouTube · 第 1–7 关实机录屏",
+            "url": "https://www.youtube.com/watch?v=UIzhV5mu0Ec"
+          },
+          {
+            "label": "YouTube · 第 12–14 关实机录屏",
+            "url": "https://www.youtube.com/watch?v=J1uFYBVmtfc"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a8/4c/bd/a84cbd60-130e-5fc1-2e58-6a2056135de6/Placeholder.mill/512x512bb.jpg",
+          "https://i.ytimg.com/vi/UIzhV5mu0Ec/maxres2.jpg",
+          "https://i.ytimg.com/vi/J1uFYBVmtfc/maxres2.jpg"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H024/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a8/4c/bd/a84cbd60-130e-5fc1-2e58-6a2056135de6/Placeholder.mill/512x512bb.jpg",
+            "caption": "App Store · 原作图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "d86085cd6585faa49f1ba5528d11f01728a94835e8a470346d1373f6eae4d88d"
+          },
+          {
+            "file": "library/media/H024/screen_1.jpg",
+            "source_url": "https://i.ytimg.com/vi/UIzhV5mu0Ec/maxres2.jpg",
+            "caption": "YouTube 实机录屏预览帧，第 4 关。绿杯订单已完成，盘面仍有混色托盘和封箱。",
+            "size": [
+              1280,
+              720
+            ],
+            "sha256": "9e3ad39b17ab807ccb3ecf8c87233803564ffab8566c201a3eef563703f86bed"
+          },
+          {
+            "file": "library/media/H024/screen_2.jpg",
+            "source_url": "https://i.ytimg.com/vi/J1uFYBVmtfc/maxres2.jpg",
+            "caption": "YouTube 实机录屏预览帧，第 13 关。下方三只粉杯待放，上方蓝杯订单已打勾。",
+            "size": [
+              1280,
+              720
+            ],
+            "sha256": "aa83926c503ef137bdb661d7489afcac854cd0bc92d221a262915f3ab37a151b"
+          }
+        ],
+        "original_url": "https://apps.apple.com/us/app/coffee-pack/id6475177029",
+        "playable_kind": "analogue"
+      },
+      "file": "library/hits/H024_coffee_pack.md",
+      "added_at": "2026-12-29"
+    },
+    {
+      "id": "H025",
+      "title": "Vampire Survivors",
+      "aliases": [
+        "吸血鬼幸存者"
+      ],
+      "slug": "vampire-survivors",
+      "mechanics": [
+        "M025"
+      ],
+      "tags": [
+        "arena-kiting",
+        "auto-fire",
+        "xp-pickup",
+        "level-draft",
+        "weapon-evolution"
+      ],
+      "core_loop_fingerprint": "全向走位引开包围，武器自动出招，折返拾晶升级选技，配齐进化条件撕开下一波缺口",
+      "juice_hooks": [
+        "绕圈收晶",
+        "技能成套",
+        "突围清场"
+      ],
+      "tension_hooks": [
+        "回收路线封死",
+        "进化占槽",
+        "近身包围"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay",
+        "steam",
+        "itch"
+      ],
+      "region_origin": "overseas",
+      "genre": "bullet-heaven",
+      "variants": [
+        "Brotato · 20–90 秒短波与波间商店分开战斗和采购。保留走位自动火力，材料还影响下一波换装。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H025/cover.jpg",
+        "screenshots": [
+          "library/media/H025/screen_1.jpg",
+          "library/media/H025/screen_2.jpg"
+        ],
+        "playable_url": "https://poncle.itch.io/vampire-survivors",
+        "playable_label": "原作者 · itch.io 网页试玩",
+        "demo_video_url": "https://www.youtube.com/watch?v=_hsORN2i0Ac",
+        "sources": [
+          {
+            "label": "poncle · itch.io 单关网页试玩",
+            "url": "https://poncle.itch.io/vampire-survivors"
+          },
+          {
+            "label": "Steam · 正式版与实机截图",
+            "url": "https://store.steampowered.com/app/1794680/Vampire_Survivors/"
+          },
+          {
+            "label": "App Store · 图标与 iOS 版",
+            "url": "https://apps.apple.com/us/app/vampire-survivors/id6444525702"
+          },
+          {
+            "label": "Google Play · 5M+ 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=en&gl=US"
+          },
+          {
+            "label": "武器进化条件",
+            "url": "https://www.digitaltrends.com/gaming/vampire-survivors-evolution-guide/"
+          },
+          {
+            "label": "拾晶与升级",
+            "url": "https://daynglsgameguides.com/2024/08/28/vampire-survivors-trophy-guide-roadmap/"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/38/c0/8f/38c08f37-8371-9aec-3367-16144a4490cf/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_6c55afe36be2a7784bf18cb9b3218321ae2d10e5.1920x1080.jpg?t=1797451797",
+          "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_054159adc52856d066d48bda02866da524c43439.1920x1080.jpg?t=1797451797"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H025/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/38/c0/8f/38c08f37-8371-9aec-3367-16144a4490cf/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "da710b0a1dd208f0aa86ea34dec779dd619fdb695717c05a0e1bd0992d196ff7"
+          },
+          {
+            "file": "library/media/H025/screen_1.jpg",
+            "source_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_6c55afe36be2a7784bf18cb9b3218321ae2d10e5.1920x1080.jpg?t=1797451797",
+            "caption": "Steam 实机，蝙蝠从四面压近，蓝色晶石散落在攻击圈外。",
+            "size": [
+              1280,
+              800
+            ],
+            "sha256": "f16ed24c66ff2196178bffcb270e1237a753c79d1684a2d13a4b550cd9e1cdd4"
+          },
+          {
+            "file": "library/media/H025/screen_2.jpg",
+            "source_url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/ss_054159adc52856d066d48bda02866da524c43439.1920x1080.jpg?t=1797451797",
+            "caption": "Steam 实机，成片蓝焰隔开怪群，角色周围出现可供走位的空地。",
+            "size": [
+              1280,
+              800
+            ],
+            "sha256": "b2740fdbbf359e5d77b3d2cb788cafa008c3195af117495b5c2724befc5813fe"
+          }
+        ],
+        "playable_kind": "web"
+      },
+      "file": "library/hits/H025_vampire_survivors.md",
+      "added_at": "2026-12-29"
+    },
+    {
+      "id": "H026",
+      "title": "Tangle Master 3D",
+      "aliases": [],
+      "slug": "tangle-master-3d",
+      "mechanics": [
+        "M026"
+      ],
+      "tags": [
+        "endpoint-drag",
+        "crossing-removal",
+        "free-anchor",
+        "move-budget"
+      ],
+      "core_loop_fingerprint": "将绳端挪到空位，改变绳路的上下交叉，解开后收绳，在空位与步数约束下理清余绳",
+      "juice_hooks": [
+        "紧绳松开",
+        "交叉消失",
+        "整束抽离"
+      ],
+      "tension_hooks": [
+        "空位位置",
+        "上下遮挡",
+        "限步挑战"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay",
+        "crazygames"
+      ],
+      "region_origin": "overseas",
+      "genre": "rope-puzzle",
+      "variants": [
+        "Twisted Tangle · 固定销与钥匙限制可移动端点，先解锁还是先搬端成为新取舍。"
+      ],
+      "h5_feasibility": "high",
+      "media": {
+        "cover_image": "library/media/H026/cover.jpg",
+        "screenshots": [
+          "library/media/H026/screen_1.jpg",
+          "library/media/H026/screen_2.jpg"
+        ],
+        "playable_url": "https://www.crazygames.com/game/tangle-master",
+        "playable_label": "CrazyGames · Tangle Master 网页版",
+        "demo_video_url": "https://www.youtube.com/watch?v=Vj-rJd62Qzk",
+        "sources": [
+          {
+            "label": "App Store · 图标与 iOS 版",
+            "url": "https://apps.apple.com/us/app/tangle-master-3d/id1512799121"
+          },
+          {
+            "label": "Google Play · 100M+ 下载档",
+            "url": "https://play.google.com/store/apps/details?id=com.rollic.tanglemaster3D&hl=en&gl=US"
+          },
+          {
+            "label": "AppGet · 关卡实测与截图",
+            "url": "https://appget.com/appli/view/74557/"
+          },
+          {
+            "label": "GameFoliage · 五个固定位置及解法说明",
+            "url": "https://gamefoliage.com/2020/06/13/tangle_master_3d/"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1f/11/ff/1f11fff3-d469-b046-6f98-4470eb2c3f06/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://appget.com/c/wp-content/uploads/2020/06/74557_1.jpg",
+          "https://appget.com/c/wp-content/uploads/2020/06/74557_3.jpg"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H026/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/1f/11/ff/1f11fff3-d469-b046-6f98-4470eb2c3f06/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "6c8099cf67337fb77837a4fe3d45b9493cc68f9cc34f5e9bb253738687181d4b"
+          },
+          {
+            "file": "library/media/H026/screen_1.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2020/06/74557_1.jpg",
+            "caption": "AppGet 实测并排图。左侧手势指向绳端，右侧三条绳共用两个空位，剩余 6 步。",
+            "size": [
+              960,
+              777
+            ],
+            "sha256": "908e379c87bdb4e6cd9c15b5f335bdfcbcc9c7eab07ffcd02155669b8a3e58d7"
+          },
+          {
+            "file": "library/media/H026/screen_2.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2020/06/74557_3.jpg",
+            "caption": "AppGet 实测并排图。第 13 关和第 17 关都只有三条绳，交叉次数和上下关系不同。",
+            "size": [
+              960,
+              776
+            ],
+            "sha256": "e41a0467812338b99fb55807b1ad3aa5d61ad0484ea44683a2b2911bcbbcb3a7"
+          }
+        ],
+        "original_url": "https://apps.apple.com/us/app/tangle-master-3d/id1512799121",
+        "playable_kind": "web"
+      },
+      "file": "library/hits/H026_tangle_master_3d.md",
+      "added_at": "2026-12-29"
+    },
+    {
+      "id": "H027",
+      "title": "Sand Balls",
+      "aliases": [],
+      "slug": "sand-balls",
+      "mechanics": [
+        "M027"
+      ],
+      "tags": [
+        "terrain-erase",
+        "gravity-route",
+        "particle-flow",
+        "delivery-quota"
+      ],
+      "core_loop_fingerprint": "手指抹去地形，球群沿新坡滚落，碰白球扩群，绕开漏口汇入终点让装载达标",
+      "juice_hooks": [
+        "沙层随划随开",
+        "白球染色扩群",
+        "装车倾泻"
+      ],
+      "tension_hooks": [
+        "开口不可逆",
+        "狭道拱堵",
+        "外沿漏球"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay"
+      ],
+      "region_origin": "overseas",
+      "genre": "sand-digging",
+      "variants": [
+        "Where's My Water? · 引入多种介质和不同目标，脏水可用于清藻。选错介质时再宽的通道也无益。",
+        "Flow Well · 允许回填与转盘，能先蓄住一支再改重力分流。CrazyGames 已经有这个解法。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H027/cover.jpg",
+        "screenshots": [
+          "library/media/H027/screen_1.jpg",
+          "library/media/H027/screen_2.jpg"
+        ],
+        "playable_url": "https://trickle1.itch.io/trickle",
+        "playable_label": "同机制试玩 · Trickle",
+        "demo_video_url": "https://www.youtube.com/watch?v=vqt2_-zYQjY",
+        "sources": [
+          {
+            "label": "App Store · 原作与图标",
+            "url": "https://apps.apple.com/us/app/sand-balls-digger-puzzle/id1474046667"
+          },
+          {
+            "label": "Google Play · 累计下载档 100M+",
+            "url": "https://play.google.com/store/apps/details?id=com.water.balls&hl=en&gl=US"
+          },
+          {
+            "label": "AppGet · 规则与实测截图",
+            "url": "https://appget.com/appli/view/73667/"
+          },
+          {
+            "label": "SayGames · 原作商店索引",
+            "url": "https://say.games/games/"
+          },
+          {
+            "label": "KuGo · 第 70–80 关实录",
+            "url": "https://www.youtube.com/watch?v=vqt2_-zYQjY"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5f/bf/ab/5fbfab49-0008-b206-19a2-5b474773d520/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://appget.com/c/wp-content/uploads/2019/10/73667-3.jpg",
+          "https://appget.com/c/wp-content/uploads/2019/10/73667-5.jpg"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H027/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5f/bf/ab/5fbfab49-0008-b206-19a2-5b474773d520/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "d073b8f343b76a5e13004448b37283d99ae5cc175c561024cffbe0f05a7da033"
+          },
+          {
+            "file": "library/media/H027/screen_1.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2019/10/73667-3.jpg",
+            "caption": "AppGet 实测并排图。第 1 关直槽通向货车，第 18 关沿挡板边缘挖出弯道。",
+            "size": [
+              913,
+              960
+            ],
+            "sha256": "3765168ec4c9a7666769545c7e074f613443394dfbc43f774d3affa706039383"
+          },
+          {
+            "file": "library/media/H027/screen_2.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2019/10/73667-5.jpg",
+            "caption": "AppGet 实测并排图。左侧第 40 关穿过挡板装车，右侧第 21 关挖穿外沿导致漏球。",
+            "size": [
+              913,
+              960
+            ],
+            "sha256": "1f1cbebac9f1ba3eff8a4b16ca58d32f42c4872fef80a55156faa7c41a081931"
+          }
+        ],
+        "original_url": "https://apps.apple.com/us/app/sand-balls-digger-puzzle/id1474046667",
+        "playable_kind": "analogue"
+      },
+      "file": "library/hits/H027_sand_balls.md",
+      "added_at": "2026-12-29"
+    },
+    {
+      "id": "H028",
+      "title": "Ballz",
+      "aliases": [],
+      "slug": "ballz",
+      "mechanics": [
+        "M028"
+      ],
+      "tags": [
+        "aimed-bounce",
+        "ball-volley",
+        "brick-hp",
+        "descending-wall",
+        "ball-growth"
+      ],
+      "core_loop_fingerprint": "瞄准一次连续发球，沿反射路径逐次削砖，收球增发，每轮砖墙逼近底线",
+      "juice_hooks": [
+        "一线变球雨",
+        "背侧连击",
+        "破砖开窗"
+      ],
+      "tension_hooks": [
+        "高耐久压底",
+        "反弹角偏差",
+        "尾球等待"
+      ],
+      "platforms": [
+        "appstore",
+        "googleplay"
+      ],
+      "region_origin": "overseas",
+      "genre": "brick-volley",
+      "variants": [
+        "holedown · 以下钻深度和限发替换压底，锚固块改变优先瞄准点，水晶可在初始球数和发数间投资。"
+      ],
+      "h5_feasibility": "medium",
+      "media": {
+        "cover_image": "library/media/H028/cover.jpg",
+        "screenshots": [
+          "library/media/H028/screen_1.jpg",
+          "library/media/H028/screen_2.jpg"
+        ],
+        "playable_url": "https://zane198302.itch.io/volleybricks",
+        "playable_label": "同机制试玩 · Volley Bricks",
+        "demo_video_url": "https://www.youtube.com/watch?v=QrQ4Wj8KWkg",
+        "sources": [
+          {
+            "label": "App Store · 原作与图标",
+            "url": "https://apps.apple.com/us/app/ballz/id1139609950"
+          },
+          {
+            "label": "Google Play · 累计下载档 10M+",
+            "url": "https://play.google.com/store/apps/details?id=com.ketchapp.ballz&hl=en&gl=US"
+          },
+          {
+            "label": "AppGet · 规则与实测截图",
+            "url": "https://appget.com/appli/view/69355/"
+          },
+          {
+            "label": "Ketchapp · 官方演示",
+            "url": "https://www.youtube.com/watch?v=QrQ4Wj8KWkg"
+          }
+        ],
+        "image_urls": [
+          "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/27/92/31/279231ec-6edf-a76e-5bc9-05c6b98b037c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "https://appget.com/c/wp-content/uploads/2017/11/69355_screen_2.png",
+          "https://appget.com/c/wp-content/uploads/2017/11/69355_howto_2.png"
+        ],
+        "image_provenance": [
+          {
+            "file": "library/media/H028/cover.jpg",
+            "source_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/27/92/31/279231ec-6edf-a76e-5bc9-05c6b98b037c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+            "caption": "App Store 应用图标",
+            "size": [
+              512,
+              512
+            ],
+            "sha256": "d3e50d7c8fc44a42a66160e37877c8f54ec445a819f7282ba665eb9422aa4bdf"
+          },
+          {
+            "file": "library/media/H028/screen_1.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2017/11/69355_screen_2.png",
+            "caption": "AppGet 实测第 20 轮。白球沿同一角度成串发出，前排已在左侧砖间反弹。",
+            "size": [
+              640,
+              1036
+            ],
+            "sha256": "f14293962a0a4db71b6051fcdeee2e3ffac9d1172501b5589494014cc1e111fd",
+            "capture": "Playwright 以原始像素截取顶部 640×1036 游戏区，排除底部 100px 广告栏，JPEG 保存。",
+            "source_sha256": "ea2251dba19aad2c70770adfb057b7b90b6046f95e6c5c6bef08b8adecfbe409"
+          },
+          {
+            "file": "library/media/H028/screen_2.jpg",
+            "source_url": "https://appget.com/c/wp-content/uploads/2017/11/69355_howto_2.png",
+            "caption": "AppGet 实测第 29 轮。低角度球列碰壁折回，近底线仍有 6、14 两块数字砖。",
+            "size": [
+              640,
+              1036
+            ],
+            "sha256": "e399c359bc75797bf1c139efa9ab8b24e032f8b9f5c7bd3ba0567bb43e8b3817",
+            "capture": "Playwright 以原始像素截取顶部 640×1036 游戏区，排除底部 100px 广告栏，JPEG 保存。",
+            "source_sha256": "69d7292a26ffdc458ed58d86b39292b1b3d7da1b36787fdc223258e4ca5f2b54"
+          }
+        ],
+        "original_url": "https://apps.apple.com/us/app/ballz/id1139609950",
+        "playable_kind": "analogue"
+      },
+      "file": "library/hits/H028_ballz.md",
+      "added_at": "2026-12-29"
     }
   ]
 }

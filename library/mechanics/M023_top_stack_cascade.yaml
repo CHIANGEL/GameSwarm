@@ -1,0 +1,24 @@
+id: M023
+slug: top-stack-cascade
+name: 顶色迁移与阈值翻叠
+role: cascade_sort
+source_hits:
+- H023
+core_rule: 每格存有序色段。落栈后只比较六邻的连续顶色，匹配则整段迁移，同色高度达到阈值时清段。新露出的颜色可在本次落子内继续触发。
+dopamine_triggers:
+- 成段翻片
+- 揭色接龙
+- 临满盘腾格
+tension_levers:
+- 异色埋底
+- 桥位只剩一格
+- 归并方向冲突
+combinatorial_hooks:
+  can_be_input_for:
+  - M016 (揭开的底色决定下一回合哪一格增幅)
+  can_be_combined_with:
+  - M009 (短线临时阻断一条邻接边，控制归并方向)
+h5_implementation_notes:
+  renderer: Canvas 2D / axial grid
+  solver_friendly: true
+  notes: 轴坐标查六邻，按事件队列重算变化格。为多目标争抢定稳定顺序，同轮禁反向搬回，校验各色剩余加已消总量守恒。用起落高度和翻面延迟串行播出因果。
