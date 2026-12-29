@@ -3,7 +3,7 @@
   "slug": "019-kite-harbor-clash",
   "candidate_id": "C019",
   "working_title": "Kite Harbor Clash (风筝港：解线兵潮)",
-  "greenlight_status": "PENDING_REVIEW",
+  "greenlight_status": "APPROVED",
   "created_at": "2026-12-29",
   "one_line_pitch": "《Mob Control》1,900 万级满屏兵潮过 ×3 门碾压爽感 × 《Tangle Master》一指移桩解交叉改航路！底部卷线桩源源不断放飞钴蓝鱼旗风筝群，拖起被红线压住的线端换进空桩——交叉“啪”地解开、风速暴涨，新风筝立刻涌向 ×3 倍增门反推敌方堡垒！",
   "scores": {
@@ -60,11 +60,31 @@
   "visual_direction": {
     "procedural_strategy": "纯离线 Canvas 2D 矢量风筝批量绘制 + 贝塞尔风线弹性摆动 + 交叉点火花与解结风浪特效 + Web Audio 轻快竹哨/卷筒咔哒换档/过门倍增和弦/破塔礼炮音 + 分级震动 + 铁律 #9 新手引导与 ? 图解规则书。",
     "palette": [
-      { "name": "Harbor Sky Azure", "role": "碧蓝晴空与海湾背景色", "hex": "#39B7FF" },
-      { "name": "Cobalt Fish Kite", "role": "己方蓝鱼风筝群与己方桩色", "hex": "#1837B8" },
-      { "name": "Crimson Bird Kite", "role": "敌方红鸟风筝与敌塔色", "hex": "#FF383E" },
-      { "name": "Wind Gate Gold", "role": "倍率风门与解结加速线色", "hex": "#FFD136" },
-      { "name": "Sunlit Pier Cream", "role": "木质码头底栏高对比浅色", "hex": "#FFFAEA" }
+      {
+        "name": "Harbor Sky Azure",
+        "role": "碧蓝晴空与海湾背景色",
+        "hex": "#39B7FF"
+      },
+      {
+        "name": "Cobalt Fish Kite",
+        "role": "己方蓝鱼风筝群与己方桩色",
+        "hex": "#1837B8"
+      },
+      {
+        "name": "Crimson Bird Kite",
+        "role": "敌方红鸟风筝与敌塔色",
+        "hex": "#FF383E"
+      },
+      {
+        "name": "Wind Gate Gold",
+        "role": "倍率风门与解结加速线色",
+        "hex": "#FFD136"
+      },
+      {
+        "name": "Sunlit Pier Cream",
+        "role": "木质码头底栏高对比浅色",
+        "hex": "#FFFAEA"
+      }
     ]
   },
   "storyboard_30s": [
@@ -152,5 +172,8 @@
   "greenlight_questions": [
     "是否批准 C019《风筝港：解线兵潮 (Kite Harbor Clash)》锁定 10 款旗舰矩阵的第 9 席？",
     "偏好亮色晴空《风筝港》画风，还是此前候选库里的蒸汽朋克《黄铜甲虫车场 (C014)》？"
-  ]
+  ],
+  "approved_at": "2026-12-29",
+  "lead_mode": "codex_lead_and_dev",
+  "lead_model": "gpt-6.3-astra"
 }

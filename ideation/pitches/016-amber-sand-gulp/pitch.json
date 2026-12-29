@@ -3,7 +3,7 @@
   "slug": "016-amber-sand-gulp",
   "candidate_id": "C016",
   "working_title": "Amber Sand Gulp (晴湾挖沙大嘴龙)",
-  "greenlight_status": "PENDING_REVIEW",
+  "greenlight_status": "APPROVED",
   "created_at": "2026-12-29",
   "one_line_pitch": "《Sand Balls》一指挖沙造坡物理爽感 × 《All in Hole》黑洞扩径吞噬清单！手指划开金黄沙崖先放小琥珀喂大底部小翼龙的能量圆兜，圆兜肉眼可见膨胀两圈后再决堤放开上方巨型条纹恐龙蛋洪流，叮叮当当一口全吞！",
   "scores": {
@@ -60,11 +60,31 @@
   "visual_direction": {
     "procedural_strategy": "纯离线 Canvas 2D 双层纹理掩码擦除（金黄砂岩层 + 挖开后露出浅暖沙壁阴影）+ 确定性固定步长圆形多球碰撞物理（支持 30/60/120Hz 一致轨迹）+ Web Audio 细腻砂砾沙沙摩擦声/玻璃珠清脆叮当音阶/圆兜升级低频嗡鸣 + 渐进微震动 + 铁律 #9 新手引导与 ? 图解规则书。",
     "palette": [
-      { "name": "Golden Sandstone", "role": "可挖掘分层砂岩主色", "hex": "#FFB82E" },
-      { "name": "Azure Bay Sky", "role": "晴空与海岸背景色", "hex": "#168CFF" },
-      { "name": "Coral Bumper Red", "role": "不可挖珊瑚挡板与警示色", "hex": "#F54653" },
-      { "name": "Ptero Gulp Violet", "role": "大嘴小翼龙与发光扩径环主色", "hex": "#6939DA" },
-      { "name": "Warm Sand Rim", "role": "挖空沟槽高对比浅底色", "hex": "#FFF2BE" }
+      {
+        "name": "Golden Sandstone",
+        "role": "可挖掘分层砂岩主色",
+        "hex": "#FFB82E"
+      },
+      {
+        "name": "Azure Bay Sky",
+        "role": "晴空与海岸背景色",
+        "hex": "#168CFF"
+      },
+      {
+        "name": "Coral Bumper Red",
+        "role": "不可挖珊瑚挡板与警示色",
+        "hex": "#F54653"
+      },
+      {
+        "name": "Ptero Gulp Violet",
+        "role": "大嘴小翼龙与发光扩径环主色",
+        "hex": "#6939DA"
+      },
+      {
+        "name": "Warm Sand Rim",
+        "role": "挖空沟槽高对比浅底色",
+        "hex": "#FFF2BE"
+      }
     ]
   },
   "storyboard_30s": [
@@ -152,5 +172,8 @@
   "greenlight_questions": [
     "是否批准 C016《晴湾挖沙大嘴龙 (Amber Sand Gulp)》锁定 10 款旗舰矩阵的第 6 席？",
     "偏好 20 关精巧机关闯关为主，还是额外增加‘无尽深崖挖沙冲高分’模式？"
-  ]
+  ],
+  "approved_at": "2026-12-29",
+  "lead_mode": "codex_lead_and_dev",
+  "lead_model": "gpt-6.3-astra"
 }

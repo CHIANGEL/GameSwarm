@@ -3,7 +3,7 @@
   "slug": "015-pinwheel-pack-jam",
   "candidate_id": "C015",
   "working_title": "Pinwheel Pack Jam (翻堆彩扣箱)",
-  "greenlight_status": "PENDING_REVIEW",
+  "greenlight_status": "APPROVED",
   "created_at": "2026-12-29",
   "one_line_pitch": "《抓大鹅》式一指物理翻堆搜寻 × 《Coffee Pack》邻盘自动吸合满盒打包！在阳光游行玩具堆里拨翻藏匿的彩扣集齐 3 枚落入 3×3 托盘格，相邻混色半盘自动飞吸归整，凑满 6 孔啪地合盖发走、瞬间腾空引爆多盘连锁！",
   "scores": {
@@ -60,11 +60,31 @@
   "visual_direction": {
     "procedural_strategy": "纯离线 Canvas 2D 分层渲染 + 2D 刚体弹跳翻堆物理（无重型 3D 模型依赖）+ 柔和立体圆角高光与投射阴影 + Web Audio 木扣落孔/鼓面绷紧/合盖礼炮音 + 分级触觉震动 + 铁律 #9 首关三步互动引导与 ? 四卡图解规则书。",
     "palette": [
-      { "name": "Parade Royal Blue", "role": "主舞台外框高对比底色", "hex": "#2354BA" },
-      { "name": "Warm Cream Table", "role": "托盘桌面浅色呼吸背景", "hex": "#FFF6D6" },
-      { "name": "Berry Star Red", "role": "红星扣主视觉色", "hex": "#FF4458" },
-      { "name": "Sunny Pinwheel Gold", "role": "黄风车与满盒封盖高亮色", "hex": "#FFDA32" },
-      { "name": "Grape Diamond", "role": "紫菱扣区分色", "hex": "#9D51FF" }
+      {
+        "name": "Parade Royal Blue",
+        "role": "主舞台外框高对比底色",
+        "hex": "#2354BA"
+      },
+      {
+        "name": "Warm Cream Table",
+        "role": "托盘桌面浅色呼吸背景",
+        "hex": "#FFF6D6"
+      },
+      {
+        "name": "Berry Star Red",
+        "role": "红星扣主视觉色",
+        "hex": "#FF4458"
+      },
+      {
+        "name": "Sunny Pinwheel Gold",
+        "role": "黄风车与满盒封盖高亮色",
+        "hex": "#FFDA32"
+      },
+      {
+        "name": "Grape Diamond",
+        "role": "紫菱扣区分色",
+        "hex": "#9D51FF"
+      }
     ]
   },
   "storyboard_30s": [
@@ -152,5 +172,8 @@
   "greenlight_questions": [
     "是否批准 C015《翻堆彩扣箱 (Pinwheel Pack Jam)》锁定 10 款旗舰矩阵的第 5 席？",
     "如需改回纯 Hexa Sort 六角叠片（备选 C021）或微调玩具主题风格，请直接批示。"
-  ]
+  ],
+  "approved_at": "2026-12-29",
+  "lead_mode": "codex_lead_and_dev",
+  "lead_model": "gpt-6.3-astra"
 }

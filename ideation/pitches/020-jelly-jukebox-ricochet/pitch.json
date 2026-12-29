@@ -3,7 +3,7 @@
   "slug": "020-jelly-jukebox-ricochet",
   "candidate_id": "C020",
   "working_title": "Jelly Jukebox (果冻唱机：千珠补钉)",
-  "greenlight_status": "PENDING_REVIEW",
+  "greenlight_status": "APPROVED",
   "created_at": "2026-12-29",
   "one_line_pitch": "《Ballz / Holedown》数十颗弹珠钻缝狂弹清屏 × 《Peglin》消耗性星钉蓄力与主动打刷新星复活全盘！拉出清晰虚线一发放出 30 颗霓虹弹珠，在果冻琴键砖间奏响升调电音狂轰——偏半格点亮右侧‘刷新霓虹星’，全盘消耗星钉叮咚复活，下一发直接音浪清场！",
   "scores": {
@@ -60,11 +60,31 @@
   "visual_direction": {
     "procedural_strategy": "纯离线 Canvas 2D 高帧率光感渲染 + 严格扫掠圆连续碰撞（Swept Circle，确保高球速零穿墙、跨 30/60/120Hz 同角同结果）+ Web Audio 复古果冻弹跳/五声音阶升调和弦/刷新星霓虹颤音 + 节制律动微震 + 铁律 #9 新手引导与 ? 图解规则书。",
     "palette": [
-      { "name": "Jukebox Royal Blue", "role": "唱机盘面主背景色", "hex": "#273DAE" },
-      { "name": "Gummy Berry Pink", "role": "高血量果冻琴键砖主色", "hex": "#FF489C" },
-      { "name": "Tangerine Pinball", "role": "弹珠流与中血量砖色", "hex": "#FF9C15" },
-      { "name": "Lemon Chord Gold", "role": "低血量砖与暴击星光色", "hex": "#FFED56" },
-      { "name": "Jukebox Cream Frame", "role": "唱机外框与刷新星高光色", "hex": "#FFFCED" }
+      {
+        "name": "Jukebox Royal Blue",
+        "role": "唱机盘面主背景色",
+        "hex": "#273DAE"
+      },
+      {
+        "name": "Gummy Berry Pink",
+        "role": "高血量果冻琴键砖主色",
+        "hex": "#FF489C"
+      },
+      {
+        "name": "Tangerine Pinball",
+        "role": "弹珠流与中血量砖色",
+        "hex": "#FF9C15"
+      },
+      {
+        "name": "Lemon Chord Gold",
+        "role": "低血量砖与暴击星光色",
+        "hex": "#FFED56"
+      },
+      {
+        "name": "Jukebox Cream Frame",
+        "role": "唱机外框与刷新星高光色",
+        "hex": "#FFFCED"
+      }
     ]
   },
   "storyboard_30s": [
@@ -152,5 +172,8 @@
   "greenlight_questions": [
     "是否批准 C020《果冻唱机：千珠补钉 (Jelly Jukebox)》锁定 10 款旗舰矩阵的第 10 席？",
     "若你想把其中任意 1 席换成《Pixel Flow》黑边高密像素车阵或 C021 六角叠片，也可直接点名替换！"
-  ]
+  ],
+  "approved_at": "2026-12-29",
+  "lead_mode": "codex_lead_and_dev",
+  "lead_model": "gpt-6.3-astra"
 }

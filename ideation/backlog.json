@@ -352,7 +352,7 @@
         "platform_whitespace": 5,
         "total": 29
       },
-      "status": "pending_greenlight",
+      "status": "dispatched",
       "target_platforms": [
         "poki",
         "crazygames",
@@ -379,7 +379,7 @@
         "platform_whitespace": 5,
         "total": 29
       },
-      "status": "pending_greenlight",
+      "status": "dispatched",
       "target_platforms": [
         "poki",
         "crazygames",
@@ -406,7 +406,7 @@
         "platform_whitespace": 4,
         "total": 28
       },
-      "status": "pending_greenlight",
+      "status": "dispatched",
       "target_platforms": [
         "poki",
         "crazygames"
@@ -432,7 +432,7 @@
         "platform_whitespace": 3,
         "total": 27
       },
-      "status": "pending_greenlight",
+      "status": "dispatched",
       "target_platforms": [
         "crazygames",
         "poki"
@@ -458,7 +458,7 @@
         "platform_whitespace": 5,
         "total": 29
       },
-      "status": "pending_greenlight",
+      "status": "dispatched",
       "target_platforms": [
         "poki",
         "crazygames"
@@ -484,7 +484,7 @@
         "platform_whitespace": 4,
         "total": 29
       },
-      "status": "pending_greenlight",
+      "status": "dispatched",
       "target_platforms": [
         "poki",
         "crazygames",

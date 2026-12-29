@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T04:22:43Z",
+  "updated_at": "2026-12-29T04:59:37Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1129,6 +1129,84 @@
       "branch": "game/013-voxel-gate-blitz",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/013-voxel-gate-blitz",
       "sublead_session_id": "orca_session_id:72b80d84-9144-4c8f-b99e-f8a779ab3f0c"
+    },
+    {
+      "slug": "015-pinwheel-pack-jam",
+      "title": "Pinwheel Pack Jam",
+      "path": "games/015-pinwheel-pack-jam",
+      "brief": "ideation/pitches/015-pinwheel-pack-jam/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-29T04:59:32Z",
+      "lead_agent": "codex",
+      "lead_model": "gpt-6.3-astra",
+      "lead_mode": "single_codex_lead_and_dev"
+    },
+    {
+      "slug": "016-amber-sand-gulp",
+      "title": "Amber Sand Gulp",
+      "path": "games/016-amber-sand-gulp",
+      "brief": "ideation/pitches/016-amber-sand-gulp/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-29T04:59:33Z",
+      "lead_agent": "codex",
+      "lead_model": "gpt-6.3-astra",
+      "lead_mode": "single_codex_lead_and_dev"
+    },
+    {
+      "slug": "017-windup-camp-defense",
+      "title": "Windup Camp",
+      "path": "games/017-windup-camp-defense",
+      "brief": "ideation/pitches/017-windup-camp-defense/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-29T04:59:34Z",
+      "lead_agent": "codex",
+      "lead_model": "gpt-6.3-astra",
+      "lead_mode": "single_codex_lead_and_dev"
+    },
+    {
+      "slug": "018-sky-tether-survivors",
+      "title": "Sky Tether Survivors",
+      "path": "games/018-sky-tether-survivors",
+      "brief": "ideation/pitches/018-sky-tether-survivors/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-29T04:59:35Z",
+      "lead_agent": "codex",
+      "lead_model": "gpt-6.3-astra",
+      "lead_mode": "single_codex_lead_and_dev"
+    },
+    {
+      "slug": "019-kite-harbor-clash",
+      "title": "Kite Harbor Clash",
+      "path": "games/019-kite-harbor-clash",
+      "brief": "ideation/pitches/019-kite-harbor-clash/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-29T04:59:35Z",
+      "lead_agent": "codex",
+      "lead_model": "gpt-6.3-astra",
+      "lead_mode": "single_codex_lead_and_dev"
+    },
+    {
+      "slug": "020-jelly-jukebox-ricochet",
+      "title": "Jelly Jukebox",
+      "path": "games/020-jelly-jukebox-ricochet",
+      "brief": "ideation/pitches/020-jelly-jukebox-ricochet/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-29T04:59:37Z",
+      "lead_agent": "codex",
+      "lead_model": "gpt-6.3-astra",
+      "lead_mode": "single_codex_lead_and_dev"
     }
   ]
 }
