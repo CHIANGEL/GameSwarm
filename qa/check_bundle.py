@@ -21,6 +21,20 @@ from typing import List, Tuple
 CRAZYGAMES_SDK = "https://sdk.crazygames.com/crazygames-sdk-v3.js"
 MARKUP = (".html", ".htm", ".svg")
 TEXT_ASSETS = (".js", ".mjs", ".cjs", ".css", ".json", ".webmanifest", ".xml")
+# Treat these as identifiers only in namespace declarations and DOM namespace arguments.
+# Never exempt the host, URL prefixes, or a whole chunk containing a namespace.
+W3C_NS = r"https?://www\.w3\.org/(?:1999/(?:xhtml|xlink)|2000/svg)"
+JS_NAMESPACE = re.compile(
+    r"(?:\b(?:createElementNS|createAttributeNS|setAttributeNS|getAttributeNS|hasAttributeNS|"
+    r"removeAttributeNS|getElementsByTagNameNS)\s*\(\s*|"
+    r"(?:\b(?:const|let|var)\s+|,\s*)[\w$]+\s*=\s*)"
+    rf"""(["'`]){W3C_NS}\1""" r"(?=\s*(?:[,;}]|$))"
+)
+CSS_NAMESPACE = re.compile(
+    r"(?i:@namespace)\s+(?:[\w-]+\s+)?"
+    rf"""(?:(?i:url)\(\s*(["']?){W3C_NS}\1\s*\)|(["']){W3C_NS}\2)\s*;"""
+)
+XML_NAMESPACE = re.compile(rf"""\bxmlns(?::[\w.-]+)?\s*=\s*(["']){W3C_NS}\1(?!\s*\+)""")
 CDN_PATTERNS = [
     r"https?://fonts\.googleapis\.com",
     r"https?://fonts\.gstatic\.com",
@@ -75,6 +89,14 @@ class AssetParser(HTMLParser):
     def handle_data(self, value):
         # Scan inline scripts/styles and standalone chunks, including JSON-escaped URLs.
         value = value.replace(r"\/", "/")
+        if "www.w3.org/" in value:
+            name = self.rel.lower()
+            if name.endswith((".js", ".mjs", ".cjs")) or self.cdata_elem == "script":
+                value = JS_NAMESPACE.sub("", value)
+                value = XML_NAMESPACE.sub("", value)
+            elif name.endswith(".css") or self.cdata_elem == "style":
+                value = CSS_NAMESPACE.sub("", value)
+                value = XML_NAMESPACE.sub("", value)
         if re.search(r"""\b(?:https?|wss?|ftps?)://|(?:^|["'`(=])\s*//[\w\[]""", value, re.I):
             self.errors.add(f"External URL found in {self.rel}; bundle assets locally")
         if re.search(r"""(?:url\(|@import\s+)\s*['"]?/""", value, re.I):
