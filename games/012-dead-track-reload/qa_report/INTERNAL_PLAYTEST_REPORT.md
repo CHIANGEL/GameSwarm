@@ -1,282 +1,134 @@
-# Dead-Track Reload v2.0 · 第四轮独立盲测终审
+# Dead-Track Reload · v3.0 · Round 3 independent playtest
 
-> **PLAYTEST_CERTIFIED　｜　2026-12-29 UTC　｜　28/28 达标　｜　最低 8.5　｜　均分 8.68**
->
-> P0 0 · P1 0 · P2 1。控制台错误、页面异常、失败请求、HTTP 错误各 0。本轮达到协议放行条件。
+**PLAYTEST_CERTIFIED** · 2026-12-29 · **28/28 ≥ 8.5** · minimum **8.5** · mean **8.736** · **P0 0 · P1 0 · P2 1**
 
-**V2-01 至 V2-04 全部关闭。** 首次换道后的双帧停顿在两包主测和附加压力组均未重现。**保留 1 项非阻断 P2（V2-05）**。将 Chromium 限制到 8 个逻辑 CPU 后，Lv 34 和 40 的首次开火后及后续战斗仍会出现孤立长帧，最高 183.4 ms。P4 动效为最低分 8.5。
+Both official targets ran the same 722,311-byte `index-BiNFTQyk.js` (SHA-256 `4670b376439c035ab50b0332006da0b54d106c3d533cea9c3a5db200f1a93bd9`). The original launch and replay hitch did not recur in 20 isolated runs. All four Lv21 losses named the actual evolved weapon, power and missed upgrade. Across the game pages there were **0 console errors, 0 page errors, 0 failed requests and 0 HTTP errors**.
 
-[结构化结果、逐帧数据和输入记录](cert_result.json) · [逐关求解器报告](solver_report.json)
+[Machine-readable evidence](cert_result.json) includes per-run timings, input paths, screenshots by hash, pitch samples, haptic comparisons and the gate checks.
 
-## 四轮闭环
+## Findings and disposition
 
-| 轮次 | 达标 | 最低 | 均分 | P0 / P1 / P2 | 决定 |
-|---|---:|---:|---:|---:|---|
-| 1 · `fe9932c` | 17/28 | 6.1 | 8.28 | 0 / 2 / 2 | 退回，触屏和失败卡阻断 |
-| 2 · `53ffcdb` | 27/28 | 8.3 | 8.68 | 0 / 0 / 1 | 前三项修复，长帧仍集中在高关 |
-| 3 · `2de1fc0` | 27/28 | 8.4 | 8.68 | 0 / 0 / 1 | 高负载首次换道时仍可复现停顿 |
-| **4 · 本轮** | **28/28** | **8.5** | **8.68** | **0 / 0 / 1** | **PLAYTEST_CERTIFIED** |
+| ID | Earlier failure and change under test | Round 3 evidence | Status |
+|---|---|---|---|
+| V3-01 · P1 | Round 1 coach hitches improved, but Round 2 still hitched entering play and replay. This build prepaints the dashboard, rules and moving guide before accepting input. | No stall ≥550 ms or adjacent pair >50.5 ms, including the first unit of travel. Layout stayed flat. See all 20 runs below. | Closed |
+| V3-02 · P2 | Portrait gate approach clipped the left ring. The clamp now allows for the cyan inset and peak expansion. | Both mobile runs at z=65–66 showed intact rings. Minimum measured left edge over the entire gate beat was 4.243 px. The full-expansion bound stayed ≥4.010 px. No seam. | Closed |
+| V3-03 · P2 | Lv10 reward text used to intersect the boss HUD. Callouts now sit beside or below the bar. | With prism 3, 2× Overdrive and the weak-lane bar live near z=316, desktop caption ink began at x=1010 vs bar right x=973. Portrait ink began at y=206 vs bar bottom y=177.27. Both targets matched. | Closed |
+| R2-04 · P2 | Generic gate advice after evolving twice. The coach now uses the actual loadout and gate lane. | Four matching rendered loss tips and four successful retries. See reproduction below. | Closed |
+| R1-01 · P1 | Background input could release a system pause. | 12/12 locked with zero play, audio or vibration drift. Foreground required explicit resume. | Closed |
+| R3-01 · P2 | On desktop Lv40 around z=190, firing left through the second prism can trigger three callouts together. | The left edge of RICOCHET! comes very close to the score or Overdrive pill. The word remains readable. Leave a little more horizontal space for this stack. [Captured frame](v3_desktop_overdrive_flip.png) | Open, cosmetic |
 
-| 缺陷 | Round 1 | 整改及 Round 2 | Round 3 | Round 4 |
-|---|---|---|---|---|
-| V2-01 · P1 | 滑后轻点仅 6/30、按住 3/24 | 按有效松手开火，抑制重复 click，失焦清除按压。324/324 | 324/324，含 170 次无 click | **关闭**。324/324，含 199 次无 click，边界 66/66 |
-| V2-02 · P1 | 单阶段误导找弱道，左躲后方向不清 | 按武器、弹药、阶段给建议，补右移提示。32/32 | 32/32，右移至对齐才提示开火 | **关闭**。32/32，单阶段 12 张均无弱道误提 |
-| V2-03 · P2 | Lv 21 血条遮门牌 | 屏幕空间避让，双端 0/50 重叠 | 0/50，色带间隔最少 15 / 14 行 | **关闭**。0/50，三段齐全，外框估计约 13 / 11 px 以上 |
-| V2-04 · P2 | 桌面 Lv 34、39 忙时 p50 达 49.9 ms | 中位数恢复，Lv 34、40 仍连续 6、7 帧 | 合批、弹盘复用、HUD 变换后，Lv 34 仍有 383.3 / 316.6 ms 双帧，Lv 40 最长三帧 | **关闭**。72 窗均无连续长帧。首次换道 50–250 ms 内无超阈值帧 |
+## Four simulated player perspectives
 
-## 四类玩家评分
+| Persona | Visual fit | 3 s clarity | Controls | Animation | Audio | Haptics | Replay |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| New player | 8.8 | 8.9 | 9.1 | 8.9 | 8.7 | 8.6 | 8.7 |
+| Mobile commuter | 8.6 | 8.6 | 9.0 | 8.8 | 8.7 | 8.6 | 8.6 |
+| Audiovisual veteran | 8.5 | 8.6 | 8.9 | 9.1 | 8.8 | 8.7 | 8.6 |
+| Adversarial QA | 8.6 | 8.6 | 8.9 | 8.7 | 8.7 | 8.7 | 8.6 |
 
-每格 10 分制，28 格等权，按未舍入的单项判定。P1–P4 在表内为玩家画像，与缺陷等级分开。分数由独立评审按本轮操作、画面、事件与复盘证据给出，未把自动路线胜率换算为玩家评分。
+- **New player.** The title explicitly says auto-fire is on, and PLAY is the largest control. The lane arrows and moving hand made the first dodge clear even with a crowd in the spotlight. The four beats taught steering, holding, breaking a prism and melting a boss. Lv3 demanded earlier lane choices than the two warmups.
+- **Mobile commuter.** One thumb can cross two lanes and reverse without touching the top controls. All four cards fit without scrolling. Distant weapon placards are small at 390 px, and the top information stack takes substantial space. The road and the lower steering area stayed usable. Both mobile Lv21 retries cleared with a hit and one star, leaving a reason to improve.
+- **Audiovisual veteran.** The flash, flying casings, branching prism arcs and changing weak lane held up through Lv40. The close-packed Lv40 callouts earn the lowest visual score. The early combo pitch climbs clearly in the audio log. Very high combos settle into a narrower, high register. The control loop stays readable during bursts.
+- **Adversarial QA.** Spam, offscreen drags, touch cancellation, storage denial and early focus events left play recoverable. The revised Lv21 diagnosis offers a specific next attempt. The isolated Lv34 outlier below and a denser late-game HUD kept the scores conservative.
 
-| 玩家 | 视觉 | 3 秒理解 | 操控 | 动效 | 音效 | 震动 | 重玩 | 均分 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| P1 新客 | 8.8 | 8.6 | 8.7 | 8.7 | 8.6 | 8.6 | 8.7 | 8.67 |
-| P2 通勤 | 8.7 | 8.6 | 8.9 | 8.7 | 8.6 | 8.8 | 8.7 | 8.71 |
-| P3 音画 | 8.6 | 8.6 | 8.7 | 8.7 | 8.9 | 8.7 | 8.8 | 8.71 |
-| P4 破坏者 | 8.6 | 8.6 | 8.7 | 8.5 | 8.6 | 8.6 | 8.6 | 8.60 |
+Scores are independent judgments of the observed H5 sessions. The mobile profile emulates touch in Chromium. Audio and haptic scores use real Web Audio output samples and the browser vibration API. Hardware vibration strength, loudspeaker quality and long-term retention remain unmeasured.
 
-- **新客**　PLAY 与蓝车、金晶柱、车尾实弹都在首屏。左躲后高亮能引导横跨两道，补弹可从音效与弹盘同时确认。首领将至和真正可射击的提示切换很快，抢射会损失护甲，拉低理解分。
-- **通勤玩家**　左右滑和右下角 FIRE 可在路面下方完成，324 次短滑无漏射。连续滑动可以分辨换道和开火的短震。竖屏规则书完整，但末卡的信息密度偏高。
-- **音画玩家**　折射、连爆、冲击波和四阶枪音能分别识别。阶段音与双脉冲同步，连击升调有上限。桌面浮字边缘比 HUD 稍软，前两章主色接近。Lv 9 和 40 的两种打法有可量化的收益差。
-- **破坏者**　取消、拖出画面、交错切后台、存储拒绝、快速重开均可恢复。关音震后无正增益或新增震动。主测帧间隔稳定，隔离重试 10/10 通过。8 个逻辑 CPU 下，四个高关窗口均值 53.14–55.38 FPS，p95 不超过 33.3 ms，均未形成连续长帧。后续战斗仍有可察觉的单帧停顿，故动效只给 8.5。
+## Test setup and preflight
 
-## V2-04 · 首次换道与连续长帧
+Playwright ran Chromium **131.0.6778.33**, ANGLE / Vulkan SwiftShader (Subzero), DPR 1. **offline** denotes `dist/`, **crazy** denotes `dist-crazygames/`, **D** is 1280×720 mouse and **M** is 390×844 with both isMobile and hasTouch. The live tests served the existing builds over loopback HTTP. The CrazyGames SDK script was fulfilled locally with empty JavaScript for gameplay. The official persistence suite separately exercised its SDK mocks. No live CrazyGames account was used.
 
-每个序列新开 Chromium，只打开一个待测页面。实点 PLAY 和 SKIP，预热 2.4 秒。用调试桥按求解器省弹路线的游戏时间执行换道和射击。采样用浏览器原生 rAF 时间戳，无截图、音震代理、时钟替换。每关从加载后开始，排除起点早于 800 ms 的间隔。分位数取最近秩，平均 FPS 为 1,000 × 样本数 / 间隔总毫秒数，长帧严格取 **>50.5 ms**。负载为 64 个逻辑 CPU 主机的每关开始时一分钟系统负载。
-
-- **主测 52 窗**　无后缀为 dist，后缀 2 为 dist-crazygames，后者将进程 CPU 亲和性限制到 0–11。两包各 26 窗，均与本组其他浏览器任务隔离。录得 29,549 个原始间隔，纳入 **27,130** 个。所有窗口 p50 为 16.7 ms，p95 为 16.7–16.8 ms，各窗平均 59.85–60.00 FPS，最大间隔 33.4 ms。Lv 1、34、40 各 12 窗的平均 FPS 分别为 60.00、59.93、59.95。24 次 Lv 34 / 40 首次换道窗口内起始的 290 帧，连同跨界复核的 300 个间隔，两种口径峰值均为 33.4 ms。
-- **补充对照**　AH、BH 在其他回归任务并行时独立开页，单列 10 窗。A3、B3 在其他测试关闭后用 dist 限制到 CPU 0–7，单列 10 窗。AH / BH 峰值 50.0 ms。A3 / B3 首次换道窗口峰值 33.4 ms。共 **72 窗、38,246 个原始间隔、34,984 个有效间隔**，结束时全部为 playing、2 HP。32 次 Lv 34 / 40 首次换道的 385 个窗内起始间隔与 396 个按调用时刻取交集的间隔，均无长帧。两种统计互有重叠，不相加。
-- **负载边界**　第三轮忙时 A/B 一分钟负载约 70–76。本轮负载和 CPU 亲和性见各表，数量不同的可用核心无法等同于相同主机负载。结论限于这些实测条件。
-
-### 桌面 1280×720 穿插
-
-A 类每行顺序为 **1 → 34 → 1 → 40 → 1**，B 类为 **1 → 40 → 1 → 34 → 1**，每窗 7.5 秒。各列五个数与关卡顺序一一对应。
-
-| 组别 | 一分钟负载 | 平均 FPS | p50 ms | p95 ms | 连续长帧数 | 最长帧 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 11.3–15.6 | 60.00 / 59.85 / 60.00 / 60.00 / 60.00 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.7 / 16.7 / 16.7 / 16.7 / 16.8 | 0 / 0 / 0 / 0 / 0 | 16.8 / 33.4 / 16.8 / 16.8 / 16.8 |
-| B | 14.7–15.3 | 60.00 / 59.85 / 60.00 / 60.00 / 60.00 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.7 / 16.8 / 16.8 / 16.7 / 16.8 | 0 / 0 / 0 / 0 / 0 | 16.8 / 33.3 / 16.8 / 16.8 / 16.8 |
-| A2 | 24.7–32.3 | 60.00 / 59.85 / 60.00 / 60.00 / 60.00 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.7 / 16.8 / 16.8 / 16.7 / 16.7 | 0 / 0 / 0 / 0 / 0 | 16.8 / 33.3 / 16.8 / 16.8 / 16.8 |
-| B2 | 18.9–21.0 | 60.00 / 59.85 / 60.00 / 60.00 / 60.00 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.7 / 16.7 / 16.7 / 16.8 / 16.8 | 0 / 0 / 0 / 0 / 0 | 16.8 / 33.3 / 16.8 / 16.8 / 16.8 |
-| AH | 47.7–57.9 | 60.00 / 59.85 / 60.00 / 60.00 / 60.00 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.8 / 16.8 / 16.7 / 16.7 / 16.7 | 0 / 0 / 0 / 0 / 0 | 16.8 / 33.2 / 16.8 / 16.8 / 16.8 |
-| BH | 43.4–46.7 | 60.00 / 59.70 / 60.00 / 60.00 / 60.00 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.8 / 16.8 / 16.7 / 16.7 / 16.8 | 0 / 0 / 0 / 0 / 0 | 16.8 / 50.0 / 16.8 / 16.8 / 16.8 |
-| A3 | 10.4–11.8 | 60.00 / 54.78 / 60.00 / 53.14 / 57.76 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.8 / 16.8 / 16.7 / 33.3 / 16.8 | 0 / 1 / 0 / 1 / 1 | 16.8 / 166.6 / 16.8 / 183.4 / 66.7 |
-| B3 | 11.9–13.4 | 60.00 / 55.38 / 60.00 / 53.30 / 58.07 | 16.7 / 16.7 / 16.7 / 16.7 / 16.7 | 16.7 / 16.8 / 16.8 / 33.3 / 16.8 | 0 / 1 / 0 / 1 / 0 | 16.8 / 133.3 / 16.8 / 150.0 / 50.0 |
-
-### 双端正序与倒序
-
-D 为桌面，M 为 390×844 触控模拟。正序每关 7.5 秒，带 R 为 14 秒倒序。
-
-| 设备及顺序 | 关卡 | 负载 | p50 ms | p95 ms | 平均 FPS | 连续长帧数 | 最长帧 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| D | 30 | 14.5 | 16.7 | 16.7 | 59.85 | 0 | 33.4 |
-| D | 34 | 13.6 | 16.7 | 16.8 | 59.85 | 0 | 33.4 |
-| D | 39 | 13.9 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| D | 40 | 14.6 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| M | 30 | 13.2 | 16.7 | 16.8 | 59.85 | 0 | 33.4 |
-| M | 34 | 13.5 | 16.7 | 16.8 | 59.85 | 0 | 33.2 |
-| M | 39 | 14.3 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| M | 40 | 14.6 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| DR | 40 | 13.8 | 16.7 | 16.8 | 59.93 | 0 | 33.3 |
-| DR | 39 | 14.3 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| DR | 34 | 13.8 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| DR | 30 | 13.8 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| MR | 40 | 12.2 | 16.7 | 16.7 | 59.93 | 0 | 33.3 |
-| MR | 39 | 12.0 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| MR | 34 | 10.4 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| MR | 30 | 11.8 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| D2 | 30 | 16.9 | 16.7 | 16.8 | 59.85 | 0 | 33.3 |
-| D2 | 34 | 16.7 | 16.7 | 16.7 | 59.85 | 0 | 33.3 |
-| D2 | 39 | 15.4 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| D2 | 40 | 14.8 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| M2 | 30 | 12.9 | 16.7 | 16.8 | 59.85 | 0 | 33.3 |
-| M2 | 34 | 13.5 | 16.7 | 16.8 | 59.85 | 0 | 33.3 |
-| M2 | 39 | 13.8 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| M2 | 40 | 14.4 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| DR2 | 40 | 13.4 | 16.7 | 16.8 | 59.93 | 0 | 33.4 |
-| DR2 | 39 | 13.0 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| DR2 | 34 | 13.0 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| DR2 | 30 | 12.4 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| MR2 | 40 | 12.8 | 16.7 | 16.8 | 59.93 | 0 | 33.3 |
-| MR2 | 39 | 11.8 | 16.7 | 16.7 | 60.0 | 0 | 16.8 |
-| MR2 | 34 | 11.3 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-| MR2 | 30 | 11.9 | 16.7 | 16.8 | 60.0 | 0 | 16.8 |
-
-### 首次换道后的 50–250 ms
-
-表内以首个成功换道的 rAF 时间为零点，列出起点在闭区间内的间隔。末列用实际调试桥调用时间复算，纳入跨越边界的每一帧。A 组 Lv 34 有一帧从调用后 48.0 ms 起持续 33.4 ms，因此两种口径的峰值不同。JSON 中 `performance.runs` 保存 `raw`、`excluded`、`inputs`、`focus`、`actual` 和 `bursts`，所有窗口已逐帧重算校验。
-
-| 组别 | 关卡 | 换道时刻 ms | 方向 | 升至 T2 相对时刻 ms | 窗内起始帧数 | 最大间隔 ms | 含跨界最大间隔 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 34 | 1476.1 | 右 | 16.6 | 11 | 16.8 | 33.4 |
-| A | 40 | 1298.6 | 左 | 66.8 | 12 | 16.8 | 16.8 |
-| B | 40 | 1426.4 | 左 | 50.0 | 12 | 33.3 | 33.3 |
-| B | 34 | 1400.2 | 右 | 33.3 | 13 | 16.8 | 16.8 |
-| D | 34 | 1399.0 | 右 | 33.4 | 11 | 33.4 | 33.4 |
-| D | 40 | 1299.6 | 左 | 66.6 | 13 | 16.7 | 16.7 |
-| M | 34 | 1398.9 | 右 | 33.4 | 12 | 33.2 | 33.2 |
-| M | 40 | 1302.4 | 左 | 66.7 | 12 | 16.7 | 16.7 |
-| DR | 40 | 1410.2 | 左 | 50.0 | 11 | 33.3 | 33.3 |
-| DR | 34 | 1408.2 | 右 | 16.7 | 12 | 16.7 | 16.7 |
-| MR | 40 | 1339.6 | 左 | 50.1 | 12 | 33.3 | 33.3 |
-| MR | 34 | 1411.1 | 右 | 16.7 | 13 | 16.8 | 16.8 |
-| A2 | 34 | 1477.2 | 右 | 16.7 | 12 | 33.3 | 33.3 |
-| A2 | 40 | 1301.9 | 左 | 66.6 | 13 | 16.7 | 16.7 |
-| B2 | 40 | 1431.3 | 左 | 49.9 | 11 | 33.3 | 33.3 |
-| B2 | 34 | 1401.8 | 右 | 33.2 | 12 | 16.8 | 16.8 |
-| D2 | 34 | 1403.6 | 右 | 33.4 | 12 | 33.3 | 33.3 |
-| D2 | 40 | 1303.7 | 左 | 66.6 | 12 | 16.8 | 16.8 |
-| M2 | 34 | 1400.8 | 右 | 33.4 | 12 | 33.3 | 33.3 |
-| M2 | 40 | 1315.6 | 左 | 50.0 | 13 | 16.7 | 16.7 |
-| DR2 | 40 | 1423.5 | 左 | 50.0 | 12 | 33.4 | 33.4 |
-| DR2 | 34 | 1411.9 | 右 | 16.7 | 13 | 16.7 | 16.7 |
-| MR2 | 40 | 1335.7 | 左 | 66.7 | 11 | 33.3 | 33.3 |
-| MR2 | 34 | 1408.4 | 右 | 16.7 | 13 | 16.7 | 16.7 |
-| AH | 34 | 1458.7 | 右 | 16.6 | 12 | 33.2 | 33.2 |
-| AH | 40 | 1300.5 | 左 | 66.6 | 13 | 16.8 | 16.8 |
-| BH | 40 | 1449.3 | 左 | 66.7 | 11 | 50.0 | 50.0 |
-| BH | 34 | 1402.0 | 右 | 33.3 | 13 | 16.8 | 16.8 |
-| A3 | 34 | 1457.0 | 右 | 16.6 | 11 | 33.4 | 33.4 |
-| A3 | 40 | 1487.4 | 左 | 66.7 | 12 | 33.3 | 33.3 |
-| B3 | 40 | 1421.3 | 左 | 66.6 | 12 | 33.3 | 33.3 |
-| B3 | 34 | 1419.8 | 右 | 33.4 | 11 | 33.3 | 33.3 |
-
-**画面复核**　单独运行离线包，用键盘和单指滑动重现首次换道。双端每关截换道前及 +50、100、150、200、250、450、800、1,150 ms，共 36 张。Lv 34 右移后出现 TIER 2 SHOTGUN! 与 NICE DODGE!。Lv 40 左移后先显示 NICE DODGE!，到 +100 ms 可见 GOLD CHEST!。金字深色描边、双行可分，未压住按钮或升级提示，+1,150 ms 时已消退。诊断页 MutationObserver 记录到 0 个画布插入或移除，场景只有原有 WebGL 画布。武器图标的 weapon-pop 关键帧只改变 transform，未发现逐帧变化的 filter。该观察与修复方向相符，未单独隔离各改动的耗时贡献。
-
-### V2-05 · P2，受限 CPU 上的孤立长帧
-
-A3 / B3 将浏览器限制在 8 个逻辑 CPU。Lv 1 有 1/2,385 帧超阈值，Lv 34 有 6/725 帧，Lv 40 有 7/727 帧。14 帧均未连续。最慢一帧在 A3 的 Lv 40 开局后 7,037.2 ms，持续 183.4 ms。Lv 34 两次在约 4.2 秒处也有长帧。
-
-| 组别 | 关卡 | 首发时刻 ms | 下一次长帧起点 ms | 相差 ms | 帧间隔 ms |
-|---|---:|---:|---:|---:|---:|
-| A3 | 34 | 5,023.5 | 5,056.8 | 33.3 | 100.0 |
-| B3 | 34 | 5,003.1 | 5,036.4 | 33.3 | 116.6 |
-| A3 | 40 | 2,187.4 | 2,220.7 | 33.3 | 116.7 |
-| B3 | 40 | 2,121.3 | 2,154.6 | 33.3 | 133.3 |
-
-时间按 rAF 计。A3 的 Lv 34 还有一帧从 5,190.2 ms 开始，持续 166.6 ms，与前一长帧之间隔了 33.4 ms。这种短时间内两次停顿会打断动作节奏。以上时点晚于首次换道的 50–250 ms 窗口，单独保留为 P2。建议研发在相同 CPU 亲和性下抓取首发前后约 300 ms 的主线程、合成与 GPU 时间线。时序相关性不足以确定是哪项渲染操作引起停顿。
-
-### 隔离 Retry
-
-十个独立新会话，原生时钟，逐个预热 2.4 秒。Lv 3、4 连按 14 次 FIRE，另外三关直行至两次碰撞。所有失败卡都与致命物相符。可信按下、抬起和点击后均回原关 playing、z=0，**10/10 在 300 ms 内**。以下单位为 ms，rAF 表示浏览器回调时刻，无法测得显示器实际呈现时刻。
-
-| 设备 | 关卡 | 失败后等候 ms | 致命物 | 按下到 playing | 点击到 playing | 按下到首帧回调 | 按下到次帧回调 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 桌面 | 3 | 250 | barricade | 3.9 | 2.9 | 12.2 | 18.3 |
-| 桌面 | 4 | 250 | barricade | 3.2 | 2.8 | 11.4 | 22.0 |
-| 桌面 | 14 | 250 | zombie | 3.2 | 2.6 | 10.9 | 22.4 |
-| 桌面 | 34 | 250 | barricade | 3.6 | 2.8 | 11.8 | 21.5 |
-| 手机 | 3 | 250 | barricade | 4.5 | 1.8 | 16.7 | 33.1 |
-| 手机 | 34 | 250 | barricade | 4.1 | 1.6 | 16.9 | 32.9 |
-| 桌面 | 3 | 850 | barricade | 2.9 | 2.5 | 11.1 | 20.9 |
-| 桌面 | 34 | 850 | barricade | 4.3 | 3.3 | 13.0 | 20.5 |
-| 手机 | 40 | 250 | brute | 4.6 | 1.7 | 14.7 | 31.2 |
-| 桌面 | 40 | 250 | brute | 3.3 | 2.5 | 13.1 | 21.0 |
-
-## 首局与规则书
-
-![首屏，金水晶、绿箱、蓝门和车尾弹药在同一视野内](cert_desktop_title.png)
-
-原生时钟新档，桌面和手机导航到调试桥就绪分别为 615、670 ms，点击 PLAY 到读出 playing 为 439、355 ms。第一步在 z≈14 出现手势、聚光圈与条纹路障。先左躲，第二步 **LINE UP RIGHT & FIRE** 在左道和中道只亮右键，右道才亮 FIRE。弹数 **6 → 5 → 7**，首次奖励在游戏时间 7.33、7.47 秒。第三步聚光指向左侧蓝门，换道后升 T2。
-
-两次新档对照保留了容易踩错的时机。首跑在 z≈205.15 时出手，距离首领仍稍大于 32，最后都靠撞击清掉残血，损失一格护甲，得 2,025 / 1,975 分和一星。复跑也稍后射击第二颗水晶，再等屏幕从 BOSS AHEAD! 变成 **SHOOT THE BOSS!** 才打最后一发。两端都出现 FINAL SHOT!，3 发、7 余弹、2,275 分、无伤三星，刷新后 PLAY 进入 Lv 2。两次开火位置均有调整，不能把分差全部归于最后一发。
-
-![手机规则书的四张图卡及重看教程、恢复按钮](cert_mobile_rules_modal.png)
-
-两端分别两次从 Lv 2 点顶栏问号。四张矢量卡涵盖两撞失败、移怪箭头、射晶补弹、蓝门与金箱、四阶枪、红桶、绿箱及多阶段弱道。竖屏规则书 366×803、关卡面板 362×481，横屏分别 712×579、532×525，内容与可视区等大。弹窗内按 D、A 并等至少 1.25 秒，**四次 z 和游戏时间漂移均为 0**。以复跑为例，桌面 z=1.01848、手机 z=1.55208，RESUME 后分别增至 5.85220、6.57720。重看教程从第一步重来，点 SKIP 立即退出引导，暂停、恢复有效。
-
-### V2-01 · 短滑后开火
-
-390×844，单指从 (184,610) 依次右、左、右滑 76 px，单段移动或 19 + 57 px 两段移动。目标间隔 120 / 240 / 420 / 700 ms，随后在 (343,792) 轻点或按住 65 ms。实际按住 63.2–65.9 ms，中位 64.5 ms。每个三连操作均从 Lv 3 新局开始，等游戏冷却结束再做下一次。逐次核对可信按下与抬起、车道、开火计数、实际发射和余弹。
-
-| 包 | 单段轻点 | 单段按住 | 两段对照 | 无 click 仍单发 | 漏射 / 双发 / 误触 |
-|---|---:|---:|---:|---:|---:|
-| dist | 66/66 | 48/48 | 48/48 | 104 | 0 / 0 / 0 |
-| dist-crazygames | 66/66 | 48/48 | 48/48 | 95 | 0 / 0 / 0 |
-
-**324/324** 次触控各发一枪。拖出、取消、跨后台按放、重复键及冷却等 66/66，Tab 聚焦 FIRE 后冷却完毕的 Enter / Space 8/8。另测固定等 420 ms 的键盘操作，7/8 发射。其余一次敲键时尚有 46.4 ms 游戏冷却，按钮计数增加，未发射。保留在 `touch.keyboardFixedDelay420ms`，未计入有效短滑组。
-
-### V2-02 · 首领失败卡
-
-离线桌面和 CrazyGames 手机各跑 16 个失败分支。按上一轮输入序列，用 50 ms 受控步长和 594 次可信键盘或单指输入复现。核对武器、余弹、阶段、弱道、实际失败原因、屏幕文案、SVG 字形和卡片边界，**32/32** 一致。
-
-| 关卡 | 带弹撞击 | 弹尽 |
-|---|---|---|
-| Lv 1 / 3 | T1 建议抢蓝门，T2 直接提醒看到 SHOOT THE BOSS! 就开火。两关 T1 / T2 余弹分别 8 / 8、2 / 6 | 躲障省弹，射金水晶补 2。单阶段共 12 张，弱道误提 0 |
-| Lv 10 | 阶段 1 / 2 分别余 8 / 7，提示发光弱道 +1 | 指明当前阶段、水晶和弱道 |
-| Lv 40 | 阶段 1 / 2 / 3 分别余 10 / 9 / 7，提示弱道 | 三个阶段均准确，两个多阶段关共 20 张通过 |
-
-## 四章战役与重玩价值
-
-![第 1 章五关三星后为 15/30，第 6 关开放，四章标签可切换](cert_desktop_chapters_menu.png)
-
-新档逐一打开 CH 1–4。每章 10 关、30 星，只有第 1 关解锁，8 个 HARD、4 个 BONUS、4 个 BOSS 的位置与关卡数据一致。双端前五关三星后，第一章 15/30，第 6 关开放。
-
-战役以受控 50 ms 步长渲染，输入走 Playwright 真实键盘或触屏。PLAY 后用调试桥跳过教程，连续关点 NEXT，检查菜单后选第 6 关，非连续关用桥选关。桌面 1–40 全通，手机 1–6、10、11、14、20、21、24、30、34、37、39、40 全通，加 9 条桌面替代路线。**66 次无伤，65 次三星，40 关均有网页三星记录**。其中 64 次与求解器逐项比对发射、余弹、枪阶、星数、受伤、分数和晶柱数，无差异。另两次加射用于测高连击。桌面战役 1,122 次可信输入，手机 221 滑、119 次开火、零误触。路线通过率不代表新手首通率。
-
-| 关卡 | 弱策略 / 动脑策略 | 实测发射 / 余弹 | 选择与反馈 |
-|---|---:|---:|---|
-| 1 | 100% / 100% | 2 / 7 | 跳过教程走省弹路线，跟教程多用一发 |
-| 2 | 97.6% / 100% | 3 / 6 | 红桶教连爆，蓝门升 T2 |
-| 3 | 39.2% / 100% | 5 / 5 | 开局只给 3 发，靠 3 次晶柱触发打出 7 连 |
-| 4 · HARD | 0.4% / 93.6% | 9 / 1 | 处理重甲后只余一发 |
-| 5 · BONUS | 94.8% / 100% | 3 / 7 | 三桶引爆、T3、6 连 |
-| 9 · HARD | 6.8% / 100% | 6 / 5 | 4,650 分两星，另一条 9 发路线 7,050 分三星 |
-| 14 · HARD | 4.8% / 88.8% | 10 / 3 | 移怪与路障同时压缩换道时间 |
-| 24 · HARD | 17.6% / 77.2% | 9 / 4 | 金箱、路障与三段重甲争道 |
-| 34 · HARD | 0.8% / 78.4% | 9 / 5 | 11,755 分，14 发路线 20,780 分、18 连 |
-| 39 · HARD | 7.6% / 77.6% | 10 / 4 | 控制晶柱与补给时机 |
-| 40 · BOSS | 8.8% / 70% | 10 / 5 | 10、16、17 发依次得 21,785、31,515、33,775 分，最高 18 连 |
-
-![铜色台地左道移怪即将向右跳，黄色箭头已亮](cert_desktop_ch2_stalker.png)
-
-与主视觉、模拟图、素材表对照，实机用体素保留蓝车、车尾金弹、晶柱、红桶与四阶武器。补给以实机为准，绿箱 +4，金箱升级。前两章红岩与铜色台地相近，第三章粉紫日落、第四章深灰峡谷更易区分。Lv 11 在 z=17.68 可见右箭头，z=19.04 已切入中道。
-
-![日落荒地第 24 关，三段重甲、金箱、晶柱及拇指区](cert_mobile_gameplay.png)
-
-**V2-03**　离线包 Lv 21 保持中道，重甲 z=32，右道门 z=54。步长 ≤1/60 秒，z=14–26 每 0.5 截一帧。两端各 25 帧均检出三段金色填充，桌面在牌上方，手机在牌下方。外框与 T2 SHOTGUN 字样 **0/50 遮挡**。填充到青色边线最少 15 / 14 行，按相邻深色边框估算净空约 13 / 11 px，超过 8 px。颜色阈值与逐帧坐标见 `clearance`。全轮 267 张原始 PNG（含卡片裁图，不含检视拼图），147,304,472 像素中精确 RGB `#83FFE7` 命中 0。
-
-![终章第三阶段切换后 200 ms，右道信标、红色胸核、扩散环及单条首领血条](cert_desktop_ch4_boss.png)
-
-双端复核四章首领换阶段当帧和 +100、+200 ms。血条只有一条，AIM 与地面信标一致，胸核由黄变橙，第三阶段转红，冲击环向外扩展。Lv 10 / 20 弱道从中转左，换阶段时剩 4 / 9 HP。Lv 30 / 40 再转右，两次切换后分别剩 14、6 和 15、7 HP。
-
-手机另用原生时钟跑 Lv 40，首次 23 滑、10 发，零误触，2 HP 三星，21,785 分、余 5 发。两端无尽均从 W1 进入 W2，5,800 分、T2、10 发，随后 200 ms 从 z=220.327 前进到 222.887。
-
-## 声音、震动与后台锁定
-
-- **声音**　受控战役和无尽剔除关卡边界 UI 事件，合计 2,814 个音频事件。四阶枪音 210、155、290、1,400 Hz。击杀和油桶音在连击 1–16 档从 196 严格递增到 1,568 Hz，17–18 档封顶。移怪提示 167 次，局内最短间隔 1,250 ms。峰值 gain 0.58，静音正增益 0。原生手机终章首击后 AudioContext 运行，两次阶段切换均观测到 165、247、330 Hz 变频参数。
-- **震动**　2,213 条日志与 2,213 次透传调用逐条匹配，均返回 true，最短间隔 70 ms，≤5 ms 相邻对 0。换道 [8]、射击 [12] 或 [16]、连击 [16,18,22]、通关 [25,45,55]。16 次换阶段均有 165 Hz 事件与 [24,22,34]，失败另测 [40,30,40]。原生终章 45 次震动，最短间隔 77.1 ms。
-- **后台**　桌面离线、手机 CrazyGames 降级路径，Lv 34 用页面事件模拟 blur、hidden、尚未可见先 focus、恢复可见，另测单独 hidden。期间尝试 Space、A、H、R、开火、恢复及调试桥操作。首次暂停时 z=0.27889 / 2.78222，位置与游戏时间漂移 **0.0**。两端音频、震动日志、原生震动次数均停在 4，AudioContext 挂起。重新可见后仍需手动恢复。
-- **破坏性操作**　同一任务中 22 次换道各端只响一次、震一次。拖出视口后可再滑回中道。关闭音震再换道、开火，gain 为 0，震动调用不增加，重开开关后反馈恢复。Lv 18 手动暂停后继续，Lv 19 连续八次重开穿插左右转向，无卡死。
-
-## 双包预检、跨端存档与求解器
-
-| 检查 | dist | dist-crazygames |
+| Check | Offline | CrazyGames |
 |---|---:|---:|
-| 包内文件总量 | 737,395 B | 737,470 B |
-| qa/check_bundle.py | 0 错误、0 警告 | 0 错误、0 警告 |
-| qa/test_persistence.mjs | 6/6 | 6/6 |
-| 旧存档、无尽隔离、重置、拒绝存储 | 通过 | 通过 |
+| check_bundle.py | 0 errors, 0 warnings | 0 errors, 0 warnings |
+| test_persistence.mjs | 6/6 | 6/6 |
+| HTML + JavaScript, bytes | 758,047 | 758,122 |
 
-6 项覆盖本地刷新、同源隔离和重置、损坏 JSON、禁用存储、延迟云档及写回、平台存储关闭后的降级。共 20 个浏览器上下文，111 个请求全部收到响应。
+The cover is 1280×720. `SOLVER_REPORT=- node scripts/solve_levels.mjs | cmp - qa_report/solver_report.json` exited 0 with pipefail. The [solver report](solver_report.json) records 40/40 collision-free three-star routes, zero deadlocks, 280 multi-rate replays including 30/60/120 Hz, 12 Endless waves and 20,000 policy runs. All four bands passed.
 
-- 双包导入 `dead-track.*` 后保留 Lv 1 / 2 / 10 / 20 的 3 / 1 / 2 / 3 星，PLAY 进入 Lv 21，战役 7,614 分、音震关闭、教程完成，未导入共享高分 999999。W1 一发得 100 分后失败并刷新，下一局零分仍保留 100，战役分未变。执行 `save.reset()` 后刷新回 Lv 1 零星，旧档未复活。手机存储抛 SecurityError 时降级到内存，Lv 34 一发余两弹，刷新回初始状态。
-- CrazyGames SDK v3 由本地模拟接口代替。四个独立上下文共享同一云档。桌面保存 Lv 30、星串以 32 开头、战役 777、无尽 333、双开关关闭。空本地档手机读回并从 Lv 30 开始，打开音震。新桌面读到双开并重置，第四个手机上下文恢复默认。
-- `SOLVER_REPORT=-` 重算与 [solver_report.json](solver_report.json) 逐字节相同。40/40 关有无伤和三星路线，最低发射数与下界一致。30/60/120 Hz 双路线 240 次通过，多频回放共 560 次，另过无尽 5 波。每关每策略 250 局，共 20,000 局，未检出死局。
+| Levels | Weak win rate | Smart win rate |
+|---|---:|---:|
+| Lv 1-2 | 90.60% | 100.00% |
+| Lv 3-10 | 43.55% | 99.95% |
+| Lv 11-30 | 21.26% | 89.72% |
+| Lv 31-40 | 16.08% | 75.76% |
 
-| 分段 | 弱策略胜率 | 动脑策略胜率 | 区间验收 |
-|---|---:|---:|---|
-| 1–2 | 98.80% | 100% | 通过 |
-| 3–10 | 32.95% | 97.75% | 通过 |
-| 11–30 | 20.54% | 93.38% | 通过 |
-| 31–40 | 13.40% | 82.08% | 通过 |
+## V3-01 launch and live frame pacing
 
-## 复现范围与交付
+Each row comes from a new Chromium process, a fresh profile and one page. The runs were serial. No screenshots, tracing, analyser or extra browser workload from this audit ran during timing. Playwright used real PLAY or Replay Tutorial input. Direct level selection used the debug bridge, followed by trusted mouse clicks or taps. For Replay I loaded Lv3, drove beyond z=5, opened the rules, then pressed Replay Tutorial. The independent z86 run started from cold PLAY and ended at the first z ≥ 86 sample.
 
-使用 `source scripts/env.sh` 和指定的 Playwright 模块，从本机 HTTP 直接打开两个生产目录。Chromium 131.0.6778.33，ANGLE SwiftShader WebGL 2，DPR 1。两包脚本均为 `index-ChDqNPnA.js`，测前测后 SHA-256 一致，为 `f0f15c6e209ae2640384d44d9c8bf87c4fec9e22462e87986fbd47bcc79a9fc3`。两份 HTML 指纹也已复核。测试未改动源码或重建游戏。
+The observer ran before activation. The first interval spans the prior rAF to the first active rAF, including zero-distance frames. Entry and spotlight columns show sample count / maximum interval in ms at z=0–1 and z=15–75. The latter applies to the Lv1 coach. Stalls count intervals ≥550 ms. Chains count adjacent pairs both >50.5 ms. Layout deltas use CDP Performance.LayoutCount, beginning on the second live rAF and sampled again near z=1, z=75 and 98.5% progress or z=85. Result panels are excluded.
 
-手机为 Chromium 单指触控模拟。声音与震动以 Web Audio、事件日志和浏览器 API 返回值为据，未用实体扬声器或振动马达。云档覆盖模拟平台接口，未连接生产账号。评分体现本轮评审判断，未采集真实玩家留存数据。
+| Build | Route | Frames | Entry | Spotlight | p50 / p95 / max ms | Stalls / chains | Δ layout | Shots |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| offline-D | z86 | 513 | 14 / 33.4 | 330 / 16.8 | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 104 (partial) |
+| offline-D | cold | 1100 | 14 / 33.4 | 329 / 33.4 | 16.7 / 16.7 / 33.4 | 0 / 0 | 0 | 332 |
+| offline-D | replay | 1101 | 15 / 16.7 | 329 / 33.4 | 16.7 / 16.7 / 33.4 | 0 / 0 | 0 | 332 |
+| offline-D | 34 | 1738 | 2 / 33.3 | — | 16.7 / 16.8 / 33.3 | 0 / 0 | 0 | 834 |
+| offline-D | 40 | 1866 | 4 / 16.7 | — | 16.7 / 16.7 / 33.3 | 0 / 0 | 0 | 888 |
+| offline-M | z86 | 516 | 15 / 16.8 | 331 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 104 (partial) |
+| offline-M | cold | 1103 | 15 / 16.8 | 330 / 33.3 | 16.7 / 16.7 / 33.3 | 0 / 0 | 0 | 333 |
+| offline-M | replay | 1104 | 15 / 16.8 | 331 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 333 |
+| offline-M | 34 | 1739 | 4 / 16.7 | — | 16.7 / 16.7 / 16.8 | 0 / 0 | 0 | 832 |
+| offline-M | 40 | 1866 | 3 / 33.2 | — | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 888 |
+| crazy-D | z86 | 510 | 13 / 33.3 | 330 / 16.8 | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 104 (partial) |
+| crazy-D | cold | 1101 | 14 / 33.3 | 330 / 16.8 | 16.7 / 16.8 / 33.3 | 0 / 0 | 0 | 332 |
+| crazy-D | replay | 1102 | 15 / 16.8 | 330 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 332 |
+| crazy-D | 34 | 1736 | 3 / 33.3 | — | 16.7 / 16.8 / 66.6 | 0 / 0 | 0 | 834 |
+| crazy-D | 40 | 1866 | 3 / 33.3 | — | 16.7 / 16.7 / 33.4 | 0 / 0 | 0 | 888 |
+| crazy-M | z86 | 516 | 16 / 16.7 | 331 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 103 (partial) |
+| crazy-M | cold | 1104 | 16 / 16.7 | 331 / 16.8 | 16.7 / 16.7 / 16.8 | 0 / 0 | 0 | 333 |
+| crazy-M | replay | 1104 | 15 / 16.7 | 331 / 16.8 | 16.7 / 16.7 / 16.8 | 0 / 0 | 0 | 333 |
+| crazy-M | 34 | 1738 | 4 / 16.7 | — | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 832 |
+| crazy-M | 40 | 1868 | 4 / 16.7 | — | 16.7 / 16.8 / 33.3 | 0 / 0 | 0 | 888 |
 
-有两次测试准备未进入采样。受控战役的初次脚本在第零帧查找尚未出现的 SKIP，改用调试桥跳过教程。额外并行对照预热时，SKIP 超过测试脚本的 3 秒等待上限，新浏览器放宽等待至 12 秒后按相同预热和采样时长跑完。两者都没有产生有效测帧窗口。四类运行错误按完整执行的浏览器测试分别计数，准备阶段记录在 `harnessNotes`。
+Across 25,291 live intervals, 177 were in the first unit of the Lv1 launches and 3963 were in their spotlight windows. The longest spotlight interval was 33.4 ms. The highest wall-clock callback gap was 69.5 ms with 0 consecutive pairs. crazy-D Lv34 recorded 66.6 ms at z=323.624.
 
-**最终裁决 · PLAYTEST_CERTIFIED**　28 格均达到 8.5，P0、P1 和四类运行错误均为 0。V2-05 跟踪 8 个逻辑 CPU 下的孤立长帧。此次向子项目负责人发送认证状态，未向 HQ 提交 merge_ready。
+The eight complete guided runs fired 332–333 rounds, with first reward at 0.2833 s of simulation. The largest measured interval between shot-count advances was 0.1333 s. No active rAF reported auto-fire disabled. These are route-specific counts. Steering early or skipping the time-slowing coach changes the total. The solver's separate uncoached Lv1 route logged 315 shots and its instant-response tutorial logged 317.
+
+## Controls, coaching and independent playthroughs
+
+The separate instrumented sessions ran configurations in parallel. Real pointer and touch input steered the vehicle. The debug bridge selected nonadjacent tracks and exposed state. Guided Lv1 used drags in response to coach prompts. Later levels used lane taps timed from solver routes. I moved the Lv12 center input from tick 200 to 196 and deliberately shortened the Lv21 route for the loss test. Browser clears measure executable routes and input response. The solver separately measures decision quality.
+
+Each configuration cleared **1–6, 10, 11, 21, 30, 34, 39 and 40** and reached **Endless Wave 4** from the Lv40 result. Both offline sizes also cleared 12 and 18. CrazyGames desktop cleared 15–17 and mobile cleared 19–20. The main run used PLAY and NEXT through Lv6. No combat buttons, fire commands, forced state edits or clock shortcuts were used. Both desktop profiles also passed D, Right, A and Left. Lane-third taps landed 0→1→2→1→0. Continuous forward and reverse drags traversed the same lane sequence. There were zero reported mis-taps and zero wrong landing lanes.
+
+**R2-04 reproduction.** Enter Lv21. At 20 Hz ticks 48, 80, 88, 128, 176, 224 and 240 steer left, right, left, center, right, left and center, then stay centered. This misses the right LV.4 gate at z=285. The boss ram occurred after 551 shots with T3, power 6, one prism and 88 boss HP left. On all four pages the visible fail panel and debug state agreed.
+
+> Boss armor held at HYPER MINIGUN (PWR ×6)! Pump the right LV.4 gate for PWR and shatter prisms for 2× Overdrive!
+
+On RETRY, take the right gate, shatter three prisms and finish with T4 PLASMA GATLING. Latency runs from issuing the real click or tap to observing playing on the next rAF. The last two columns cover the main instrumented session for each configuration.
+
+| Profile | Retry ms | T4 power / prisms | Lv21 stars | Wave | Gate ring left min px | Rich 2 s events | Native pulses |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| offline-D | 25.797 | 10 / 3 | 3 | 4 | 255.646 | 78 | 2801 |
+| offline-M | 58.433 | 10 / 3 | 1 | 4 | 4.791 | 84 | 2820 |
+| crazy-D | 21.646 | 9 / 3 | 3 | 4 | 241.268 | 80 | 2794 |
+| crazy-M | 60.642 | 10 / 3 | 1 | 4 | 4.243 | 84 | 2834 |
+
+**Coach and rules.** Across all four Lv1 beats the dark mask was rgba(8,12,22,0.56), with gold and cyan rings changing opacity and scale. In the offline mobile first beat the hand moved 117 px horizontally and the dashed strip shifted about 20 px. The hold gesture pressed in place. Captures about 200 ms apart showed the moving hand, lane chevrons, flashes, debris and the expanding Overdrive ring. During the portrait gate approach the four veil rectangles met the cutout with 0 px edge discrepancy. Neither edge capture had bright cyan or gold in the first four columns. Full-expansion clearance used the measured center and radius with the cyan inset and maximum 1.15 scale.
+
+One tap skipped the guide. The four illustrated cards fit both viewports with zero scroll overflow. Opening the rules moved focus to Close and froze z, time, HP and shots. Escape returned focus to the question mark. Resume restored play, and Replay Tutorial restored the first dodge from Lv3. The red gate, barrel chain, weak lane, Stalker and Brute cues all flashed while the car advanced. No first-encounter cue blocked steering.
+
+**Background and storage.** Each profile received blur, hidden followed by early focus, and pagehide followed by early focus. While backgrounded I sent Space, Enter, Escape, D, a Resume click or tap and lane input. All twelve cases had zero change in distance, clock, HP, lane, shots, sound starts and positive vibrations. Sound suspended and the master disconnected. Foregrounding alone kept play paused. Sound-off generated zero audible starts, and haptics-off generated zero vibration calls. Play recovered after each toggle. Injecting a localStorage SecurityError on reload selected memory storage and allowed PLAY in all four profiles.
+
+## Fire, feedback and stability
+
+**Continuous fire.** Lv1 began at 8.5 rounds/s and reached 35.88 rounds/s. The separate drag runs fired 342–344 rounds each, with a maximum observed gap of 0.150 simulation seconds including capture overhead. Lv40 produced 888 shots and three boss phases in all four instrumented clears. The gold prism barrage gave way to cyan Gatling tracers and a moving weak lane. The paired shots showed hit flashes, lateral camera movement, casing ejection and debris. The camera shake amplitude was not separately calibrated.
+
+**Web Audio.** The first gesture unlocked a running context on each page. A parallel analyser on the master sampled 16,384 values every 100 ms. I observed native buffer source connections and starts, and drained the rolling log every 550 ms. Across the instrumented passes there were 44,029 source starts and 18,060 analyser reads. All four main sessions used **16 distinct voice gains** and reached 16 concurrent voices. The maximum logged event gain was **0.57**. The observed absolute master peak was **0.576833**, below 0.92, with no sampled clipping.
+
+- In each Lv3 two-second burst, 75 events included 33 automatic shots, three gate charges, a flip, 21 kills, ricochet and Overdrive. In offline portrait, charge notes rose 771 → 866 → 1,035 Hz and combo 10–13 kills rose 451 → 536 → 602 → 669 Hz.
+- In Endless the selected two-second windows held 78–84 events, including 32–35 automatic shots, five gate charges, one flip, 16 zombie kills, two barrel explosions and two Overdrive starts. The densest two seconds of any type held 95 events. Full counts, frequencies and timestamps are in the JSON.
+
+**Haptics.** The observer passed each call through to the native API. 13,380 positive calls matched 13,380 log entries in order and waveform, with zero mismatches and zero rejected calls. Minimum inter-call gap was **80.0 ms**. No pair was ≤5 ms or below 65 ms. Twelve event classes included recoil [6], flip [14,18,26], evolution [18,20,32], Overdrive [14,16,24,16,30], boss explosion [30,20,45], win [25,45,55] and failure [40,30,40]. Durations are in ms.
+
+**Resource checks.** Separate desktop offline and portrait CrazyGames loops covered 24 level and rules switches with real Escape input, then 180 rendered cycles using the debug bridge. One supplemental portrait stress run received SIGTERM and was rerun to completion. The completed cycles held one document, 59 listeners, five canvases and stable DOM counts per page. No lost WebGL context was observed. Post-GC heap usage rose modestly. Further portrait tests ran 720 offline switches and 960 CrazyGames switches in batches. Between 240 and 960 switches on CrazyGames, used heap rose 6,424,696 → 6,656,452 bytes. The code category grew by 216,852 bytes, while object count held at 24,445, closures at 6,210 and DOM nodes at 5,425. The sample shows no accumulating game objects. It cannot exclude every long-session leak.
+
+## Captures
+
+The pixel scan found **0 exact #83FFE7 pixels in 128 full-resolution captures**. The six retained images match the frame hashes in [cert_result.json](cert_result.json). The transient comparison frames were held in memory. A capture's recorded z is the request position and the compositor can finish on a later frame.
+
+| Desktop | Portrait |
+|---|---|
+| ![First dodge, mouse](v3_desktop_lv1_spotlight.png) | ![First dodge, touch](v3_mobile_lv1_spotlight.png) |
+| ![Lv40 three simultaneous rewards](v3_desktop_overdrive_flip.png) | ![Lv40 prism and Gatling](v3_mobile_gameplay_storm.png) |
+| ![Lv40 third boss phase](v3_desktop_ch4_boss.png) | ![CrazyGames four-card rule book](v3_mobile_rules_modal.png) |

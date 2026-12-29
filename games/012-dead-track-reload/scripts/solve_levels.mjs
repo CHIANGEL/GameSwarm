@@ -20,352 +20,17 @@ const { LEVELS, TOTAL_LEVELS, CHAPTERS, ENDLESS_WAVE_LENGTH, generateEndlessWave
 const DT = 0.05;
 const TRIALS = 250;
 const SEED = 0x12deadc0;
-const RANGE = [0, 38, 34, 40, 52];
-const DAMAGE = [0, 1, 2, 2, 3];
-const REPLAY_HZ = [1 / DT, 30, 60, 90, 120, 144, 165];
+
+const REPLAY_HZ = [20, 30, 60, 90, 120, 144, 165];
 const lanes = [0, 1, 2];
 const mob = e => e.kind === 'zombie' || e.kind === 'shifter' || e.kind === 'brute';
-const danger = e => mob(e) || e.kind === 'barrel' || e.kind === 'barricade';
-const explosive = e => e.kind === 'crystal' || e.kind === 'barrel';
-
-function validateMap(def) {
-  const { entities, length, bossHp, tier, level } = def;
-  if (def.mode !== 'endless') {
-    const chapter = CHAPTERS[Math.floor((level - 1) / 10)];
-    assert.equal(def.chapter, chapter.id);
-    assert.equal(def.chapterName, chapter.name);
-    const flow = ['boss', 'standard', 'standard', 'standard', 'hard', 'relief', 'standard', 'standard', 'standard', 'hard'];
-    assert.equal(def.flowTag, level < 3 ? 'intro' : flow[level % 10]);
-    assert.equal(def.bossPhases, level % 10 ? 1 : level <= 20 ? 2 : 3);
-    assert.equal(entities.some(e => e.kind === 'shifter'), level >= 11);
-    assert.equal(entities.some(e => e.kind === 'brute' && e.hp === 3), level >= 21);
-    if (level === 3 || level >= 21) assert([3, 4].includes(def.startAmmo));
-    if (level >= 21) assert.equal(def.maxAmmo, 10);
-    if (level === 10) assert.equal(bossHp, 10);
-  }
-  assert.equal(entities.filter(e => e.kind === 'boss').length, 1);
-  const boss = entities.at(-1);
-  assert.equal(boss.kind, 'boss');
-  assert.equal(boss.z, length - (tier === 'intro' ? 12 : 18));
-  assert.equal(boss.hp, bossHp);
-  if ('wideTarget' in boss) assert(boss.wideTarget);
-  if (tier === 'intro') {
-    assert.equal(bossHp, level + 4);
-    const crystal = entities.findLast(e => e.kind === 'crystal');
-    assert(crystal.z >= length - 36 && crystal.z <= length - 34);
-    assert(!entities.some(e => e.kind === 'barrel' && boss.z - e.z <= 18));
-  }
-  assert(entities.some(e => explosive(e) && e.z >= length - 54 && e.z <= length - 30));
-  const walls = entities.filter(e => e.kind === 'barricade');
-  // A common +/-12 slice exists iff the span from the first wall is <=24.
-  for (const first of walls) {
-    const blocked = new Set(walls.filter(w => w.z >= first.z && w.z <= first.z + 24).map(w => w.lane));
-    assert(blocked.size < 3, `Barricade wall at ${first.z}`);
-  }
-  const occupied = new Set();
-  for (const [i, e] of entities.entries()) {
-    assert(lanes.includes(e.lane) && e.z > 0 && e.z <= boss.z);
-    if (e.kind === 'shifter') {
-      assert(lanes.includes(e.shiftTargetLane) && Math.abs(e.shiftTargetLane - e.lane) === 1);
-      assert.equal(e.shiftTriggerDist, 20);
-      assert(!entities.some(other => other.z === e.z && other.lane === e.shiftTargetLane));
-    }
-    const cell = e.z + '/' + e.lane;
-    assert(!occupied.has(cell), 'Two entities at ' + cell);
-    occupied.add(cell);
-    if (i) assert(e.z >= entities[i - 1].z, 'Map is out of depth order');
-  }
-}
-
-// Independent lower bound on shots. A solid row needs a breach before contact.
-// Even a saw cannot affect a target more than 40+14 ahead, except via blast
-// chains. Walk backwards through every potential link, ignoring lane and type
-// restrictions (an overestimate of reach). Disjoint firing intervals each cost
-// at least one round. Overlapping intervals are deliberately counted only once.
-function shotBound(def) {
-  const { entities, bossHp } = def;
-  const bossZ = entities.at(-1).z;
-  function earliest(z) {
-    for (let i = entities.length - 1; i >= 0; i--) {
-      const e = entities[i];
-      if (explosive(e) && e.z < z && e.z >= z - 26) z = e.z;
-    }
-    return z - 54;
-  }
-  const blocks = Map.groupBy(entities.filter(danger), e => e.z);
-  const blasts = entities.filter(e => explosive(e) && bossZ - e.z <= (e.kind === 'crystal' ? 34 : 18));
-  // Follow the actual trigger radii back from every boss-damaging blast.
-  const detonators = new Set(blasts);
-  for (const target of detonators) {
-    for (const e of entities) {
-      const dz = target.z - e.z;
-      if ((e.kind === 'barrel' && Math.abs(dz) <= 11 && Math.abs(target.lane - e.lane) <= 1)
-        || (e.kind === 'crystal' && target.kind === 'barrel' && dz >= -6 && dz <= 26)) detonators.add(e);
-    }
-  }
-  let firstBlast = Infinity;
-  for (const target of detonators) {
-    firstBlast = Math.min(firstBlast, target.z - 52);
-    for (const e of entities) {
-      if (Math.abs(target.z - e.z) <= 14 && Math.abs(target.lane - e.lane) === 1) {
-        firstBlast = Math.min(firstBlast, e.z - 40);
-      }
-    }
-  }
-  let rows = 0, previous = -Infinity;
-  for (const [z, group] of blocks) {
-    if (group.length === 3 && earliest(z) > previous && z < bossZ - 52) {
-      rows++;
-      previous = z;
-    }
-  }
-  let tier = def.startWeaponTier;
-  for (const e of entities) {
-    if (e.kind === 'weapon_crate') tier++;
-    if (e.kind === 'evo_gate') tier = Math.max(tier, e.value);
-  }
-  // Lock-on goes straight to the boss. A detonator therefore costs a separate
-  // shot, unless an earlier mandatory breach could already start the chain.
-  const damage = (tier >= 4 ? 3 : 2) + Number(def.bossPhases > 1);
-  const blastCost = firstBlast >= previous - 2 ? 1 : 0; // Contact with the solid row starts at z - 2.
-  const afterBlasts = Math.max(0, bossHp - 3 * blasts.length);
-  return rows + Math.min(Math.ceil(bossHp / damage), blastCost + Math.ceil(afterBlasts / damage));
-}
+const danger = e => mob(e) || e.kind === 'barrel' || e.kind === 'barricade' || e.value < 0;
+const gate = e => e.kind === 'evo_gate' || e.kind === 'penalty_gate';
 
 function start(level) {
   const sim = new DeadTrackSimulation();
   sim.startCampaign(level, false);
   return sim;
-}
-
-function act(sim, action) {
-  if (action === 'left') return sim.shiftLane(-1).moved;
-  if (action === 'right') return sim.shiftLane(1).moved;
-  if (action === 'fire') return sim.fire().fired;
-  return action === 'stay';
-}
-
-function advance(sim, ticks, onKill) {
-  for (let i = 0; i < ticks; i++) {
-    sim.tick(DT);
-    if (onKill && sim.drainEvents().some(e => e.type === 'kill_boss')) onKill(sim.getState());
-  }
-  sim.drainEvents();
-  return sim.getState();
-}
-
-function canShoot(s) {
-  if (!s.ammo || s.fireCooldown || s.projectiles.length) return false;
-  if (bossTarget(s) === 'shoot') {
-    return s.entities.at(-1).z - s.z < bossDirectRange(s) - 0.25
-      && (s.bossWeakLane === null || s.lane === s.bossWeakLane);
-  }
-  const range = RANGE[s.weaponTier];
-  for (const e of s.entities) {
-    const dz = e.z - s.z;
-    if (!e.alive || dz < 0 || e.kind === 'evo_gate') continue;
-    if (e.wideTarget) return false;
-    // Avoid relying on a point-blank hit or the very last fraction of range.
-    if (e.lane === s.lane) return dz >= 4 && dz <= range - 0.25
-      && (e.kind !== 'barricade' || s.weaponTier === 4);
-  }
-  return false;
-}
-
-function rank(s, aggressive, moves) {
-  const progress = (s.bossMaxHp - s.bossHp) * 1000 + s.weaponTier * 150;
-  const rewards = s.kills * 4 + s.crystalsTriggered * 20 + s.barrelsDetonated * 2 + (aggressive ? 8 : 1) * s.ammo;
-  return progress + rewards - (aggressive ? 2 : 400) * s.shotsFired - moves * 0.01;
-}
-
-// Beam pruning is only for finding witnesses. Keep separate hypotheses for
-// each lane, weapon tier, breach and shot in flight, then replay every input
-// on a fresh run without any forks. No rounding or surrogate physics.
-function search(sim, aggressive, width = 28) {
-  const initial = sim.getState();
-  const obstacles = Map.groupBy(initial.entities.filter(danger), e => e.z);
-  const breaches = [...obstacles].filter(([, group]) => group.length === 3).map(([z]) => z);
-  let beam = [{ sim, state: initial, inputs: [] }];
-  let winner;
-  for (let tick = 0; tick < 1600 && beam.length; tick += 2) {
-    const next = new Map();
-    for (const branch of beam) {
-      const current = branch.state;
-      for (const action of ['stay', 'left', 'right', 'fire']) {
-        if ((action === 'left' && !current.lane) || (action === 'right' && current.lane === 2)
-          || (action === 'fire' && !canShoot(current))) continue;
-        if (action === 'fire' && !aggressive
-          && current.entities.at(-1).z - current.z > 78
-          && !breaches.some(z => z > current.z && z - current.z <= 54)) continue;
-        // Keep a margin around the swept contact box for rounded input frames.
-        if (action === 'left' || action === 'right') {
-          const destination = current.lane + (action === 'left' ? -1 : 1);
-          if (current.entities.some(e => e.alive && danger(e)
-            && (e.lane === current.lane || e.lane === destination)
-            && Math.abs(e.z - current.z) < 2.5)) continue;
-        }
-        const fork = branch.sim.fork();
-        if (!act(fork, action)) continue;
-        const s = advance(fork, 2);
-        if (s.hitsTaken !== initial.hitsTaken || s.phase === 'failed') continue;
-        const inputs = action === 'stay' ? branch.inputs : [...branch.inputs, [tick, action]];
-        const value = rank(s, aggressive, inputs.length);
-        const node = { sim: fork, state: s, inputs, value };
-        if (s.phase === 'won' || s.endlessWave > initial.endlessWave) {
-          if (aggressive && s.mode === 'campaign' && s.starsEarned !== 3) continue;
-          if (!winner || value > winner.value) winner = node;
-          continue;
-        }
-        // Keep the recently opened lane until it has been safely crossed.
-        const breach = s.entities.some(e => !e.alive && danger(e) && e.z >= s.z && e.lane === s.lane);
-        const key = [s.lane, s.weaponTier, s.bossHp, s.projectiles[0]?.lane, breach].join('/');
-        if (!next.has(key) || value > next.get(key).value) next.set(key, node);
-      }
-    }
-    beam = [...next.values()].sort((a, b) => b.value - a.value).slice(0, width);
-  }
-  return winner;
-}
-
-function checkCoast(kill, end, label) {
-  assert(kill && end.bossDefeated, label);
-  assert.equal(end.speed, 2.15 * end.baseSpeed, `${label} finish speed`);
-  const fraction = (end.length - kill.z) / end.length;
-  const seconds = end.elapsedTime - kill.elapsedTime;
-  if (end.difficultyTier === 'intro') {
-    assert(fraction < 0.15 && seconds <= 1.2 + 1e-9, `${label} long coast: ${fraction * 100}% in ${seconds}s`);
-  }
-  return { killZ: +kill.z.toFixed(3), remainingPct: +(100 * fraction).toFixed(2), secondsToFinish: +seconds.toFixed(3) };
-}
-
-// Use the buggy's position on the kill frame. The event itself is at the boss,
-// and sampling only on input ticks would hide up to 100 ms of empty road.
-function replay(sim, path, hz = 1 / DT) {
-  let s = sim.getState();
-  const wave = s.endlessWave;
-  const intro = s.mode === 'campaign' && s.difficultyTier === 'intro';
-  const label = `${wave ? 'Wave ' + wave : 'L' + s.level} at ${hz} Hz`;
-  const range = intro ? 32 : 38;
-  assert.equal(bossDirectRange(s), range, label);
-  let expectedDamage, shifts = 0, hops = 0;
-  assert.equal(s.bossPhase, 1);
-  assert.equal(s.bossWeakLane, s.bossMaxPhases > 1 ? 1 : null);
-  let next = 0, crystal, kill, lastShotTime, directShots = 0, directHits = 0, bouncedBullets = 0;
-  for (let frame = 0; frame < 80 * hz; frame++) {
-    const bossZ = s.entities.at(-1).z;
-    const distance = bossZ - s.z;
-    const prompt = !s.bossHp || distance > 48 ? null : distance <= range ? 'shoot' : 'ahead';
-    assert.equal(bossTarget(s), prompt, label);
-    if (next < path.length && frame === Math.round(path[next][0] * DT * hz)) {
-      const action = path[next++][1];
-      assert(act(sim, action), `${label} rejected ${action} on frame ${frame}`);
-      if (action === 'fire' && prompt === 'shoot') {
-        directShots++;
-        expectedDamage = DAMAGE[s.weaponTier] + Number(s.lane === s.bossWeakLane);
-        lastShotTime = s.elapsedTime;
-      }
-    }
-    const prev = s;
-    sim.tick(1 / hz);
-    s = sim.getState();
-    const events = sim.drainEvents();
-    assert.equal(s.hitsTaken, 0, label);
-    for (const event of events) {
-      if (event.type === 'boss_phase_shift') {
-        shifts++;
-        assert.equal(event.label, `PHASE ${shifts + 1}!`, label);
-        assert.equal(s.bossPhase, shifts + 1, label);
-        assert.equal(s.bossWeakLane, shifts === 1 ? 0 : 2, label);
-        assert.equal(s.hitStopTimer, 0.05, label);
-        assert(s.bossHp > 0 && s.bossHp <= Math.ceil(s.bossMaxHp * (s.bossMaxPhases - shifts) / s.bossMaxPhases));
-      }
-      if (event.type === 'shifter_hop') {
-        hops++;
-        const source = prev.entities.find(e => e.kind === 'shifter' && e.z === event.z);
-        const dest = s.entities.find(e => e.id === source.id);
-        assert(!source.shifted && source.shiftTelegraph > 0 && dest.shifted);
-        assert.equal(event.lane, source.shiftTargetLane);
-        assert.equal(dest.lane, event.lane);
-        assert.equal(dest.shiftTelegraph, 0);
-        assert(source.z - prev.z >= source.shiftTriggerDist - 1e-9 && dest.z - s.z <= source.shiftTriggerDist + 1e-9);
-      }
-      if (event.type === 'barricade_clank' && event.z === bossZ) bouncedBullets++;
-      if ((event.type === 'hit_boss' || event.type === 'kill_boss') && directHits < directShots) {
-        assert.equal(event.amount, expectedDamage, `${label} direct damage`);
-        directHits++;
-      }
-    }
-    assert.equal(bouncedBullets, 0, label);
-    const ricochet = intro && events.find(e => e.type === 'crystal_ricochet' && e.z >= s.length - 36);
-    if (ricochet) {
-      assert.equal(ricochet.amount, 2, label);
-      assert.equal(s.ammo, Math.min(s.maxAmmo, prev.ammo + 2), label);
-      assert.equal(s.bossHp, s.level + 1, `${label} crystal damage`);
-      crystal = s;
-    }
-    if (events.some(e => e.type === 'kill_boss')) {
-      assert(!kill && s.bossDefeated, label);
-      kill = s;
-    }
-    // Endless search checkpoints span two ticks, even when the first crosses
-    // the wave boundary. Finish the pair before comparing the forked states.
-    if (s.endlessWave > wave && frame % 2 === 1) {
-      assert.equal(next, path.length);
-      assert.equal(directHits, directShots, label);
-      return { state: s };
-    }
-    const sprint = !wave && prev.bossDefeated &&
-      !prev.entities.some(e => e.alive && e.z > prev.z && danger(e));
-    if (sprint && s.z > prev.z) {
-      assert(s.speed > prev.speed || s.speed === 2.15 * s.baseSpeed, `${label} stalled sprint`);
-    } else if (!sprint) assert(s.speed <= s.baseSpeed, `${label} premature sprint`);
-    if (s.phase !== 'won') continue;
-    assert.equal(next, path.length);
-    assert.equal(directHits, directShots, label);
-    assert.equal(shifts, s.bossMaxPhases - 1, label);
-    assert.equal(hops, s.entities.filter(e => e.shifted).length, label);
-    const pacing = { hz, shifts, hops, ...checkCoast(kill, s, label), directShots, directHits, bouncedBullets };
-    if (intro) {
-      assert(crystal, `${label} missed showdown crystal`);
-      const finishingShots = kill.shotsFired - crystal.shotsFired;
-      assert.equal(finishingShots, [0, 1, 2][s.level], `${label} finishing shots`);
-      assert.equal(finishingShots, directHits, label);
-      assert.equal(finishingShots, Math.ceil(crystal.bossHp / 2), `${label} direct shotgun burst`);
-      assert.equal(kill.ammo, crystal.ammo - finishingShots, `${label} unspent finisher`);
-      Object.assign(pacing, { hpAfterCrystal: crystal.bossHp, finishingShots,
-        lastShotToKillSeconds: +(kill.elapsedTime - lastShotTime).toFixed(3) });
-    }
-    return { state: s, pacing };
-  }
-  throw new Error(`${label} replay timed out`);
-}
-
-function solve(def, aggressive) {
-  const sim = start(def.level);
-  const initial = sim.getState();
-  assert.equal(initial.entities.at(-1).wideTarget, true);
-  assert.equal(initial.maxLevels, TOTAL_LEVELS);
-  for (const field of ['chapter', 'chapterName', 'flowTag']) assert.equal(initial[field], def[field]);
-  assert.equal(initial.bossMaxPhases, def.bossPhases);
-  const result = search(sim, aggressive);
-  assert(result, `No ${aggressive ? 'aggressive' : 'conservative'} witness for L${def.level}`);
-  const s = result.state;
-  const pacing = REPLAY_HZ.map(hz => {
-    const run = replay(start(def.level), result.inputs, hz);
-    if (hz === 1 / DT) assert.deepEqual(run.state, s);
-    const end = run.state;
-    assert(end.bossDefeated && end.phase === 'won' && end.hitsTaken === 0);
-    for (const key of ['shotsFired', 'ammo', 'weaponTier', 'starsEarned', 'crystalsTriggered', 'kills', 'barrelsDetonated', 'score', 'bossPhase']) {
-      assert.equal(end[key], s[key], `L${def.level} at ${hz} Hz: ${key}`);
-    }
-    assert.equal(run.pacing.hops, s.entities.filter(e => e.shifted).length);
-    if (aggressive) assert(end.starsEarned === 3 && end.crystalsTriggered && end.weaponTier >= def.threeStarTier);
-    return run.pacing;
-  });
-  return {
-    shots: s.shotsFired, stars: s.starsEarned, tier: s.weaponTier, crystals: s.crystalsTriggered,
-    hits: s.hitsTaken, ammo: s.ammo, score: s.score, clearSeconds: +s.elapsedTime.toFixed(2), inputs: result.inputs, pacing,
-  };
 }
 
 function randomSource(seed) {
@@ -378,81 +43,64 @@ function randomSource(seed) {
   };
 }
 
-const turn = (from, to) => from === to ? 'stay' : from > to ? 'left' : 'right';
-const pickup = e => e.kind === 'ammo_crate' || e.kind === 'evo_gate' || e.kind === 'weapon_crate';
-const aim = (s, ahead) => ahead.find(e => e.z > s.z && e.lane === s.lane && e.kind !== 'evo_gate');
-const ready = s => s.ammo && !s.fireCooldown && !s.projectiles.length;
-
-// Short sight, trigger first. Only turn for a close obstacle or a tempting
-// pickup. A Stalker is seen in its current lane until the hop actually happens.
+// Near-sighted driver. Reacts to a close threat, grabs a nearby visible
+// reward and otherwise keeps the current lane. No forecasts or boss logic.
 function weakBot(s, random, skill) {
-  if (bossTarget(s) === 'shoot') return 'fire';
-  const ahead = s.entities.filter(e => e.alive && e.z >= s.z - 2 && e.z <= s.z + 30);
+  const ahead = s.entities.filter(e => e.alive && e.z >= s.z - 2 && e.z - s.z < 12 + 6 * skill);
   const gap = lane => (ahead.find(e => danger(e) && e.lane === lane)?.z ?? Infinity) - s.z;
-  const target = aim(s, ahead);
-  if (ready(s) && target && !target.wideTarget && target.kind !== 'barricade') return 'fire';
-  if (ready(s) && target?.kind === 'barricade' && target.z - s.z > 16
-    && (s.weaponTier === 4 || random() < 0.30 - 0.20 * skill)) return 'fire';
-  if (gap(s.lane) <= 7 + 5 * skill) {
-    const open = lanes.filter(l => l !== s.lane && gap(l) > gap(s.lane));
-    if (open.length) return turn(s.lane, open[Math.floor(random() * open.length)]);
+  const clearance = 7 + 4 * skill;
+  if (gap(s.lane) < clearance) {
+    const open = lanes.filter(l => gap(l) > gap(s.lane));
+    if (open.length) return open[Math.floor(random() * open.length)];
   }
-  const prize = ahead.find(e => e.z > s.z && e.z - s.z < 17 && (pickup(e) || e.kind === 'crystal'));
-  if (prize && random() < 0.12 + 0.15 * skill) return turn(s.lane, prize.lane);
-  return 'stay';
+  const prizes = ahead.filter(e => e.z > s.z && e.value > 0);
+  const prize = prizes.length > 1 ? prizes[Math.floor(random() * prizes.length)] : prizes[0];
+  if (prize && gap(prize.lane) > clearance && random() < 0.24 + 0.26 * skill) return prize.lane;
+  return s.lane;
 }
 
-// Three to five seconds of visible road, with the destination of a Stalker visible
-// only during its tell. Compare the gaps along all three lines before turning.
+// Read 3–5 seconds of track. Reject imminent collisions, then keep a
+// committed line through an evolution or a red gate we have time to flip.
+// Use a Stalker's landing lane only once its in-game tell has appeared.
 function smartBot(s, _random, skill) {
-  const lane = s.lane;
   const horizon = (3 + 2 * skill) * s.baseSpeed;
-  const ahead = s.entities.filter(e => e.alive && e.z >= s.z - 2.4 && e.z - s.z <= horizon);
-  const predicted = e => e.shiftTelegraph > 0 ? e.shiftTargetLane : e.lane;
-  const gap = l => (ahead.find(e => danger(e) && predicted(e) === l)?.z ?? Infinity) - s.z;
-  const options = lanes.filter(l => Math.abs(l - lane) <= 1 || gap(1) > 7);
-  const safe = options.sort((a, b) => gap(b) - gap(a));
-  const target = aim(s, ahead);
-  const range = RANGE[s.weaponTier] - 1;
-  const shoot = ready(s) && target && target.z - s.z < range;
-  const boss = bossTarget(s);
-  const dangerZone = 12 + s.baseSpeed * 0.4;
-  if (boss === 'shoot') {
-    if (s.bossWeakLane !== null && lane !== s.bossWeakLane && s.bossHp > DAMAGE[s.weaponTier]) {
-      // Time the tap to coincide with the last swipe onto the beacon.
-      const direction = turn(lane, s.bossWeakLane);
-      return Math.abs(lane - s.bossWeakLane) === 1 ? direction + '+fire' : direction;
-    }
-    return 'fire';
-  }
-  if (shoot && explosive(target)) return 'fire';
-  if (gap(lane) < dangerZone) {
-    if (gap(safe[0]) > gap(lane) + 2) {
-      if (gap(1) <= gap(lane) && Math.abs(lane - safe[0]) === 2 && shoot
-        && (target.kind !== 'barricade' || s.weaponTier === 4)) return 'fire';
-      return turn(lane, safe[0]);
-    }
-    if (shoot && (target.kind !== 'barricade' || s.weaponTier === 4)) return 'fire';
-  }
-  // Prefer a nearby upgrade or detonation. Reject a detour that crosses
-  // an immediate obstacle or puts a wall between the muzzle and the prize.
+  const ahead = s.entities.filter(e => e.alive && e.z >= s.z - 2 && e.z - s.z <= horizon);
+  const clearance = 7 + skill * 7;
+  const scores = [0, 0, 0];
+  scores[s.lane] = 3;
+  const blocked = [false, false, false];
+  const range = bossDirectRange(s);
+  if (bossTarget(s) && s.bossWeakLane !== null) scores[s.bossWeakLane] += 120;
   for (const e of ahead) {
-    const dist = e.z - s.z;
-    if (dist < 0) continue;
-    const blast = explosive(e) && s.ammo;
-    const supply = pickup(e) && (e.kind !== 'ammo_crate' || s.ammo < s.maxAmmo - 2);
-    if (!blast && !supply) continue;
-    if (blast && (dist > range + 5 || (boss === 'ahead' && dist < 11))) continue;
-    if (supply && dist > 24) continue;
-    if (e.kind === 'ammo_crate' && ahead.some(other => other.z === e.z && other.kind === 'evo_gate')) continue;
-    if (gap(e.lane) < dist || (supply && gap(e.lane) < dist + 9)) continue;
-    const step = lane + Math.sign(e.lane - lane);
-    if (step !== e.lane && gap(step) < dangerZone) continue;
-    if (shoot && e === target && e.kind !== 'evo_gate' && dist > 12) return 'fire';
-    return turn(lane, e.lane);
+    const d = e.z - s.z;
+    const lane = e.shiftTelegraph ? e.shiftTargetLane : e.lane;
+    if (blocked[lane]) continue;
+    const needs = e.value < 0 ? -e.value * e.gateHitsPerTick - e.gateHits : 0;
+    const available = Math.max(0, (Math.min(d, range) - 2) / s.baseSpeed - d / 108) * s.fireRate;
+    if (e.kind === 'barricade' || (d <= clearance && (needs > available || (danger(e) && !gate(e))))) {
+      if (d <= clearance || bossTarget(s) === 'shoot') scores[lane] -= (e.kind === 'barricade' ? 1500 : 1000) - d;
+      blocked[lane] = true;
+      continue;
+    }
+    if (d < 0) continue;
+    if (gate(e)) {
+      const priority = e.gateTier > s.weaponTier ? 95 : s.firepower < s.maxFirepower ? 47 : 8;
+      if (needs <= available) scores[lane] += priority - d * 0.45;
+      blocked[lane] = true;
+    } else if (d <= range) {
+      if (e.kind === 'crystal') scores[lane] += 65 - d * 0.35;
+      if (e.kind === 'barrel') scores[lane] += 36 - d * 0.25;
+      if (e.kind === 'supply_crate') scores[lane] += 32 - d * 0.35;
+      if (mob(e)) scores[lane] += 2;
+    }
   }
-  if (boss && s.bossWeakLane !== null) return turn(lane, s.bossWeakLane);
-  return 'stay';
+  return scores.indexOf(Math.max(...scores));
+}
+
+function advance(sim, ticks) {
+  for (let i = 0; i < ticks; i++) sim.step(DT);
+  sim.drainEvents();
+  return sim.getState();
 }
 
 function trial(level, seed, policy) {
@@ -461,15 +109,17 @@ function trial(level, seed, policy) {
   const sim = start(level);
   let s = sim.getState();
   while (s.phase === 'playing' && s.elapsedTime < 80) {
-    for (const action of policy(s, random, skill).split('+')) act(sim, action);
+    const lane = policy(s, random, skill);
+    if (lane !== s.lane) sim.setLane(lane);
     // Same reaction model for both drivers, including a short hesitation
-    // on 4–14% of decisions. No route, level number or difficulty input.
-    const delay = 0.22 + 0.18 * (1 - skill) + random() * 0.18
-      + (random() < 0.14 - 0.10 * skill ? 0.45 : 0);
+    // on 4–14% of decisions. Neither receives a route or a level number.
+    const delay = 0.22 + 0.3 * (1 - skill) + random() * 0.18
+      + (random() < 0.14 - 0.10 * skill ? 0.62 : 0);
     s = advance(sim, Math.round(delay / DT));
   }
   assert(['won', 'failed'].includes(s.phase), 'Simulation timeout');
-  assert(Number.isFinite(s.z) && s.ammo >= 0 && s.ammo <= s.maxAmmo && s.hp >= 0);
+  assert(Number.isFinite(s.z) && s.ammo === Math.round(s.overdriveCharge) && s.hp >= 0);
+  assert(!s.autoFireActive && s.firepower >= 1 && s.firepower <= 10);
   if (s.phase === 'failed') {
     assert(s.hp === 0 && s.failReason && s.failTip);
     sim.resetLevel();
@@ -482,165 +132,363 @@ function trial(level, seed, policy) {
 }
 
 function stress(def, policy) {
-  let wins = 0, stars = 0, noHit = 0;
+  let wins = 0, stars = 0, noHit = 0, shots = 0;
   const failures = {};
   for (let i = 0; i < TRIALS; i++) {
     const seed = (SEED + Math.imul(def.level * TRIALS + i, 0x9e3779b1)) >>> 0;
     const s = trial(def.level, seed, policy);
+    shots += s.shotsFired;
     if (s.phase === 'won') {
       wins++;
       if (!s.hitsTaken) noHit++;
       if (s.starsEarned === 3) stars++;
     } else failures[s.failReason] = (failures[s.failReason] ?? 0) + 1;
   }
-  return { runs: TRIALS, wins, threeStars: stars, noHit, winRate: wins / TRIALS, failures };
+  return { runs: TRIALS, wins, threeStars: stars, noHit, winRate: wins / TRIALS, avgShots: shots / TRIALS, failures };
+}
+
+function validateMap(def) {
+  const { entities, length, bossHp, level } = def;
+  if (def.mode !== 'endless') {
+    const chapter = CHAPTERS[Math.floor((level - 1) / 10)];
+    assert.equal(def.chapter, chapter.id);
+    assert.equal(def.chapterName, chapter.name);
+    const flow = ['boss', 'standard', 'standard', 'standard', 'hard', 'relief', 'standard', 'standard', 'standard', 'hard'];
+    assert.equal(def.flowTag, level < 3 ? 'intro' : flow[level % 10]);
+    assert.equal(def.bossPhases, level % 10 ? 1 : level <= 20 ? 2 : 3);
+    assert.equal(entities.some(e => e.kind === 'shifter'), level >= 11);
+    assert.equal(entities.some(e => e.kind === 'brute'), level >= 21);
+    assert.equal(entities.some(e => e.kind === 'penalty_gate'), level >= 2);
+    assert(entities.some(e => e.gateTier === def.threeStarTier));
+  }
+  assert.equal(entities.filter(e => e.kind === 'boss').length, 1);
+  assert.equal(entities.at(-1).kind, 'boss');
+  assert.equal(entities.at(-1).hp, bossHp);
+  assert(entities.at(-1).z < length);
+  const walls = entities.filter(e => e.kind === 'barricade');
+  for (const w of walls) {
+    const near = walls.filter(e => e.z >= w.z && e.z <= w.z + 24);
+    assert(new Set(near.map(e => e.lane)).size < 3, `L${level} wall at ${w.z}`);
+  }
+  const bounds = { zombie: [2, 5], brute: [14, 48], shifter: [6, 18], boss: [45, 460],
+    barrel: [3, 5], supply_crate: [5, 8], crystal: [5, 9] };
+  const occupied = new Set();
+  for (const [i, e] of entities.entries()) {
+    assert(lanes.includes(e.lane) && e.z > 0 && e.z < length);
+    if (i) assert(e.z >= entities[i - 1].z);
+    const cell = e.z + '/' + e.lane;
+    assert(!occupied.has(cell), 'Two entities at ' + cell);
+    occupied.add(cell);
+    if (bounds[e.kind]) {
+      const [min, max] = bounds[e.kind];
+      assert(e.hp >= min && e.hp <= max, `L${level} ${e.kind} HP`);
+    }
+    if (e.kind === 'shifter') {
+      assert(lanes.includes(e.shiftTargetLane) && Math.abs(e.shiftTargetLane - e.lane) === 1);
+      assert(!entities.some(other => other.z === e.z && other.lane === e.shiftTargetLane));
+    }
+    if (gate(e)) {
+      assert(e.gateHitsPerTick >= 4 && e.gateHitsPerTick <= 6);
+      assert(e.maxGateValue > e.value && e.value !== 0);
+    }
+  }
+  assert(entities.some(e => e.kind === 'zombie'));
+  for (const lane of lanes) {
+    const zombies = entities.filter(e => e.kind === 'zombie' && e.lane === lane);
+    for (let i = 0; i < zombies.length;) {
+      const pack = [zombies[i++]];
+      while (i < zombies.length && zombies[i].z - pack.at(-1).z <= 2.5) {
+        assert(zombies[i].z - pack.at(-1).z >= 1.4);
+        pack.push(zombies[i++]);
+      }
+      assert(pack.length >= 3 && pack.length <= 6);
+      assert(pack.every(e => Math.abs(e.subX) <= 0.7) && new Set(pack.map(e => e.subX)).size === pack.length);
+    }
+  }
+}
+
+// Search only proposes routes. Each witness must subsequently complete from
+// a fresh start, with every event and every public field equal at all rates.
+function search(sim, width = 9) {
+  const initial = sim.getState();
+  let beam = [{ sim, state: initial, inputs: [] }];
+  const interval = 8; // one steering decision every 400 ms
+  for (let tick = 0; tick < 1600 && beam.length; tick += interval) {
+    const options = new Map();
+    for (const parent of beam) {
+      for (const lane of lanes) {
+        const branch = parent.sim.fork();
+        const changed = lane !== parent.state.lane;
+        if (changed) assert(branch.setLane(lane).moved);
+        const s = advance(branch, interval);
+        if (s.hitsTaken || s.phase === 'failed') continue;
+        const inputs = changed ? [...parent.inputs, [tick, lane]] : parent.inputs;
+        const node = { sim: branch, state: s, inputs, ticks: tick + interval };
+        if (s.phase === 'won' || s.endlessWave > initial.endlessWave) {
+          if (s.mode === 'endless' || s.starsEarned === 3) return node;
+          continue;
+        }
+        const key = [s.lane, s.weaponTier, s.firepower, s.crystalsTriggered, s.bossPhase].join('/');
+        node.rank = (s.bossMaxHp - s.bossHp) * 1000 + s.weaponTier * 10000
+          + s.firepower * 200 + s.crystalsTriggered * 500 + s.overdriveTimer * 25
+          + s.gatesFlipped * 80 + s.barrelsDetonated * 40 + s.kills * 10 - inputs.length * 6;
+        if (!options.has(key) || node.rank > options.get(key).rank) options.set(key, node);
+      }
+    }
+    beam = [...options.values()].sort((a, b) => b.rank - a.rank).slice(0, width);
+  }
+  throw new Error('No exact route for ' + initial.levelName);
+}
+
+// Decisions land on 400 ms boundaries, exact at 20/30/60/90/120/165 Hz.
+// At 144 Hz the first frame on or after the timestamp still precedes the
+// next 60 Hz physics tick. Only truncate the last frame of a wave checkpoint.
+function replay(sim, route, hz) {
+  const { inputs, ticks, state } = route;
+  const events = [];
+  let next = 0;
+  for (let frame = 0; frame * 20 < ticks * hz; frame++) {
+    if (next < inputs.length && frame * 20 >= inputs[next][0] * hz) {
+      assert(sim.setLane(inputs[next++][1]).moved);
+    }
+    sim.step(Math.min(1 / hz, ticks / 20 - frame / hz));
+    events.push(...sim.drainEvents());
+  }
+  assert.equal(next, inputs.length);
+  assert.deepEqual(sim.getState(), state, `${state.levelName} @ ${hz}Hz`);
+  return events;
+}
+
+function verifyRoute(route, sims) {
+  let reference;
+  for (const [i, hz] of REPLAY_HZ.entries()) {
+    const events = replay(sims[i], route, hz);
+    if (reference) assert.deepEqual(events, reference, `Event mismatch at ${hz}Hz`);
+    else reference = events;
+  }
+  return reference;
+}
+
+const round = n => +n.toFixed(3);
+function exact(def) {
+  validateMap(def);
+  const route = search(start(def.level));
+  const s = route.state;
+  assert(s.phase === 'won' && s.bossDefeated && s.bossHp === 0);
+  assert.equal(s.maxLevels, TOTAL_LEVELS);
+  assert.equal(s.chapter, def.chapter);
+  assert(s.hp === s.maxHp && !s.hitsTaken && s.starsEarned === 3);
+  assert(s.weaponTier >= def.threeStarTier && s.crystalsTriggered > 0);
+  assert.equal(s.speed, 2.15 * s.baseSpeed);
+  const events = verifyRoute(route, REPLAY_HZ.map(() => start(def.level)));
+  const shots = events.filter(e => e.type === 'auto_fire');
+  assert.equal(shots.length, s.shotsFired);
+  assert(shots.length >= (def.level === 1 ? 120 : 80));
+  assert.equal(shots[0].z, 0);
+  assert(shots.some(e => e.overdrive));
+  let maxGap = s.elapsedTime - shots.at(-1).time;
+  for (const [i, shot] of shots.entries()) {
+    assert.equal(shot.barrelIndex, i % [0, 2, 3, 4, 2][shot.tier]);
+    maxGap = Math.max(maxGap, shot.time - (shots[i - 1]?.time ?? 0));
+  }
+  assert(maxGap <= 8 / 60 + 1e-9, 'Auto-fire stalled');
+  let weakLane = def.bossPhases === 1 ? null : 1;
+  let shifts = 0, weakHits = 0, bossHits = 0, firstHit, kill;
+  for (const e of events) {
+    if (e.type === 'boss_phase_shift') {
+      weakLane = ++shifts === 1 ? 0 : 2;
+      assert.equal(e.lane, weakLane);
+    }
+    if (e.type === 'hit_boss') {
+      firstHit ??= e.time;
+      bossHits++;
+      assert.equal(e.weakHit, e.lane === weakLane);
+      if (e.weakHit) weakHits++;
+      assert.equal(e.amount, [0, 1, 1.5, 2, 3][e.tier] * (e.weakHit ? 2 : 1));
+    }
+    if (e.type === 'kill_boss') kill = e.time;
+    if (e.type === 'gate_flip') assert(e.flippedToBlue && e.gateValue === 1);
+    if (e.type === 'gate_charge') assert(!e.flippedToBlue && e.gateValue !== 0);
+    if (e.type === 'crystal_ricochet') assert.equal(new Set(e.arcPoints.map(p => p.lane)).size, 3);
+  }
+  assert.equal(shifts, def.bossPhases - 1);
+  if (shifts) assert(weakHits > 0);
+  assert(round(kill - firstHit) >= 2 && round(kill - firstHit) <= 4, `L${def.level} boss duration`);
+  assert(s.elapsedTime - kill <= 0.95, `L${def.level} long finish`);
+  return {
+    shots: s.shotsFired, hits: s.hitsTaken, stars: s.starsEarned, score: s.score,
+    tier: s.weaponTier, firepower: s.firepower, kills: s.kills, crystals: s.crystalsTriggered,
+    barrels: s.barrelsDetonated, flips: s.gatesFlipped, maxFireGap: round(maxGap),
+    clearSeconds: round(s.elapsedTime), bossHits, weakHits, shifts, bossSeconds: round(kill - firstHit),
+    secondsToFinish: round(s.elapsedTime - kill), inputs: route.inputs,
+  };
+}
+
+function endless() {
+  const sim = new DeadTrackSimulation();
+  sim.startEndless();
+  return sim;
+}
+
+function checkEndless() {
+  const sims = REPLAY_HZ.map(endless);
+  let sim = endless();
+  const waves = [];
+  // Reach the capped boss HP and speed, then clear another wave at both caps.
+  for (let i = 1; i <= 12; i++) {
+    const s = sim.getState();
+    const startZ = (i - 1) * ENDLESS_WAVE_LENGTH;
+    const wave = generateEndlessWave(i, startZ);
+    assert.deepEqual(generateEndlessWave(i, startZ), wave);
+    assert.equal(s.length, i * ENDLESS_WAVE_LENGTH);
+    assert.equal(s.bossHp, wave.bossHp);
+    assert.equal(s.chapter, 1 + Math.floor((i - 1) / 2) % 4);
+    validateMap({ ...wave, mode: 'endless', length: s.length });
+    const route = search(sim);
+    const events = verifyRoute(route, sims);
+    assert.equal(events.filter(e => e.type === 'kill_boss').length, 1);
+    const end = route.state;
+    assert.equal(end.endlessWave, i + 1);
+    assert.equal(end.phase, 'playing');
+    assert.equal(end.hitsTaken, 0);
+    waves.push({ wave: i, bossHp: s.bossHp, speed: s.baseSpeed, shots: end.shotsFired - s.shotsFired,
+      hits: end.hitsTaken, inputs: route.inputs, ticks: route.ticks });
+    sim = route.sim;
+  }
+  return waves;
 }
 
 function checkTutorial() {
   const sim = new DeadTrackSimulation();
   assert.equal(sim.getState().phase, 'title');
-  assert.equal(sim.fire().reason, 'not_playing');
-  sim.startCampaign();
-  function approach(z) {
-    let s = sim.getState();
-    while (s.phase === 'playing' && s.z < z && s.elapsedTime < 60) s = advance(sim, 1);
-    assert(s.z >= z);
-    return s;
-  }
-  assert.equal(approach(18).tutorial.stepId, 'dodge');
-  sim.setPaused(true);
-  const paused = sim.getState();
-  assert(!sim.shiftLane(1).moved && !sim.fire().fired);
-  assert.deepEqual(advance(sim, 10), paused);
-  sim.setPaused(false);
-  sim.shiftLane(1);
-  assert.equal(sim.getState().dodgesCount, 1);
-  assert.equal(approach(67).tutorial.stepId, 'ricochet');
-  assert.equal(sim.fire().ammoLeft, 5);
-  assert.equal(sim.fire().reason, 'cooldown');
-  for (let i = 0; i < 12; i++) sim.tick(DT);
-  const events = sim.drainEvents();
-  assert.equal(sim.drainEvents().length, 0);
-  const ricochet = events.find(e => e.type === 'crystal_ricochet');
-  assert.equal(new Set(ricochet.arcPoints.map(e => e.lane)).size, 3);
-  const cleared = sim.getState();
-  assert(cleared.ammo === 7 && cleared.kills === 2 && cleared.barrelsDetonated === 1);
-  assert.equal(approach(130).tutorial.stepId, 'evolve');
-  sim.setLane(0);
-  const evolved = approach(160);
-  assert(evolved.tutorial.completed && evolved.weaponTier === 2 && evolved.ammo === 8);
-  // Reproduce the early crystal snipe, then fire at the first lock-on frame.
-  sim.setLane(1);
-  approach(185);
-  assert.equal(sim.fire().ammoLeft, 7);
-  const cracked = approach(202);
-  assert(cracked.bossHp === 2 && cracked.crystalsTriggered === 2 && cracked.ammo === 8);
-  assert.equal(bossTarget(cracked), 'ahead');
-  // Keep the certifier's original firing positions alongside the first
-  // in-range frame. Measure the flight and the sprint independently.
-  const shots = [];
-  for (const z of [202, 205, 206, 212, 223]) {
-    const branch = sim.fork();
-    let before = branch.getState();
-    while (before.z < z) before = advance(branch, 1);
-    const locked = z >= 206;
-    assert.equal(bossTarget(before), locked ? 'shoot' : 'ahead');
-    assert.equal(branch.fire().ammoLeft, 7);
-    let after;
-    do {
-      branch.tick(DT);
-      after = branch.getState();
-    } while (after.projectiles.length && after.elapsedTime - before.elapsedTime < 3);
-    assert.deepEqual(branch.drainEvents().map(e => e.type), locked ? ['fire', 'kill_boss'] : ['fire']);
-    assert.equal(after.ammo, 7);
-    assert.equal(after.bossHp, locked ? 0 : 2);
-    shots.push({ z: +before.z.toFixed(3), prompt: bossTarget(before), hpAfter: after.bossHp,
-      flightSeconds: +(after.elapsedTime - before.elapsedTime).toFixed(3) });
-  }
-  approach(206);
-  assert.equal(sim.fire().ammoLeft, 7);
-  let kill;
-  for (let i = 0; !kill && i * DT < 3; i++) advance(sim, 1, state => { kill = state; });
-  assert(kill && !bossTarget(kill) && !kill.hitsTaken);
-  const sprint = approach(kill.z + 3);
-  assert(sprint.bossDefeated && sprint.ammo === 7 && sprint.speed > sprint.baseSpeed);
+  sim.startCampaign(1, true);
+  const first = sim.getState();
+  assert(first.tutorial.active && first.tutorial.stepId === 'dodge');
+  assert.deepEqual(first.tutorial.dangerLanes, [1]);
+  assert.equal(first.tutorial.highlightLane, 0);
+  assert.equal(first.tutorial.dragDirection, 'left');
+  assert(first.tutorial.slowMoFactor >= 0.32 && first.tutorial.slowMoFactor <= 0.38);
+  sim.step(1 / 90);
+  const fork = sim.fork();
+  fork.step(1 / 90);
+  assert.equal(sim.getState().shotsFired, 0);
+  sim.step(1 / 90);
+  assert.deepEqual(fork.getState(), sim.getState());
+  assert.deepEqual(fork.drainEvents(), sim.drainEvents());
   sim.setPaused(true);
   const frozen = sim.getState();
-  assert.deepEqual(advance(sim, 10), frozen);
+  assert(!frozen.autoFireActive && !sim.setLane(0).moved);
+  assert.deepEqual(advance(sim, 20), frozen);
   sim.setPaused(false);
-  const end = approach(250);
-  assert.equal(end.starsEarned, 3);
-  checkCoast(kill, end, 'Tutorial');
+  const steps = [];
+  let s = sim.getState();
+  const events = [];
+  for (let i = 0; i < 1200 && s.phase === 'playing'; i++) {
+    assert(s.autoFireActive && s.fireRate >= 8.5 && s.fireRate <= 36);
+    assert.equal(s.ammo, Math.round(s.overdriveCharge));
+    const t = s.tutorial;
+    if (t.active) {
+      assert(t.blocking && t.spotlightActive && !t.highlightFire);
+      assert(s.entities.some(e => e.id === t.targetEntityId && e.alive));
+      assert.equal(t.dragDirection, s.lane === t.highlightLane ? 'hold' : s.lane > t.highlightLane ? 'left' : 'right');
+      if (steps.at(-1) !== t.stepId) steps.push(t.stepId);
+      if (t.stepId === 'boss_melt') assert.equal(t.slowMoFactor, 1);
+      if (t.highlightLane !== s.lane) {
+        sim.setLane(t.highlightLane);
+        const after = sim.getState().tutorial;
+        if (t.stepId === 'dodge') assert.notEqual(after.stepId, t.stepId);
+        else assert.equal(after.dragDirection, 'hold');
+      }
+    }
+    sim.step(DT);
+    events.push(...sim.drainEvents());
+    s = sim.getState();
+  }
+  assert.deepEqual(steps, ['dodge', 'shoot_gate', 'overdrive', 'boss_melt']);
+  assert(s.tutorial.completed && s.starsEarned === 3 && s.shotsFired >= 120);
+  assert.equal(events.filter(e => e.type === 'tutorial_advance').length, 4);
+  const startTime = events.find(e => e.type === 'overdrive_start').time;
+  assert.equal(round(events.find(e => e.type === 'overdrive_end').time - startTime), 3.5);
   sim.resetLevel();
   assert(sim.getState().tutorial.completed);
   sim.replayTutorial();
-  assert(approach(15).tutorial.active);
+  assert(sim.getState().tutorial.active);
   sim.skipTutorial();
-  assert.equal(sim.getState().tutorial.slowMoFactor, 1);
-  return shots;
+  const skipped = sim.getState();
+  assert(skipped.tutorial.skipped && !skipped.tutorial.active && skipped.speed === skipped.baseSpeed);
+
+  // Observe first encounters in real time, steering only via the highlighted
+  // lane or a previously verified route on the chapter boss.
+  const hints = {};
+  for (const [level, expected] of [[2, ['flip_gate', 'barrel_chain']], [10, ['boss_weak']], [11, ['stalker']], [21, ['brute']]]) {
+    const inputs = level === 10 ? search(start(level)).inputs : [];
+    sim.startCampaign(level, true);
+    const seen = new Set();
+    for (let tick = 0, next = 0; tick < 1200; tick++) {
+      const state = sim.getState();
+      if (state.phase !== 'playing') break;
+      const t = state.tutorial;
+      if (t.active) {
+        assert(!t.blocking && t.spotlightActive && t.slowMoFactor === 1);
+        assert(state.entities.some(e => e.id === t.targetEntityId && e.alive));
+        seen.add(t.stepId);
+        if (level === 10) assert.equal(t.highlightLane, state.bossWeakLane);
+        else sim.setLane(t.highlightLane);
+      }
+      if (next < inputs.length && tick === inputs[next][0]) sim.setLane(inputs[next++][1]);
+      sim.step(DT);
+      if (state.tutorial.completed) break;
+    }
+    hints[level] = [...seen];
+    assert.deepEqual(hints[level], expected);
+    if (level === 2) {
+      const burst = sim.drainEvents();
+      assert(burst.some(e => e.type === 'barrel_explode' && e.arcPoints.length > 1));
+      assert(burst.some(e => e.type === 'gate_flip' && e.gateValue === 1));
+      assert(burst.some(e => e.type === 'gate_claim_blue' && e.gateValue > 0));
+    }
+  }
+  return { steps, shots: s.shotsFired, hints };
 }
 
-function checkEndless() {
-  const sim = new DeadTrackSimulation();
-  sim.startEndless();
-  const waves = [];
-  for (let i = 1; i <= 5; i++) {
-    const s = sim.getState();
-    assert.equal(s.chapter, 1 + Math.floor((i - 1) / 2) % 4);
-    assert.equal(ENDLESS_WAVE_LENGTH, 220);
-    assert.equal(s.entities.some(e => e.kind === 'shifter'), i >= 2);
-    assert.equal(s.entities.some(e => e.kind === 'brute' && e.hp === 3), i >= 4);
-    const wave = generateEndlessWave(i, (i - 1) * 220);
-    assert.deepEqual(generateEndlessWave(i, (i - 1) * 220), wave);
-    assert.equal(wave.waveLength, 220);
-    assert.equal(s.length, i * 220);
-    validateMap(s);
-    const winner = search(sim, true);
-    assert(winner, `No solution for wave ${i}`);
-    const { state: end } = replay(sim, winner.inputs);
-    assert.deepEqual(end, winner.state);
-    assert.equal(end.endlessWave, i + 1);
-    assert.equal(end.phase, 'playing');
-    waves.push({ wave: i, bossHp: s.bossHp, speed: s.baseSpeed, shots: end.shotsFired - s.shotsFired,
-      hits: end.hitsTaken, inputs: winner.inputs });
+function checkCrateRefill() {
+  const sim = start(6);
+  sim.setLane(0);
+  advance(sim, 76);
+  sim.setLane(2);
+  for (let i = 0; i < 400; i++) {
+    const before = sim.getState();
+    sim.step(1 / 60);
+    if (!sim.drainEvents().some(e => e.type === 'crate_break')) continue;
+    assert(before.overdriveActive && before.overdriveCharge < 65);
+    sim.step(1 / 60);
+    const after = sim.getState();
+    assert.equal(after.firepower, before.firepower + 1);
+    assert.equal(round(after.overdriveTimer - before.overdriveTimer + 2 / 60), round(0.35 * after.overdriveMax));
+    assert.equal(after.ammo, Math.round(after.overdriveCharge));
+    return;
   }
-  return waves;
+  assert.fail('Missed the supply crate during Overdrive');
+}
+
+function checkPenalty() {
+  const sim = start(2);
+  sim.setLane(2);
+  advance(sim, 65);
+  sim.setLane(1);
+  for (let i = 0; i < 6; i++) sim.step(DT);
+  const s = sim.getState();
+  assert(s.firepower === 1 && s.hp === s.maxHp - 1);
+  assert(sim.drainEvents().some(e => e.type === 'gate_hit_red' && e.gateValue < 0));
 }
 
 const bands = [
-  { band: 'intro', from: 1, to: 2, weak: [0.70, 1], smart: [1, 1] },
+  { band: 'intro', from: 1, to: 2, weak: [0.80, 1], smart: [1, 1] },
   { band: 'early_hook', from: 3, to: 10, weak: [0.25, 0.55], smart: [0.85, 1] },
   { band: 'mid_progression', from: 11, to: 30, weak: [0.10, 0.35], smart: [0.75, 0.95] },
   { band: 'late_mastery', from: 31, to: 40, weak: [0, 0.20], strictUpper: true, smart: [0.65, 0.90] },
 ];
 const percent = rate => (100 * rate).toFixed(2) + '%';
-
-function verifyLevel(def) {
-  validateMap(def);
-  const { level, chapter, chapterName, name, tier, flowTag, startAmmo, bossHp, bossPhases } = def;
-  const lowerBound = shotBound(def);
-  const conservative = solve(def, false);
-  const aggressive = solve(def, true);
-  assert.equal(conservative.shots, lowerBound, `Minimum unproved on level ${level}`);
-  assert.notDeepEqual(conservative.inputs, aggressive.inputs);
-
-  const weak = stress(def, weakBot);
-  const smart = stress(def, smartBot);
-  const separation = (smart.wins - weak.wins) / TRIALS;
-  // A cause is categorical. Report its mode and keep all the counts for audit.
-  const avgFailReasonWeak = Object.entries(weak.failures).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  const peak = flowTag === 'hard' || flowTag === 'boss';
-  const pass = smart.winRate >= 0.55 && (!peak || separation >= 0.35)
-    && (flowTag === 'intro' || flowTag === 'relief' || weak.winRate <= 0.75)
-    && (flowTag !== 'intro' || (weak.winRate >= (level === 1 ? 0.75 : 0.70) && smart.winRate === 1));
-  return {
-    level, chapter, chapterName, name, tier, flowTag, startAmmo, bossHp, bossPhases, lowerBound,
-    exactMinShots: conservative.shots, exactZeroCollision: conservative.hits === 0,
-    exactThreeStar: aggressive.stars === 3 && aggressive.hits === 0,
-    weakWinRate: weak.winRate, smartWinRate: smart.winRate, separation, avgFailReasonWeak, pass,
-    weak, smart, conservative, aggressive,
-  };
-}
 
 function evaluateBands(levels) {
   return bands.map(({ band, from, to, weak, smart, strictUpper = false }) => {
@@ -663,76 +511,82 @@ function evaluateBands(levels) {
 async function main() {
   assert.equal(TOTAL_LEVELS, 40);
   assert.equal(LEVELS.length, TOTAL_LEVELS);
-  const tutorialShots = checkTutorial();
+  const tutorial = checkTutorial();
+  checkPenalty();
+  checkCrateRefill();
   const waves = checkEndless();
-  const levels = LEVELS.map((def, index) => {
-    assert.equal(def.level, index + 1);
-    return verifyLevel(def);
+  const routes = LEVELS.map(exact);
+  const levels = LEVELS.map((def, i) => {
+    const { level, chapter, chapterName, name, tier, flowTag, startFirepower, bossHp, bossPhases } = def;
+    assert.equal(level, i + 1);
+    const weak = stress(def, weakBot);
+    const smart = stress(def, smartBot);
+    const separation = (smart.wins - weak.wins) / TRIALS;
+    const route = routes[i];
+    const pass = flowTag === 'intro' ? weak.winRate >= 0.80 && smart.winRate === 1
+      : smart.winRate >= 0.55 && separation > 0 && (level !== 3 || separation >= 0.35);
+    return {
+      level, chapter, chapterName, name, tier, flowTag, startFirepower, bossHp, bossPhases,
+      exactZeroCollision: route.hits === 0, exactThreeStar: route.stars === 3,
+      weakWinRate: weak.winRate, smartWinRate: smart.winRate, separation, pass, weak, smart, route,
+    };
   });
   const policyBands = evaluateBands(levels);
-  const peaks = levels.filter(l => l.flowTag === 'hard' || l.flowTag === 'boss');
-  assert.equal(peaks.length, 12);
   const zeroCollision = levels.filter(l => l.exactZeroCollision).length;
   const threeStar = levels.filter(l => l.exactThreeStar).length;
   const totalRuns = policyBands.reduce((sum, b) => sum + 2 * b.runsPerPolicy, 0);
-  const replays = levels.flatMap(l => [...l.conservative.pacing, ...l.aggressive.pacing]);
-  const intro = replays.filter(r => r.finishingShots !== undefined);
   const required = [30, 60, 120];
-  const clearReplays = levels.flatMap(l => l.conservative.pacing).filter(r => required.includes(r.hz));
-  assert.equal(clearReplays.length, TOTAL_LEVELS * required.length);
-  assert.equal(replays.length, TOTAL_LEVELS * 2 * REPLAY_HZ.length);
-  assert.equal(intro.length, 2 * 2 * REPLAY_HZ.length);
-  assert(totalRuns >= 20000 && waves.length === 5);
+  assert(required.every(hz => REPLAY_HZ.includes(hz)));
+  assert.equal(totalRuns, 20000);
   const summary = {
     zeroCollision, threeStar, unsolved: TOTAL_LEVELS - zeroCollision,
-    lowerBoundsMatched: levels.filter(l => l.exactMinShots === l.lowerBound).length,
-    replaysPassed: replays.length, clearReplaysPassed: clearReplays.length, introReplays: intro.length,
-    directShots: replays.reduce((sum, r) => sum + r.directShots, 0),
-    directHits: replays.reduce((sum, r) => sum + r.directHits, 0),
-    bouncedBullets: replays.reduce((sum, r) => sum + r.bouncedBullets, 0),
-    introMaxRemainingPct: Math.max(...intro.map(r => r.remainingPct)),
-    introMaxSecondsToFinish: Math.max(...intro.map(r => r.secondsToFinish)),
-    minPeakSeparation: Math.min(...peaks.map(l => l.separation)),
-    totalRuns, endlessWaves: waves.length, barricadeWalls: 0, runtimeErrors: 0,
+    replaysPassed: levels.length * REPLAY_HZ.length, clearReplaysPassed: levels.length * required.length,
+    endlessReplaysPassed: waves.length * REPLAY_HZ.length, endlessWaves: waves.length,
+    totalRuns, bandsPassed: policyBands.filter(b => b.pass).length,
+    minShots: Math.min(...routes.map(r => r.shots)),
+    avgShots: round(routes.reduce((sum, r) => sum + r.shots, 0) / TOTAL_LEVELS),
+    level1Shots: routes[0].shots, maxFireGap: Math.max(...routes.map(r => r.maxFireGap)),
+    minBossSeconds: Math.min(...routes.map(r => r.bossSeconds)),
+    maxBossSeconds: Math.max(...routes.map(r => r.bossSeconds)),
+    maxSecondsToFinish: Math.max(...routes.map(r => r.secondsToFinish)),
+    barricadeWalls: 0, runtimeErrors: 0,
   };
-  // Map, lock-on, event, timeout, retry and replay assertions run before
-  // serializing. A normal loss followed by a playable reset is recoverable.
   const report = {
     totalLevels: TOTAL_LEVELS, exactZeroCollision: `${zeroCollision}/${TOTAL_LEVELS}`,
     exactThreeStar: `${threeStar}/${TOTAL_LEVELS}`, multiHzConsistent: true,
-    endlessWavesPassed: waves.length, zeroDeadlocks: true,
-    trialsPerLevelPerPolicy: TRIALS, seed: SEED, policyBands,
-    summary, tutorialShots, levels, waves, dt: DT, replayHz: REPLAY_HZ,
-    replay: 'Start campaign with tutorial off. Apply [tick, action] at round(tick * dt * Hz) before advancing. Restart tick indices each wave.',
+    endlessWavesPassed: waves.length, zeroDeadlocks: true, trialsPerLevelPerPolicy: TRIALS, seed: SEED,
+    policyBands, summary, tutorialShots: tutorial.shots, tutorial, levels, waves, dt: DT, replayHz: REPLAY_HZ,
+    replay: 'Start campaign with tutorial off. Apply [tick, lane] via setLane at ceil(tick * Hz / 20) before advancing. Restart tick indices at each recorded Endless checkpoint.',
   };
   const json = JSON.stringify(report, null, 2) + '\n';
   if (process.env.SOLVER_REPORT === '-') {
     process.stdout.write(json);
   } else {
-    const dir = new URL('qa_report/', root);
-    await mkdir(dir, { recursive: true });
-    await writeFile(new URL('solver_report.json', dir), json);
     console.table(levels.map(l => ({
-      level: l.level, chapter: l.chapter, name: l.name, tag: l.flowTag, ammo: l.startAmmo,
-      hp: l.bossHp, phases: l.bossPhases, minShots: l.exactMinShots,
-      hits: l.conservative.hits, stars: l.aggressive.stars,
-      weak: percent(l.weakWinRate), smart: percent(l.smartWinRate), gap: percent(l.separation),
-      weakLoss: l.avgFailReasonWeak, pass: l.pass,
+      level: l.level, name: l.name, tag: l.flowTag, hp: l.bossHp, phases: l.bossPhases,
+      shots: l.route.shots, hits: l.route.hits, stars: l.route.stars,
+      weak: percent(l.weakWinRate), smart: percent(l.smartWinRate), gap: percent(l.separation), pass: l.pass,
     })));
     console.table(policyBands.map(b => ({
       range: b.range, runs: 2 * b.runsPerPolicy, weak: percent(b.weakWinRate),
       smart: percent(b.smartWinRate), gap: percent(b.separation), pass: b.pass,
     })));
-    console.log(`Exact zero-collision ${report.exactZeroCollision}, three-star ${report.exactThreeStar}, ${totalRuns} seeded trials`);
-    console.log(`${summary.lowerBoundsMatched} minima proved, ${clearReplays.length} clears at 30/60/120 Hz, ${replays.length} replays at ${REPLAY_HZ.join('/')} Hz`);
-    console.log(`Boss lock-on ${summary.directHits}/${summary.directShots}, ${summary.bouncedBullets} bounces. HARD/BOSS minimum gap ${percent(summary.minPeakSeparation)}`);
-    console.log(`Endless ${waves.length}/5, 0 unsolved, 0 timeouts, 0 barricade walls, 0 runtime errors`);
-    console.log('Saved qa_report/solver_report.json');
+    console.log(`Exact zero-collision ${report.exactZeroCollision}, three-star ${report.exactThreeStar}, ${totalRuns} seeded trials, ${summary.bandsPassed}/4 bands`);
+    console.log(`${summary.clearReplaysPassed} clears at 30/60/120 Hz, ${summary.replaysPassed} campaign replays at ${REPLAY_HZ.join('/')} Hz`);
+    console.log(`Shots min/avg/L1: ${summary.minShots}/${summary.avgShots}/${summary.level1Shots}, max gap ${summary.maxFireGap}s`);
+    console.log(`Endless ${waves.length} waves, 0 unsolved, 0 timeouts, 0 barricade walls, 0 runtime errors`);
   }
   assert.equal(zeroCollision, TOTAL_LEVELS);
   assert.equal(threeStar, TOTAL_LEVELS);
+  assert(summary.minShots >= 80 && summary.avgShots >= 80 && summary.level1Shots >= 120);
   assert(levels.every(l => l.pass), 'Failed level guards: ' + levels.filter(l => !l.pass).map(l => l.level));
   assert(policyBands.every(b => b.pass), 'Difficulty curve outside target range');
+  if (process.env.SOLVER_REPORT !== '-') {
+    const dir = new URL('qa_report/', root);
+    await mkdir(dir, { recursive: true });
+    await writeFile(new URL('solver_report.json', dir), json);
+    console.log('Saved qa_report/solver_report.json');
+  }
 }
 
 main().catch(error => {

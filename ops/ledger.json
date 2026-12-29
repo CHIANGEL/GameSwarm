@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T15:00:00Z",
+  "updated_at": "2026-12-29T17:12:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1123,20 +1123,20 @@
       "branch": "game/012-dead-track-reload",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/012-dead-track-reload",
       "sublead_session_id": "orca_session_id:5c21ad63-7d03-408d-a0f3-d807164cc967",
-      "edition": "v2-40levels-flow-savesdk",
-      "version": "v2.0",
+      "edition": "v3-1finger-autofire-flashing-onboarding",
+      "version": "v3.0",
       "levels": 40,
       "save_sdk": true,
       "cover": "cover.jpg",
       "playtest_url": "https://linjianghao.com/games/012-dead-track-reload/",
       "live_url": "https://linjianghao.com/games/012-dead-track-reload/",
-      "bundle_kb": 720.1,
-      "bundle_bytes": 737395,
-      "merged_at": "2026-12-29T12:22:00Z",
-      "internal_playtest_score": 8.68,
-      "playtest_score": 8.68,
-      "playtest_rounds": 4,
-      "certified_at": "2026-12-29T12:20:00Z"
+      "bundle_kb": 740.3,
+      "bundle_bytes": 758047,
+      "merged_at": "2026-12-29T17:12:00Z",
+      "internal_playtest_score": 8.74,
+      "playtest_score": 8.74,
+      "playtest_rounds": 3,
+      "certified_at": "2026-12-29T17:10:00Z"
     },
     {
       "slug": "013-voxel-gate-blitz",

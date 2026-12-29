@@ -4,6 +4,17 @@ import type { HapticEvent } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
 import type { CoreState, FireResult, InteractiveTarget, LaneIndex, LaneResult } from '../core/types';
 
+export interface TutorialSpotlight {
+  active: boolean;
+  blocking: boolean;
+  stepId: CoreState['tutorial']['stepId'];
+  highlightLane: LaneIndex | null;
+  dragDirection: CoreState['tutorial']['dragDirection'];
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export interface Telemetry {
   frameCount: number;
   p50FrameMs: number;
@@ -12,7 +23,10 @@ export interface Telemetry {
   firstRewardSec: number | null;
   misTapCount: number;
   swipeCount: number;
-  tapFireCount: number;
+  dragSteerCount: number;
+  tapLaneCount: number;
+  autoFireShots: number;
+  tutorialSpotlight: TutorialSpotlight;
   rulesModalOpen: boolean;
   systemPaused: boolean;
   manualPaused: boolean;
@@ -24,7 +38,7 @@ export interface Telemetry {
 }
 
 export interface GameDebugBridge {
-  version: '2.0';
+  version: '3.0';
   save: SaveDebug<Progress>;
   getState(): Readonly<CoreState>;
   getInteractiveTargets(): InteractiveTarget[];

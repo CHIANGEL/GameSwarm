@@ -1,6 +1,7 @@
 import { LEVELS } from '../core/levels';
-import { bossTarget, finishingShot } from '../core/simulation';
+import { bossTarget } from '../core/simulation';
 import { CHAPTERS, WEAPON_BADGE_LABELS, type CoreState, type InteractiveTarget, type LevelFlowTag } from '../core/types';
+import type { TutorialSpotlight } from '../debug/debugBridge';
 import type { Progress } from '../main';
 import type { ThreeGameRenderer } from '../render/threeRenderer';
 
@@ -50,6 +51,8 @@ const glyphs: Record<string, [number, string]> = {
   '+': [11, 'M0 6.5H4V2.5H7V6.5H11V9.5H7V13.5H4V9.5H0Z'],
   '=': [11, 'M0 4H11V7H0ZM0 9H11V12H0Z'],
   '-': [8, 'M0 6H8V9.5H0Z'],
+  '×': [12, 'M0 4 2 2 6 6 10 2 12 4 8 8 12 12 10 14 6 10 2 14 0 12 4 8Z'],
+  ':': [4, 'M0 3H4V7H0ZM0 10H4V14H0Z'],
   '—': [13, 'M0 7H13V9.5H0Z'],
   '.': [4, 'M0 12H4V16H0Z'],
   ',': [4, 'M0 11H4V15L1 17H0L1 15H0Z'],
@@ -83,9 +86,32 @@ function label(text: string) {
   return `<span class="copy"><span class="sr">${text.replaceAll('&', '&amp;')}</span>${drawing}</span>`;
 }
 
-// The same labels fit on two lines when the top row shares space with the controls.
-function badge(text: string) {
-  return `<span class="badge">${text.split(' ').map(label).join(' ')}</span>`;
+// Keep the coach's footprint fixed across lesson changes, including on phones
+// without system fonts. Paint the same outlines as the SVG signs only on change.
+const glyphPaths = new Map(Object.entries(glyphs).map(([letter, [, d]]) => [letter, new Path2D(d)]));
+function caption(id: string, text: string, color: string) {
+  const canvas = byId(id) as HTMLCanvasElement;
+  // Each slot has a fixed color. Keep its bitmap across Play and Resume.
+  if (canvas.getAttribute('aria-label') === text) return;
+  canvas.textContent = text;
+  canvas.setAttribute('aria-label', text);
+  // These small captions change only at lesson/phase boundaries. Rasterize
+  // their Path2D glyphs locally instead of flushing a GPU canvas per line.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  let width = -1.5;
+  for (const char of text.toUpperCase()) width += glyphs[char] ? glyphs[char][0] + 1.5 : 4.8;
+  const scale = Math.min(canvas.width / width, canvas.height / 18);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.translate((canvas.width - width * scale) / 2, canvas.height / 18);
+  ctx.scale(scale, canvas.height / 18);
+  for (const char of text.toUpperCase()) {
+    const path = glyphPaths.get(char);
+    if (path) ctx.fill(path, 'evenodd');
+    ctx.translate(path ? glyphs[char][0] + 1.5 : 4.8, 0);
+  }
+  ctx.restore();
 }
 
 const flowNames: Record<LevelFlowTag, string> = {
@@ -109,6 +135,7 @@ const letters = Object.entries(glyphs).map(([c, [, d]]) =>
 const ink = '#2f1d12';
 const symbols = `<svg width="0" height="0" class="library" aria-hidden="true"><defs>
   ${letters}
+  <g id="digits">${Array.from({ length: 10 }, (_, n) => art('char' + (48 + n), n === 1 ? 2 : 0, n * 18 + 1)).join('')}</g>
   <linearGradient id="sun" x2="0" y2="1">
     <stop stop-color="#ffffcf"/><stop offset=".4" stop-color="#ffe264"/>
     <stop offset=".52" stop-color="#ffc126"/><stop offset="1" stop-color="#f6790d"/>
@@ -150,11 +177,17 @@ const symbols = `<svg width="0" height="0" class="library" aria-hidden="true"><d
     <g id="broken" stroke="${ink}" stroke-width="2.7" stroke-linejoin="round">
       <path fill="#a78b71" d="M23 3 19 19 25 21 17 41Q5 31 4 9ZM32 6 44 9Q43 34 24 45L33 17 27 15Z"/>
     </g>
-    <g id="pistol" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round" transform="rotate(-21 24 24)">
-      <path fill="#be662c" d="M12 20Q9 28 0 34L7 40Q17 36 19 26H28V19Z"/>
-      <path fill="url(#steel)" d="M9 11H15L16 15H40V12H46V23H30L28 27H11L8 24 4 23V17L10 16Z"/>
-      <rect x="14" y="12" width="14" height="15" rx="4" fill="url(#brass)"/>
-      <path stroke-width="2" d="M18 16V22M24 16V22M32 19H42"/>
+    <g id="finger" stroke="#281d29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#ffc35e" d="M18 53 4 36C0 29 7 25 12 29L17 33V9C17 1 28 1 28 9V21C30 16 38 17 39 23Q47 18 49 26Q58 24 58 34L56 44 51 54Z"/>
+      <path fill="#fff9df" stroke="none" d="M21 49 6 34Q5 30 10 31L20 40V10Q20 5 25 7L26 26 32 22 38 26 43 24 48 30 52 28Q57 34 48 49Z"/>
+      <path fill="none" d="M17 31 17 36M28 20V29M39 22V31M49 26V34"/>
+      <rect x="16" y="49" width="38" height="12" rx="5" fill="url(#blue)"/>
+      <path stroke="#b7feff" d="M21 53H43"/>
+    </g>
+    <g id="smg" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round" transform="rotate(-21 24 24)">
+      <path fill="url(#steel)" d="M4 10H27V13H46V19H28V22H46V28H27L24 31H18L15 40H6L9 29H3Z"/>
+      <path fill="url(#sun)" d="M3 13H24V27H3ZM35 11H40V30H35Z"/>
+      <path d="M10 17V23M17 17V23M19 30L21 38H28L26 30"/>
     </g>
     <g id="shotgun" stroke="${ink}" stroke-width="2.1" stroke-linejoin="round" transform="rotate(-26 24 24)">
       <path fill="#be662c" d="M10 19 0 26 2 36 16 29 28 30 26 21Z"/>
@@ -163,13 +196,13 @@ const symbols = `<svg width="0" height="0" class="library" aria-hidden="true"><d
       <path fill="url(#sun)" d="M12 13H25V30H12ZM36 12H41V30H36Z"/>
       <circle cx="17" cy="21" r="2" fill="#fdf0cd"/>
     </g>
-    <g id="saw" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round">
-      <path fill="url(#steel)" d="M14 27 8 20 14 18 12 10 20 11 23 3 28 8 36 4 37 11 46 12 42 20 47 25 39 28 40 35 32 34 26 41 23 33 14 35Z"/>
-      <circle cx="27" cy="21" r="9" fill="url(#brass)"/>
-      <path fill="url(#steel)" d="M1 33 25 17Q34 16 31 25L8 44H2Z"/>
-      <path fill="none" stroke="#ffcc36" stroke-width="3" d="M8 34 12 37M14 30 18 33M20 26 24 29"/>
+    <g id="minigun" stroke="${ink}" stroke-width="2" stroke-linejoin="round" transform="rotate(-24 24 24)">
+      <rect x="10" y="13" width="35" height="21" rx="3" fill="url(#steel)"/>
+      <path d="M14 20H43M14 27H43"/>
+      <path fill="url(#brass)" d="M2 9H18V38H2ZM32 11H39V36H32Z"/>
+      <circle cx="10" cy="23" r="5" fill="#fc6836"/>
     </g>
-    <g id="laser" stroke="${ink}" stroke-width="2" stroke-linejoin="round" transform="rotate(-24 24 24)">
+    <g id="gatling" stroke="${ink}" stroke-width="2" stroke-linejoin="round" transform="rotate(-24 24 24)">
       <path fill="url(#brass)" d="M8 26H19L25 40H7Z"/>
       <rect x="3" y="14" width="43" height="15" rx="6" fill="#64faff"/>
       <rect x="2" y="9" width="16" height="25" rx="6" fill="url(#steel)"/>
@@ -215,12 +248,6 @@ const symbols = `<svg width="0" height="0" class="library" aria-hidden="true"><d
       <circle cx="24" cy="27" r="2.6" stroke="none" fill="#412015"/>
       <path stroke="#412015" stroke-width="3" d="M24 27V33"/>
     </g>
-    <g id="crate" stroke="#193122" stroke-width="2.5" stroke-linejoin="round">
-      <path fill="#64e843" d="M2 11 11 3H37L46 11V44H2Z"/>
-      <rect x="7" y="14" width="34" height="25" fill="#217e37"/>
-      <path d="M2 11H46M13 3 35 11M35 3 13 11"/>
-      <path stroke="#fffad0" stroke-width="4" d="M16 23V33M24 19V33M32 23V33"/>
-    </g>
   </g>
   <g fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
     <path id="help" stroke="currentColor" stroke-linecap="round" stroke-width="7.2" fill="none" d="M12.5 15C13 2 36 2 35 15 35 23 24 22 24 30M24 41v.1"/>
@@ -238,13 +265,10 @@ const symbols = `<svg width="0" height="0" class="library" aria-hidden="true"><d
     <path id="grid" fill="currentColor" d="M5 5H21V21H5ZM27 5H43V21H27ZM5 27H21V43H5ZM27 27H43V43H27Z"/>
     <path id="lock" fill="currentColor" fill-rule="evenodd" d="M10 20V15A14 14 0 0 1 38 15V20H43V45H5V20ZM16 20H32V15A8 8 0 0 0 16 15ZM21 28V37H27V28Z"/>
     <path id="reset" fill="currentColor" d="M44 6V23H26L32 16A12 12 0 1 0 36 27H44A20 20 0 1 1 38 10Z"/>
-    <g id="aim" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round">
-      <circle cx="24" cy="24" r="16"/><path d="M2 24H13M35 24H46M24 2V13M24 35V46M24 24h.1"/>
-    </g>
   </g>
 </defs></svg>`;
 
-const weapons = ['pistol', 'shotgun', 'saw', 'laser'];
+const weapons = ['smg', 'shotgun', 'minigun', 'gatling'];
 
 
 // The wings and cartridges mirror around the center of the enamel road sign.
@@ -270,9 +294,9 @@ const logo = `<svg class="emblem" viewBox="0 0 540 218" aria-hidden="true">
   ${sign('RELOAD', 270, 100, 287, 62, 'url(#sun)')}
   <path fill="#542b1c" stroke="${ink}" stroke-width="4" stroke-linejoin="round" d="M11 179H529L520 196 529 213H11L20 196Z"/>
   <path stroke="#eba241" stroke-width="2" d="M29 183H511M29 209H511"/>
-  ${sign('Dodge to save ammo', 131, 188, 201, 16, '#fff0c5')}
+  ${sign('Slide to steer', 131, 188, 201, 16, '#fff0c5')}
   ${art('gold-star', 239, 184, .48)}
-  ${sign('Shoot crystals to reload!', 386, 188, 241, 16, '#ffd752')}
+  ${sign('Auto-fire is on!', 386, 188, 241, 16, '#ffd752')}
 </svg>`;
 
 const road = `<path fill="#a85432" d="M0 0H300V96H0Z"/>
@@ -291,7 +315,25 @@ const truck = `<g stroke="#21233b" stroke-width="3" stroke-linejoin="round">
   <path stroke="#acbbd3" stroke-width="4" d="M18 45H53"/>
 </g>`;
 
-const dodgeCard = `${road}
+const steeringCard = `${road}
+  <path stroke="#ff972a" stroke-width="11" stroke-dasharray="10 5" stroke-linecap="round" d="M66 47V-4M88 44V-7"/>
+  <path stroke="#fffeb4" stroke-width="5" stroke-dasharray="8 7" stroke-linecap="round" d="M66 46V-5M88 43V-8"/>
+  <path fill="#fff589" stroke="#f77611" stroke-width="2" d="M56 41 51 25 66 36 76 23 83 39 103 23 98 46Z"/>
+  <g transform="translate(41 40)">${truck}</g>
+  <path fill="#8ffaff" stroke="#1d263a" stroke-width="4" stroke-linejoin="round" d="M132 45 159 21V35H263V21L290 45 263 69V55H159V69Z"/>
+  <circle cx="205" cy="26" r="20" stroke="#fff8ad" stroke-width="5" fill="#ffb32c"/>
+  ${art('finger', 179, 14, 1.23)}`;
+
+const gateCard = `<path fill="#153968" d="M0 0H300V96H0Z"/>
+  <path fill="#71242b" d="M0 48H156L129 96H0Z"/>
+  ${art('gate', 8, 1, .93)}${sign('+1 → +3', 100, 14, 85, 20, '#9dffff')}
+  ${['shotgun','minigun','gatling'].map((id, i) =>
+    art(id, 154 + i * 48, 0, .87) + sign('T' + (i+2), 164 + i * 48, 30, 17, 12, '#fff598')).join('')}
+  <path fill="#ff5e46" stroke="#ffbd8b" stroke-width="2" d="M12 91V61L20 53H44L52 61V91H45V64L41 60H23L18 64V91Z"/>
+  ${sign('-2', 81, 62, 40, 22, '#ffdbb2')}${sign('→', 145, 61, 39, 25, '#fff495')}
+  ${art('gate', 175, 49, .94)}${sign('+1 BLUE!', 257, 63, 74, 18, '#9dffff')}`;
+
+const bossCard = `${road}
   <path fill="none" stroke="#213446" stroke-width="18" d="M150 68Q130 47 91 56T55 31"/>
   <path fill="none" stroke="#55eafa" stroke-width="10" d="M150 68Q130 47 91 56T55 31"/>
   <path fill="#55eafa" stroke="#213446" stroke-width="3" stroke-linejoin="round" d="M37 32 55 9 73 32Z"/>
@@ -301,13 +343,16 @@ const dodgeCard = `${road}
     <path fill="#302238" stroke="none" d="M118 13H128L138 34H128ZM138 13H148L158 34H148ZM158 13H168L178 34H168Z"/>
     <circle cx="128" cy="8" r="5" fill="#ff652e"/><circle cx="171" cy="8" r="5" fill="#ff652e"/>
   </g>
-  ${art('zombie', 222, 17, 1.16)}
-  <path fill="#ff9331" stroke="#4c1b23" stroke-width="3" stroke-linejoin="round"
-    d="M181 50 201 31V42H223V58H201V69Z"/>
-  <g transform="translate(113 43) rotate(-9 36 25)">${truck}</g>`;
+  <g transform="translate(113 43) rotate(-9 36 25)">${truck}</g>
+  <path fill="#ffcb26" opacity=".7" d="M208 0H258L300 96H213Z"/>
+  ${art('zombie', 210, 1, 1.38)}
+  <path fill="url(#steel)" stroke="#272339" stroke-width="3" d="M213 28Q213 3 243 3T273 28H263L244 22 224 28Z"/>
+  <path fill="#fff3b4" stroke="#272339" stroke-width="2" d="M225 14 207 4 216 22ZM260 14 277 4 270 22Z"/>
+  <rect x="210" y="65" width="79" height="26" rx="10" fill="#4d2313" stroke="#ffe540" stroke-width="3"/>
+  ${sign('2× DPS', 250, 70, 63, 16, '#ffec62')}`;
 
 const bolt = 'M267 57 49 67 189 33 64 20';
-const crystalCard = `${road}${art('zombie', 43, 0, .8)}${art('zombie', 143, 13, .88)}
+const crystalCard = `${road}${art('zombie', 76, 0, .8)}${art('zombie', 143, 13, .88)}
   <path fill="none" stroke="#ff8f11" stroke-width="11" stroke-linejoin="round" d="${bolt}"/>
   <path fill="none" stroke="#fff68b" stroke-width="5" stroke-linejoin="round" d="${bolt}"/>
   <g stroke="#fffbd4" stroke-width="2.3" stroke-linejoin="round">
@@ -317,43 +362,14 @@ const crystalCard = `${road}${art('zombie', 43, 0, .8)}${art('zombie', 143, 13, 
     <path stroke="#ffdc23" fill="#fff" d="M49 51 52 63 65 67 52 71 49 83 46 71 33 67 46 63Z"/>
   </g>
   <rect x="94" y="61" width="110" height="29" rx="14" fill="#643017" stroke="#ffdb4c" stroke-width="3"/>
-  ${sign('+2 AMMO', 149, 67, 84, 17, '#fff394')}`;
-
-const evolutionCard = `
-  <path fill="#ffe4a5" d="M0 0H300V96H0Z"/>
-  <path fill="#fff3ce" d="M54 70H300V96H54Z"/>
-  <path fill="#67341e" d="M0 0H300V21H54V96H0Z"/>
-  <path stroke="#f0b14c" stroke-width="2" d="M54 0V96M5 47H14M40 47H49"/>
-  ${art('gate', 7, 1, .84)}${sign('OR', 27, 42, 18, 10, '#fff4bf')}
-  ${art('weapon-chest', 5, 52, .92)}
-  ${weapons.map((weapon, index) => {
-    const x = 85 + index * 61;
-    return `${sign('T' + (index + 1), x, 4, 20, 13, '#fff6ce')}
-      <circle cx="${x}" cy="46" r="22" fill="#fff9dd" stroke="#955c27" stroke-width="2.5"/>
-      ${art(weapon, x - 22, 24, .92)}
-      ${index < 3 ? sign('→', x + 30.5, 37, 12, 18, '#783a19') : ''}
-      ${sign(weapon, x, 76, [48, 57, 33, 46][index], 14, ink)}`;
-  }).join('')}`;
-
-const bossCard = `<path fill="#f4c781" d="M0 0H300V96H0Z"/>
-  <path fill="#ff9d28" stroke="#e06326" stroke-dasharray="6 4" stroke-width="3"
-    d="M51 4A44 44 0 1 0 51 92A44 44 0 1 0 51 4"/>
+  ${sign('2×', 149, 66, 46, 19, '#fff394')}
   <path fill="#fff381" d="M15 23 37 32 49 9 61 28 84 17 75 41 94 55 73 60 78 81 53 70 31 88 29 65 9 64 26 45Z"/>
   <g stroke="#58201b" stroke-width="2.6">
     <rect x="33" y="22" width="36" height="52" rx="6" fill="#ef4934"/>
     <path fill="#fc3" d="M31 37H71V59H31Z"/>
     <ellipse cx="51" cy="22" rx="17.5" ry="4" fill="#ff7551"/>
     <path fill="#7f2618" d="M50 41 57 54H44Z"/>
-  </g>
-  ${art('crate', 116, 7, 1.31)}
-  ${sign('+4 AMMO', 147, 70, 74, 15, '#165034')}
-  <path fill="url(#steel)" stroke="#3f2920" stroke-width="3" d="M195 87V9H291V87H282V31H204V87Z"/>
-  <path fill="#b23722" d="M196 10H290V30H196Z"/>
-  ${sign('FINISH', 243, 14, 53, 12, '#fff3b4')}
-  ${art('zombie', 211, 31, 1.3)}
-  <path fill="url(#steel)" stroke="#272339" stroke-width="3" d="M214 56Q214 29 243 29T272 56H263L244 50 224 56Z"/>
-  <path fill="#fff3b4" stroke="#272339" stroke-width="2" d="M225 40 209 30 216 48ZM260 40 277 30 270 48Z"/>
-  <path stroke="#32231c" stroke-width="4" d="M222 52 239 59M248 59 265 52"/>`;
+  </g>`;
 
 function rule(num: number, title: string, picture: string, caption: string, details: string[], description = title) {
   return `<article class="rule-card">
@@ -375,7 +391,7 @@ function button(id: string, name: string, picture = '', style = '') {
 
 const title = `<section id="title" hidden>
   <h1><span class="sr">DEAD-TRACK RELOAD</span>${logo}
-    <span class="sr">DODGE TO SAVE AMMO • SHOOT CRYSTALS TO RELOAD!</span>
+    <span class="sr">SLIDE TO STEER • AUTO-FIRE IS ON!</span>
   </h1>
   <div class="launch">
     ${button('play', 'PLAY', 'play', 'primary')}
@@ -384,60 +400,92 @@ const title = `<section id="title" hidden>
   </div>
 </section>`;
 
-const guide = `<div id="coach" class="pill" hidden>
-  <span id="step"></span>
-  <svg id="hand" aria-hidden="true" viewBox="0 0 72 48">
-    <path fill="#a84b19" d="M0 20 12 9V16H60V9L72 20 60 31V24H12V31Z"/>
-    <path class="finger" fill="#fffbe3" stroke="${ink}" stroke-width="2.7" stroke-linejoin="round"
-      d="M28 44 16 29Q14 21 21 24L27 28V7Q31 1 35 7V18Q39 14 43 19Q47 16 50 22Q57 20 57 28L52 44Z"/>
-  </svg>
-  <span id="instruction" role="status"></span>
-  ${button('skip-tutorial', 'SKIP')}
-</div>
-<div id="spotlight" hidden aria-hidden="true">
-  <svg viewBox="0 0 100 100" class="reticle" fill="none" stroke="#fff595" stroke-width="4" stroke-linecap="round">
-    <circle cx="50" cy="50" r="40" stroke-dasharray="48 15" transform="rotate(12 50 50)"/>
-    <path d="M50 3V19M50 81V97M3 50H19M81 50H97"/>
-  </svg>
-  <svg viewBox="0 0 60 66" class="marker" stroke="${ink}" stroke-width="3" fill="url(#sun)" stroke-linejoin="round">
-    <path d="M6 4 30 19 54 4V18L30 34 6 18ZM6 29 30 44 54 29V43L30 60 6 43Z"/>
-  </svg>
-</div>
-<div id="boss" class="pill" role="status" hidden>
-  ${icon('zombie')}<span id="boss-phase" hidden></span>
-  <span id="boss-call"><span id="boss-prompt"></span><span id="boss-aim" hidden></span></span>
-  <div><i></i></div><b></b>
-</div>
-<div id="crate-hint" class="pill" role="status" hidden>${icon('weapon-chest')}${label('GOLD CRATE = WEAPON UPGRADE!')}</div>`;
+// Score, combo and HP can change every few frames. Move a fixed strip of
+// vector digits behind each slot instead of rebuilding text or measuring it.
+function counter(id: string, places: number) {
+  const digit = `<svg aria-hidden="true" viewBox="0 0 12 180">${art('digits')}</svg>`;
+  return `<span class="counter" role="img" id="${id}">${digit.repeat(places)}</span>`;
+}
 
-const driving = `<section id="driving" hidden>
+function count(id: string, value: number) {
+  const node = byId(id);
+  const text = String(Math.round(value));
+  node.setAttribute('aria-label', text);
+  const start = node.children.length - text.length;
+  for (let i = 0; i < node.children.length; i++) {
+    const digit = i < start ? 10 : Number(text[i - start]);
+    (node.children[i] as SVGElement).style.transform = `translateY(-${digit * 10}%)`;
+  }
+}
+
+const chevrons = `<svg viewBox="0 0 70 64" aria-hidden="true" class="chevrons">
+  <path d="M4 4H22L42 32 22 60H4L23 32ZM30 4H48L68 32 48 60H30L49 32Z"
+    stroke="#ffbf00" stroke-width="8" stroke-opacity=".55" stroke-linejoin="round" fill="none"/>
+  <path d="M4 4H22L42 32 22 60H4L23 32ZM30 4H48L68 32 48 60H30L49 32Z"
+    stroke="#492301" stroke-width="4" stroke-linejoin="round" fill="url(#sun)"/>
+</svg>`;
+
+const guide = `<div id="tutorial" aria-hidden="true">
+  <div class="veil-layer" aria-hidden="true">
+    <div id="veil-top" class="veil-bar"></div>
+    <div id="veil-bottom" class="veil-bar"></div>
+    <div id="veil-left" class="veil-bar"></div>
+    <div id="veil-right" class="veil-bar"></div>
+  </div>
+  <div id="spotlight" class="tutorial-spotlight" aria-hidden="true">
+    <i class="spotlight-corners"></i>
+    <i class="pulse-ring gold"></i><i class="pulse-ring cyan"></i>
+  </div>
+  <div class="lane-edge" aria-hidden="true">${chevrons}</div>
+  <div class="gesture-coach" aria-hidden="true">
+    <div class="trail"><i></i></div>${chevrons}
+    <span class="hold">${label('HOLD!')}</span>
+    <svg class="coach-hand" viewBox="0 0 64 64">${art('finger')}</svg>
+  </div>
+  <div id="coach" role="status">
+    <span id="step"><canvas id="step-count" width="108" height="54"></canvas></span>
+    <div class="coach-copy">
+      <canvas id="instruction" width="1056" height="54"></canvas>
+      <canvas id="sub-hint" width="1056" height="54"></canvas>
+    </div>
+    ${button('skip-tutorial', 'SKIP')}
+  </div>
+</div>`;
+
+const driving = `<section id="driving" inert>
+  <div id="fever-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  ${guide}
   <div id="dash">
     <button id="btn-select" class="pill" aria-label="Select level">
-      <i>${icon('gold-star')}</i><span id="level"></span><span id="flow-badge" hidden></span><span class="caret"></span>
+      <span id="level"></span><span id="flow-badge" hidden></span><span class="caret"></span>
     </button>
-    <div id="weapon" class="pill">${weapons.map((w, idx) =>
-      `<span class="weapon-tier" data-tier="${idx + 1}"${idx ? ' hidden' : ''}><i>${icon(w)}</i>${badge(WEAPON_BADGE_LABELS[(idx + 1) as 1 | 2 | 3 | 4])}</span>`
-    ).join('')}</div>
     <div id="armor" class="pill" role="img"></div>
     <div id="progress" class="pill" role="progressbar" aria-label="Track progress">
       <div class="track"><div id="distance"></div><div id="track-car">${icon('buggy')}</div>${icon('flag')}</div>
     </div>
-    <div id="score" class="pill"><div>${label('SCORE')}<span id="points"></span></div><b id="combo" hidden></b></div>
-  </div>
-  ${guide}
-  <div id="lanes" aria-hidden="true">
-    ${[0, 1, 2].map(i => `<div id="lane-${i}">${icon('left')}</div>`).join('')}
-  </div>
-  <div class="deck">
-    ${round('left', 'Shift left', 'left')}
-    <div id="tray">
-      <div id="rounds">${`<svg viewBox="0 0 20 36" aria-hidden="true">${art('shell')}</svg>`.repeat(10)}</div>
-      <span id="ammo"></span>
-      <b id="empty" hidden>${label('DODGE OR GRAB CRATE!')}</b>
+    <div id="score" class="pill" role="group" aria-label="Score">${counter('points', 8)}<b id="combo">${label('COMBO ×')}${counter('combo-count', 4)}</b></div>
+    <div id="loadout">
+      <div id="weapon" class="pill">${weapons.map((w, idx) =>
+        `<span class="weapon-tier" data-tier="${idx + 1}"><i>${icon(w)}</i>${label(WEAPON_BADGE_LABELS[(idx + 1) as 1 | 2 | 3 | 4])}</span>`
+      ).join('')}</div>
+      <div id="power" class="pill">${label('PWR ×')}${counter('firepower', 2)}</div>
+      <div id="drive" role="meter" aria-label="Overdrive" aria-valuemin="0" aria-valuemax="100">
+        <div class="drive-label">${label('AUTO')}${label('2× OVERDRIVE!')}</div>
+        <div class="gauge"><i id="charge"></i></div>
+      </div>
     </div>
-    ${round('right', 'Shift right', 'left')}
   </div>
-  <button id="btn-fire" class="coin primary">${icon('aim')}${label('FIRE')}</button>
+  <div id="boss" role="status">
+    ${icon('zombie')}
+    <span id="boss-phase">${[1, 2, 3].map(n => `<em>${label('P' + n)}</em>`).join('')}</span>
+    <div id="boss-health"><div><i></i></div><canvas id="boss-aim" width="825" height="54"></canvas></div>
+    ${counter('boss-hp', 4)}
+  </div>
+  <div id="crate-hint" role="status">${icon('weapon-chest')}${label('BLAST GOLD CRATES FOR POWER!')}</div>
+  <div id="slide-rail" aria-hidden="true">
+    <div>${icon('left')}${label('SLIDE TO STEER · AUTO-FIRE ON')}${icon('left')}</div>
+    <div class="slide-track"><i id="puck"></i></div>
+  </div>
 </section>`;
 
 const panels = `<section id="curtain" hidden>
@@ -479,23 +527,24 @@ const panels = `<section id="curtain" hidden>
   </div>
 </section>`;
 
-const rules = `<dialog id="rules-modal" aria-labelledby="rules-title" class="parchment">
+const rules = `<dialog id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" class="parchment">
   <header>
     <h2 id="rules-title">${icon('gold-star')}${label('HOW TO PLAY')}${icon('gold-star')}</h2>
     ${round('dismiss', 'Close rules', 'cross')}
   </header>
   <div class="rules-grid">
-    ${rule(1, 'DODGE & SAVE AMMO', dodgeCard, 'A/D · ←/→ · SWIPE',
-      ['Dodge striped barricades. Two hits wreck you!', 'Stalker arrows show where they hop.'])}
-    ${rule(2, 'SHOOT CRYSTALS = +2 AMMO!', crystalCard, 'SPACE · TAP · FIRE', ['Line up and shoot to clear all 3 lanes.'])}
-    ${rule(3, 'EVOLVE 4 WEAPONS', evolutionCard, 'DRIVE THROUGH BLUE GATES', ['OR GRAB GOLD WEAPON CRATES!'],
-      'T1 PISTOL → T2 SHOTGUN → T3 SAW → T4 LASER')}
-    ${rule(4, 'BARRELS, CRATES & BOSS', bossCard, '4 CHAPTERS · 40 LEVELS',
-      ['Blast barrels. Grab ammo. Beat every boss!', 'Multi-phase bosses · Weak lane +1 DMG'])}
+    ${rule(1, '1-FINGER STEER + AUTO-FIRE', steeringCard, 'DRAG OR TAP LANES',
+      ['Your gun fires non-stop!'])}
+    ${rule(2, 'SHOOT GATES TO UPGRADE', gateCard, 'FIRE AT RED UNTIL IT TURNS BLUE!',
+      ['Drive through blue to claim the boost.'])}
+    ${rule(3, 'PRISM OVERDRIVE & BARRELS', crystalCard, 'SHATTER PRISMS FOR 2× GOLDEN OVERDRIVE!',
+      ['Prisms zap 3 lanes. Blast barrels to clear hordes.'])}
+    ${rule(4, 'DODGE BARRICADES & MELT BOSS', bossCard, 'DODGE STRIPES. WATCH STALKER ARROWS!',
+      ['Aim down the glowing weak lane for 2× damage.'])}
   </div>
   <footer class="actions">
     ${button('replay-tutorial', 'REPLAY TUTORIAL', 'reset')}
-    ${button('close-rules', 'GOT IT!', 'play', 'primary')}
+    ${button('close-rules', 'RESUME', 'play', 'primary')}
   </footer>
 </dialog>`;
 
@@ -503,23 +552,23 @@ const byId = (id: string) => document.getElementById(id)!;
 const write = (id: string, text: string) => { byId(id).innerHTML = label(text); };
 const show = (id: string, visible: boolean) => { byId(id).toggleAttribute('hidden', !visible); };
 
-function bossPrompt(s: Readonly<CoreState>) {
-  const target = bossTarget(s);
-  // A lethal shell is already on its way. Acknowledge it immediately so
-  // players don't keep tapping during the last shot's flight.
-  return target === 'shoot' && finishingShot(s) ? 'finishing' : target;
-}
+const idleSpotlight: TutorialSpotlight = {
+  active: false, blocking: false, stepId: null, highlightLane: null,
+  dragDirection: null, x: 0, y: 0, radius: 0,
+};
+const lanes = ['Left', 'Center', 'Right'];
 
 // Keep the cause on one line, then balance the advice at a word boundary.
 function failCoach(tip: string) {
-  const split = tip.indexOf('!') + 1;
+  const split = tip.search(/[!.] /) + 1;
+  const cause = split ? tip.slice(0, split) : 'BUGGY DOWN!';
   const advice = tip.slice(split).trim();
   const middle = advice.length / 2;
   const before = advice.lastIndexOf(' ', middle);
   const after = advice.indexOf(' ', middle);
   const cut = before >= 0 && (after < 0 || middle - before < after - middle) ? before : after;
   const lines = cut > 0 ? [advice.slice(0, cut), advice.slice(cut + 1)] : [advice];
-  return `<div id="fail-tip" role="status">${label(tip.slice(0, split))} ${lines.map(label).join(' ')}</div>`;
+  return `<div id="fail-tip" role="status">${label(cause)} ${lines.map(label).join(' ')}</div>`;
 }
 
 export class GameHud {
@@ -527,6 +576,9 @@ export class GameHud {
   private readonly dialog: HTMLDialogElement;
   private previous?: Readonly<CoreState>;
   private displayedPercent = -1;
+  private displayedLevel = 0;
+  tutorialSpotlight: TutorialSpotlight = idleSpotlight;
+  private laneChanges = 0;
   private screen = '';
   private crateHintSeen = false;
   private crateHintUntil = 0;
@@ -561,6 +613,8 @@ export class GameHud {
   }
 
   resetTrack() {
+    this.laneChanges = 0;
+    byId('slide-rail').classList.remove('subtle');
     this.crateHintUntil = 0;
     this.previous = undefined;
   }
@@ -569,8 +623,9 @@ export class GameHud {
   setRules(open: boolean) {
     if (open === this.rulesOpen) return;
     if (open) {
-      const playing = this.previous?.phase === 'playing';
-      byId('btn-close-rules').innerHTML = icon('play') + label(playing ? 'RESUME' : 'GOT IT!');
+      const action = this.previous?.phase === 'playing' ? 'RESUME' : 'GOT IT!';
+      const close = byId('btn-close-rules');
+      if (close.textContent !== action) close.innerHTML = icon('play') + label(action);
       this.dialog.showModal();
       this.dialog.scrollTop = 0;
       this.dialog.querySelector('.rules-grid')!.scrollTop = 0;
@@ -648,22 +703,32 @@ export class GameHud {
     this.screen = screen;
     this.root.dataset.screen = screen;
     show('title', screen === 'title');
-    show('driving', screen === 'playing');
+    // Keep the dashboard mounted between runs. A display:none round trip
+    // discards its raster tiles and every SVG glyph has to be painted again.
+    // showModal() already makes the rest of the page inert. Toggling
+    // dashboard inertness again would stop and rebuild every coach animation.
+    if (screen !== 'rules') byId('driving').inert = screen !== 'playing';
+    if (screen === 'title') this.dashboard(s);
     show('curtain', ['menu', 'failed', 'won'].includes(screen));
     for (const id of ['menu', 'failed', 'won']) show(id, screen === id);
-    byId('btn-pause').innerHTML = icon(screen === 'menu' ? 'play' : 'pause');
+    const pause = byId('btn-pause');
     const action = screen === 'menu' ? (s.phase === 'paused' ? 'Resume' : 'Back') : 'Pause';
-    byId('btn-pause').setAttribute('aria-label', action);
-    byId('btn-pause').title = action;
+    if (pause.title !== action) {
+      pause.innerHTML = icon(screen === 'menu' ? 'play' : 'pause');
+      pause.setAttribute('aria-label', action);
+      pause.title = action;
+    }
     if (screen === 'menu') this.menu(s);
     if (screen === 'won' || screen === 'failed') this.result(s);
   }
 
-  private dashboard(s: Readonly<CoreState>, software: boolean) {
+  private dashboard(s: Readonly<CoreState>) {
     const old = this.previous;
-    if (!old || s.mode !== old.mode || s.level !== old.level || s.endlessWave !== old.endlessWave) {
-      byId('level').innerHTML = badge(s.mode === 'campaign' ? 'LVL ' + s.level : 'ENDLESS W' + s.endlessWave);
-      byId('btn-select').classList.toggle('endless', s.mode === 'endless');
+    // Reuse the primed SVG label across Play and Resume.
+    const level = s.mode === 'campaign' ? s.level : -s.endlessWave;
+    if (level !== this.displayedLevel) {
+      this.displayedLevel = level;
+      write('level', s.mode === 'campaign' ? `CH ${s.chapter} · LV ${s.level}` : 'ENDLESS W' + s.endlessWave);
       const flow = flowBadge(s.flowTag);
       byId('flow-badge').innerHTML = flow;
       show('flow-badge', !!flow);
@@ -672,22 +737,43 @@ export class GameHud {
     }
     if (s.weaponTier !== old?.weaponTier) {
       const weapon = byId('weapon');
-      const evolved = !!old && s.weaponTier > old.weaponTier;
       for (const node of weapon.children) {
         const tier = Number((node as HTMLElement).dataset.tier);
-        node.toggleAttribute('hidden', tier !== s.weaponTier);
+        node.classList.toggle('current', tier === s.weaponTier);
+        node.setAttribute('aria-hidden', String(tier !== s.weaponTier));
       }
-      weapon.classList.toggle('evolved', evolved);
+      weapon.classList.toggle('evolved', !!old && s.weaponTier > old.weaponTier);
     }
     if (s.hp !== old?.hp) {
       const armor = byId('armor');
-      armor.innerHTML = icon('shield').repeat(s.hp) + icon('broken').repeat(s.maxHp - s.hp);
+      if (armor.children.length !== s.maxHp) {
+        armor.innerHTML = `<span>${icon('shield')}${icon('broken')}</span>`.repeat(s.maxHp);
+      }
+      for (let i = 0; i < s.maxHp; i++) armor.children[i].classList.toggle('lost', i >= s.hp);
       armor.setAttribute('aria-label', `Armor ${s.hp} of ${s.maxHp}`);
     }
-    if (s.score !== old?.score) write('points', String(s.score));
+    if (s.score !== old?.score) count('points', s.score);
     if (s.combo !== old?.combo) {
-      show('combo', s.combo >= 2);
-      if (s.combo >= 2) write('combo', 'x' + s.combo + ' COMBO!');
+      byId('combo').classList.toggle('live', s.combo >= 2);
+      if (s.combo >= 2) count('combo-count', s.combo);
+    }
+    if (s.firepower !== old?.firepower) count('firepower', s.firepower);
+    if (s.overdriveActive !== old?.overdriveActive) {
+      byId('driving').classList.toggle('fever', s.overdriveActive);
+    }
+    if (!old || s.overdriveCharge !== old.overdriveCharge || s.overdriveTimer !== old.overdriveTimer ||
+        s.overdriveActive !== old.overdriveActive) {
+      const fraction = s.overdriveActive ? s.overdriveTimer / s.overdriveMax : s.overdriveCharge / 100;
+      byId('charge').style.transform = `scaleX(${fraction})`;
+      byId('drive').setAttribute('aria-valuenow', String(Math.round(100 * fraction)));
+    }
+    if (!old || old.tutorial.active !== s.tutorial.active) {
+      byId('slide-rail').classList.toggle('live', s.tutorial.active || (s.mode === 'campaign' && s.level <= 3));
+    }
+    if (s.lane !== old?.lane) {
+      byId('tutorial').dataset.lane = String(s.lane);
+      byId('puck').style.transform = `translateX(${(s.lane - 1) * 100}%)`;
+      if (old && ++this.laneChanges === 3) byId('slide-rail').classList.add('subtle');
     }
     const percent = Math.min(100, Math.max(0, 100 * s.progress));
     // The fill and the car both span the track. Translating the second layer
@@ -701,118 +787,122 @@ export class GameHud {
     if (!old || Math.round(percent) !== Math.round(old.progress * 100)) {
       byId('progress').setAttribute('aria-valuenow', String(Math.round(percent)));
     }
-    if (s.maxAmmo !== old?.maxAmmo || s.ammo !== old?.ammo) {
-      const slots = byId('rounds').children;
-      for (let i = 0; i < slots.length; i++) {
-        if (s.maxAmmo !== old?.maxAmmo) slots[i].toggleAttribute('hidden', i >= s.maxAmmo);
-        if (!old || (i < old.ammo) !== (i < s.ammo)) slots[i].classList.toggle('loaded', i < s.ammo);
-      }
-      write('ammo', s.ammo + '/' + s.maxAmmo);
-      show('empty', s.ammo === 0);
-      byId('tray').classList.toggle('dry', s.ammo === 0);
-    }
-    const boss = bossPrompt(s);
-    show('boss', !!boss);
-    const canHint = !s.tutorial.active && !boss;
+    const boss = !!bossTarget(s);
+    const canHint = s.phase === 'playing' && !s.tutorial.active && !boss;
     if (!this.crateHintSeen && canHint && s.entities.some(e =>
-      e.alive && e.kind === 'weapon_crate' && e.z >= s.z + 6 && e.z <= s.z + 44)) {
+      e.alive && e.kind === 'supply_crate' && e.z >= s.z + 6 && e.z <= s.z + 44)) {
       this.crateHintSeen = true;
       this.crateHintUntil = s.elapsedTime + 2.2;
       this.onCrateHint();
     }
-    show('crate-hint', canHint && s.elapsedTime < this.crateHintUntil);
-    if (boss) {
-      const banner = byId('boss');
-      const previous = old && bossPrompt(old);
-      if (!previous || s.bossPhase !== old?.bossPhase || s.bossWeakLane !== old.bossWeakLane) {
-        const multi = s.bossMaxPhases >= 2;
-        show('boss-phase', multi);
-        show('boss-aim', multi && s.bossWeakLane !== null);
-        if (multi) {
-          const pips = Array.from({ length: s.bossMaxPhases }, (_, i) =>
-            `<em class="${i < s.bossPhase ? 'lit' : ''}"></em>`).join('');
-          byId('boss-phase').innerHTML = label(`P${s.bossPhase}/${s.bossMaxPhases}`) + `<span>${pips}</span>`;
-        } else byId('boss-phase').replaceChildren();
-        if (multi && s.bossWeakLane !== null) {
-          write('boss-aim', 'AIM ' + ['LEFT', 'CENTER', 'RIGHT'][s.bossWeakLane] + '!');
-        } else byId('boss-aim').replaceChildren();
+    byId('crate-hint').classList.toggle('live', canHint && s.elapsedTime < this.crateHintUntil);
+    const previousBoss = old && !!bossTarget(old);
+    if (boss !== previousBoss) byId('driving').classList.toggle('boss-live', boss);
+    if (!boss) return;
+
+    if (!previousBoss || s.bossPhase !== old.bossPhase || s.bossWeakLane !== old.bossWeakLane) {
+      const multi = s.bossMaxPhases >= 2;
+      for (const [i, pip] of [...byId('boss-phase').children].entries()) {
+        pip.classList.toggle('lit', i < s.bossPhase);
+        pip.classList.toggle('unused', !multi || i >= s.bossMaxPhases);
       }
-      if (previous !== boss) {
-        const ahead = boss === 'ahead';
-        write('boss-prompt', ahead ? 'BOSS AHEAD!' : boss === 'finishing' ? 'FINAL SHOT!' : 'SHOOT THE BOSS!');
-        banner.style.background = ahead ? 'linear-gradient(#ffe79b, #ffb229)' : 'linear-gradient(#c71c36, #8b071e)';
-        banner.style.color = ahead ? '#512507' : '#fff18b';
-        banner.style.borderColor = ahead ? ink : '#ffce43';
+      const weak = s.bossWeakLane;
+      byId('boss').classList.toggle('weak', multi && weak !== null);
+      if (multi && weak !== null) {
+        caption('boss-aim', 'WEAK LANE: ' + lanes[weak].toUpperCase() + ' · 2× DPS!', '#fff175');
       }
-      if (!previous || old?.bossHp !== s.bossHp || old.bossMaxHp !== s.bossMaxHp) {
-        banner.querySelector('i')!.style.transform = `scaleX(${s.bossHp / s.bossMaxHp})`;
-        banner.querySelector('b')!.innerHTML = label(String(s.bossHp));
-      }
+    }
+    if (!previousBoss || s.bossHp !== old.bossHp || s.bossMaxHp !== old.bossMaxHp) {
+      byId('boss-health').querySelector('i')!.style.transform = `scaleX(${s.bossHp / s.bossMaxHp})`;
+      count('boss-hp', Math.ceil(s.bossHp));
     }
   }
 
-  private guide(s: Readonly<CoreState>, renderer: ThreeGameRenderer) {
+  // Prepare Replay under the modal while the dashboard is inert. Closing
+  // normally restores the paused track from state on the next update.
+  prepareGuide(s: Readonly<CoreState>, renderer: ThreeGameRenderer) {
+    this.dashboard(s);
+    byId('tutorial').classList.add('live');
+    this.paintGuide(s, renderer);
+  }
+
+  private paintGuide(s: Readonly<CoreState>, renderer: ThreeGameRenderer): TutorialSpotlight {
     const t = s.tutorial;
-    show('coach', t.active);
-    if (t.active && t.stepId !== this.previous?.tutorial.stepId) {
-      write('step', (t.stepIndex + 1) + '/3');
-      byId('instruction').innerHTML = t.prompt.split(' — ').map(label).join(' <i>' + label('—') + '</i> ');
-      show('hand', t.stepId === 'dodge');
+    const old = this.previous?.tutorial;
+    const tutorial = byId('tutorial');
+    if (!old?.active || old.stepId !== t.stepId || old.prompt !== t.prompt || old.subHint !== t.subHint) {
+      caption('step-count', `${t.stepIndex + 1}/${t.totalSteps}`, '#341927');
+      caption('instruction', t.prompt, '#fff28a');
+      caption('sub-hint', t.subHint, '#ffffff');
     }
-    const aligned = t.highlightLane === s.lane;
-    byId('btn-fire').classList.toggle('hint', t.highlightFire && aligned);
-    byId('btn-left').classList.toggle('hint', t.active && (t.highlightLane ?? 0) < s.lane);
-    byId('btn-right').classList.toggle('hint', t.active && (t.highlightLane ?? 2) > s.lane);
-    const target = t.stepId === 'ricochet' ? 'crystal' : t.stepId === 'evolve' ? 'evo_gate' : 'barricade';
-    const entity = t.active && s.entities.find(e => e.kind === target && e.alive && e.z >= s.z && e.z - s.z < 40);
-    const spot = byId('spotlight');
-    if (!entity) show('spotlight', false);
-    if (entity) {
-      const p = renderer.projectTrackToScreen(entity.lane, entity.z, target === 'crystal' ? 1.8 : target === 'evo_gate' ? 4 : 1);
-      show('spotlight', p.visible);
-      if (spot.dataset.target !== target) spot.dataset.target = target;
-      spot.style.transform = `translate(${p.x}px,${p.y}px)`;
-    }
-    for (const zone of renderer.getLaneScreenCenters(s.z)) {
-      const marker = byId('lane-' + zone.lane);
-      marker.toggleAttribute('hidden', zone.lane === s.lane);
-      if (zone.lane === s.lane) continue;
-      marker.classList.toggle('guide', t.active && (t.highlightLane === null || zone.lane === t.highlightLane));
-      marker.style.transform = `translate(${zone.x}px,${zone.y}px) scaleX(${zone.lane < s.lane ? 1 : -1})`;
-    }
+    if (!old?.active || old.dragDirection !== t.dragDirection) tutorial.dataset.direction = t.dragDirection ?? 'hold';
+    if (!old?.active || old.blocking !== t.blocking) tutorial.classList.toggle('blocking', t.blocking);
+
+    const p = renderer.getTutorialSpotlightScreen(s);
+    const { x, y, radius } = p?.visible ? p : {
+      x: ((t.highlightLane ?? s.lane) + .5) * innerWidth / 3, y: innerHeight * .55,
+      radius: Math.min(92, Math.max(42, innerWidth * .15)),
+    };
+    // The cyan border extends 9px beyond the 64px base radius. Its
+    // entire 1.15x pulse scales with the parent, including that inset.
+    const pulseScale = (64 + 9) / 64 * 1.15;
+    const vw = innerWidth, vh = innerHeight;
+    const margin = Math.min(Math.floor(Math.min(vw, vh) / 2), 4 + Math.ceil(24 * pulseScale));
+    const cx = Math.max(margin, Math.min(vw - margin, Math.round(x)));
+    const cy = Math.max(margin, Math.min(vh - margin, Math.round(y)));
+    const room = Math.min(cx, cy, vw - cx, vh - cy) - 4;
+    const cr = Math.max(1, Math.min(Math.round(radius), Math.floor(room / pulseScale)));
+    // All five pieces share integer edges, including the last approach frame.
+    const topY = cy - cr, botY = cy + cr;
+    const leftX = cx - cr, rightX = cx + cr;
+    byId('spotlight').style.transform = `translate3d(${cx}px,${cy}px,0) scale(${cr / 64})`;
+    byId('veil-top').style.transform = `translate3d(0,0,0) scale(${vw},${topY})`;
+    byId('veil-bottom').style.transform = `translate3d(0,${botY}px,0) scale(${vw},${vh - botY})`;
+    byId('veil-left').style.transform = `translate3d(0,${topY}px,0) scale(${leftX},${cr * 2})`;
+    byId('veil-right').style.transform = `translate3d(${rightX}px,${topY}px,0) scale(${vw - rightX},${cr * 2})`;
+    return {
+      active: true, blocking: t.blocking, stepId: t.stepId, highlightLane: t.highlightLane,
+      dragDirection: t.dragDirection, x: cx, y: cy, radius: cr,
+    };
   }
 
   update(s: Readonly<CoreState>, renderer: ThreeGameRenderer) {
     const screen = this.rulesOpen ? 'rules' : this.levelsOpen || s.phase === 'paused' ? 'menu' : s.phase;
     if (screen !== this.screen) this.changeScreen(s, screen);
     if (screen === 'playing') {
-      this.dashboard(s, renderer.isSoftwareGL);
-      this.guide(s, renderer);
+      this.dashboard(s);
+      const active = s.tutorial.active;
+      if (active !== this.previous?.tutorial.active) {
+        const tutorial = byId('tutorial');
+        tutorial.setAttribute('aria-hidden', String(!active));
+        tutorial.classList.toggle('live', active);
+      }
+      this.tutorialSpotlight = active ? this.paintGuide(s, renderer) : idleSpotlight;
       this.previous = s;
-    } else this.previous = undefined;
-  }
-
-  laneZones(s: Readonly<CoreState>, renderer: ThreeGameRenderer) {
-    const names = ['Left', 'Center', 'Right'];
-    return renderer.getLaneScreenCenters(s.z).map(({ lane, x, y }) => ({
-      id: 'lane-' + lane, lane, label: names[lane] + ' lane', x, y,
-      radius: Math.min(32, innerWidth * .075, innerHeight * .06),
-    }));
+    } else {
+      this.tutorialSpotlight = idleSpotlight;
+      this.previous = undefined;
+    }
   }
 
   primaryButton(s: Readonly<CoreState>) {
     const id = this.rulesOpen ? 'close-rules' : this.levelsOpen || s.phase === 'paused' ? 'resume'
-      : s.phase === 'title' ? 'play' : s.phase === 'won' ? 'next' : s.phase === 'failed' ? 'retry' : 'fire';
+      : s.phase === 'title' ? 'play' : s.phase === 'won' ? 'next' : s.phase === 'failed' ? 'retry' : 'rules';
     return byId('btn-' + id) as HTMLButtonElement;
   }
 
-  targets(s: Readonly<CoreState>, renderer: ThreeGameRenderer): InteractiveTarget[] {
+  targets(s: Readonly<CoreState>): InteractiveTarget[] {
     const button = this.primaryButton(s);
     const { left, top, width, height } = button.getBoundingClientRect();
     const primary = {
-      id: button.id, label: button.textContent!.trim(),
+      id: button.id, label: button.getAttribute('aria-label') || button.textContent!.trim(),
       x: left + width / 2, y: top + height / 2, radius: Math.min(width, height) / 2,
     };
-    return s.phase === 'playing' ? [primary, ...this.laneZones(s, renderer)] : [primary];
+    if (s.phase !== 'playing' || this.rulesOpen || this.levelsOpen) return [primary];
+    const zones = lanes.map((name, lane) => ({
+      id: 'lane-' + lane, label: name + ' lane', x: (lane + .5) * innerWidth / 3, y: innerHeight * .68,
+      radius: Math.min(48, innerWidth * .12, innerHeight * .08),
+    }));
+    return [...zones, primary];
   }
 }

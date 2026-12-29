@@ -4,141 +4,168 @@ import type { EntityKind, LaneIndex, LevelDefinition, LevelEntitySpec, LevelFlow
 export const TOTAL_LEVELS = 40;
 export const ENDLESS_WAVE_LENGTH = 220;
 
-// Each token is depth followed by exactly three lanes, left to right.
-// For example, 302X. puts a T2 gate and a wall at z=30. Dots are clear lanes.
-// S hops right and s hops left. Keep the landing lane free.
+// Depth + three lanes, left to right. Lower/upper case changes the size of
+// a pack, the charge needed to turn a red gate, or the size of a crate.
 const tiles: Record<string, EntityKind> = {
-  S: 'shifter', s: 'shifter', H: 'brute', X: 'barricade', z: 'zombie', B: 'brute', o: 'barrel', '*': 'crystal',
-  a: 'ammo_crate', w: 'weapon_crate', 2: 'evo_gate', 3: 'evo_gate', 4: 'evo_gate',
+  S: 'shifter', s: 'shifter', B: 'brute', H: 'brute', X: 'barricade',
+  z: 'zombie', Z: 'zombie', o: 'barrel', '*': 'crystal', a: 'supply_crate', A: 'supply_crate',
+  2: 'evo_gate', 3: 'evo_gate', 4: 'evo_gate', '+': 'evo_gate', r: 'penalty_gate', R: 'penalty_gate',
 };
+const stagger = [-0.62, 0.46, -0.16, 0.68, -0.49, 0.08];
 
-function row(entities: LevelEntitySpec[], z: number, lanes: string) {
-  if (lanes.length !== 3) throw new Error(`Bad row at ${z}: ${lanes}`);
+function row(entities: LevelEntitySpec[], z: number, lanes: string, level: number) {
+  if (lanes.length !== 3 || !Number.isFinite(z)) throw new Error(`Bad row at ${z}: ${lanes}`);
   for (let i = 0; i < 3; i++) {
     const tile = lanes[i];
     if (tile === '.') continue;
     const kind = tiles[tile];
     if (!kind) throw new Error(`Unknown tile: ${tile}`);
     const spec: LevelEntitySpec = { kind, z, lane: i as LaneIndex };
-    if (kind === 'brute') spec.hp = tile === 'H' ? 3 : 2;
-    if (kind === 'shifter') {
-      const dest = i + (tile === 'S' ? 1 : -1);
-      if (lanes[dest] !== '.') throw new Error(`Blocked hop at ${z}: ${lanes}`);
-      spec.shiftTargetLane = dest as LaneIndex;
-      spec.shiftTriggerDist = 20;
+    switch (kind) {
+      case 'zombie': {
+        const count = (tile === 'Z' ? 5 : 3) + ((z + i + level) % 2);
+        for (let j = 0; j < count; j++) {
+          entities.push({ ...spec, z: z + j * (1.6 + 0.2 * (i % 3)),
+            hp: 2 + Math.floor((level - 1) / 12), subX: stagger[(z + i + j) % stagger.length] });
+        }
+        continue;
+      }
+      case 'brute': spec.hp = tile === 'H' ? 28 + Math.floor(level / 2) : 14 + Math.floor(level / 3); break;
+      case 'shifter': {
+        const dest = i + (tile === 'S' ? 1 : -1);
+        if (lanes[dest] !== '.') throw new Error(`Blocked hop at ${z}: ${lanes}`);
+        spec.shiftTargetLane = dest as LaneIndex;
+        spec.shiftTriggerDist = 20;
+        spec.hp = 6 + Math.floor((level - 10) * 0.4);
+        break;
+      }
+      case 'supply_crate': spec.hp = 5 + level % 4; spec.value = tile === 'A' ? 2 : 1; break;
+      case 'crystal': spec.hp = 5 + Math.floor(level / 10); break;
+      case 'barrel': spec.hp = 3 + level % 3; break;
+      case 'evo_gate':
+        if (tile !== '+') spec.gateTier = Number(tile) as WeaponTier;
+        spec.value = 1;
+        spec.maxGateValue = tile === '+' ? 5 : 4;
+        spec.gateHitsPerTick = level <= 10 ? 4 : 5;
+        break;
+      case 'penalty_gate':
+        spec.value = tile === 'R' ? -3 : -2;
+        spec.maxGateValue = 3;
+        spec.gateHitsPerTick = tile === 'R' ? 6 : 4;
+        break;
     }
-    if (kind === 'ammo_crate') spec.value = 4;
-    if (kind === 'evo_gate') spec.value = Number(tile);
     entities.push(spec);
   }
 }
 
 function stage(level: number, name: string, length: number, baseSpeed: number,
-               startAmmo: number, bossHp: number, threeStarTier: WeaponTier, road: string): LevelDefinition {
+               bossHp: number, threeStarTier: WeaponTier, road: string): LevelDefinition {
   const chapter = CHAPTERS[Math.floor((level - 1) / 10)];
   const tier = level <= 2 ? 'intro' : level <= 10 ? 'standard' : level <= 30 ? 'tactical' : 'master';
   const flowTag: LevelFlowTag = level <= 2 ? 'intro' : level % 10 === 0 ? 'boss'
     : level % 5 === 4 ? 'hard' : level % 5 === 0 ? 'relief' : 'standard';
   const entities: LevelEntitySpec[] = [];
-  for (const token of road.split(/\s+/)) row(entities, Number(token.slice(0, -3)), token.slice(-3));
-  entities.push({ kind: 'boss', z: length - (tier === 'intro' ? 12 : 18), lane: 1, hp: bossHp });
+  for (const token of road.split(/\s+/)) row(entities, Number(token.slice(0, -3)), token.slice(-3), level);
+  entities.sort((a, b) => a.z - b.z);
+  entities.push({ kind: 'boss', z: length - 4, lane: 1, hp: bossHp });
   return {
     level, chapter: chapter.id, chapterName: chapter.name, name, length, tier, flowTag, baseSpeed,
     bossHp, bossPhases: flowTag === 'boss' ? (level >= 30 ? 3 : 2) : 1,
-    threeStarTier, entities, startWeaponTier: 1, startAmmo, maxAmmo: level <= 10 ? 8 : 10,
+    threeStarTier, entities, startWeaponTier: 1, startFirepower: flowTag === 'relief' ? 3 : 1,
   };
 }
 
 export const LEVELS: LevelDefinition[] = [
-  // Redrock Highway. Keep the tutorial landmarks and short finishing chase.
-  stage(1, 'Canyon Warmup', 250, 11.2, 6, 5, 2,
-    '42.X. 98..* 104z.. 108.o. 110.z. 156..a 1582.. 214.*.'),
-  stage(2, 'Powder Keg', 264, 11.6, 6, 6, 2,
-    '32.za 64o.z 72.oz 80zz. 111..2 140a.X 168*.. 179.zz 192zX. 228..* 230.o.'),
-  // Dodge right for the shotgun. Save a shot for the gold crystal before lock-on.
-  stage(3, 'Split Decision', 280, 12, 3, 9, 2,
-    '32zz. 58.X2 84.Xz 112.*. 123zoz 152X.* 178.zz 196zX. 214.B. 232*..'),
-  stage(4, 'Tin Helmets', 296, 12.2, 3, 17, 2,
-    '34.B. 51..2 78BX. 104..* 116Boz 144.XX 166B.z 177a.. 197B.z 216XX. 249.*.'),
-  stage(5, 'Combo Surge', 310, 12.4, 6, 8, 2,
-    '32XX. 47..2 73.*. 85BoB 94oz. 110X.a 137..* 146B.z 158zo. 187X.X 209w.z 230.oB 264..* 276.o.'),
-  stage(6, 'Sawtooth Ridge', 322, 12.6, 4, 12, 3,
-    '30.Xw 56z.B 84oB. 94.oz 121XX. 141.a3 167B.z 174.B. 202*X. 216BBz 243.XX 276*.. 288.o.'),
-  stage(7, 'Fuel Depot', 334, 12.8, 5, 9, 3,
-    '312z. 55B.a 81.oB 90oz. 98B.o 122X.X 145.*. 155BzB 181aXz 202B.3 218.XX 233zXB 257Bz. 288.*. 300o..'),
-  stage(8, 'Copper Narrows', 346, 13, 3, 10, 3,
-    '30Xw. 53.Bz 76.XX 98a.B 117..* 128BBz 156XX. 1783.z 196B.B 219.Xo 228.Bz 250*.. 262.BB 277z.a 300..*'),
-  stage(9, 'Rattler Run', 360, 13.2, 3, 12, 3,
-    '28.X2 48z.B 66a.X 90.*. 102BzB 126X.X 148.wz 170Bo. 180.oB 197XX. 2163.z 236zXB 261*.. 272BBz 290.X. 314*.. 326..o'),
-  stage(10, 'Iron Juggernaut', 370, 13.5, 3, 10, 3,
-    '30wX. 48B.z 69XX. 91a.* 103zBB 124.XX 144B.o 154.oz 176z3. 196X.B 218..* 228BBo 250X.X 270.zB 287Bo. 304X.. 324.*.'),
+  // Redrock. The first gate sits beyond the wall on the guided line.
+  // From Split Decision on, the shortest escape can cost an evolution.
+  stage(1, 'Canyon Warmup', 212, 12, 65, 2,
+    '16.z. 28z.. 48.X. 682.. 87Z.z 108..* 116zZz 129.Z. 152z.z'),
+  stage(2, 'Powder Keg', 232, 12.4, 79, 2,
+    '18.z. 44.r. 68z.z 86o.. 92.ZZ 118.2. 144Za* 157ZZz'),
+  stage(3, 'Split Decision', 270, 12.8, 91, 2,
+    '22.Z. 45aX2 70z.r 96.*z 106zZz 134.X. 153roZ 160Z.. 186Xa* 206.zZ'),
+  stage(4, 'Tin Helmets', 298, 13.2, 108, 2,
+    '22z.z 40r.2 63Z.X 88.X* 98ZZz 125aXr 148z.Z 167X.X 194o.r 200.ZZ 226.X. 242*.z'),
+  stage(5, 'Combo Surge', 282, 12.8, 91, 2,
+    '20.Z. 382.2 60*.. 70zZZ 94.o. 102Z.Z 126.X2 149..* 158ZZZ 180Ar. 203.o. 210Z.z 222.A.'),
+  stage(6, 'Sawtooth Ridge', 322, 13.4, 151, 3,
+    '24.Za 482X. 74r.Z 96ZoZ 118X.* 128zZZ 150.3a 173X.r 194Z.X 216.oZ 224Z.. 248rX. 264*..'),
+  stage(7, 'Fuel Depot', 338, 13.6, 145, 3,
+    '18z.z 38.2r 62ZZ. 85o.X 94zoZ 119.Xa 144*.. 153ZZZ 177r+3 198.X. 219Zor 228o.Z 251XX. 277.a*'),
+  stage(8, 'Copper Narrows', 346, 13.8, 168, 3,
+    '22.Z. 42a.2 65XX. 86r.Z 110.*X 120ZzZ 145.XX 1633+r 189aZ. 210.Xo 218ZZ. 242X.r 265.Z. 290.*.'),
+  stage(9, 'Rattler Run', 360, 14, 175, 3,
+    '19z.Z 392Xa 61.rX 84.Zo 92Z.Z 118X.X 137.*. 149ZZZ 169R.3 185..X 211.o. 218ZZZ 240.XX 262r.z 281.Xa 305..*'),
+  stage(10, 'Iron Juggernaut', 372, 14, 316, 3,
+    '20.Z. 43rX2 67z.Z 88.*X 100zZZ 124.XX 147Zo. 155.oz 179a3r 202X.Z 225..* 235ZZZ 257X.X 281.ro 289ZZ. 314.*.'),
 
-  // Copper Mesa. Begin with a single open-road hop before closing a shoulder.
-  stage(11, 'Sidewinder', 348, 13.6, 4, 11, 3,
-    '38S.. 652.B 85.zX 107..* 118BzB 142..s 164.aX 187B.3 208.Xz 231S.X 252.XX 274z.B 302.*. 314o..'),
-  stage(12, 'Blind Corner', 358, 13.8, 4, 11, 3,
-    '302X. 51B.B 62..a 80..* 91BoB 112X.s 134XX. 152w.B 172X.z 190.S. 208.oB 228XX. 244B.3 261a.. 280.sX 312*..'),
-  stage(13, 'Switchblade', 368, 14, 3, 14, 3,
-    '28X.w 46z.B 56..a 75XX. 94.*. 104BBo 115..* 128BBz 150X.X 168B3. 188S.X 205..s 224BoB 243z.X 265.XX 282.S. 299B.z 322.*.'),
-  stage(14, 'Ambush Alley', 384, 14.4, 3, 16, 3,
-    '27X2. 44BB. 55.a. 72..* 82BzB 103X.X 121.wB 138X.s 156*.. 168BoB 178.B* 190BBB 211XX. 228XS. 247.Bz 2623.X 281XS. 302XX. 318z.B 338..*'),
-  stage(15, 'Gold Rush', 358, 13.6, 6, 9, 3,
-    '30.X2 54..* 66BoB 75oz. 96..s 116aX. 138.3. 160.*. 171BoB 180z.o 203X.X 227.wz 248*.. 258.oB 268Bo. 286S.. 312.*. 324..o'),
-  stage(16, 'Twin Fangs', 390, 14.4, 4, 14, 3,
-    '29wX. 49S.. 68..s 85X.X 106.*. 118BBB 136.oB 145Bo. 167X.X 182.3z 202B.X 212a.. 231..* 242BBo 252.*z 264zBB 284.XX 302.sX 323z.B 344.*.'),
-  stage(17, 'Dust Devil', 398, 14.6, 4, 15, 3,
-    '26.X2 45z.B 64X.X 82*.. 94BoB 104.B* 116BBz 134XX. 151B.w 161a.. 180.sX 197Bo. 206.oB 225X.X 242.*. 253BBB 273z.X 290B.3 310X.s 330.zB 352..*'),
-  stage(18, 'Scorpion Pass', 410, 14.8, 3, 16, 3,
-    '29Xw. 48.Bz 66.XX 84B.a 103..* 114BzB 132X.X 149oB. 158.oB 176XX. 1923.B 202..a 219*.. 230BoB 240.B* 251BBB 268.XX 286S.X 305.Xz 323X.s 341a.B 364.*.'),
-  stage(19, 'Viper Pit', 424, 15, 3, 14, 3,
-    '282X. 46..s 64XX. 81..* 92BBB 111X.X 128oB. 137.oB 155.XX 170w.B 184XS. 202.*. 213BBo 222..* 233BBz 251XX. 268B.z 278a.. 295.X3 313.sX 330X.X 347S.X 360.z. 378.*.'),
-  stage(20, 'Copper Colossus', 438, 15.2, 3, 21, 3,
-    '27X.w 45B.z 62X.X 78.*. 88BBz 105.XX 121B.o 130aoB 148XX. 164z.3 180.sX 197*.. 208BoB 217.B* 228BBB 245X.X 262.Bo 271Bz. 286a.. 302.XX 318S.X 335zB. 353X.s 371.Xa 392..*'),
+  // Copper Mesa. S hops right, s hops left. A Stalker can abandon the
+  // apparent danger lane just as a nearby gate comes into reach.
+  stage(11, 'Sidewinder', 348, 13.8, 158, 3,
+    '40S.. 642.r 85.ZX 105..* 116ZZZ 142..s 164.aX 185R.3 202.Xz 228S.X 252.XX 272Z.r 292*..'),
+  stage(12, 'Blind Corner', 360, 14, 170, 3,
+    '20.Z. 402Xr 62Z.a 83..* 95ZoZ 117X.s 141X.X 159r.Z 177X+3 195.S. 215.oZ 223ZZ. 246.XX 267a.r 284.sX 305*..'),
+  stage(13, 'Switchblade', 368, 14.2, 175, 3,
+    '26X.2 46z.r 73XX. 94.*. 104ZZo 126.ZZ 150X.X 170a3R 188S.X 206.X. 227ZoZ 248z.X 273.XX 289.S. 312..* 342..X'),
+  stage(14, 'Ambush Alley', 384, 14.5, 190, 3,
+    '26X2r 49ZZ. 70..* 80ZzZ 103X.X 123.rZ 143X.s 161*.. 172ZoZ 195a.3 211XX. 229XS. 248.Zr 266R.X 282XS. 308.XX 328*..'),
+  stage(15, 'Gold Rush', 350, 13.6, 139, 3,
+    '21.Z. 40aX2 64..* 73ZoZ 82o.. 108..s 132AX. 156.3. 177.*. 187ZoZ 196..o 219X.X 242.Ar 268o.. 276.ZZ 295.*.'),
+  stage(16, 'Twin Fangs', 390, 14.4, 172, 3,
+    '28rX2 49S.. 68..s 87X.X 106.*. 118ZZZ 140.oZ 148Zo. 171X.X 189.3R 207Z.X 225a.. 244..* 254ZZo 278.XX 300.sX 318Z.r 336.*. 363.X.'),
+  stage(17, 'Dust Devil', 398, 14.6, 174, 3,
+    '27.X2 46z.r 68X.X 88*.. 99ZoZ 117.ZZ 139XX. 158R+3 174a.. 193.sX 215Zo. 224.oZ 245X.X 263.*. 273ZZZ 294r.X 312.Xa 332X.s 344..* 369..X'),
+  stage(18, 'Scorpion Pass', 410, 14.8, 188, 3,
+    '30X2r 49.Zz 69.XX 86a.Z 105..* 115ZzZ 136X.X 153oZ. 162.oZ 183XX. 2023.R 222*.. 232ZoZ 249.rZ 270.XX 288S.X 306.Xz 327X.s 340a.Z 356.*. 380.X.'),
+  stage(19, 'Viper Pit', 424, 15, 185, 3,
+    '282X. 46..s 66XX. 84..* 94ZZZ 115X.X 133oZ. 145.oZ 161.XX 181R.3 196XS. 215.*. 226ZZo 244R.Z 265XX. 281Z.a 300.Xr 318.sX 339X.X 355S.X 371.*.'),
+  stage(20, 'Copper Colossus', 438, 15.2, 310, 3,
+    '27Xr2 45Z.z 65X.X 83.*. 94ZZz 114.XX 132Z.o 140aoZ 160XX. 177R.3 193.sX 211*.. 221ZoZ 240.Zr 260X.X 278.Zo 286Z.. 307.XX 324S.X 341rZ. 359X.s 386..* 410..X'),
 
-  // Sunset Badlands. The laser cuts through crown armor and barricades.
-  // Until then, spend a single shot on the preceding chain.
-  stage(21, 'Crown Guard', 390, 14.6, 4, 13, 4,
-    '32.H. 54..2 76H.X 85a.. 102.*. 114HoH 134..s 152XX. 1713.z 190X.H 210.sX 230..* 241HBH 262X.X 280H.4 302S.. 322.Ha 344*.. 356..o'),
-  stage(22, 'Prism Break', 400, 14.9, 4, 14, 4,
-    '29S.X 48w.B 65.XX 84B.a 104..* 115HzB 133X.X 151oH. 160.oH 178XX. 1953.z 214X.s 233*.. 244HBo 254.B* 265HBH 283.XX 301S.X 3174.X 335z.a 354.*.'),
-  stage(23, 'Shadow Crossing', 412, 15.1, 4, 17, 4,
-    '28.X2 46z.H 64X.s 80aX. 99.*. 110HHB 128XX. 145B.w 163.sX 180Ho. 189.oH 208X.X 225.*. 236BHH 256S.X 275..4 290.HX 303.a. 321XX. 340H.z 366..*'),
-  stage(24, 'Iron Eclipse', 430, 15.5, 3, 19, 4,
-    '27X.w 43H.z 59X.X 75.*. 86HBH 103.XX 120S.X 138a.B 155XX. 171z.3 187.HX 201*.. 212HoH 222.B* 233HHH 251X.X 268.S. 284H.a 301.XX 3184.H 336X.s 354XX. 369H.B 384..*'),
-  stage(25, 'Solar Flare', 386, 14.5, 4, 11, 4,
-    '302X. 51H.a 70.*. 81HoH 90oz. 108..s 126X.X 145.3. 166*.. 178BoH 188.z* 199HHo 218.XX 2354.a 253S.. 273XX. 292.oH 301Ho. 319.w. 340.*. 352o..'),
-  stage(26, 'Dead Reckoning', 434, 15.4, 4, 17, 4,
-    '30.H2 47S.X 65.XX 83a.B 101..* 112HHB 130X.X 147oH. 156.oH 173XX. 1893.z 205.sX 222a.H 239*.. 250HoH 260.B* 271HHH 289.XX 306S.X 323H.4 340X.s 357.Ha 370X.X 388.*. 400..o'),
-  stage(27, 'Mirage Mine', 446, 15.6, 3, 18, 4,
-    '28wX. 45S.X 62X.X 80..* 91HBH 108.HX 119.a. 134.XX 1513.B 168X.s 186Ho. 195.oH 212XX. 243.*. 254HHB 273X.X 290.sX 305a.B 3224.H 341.Xz 356.sX 374.XX 387H.B 400*..'),
-  stage(28, 'Crossfire', 458, 15.8, 4, 18, 4,
-    '29.X2 44B.H 60X.s 76XX. 92..* 103HHH 121X.X 138.S. 154a.H 171.XX 187w.B 203XS. 220.*. 231BHo 240..* 251HHH 267XX. 283H.z 295a.. 310.X4 326HH. 342X.X 358*.. 369HHH 386.XX 399S.X 412..*'),
-  stage(29, 'Last Light', 472, 16, 3, 20, 4,
-    '26X.w 41H.z 56X.X 71.*. 82HHB 98.XX 114H.o 123aoH 140XX. 155z.3 170.sX 187*.. 198HoH 207.B* 218HHH 234X.X 250.S. 265Hz. 276z.. 292.XX 3084.H 324X.s 339..* 350HHH 367XX. 382H.o 391.oH 407X.X 426.*.'),
-  stage(30, 'Sunfall Titan', 486, 16.2, 3, 21, 4,
-    '272X. 43..s 59XX. 75..* 86HHH 103X.X 118oH. 127.oH 143.XX 159w.H 174XS. 190.*. 201HBo 210..* 221HHB 238XX. 254H.z 260..a 281.X4 297.sX 313X.X 328*.. 339HHH 356.XX 372Ho. 381.oH 398XX. 413X.s 440..*'),
+  // Sunset Badlands. Early armor guards the easy line. A drum or prism
+  // can clear a whole formation before the player commits to a crossing.
+  stage(21, 'Crown Guard', 396, 14.8, 234, 4,
+    '38.H. 60r.2 79Z.X 101.*. 112HoH 135..s 154XX. 1743.Z 193X.H 211.sX 231..* 241HBH 264X.X 285R.4 304S.. 324.Ha 340*..'),
+  stage(22, 'Prism Break', 404, 15, 256, 4,
+    '29S.X 492.B 68.XX 86Z.r 106..* 117HzB 137X.X 156oH. 165.oH 185XX. 2043.r 223X.s 243*.. 254HZo 273.RH 294.XX 311S.X 3294.+ 350.*. 376XX.'),
+  stage(23, 'Shadow Crossing', 412, 15.2, 262, 4,
+    '28rX2 46Z.H 65X.s 83aX. 104.*. 115HHZ 136XX. 153B.3 171.sX 191Ho. 200.oH 221X.X 239.*. 250ZHH 270S.X 289R.4 302.HX 329XX. 343H.z 358..* 384..X'),
+  stage(24, 'Iron Eclipse', 430, 15.6, 270, 4,
+    '27X2r 43H.Z 62X.X 80.*. 91HBH 111.XX 128S.X 146a.B 164XX. 181Z.3 197.HX 215*.. 227HoH 243R.Z 263X.X 280.S. 296H.a 314.XX 331R.4 348X.s 366XX. 378..*'),
+  stage(25, 'Solar Flare', 386, 14.6, 248, 4,
+    '302Xa 51H.A 72.*. 82HoH 92oz. 110..s 130X.X 149.3. 168*.r 178ZoH 188.z* 199HHo 221.XX 2394.a 258S.. 278XX. 295.oH 303Ho. 331.*.'),
+  stage(26, 'Dead Reckoning', 434, 15.4, 272, 4,
+    '30.H2 47S.X 66.XX 84r.Z 103..* 114HHB 134X.X 152oH. 161.oH 180XX. 1973.Z 213.sX 230a.H 249*.. 260HoH 277R.Z 297.XX 314S.X 332B.4 348X.s 365.Ha 381.*. 404.XX'),
+  stage(27, 'Mirage Mine', 446, 15.6, 276, 4,
+    '282Xr 46S.X 65X.X 83..* 94HBH 112.HX 129.a. 147.XX 1653.B 181X.s 199Ho. 208.oH 227XX. 246.*. 257HHZ 277X.X 294.sX 312a.Z 3304+R 347.Xz 364.sX 382.XX 393*..'),
+  stage(28, 'Crossfire', 458, 15.8, 282, 4,
+    '29.X2 45Z.r 62X.s 79XX. 96..* 107HHH 126X.X 143.S. 159a.H 177.XX 1943.B 210XS. 228.*. 239ZHo 256.RH 274XX. 291H.Z 308a.. 324.X4 340HH. 357X.X 374o.. 383ZHH 405..* 431X.X'),
+  stage(29, 'Last Light', 472, 16, 292, 4,
+    '26Xr2 42H.Z 59X.X 76.*. 87HHB 105.XX 122H.o 131aoH 149XX. 166z.3 182.sX 199*.. 210HoH 227.RZ 245X.X 261.S. 277HZ. 294.XX 3124+H 328X.s 344..* 355HHH 373XX. 389H.o 398.oH 419.*. 445.XX'),
+  stage(30, 'Sunfall Titan', 486, 16.2, 418, 4,
+    '272Xr 44..s 61XX. 78..* 89HHH 107X.X 124oH. 133.oH 151.XX 1683.H 184XS. 201.*. 212HZo 229R.B 247XX. 264H.Z 280..a 296+X4 312.sX 330X.X 347*.. 358HHH 376.XX 392Ho. 401.oZ 419XX. 433..*'),
 
-  // Obsidian Gorge. Staggered ambushes break up the rapid switchbacks.
-  stage(31, 'Black Glass', 446, 15.9, 4, 16, 4,
-    '28.S. 44X.w 60H.z 77.XX 93*.. 104HHH 121X.X 133.sX 152a.B 168X.s 185XX. 2013.H 217.BX 234..* 245HHo 254.*H 265BHH 282.XX 298S.X 3144.B 331XX. 347H.o 356.oH 372X.X 386.aH 400*.. 412..o'),
-  stage(32, 'Cinder Slalom', 458, 16.1, 4, 16, 4,
-    '27.X2 43z.H 59X.s 75aX. 91.*. 102HHH 119XX. 135B.w 151.sX 167Ho. 176.oH 193X.X 210.*. 221BHH 237S.X 253.XX 2694.H 285X.s 300.Ha 315XX. 332..* 343HHH 359X.X 375.S. 390H.z 412..*'),
-  stage(33, 'Night Shift', 470, 16.3, 3, 17, 4,
-    '27wX. 42S.X 58X.X 74..* 85HBH 100.HX 111.a. 126.XX 1423.B 158X.s 175Ho. 184.oH 200XX. 216B.z 232.*. 243HHB 260X.X 275.sX 291a.B 3074.H 323.Xz 338S.X 354.XX 370H.o 379.oH 396XX. 410B.a 424..* 436o..'),
-  stage(34, 'Obsidian Teeth', 486, 16.7, 3, 17, 4,
-    '26.H2 41.sX 56.XX 71a.B 86.*. 97HHB 113X.X 128oH. 137.oH 153XX. 1683.z 183.sX 198a.H 213*.. 224HoH 234.B* 245HHH 261.XX 276S.X 291H.4 306X.s 321.Ha 336X.X 351.*. 362HHH 378XX. 393H.z 408.XX 423S.X 440*..'),
-  stage(35, 'Chain Reaction', 428, 15.6, 4, 13, 4,
-    '282X. 44..s 60XX. 76..* 87HoH 96oz. 113X.X 129.wH 146S.X 162a.. 179.*. 190HBo 199..* 210HHB 227XX. 243H.a 259.X4 275.sX 291X.X 307*.. 318HoH 327.oz 343.XX 360w.H 382.*. 394o..'),
-  stage(36, 'Fault Line', 488, 16.5, 4, 19, 4,
-    '26.Xw 41H.B 57.XX 73S.X 89*.. 100HHH 116X.X 132.S. 148H.a 164XX. 180z.3 196.sX 212.*. 223HBo 232..* 243HHB 260XX. 276H.z 287a.. 302.X4 318.sX 334X.X 350*.. 361HHH 377.XX 393Ho. 402.oH 418XX. 432X.s 442..* 454.o.'),
-  stage(37, 'Ghost Train', 498, 16.7, 3, 18, 4,
-    '26X.w 41H.z 56X.X 71.*. 82HHB 98.XX 114S.X 129a.H 144XX. 159z.3 174.HX 189*.. 200HoH 209.B* 220HHH 236X.X 251.S. 266Hz. 277a.. 292.XX 3084.H 323X.s 338..* 349HHH 365XX. 380H.o 389.oH 405X.X 420.sX 435.aH 452.*.'),
-  stage(38, 'Ash Avalanche', 508, 16.9, 4, 21, 4,
-    '26wX. 41S.X 56X.X 71..* 82HHH 98XX. 113B.a 128X.s 143Ho. 152.oH 168.XX 1833.z 198XS. 213.*. 224HHo 233..* 244HHH 260X.X 275.sX 290a.H 3054.X 320.S. 335XX. 350..* 361HHH 377.XX 392S.X 407H.a 422X.X 437H.B 449.X. 462..* 474o..'),
-  stage(39, 'Widowmaker', 520, 17.2, 3, 20, 4,
-    '26.X2 40z.H 54X.s 68XX. 82..* 93HHH 109X.X 123.S. 137a.H 151.XX 165w.B 179XS. 193.*. 204HHo 213..* 224HHH 240XX. 254H.z 265a.. 279.X4 293HH. 307X.X 321*.. 332HHH 348.XX 362S.X 376H.o 385.oH 401XX. 415X.s 429a.H 443.XX 457S.X 474*..'),
-  stage(40, 'End of the Line', 540, 17.4, 3, 22, 4,
-    '26w.X 40S.X 54X.X 68.*. 79HHH 95.XX 109H.o 118aoH 134XX. 148z.3 162.sX 176*.. 187HoH 196.B* 207HHH 223X.X 237.S. 251Hz. 262a.. 276.XX 2904.H 304X.s 318..* 329HHH 345XX. 359H.o 368.oH 384X.X 398*.. 409HHo 418.*H 429HHH 445.XX 459S.X 473..a 494..*'),
+  // Obsidian. Read the next fork while the current gate is charging.
+  stage(31, 'Black Glass', 446, 16, 264, 4,
+    '28.S. 452Xr 61H.Z 79.XX 96*.. 107HHH 125X.X 141.sX 158a.Z 174X.s 191XX. 2083.H 224.ZX 241..* 252HHo 269.RH 287.XX 303S.X 3204+B 336XX. 352H.o 361.oZ 378X.X 393*..'),
+  stage(32, 'Cinder Slalom', 458, 16.2, 271, 4,
+    '27rX2 43Z.H 59X.s 75aX. 92.*. 103HHH 121XX. 137B.3 153.sX 169Ho. 178.oH 195X.X 212.*. 223ZHH 241S.X 257.XX 2744+R 290X.s 306.Ha 322XX. 339..* 350HHH 368X.X 384.S. 405..*'),
+  stage(33, 'Night Shift', 470, 16.4, 278, 4,
+    '272X. 43S.X 60X.X 77..* 88HBH 105.HX 121.r. 138.XX 1553.Z 171X.s 187Ho. 196.oH 213XX. 229B.Z 245.*. 256HHB 274X.X 290.sX 306a.Z 322R.4 338.Xz 354S.X 370.XX 386H.o 395.oH 417..*'),
+  stage(34, 'Obsidian Teeth', 486, 16.8, 297, 4,
+    '26.H2 42.sX 58.XX 74r.Z 90.*. 101HHB 119X.X 135oH. 144.oH 161XX. 1773.Z 193.sX 209a.H 225*.. 236HoH 253R.Z 271.XX 287S.X 303H+4 319X.s 335.Ha 351X.X 367.*. 378HHH 396XX. 412H.Z 428.XX 434*..'),
+  stage(35, 'Chain Reaction', 428, 15.8, 255, 4,
+    '282Xa 45..s 63XX. 80..* 91HoH 100oz. 118X.X 135.3H 152S.. 169A.Z 186r*. 197HBo 206..* 217HHZ 235XX. 252H.a 269+X4 286.sX 303X.X 320*.. 331HoH 340.oZ 359.XX 375.*.'),
+  stage(36, 'Fault Line', 488, 16.6, 279, 4,
+    '26rX2 42H.Z 58.XX 74S.X 90*.. 101HHH 119X.X 135.S. 151H.a 167XX. 183Z.3 199.sX 215.*. 226HBo 243R.Z 261XX. 277H.Z 293a.. 309+X4 325.sX 341X.X 357*.. 368HHH 386.XX 402Ho. 411.oH 428XX. 436..*'),
+  stage(37, 'Ghost Train', 498, 16.8, 284, 4,
+    '26Xr2 42H.Z 58X.X 74.*. 85HHB 103.XX 119S.X 135a.H 151XX. 167Z.3 183.HX 199*.. 210HoH 227.RZ 245X.X 261.S. 277HZ. 293a.. 309.XX 3254+H 341X.s 357..* 368HHH 386XX. 402H.o 411.oH 428X.X 445.*.'),
+  stage(38, 'Ash Avalanche', 508, 17, 290, 4,
+    '262Xr 42S.X 58X.X 74..* 85HHH 103XX. 119B.a 135X.s 151Ho. 160.oH 177.XX 1933.Z 209XS. 225.*. 236HHo 253R.Z 271X.X 287.sX 303a.H 3194+X 335.S. 351XX. 367..* 378HHH 396.XX 412S.X 428H.a 444X.X 456..*'),
+  stage(39, 'Widowmaker', 520, 17.2, 304, 4,
+    '26rX2 42Z.H 58X.s 74XX. 90..* 101HHH 119X.X 135.S. 151a.H 167.XX 1833.B 199XS. 215.*. 226HHo 243..R 259XX. 275H.Z 291a.. 307.X4 323HH. 339X.X 355*.. 366HHH 384.XX 400S.X 416H.o 425.oH 442XX. 458X.s 468*..'),
+  stage(40, 'End of the Line', 540, 17.4, 452, 4,
+    '262.X 42S.X 58X.X 74.*. 85HHH 103.XX 119H.o 128aoH 145XX. 161Z.3 177.sX 193*.. 204HoH 221.RZ 239X.X 255.S. 271HZ. 287a.. 303.XX 3194.H 335X.s 351..* 362HHH 380XX. 396H.o 405.oH 422X.X 438*.. 449HHo 467.XX 483S.X 488..*'),
 ];
 
 export function getLevelDefinition(level: number): LevelDefinition {
@@ -159,26 +186,24 @@ export function generateEndlessWave(waveIndex: number, startZ: number) {
   const rand = mulberry32(0xdead + wave);
   const entities: LevelEntitySpec[] = [];
   const waveLength = ENDLESS_WAVE_LENGTH;
-  const bossHp = Math.min(16, 4 + wave);
+  const bossHp = Math.min(260, 48 + 24 * wave);
   const speed = Math.min(18, 11.6 + wave * 0.6);
-  // Rotate each formation as a unit. The paired walls are always 60 units apart.
+  const level = Math.min(TOTAL_LEVELS, wave * 6);
   function formation(z: number, lanes: string) {
     const cut = Math.floor(rand() * 3);
-    row(entities, startZ + z, lanes.slice(cut) + lanes.slice(0, cut));
+    row(entities, startZ + z, lanes.slice(cut) + lanes.slice(0, cut), level);
   }
-  formation(24, wave < 3 ? 'aX.' : 'aXX');
-  formation(44, `.${Math.min(4, wave + 1)}z`);
-  if (wave >= 2) row(entities, startZ + 52, rand() < 0.5 ? 'S..' : '..s');
-  formation(61, '*..');
-  formation(72, wave < 3 ? 'zoz' : 'BoB');
-  formation(84, wave < 4 ? 'X..' : 'XX.');
-  formation(103, rand() < 0.5 ? 'w.B' : 'B.a');
-  formation(121, '..*');
-  formation(132, wave < 4 ? 'z.B' : 'HBH');
-  formation(148, 'aX.');
-  if (wave >= 4) row(entities, startZ + 161, rand() < 0.5 ? 'S..' : '..s');
-  formation(174, '.*.');
-  formation(186, 'o..');
-  entities.push({ z: startZ + waveLength - 18, lane: 1, kind: 'boss', hp: bossHp });
+  formation(18, 'z.z');
+  formation(40, `rX${Math.min(4, wave + 1)}`);
+  if (wave >= 2) row(entities, startZ + 57, rand() < 0.5 ? 'S..' : '..s', level);
+  formation(74, '*..');
+  formation(84, wave < 4 ? 'ZoZ' : 'HoH');
+  formation(102, wave < 3 ? 'X.a' : 'XXa');
+  formation(119, rand() < 0.5 ? 'R+Z' : 'Z+R');
+  formation(136, wave < 4 ? 'zoZ' : 'HoZ');
+  formation(154, 'aX.');
+  formation(166, '.*.');
+  entities.sort((a, b) => a.z - b.z);
+  entities.push({ z: startZ + waveLength - 4, lane: 1, kind: 'boss', hp: bossHp });
   return { entities, waveLength, bossHp, speed };
 }

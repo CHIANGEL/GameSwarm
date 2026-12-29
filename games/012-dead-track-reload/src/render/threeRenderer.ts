@@ -7,9 +7,10 @@ import {
   PerspectiveCamera, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry,
   Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { bossTarget } from '../core/simulation';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
-  LANE_WIDTH, WEAPON_NAMES, type ChapterId, type CoreState, type LaneIndex, type SimEvent,
+  LANE_WIDTH, WEAPON_BADGE_LABELS, type ChapterId, type CoreState, type LaneIndex, type SimEvent,
   type TrackEntity, type WeaponTier,
 } from '../core/types';
 
@@ -58,9 +59,8 @@ type Terrain = Exclude<keyof typeof themes[1], 'sky' | 'fog' | 'sand'>;
 const hex = (color: number) => '#' + color.toString(16).padStart(6, '0');
 const bandEdges = [.24, .54, .81, .94, 1];
 const branches = [0, -1, 1];
-const centered = [0];
-const barrels = [-.203, .203];
-const muzzles = [-.243, .243];
+const twin = [-.28, .28], triple = [-.42, 0, .42], rotary = [-.5, -.18, .18, .5];
+const ports = [twin, twin, triple, rotary, [-.48, .48]];
 const barrelEnds = [0, 1.03, 1.35, 1.14, 1.49];
 const axles = [-1.13, 1.08];
 const rollBars = [.461, -.725];
@@ -70,7 +70,16 @@ const ink = 0x241f2b, tire = 0x1f2937, iron = 0x465368, steel = 0x9daec1;
 const chrome = 0xe3eef8, gold = 0xfacc15, brass = 0xd78726, white = 0xfffbe2;
 const cyan = 0x52faff, lime = 0x92ff77, red = 0xdc2626;
 const laneX = (lane: number) => (lane - 1) * LANE_WIDTH;
-const entityX = (e: TrackEntity) => (e.visualLaneX ?? e.lane - 1) * LANE_WIDTH;
+const entityX = (e: TrackEntity) => (e.visualLaneX ?? e.lane - 1) * LANE_WIDTH + (e.subX ?? 0);
+const isGate = (e: TrackEntity) => e.kind === 'evo_gate' || e.kind === 'penalty_gate';
+const pulse = (t: number) => .5 + .5 * Math.sin(t * TAU * 4);
+const targetHeight = (e: TrackEntity) => e.kind === 'boss' ? 3.68 : isGate(e) ? 2.03 :
+  e.kind === 'brute' ? 2.1 : e.kind === 'crystal' ? 1.72 : e.kind === 'zombie' ? 1.3 : 1.06;
+function tutorialTarget(state: Readonly<CoreState>) {
+  const id = state.tutorial.targetEntityId;
+  if (id !== null) for (const e of state.entities) if (e.id === id && e.alive) return e;
+  return null;
+}
 const clamp = (v: number, low = 0, high = 1) => Math.max(low, Math.min(high, v));
 const wrap = (v: number, size: number) => ((v % size) + size) % size;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -80,17 +89,13 @@ function seed(n: number) {
 }
 
 type Brush = CanvasRenderingContext2D;
-function paint(w: number, h: number, draw: (c: Brush) => void, reuse?: CanvasTexture) {
-  const canvas = reuse ? reuse.image as HTMLCanvasElement : document.createElement('canvas');
+function paint(w: number, h: number, draw: (c: Brush) => void) {
+  const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   // Three uploads each procedural canvas immediately. Rasterize it in CPU
   // memory to avoid an extra GPU readback during initial texture creation.
   draw(canvas.getContext('2d', { willReadFrequently: true })!);
-  if (reuse) {
-    reuse.needsUpdate = true;
-    return reuse;
-  }
   const map = new CanvasTexture(canvas);
   // Preserve canvas palette bytes without decoding and re-encoding every pixel.
   map.colorSpace = LinearSRGBColorSpace;
@@ -194,22 +199,22 @@ const letters: Record<string, string> = {
   '6': 'M36 5 Q30 0 19 0 Q0 0 0 24 V43 Q0 59 19 59 Q38 59 38 43 Q38 27 19 27 H0',
   '7': 'M0 0 H38 L11 59', '8': 'M19 29 Q1 29 1 14 Q1 0 19 0 Q37 0 37 14 Q37 29 19 29 Q0 29 0 44 Q0 59 19 59 Q38 59 38 44 Q38 29 19 29',
   '9': 'M1 54 Q7 59 19 59 Q38 59 38 35 V16 Q38 0 19 0 Q0 0 0 16 Q0 32 19 32 H38',
-  '/': 'M3 61 L35 -2', '+': 'M0 29 H38 M19 8 V50', '·': 'M19 29 V30',
+  '-': 'M0 29 H38', '.': 'M19 56 V59', '/': 'M3 61 L35 -2', '+': 'M0 29 H38 M19 8 V50', '·': 'M19 29 V30',
   '!': 'M19 0 V35 M19 56 V59', x: 'M3 20 L35 58 M3 58 L35 20',
 };
 
-function signTexture(text: string, style: 'finish' | 'gate' | 'callout', color: number, reuse?: CanvasTexture) {
+function signTexture(text: string, style: 'finish' | 'gate' | 'callout', color: number) {
   const w = Math.max(240, text.length * 54), h = 126;
   // Rasterize the vector outlines close to the displayed size so bilinear
   // sampling keeps their edges smooth without blurring narrow counters.
-  const scale = style === 'callout' ? .5 : style === 'gate' ? .42 : 1;
+  const scale = style === 'callout' ? .5 : style === 'gate' ? .7 : 1;
   return paint(w * scale, h * scale, c => {
     c.scale(scale, scale);
     const gate = style === 'gate';
     if (gate) {
-      c.fillStyle = '#38bdf8';
+      c.fillStyle = text[0] === '-' ? '#ff3046' : '#38dfff';
       c.fillRect(0, 0, w, h);
-      c.fillStyle = '#0f172a';
+      c.fillStyle = text[0] === '-' ? '#710b22' : '#082348';
       c.fillRect(9, 9, w - 18, h - 18);
     } else if (style === 'finish') {
       c.fillStyle = '#5a2a21';
@@ -238,11 +243,12 @@ function signTexture(text: string, style: 'finish' | 'gate' | 'callout', color: 
     c.strokeStyle = hex(color);
     c.lineWidth = gate ? 16 : 14;
     c.stroke(path);
-  }, reuse);
+  });
 }
 
-function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade' | 'flag' | 'curtain' | 'star'
-  | 'shift' | 'beacon' | 'reticle' | 'wave') {
+const symbols = ['fire', 'stripes', 'chevron', 'flag', 'curtain', 'star', 'shift', 'beacon',
+  'reticle', 'wave', 'runway', 'danger', 'halo', 'pointer', 'crack', 'tracer'] as const;
+function symbolTexture(kind: typeof symbols[number]) {
   return paint(256, 256, c => {
     switch (kind) {
       case 'fire':
@@ -256,15 +262,59 @@ function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade'
         c.fillStyle = '#53201b';
         c.fill(new Path2D('M125 202 Q70 189 98 133 L111 158 Q132 134 121 84 Q163 113 145 149 L163 131 Q186 187 125 202'));
         break;
-      case 'ammo':
-        c.fillStyle = '#f0ffd4';
-        for (let i = 0; i < 3; i++) {
-          c.save();
-          c.translate(i * 76, i === 1 ? 0 : 15);
-          c.fill(new Path2D('M30 82 Q30 38 52 13 Q74 38 74 82 Z M30 91 H74 V195 H30 Z M28 203 H76 V221 H28 Z'));
-          c.restore();
+      case 'runway': {
+        const strip = c.createLinearGradient(0, 0, 256, 0);
+        for (const [x, color] of [[0, '#13eb8d00'], [.05, '#14ff98'], [.075, '#fffcb5'],
+          [.106, '#ffbd12'], [.16, '#22d584'], [.5, '#008d6acf']] as const) {
+          strip.addColorStop(x, color);
+          strip.addColorStop(1-x, color);
         }
+        c.fillStyle = strip; c.fillRect(0, 0, 256, 256);
         break;
+      }
+      case 'danger': {
+        c.fillStyle = '#ba0a2d'; c.fillRect(0, 0, 256, 256);
+        c.fillStyle = '#ff5b1d';
+        for (let y = -128; y < 256; y += 128) {
+          c.beginPath(); c.moveTo(0, y); c.lineTo(256, y+64);
+          c.lineTo(256, y+126); c.lineTo(0, y+62); c.fill();
+        }
+        c.fillStyle = '#ffa132'; c.fillRect(0, 0, 8, 256); c.fillRect(248, 0, 8, 256);
+        break;
+      }
+      case 'halo': {
+        const ring = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+        ring.addColorStop(.64, '#ffffff00'); ring.addColorStop(.83, '#ffffff6a');
+        ring.addColorStop(.85, '#fff'); ring.addColorStop(.913, '#fff');
+        ring.addColorStop(1, '#ffffff00');
+        c.fillStyle = ring; c.fillRect(0, 0, 256, 256);
+        break;
+      }
+      case 'pointer': {
+        const arrow = new Path2D('M18 52 H238 L128 225 Z');
+        c.lineJoin = 'round'; c.lineWidth = 31; c.strokeStyle = '#54250c'; c.stroke(arrow);
+        c.fillStyle = '#ffb800'; c.fill(arrow);
+        c.lineWidth = 14; c.strokeStyle = '#fff9a7'; c.stroke(arrow);
+        c.fillStyle = '#fff'; c.fill(new Path2D('M76 83 H180 L128 157 Z'));
+        break;
+      }
+      case 'crack': {
+        const path = new Path2D('M91 0 L159 66 L113 120 L174 146 L132 177 L166 256 M113 120 L71 103 L0 155 M174 146 L187 90 L256 65');
+        c.strokeStyle = '#451c11'; c.lineWidth = 21; c.stroke(path);
+        c.strokeStyle = '#fff5a8'; c.lineWidth = 6; c.stroke(path);
+        break;
+      }
+      case 'tracer': {
+        // Narrow hot core, soft corona and tapered tail in a single draw.
+        const stripe = c.createLinearGradient(0, 0, 256, 0);
+        for (const [x, color] of [[0, '#ffffff00'], [.32, '#ffffff77'], [.41, '#fff']] as const) {
+          stripe.addColorStop(x, color); stripe.addColorStop(1-x, color);
+        }
+        c.fillStyle = stripe;
+        c.beginPath(); c.moveTo(128, 256); c.lineTo(0, 48);
+        c.quadraticCurveTo(128, -48, 256, 48); c.fill();
+        break;
+      }
       case 'stripes':
         c.fillStyle = '#18181B'; c.fillRect(0, 0, 256, 256);
         c.fillStyle = '#FACC15';
@@ -313,14 +363,6 @@ function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade'
         c.fillStyle = wave; c.fillRect(0, 0, 256, 256);
         break;
       }
-      case 'upgrade':
-        c.strokeStyle = '#20312a'; c.lineWidth = 16; c.lineJoin = 'round';
-        c.fillStyle = '#adff76';
-        for (const d of ['M10 141 H146 V189 H75 L55 239 H20 L36 189 H10 Z', 'M115 91 L181 23 L247 91 H210 V205 H156 V91 Z']) {
-          const path = new Path2D(d);
-          c.stroke(path); c.fill(path);
-        }
-        break;
       case 'flag':
         for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
           c.fillStyle = (x + y) % 2 ? '#fff9df' : '#221e29';
@@ -414,6 +456,8 @@ class Batch {
       scene.add(rim);
     }
   }
+
+  aboveRoad() { this.surface.renderOrder = 2; }
 
   useLambert(material: MeshLambertMaterial, outlined: boolean) {
     if (this.alpha) return;
@@ -536,6 +580,42 @@ class SoftwareSolids {
 type Decal = Mesh<PlaneGeometry, MeshBasicMaterial>;
 type SymbolName = Parameters<typeof symbolTexture>[0];
 const up = new Vector3(0, 1, 0);
+const gateValues = Array.from({length: 21}, (_, i) => i > 10 ? '+' + (i-10) : String(i-10));
+const gateText = (value: number) => gateValues[clamp(value, -10, 10) + 10];
+const combos = Array.from({length: 100}, (_, i) => 'BOOM! x' + i);
+const phases = ['', 'PHASE 1!', 'PHASE 2!', 'PHASE 3!'];
+const fallbackNames = {
+  zombie: 'ZOMBIE', shifter: 'STALKER', brute: 'BRUTE', boss: 'BOSS', barrel: 'FUEL',
+  supply_crate: '+POWER', crystal: 'PRISM', barricade: 'DODGE', evo_gate: '', penalty_gate: '',
+};
+
+// Fixed vocabulary for WebGL and the 2D fallback. Even scoring a 99-chain
+// only selects a texture, with no rerasterization or upload in the frame.
+function prepareMaps() {
+  const maps = new Map<string, CanvasTexture>();
+  for (const name of symbols) maps.set(name, symbolTexture(name));
+  function add(text: string, color: number, style: Parameters<typeof signTexture>[1] = 'callout') {
+    if (!text || maps.has(text)) return;
+    const map = signTexture(text, style, color);
+    map.name = text;
+    if (style === 'gate') map.userData.gate = true;
+    if (style !== 'finish') {
+      map.minFilter = LinearFilter;
+      map.generateMipmaps = false;
+    }
+    maps.set(text, map);
+  }
+  add('FINISH / BOSS', white, 'finish');
+  for (const text of gateValues) add(text, white, 'gate');
+  for (const text of Object.values(WEAPON_BADGE_LABELS)) add(text, white, 'gate');
+  for (const text of ['NICE DODGE!', '+POWER', 'RICOCHET!', 'OVERDRIVE!', 'BOSS SHATTERED!']) add(text, gold);
+  add('FLIPPED!', cyan);
+  add('POWER DOWN!', 0xff6447);
+  for (const text of combos) add(text, 0xff9a36);
+  for (const text of phases) add(text, 0xffdb49);
+  for (const text of Object.values(fallbackNames)) add(text, white);
+  return maps;
+}
 
 // A bevel needs only three vertices at each corner. Reuse them across
 // planar faces, twelve edge strips and eight triangular corner caps.
@@ -599,7 +679,8 @@ class Stage {
   readonly bars = new BruteBars();
   viewportHeight = 1;
   theme: typeof themes[ChapterId] = themes[1];
-  readonly sky = paint(2048, 768, c => drawSky(c, this.theme.sky));
+  private readonly skies = Object.values(themes).map(theme => paint(2048, 768, c => drawSky(c, theme.sky)));
+  sky = this.skies[0];
   readonly road = groundTexture(true);
   readonly sand = groundTexture(false);
   private readonly sandTint = new Color();
@@ -645,7 +726,8 @@ class Stage {
       void main() { gl_FragColor = texture2D(sky, tex); }`,
     depthWrite: false,
   });
-  private readonly maps = new Map<string, CanvasTexture>();
+  private readonly maps = prepareMaps();
+  private readonly stamps = new Map<CanvasTexture, Batch>();
   private readonly signs = new Map<CanvasTexture, InstancedMesh<PlaneGeometry, MeshBasicMaterial>>();
   private readonly planes: Decal[] = [];
   private used = 0;
@@ -706,7 +788,7 @@ class Stage {
   private readonly boltEnd = new Vector3();
 
   // One instanced draw per texture, independent of the length of a chain.
-  private particles(map: CanvasTexture, light: boolean, bolt = false) {
+  private particles(map: CanvasTexture, light: boolean, bolt = false, capacity = 480) {
     const material = new ShaderMaterial({
       uniforms: { stamp: { value: map } },
       vertexShader: `
@@ -729,15 +811,23 @@ class Stage {
       blending: light ? AdditiveBlending : NormalBlending,
     });
     if (bolt) material.depthTest = false;
-    const batch = new Batch(this.scene, new PlaneGeometry(), material, null, bolt ? 128 : 480);
+    const batch = new Batch(this.scene, new PlaneGeometry(), material, null, bolt ? 128 : capacity);
+    if (map === this.symbol('chevron') || map === this.symbol('halo')) batch.aboveRoad();
     this.batches.push(batch);
     return batch;
   }
 
   constructor(readonly software: boolean) {
-    this.sky.wrapS = RepeatWrapping;
-    this.sky.generateMipmaps = false;
-    this.sky.minFilter = LinearFilter;
+    for (const sky of this.skies) {
+      sky.wrapS = RepeatWrapping;
+      sky.generateMipmaps = false;
+      sky.minFilter = LinearFilter;
+    }
+    for (const name of ['runway', 'danger', 'chevron', 'halo', 'pointer', 'tracer'] as const) {
+      const map = this.symbol(name);
+      const batch = this.particles(map, name === 'tracer', false, name === 'tracer' ? 384 : 64);
+      this.stamps.set(map, batch);
+    }
     this.scene.fog = this.fog;
     this.ball = this.batch(new SphereGeometry(.5, software ? 7 : 8, software ? 4 : 6), 600);
     this.tube = this.batch(new CylinderGeometry(.5, .5, 1, software ? 10 : 12), 650);
@@ -745,6 +835,8 @@ class Stage {
     if (software) {
       this.solids = new SoftwareSolids(this.scene);
       this.road.anisotropy = this.sand.anisotropy = 1;
+      // Mipmaps suffice for the receding runway, tracers and small stamps.
+      for (const map of this.maps.values()) map.anisotropy = 1;
       const sun = new DirectionalLight(0xfff5e6, .57 * PI);
       sun.position.set(-.64, .9, .46);
       this.scene.add(sun, new HemisphereLight(0xfffaff, 0xe8d4de, .79 * PI));
@@ -757,8 +849,8 @@ class Stage {
       this.bakeStrip(shoulder, 4, 28, 34, 60);
       // Reuse the same part definitions at both LODs. Bake only rigid pieces:
       // gestures, strides, spin, hit flashes and signs still have live poses.
-      for (const draw of [barrier, drum, crystalEdges, gateFrame, ammoBox, weaponBox,
-        distantWalker, distantBrute, distantHeavy, stalkerBody, vest, armor]) {
+      for (const draw of [barrier, drum, crystalEdges, gateFrame, redFrame, supplyBox,
+        distantWalker, distantBrute, distantHeavy, packBody, stalkerBody, vest, armor]) {
         this.modelParts = [];
         draw(this);
         const model = this.batch(mergeGeometries(this.modelParts), 32, false);
@@ -786,7 +878,7 @@ class Stage {
     this.sand.repeat.set(4, 8);
     // Warm the decal pool for the finish banner, signs, lane markings and
     // captions. Explosion debris, dust and glows use fixed instance buffers.
-    for (let i = 0; i < 48; i++) this.addPlane();
+    for (let i = 0; i < 96; i++) this.addPlane();
   }
 
   private bakeStrip(draw: typeof shoulder, step: number, count: number, near: number, far: number) {
@@ -807,19 +899,45 @@ class Stage {
       offsets.push(end);
     }
     this.baking = undefined;
-    const mesh = new Mesh(mergeGeometries(parts), this.terrain);
+    // Each strip only translates along Z. Discard triangles facing away
+    // from *every* camera position in its travel interval once at bake time.
+    // Keep the vertex order intact for per-chapter recoloring.
+    const geometry = mergeGeometries(parts);
+    const pos = geometry.getAttribute('position');
+    const indices: number[] = [];
+    const a = new Vector3(), ab = new Vector3(), ac = new Vector3();
+    const visibleOffsets = [0];
+    for (let i = 0; i < offsets.length-1; i++) {
+      const minZ = 10 + near - i*step;
+      for (let j = offsets[i]; j < offsets[i+1]; j += 3) {
+        a.fromBufferAttribute(pos, j);
+        ab.fromBufferAttribute(pos, j+1).sub(a);
+        ac.fromBufferAttribute(pos, j+2).sub(a);
+        const n = ab.cross(ac);
+        // Bound lane follow, portrait lift and shake. Pullback is unbounded
+        // on narrow screens, so keep faces whose dot product grows with Z.
+        if (n.z > 0 || n.dot(a) <= 2*Math.abs(n.x) + (n.y > 0 ? 9 : 5)*n.y + minZ*n.z) {
+          indices.push(j, j+1, j+2);
+        }
+      }
+      visibleOffsets.push(indices.length);
+    }
+    geometry.deleteAttribute('uv').setIndex(indices);
+    const mesh = new Mesh(geometry, this.terrain);
     mesh.frustumCulled = false;
     mesh.renderOrder = 1;
     this.scene.add(mesh);
-    this.strips.push({ mesh, step, count, offsets, near, far, runs });
+    this.strips.push({ mesh, step, count, offsets: visibleOffsets, near, far, runs });
   }
 
   setChapter(chapter: ChapterId) {
     const theme = themes[chapter];
     if (theme === this.theme) return;
     this.theme = theme;
-    drawSky((this.sky.image as HTMLCanvasElement).getContext('2d')!, theme.sky);
-    this.sky.needsUpdate = true;
+    this.sky = this.skies[chapter-1];
+    this.backdrop.uniforms.sky.value = this.sky;
+    this.backdrop.uniforms.drift.value = this.sky.offset;
+    this.backdrop.uniforms.span.value = this.sky.repeat;
     this.fog.color.setHex(theme.fog, LinearSRGBColorSpace);
     // The original sand's grain stays in one texture. The shader multiplies
     // its display-space RGB by the new base / original base.
@@ -862,9 +980,9 @@ class Stage {
 
   model(draw: Assembly) {
     const world = this.stack[this.depth];
-    // Two extra units keep every vertex beyond the bevel LOD transition.
-    // Crystal edge rods have identical geometry at every distance.
-    const model = this.software && (draw === crystalEdges || this.camera.position.z - world.elements[14] > 23)
+    // Baked models use the distant LOD. Rods and block-built torsos use
+    // identical primitives at every distance, including near the buggy.
+    const model = this.software && (draw === crystalEdges || draw === packBody || this.camera.position.z - world.elements[14] > 23)
       ? this.models.get(draw) : undefined;
     if (model) model.append(world, this.color.setRGB(1, 1, 1));
     else draw(this);
@@ -908,6 +1026,9 @@ class Stage {
     // disappear. Substituting simpler instances also keeps distant crowds cheap.
     const depth = this.modelParts ? Infinity : this.camera.position.z - m.elements[14];
     const tiny = Math.max(w, h, d) < depth * (this.software ? .025 : .016);
+    // At software resolution, a bevel on a thin trim strip is subpixel
+    // even in front of the camera. Skip its extra silhouette pass as well.
+    if (batch === this.round && this.software && Math.min(w,h,d) < .014*depth) batch = this.post;
     if (depth > (this.lowDetail ? 21 : 36) || tiny) {
       if (batch === this.round) batch = tiny || depth > 58 ? this.post : this.box;
       else if (batch === this.ball) batch = this.stone;
@@ -941,7 +1062,7 @@ class Stage {
   plane(map: CanvasTexture, x: number, y: number, z: number, w: number, h: number,
         rx = 0, opacity = 1, color = 0xffffff, light = false, overlay = false, rz = 0) {
     const batch = map === this.shadeMap ? this.shades : map === this.glowMap ? this.lights
-      : light && map === this.symbol('star') ? this.sparks : null;
+      : light && map === this.symbol('star') ? this.sparks : this.stamps.get(map);
     if (batch) {
       const m = this.transform(x, y, z, w, h, 1, rx, 0, rz);
       batch.append(m, this.color.setHex(color, LinearSRGBColorSpace), opacity);
@@ -952,7 +1073,8 @@ class Stage {
       sign.setMatrixAt(sign.count++, this.transform(x, y, z, w, h, 1, rx, 0, rz));
       return;
     }
-    const p = this.planes[this.used++] ?? this.addPlane();
+    if (this.used === this.planes.length) return;
+    const p = this.planes[this.used++];
     p.visible = true;
     p.matrix.copy(this.transform(x, y, z, w, h, 1, rx, 0, rz));
     // Overlay quads are specified in camera space so their screen bounds stay
@@ -976,50 +1098,17 @@ class Stage {
     p.renderOrder = ground ? (map === this.road ? 3 : 4) : overlay ? 6 : light ? 4 : 2;
   }
 
-  symbol(name: SymbolName) {
-    let map = this.maps.get(name);
-    if (!map) this.maps.set(name, map = symbolTexture(name));
-    return map;
-  }
+  symbol(name: SymbolName) { return this.maps.get(name)!; }
+  label(text: string) { return this.maps.get(text)!; }
 
   warmTextures(renderer: WebGLRenderer) {
-    for (const name of ['fire', 'ammo', 'stripes', 'chevron', 'upgrade', 'flag', 'curtain',
-      'star', 'shift', 'beacon', 'reticle', 'wave'] as const) this.symbol(name);
-    this.label('FINISH / BOSS', white, 'finish');
-    this.label('RICOCHET +2', 0xffdc41);
-    this.label('+4 AMMO', lime);
-    for (const tier of [2, 3, 4] as const) this.label('T' + tier + ' ' + WEAPON_NAMES[tier], white, 'gate');
-    for (const text of ['NICE DODGE!', 'GOLD CHEST!', 'RICOCHET +2 AMMO!', 'BOSS SHATTERED!']) this.label(text, gold);
-    for (const tier of [2, 3, 4] as const) this.label('TIER ' + tier + ' ' + WEAPON_NAMES[tier] + '!', gold);
-    for (const phase of [2, 3]) this.label('PHASE ' + phase + '!', 0xffdb49);
-    this.label('+8 AMMO', lime);
-    this.label('BOOM! x1', 0xff9a36);
-    this.label('BOOM! x10', 0xff9a36);
     for (const map of this.maps.values()) renderer.initTexture(map);
+    for (const map of this.skies) renderer.initTexture(map);
+    for (const map of [this.sand, this.road, this.shadeMap, this.glowMap, this.boltMap]) {
+      renderer.initTexture(map);
+    }
   }
 
-  label(text: string, color: number, style: Parameters<typeof signTexture>[1] = 'callout') {
-    // Chain captions of the same type replace one another. Keep a fixed-size
-    // canvas per digit count instead of growing a texture cache with combo.
-    const combo = text.startsWith('BOOM! x');
-    const key = combo ? 'combo' + text.length : style + color + text;
-    let map = this.maps.get(key);
-    if (map && combo && map.name !== text) {
-      signTexture(text, style, color, map);
-      map.name = text;
-    }
-    if (!map) {
-      map = signTexture(text, style, color);
-      map.name = text;
-      if (style === 'gate') map.userData.gate = true;
-      if (style !== 'finish') {
-        map.minFilter = LinearFilter;
-        map.generateMipmaps = false;
-      }
-      this.maps.set(key, map);
-    }
-    return map;
-  }
   // Project each segment onto one camera-facing ribbon. Its dark edge is
   // composited after the additive flashes, including at the farthest turn.
   bolt(x: number, y: number, z: number, x2: number, y2: number, z2: number, fade: number) {
@@ -1052,7 +1141,7 @@ class Stage {
 
   begin(time: number, distance: number) {
     this.bars.begin();
-    this.particlesLeft = this.software ? 32 : 110;
+    this.particlesLeft = this.software ? 80 : 220;
     this.used = 0;
     for (const b of this.batches) b.reset();
     for (const mesh of this.signs.values()) mesh.count = 0;
@@ -1082,7 +1171,7 @@ class Stage {
       mesh.dispose();
     }
     for (const p of this.planes) p.material.dispose();
-    for (const m of [this.road, this.sky, this.sand, this.glowMap, this.shadeMap, this.boltMap, ...this.maps.values()]) m.dispose();
+    for (const m of [this.road, ...this.skies, this.sand, this.glowMap, this.shadeMap, this.boltMap, ...this.maps.values()]) m.dispose();
     this.quad.dispose();
     this.backdrop.dispose();
     this.outline.dispose();
@@ -1210,7 +1299,7 @@ function gantry(g: Stage, z: number) {
     g.plane(g.symbol('flag'), side*4.14, 6.16, .36, 1.74, 1.74);
   }
   g.part(g.box, ink, 0, 6.16, 0, 10.48, 1.83, .56);
-  g.plane(g.label('FINISH / BOSS', white, 'finish'), 0, 6.16, .37, 6.71, 1.74);
+  g.plane(g.label('FINISH / BOSS'), 0, 6.16, .37, 6.71, 1.74);
   for (let j = -3; j <= 3; j++) g.plane(g.symbol('flag'), j * 1.47, .021, 0, 1.47, 1.47, -HALF);
   g.pop();
 }
@@ -1231,6 +1320,41 @@ function sightline(g: Stage, lane: LaneIndex, distance: number) {
   }
 }
 
+function tutorialRunway(g: Stage, state: Readonly<CoreState>, t: number) {
+  const { highlightLane, dangerLanes } = state.tutorial;
+  const light = pulse(t);
+  if (highlightLane !== null) {
+    const x = laneX(highlightLane);
+    g.plane(g.symbol('runway'), x, .032, -27, 3.04, 50, -HALF, .68 + .31*light);
+    for (let i = 0; i < 8; i++) {
+      const z = wrap(i*6.25 + t*10, 50);
+      const opacity = clamp(Math.min(z, 50-z)*.75) * (.71 + .29*light);
+      g.plane(g.symbol('chevron'), x, .05, -2-z, 2.1, 3.95, -HALF, opacity, 0xffaf09);
+      g.plane(g.symbol('chevron'), x, .06, -2.42-z, 1.85, 3.2, -HALF, opacity, 0xfffb9c);
+    }
+  }
+  for (const lane of dangerLanes) {
+    if (lane === highlightLane) continue;
+    for (let j = 0; j < 8; j++) {
+      g.plane(g.symbol('danger'), laneX(lane), .029, -6.5-j*5, 2.91, 5, -HALF, .42 + .45*light);
+    }
+  }
+
+  const e = tutorialTarget(state);
+  if (!e) return;
+  const x = entityX(e), z = state.z - e.z;
+  const d = e.kind === 'boss' ? 7.3 : isGate(e) ? 4.3 : 3.28;
+  const size = d*(1 + .15*light);
+  const arrow = Math.max(1.57, .04*(g.camera.position.z-z)) * (1+.13*light);
+  const top = e.gateTier ? 2.82 + gateTierWidth(g, -z)*.274
+    : e.kind === 'brute' ? 4.86 : e.kind === 'crystal' ? 4.25 : 2*targetHeight(e);
+  const y = top + arrow*.43 + .5*Math.abs(Math.sin(TAU*1.35*t));
+  g.plane(g.symbol('halo'), x, .095, z, size, size*1.37, -HALF, .9, 0xffdc19);
+  g.plane(g.symbol('halo'), x, .109, z, size*.78, size*1.06, -HALF, .7+.3*light, cyan);
+  g.glow(x, y, z, arrow*1.78, gold, .43+.34*light);
+  g.plane(g.symbol('pointer'), x, y, z+.1, arrow, arrow);
+}
+
 function weakLane(g: Stage, lane: LaneIndex, dz: number, t: number) {
   const x = laneX(lane);
   const pulse = .5 + .5*Math.sin(t*9);
@@ -1240,108 +1364,79 @@ function weakLane(g: Stage, lane: LaneIndex, dz: number, t: number) {
   g.plane(g.symbol('reticle'), x, .069, -z, w, Math.min(z, w*2.45), -HALF);
 }
 
-function blade(g: Stage, spin: number) {
-  g.push(0, 0, 0, 0, 0, spin);
-  g.part(g.tube, chrome, 0, 0, 0, .88, .084, .88, HALF);
-  for (let i = 0; i < 12; i++) {
-    const a = i * TAU/12;
-    g.part(g.box, steel, Math.sin(a)*.44, Math.cos(a)*.44, 0, .17, .2, .067, 0, 0, .51-a);
-  }
-  g.part(g.tube, iron, 0, 0, 0, .48, .104, .48, HALF);
-  g.part(g.tube, gold, 0, 0, 0, .25, .15, .25, HALF);
-  g.pop();
+interface CarAnimation {
+  spin: number;
+  shot: number;
+  barrel: number;
+  evolve: number;
 }
 
-function turret(g: Stage, tier: WeaponTier, t: number, recoil: number, flash: number, evolve: number) {
+function turret(g: Stage, state: Readonly<CoreState>, anim: CarAnimation, t: number) {
+  const tier = state.weaponTier, hot = state.overdriveActive;
+  const recoil = Math.max(anim.shot, clamp(state.recoilTimer/.065));
+  const flash = Math.max(anim.shot, clamp(state.muzzleFlashTimer/.045));
+  const end = barrelEnds[tier], plasma = tier === 4;
+  const color = hot ? gold : plasma ? cyan : 0xffa212;
+  const width = tier === 1 ? .96 : 1.34;
   g.push(0, 2.047, -.176);
   g.part(g.tube, iron, 0, 0, 0, .86, .12, .86);
   g.part(g.tube, brass, 0, .11, 0, .64, .12, .64);
   g.part(g.box, steel, 0, .26, 0, .34, .24, .32);
-  g.push(0, .48, .21 * recoil, .045 + recoil * .18, -.26 + .128 * Math.sin(t * 1.8), 0, 1.12 + .32 * evolve);
-  const end = barrelEnds[tier];
-  if (tier <= 2) {
-    const twin = tier === 2;
-    g.part(g.round, 0x904222, 0, -.088, .416, .25, .47, .29, -.55);
-    g.part(g.round, brass, 0, .01, .11, twin ? .85 : .53, .43, .69);
-    g.part(g.round, iron, 0, .02, .22, twin ? .68 : .37, .33, .55);
-    for (const x of twin ? barrels : centered) {
-      g.part(g.tube, steel, x, .06, -.43, .263, end + .23, .263, HALF);
-      g.part(g.tube, iron, x, .06, -end + .133, .327, .291, .327, HALF);
-      g.part(g.tube, chrome, x, .06, -end + .025, .34, .065, .34, HALF);
-      g.part(g.tube, gold, x, .06, -.28, .325, .13, .325, HALF);
-      g.part(g.tube, steel, x, .05, .506, .172, .09, .172, HALF);
-    }
-    g.part(g.box, gold, 0, .253, -.026, .098, .105, .42);
-    if (twin) {
-      g.part(g.tube, brass, .48, -.045, .05, .49, .61, .49, HALF);
-      for (let j = 0; j < 6; j++) {
-        g.part(g.tube, gold, .48+.16*Math.cos(j*TAU/6), -.045+.16*Math.sin(j*TAU/6), .07, .117, .64, .117, HALF);
-      }
-    }
-  } else if (tier === 3) {
-    g.part(g.round, iron, 0, -.1, -.19, .84, .39, 1.87);
-    for (const side of sides) g.part(g.box, brass, side*.35, .12, -.19, .17, .18, 1.87);
-    g.plane(g.symbol('stripes'), 0, -.073, .768, .77, .255);
-    g.push(0, .26, -.23, 0, -.52, 0, 1.15);
-    blade(g, -t * 13);
-    g.pop();
-  } else {
-    g.part(g.tube, iron, 0, .05, -.39, .641, 2.06, .641, HALF);
-    g.part(g.tube, brass, 0, .05, .42, .8, .32, .8, HALF);
-    g.part(g.tube, cyan, 0, .05, .65, .459, .17, .459, HALF);
-    for (let j = 0; j < 7; j++) {
-      g.part(g.tube, j % 2 ? gold : cyan, 0, .05, .15-j*.212, .805-j*.034, .109, .805-j*.034, HALF);
-    }
-    const wave = .68 + .12 * Math.sin(t * 9);
-    g.part(g.ball, cyan, 0, .05, -end, wave, wave, wave);
-    g.glow(0, .05, .76, 1.29, cyan, wave);
+  g.push(0, .48, .18*recoil, .09*recoil-.035, 0, 0, 1+.25*anim.evolve);
+  g.part(g.round, iron, 0, 0, .061, width, .53, .79);
+  g.part(g.round, plasma ? 0x1c459a : brass, 0, .06, .19, width+.09, .42, .38);
+  g.part(g.round, ink, 0, .04, .38, width*.86, .27, .13);
+  for (const s of sides) {
+    g.part(g.box, color, s*width*.29, .04, .46, .12, .18, .06);
+    g.part(g.box, steel, s*.28, .289, -.08, .136, .13, .64);
   }
-  if (flash > 0) {
-    const size = (tier === 2 ? 2.38 : 1.79) * Math.sqrt(flash);
-    const hue = tier === 4 ? cyan : 0xffab25;
-    g.glow(0, .15, -end, size*1.89, hue, .93);
-    for (const x of tier === 2 ? muzzles : centered) {
-      g.plane(g.symbol('star'), x, .15, -end-.18, size*1.33, size, -.42, 1, hue, true, false, t*8);
-      g.part(g.ball, white, x, .06, -end-.29, .42, .42, size*.61);
+  if (tier === 3) {
+    g.part(g.tube, iron, 0, .05, .56, .65, .32, .65, HALF);
+    for (let i = 0; i < 6; i++) {
+      const a = i*TAU/6+t*18;
+      g.part(g.post, gold, .205*Math.cos(a), .05+.205*Math.sin(a), .73, .12, .12, .08, 0, 0, a);
+    }
+  }
+  if (hot) {
+    g.glow(0, .03, .68, 3.56+.36*pulse(t), gold, .53);
+    g.plane(g.symbol('halo'), 0, -.14, 0, 2.19+.27*pulse(t), 2.56, -HALF, .74, gold);
+  }
+  for (let i = 0; i < ports[tier].length; i++) {
+    const x = ports[tier][i];
+    const active = anim.barrel === i;
+    const z = -end + (active ? .155*recoil : 0);
+    const w = tier === 3 ? .28 : plasma ? .52 : .35;
+    g.part(g.tube, steel, x, .06, z/2, w*.75, -z, w*.75, HALF);
+    g.part(g.tube, iron, x, .06, z+.15, w, .34, w, HALF);
+    g.part(g.tube, color, x, .06, z+.042, w+.022, .085, w+.022, HALF);
+    if (plasma) {
+      for (let j = 0; j < 3; j++) g.part(g.tube, color, x, .06, -.45-j*.21, w, .085, w, HALF);
+      g.glow(x, .13, z, 1.54, color, .67);
+    }
+    if (active && flash > 0) {
+      const size = (hot ? 1.78 : tier === 2 ? 1.59 : 1.33)*Math.sqrt(flash);
+      g.glow(x, .14, z, size*1.7, color, .93);
+      g.plane(g.symbol('star'), x, .16, z-.18, size*1.33, size, -.42, 1, color, true, false, t*8);
+      g.part(g.stone, white, x, .06, z-.29, .36, .36, size*.61);
     }
   }
   g.pop();
   g.pop();
 }
 
-interface CarAnimation {
-  spin: number;
-  shot: number;
-  spent: number;
-  reload: number;
-  firstNew: number;
-  evolve: number;
-}
-
-function rack(g: Stage, state: Readonly<CoreState>, anim: CarAnimation) {
-  const n = state.maxAmmo;
-  const pitch = 1.91 / n;
+function chargeRack(g: Stage, state: Readonly<CoreState>, t: number) {
+  // A ten-cell gauge replaces the old finite magazine.
+  const hot = state.overdriveActive, cells = hot ? 10 : state.overdriveCharge / 10;
   g.push(0, .91, 1.584, -.1);
   g.part(g.round, steel, 0, 0, 0, 2.071, .695, .205);
-  g.part(g.round, iron, 0, .01, .061, 1.971, .61, .191);
-  for (let i = 0; i < n; i++) {
-    const x = (i + .5 - n/2) * pitch;
-    g.part(g.round, 0x100e1d, x, .01, .138, pitch*.88, .518, .128);
-    const spent = i === anim.spent && i >= state.ammo ? anim.shot : 0;
-    if (i >= state.ammo && !spent) continue;
-    const flash = i >= anim.firstNew ? anim.reload : 0;
-    const k = spent ? spent : 1 + .23 * Math.sin(flash * PI);
-    const w = pitch*.74;
-    g.push(x, .33 * (spent ? 1-spent : flash*.36), .222, 0, 0, 0, k);
-    g.part(g.tube, gold, 0, -.023, 0, w, .342, w);
-    g.part(g.tube, brass, 0, -.203, 0, w*1.09, .066, w*1.09);
-    g.part(g.tube, 0xffe981, 0, -.177, 0, w*1.09, .023, w*1.09);
-    g.part(g.ball, 0xfde047, 0, .135, 0, w*.944, .252, w*.943);
-    g.part(g.post, white, -.024, .002, w*.502, .025, .25, .012);
-    g.pop();
-    if (spent || flash) g.plane(g.symbol('star'), x, .253, .42, .65, .65, 0, spent || flash, gold, true);
+  g.part(g.round, ink, 0, .01, .061, 1.971, .61, .191);
+  for (let i = 0; i < 10; i++) {
+    const x = (i - 4.5)*.19;
+    const level = clamp(cells-i);
+    g.part(g.post, 0x45415b, x, .01, .153, .146, .44, .074);
+    g.part(g.post, hot ? gold : cyan, x, -.21 + .22*level, .205, .146, .44*level, .06);
   }
-  if (state.ammo) g.glow((state.ammo-n)*pitch/2, .09, .368, .88, gold, .135);
+  if (hot) g.glow(0, .09, .368, 1.77, gold, .28+.29*pulse(t));
   g.pop();
 }
 
@@ -1418,9 +1513,8 @@ function buggy(g: Stage, state: Readonly<CoreState>, anim: CarAnimation, t: numb
     g.part(g.box, steel, s*.309, 1.386, 1.052, .083, .232, .388);
     g.part(g.round, 0x65a3ff, s*1.164, 1.302, 1.483, .273, .043, .172);
   }
-  rack(g, state, anim);
-  turret(g, state.weaponTier, t, Math.max(anim.shot, clamp(state.recoilTimer/.14)),
-    Math.max(anim.shot, clamp(state.muzzleFlashTimer/.12)), anim.evolve);
+  chargeRack(g, state, t);
+  turret(g, state, anim, t);
   if (state.hp < state.maxHp) {
     for (const s of sides) {
       g.glow(s*1.1, 1.302, -1.598, 1, 0xff9900, .55+.37*Math.sin(14*t));
@@ -1490,7 +1584,7 @@ const barY = 4.52, barWidth = 2.39, barFrame = barWidth + .11, barHeight = .47;
 // Keep bounds in NDC so the clearance uses CSS pixels even on scaled buffers.
 class BruteBars {
   readonly pending: TrackEntity[] = [];
-  private readonly bounds: Box3[] = [];
+  private readonly bounds = Array.from({ length: 96 }, () => new Box3());
   private readonly offsets = new Map<string, number>();
   private readonly anchor = new Vector3();
   private readonly up = new Vector3();
@@ -1505,7 +1599,8 @@ class BruteBars {
   }
 
   plaque(camera: PerspectiveCamera, x: number, y: number, z: number, w: number, h: number) {
-    const box = this.bounds[this.used] ??= new Box3();
+    if (this.used === this.bounds.length) return;
+    const box = this.bounds[this.used];
     // Include the backing, its .021 outline and the front text quad.
     box.min.set(x-w/2-.061, y-h/2-.061, z-.292);
     box.max.set(x+w/2+.061, y+h/2+.061, z+.316);
@@ -1545,8 +1640,8 @@ class BruteBars {
       const previous = this.offsets.get(e.id) ?? 0;
       this.anchor.set(x, barY, z);
       let scale = 1;
-      if (this.used || previous) {
-        const bar = this.bounds[this.used] ??= new Box3();
+      if ((this.used || previous) && this.used < this.bounds.length) {
+        const bar = this.bounds[this.used];
         bar.min.set(x-barFrame/2, barY-barHeight/2, z-.045);
         bar.max.set(x+barFrame/2, barY+barHeight/2, z+.117);
         bar.applyMatrix4(camera.matrixWorldInverse);
@@ -1577,10 +1672,10 @@ class BruteBars {
 }
 
 function bruteHealth(g: Stage, e: TrackEntity) {
-  const step = barWidth / e.maxHp;
+  const step = barWidth / 3, remaining = Math.ceil(3*e.hp/e.maxHp);
   g.part(g.post, ink, 0, 0, 0, barFrame, barHeight, .09);
-  for (let i = 0; i < e.maxHp; i++) {
-    const color = i >= e.hp ? 0x592731 : e.maxHp >= 3 ? 0xffb314 : 0xff3131;
+  for (let i = 0; i < 3; i++) {
+    const color = i >= remaining ? 0x592731 : remaining > 1 ? 0xffb314 : 0xff3131;
     g.part(g.post, color, (i+.5)*step - barWidth/2, 0, .08, step-.105, .29, .074);
   }
 }
@@ -1600,7 +1695,7 @@ function armor(g: Stage) { vest(g, true); }
 
 function undead(g: Stage, e: TrackEntity, t: number, phase: number) {
   const boss = e.kind === 'boss', armored = e.kind !== 'zombie';
-  const heavy = e.kind === 'brute' && e.maxHp >= 3;
+  const heavy = e.kind === 'brute' && e.maxHp >= 28;
   const regal = boss && phase > 0;
   const skin = e.hitFlash > 0 ? white : armored ? 0x5c8f2e : 0x76b83c;
   const light = armored ? 0x81ac37 : 0x98d547;
@@ -1718,75 +1813,114 @@ function crystal(g: Stage, t: number, dz: number) {
     g.plane(g.symbol('star'), .957*Math.cos(a), 1.796 + 1.38*Math.sin(a*2), Math.sin(a),
       size, size, 0, .947, 0xfff58e, true);
   }
-  if (dz < 28 && dz >= 0) g.plane(g.label('RICOCHET +2', 0xffdc41), 0, 3.89, 0, 3.534, .72, 0, clamp((28-dz)/5));
+  if (dz < 28 && dz >= 0) g.plane(g.label('RICOCHET!'), 0, 3.89, 0, 3.534, .72, 0, clamp((28-dz)/5));
 }
 
-function ammoBox(g: Stage, weapon = false) {
-  const frame = weapon ? 0xffbb26 : 0x22c55e;
-  g.part(g.round, weapon ? 0x9a5128 : 0x126333, 0, 0, 0, 1.649, 1.449, 1.457);
+function supplyBox(g: Stage) {
+  g.part(g.round, 0x9a5128, 0, 0, 0, 1.649, 1.449, 1.457);
   for (const s of sides) {
-    g.part(g.box, frame, 0, s*.692, 0, 1.756, .164, 1.558);
-    g.part(g.box, frame, s*.736, 0, 0, .161, 1.538, 1.542);
-    g.part(g.box, frame, 0, .766, 0, 1.831, .093, .177, 0, s*.668);
+    g.part(g.box, gold, 0, s*.692, 0, 1.756, .164, 1.558);
+    g.part(g.box, gold, s*.736, 0, 0, .161, 1.538, 1.542);
+    g.part(g.box, gold, 0, .766, 0, 1.831, .093, .177, 0, s*.668);
     for (const j of sides) {
-      g.part(g.round, weapon ? gold : 0x4ade80, s*.732, j*.637, .733, .32, .293, .267);
+      g.part(g.round, gold, s*.732, j*.637, .733, .32, .293, .267);
       g.part(g.ball, iron, s*.73, j*.637, .864, .105, .105, .065);
     }
   }
-  if (weapon) {
-    g.part(g.box, brass, 0, .159, 0, 1.704, .136, 1.548);
-    g.part(g.round, gold, 0, 0, .811, .485, .539, .236);
-    g.part(g.ball, ink, 0, 0, .93, .167, .219, .099);
-  }
+  g.part(g.box, brass, 0, .159, 0, 1.704, .136, 1.548);
+  g.part(g.round, gold, 0, 0, .811, .485, .539, .236);
+  g.part(g.ball, ink, 0, 0, .93, .167, .219, .099);
 }
 
-function weaponBox(g: Stage) { ammoBox(g, true); }
-
-function supply(g: Stage, weapon: boolean, t: number, dz: number, amount: number) {
+function supply(g: Stage, e: TrackEntity, t: number) {
   g.shadow(.15, 0, 2.54, 2.036);
-  g.push(0, .949+.081*Math.sin(3*t), 0);
-  g.model(weapon ? weaponBox : ammoBox);
-  if (weapon) {
-    g.plane(g.symbol('upgrade'), 0, 1.647, .084, 1.545, 1.454);
-  } else {
-    g.plane(g.symbol('ammo'), 0, -.016, .771, 1.052, .983);
-    if (dz < 25) g.plane(g.label('+' + (amount || 4) + ' AMMO', lime), 0, 1.491, 0, 2.764, .821);
+  g.push(0, .949+.081*Math.sin(3*t), 0, 0, 0, .08*clamp(e.hitFlash*10));
+  g.model(supplyBox);
+  if (e.hp < e.maxHp) {
+    g.plane(g.symbol('crack'), 0, 0, 1.01, 1.56, 1.44, 0, clamp(1 - e.hp/e.maxHp + e.hitFlash*6));
   }
-  g.glow(0, .546, .788, 3.218, weapon ? gold : 0x43ff67, .351);
-  if (dz < 53) for (let i = 0; i < 6; i++) {
-    const u = wrap(i/6 + t*.481, 1);
-    g.mist(.856*Math.sin(t*2.93 + i), .57 + u*2.12, -.516, .44+.79*u, 0x74ff63, .622*(1-u));
-  }
+  g.plane(g.label('+POWER'), 0, 1.36, .19, 2.82, .89);
+  g.glow(0, .42, .79, 3.22, gold, .32);
   g.pop();
 }
 
-function gateFrame(g: Stage) {
+function gateFrame(g: Stage, danger = false) {
   for (const s of sides) {
-    g.part(g.round, 0x0284c7, s*1.368, 1.457, 0, .361, 2.932, .569);
+    g.part(g.round, danger ? 0xd9082a : 0x0284c7, s*1.368, 1.457, 0, .361, 2.932, .569);
     g.part(g.round, iron, s*1.372, .275, 0, .552, .55, .768);
-    g.part(g.round, 0x38bdf8, s*1.112, 2.918, 0, .388, .946, .524, 0, 0, s*.812);
-    g.part(g.box, cyan, s*1.348, 1.591, .31, .115, 1.924, .087);
+    g.part(g.round, danger ? 0xff2441 : 0x38bdf8, s*1.112, 2.918, 0, .388, .946, .524, 0, 0, s*.812);
+    g.part(g.box, danger ? 0xff8832 : cyan, s*1.348, 1.591, .31, .115, 1.924, .087);
+  }
+}
+function redFrame(g: Stage) { gateFrame(g, true); }
+
+function gateTierWidth(g: Stage, dz: number) {
+  const units = 2*(dz + g.camera.position.z) * Math.tan(g.camera.fov*PI/360) / g.viewportHeight;
+  return clamp(116*units, 4.8, 7.4);
+}
+
+function gate(g: Stage, e: TrackEntity, t: number, dz: number, x: number) {
+  const danger = e.value < 0, color = danger ? 0xff1436 : 0x21cfff;
+  const flash = clamp(e.hitFlash*10);
+  g.shadow(0, 0, 3.446, 1.154);
+  g.model(danger ? redFrame : gateFrame);
+  for (const s of sides) g.glow(s*1.298, 1.556, .45, 1.57+flash, color, .52+.42*flash);
+  g.plane(g.symbol('curtain'), 0, 1.452, 0, 2.481, 2.904, 0, .73+.12*Math.cos(5*t), color);
+  // A tier gate stacks its value inside the lintel to keep the beacon
+  // above the weapon name. Keep the flashing impact below both plaques.
+  const hitY = e.gateTier ? .87 : 1.37;
+  if (e.hitFlash > 0) impact(g, hitY, .51, Math.max(0, .075-e.hitFlash), e.animPhase, color);
+  const k = 1 + .13*flash;
+  const w = (e.gateTier ? 2.27 : 2.76)*k, h = (e.gateTier ? 1.17 : 1.47)*k;
+  const y = e.gateTier ? 2.7 - h/2 : 2.45 + h/2;
+  if (dz >= 0) g.bars.plaque(g.camera, x, y, -dz, w, h);
+  g.part(g.round, ink, 0, y, 0, w+.08, h+.08, .542);
+  g.plane(g.label(gateText(e.value)), 0, y, .316, w, h);
+  if (e.gateTier) {
+    const tw = gateTierWidth(g, dz), th = tw*.274, ty = 2.82+th/2;
+    if (dz >= 0) g.bars.plaque(g.camera, x, ty, -dz, tw, th);
+    g.part(g.round, ink, 0, ty, 0, tw+.08, th+.08, .542);
+    g.plane(g.label(WEAPON_BADGE_LABELS[e.gateTier]), 0, ty, .316, tw, th);
+  }
+  const filled = e.value >= (e.maxGateValue ?? 5) ? 1 : clamp((e.gateHits ?? 0)/(e.gateHitsPerTick || 4));
+  g.part(g.post, ink, 0, .35, .36, 2.58, .39, .16);
+  g.part(g.post, flash > .7 ? white : danger ? 0xff8121 : cyan, (filled-1)*1.19, .35, .46, 2.38*filled, .234, .08);
+  g.glow(0, .35, .51, 2.5, color, .32+.63*flash);
+  for (let j = 0; j < 2; j++) {
+    const u = wrap(t*.92+j/2, 1);
+    g.plane(g.symbol('chevron'), 0, u*(e.gateTier ? .86 : 1.75)+.56, .268, 1.118, .58, 0, Math.sin(PI*u),
+      danger ? 0xffac57 : 0xb1f9ff, false, false, danger ? PI : 0);
   }
 }
 
-function gate(g: Stage, tier: WeaponTier, t: number, dz: number, x: number) {
-  g.shadow(0, 0, 3.446, 1.154);
-  g.model(gateFrame);
-  for (const s of sides) g.glow(s*1.298, 1.556, .45, 1.57, 0x32d7ff, .541);
-  // Pin the bottom edge to the lintel. At 50 units even a five-unit sign
-  // would shrink to ~40 software pixels, so give the text a screen-size floor.
-  const units = 2 * (dz + g.camera.position.z) * Math.tan(g.camera.fov*PI/360) / g.viewportHeight;
-  const w = Math.max(4.8, (tier === 2 ? 139 : 112) * units);
-  const h = Math.max(1.36, 29 * units);
-  const y = 2.72 + h / 2;
-  if (dz >= 0) g.bars.plaque(g.camera, x, y, -dz, w, h);
-  g.part(g.round, 0x0f172a, 0, y, 0, w+.08, h+.08, .542);
-  g.plane(g.label('T' + tier + ' ' + WEAPON_NAMES[tier], white, 'gate'), 0, y, .316, w, h);
-  for (let j = 0; j < 3; j++) {
-    const u = wrap(t*.736+j/3, 1);
-    g.plane(g.symbol('chevron'), 0, u*2.6+.116, .268, 1.118, .58, 0, Math.sin(PI*u), 0xb1f9ff, true);
+// Mid-distance horde members retain faces, swinging arms, bob and running
+// legs. Bake the rigid torso and hat together instead of shading tiny bevels.
+function packBody(g: Stage) {
+  g.part(g.post, 0x874533, 0, 1.07, 0, .83, .84, .56);
+  g.part(g.post, 0x76b83c, 0, 1.835, .09, 1.12, .93, .93);
+  g.part(g.post, 0x854024, 0, 2.297, .08, 1.5, .13, 1.25, 0, 0, -.07);
+  g.part(g.post, 0x9d5532, 0, 2.449, .08, .95, .31, .82);
+  g.part(g.post, 0x461d29, 0, 1.565, .574, .69, .25, .067, 0, 0, -.1);
+  for (const s of sides) {
+    g.part(g.post, white, .174*s, 1.57+.04*s, .615, .13, .13, .035);
+    g.part(g.stone, 0xfff8bb, .262*s, 1.89, .566, .42, .47, .19);
+    g.part(g.post, ink, .235*s, 1.92, .685, .157, .196, .07);
   }
-  g.plane(g.symbol('curtain'), 0, 1.452, 0, 2.481, 2.904, 0, .61+.12*Math.cos(5*t), 0x38bdf8, true);
+}
+
+function packWalker(g: Stage, t: number) {
+  const stride = Math.sin(t*8);
+  const bob = .09*Math.abs(stride);
+  g.shadow(.13, 0, 2.08, 1.24);
+  g.push(0, bob, 0, .06, .09*stride, .068*stride);
+  g.model(packBody);
+  for (const s of sides) {
+    g.part(g.post, 0x76b83c, .61*s, 1.29, .42, .27, .31, .97, -.13 + .4*s*stride, .32*s);
+    g.part(g.post, 0x98d547, .76*s, 1.36 - .31*s*stride, .89, .34, .36, .32);
+    g.part(g.post, 0x2e4166, .22*s, .41, 0, .34, .69, .36, .55*stride*s);
+    g.part(g.post, 0x57332b, .22*s, .119, .09-.23*s*stride, .39, .24, .52);
+  }
+  g.pop();
 }
 
 function distantWalker(g: Stage, heavy = false, crowned = false) {
@@ -1826,28 +1960,33 @@ function barrier(g: Stage) {
   }
 }
 
-function target(g: Stage, e: TrackEntity, distance: number, time: number, phase = 0) {
+function target(g: Stage, e: TrackEntity, distance: number, time: number, phase = 0, focused = false) {
   const dz = e.z - distance;
-  const far = g.software ? (e.kind === 'evo_gate' || e.kind === 'boss' ? LANDMARK_FAR : ENTITY_FAR) : TARGET_FAR;
+  const far = g.software ? (isGate(e) || e.kind === 'boss' || focused ? LANDMARK_FAR : ENTITY_FAR) : TARGET_FAR;
   if (!e.alive || dz < -1.5 || dz > far) return;
   const t = time + e.animPhase;
   const x = entityX(e);
-  g.push(x, 0, -dz);
+  // Plaques use exact world-space bounds for brute clearance. Their number
+  // panel pulses independently, while the frame stays anchored to the road.
+  const kick = isGate(e) ? 0 : clamp(e.hitFlash*10) * (e.kind === 'boss' ? .025 : .072);
+  g.push(x, 0, -dz, 0, 0, 0, 1+kick+(focused && !isGate(e) ? pulse(time)*.045 : 0));
   // The sole boss bar belongs to the HUD. Brutes keep their segments at both LODs.
-  if (e.kind === 'brute' && (e.maxHp >= 3 || e.hp < e.maxHp)) g.bars.pending.push(e);
+  if (e.kind === 'brute') g.bars.pending.push(e);
   // Distant walkers are only a few dozen pixels tall. Keep the hat, eyes,
   // pants and arm silhouettes and reserve fingers and armor rivets for close-ups.
-  if (dz > (g.lowDetail ? 32 : 52) && (e.kind === 'zombie' || e.kind === 'brute')) {
+  if (dz > (g.lowDetail ? 23 : 52) && (e.kind === 'zombie' || e.kind === 'brute')) {
     const heavy = e.kind === 'brute';
     g.push(0, .06*Math.sin(t*8), 0, 0, 0, 0, heavy ? 1.45 : 1);
-    g.model(!heavy ? distantWalker : e.maxHp >= 3 ? distantHeavy : distantBrute);
+    g.model(!heavy ? distantWalker : e.maxHp >= 28 ? distantHeavy : distantBrute);
+    if (e.hitFlash > 0) g.glow(0, 1.52, .97, 3.3, white, clamp(e.hitFlash*10));
     g.pop();
     g.pop();
     return;
   }
   switch (e.kind) {
     case 'boss': case 'zombie': case 'brute':
-      undead(g, e, t, phase);
+      if (g.software && e.kind === 'zombie' && dz > 6) packWalker(g, t);
+      else undead(g, e, t, phase);
       break;
     case 'shifter':
       stalker(g, e, t, dz);
@@ -1855,11 +1994,11 @@ function target(g: Stage, e: TrackEntity, distance: number, time: number, phase 
     case 'crystal':
       crystal(g, t, dz);
       break;
-    case 'ammo_crate': case 'weapon_crate':
-      supply(g, e.kind === 'weapon_crate', t, dz, e.value);
+    case 'supply_crate':
+      supply(g, e, t);
       break;
-    case 'evo_gate':
-      gate(g, clamp(e.value || 2, 2, 4) as WeaponTier, t, dz, x);
+    case 'evo_gate': case 'penalty_gate':
+      gate(g, e, t, dz, x);
       break;
     case 'barrel':
       g.shadow(.099, 0, 1.955, 1.782);
@@ -1874,50 +2013,46 @@ function target(g: Stage, e: TrackEntity, distance: number, time: number, phase 
       for (const y of barricadeRails) g.plane(g.symbol('stripes'), 0, y, .435, 2.595, .485);
       break;
   }
-  if (e.hitFlash > 0) g.glow(0, 1.54, 1.141, 4.04, white, clamp(e.hitFlash*9));
+  if (e.hitFlash > 0 && !isGate(e)) {
+    const boss = e.kind === 'boss';
+    g.glow(0, targetHeight(e), boss ? 2.5 : 1.141, boss ? 6.2 : 4.04, white, clamp(e.hitFlash*9));
+  }
   g.pop();
 }
 
 // A title-screen tableau uses the same models as play, with the crystal close
 // enough to see under the menu. It never alters simulation or tutorial state.
 const showcase: TrackEntity[] = ([
-  ['ammo_crate', 0, 3], ['crystal', 2, 6], ['zombie', 0, 12], ['zombie', 1, 14],
+  ['supply_crate', 0, 3], ['crystal', 2, 6], ['zombie', 0, 12], ['zombie', 1, 14],
   ['barrel', 2, 16], ['evo_gate', 0, 23],
 ] as const).map(([kind, lane, z]) => ({
-  kind, lane, z, value: kind === 'evo_gate' ? 2 : 4, hp: 1, maxHp: 1,
+  kind, lane, z, value: 2, gateTier: kind === 'evo_gate' ? 2 : undefined, hp: 1, maxHp: 1,
   id: String(z), alive: true, hitFlash: 0, animPhase: z,
 }));
 
-function laser(g: Stage, x: number, strength: number) {
-  const width = .117 * strength;
-  g.rod(cyan, width*1.956, x, 2.565, -1.49, x, 1.224, -52, g.flare);
-  g.rod(white, width, x, 2.716, -1.49, x, 1.379, -52, g.flare);
-  for (let j = 0; j < 6; j++) {
-    const z = j*7 + 3;
-    const diameter = (.927 + .39 * Math.sin(strength * 9 + j)) * strength;
-    g.part(g.ring, j%2 ? cyan : gold, x, 2.56-z*.026, -z, diameter, diameter, 1);
-    g.glow(x, 2.57-z*.026, -z, 3*strength, cyan, .719);
-  }
-}
-
 function projectiles(g: Stage, state: Readonly<CoreState>, t: number) {
+  const streak = g.symbol('tracer');
   for (const p of state.projectiles) {
-    if (!p.alive || p.tier === 4) continue;
     const dz = p.z - state.z;
-    const x = laneX(p.lane);
-    const y = mix(2.51, 1.28, clamp(dz/19));
-    if (p.tier === 3) {
-      g.push(x, y, -dz, -.762, .14, 0, 1.29);
-      blade(g, t*27);
-      g.glow(0, 0, .13, 2.07, gold, .62);
-      g.pop();
-    } else {
-      for (const s of p.tier === 2 ? sides : centered) {
-        const px = x + s*(.212 + dz*.014);
-        g.rod(s ? 0xff8213 : gold, s ? .153 : .081, px, y, -dz, px, y+.119, -dz+2.38, g.flare);
-        g.part(g.ball, white, px, y, -dz, .239, .242, .769);
-        g.glow(px, y, -dz+.493, s ? 1.96 : 1.428, 0xffaf23, .91);
-      }
+    if (!p.alive || dz < 0 || dz > TARGET_FAR) continue;
+    // Converge from the live muzzle into the lane as the buggy changes lanes.
+    const x = mix(state.laneVisualX*LANE_WIDTH, laneX(p.lane), clamp(dz/7)) + p.barrelOffset;
+    const y = mix(2.62, 1.43, clamp(dz/23));
+    const hot = state.overdriveActive || p.overdrive;
+    const hue = hot ? 0xffd337 : p.tier === 4 ? cyan : p.tier === 3 ? 0xff6a2d : 0xff9914;
+    const size = (hot ? .96 : .71) + .009*dz;
+    const length = Math.min(dz+.42, hot ? 3.9 : 2.86);
+    const z = -Math.max(1.54, dz-length*.32);
+    g.plane(streak, x, y, z, size, length, -1.42, 1, hue, true);
+    g.plane(streak, x, y+.015, z, size*.42, length*.82, -1.42, .98, white, true);
+    g.glow(x, y+.07, z-.15, size*1.36, hue, .53);
+  }
+  if (!state.overdriveActive) return;
+  for (const side of sides) {
+    for (let j = 0; j < 10; j++) {
+      const u = wrap(j*.3+t*1.74, 1);
+      g.plane(streak, side*(5.54 + seed(j)*5.2), .7 + seed(j+27)*4.45, u*37-34,
+        .32, 8+seed(j)*6, -HALF, .57*Math.sin(u*PI), 0xffd94c, true);
     }
   }
 }
@@ -1959,6 +2094,7 @@ interface Effect {
   ev: SimEvent;
   age: number;
   caption: string;
+  x: number;
   color: number;
   value: number;
 }
@@ -1969,13 +2105,15 @@ const elevations = [4.9, 6.2, 7.4];
 // underlying sparks and explosions so merging text never erases an impact.
 class SkyCallouts {
   private readonly slots: (Effect | null)[] = [null, null, null];
-  private readonly labels = new Map<Effect, HTMLCanvasElement>();
   private readonly point = new Vector3();
 
   reset() {
     this.slots.fill(null);
-    for (const label of this.labels.values()) label.remove();
-    this.labels.clear();
+  }
+
+  retire(fx: Effect) {
+    const i = this.slots.indexOf(fx);
+    if (i >= 0) this.slots[i] = null;
   }
 
   show(fx: Effect, pickup: boolean) {
@@ -1992,12 +2130,9 @@ class SkyCallouts {
       }
       if (prev.ev.type === ev.type) {
         if (ev.time - prev.ev.time <= .22 + 1e-9) {
-          if (ev.type === 'ammo_pickup') {
-            fx.value += prev.value;
-            fx.caption = '+' + fx.value + ' AMMO';
-          } else if (ev.type === 'barrel_explode') {
+          if (ev.type === 'barrel_explode') {
             fx.value = Math.max(prev.value, fx.value);
-            fx.caption = 'BOOM! x' + fx.value;
+            fx.caption = combos[fx.value];
           }
         }
         this.slots[i] = null;
@@ -2011,25 +2146,19 @@ class SkyCallouts {
       if (!this.slots[alternate]) slot = alternate;
       else {
         if (ev.type === 'lane_switch') return;
-        // Keep the crystal refund visible through a dense chain.
+        // Keep the prism cue visible through a dense chain.
         if (this.slots[slot]?.ev.type === 'crystal_ricochet') slot = alternate;
       }
     }
     this.slots[slot] = fx;
   }
 
-  draw(g: Stage, state: Readonly<CoreState>, width: number, height: number, canvas: HTMLCanvasElement) {
+  draw(g: Stage, state: Readonly<CoreState>, width: number, height: number) {
     let count = 0;
     for (let i = 0; i < this.slots.length; i++) {
       const fx = this.slots[i];
       if (fx && fx.age < 1) count++;
       else this.slots[i] = null;
-    }
-    for (const [fx, label] of this.labels) {
-      if (!this.slots.includes(fx)) {
-        label.remove();
-        this.labels.delete(fx);
-      }
     }
     if (!count) return;
 
@@ -2037,13 +2166,14 @@ class SkyCallouts {
     const portrait = camera.aspect < .85;
     const last = state.entities.at(-1);
     const bossZ = last?.kind === 'boss' && last.alive ? last.z - state.z : Infinity;
-    const boss = bossZ <= 50;
-    const banner = boss || state.tutorial.active || document.getElementById('crate-hint')?.hidden === false;
+    const boss = !!bossTarget(state);
+    const banner = boss || state.tutorial.active;
     const compact = width <= 840 || height <= 580;
     const phase = boss && this.slots.some(fx => fx?.ev.type === 'boss_phase_shift');
-    // Deterministic HUD boss banner bounds (avoids forced synchronous layout reads mid-frame).
-    const barRight = phase ? width / 2 + (compact ? 176 : 216) : 0;
-    const barBottom = phase ? (width <= 640 ? 156 : compact ? 160 : 196) : 0;
+    // Match the CSS breakpoints without reading layout. Wide screens stack
+    // the coach and health bar 128px to the right of the viewport center.
+    const wide = width >= 1160 && height >= 581;
+    const barBottom = width <= 640 ? 192 : compact ? 164 : 196;
     const side = banner && !portrait && width >= (phase ? 560 : 740);
     const centerGap = !banner && width >= (compact ? 780 : 1024);
     // Reserve the horn tips and a little headroom for the bobbing helmet.
@@ -2053,16 +2183,16 @@ class SkyCallouts {
     const hudBottom = compact ? 108 : 135;
     let top = centerGap ? 12 : hudBottom;
     if (side) {
-      top = compact ? 66 : 88;
-      left = width/2 + (compact ? 184 : 230);
-      if (barRight) left = Math.max(left, barRight + 8);
+      top = height <= 580 && state.tutorial.active ? 124 : compact ? 66 : 88;
+      const halfBanner = wide ? Math.min(484, width - 840)/2 : boss ? 205 : 242;
+      left = width/2 + (wide ? 128 : 0) + halfBanner + 14;
       if (boss) {
         const edge = this.point.set(3.7, 8.6, .25 - bossZ).project(camera);
         left = Math.max(left, (1 + edge.x)*width/2 + 10);
       }
     } else {
       if (banner) top = width <= 640 ? 166 : width <= 840 ? 174 : 208;
-      if (barBottom) top = Math.max(top, barBottom + 5);
+      if (boss) top = Math.max(top, barBottom + 5);
       // Account for camera yaw on either side of the boss.
       if (bossZ <= TARGET_FAR) {
         for (const sign of sides) {
@@ -2076,7 +2206,7 @@ class SkyCallouts {
     if (phase && (bottom - top < 30*count || right - left < 82)) {
       const edge = this.point.set(3.7, 8.6, .25 - bossZ).project(camera);
       left = (1 + edge.x)*width/2 + 5;
-      top = (barBottom || top) + 5;
+      top = barBottom + 5;
       bottom = top + Math.min(42, height*.068)*count;
     }
     // Keep a vacant slot empty when there is room. Expiring a short dodge
@@ -2084,7 +2214,6 @@ class SkyCallouts {
     const fixedRows = !banner && bottom - top >= height * .166;
     const stride = Math.min(height * (portrait ? .063 : .078), (bottom - top) / (fixedRows ? 3 : count));
     if (stride < 12 || right <= left) {
-      for (const label of this.labels.values()) label.hidden = true;
       return;
     }
     const units = 20 * Math.tan(camera.fov * PI/360) / height;
@@ -2103,11 +2232,10 @@ class SkyCallouts {
       const maxX = nearHud ? width - (compact ? 220 : 278) : right;
       const w = Math.min(maxX - minX, h * fx.caption.length / 2.17 * (portrait ? .78 : 1));
       const x = clamp((1 + anchor.x * (i ? .35 : 1))*width/2, minX + w/2, maxX - w/2);
-      const texture = g.label(fx.caption, fx.color);
+      const texture = g.label(fx.caption);
       const opacity = clamp((1-fx.age)*4);
       // Render all sky callouts inside the existing WebGL pass (textures pre-uploaded
       // in warmTextures) to avoid mid-run DOM <canvas> compositor layer allocations.
-      void canvas;
       g.plane(texture, (x-width/2)*units, (height/2-y)*units, -10,
         w*units, h*units, 0, opacity, 0xffffff, false, true);
     }
@@ -2117,7 +2245,7 @@ class SkyCallouts {
 function burst(g: Stage, ev: SimEvent, age: number, color: number, count: number) {
   const u = age/.631;
   if (u >= 1) return;
-  if (g.software) count = Math.ceil(count * .4);
+  if (g.software) count = Math.ceil(count * .6);
   for (let i = 0; i < count; i++) {
     const n = ev.id * 41 + i;
     const a = i * 2.4;
@@ -2125,7 +2253,7 @@ function burst(g: Stage, ev: SimEvent, age: number, color: number, count: number
     const y = 1.292 + age * (2.989 + seed(n)*8.154 - age*16);
     if (y < 0) continue;
     if (!g.takeParticle()) break;
-    const w = (.085+seed(n+8)*.223)*(1-u);
+    const w = (.146+seed(n+8)*.262)*(1-u);
     g.part(g.post, i%3 ? color : white, Math.cos(a)*r, y, Math.sin(a)*r, w, w*1.94, w,
       age*15, a, age*19+i);
   }
@@ -2154,9 +2282,30 @@ function explosion(g: Stage, ev: SimEvent, age: number) {
   burst(g, ev, age, 0x6c3531, 24);
 }
 
+// Analytic trajectories keep sparks independent of frame rate and avoid
+// allocating and updating an object per fragment.
+function impact(g: Stage, y: number, z: number, age: number, seedId: number, color: number, flip = false) {
+  const u = age / (flip ? .42 : .158);
+  if (u >= 1) return;
+  const reach = (.16 + Math.sqrt(u)) * (flip ? 2.66 : 1.06);
+  const fade = 1-u;
+  g.glow(0, y, z, (flip ? 5 : 2.43)*fade, color, fade);
+  g.plane(g.symbol('star'), 0, y, z, 2.35*fade, 2.35*fade, 0, fade, white, true, false, seedId+u);
+  // Keep the flash and hot center of every hit. Share the remaining
+  // debris budget across simultaneous horde impacts on software WebGL.
+  for (let i = 0; i < (flip ? 21 : 7); i++) {
+    if (g.software && !flip && i >= 3 && !g.takeParticle()) break;
+    const a = i*2.4 + seedId;
+    const r = reach*(.69 + .59*seed(seedId+i));
+    const w = (.054 + .061*fade) * (flip ? 1.54 : 1);
+    g.part(g.post, i%2 ? color : flip ? gold : white, Math.sin(a)*r, y+Math.cos(a)*r, z+i*.013,
+      w, (.21+.49*fade)*(flip ? 1.42 : 1), w, 0, 0, -a);
+  }
+}
+
 function drawEffect(g: Stage, fx: Effect, state: Readonly<CoreState>) {
   const { ev, age } = fx;
-  const x = laneX(ev.lane), z = state.z - ev.z;
+  const x = fx.x, z = state.z - ev.z;
   if (ev.type === 'boss_phase_shift') {
     // The event lane is the new weak lane. Keep the blast on the boss.
     const u = age/.61;
@@ -2173,22 +2322,37 @@ function drawEffect(g: Stage, fx: Effect, state: Readonly<CoreState>) {
   if (age < .364 && (ev.arcPoints?.length || ev.type === 'crystal_ricochet')) {
     lightning(g, ev, state.z, age);
   }
-  if (ev.type === 'fire') {
-    if (ev.tier === 4 && age < .221) laser(g, x, Math.sqrt(1-age/.221));
-    if (ev.tier === 2 && age < .624) {
-      g.part(g.tube, gold, x+.63+age*3.16, 2.62+age*(4.9-14*age), z*.472,
-        .129, .347, .129, age*17, 0, age*24);
+  if (ev.type === 'auto_fire') {
+    if (age < .43) {
+      const side = (ev.barrelIndex ?? ev.id) % 2 ? 1 : -1;
+      const y = 2.62 + age*(3.73+seed(ev.id)*1.7-21*age);
+      g.push(x+side*(.51+age*3.86), y, .27+age*3.3, age*19, ev.id, age*26);
+      g.part(g.flare, 0xffb51e, 0, 0, 0, .113, .312, .113);
+      g.part(g.post, 0xffed76, 0, -.121, 0, .135, .041, .135);
+      g.pop();
     }
     return;
   }
-  const evolution = ev.type === 'weapon_evolve';
+  const evolution = ev.type === 'weapon_evolve' || ev.type === 'overdrive_start';
   g.push(evolution ? state.laneVisualX * LANE_WIDTH : x, 0, evolution ? 0 : z);
+  switch (ev.type) {
+    case 'hit_brute': case 'hit_zombie': case 'hit_boss': case 'barricade_clank':
+    case 'crate_hit': case 'barrel_hit': case 'crystal_hit': case 'gate_charge':
+      impact(g, ev.type === 'hit_boss' ? 2.55 : ev.type === 'hit_brute' ? 2 : ev.type === 'gate_charge' ? .85 : 1.3,
+        ev.type === 'hit_boss' ? 2.76 : 1.13, age, ev.id, fx.color);
+      g.pop();
+      return;
+    case 'gate_flip': impact(g, 1.64, .88, age, ev.id, cyan, true); break;
+    case 'kill_zombie': case 'kill_brute': case 'crate_break':
+      impact(g, 1.48, .74, age, ev.id, fx.color);
+      break;
+  }
   if (ev.type === 'barrel_explode' || ev.type === 'kill_boss') {
     explosion(g, ev, age);
   } else if (ev.type !== 'lane_switch') {
     burst(g, ev, age, fx.color, ev.type === 'crystal_ricochet' ? 28 : 13);
   }
-  if (age < .38 && (evolution || ev.type === 'crystal_ricochet' || ev.type === 'kill_boss')) {
+  if (age < .38 && (ev.type === 'gate_flip' || evolution || ev.type === 'crystal_ricochet' || ev.type === 'kill_boss')) {
     const d = .5 + 8.54*Math.sqrt(age/.38);
     g.part(g.ring, gold, 0, evolution ? 2.209 : .328, 0, d, d, 1, -HALF);
     g.glow(0, 2.26, 0, 4.6, gold, .38*(1-age/.38));
@@ -2214,7 +2378,7 @@ function dust(g: Stage, state: Readonly<CoreState>, t: number, slide: number) {
 }
 
 function freshCar(): CarAnimation {
-  return { spin: 0, shot: 0, spent: -1, reload: 0, firstNew: 0, evolve: 0 };
+  return { spin: 0, shot: 0, barrel: 0, evolve: 0 };
 }
 
 // The first getContext() fixes MSAA for the lifetime of the game canvas.
@@ -2251,7 +2415,11 @@ export class ThreeGameRenderer {
   private readonly webgl?: WebGLRenderer;
   private readonly layers?: HTMLStyleElement;
   private readonly fallback?: Brush;
-  private readonly effects: Effect[] = [];
+  private readonly effects: Effect[] = Array.from({ length: 160 }, () => ({
+    ev: { type: 'auto_fire', time: 0, lane: 1, z: 0, id: 0 },
+    age: 1, x: 0, caption: '', color: 0, value: 0,
+  }));
+  private effectCount = 0;
   private readonly callouts = new SkyCallouts();
   private readonly projected = new Vector3();
   private car = freshCar();
@@ -2260,12 +2428,12 @@ export class ThreeGameRenderer {
   private time = 0;
   private distance = 0;
   private lastLevel = -1;
-  private lastAmmo = -1;
   private follow = 0;
   private trauma = 0;
   private slide = 0;
   private slowTime = 0;
-  private pixelBudget = 220000;
+  private readonly maxSoftwarePixels = 220000;
+  private pixelBudget = this.maxSoftwarePixels;
   private sampledFrames = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
@@ -2278,29 +2446,47 @@ export class ThreeGameRenderer {
       this.webgl = new WebGLRenderer({ canvas, context, ...options });
       this.webgl.outputColorSpace = LinearSRGBColorSpace;
       if (this.isSoftwareGL) {
-        // Prevent moving lane markers and the progress car from invalidating
-        // the entire SVG dashboard on each software-composited frame.
+        // Isolate the frequently updated dashboard counters on software GL.
         this.layers = document.createElement('style');
-        // Rasterize the brightest upgrade glow once and crossfade it. Varying
-        // the blur radius costs several consecutive raster passes on software.
         this.layers.textContent = `
-          #hud :is(#dash, #progress, #lanes div, #score, .deck,
-                   #tray, #weapon, #armor, #spotlight, #btn-fire, nav) {
+          #hud :is(#dash, #progress, #score, #drive, #weapon, #armor, #spotlight, nav,
+                   #power, #coach, #boss, .gesture-coach, .lane-edge, .hold, .trail, #slide-rail) {
             will-change: transform;
           }
-          #hud #driving :is(#ammo, .track .icon, .coin .icon, #btn-select .icon,
-                            #lanes div:not(.guide) .icon) { filter: none; }
-          #hud #rounds svg.loaded {
-            filter: none;
-            box-shadow: inset 0 3px 3px #0009, 0 1px 1px #ffca5d, 0 0 5px #ffb91f80;
+          #driving { will-change: opacity; }
+          #driving :is(.counter svg, .copy, .icon) { will-change: transform; }
+          #hud[inert][data-screen=playing] { opacity: .001; }
+          #hud.prime-rules #rules-modal {
+            display: flex; flex-direction: column; position: fixed; inset: 0;
           }
-          #hud #weapon.evolved .icon { grid-area: 1 / 1; animation-name: weapon-pop; }
-          #hud #weapon.evolved .icon + .icon {
-            opacity: 0; animation-name: weapon-flash;
-            filter: drop-shadow(0 0 10px #ffb700) brightness(1.45);
+          #rules-modal, #rules-modal::backdrop, #rules-modal .rules-grid { will-change: transform; }
+          /* Keep button text on its own painted surface during the press. */
+          #hud :is(.action, .coin):enabled {
+            transition: none; transform: none; will-change: transform;
           }
-          @keyframes weapon-pop { 45% { transform: scale(1.28); } }
-          @keyframes weapon-flash { 45% { transform: scale(1.28); opacity: 1; } }`;
+          #hud :is(.action, .coin):enabled:active { opacity: .95; }
+          /* Refiltering buttons just before the scene swap blocks software GL. */
+          #hud :is(button:enabled, .track .icon, .action .copy, .coin .icon, .primary .icon,
+                   h2, #rating span) { filter: none; }
+          #hud #title h1 { filter: drop-shadow(0 4px #3e2116); }
+          #hud .coin {
+            box-shadow: inset 0 0 0 2px #fff4c6, inset 0 0 0 4px #c5874e,
+                        inset 0 -7px #f7be75, 0 2px #814527, 0 4px var(--ink);
+          }
+          #hud .parchment {
+            background: linear-gradient(#fffbe0, #ffe7ae 74%, #ecb669);
+            box-shadow: inset 0 0 0 3px #ffea95, inset 0 0 0 5px #b5662e,
+                        0 6px #74371c, 0 9px var(--ink), 0 13px #301a155c;
+          }
+          /* Prepaint the inactive dashboard below half an 8-bit alpha step.
+             At zero opacity Chromium defers raster until the first live frame. */
+          #driving[inert], #hud[data-screen=rules] #driving { opacity: .001; }
+          #hud[data-screen=title] #drive::before, #hud[data-screen=title] #charge::before,
+          #hud[data-screen=title] :is(.weapon-tier, .drive-label .copy, #fever-glow i, #boss, #combo),
+          #hud[data-screen=title] :is(#tutorial, #slide-rail, .hold,
+              #btn-skip-tutorial, .spotlight-corners) {
+            opacity: 1; visibility: visible;
+          }`;
         document.head.append(this.layers);
       }
       canvas.addEventListener('webglcontextlost', this.onLoss);
@@ -2317,6 +2503,7 @@ export class ThreeGameRenderer {
     if (!renderer) return;
     const g = this.stage;
     const size = renderer.getSize(new Vector2());
+    const hidden: { mesh: InstancedMesh; visible: boolean; count: number }[] = [];
     try {
       // Exercise opaque, alpha, additive, fog-free signs and instanced ribbons.
       // Drivers may defer linking/upload until the first actual draw.
@@ -2327,15 +2514,33 @@ export class ThreeGameRenderer {
       gantry(g, 53);
       for (const e of showcase) target(g, e, 0, 0);
       g.bolt(0, 1, -3, 1, 1, -6, 1);
-      g.plane(g.label('NICE DODGE!', gold), 0, 1, -10, 1, .3, 0, .01, 0xffffff, false, true);
+      g.plane(g.label('NICE DODGE!'), 0, 1, -10, 1, .3, 0, .01, 0xffffff, false, true);
+      // Gate badges also switch to a fog-free, depth-independent pickup.
+      g.plane(g.label(WEAPON_BADGE_LABELS[2]), 0, 0, -10, 2, .6, 0, 1, white, false, true);
+      for (const name of ['runway', 'danger', 'chevron', 'halo', 'pointer', 'tracer', 'star'] as const) {
+        g.plane(g.symbol(name), 0, 2, -5, 4, 4, 0, 1, white, name === 'star');
+      }
       g.end();
+      // compile() skips VAOs for hidden batches. Submit one instance each
+      // so the driver sees the actual draw paths for particles and overflow.
+      for (const mesh of g.scene.children) {
+        if (mesh instanceof InstancedMesh && (!mesh.visible || !mesh.count)) {
+          hidden.push({ mesh, visible: mesh.visible, count: mesh.count });
+          mesh.visible = true;
+          mesh.count = 1;
+        }
+      }
       renderer.compile(g.scene, g.camera);
-      renderer.setViewport(0, 0, 8, 8);
+      renderer.setViewport(0, 0, 64, 64);
       renderer.render(g.scene, g.camera);
       renderer.clear();
     } catch {
       // Optional warmup. A newly restored context can still be unavailable.
     } finally {
+      for (const { mesh, visible, count } of hidden) {
+        mesh.count = count;
+        mesh.visible = visible;
+      }
       renderer.setViewport(0, 0, size.x, size.y);
     }
   }
@@ -2378,15 +2583,15 @@ export class ThreeGameRenderer {
     const y = mix(5.49, 8.42, portrait) + lift;
     const z = mix(10.74, 15.87, portrait) + pullback;
     const yawOffset = this.follow * mix(.54, .089, portrait);
-    camera.fov = mix(52, 67.5, portrait) + this.car.shot*.893 + this.trauma*1.64;
+    camera.fov = mix(52, 67.5, portrait) + this.car.shot*.18 + this.trauma*1.34;
     // A short landscape viewport has little room between the boss HUD and
-    // the ammo tray. Widen the shot and raise the view as the boss approaches.
+    // the steering guide. Widen the shot and raise the view as the boss approaches.
     const compact = (1-portrait) * clamp((570-this.height)/195) * approach;
     camera.fov += compact * 17;
     const narrow = Math.max(0, 4.94/(camera.aspect*Math.tan(camera.fov*PI/360)) - z);
     const shake = this.trauma*this.trauma;
     camera.position.set(yawOffset + shake*.164*Math.sin(74*this.time), y + shake*.104*Math.cos(89*this.time),
-      z + narrow + this.car.shot*.146);
+      z + narrow + this.car.shot*.046);
     camera.lookAt(yawOffset*.68, lift + compact*3.4, -mix(17, 19.5, portrait) + pullback);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -2398,16 +2603,20 @@ export class ThreeGameRenderer {
     // frame-time feedback at track boundaries, never in the middle of a dodge.
     if (this.isSoftwareGL && this.slowTime >= 1.5) {
       const average = this.slowTime / this.sampledFrames;
-      const change = average > .027 ? -50000 : average < .020 ? 25000 : 0;
-      this.pixelBudget = clamp(this.pixelBudget + change, 145000, 390000);
-      this.sizeBuffer();
+      // Recover to the startup resolution. Growing the buffer after every
+      // smooth run forces a new swap chain even on a quick tutorial replay.
+      const change = average > .024 ? -50000 : average < .019 ? 25000 : 0;
+      const budget = clamp(this.pixelBudget + change, 145000, this.maxSoftwarePixels);
+      if (budget !== this.pixelBudget) {
+        this.pixelBudget = budget;
+        this.sizeBuffer();
+      }
       this.slowTime = this.sampledFrames = 0;
     }
     this.stage.bars.reset();
-    this.effects.length = 0;
+    this.effectCount = 0;
     this.callouts.reset();
     this.car = freshCar();
-    this.lastAmmo = -1;
     this.lastLevel = state.level;
     this.follow = state.laneVisualX * LANE_WIDTH;
     this.slide = this.trauma = 0;
@@ -2419,42 +2628,52 @@ export class ThreeGameRenderer {
     for (const ev of events) {
       let caption = '', color = gold, value = 0, pickup = false;
       switch (ev.type) {
-        case 'fire':
-          this.car.spent = this.lastAmmo < 0 ? state.ammo : this.lastAmmo - 1;
+        case 'auto_fire':
           this.car.shot = 1;
-          this.trauma = Math.max(this.trauma, ev.tier === 2 ? .407 : .193);
+          this.car.barrel = ev.barrelIndex ?? 0;
+          this.trauma = Math.max(this.trauma, ev.tier === 2 ? .201 : .12);
           break;
         case 'lane_switch':
           this.slide = 1;
           if (!ev.label) continue;
           caption = 'NICE DODGE!';
           break;
-        case 'weapon_evolve': {
-          const tier = ev.tier ?? state.weaponTier;
+        case 'weapon_evolve':
           this.car.evolve = 1;
-          pickup = state.entities.some(e => e.kind === 'weapon_crate' && e.lane === ev.lane && e.z === ev.z);
-          caption = pickup ? 'GOLD CHEST!' : 'TIER ' + tier + ' ' + WEAPON_NAMES[tier] + '!';
-          break;
-        }
-        case 'ammo_pickup':
           pickup = true;
-          color = lime;
-          value = ev.amount ?? 4;
-          caption = '+' + value + ' AMMO';
+          caption = WEAPON_BADGE_LABELS[ev.tier ?? state.weaponTier];
+          break;
+        case 'gate_flip':
+          this.trauma = Math.max(this.trauma, .44);
+          color = cyan;
+          caption = 'FLIPPED!';
+          break;
+        case 'gate_claim_blue': case 'crate_break':
+          pickup = true;
+          caption = '+POWER';
+          break;
+        case 'gate_hit_red':
+          color = red;
+          caption = 'POWER DOWN!';
+          break;
+        case 'overdrive_start':
+          this.car.evolve = 1;
+          pickup = true;
+          caption = 'OVERDRIVE!';
           break;
         case 'crystal_ricochet':
           this.trauma = Math.max(this.trauma, .549);
-          caption = 'RICOCHET +2 AMMO!';
+          caption = 'RICOCHET!';
           break;
         case 'barrel_explode':
           this.trauma = Math.max(this.trauma, .871);
           value = Math.min(99, Math.max(1, ev.combo ?? 1));
-          caption = 'BOOM! x' + value;
+          caption = combos[value];
           color = 0xff9a36;
           break;
         case 'boss_phase_shift':
           this.trauma = Math.max(this.trauma, .67);
-          caption = ev.label ?? 'PHASE ' + state.bossPhase + '!';
+          caption = phases[state.bossPhase];
           color = 0xffdb49;
           break;
         case 'kill_boss':
@@ -2468,15 +2687,34 @@ export class ThreeGameRenderer {
           this.trauma = .915;
           color = 0xff7827;
           break;
+        case 'gate_charge':
+          color = (ev.gateValue ?? 1) < 0 ? 0xff4216 : cyan;
+          break;
         case 'barricade_clank': case 'hit_zombie': case 'hit_brute': case 'hit_boss':
-          color = ev.arcPoints ? cyan : white;
+        case 'barrel_hit': case 'crate_hit': case 'crystal_hit':
+          this.trauma = Math.max(this.trauma, ev.weakHit ? .324 : .185);
+          color = ev.type === 'crystal_hit' || ev.weakHit ? cyan : 0xffb326;
           break;
         default: continue;
       }
-      const fx = { ev, age: 0, caption, color, value };
+      if (this.effectCount === this.effects.length) continue;
+      const fx = this.effects[this.effectCount++];
+      fx.ev = ev;
+      fx.age = 0;
+      fx.caption = caption;
+      fx.color = color;
+      fx.value = value;
+      fx.x = ev.type === 'auto_fire' ? state.laneVisualX * LANE_WIDTH : laneX(ev.lane);
+      if (ev.type === 'hit_zombie' || ev.type === 'kill_zombie') {
+        for (const e of state.entities) {
+          if (e.z > ev.z) break;
+          if (e.z === ev.z && e.lane === ev.lane) {
+            fx.x = entityX(e);
+            break;
+          }
+        }
+      }
       if (caption) this.callouts.show(fx, pickup);
-      if (this.effects.length >= 48) this.effects.shift()!.age = 1;
-      this.effects.push(fx);
     }
   }
 
@@ -2498,11 +2736,6 @@ export class ThreeGameRenderer {
     this.distance = state.z;
     this.follow = mix(this.follow, state.laneVisualX*LANE_WIDTH, 1-Math.exp(-9*dt));
     const car = this.car;
-    if (this.lastAmmo >= 0 && state.ammo > this.lastAmmo) {
-      car.reload = 1;
-      car.firstNew = this.lastAmmo;
-    }
-    this.lastAmmo = state.ammo;
     if (state.phase === 'playing' && state.hitStopTimer <= 0) {
       car.spin = wrap(car.spin - dt*state.speed/.607, TAU);
     }
@@ -2516,20 +2749,21 @@ export class ThreeGameRenderer {
       const phase = state.bossMaxPhases >= 2 ? state.bossPhase : 0;
       const boss = state.entities.at(-1);
       const dz = boss?.kind === 'boss' && boss.alive ? boss.z - state.z : Infinity;
-      if (state.phase !== 'title' && state.bossWeakLane !== null && dz > 0 && dz <= 55) {
+      if (state.phase !== 'title' && state.tutorial.active) tutorialRunway(g, state, this.time);
+      else if (state.phase !== 'title' && state.bossWeakLane !== null && dz > 0 && dz <= 55) {
         weakLane(g, state.bossWeakLane, dz, this.time);
       } else sightline(g, state.lane, this.distance);
       // Campaign rows, waves and the title tableau are in increasing Z order.
       for (const e of state.phase === 'title' ? showcase : state.entities) {
         if (g.software && e.z > state.z + LANDMARK_FAR) break;
-        target(g, e, state.z, this.time, phase);
+        target(g, e, state.z, this.time, phase, state.tutorial.active && e.id === state.tutorial.targetEntityId);
       }
       g.bars.draw(g, state.z, dt);
       buggy(g, state, car, this.time);
       dust(g, state, this.time, this.slide);
       projectiles(g, state, this.time);
-      for (const fx of this.effects) drawEffect(g, fx, state);
-      this.callouts.draw(g, state, this.width, this.height, this.canvas);
+      for (let i = this.effectCount-1; i >= 0; i--) drawEffect(g, this.effects[i], state);
+      this.callouts.draw(g, state, this.width, this.height);
       g.end();
       this.webgl.render(g.scene, g.camera);
     } else if (this.fallback) {
@@ -2537,12 +2771,37 @@ export class ThreeGameRenderer {
     }
     this.trauma = Math.max(0, this.trauma - 2.7*dt);
     this.slide = Math.max(0, this.slide - 2.3*dt);
-    car.shot = Math.max(0, car.shot - 7.4*dt);
-    car.reload = Math.max(0, car.reload - 3.1*dt);
+    car.shot = Math.max(0, car.shot - 21*dt);
     car.evolve = Math.max(0, car.evolve - 2.6*dt);
-    let active = 0;
-    for (const fx of this.effects) if ((fx.age += dt) < 1) this.effects[active++] = fx;
-    this.effects.length = active;
+    for (let i = this.effectCount-1; i >= 0; i--) {
+      const fx = this.effects[i];
+      fx.age += dt;
+      if (fx.age < (fx.caption ? 1 : fx.ev.type === 'auto_fire' ? .43 : .64)) continue;
+      if (fx.caption) this.callouts.retire(fx);
+      this.effects[i] = this.effects[--this.effectCount];
+      this.effects[this.effectCount] = fx;
+    }
+  }
+
+  getTutorialSpotlightScreen(state: Readonly<CoreState>): {
+    x: number; y: number; radius: number; visible: boolean;
+  } | null {
+    if (!state.tutorial.active) return null;
+    const e = tutorialTarget(state), lane = state.tutorial.highlightLane;
+    if (!e && lane === null) return null;
+    const camera = this.stage.camera;
+    // Use the same local origin and the actual view matrix, including recoil,
+    // lateral follow and camera lift. The HUD uses CSS pixels even on HiDPI.
+    const p = this.projected.set(e ? entityX(e) : laneX(lane!), e ? targetHeight(e) : 0,
+      e ? state.z - e.z : -20).applyMatrix4(camera.matrixWorldInverse);
+    const unit = this.height * .5 * camera.projectionMatrix.elements[5] / Math.max(.2, -p.z);
+    const radius = unit * (e?.kind === 'boss' ? 5 : e && isGate(e) ? 4.25 : 2.68);
+    p.applyMatrix4(camera.projectionMatrix);
+    return {
+      x: clamp(.5 + p.x*.5)*this.width, y: clamp(.5 - p.y*.5)*this.height,
+      radius: clamp(radius, Math.min(this.width, this.height)*.135, Math.min(this.width, this.height)*.4),
+      visible: Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && Math.abs(p.z) <= 1,
+    };
   }
 
   projectTrackToScreen(lane: number, z: number, heightOffset = 0) {
@@ -2596,14 +2855,37 @@ export class ThreeGameRenderer {
       const a = project(lane, Math.max(z, near)), b = project(lane, Math.max(z+4, near));
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     }
+    if (state.tutorial.active) {
+      const { highlightLane, dangerLanes } = state.tutorial;
+      const light = pulse(this.time);
+      c.save();
+      for (let lane = 0; lane < 3; lane++) {
+        const safe = lane === highlightLane;
+        if (!safe && !dangerLanes.includes(lane as LaneIndex)) continue;
+        c.globalAlpha = .56+.39*light;
+        for (let i = 0; i < 8; i++) {
+          const z = safe ? 2+i*6.25 : 4+i*5;
+          const a = project(lane-.47, z), b = project(lane+.47, z);
+          const far = project(lane, z+(safe ? 6.25 : 5));
+          c.drawImage(this.stage.symbol(safe ? 'runway' : 'danger').image, a.x, far.y, b.x-a.x, a.y-far.y);
+        }
+        if (safe) for (let i = 0; i < 8; i++) {
+          const z = 2+wrap(i*6.25+this.time*10, 50);
+          const a = project(lane-.32, z), b = project(lane+.32, z);
+          c.drawImage(this.stage.symbol('chevron').image, a.x, a.y, b.x-a.x, (b.x-a.x)*.35);
+        }
+      }
+      c.restore();
+    }
     const colors = {
       zombie: '#76b83c', shifter: '#ff8900', brute: '#5c8f2e', boss: '#e63231', barrel: '#dc2626',
-      ammo_crate: '#22c55e', crystal: '#fbbf24', weapon_crate: '#af692c',
+      penalty_gate: '#ef1132', crystal: '#fbbf24', supply_crate: '#af692c',
       barricade: '#facc15', evo_gate: '#38bdf8',
     };
-    for (const e of [...state.entities].reverse()) {
+    for (let j = state.entities.length-1; j >= 0; j--) {
+      const e = state.entities[j];
       if (!e.alive || e.z < state.z || e.z-state.z > 90) continue;
-      const lane = 1 + (e.visualLaneX ?? e.lane - 1);
+      const lane = 1 + entityX(e)/LANE_WIDTH;
       const pos = project(lane, e.z-state.z);
       const w = (project(lane+1, e.z-state.z).x-pos.x)*(e.kind === 'boss' ? 1.64 : .73);
       if (e.kind === 'boss' && state.bossWeakLane !== null && e.z-state.z <= 55) {
@@ -2618,22 +2900,27 @@ export class ThreeGameRenderer {
         c.drawImage(this.stage.symbol('shift').image, -w*.4, -w*.4, w*.8, w*.8);
         c.restore();
       }
-      if (e.kind === 'brute' && (e.maxHp >= 3 || e.hp < e.maxHp)) {
-        for (let i = 0; i < e.maxHp; i++) {
-          c.fillStyle = i < e.hp ? '#ffbf15' : '#592731';
-          c.fillRect(pos.x - w/2 + i*w/e.maxHp, pos.y-w*1.2, w/e.maxHp-1, w*.14);
+      if (e.kind === 'brute') {
+        for (let i = 0; i < 3; i++) {
+          c.fillStyle = i < e.hp*3/e.maxHp ? '#ffbf15' : '#592731';
+          c.fillRect(pos.x - w/2 + i*w/3, pos.y-w*1.2, w/3-1, w*.14);
         }
       }
-      c.fillStyle = colors[e.kind];
+      c.fillStyle = isGate(e) && e.value > 0 ? colors.evo_gate : colors[e.kind];
       c.fillRect(pos.x-w/2, pos.y-w, w, w);
       c.strokeStyle = '#201828';
       c.strokeRect(pos.x-w/2, pos.y-w, w, w);
-      const label = e.kind === 'crystal' ? '+2' : e.kind.split('_')[0].toUpperCase();
-      const badge = this.stage.label(label, white);
+      const badge = this.stage.label(isGate(e) ? gateText(e.value) : fallbackNames[e.kind]);
       c.drawImage(badge.image, pos.x-w*.485, pos.y-w*.688, w*.97, w*.376);
       if (e.kind === 'barricade') {
         c.drawImage(this.stage.symbol('stripes').image, pos.x-w*.5, pos.y-w*.283, w, w*.227);
       }
+    }
+    const beacon = this.getTutorialSpotlightScreen(state);
+    if (beacon?.visible) {
+      const size = beacon.radius * (.65 + .09*pulse(this.time));
+      c.drawImage(this.stage.symbol('pointer').image, beacon.x-size/2,
+        beacon.y-size*(1.6+.23*Math.sin(this.time*9)), size, size);
     }
     const pos = project(1+state.laneVisualX, 0);
     const w = project(2, 0).x - project(1, 0).x;
@@ -2645,16 +2932,16 @@ export class ThreeGameRenderer {
     c.fillStyle = '#facc15';
     c.fillRect(pos.x-w*.123, pos.y-w*.819, w*.246, w*.312);
     for (const p of state.projectiles) {
-      const bolt = project(p.lane, p.z-state.z);
+      if (!p.alive) continue;
+      const bolt = project(p.lane + p.barrelOffset/LANE_WIDTH, p.z-state.z);
       c.fillRect(bolt.x-3, bolt.y-21, 6, 21);
     }
-    for (let i = 0; i < state.ammo; i++) {
-      c.fillRect(pos.x+w*(.84*i/state.maxAmmo-.41), pos.y-w*.251, w*.68/state.maxAmmo, .21*w);
-    }
+    c.fillStyle = state.overdriveActive ? '#ffd51b' : '#3fffff';
+    c.fillRect(pos.x-w*.41, pos.y-w*.251, w*.82*state.overdriveCharge/100, .21*w);
   }
 
   dispose() {
-    this.effects.length = 0;
+    this.effectCount = 0;
     this.callouts.reset();
     this.layers?.remove();
     this.canvas.removeEventListener('webglcontextlost', this.onLoss);

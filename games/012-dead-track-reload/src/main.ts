@@ -69,7 +69,7 @@ const save = new SaveManager<Progress>({
 function campaign(p: Readonly<Progress>, play: boolean) {
   const sim = new DeadTrackSimulation(p.currentLevel, p.bestScore);
   if (play) sim.startCampaign(p.currentLevel);
-  if (p.tutorialCompleted) sim.skipTutorial();
+  if (p.currentLevel === 1 && p.tutorialCompleted) sim.skipTutorial();
   return sim;
 }
 
@@ -89,10 +89,13 @@ async function boot(): Promise<void> {
   let sim = campaign(p, false);
   const renderer = new ThreeGameRenderer(canvas);
   const hud = new GameHud(root, () => save.patch({ crateHintSeen: true }));
+  const intro = renderer.isSoftwareGL
+    ? campaign({ ...p, currentLevel: 1, tutorialCompleted: false }, true).getState()
+    : null;
   const frames = new FrameStats();
-  const inputs = { swipeCount: 0, tapFireCount: 0, misTapCount: 0 };
+  const inputs = { swipeCount: 0, dragSteerCount: 0, tapLaneCount: 0, misTapCount: 0 };
   const rewards = new Set<SimEventType>([
-    'kill_zombie', 'kill_brute', 'kill_boss', 'crystal_ricochet', 'ammo_pickup', 'weapon_evolve',
+    'kill_zombie', 'kill_brute', 'kill_boss', 'crystal_ricochet', 'crate_break', 'gate_claim_blue', 'gate_flip', 'weapon_evolve',
   ]);
 
   let state = sim.getState();
@@ -108,10 +111,8 @@ async function boot(): Promise<void> {
   let keyboardNavigation = false;
   let armedPointerId: number | null = null;
   let spaceArmed = false;
-  let deckPress: { id: number; button: HTMLButtonElement } | null = null;
-  let suppressClickButton: HTMLButtonElement | null = null;
-  let suppressClickUntil = 0;
-  let gesture: { id: number; x: number; y: number; start: number; swiped: boolean; moved: boolean } | null = null;
+  const laneStep = 30; // CSS pixels per lane, independent of device pixel ratio.
+  let gesture: { id: number; x: number; y: number; start: number; dragging: boolean; moved: boolean } | null = null;
   let lastTime = performance.now();
   let lastFrame = 0;
   let needsRender = true;
@@ -126,14 +127,12 @@ async function boot(): Promise<void> {
   applyProgress(p);
 
   function clearGesture() {
-    finishDeckPress();
     const id = gesture?.id;
     gesture = null;
     if (id !== undefined && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
   }
 
-  // Drain each event once. Immediate input and the frame loop share this path so
-  // a shot updates the rack, audio log and haptics even before the next RAF.
+  // Drain each event once, including steering changes between rendered frames.
   function sync(dt?: number) {
     const previous = state;
     state = sim.getState();
@@ -152,7 +151,7 @@ async function boot(): Promise<void> {
         save.patch({ levelStars: stars.join(''), currentLevel: levelNumber(state.level + 1) });
         hud.setProgress(save.get());
       }
-      if (event.type === 'tutorial_advance' && state.tutorial.completed) {
+      if (event.type === 'tutorial_advance' && state.level === 1 && state.tutorial.completed) {
         save.patch({ tutorialCompleted: true });
       }
     }
@@ -202,9 +201,9 @@ async function boot(): Promise<void> {
     start(() => { sim = campaign(selectLevel(1, true), true); });
   }
   function skipTutorial() {
-    if (isBackgrounded() || state.mode !== 'campaign' || state.level !== 1) return;
+    if (isBackgrounded() || state.mode !== 'campaign' || state.phase !== 'playing') return;
     sim.skipTutorial();
-    save.patch({ tutorialCompleted: true });
+    if (state.level === 1) save.patch({ tutorialCompleted: true });
     sync();
   }
 
@@ -242,7 +241,7 @@ async function boot(): Promise<void> {
     } else if (state.mode === 'endless' && progress.endlessBestScore !== before.endlessBestScore) {
       restoreProgress(progress, 'endless');
     } else {
-      if (progress.tutorialCompleted && !before.tutorialCompleted) sim.skipTutorial();
+      if (state.level === 1 && progress.tutorialCompleted && !before.tutorialCompleted) sim.skipTutorial();
       sync();
     }
   }
@@ -264,6 +263,7 @@ async function boot(): Promise<void> {
     rulesModalOpen = true;
     hud.setRules(true);
     applyPause();
+    if (intro) hud.prepareGuide(intro, renderer);
   }
   function closeRulesModal() {
     if (isBackgrounded() || !rulesModalOpen) return;
@@ -280,14 +280,14 @@ async function boot(): Promise<void> {
     }
   }
   function setLane(lane: LaneIndex) {
-    if (isBackgrounded()) return { moved: false, lane: state.lane };
+    if (isBackgrounded() || state.phase !== 'playing') return { moved: false, lane: state.lane };
     const result = sim.setLane(lane);
     sync();
     return result;
   }
-  function shiftLane(delta: -1 | 1) {
-    sim.shiftLane(delta);
-    sync();
+  function steerBy(delta: number) {
+    const lane = Math.max(0, Math.min(2, state.lane + delta)) as LaneIndex;
+    if (lane !== state.lane) setLane(lane);
   }
   function fire(): FireResult {
     if (isBackgrounded()) return { fired: false, reason: 'not_playing', ammoLeft: state.ammo, tier: state.weaponTier };
@@ -295,17 +295,10 @@ async function boot(): Promise<void> {
     sync();
     return result;
   }
-  function tapFire() {
-    inputs.tapFireCount++;
-    fire();
-  }
 
   function activate(button: HTMLButtonElement) {
     if (isBackgrounded() || button.disabled) return;
     switch (button.id) {
-      case 'btn-left': return shiftLane(-1);
-      case 'btn-right': return shiftLane(1);
-      case 'btn-fire': return tapFire();
       case 'btn-play': loadLevel(save.get().currentLevel); break;
       case 'btn-next': loadLevel(state.level % TOTAL_LEVELS + 1); break;
       case 'btn-replay': case 'btn-retry': case 'btn-restart': resetLevel(); break;
@@ -328,6 +321,37 @@ async function boot(): Promise<void> {
     haptics.trigger('tap');
   }
 
+  window.addEventListener('resize', () => {
+    renderer.resize();
+    needsRender = true;
+  });
+  if (intro) {
+    // SwiftShader compiles different raster paths for the rule cards, the
+    // animated coach and the title. Paint each behind the inert HUD before
+    // accepting input. The title simulation and save stay untouched.
+    const present = async (count: number, draw?: () => void) => {
+      for (let i = 0; i < count; i++) {
+        draw?.();
+        await new Promise<number>(resolve => requestAnimationFrame(resolve));
+      }
+    };
+    root.inert = true;
+    sync(0);
+    hud.update(intro, renderer);
+    root.classList.add('prime-rules');
+    await present(2);
+    root.classList.remove('prime-rules');
+    // Composite the moving guide over the actual WebGL drawing buffers.
+    await present(3, () => renderer.render(state, 0));
+    sync(0);
+    await present(3);
+    root.inert = false;
+    windowFocused = hasFocus();
+    pageHidden = document.hidden;
+  } else {
+    sync();
+  }
+
   // Capture before the canvas, delegated HUD buttons and native button defaults.
   // Key repeat and keyup can arrive even when the original press was in another tab.
   function blockBackgroundInput(event: Event) {
@@ -343,50 +367,11 @@ async function boot(): Promise<void> {
     keyboardNavigation = false;
     audio.unlock();
   }, { capture: true });
-  // A quick swipe can suppress the next touch's click. Commit on release instead.
-  root.addEventListener('pointerdown', event => {
-    if (isBackgrounded() || !event.isPrimary || event.button !== 0) return;
-    const button = (event.target as Element).closest<HTMLButtonElement>('#btn-fire, #btn-left, #btn-right');
-    if (!button || button.disabled) return;
-    deckPress = { id: event.pointerId, button };
-    try {
-      button.setPointerCapture(event.pointerId);
-    } catch {
-      // Synthetic pointer events may have no active pointer to capture.
-    }
-  });
-  function finishDeckPress(event?: PointerEvent) {
-    if (!deckPress || (event && event.pointerId !== deckPress.id)) return;
-    const { id, button } = deckPress;
-    deckPress = null;
-    if (button.hasPointerCapture(id)) button.releasePointerCapture(id);
-    if (event?.type !== 'pointerup' || isBackgrounded() || button.disabled) {
-      // A cancelled press can stay down longer than the click suppression window.
-      if (armedPointerId === id) armedPointerId = null;
-      return;
-    }
-    // A compatibility click can follow even a release outside the captured button.
-    suppressClickButton = button;
-    suppressClickUntil = performance.now() + 500;
-    const rect = button.getBoundingClientRect();
-    const pad = 12;
-    if (event.clientX >= rect.left - pad && event.clientX <= rect.right + pad &&
-        event.clientY >= rect.top - pad && event.clientY <= rect.bottom + pad) {
-      activate(button);
-    }
-  }
-  window.addEventListener('pointerup', finishDeckPress);
-  window.addEventListener('pointercancel', finishDeckPress);
-  window.addEventListener('lostpointercapture', finishDeckPress);
   root.addEventListener('click', event => {
     // A pre-blur click can arrive after the next press. Keep its suppression intact.
     if (event.detail > 0 && (armedPointerId === null ||
         (event.pointerId > 0 && event.pointerId !== armedPointerId))) return event.preventDefault();
     const button = (event.target as Element).closest('button');
-    if (button && button === suppressClickButton && performance.now() <= suppressClickUntil && event.detail > 0) {
-      suppressClickButton = null;
-      return;
-    }
     if (button) activate(button);
   });
   root.querySelector('dialog')!.addEventListener('cancel', event => {
@@ -395,22 +380,30 @@ async function boot(): Promise<void> {
   });
 
   function trackPointer(event: PointerEvent) {
-    if (!gesture || event.pointerId !== gesture.id || gesture.swiped) return;
+    if (!gesture || event.pointerId !== gesture.id) return;
     const dx = event.clientX - gesture.x;
-    const dy = event.clientY - gesture.y;
-    if (Math.abs(dx) >= 22 || Math.abs(dy) >= 22) gesture.moved = true;
-    if (Math.abs(dx) >= 26 && Math.abs(dx) > Math.abs(dy) * 1.15) {
-      gesture.swiped = true;
-      inputs.swipeCount++;
-      shiftLane(dx > 0 ? 1 : -1);
+    if (Math.abs(dx) >= 18 || Math.abs(event.clientY - gesture.y) >= 18) gesture.moved = true;
+    const steps = Math.trunc(dx / laneStep);
+    if (steps) {
+      if (!gesture.dragging) inputs.swipeCount++;
+      gesture.dragging = true;
+      const before = state.lane;
+      steerBy(steps);
+      inputs.dragSteerCount += Math.abs(state.lane - before);
+      // Retain sub-lane movement even when the browser coalesces pointer events.
+      gesture.x += steps * laneStep;
+    }
+    // Discard overshoot against the road edge so reversing responds immediately.
+    if (gesture.dragging && ((state.lane === 0 && dx < 0) || (state.lane === 2 && dx > 0))) {
+      gesture.x = event.clientX;
     }
   }
   canvas.addEventListener('pointerdown', event => {
     if (state.phase !== 'playing' || gesture || event.button !== 0 || !event.isPrimary) return;
-    canvas.setPointerCapture(event.pointerId);
+    if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
     gesture = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
-      start: event.timeStamp, swiped: false, moved: false,
+      start: event.timeStamp, dragging: false, moved: false,
     };
   });
   canvas.addEventListener('pointermove', trackPointer);
@@ -419,15 +412,15 @@ async function boot(): Promise<void> {
     trackPointer(event);
     const tap = gesture;
     gesture = null;
-    if (tap.swiped || event.timeStamp - tap.start >= 320) return;
+    if (tap.dragging || event.timeStamp - tap.start >= 320) return;
     if (tap.moved) {
       inputs.misTapCount++;
       return;
     }
-    const lane = hud.laneZones(state, renderer).find(zone =>
-      Math.hypot(zone.x - tap.x, zone.y - tap.y) <= zone.radius);
-    if (lane && lane.lane !== state.lane) setLane(lane.lane);
-    else tapFire();
+    // The canvas covers the viewport in CSS pixels. No projection or layout read.
+    const x = tap.x / window.innerWidth;
+    inputs.tapLaneCount++;
+    setLane(x < .34 ? 0 : x > .66 ? 2 : 1);
   });
   function cancelGesture(event: PointerEvent) {
     if (gesture?.id === event.pointerId) gesture = null;
@@ -451,10 +444,11 @@ async function boot(): Promise<void> {
       tabs[next].click();
       return;
     }
-    const confirm = ['Enter', 'Space', 'KeyW', 'ArrowUp'].includes(code);
+    const confirm = code === 'Enter' || code === 'Space';
+    const direct = ['Digit1', 'Digit2', 'Digit3'].indexOf(code);
     const help = code === 'KeyH' || event.key === '?';
     const pause = code === 'Escape' || code === 'KeyP';
-    if (!confirm && !help && !pause && !['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'KeyR'].includes(code)) return;
+    if (!confirm && !help && !pause && direct < 0 && !['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'KeyR'].includes(code)) return;
     // Guard repeats before allowing native Enter/Space activation in the dialog.
     if (event.repeat) return event.preventDefault();
     if (code === 'Space') spaceArmed = true;
@@ -466,13 +460,16 @@ async function boot(): Promise<void> {
     if (help) return rulesModalOpen ? closeRulesModal() : openRulesModal();
     if (pause) return togglePause();
     if (confirm) {
-      if (state.phase === 'playing') fire();
-      else hud.primaryButton(state).click();
+      if (state.phase !== 'playing') hud.primaryButton(state).click();
       return;
     }
-    if (code === 'KeyR' && (state.phase === 'playing' || state.phase === 'failed')) return resetLevel();
+    if (code === 'KeyR') {
+      if (state.phase === 'failed') resetLevel();
+      return;
+    }
     if (state.phase !== 'playing') return;
-    shiftLane(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1);
+    if (direct >= 0) setLane(direct as LaneIndex);
+    else steerBy(code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1);
   });
   window.addEventListener('keyup', event => {
     if (event.code !== 'Space') return;
@@ -481,6 +478,7 @@ async function boot(): Promise<void> {
   });
 
   function pauseForSystem() {
+    if (state.phase === 'paused' && rulesModalOpen) systemPaused = true;
     if (state.phase !== 'playing') return;
     systemPaused = true;
     applyPause();
@@ -524,14 +522,10 @@ async function boot(): Promise<void> {
   });
   canvas.addEventListener('webglcontextlost', pauseForSystem);
   canvas.addEventListener('webglcontextrestored', () => { needsRender = true; });
-  window.addEventListener('resize', () => {
-    renderer.resize();
-    needsRender = true;
-  });
   syncBackgroundGuard();
 
   attachDebugBridge({
-    version: '2.0',
+    version: '3.0',
     save: {
       get: () => save.get(),
       meta: () => save.meta(),
@@ -546,13 +540,14 @@ async function boot(): Promise<void> {
       flush: () => save.flush(),
     },
     getState: () => sim.getState(),
-    getInteractiveTargets: () => hud.targets(state, renderer),
+    getInteractiveTargets: () => hud.targets(state),
     loadLevel, loadEndless, resetLevel, setLane, fire, setPaused, skipTutorial,
     openRulesModal, closeRulesModal,
     getAudioLog: () => audio.getAudioLog(),
     getHapticsLog: () => haptics.getLog(),
     getTelemetry: () => ({
       ...frames.read(), ...inputs, firstRewardSec, rulesModalOpen, manualPaused,
+      autoFireShots: state.shotsFired, tutorialSpotlight: { ...hud.tutorialSpotlight },
       systemPaused: systemPaused || isBackgrounded(), backgrounded: isBackgrounded(),
       autoMuted: isBackgrounded(), userMuted, hapticsEnabled: haptics.isEnabled(),
       storageAvailable: save.meta().adapter !== 'memory',
@@ -568,13 +563,12 @@ async function boot(): Promise<void> {
     if (!frozen || needsRender) {
       if (lastFrame) frames.record(now - lastFrame);
       lastFrame = now;
-      if (!frozen) sim.tick(dt);
+      if (!frozen) sim.step(dt);
       sync(frozen ? 0 : dt);
       needsRender = false;
     } else lastFrame = 0; // Paused RAF callbacks are not rendered frames.
     requestAnimationFrame(loop);
   }
-  sync();
   requestAnimationFrame(loop);
 }
 
