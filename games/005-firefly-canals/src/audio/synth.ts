@@ -9,6 +9,11 @@ export interface AudioLogEvent {
 
 const LOG_CAPACITY = 200;
 const OUTPUT_GAIN = 0.8;
+const CUE_TTL_MS = 2500;
+const CUE_PRIORITY: Record<string, number> = {
+  win: 3, win_crown: 3, dizzy: 3, charm_pick: 3,
+  marimba_add: 2, wind_chime_mul: 2, fog_sub: 2, whirlpool_div: 2,
+};
 
 function nowMs(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -34,18 +39,16 @@ class Instruments {
     this.output.connect(ctx.destination);
   }
 
+  stopAll(): void {
+    for (const source of this.playing) source.stop();
+    this.playing.clear();
+  }
+
   mute(muted: boolean): void {
-    const { ctx } = this;
     this.output.gain.value = muted ? 0 : OUTPUT_GAIN;
     if (muted) {
-      // Suspending freezes the audio clock. Drop pending notes to avoid a stale
-      // fanfare or click playing when the tab returns.
-      for (const source of this.playing) source.stop();
-      this.playing.clear();
-      void ctx.suspend().catch(() => {});
-    } else if (ctx.state !== 'running') {
-      // A browser may still require a new gesture. unlock() retries on input.
-      void ctx.resume().catch(() => {});
+      this.stopAll();
+      void this.ctx.suspend().catch(() => {});
     }
   }
 
@@ -128,8 +131,8 @@ class Instruments {
 }
 
 export class ProceduralAudio {
-  private prepared?: AudioContext;
   private instruments?: Instruments;
+  private pendingCue?: { timeMs: number; priority: number; run: () => void };
   private readonly log: AudioLogEvent[] = [];
   private nextLogIndex = 0;
   private lastSplashMs = -Infinity;
@@ -162,18 +165,12 @@ export class ProceduralAudio {
     }
   }
 
-  /** Device discovery can block the first crossing. Prepare a silent,
-   * disconnected context before play, leaving unlock to a real gesture. */
-  prepare(): void {
-    if (this.instruments || this.prepared) return;
-    this.prepared = this.createContext();
-    if (this.prepared) void this.prepared.suspend().catch(() => {});
-  }
-
   unlock(): void {
+    // Creating a context before the first trusted gesture also trips
+    // Chromium's autoplay policy. A touch press alone may not qualify.
+    if (typeof navigator !== 'undefined' && navigator.userActivation?.hasBeenActive === false) return;
     if (!this.instruments) {
-      const ctx = this.prepared ?? this.createContext();
-      this.prepared = undefined;
+      const ctx = this.createContext();
       if (!ctx) return;
       try {
         this.instruments = new Instruments(ctx);
@@ -188,12 +185,37 @@ export class ProceduralAudio {
       document.addEventListener('visibilitychange', this.onVisibility);
       this.autoMuted ||= document.hidden;
     }
-    this.instruments.mute(this.isMuted());
+    this.syncPlayback();
+  }
+
+  clearPending(): void {
+    this.pendingCue = undefined;
+    // NEXT can be pressed before the last scheduled notes of the fanfare.
+    this.instruments?.stopAll();
+  }
+
+  private flushPending(): void {
+    const cue = this.pendingCue;
+    if (!cue || this.instruments?.ctx.state !== 'running') return;
+    this.pendingCue = undefined;
+    if (!this.isMuted() && nowMs() - cue.timeMs <= CUE_TTL_MS) cue.run();
+  }
+
+  private syncPlayback(): void {
+    const muted = this.isMuted();
+    if (muted) this.pendingCue = undefined;
+    const s = this.instruments;
+    if (!s) return;
+    s.mute(muted);
+    if (muted) return;
+    if (s.ctx.state === 'running') this.flushPending();
+    else {
+      void s.ctx.resume().then(() => this.flushPending()).catch(() => {});
+    }
   }
 
   dispose(): void {
-    if (this.prepared) void this.prepared.close().catch(() => {});
-    this.prepared = undefined;
+    this.clearPending();
     if (!this.instruments) return;
     window.removeEventListener('blur', this.onBlur);
     window.removeEventListener('pagehide', this.onBlur);
@@ -207,7 +229,7 @@ export class ProceduralAudio {
   setUserMuted(muted: boolean): void {
     if (this.userMuted === muted) return;
     this.userMuted = muted;
-    this.instruments?.mute(this.isMuted());
+    this.syncPlayback();
   }
 
   toggleUserMuted(): boolean {
@@ -230,7 +252,7 @@ export class ProceduralAudio {
   setAutoMuted(muted: boolean): void {
     if (this.autoMuted === muted) return;
     this.autoMuted = muted;
-    this.instruments?.mute(this.isMuted());
+    this.syncPlayback();
   }
 
   getAudioLog(): ReadonlyArray<AudioLogEvent> {
@@ -245,17 +267,24 @@ export class ProceduralAudio {
 
   private playCue(sound: string, freqHz: number, combo: number,
                   schedule: (s: Instruments, now: number) => void): number | undefined {
-    const timeMs = Math.round(nowMs());
+    if (this.isMuted()) return;
+    const timeMs = nowMs();
     const s = this.instruments;
-    const muted = this.isMuted() || !s;
-    let start: number | undefined;
-    if (!muted) {
-      s.peakGain = 0;
-      start = s.ctx.currentTime;
-      schedule(s, start);
+    if (s?.ctx.state !== 'running') {
+      // Touch activation may only arrive on release. Keep the outcome of
+      // the stroke off the frozen audio clock until that gesture succeeds.
+      const priority = CUE_PRIORITY[sound] ?? 1;
+      const old = this.pendingCue;
+      if (!old || timeMs - old.timeMs > CUE_TTL_MS || priority >= old.priority) {
+        this.pendingCue = { timeMs, priority, run: () => this.playCue(sound, freqHz, combo, schedule) };
+      }
+      return;
     }
+    s.peakGain = 0;
+    const start = s.ctx.currentTime;
+    schedule(s, start);
     this.log[this.nextLogIndex] = {
-      timeMs, sound, freqHz: Math.round(freqHz), combo, gain: muted ? 0 : s.peakGain, muted,
+      timeMs: Math.round(timeMs), sound, freqHz: Math.round(freqHz), combo, gain: s.peakGain, muted: false,
     };
     this.nextLogIndex = (this.nextLogIndex + 1) % LOG_CAPACITY;
     return start;

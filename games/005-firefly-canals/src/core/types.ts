@@ -1,6 +1,7 @@
 export type GameStatus = 'playing' | 'won' | 'lost' | 'charm_select';
 export type OtterMood = 'idle' | 'speeding' | 'dizzy' | 'win';
 export type LossReason = 'none' | 'dead_end' | 'score_short';
+export type LevelTag = 'normal' | 'hard' | 'relief' | 'boss';
 
 export type BridgeKind =
   | 'add_coral'      // +2, +3, +4 (Coral Lantern Bridge)
@@ -54,9 +55,20 @@ export interface TreeDef {
   scale: number;
 }
 
+export interface ChapterDef {
+  id: number;
+  name: string;
+  subtitle: string;
+  startLevel: number;
+  endLevel: number;
+}
+
 export interface LevelDef {
-  level: number;        // 1..20
-  chapter: number;      // 1..7 (every 3 nights is a chapter milestone)
+  /** Replay completed saves from before the charm rebalance. */
+  legacyCharms?: boolean;
+  level: number;        // 1..40
+  chapter: number;      // 1..4
+  tag: LevelTag;
   title: string;        // Short playful title (not shown as long text, metadata/debug)
   baseScore: number;    // Starting bow-lantern brightness (e.g. 2 or 3)
   targetScore: number;  // Brightness needed to light up the village & win
@@ -91,6 +103,8 @@ export interface CharmDef {
 export interface CampaignCheckpoint {
   version: 1;
   level: number;
+  /** Absent from v1/v2 saves. Infer from the current Night and past wins. */
+  maxUnlockedLevel?: number;
   status: 'playing' | 'won' | 'charm_select';
   equippedCharms: CharmId[];
   charmChoices: CharmId[];
@@ -144,6 +158,7 @@ export interface InteractiveTarget {
   id: string;
   kind?: 'node' | 'edge' | 'ui_undo' | 'ui_reset' | 'ui_hint' | 'ui_rewind_hint' | 'ui_mute' |
     'ui_help' | 'ui_help_close' | 'ui_replay_tutorial' | 'ui_tutorial_skip' |
+    'ui_levels' | 'ui_levels_close' | 'ui_levels_resume' | 'ui_chapter' | 'ui_select_level' |
     'ui_haptics' | 'ui_next' | 'ui_retry_alt_dock' | 'charm_option' | 'charm_tag';
   label: string;
   x: number;
@@ -153,7 +168,12 @@ export interface InteractiveTarget {
 
 export interface CoreState {
   level: number;
+  chapter: number;
+  levelTag: LevelTag;
   maxLevels: number;
+  maxUnlockedLevel: number;
+  bestStarsByLevel: Record<number, number>;
+  crownedLevels: number[];
   status: GameStatus;
   lossReason: LossReason;
   otterMood: OtterMood;
@@ -170,6 +190,7 @@ export interface CoreState {
   startNodeId: string;
   /** Docks with at least one complete trail, regardless of its score. */
   validStartNodeIds: readonly string[];
+  startDockBestScore: number;
   alternateDockBestScore: number | null;
   alternateDockNodeId: string | null;
   /** The accepted offer stays fixed as the other docks' scores change. */

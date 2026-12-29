@@ -18,6 +18,7 @@ const PATTERNS: Record<HapticKind, number[]> = {
   fail: [40, 30, 40],
 };
 const MIN_GAP_MS = 55;
+const ACTIVATION_TTL_MS = 2500;
 
 function nowMs(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -25,10 +26,7 @@ function nowMs(): number {
 
 function vibrate(pattern: number[]): boolean {
   try {
-    // The debug bridge can sail before the first user gesture. Chromium
-    // rejects vibration until activation and reports it as a console error.
-    return typeof navigator !== 'undefined' && navigator.userActivation?.hasBeenActive !== false &&
-      typeof navigator.vibrate === 'function' && navigator.vibrate(pattern) === true;
+    return navigator.vibrate(pattern) === true;
   } catch {
     // An iframe may expose the API but deny its use.
     return false;
@@ -39,6 +37,7 @@ export class HapticsController {
   private enabled = true;
   private nextPulseMs = 0;
   private pendingPulse?: ReturnType<typeof setTimeout>;
+  private pendingActivation?: Omit<HapticEvent, 'supported'> & { priority: number };
   private readonly log: HapticEvent[] = [];
 
   constructor(private readonly isAutoMuted: () => boolean = () => false) {}
@@ -53,9 +52,23 @@ export class HapticsController {
   }
 
   stop(): void {
+    this.clearPending();
+  }
+
+  clearPending(): void {
     // Even vibrate(0) would interrupt the active waveform and break the gap.
+    this.pendingActivation = undefined;
     clearTimeout(this.pendingPulse);
     this.pendingPulse = undefined;
+  }
+
+  flushOnGesture(): void {
+    const pulse = this.pendingActivation;
+    if (!pulse || navigator.userActivation?.hasBeenActive === false) return;
+    this.pendingActivation = undefined;
+    if (nowMs() - pulse.timeMs <= ACTIVATION_TTL_MS) {
+      this.trigger(pulse.kind, pulse.pattern, pulse.reason, pulse.edgeId);
+    }
   }
 
   triggerCombo(strongCombo: boolean, edgeId?: string): void {
@@ -80,12 +93,20 @@ export class HapticsController {
 
   trigger(kind: HapticKind, pattern = PATTERNS[kind], reason?: string, edgeId?: string): void {
     if (!this.enabled || this.isAutoMuted()) return this.stop();
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    const now = nowMs();
+    const priority = kind === 'win' || kind === 'fail' || reason === 'charm_pick' ? 3 : kind === 'tap' ? 1 : 2;
+    if (navigator.userActivation?.hasBeenActive === false) {
+      const old = this.pendingActivation;
+      if (!old || now - old.timeMs > ACTIVATION_TTL_MS || priority >= old.priority) {
+        this.pendingActivation = { timeMs: now, priority, kind, pattern: [...pattern], reason, edgeId };
+      }
+      return;
+    }
     // A fast drag can reach the dock during the launch tap's quiet period.
     // Keep at most one deferred crossing. Outcomes and charm picks supersede it.
-    const priority = kind === 'win' || kind === 'fail' || reason === 'charm_pick';
-    if (priority) this.stop();
+    if (priority === 3) this.stop();
     else if (this.pendingPulse !== undefined) return;
-    const now = nowMs();
     if (now < this.nextPulseMs) {
       if (kind !== 'tap') {
         this.pendingPulse = setTimeout(() => {

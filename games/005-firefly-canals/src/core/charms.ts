@@ -1,7 +1,8 @@
 import type { BridgeDef, CharmDef, CharmId, ScoreBeat } from './types';
 
 export const MAX_CHARMS = 4;
-export const CHARMS: Record<CharmId, CharmDef> = {
+// A restored victory still displays the rules that earned its score.
+export const LEGACY_CHARMS: Record<CharmId, CharmDef> = {
   golden_oar: {
     id: 'golden_oar', name: 'Golden Oar', badge: '1st +2',
     example: 'ANY 1ST BRIDGE: +2',
@@ -34,6 +35,39 @@ export const CHARMS: Record<CharmId, CharmDef> = {
   },
 };
 
+export const CHARMS: Record<CharmId, CharmDef> = {
+  golden_oar: {
+    ...LEGACY_CHARMS.golden_oar, badge: '1st +1',
+    example: 'ANY 1ST BRIDGE: +1',
+    shortEffect: '+1 after the first bridge',
+  },
+  echo_bell: {
+    ...LEGACY_CHARMS.echo_bell, badge: '4th 2×',
+    example: '4TH ONLY: ×3→×3×3',
+    shortEffect: 'Repeat only the fourth bridge',
+  },
+  firefly_jar: {
+    ...LEGACY_CHARMS.firefly_jar, badge: 'PRE × +1',
+    example: 'BEFORE 1ST ×: +4→+5',
+    shortEffect: '+1 per + bridge before the first ×',
+  },
+  rainbow_lantern: {
+    ...LEGACY_CHARMS.rainbow_lantern, badge: '★ +1/+2',
+    example: '2→3 START · +2 END',
+    shortEffect: '+1 at launch, +2 at the finish',
+  },
+  twin_windmill: {
+    ...LEGACY_CHARMS.twin_windmill, badge: '5+ ×+1',
+    example: '1ST × ON STEP 5+: ×2→×3',
+    shortEffect: 'Raise the first × by 1 if saved until step 5 or later',
+  },
+  clover_compass: {
+    ...LEGACY_CHARMS.clover_compass, badge: '++ → +1',
+    example: 'EACH ++: +1 (+++ = +2)',
+    shortEffect: '+1 for consecutive additions',
+  },
+};
+
 export function rollCharmChoices(equipped: CharmId[], seed: number): CharmId[] {
   const pool = Object.values(CHARMS).map(c => c.id).filter(id => !equipped.includes(id));
   // Shuffle a fresh pool so retrying a milestone always deals the same choices.
@@ -45,8 +79,12 @@ export function rollCharmChoices(equipped: CharmId[], seed: number): CharmId[] {
   return pool.slice(0, 3);
 }
 
-export function initialScore(baseScore: number, charms: CharmId[]): number {
-  return baseScore + (charms.includes('rainbow_lantern') ? 2 : 0);
+export function initialScore(baseScore: number, charms: CharmId[], legacyCharms = false): number {
+  return charms.includes('rainbow_lantern') ? baseScore + (legacyCharms ? 2 : 1) : baseScore;
+}
+
+export function twinArmed(stepIndex: number, hasMultiplied: boolean, legacyCharms = false): boolean {
+  return !hasMultiplied && (legacyCharms || stepIndex >= 4);
 }
 
 interface BridgeStep {
@@ -56,12 +94,13 @@ interface BridgeStep {
   stepIndex: number;
   totalEdges: number;
   charms: CharmId[];
+  legacyCharms?: boolean;
   hasMultiplied: boolean;
   previousWasAdd: boolean;
 }
 
 export function evaluateBridgeStep({
-  bridge, scoreBefore, stepIndex, totalEdges, charms, hasMultiplied, previousWasAdd,
+  bridge, scoreBefore, stepIndex, totalEdges, charms, hasMultiplied, previousWasAdd, legacyCharms = false,
 }: BridgeStep) {
   const triggeredCharms: CharmId[] = [];
   const breakdown: ScoreBeat[] = [];
@@ -78,10 +117,11 @@ export function evaluateBridgeStep({
   }
 
   // Echo repeats the resolved operation. Bonuses for crossing a bridge apply once.
-  const twin = bridge.op === 'mul' && !hasMultiplied && charms.includes('twin_windmill');
+  const twin = bridge.op === 'mul' && charms.includes('twin_windmill') &&
+    twinArmed(stepIndex, hasMultiplied, legacyCharms);
   const value = bridge.value + (twin ? 1 : 0);
   const label = twin ? `×${value}` : bridge.label;
-  const echo = ordinal % 4 === 0 && charms.includes('echo_bell');
+  const echo = (legacyCharms ? ordinal % 4 === 0 : ordinal === 4) && charms.includes('echo_bell');
   for (let i = 0; i < (echo ? 2 : 1); i++) {
     switch (bridge.op) {
       case 'add': scoreAfter += value; break;
@@ -91,12 +131,12 @@ export function evaluateBridgeStep({
     }
     record(label, i === 1 ? 'echo_bell' : twin ? 'twin_windmill' : undefined);
   }
-  if (ordinal === 1) bonus('golden_oar', 2);
+  if (ordinal === 1) bonus('golden_oar', legacyCharms ? 2 : 1);
   if (bridge.op === 'add') {
-    bonus('firefly_jar', 1);
-    if (previousWasAdd) bonus('clover_compass', 3);
+    if (legacyCharms || !hasMultiplied) bonus('firefly_jar', 1);
+    if (previousWasAdd) bonus('clover_compass', legacyCharms ? 3 : 1);
   }
-  if (ordinal === totalEdges) bonus('rainbow_lantern', 3);
+  if (ordinal === totalEdges) bonus('rainbow_lantern', legacyCharms ? 3 : 2);
   const deltaLabel = breakdown.map(beat => beat.label).join('');
   return { scoreAfter, deltaLabel, triggeredCharms, breakdown };
 }

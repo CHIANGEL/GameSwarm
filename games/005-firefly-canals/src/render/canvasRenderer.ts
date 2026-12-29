@@ -1,8 +1,9 @@
-import { MAX_CHARMS } from '../core/charms';
+import { CHAPTERS } from '../core/levels';
+import { MAX_CHARMS, twinArmed } from '../core/charms';
 import type { GameSimulation } from '../core/simulation';
 import { destination, solveFromCurrentState } from '../core/solver';
 import type {
-  BridgeDef, CanalEdge, CharmId, CoreState, InteractiveTarget, JunctionPreview, LevelDef, Point2D as Point,
+  BridgeDef, CanalEdge, CharmId, CoreState, InteractiveTarget, JunctionPreview, LevelDef, LevelTag, Point2D as Point,
 } from '../core/types';
 import type { OptimalRoute } from '../debug/debugBridge';
 import type { Tutorial } from '../tutorial';
@@ -56,10 +57,12 @@ function crownGoal(s: State) {
   return s.isMasterDock ? s.score : s.masteryTargetScore;
 }
 
-function bridgeLabel(s: State, bridge: BridgeDef) {
-  const armed = bridge.kind === 'mul_windmill' && s.equippedCharms.includes('twin_windmill') &&
-    !s.steps.some(step => step.triggeredCharms.includes('twin_windmill'));
-  return armed ? '×3' : bridge.label;
+function bridgeLabel(sim: GameSimulation, bridge: BridgeDef) {
+  const s = sim.getState();
+  if (bridge.op !== 'mul' || !s.equippedCharms.includes('twin_windmill')) return bridge.label;
+  const { edges, legacyCharms } = sim.getCurrentLevel();
+  const multiplied = edges.some(e => e.bridge.op === 'mul' && s.visitedEdgeIds.includes(e.id));
+  return twinArmed(s.moves, multiplied, legacyCharms) ? '×' + (bridge.value + 1) : bridge.label;
 }
 
 function paint(c: Ctx, path: Path2D, fill: string | CanvasGradient | null, width = 0, ink: string = P.ink) {
@@ -269,20 +272,30 @@ function sceneryRandom(seed: number) {
   };
 }
 
+// Sky, horizon and open water are cached with the board. Keep the
+// playable canals and bridge swatches identical across all four chapters.
+const twilightColors = [
+  [P.skyTop, '#6964B5', '#F5A3AC', '#5369C6', '#2847A0', P.canalDeep],
+  ['#102D72', '#1774A4', '#69EADC', '#288EC2', '#0D607F', '#143675'],
+  ['#19144F', '#483980', '#BD94FF', '#574DAD', '#373278', '#211E5E'],
+  ['#411B74', '#9955B0', '#FFBE5F', '#8C569D', '#54378C', '#312464'],
+];
+
 function twilight(c: Ctx, b: Board) {
   const { width: w, height: h, boardRect: rect, unit: u } = b;
   const horizon = rect.y + rect.h * 0.19;
   const rng = sceneryRandom(117);
   const sky = c.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, P.skyTop);
-  sky.addColorStop(horizon / h * 0.7, '#6964B5');
-  sky.addColorStop(horizon / h, '#F5A3AC');
-  sky.addColorStop(horizon / h + 0.002, '#5369C6');
-  sky.addColorStop(0.64, '#2847A0');
-  sky.addColorStop(1, P.canalDeep);
+  const chapter = b.level.chapter;
+  const colors = twilightColors[chapter - 1];
+  const stops = [0, horizon / h * 0.7, horizon / h, horizon / h + 0.002, 0.64, 1];
+  stops.forEach((stop, i) => sky.addColorStop(stop, colors[i]));
   c.fillStyle = sky;
   c.fillRect(0, 0, w, h);
 
+  if (chapter === 4) {
+    for (const side of [0.13, 0.87]) halo(c, w * side, horizon, horizon, '#FFB13FD9');
+  }
   const moon = { x: w * (b.compact ? 0.77 : 0.8), y: horizon * 0.45 };
   halo(c, moon.x, moon.y, 104 * u, '#FFE4B56A');
   c.save();
@@ -317,9 +330,10 @@ function twilight(c: Ctx, b: Board) {
     }
     c.restore();
   }
+  const sheen = ['#97DAFF32', '#88FFF78C', '#ABA3FF59', '#FFC47666'][chapter - 1];
   for (let i = 0; i < 230; i++) {
     const x = rng() * w, y = horizon + rng() * (h - horizon);
-    oval(c, x, y, (4 + rng() * 22) * u, (0.5 + rng() * 1.2) * u, i % 4 ? '#97DAFF32' : '#19266949');
+    oval(c, x, y, (4 + rng() * 22) * u, (0.5 + rng() * 1.2) * u, i % 4 ? sheen : '#19266949');
   }
   for (let i = 0; i < 35; i++) {
     const y = rng();
@@ -379,9 +393,10 @@ function meadow(c: Ctx, b: Board, level: LevelDef) {
   c.save();
   c.clip(path);
   const grass = c.createLinearGradient(0, rect.y, 0, rect.y + rect.h);
-  grass.addColorStop(0, '#70DC75C9');
+  const light = ['#70DC75C9', '#42DED8DF', '#83A7F6DF', '#FFCC56DA'][level.chapter - 1];
+  grass.addColorStop(0, light);
   grass.addColorStop(0.55, '#4ADE8080');
-  grass.addColorStop(1, '#217E7DA1');
+  grass.addColorStop(1, ['#217E7DA1', '#097B9AC4', '#3F56B7C6', '#87519FB9'][level.chapter - 1]);
   c.fillStyle = grass;
   c.fillRect(rect.x, rect.y, rect.w, rect.h);
   for (let i = 0; i < 48; i++) {
@@ -744,7 +759,8 @@ function drawCharmCard(c: Ctx, b: Board, tag: Control) {
   box(c, x, y, w - 13 * u, h - 13 * u, 12 * u, '#FFE7A7', 2 * u, P.woodMid);
   box(c, x, y - 15 * u, w - 17 * u, 34 * u, 10 * u, P.cream);
   // Keep a short bonus with its rule, and a worked equation together.
-  const split = tag.label.includes(': +') ? tag.label.indexOf(' (') : tag.label.indexOf(':') + 1;
+  const split = tag.label.includes(': +') && tag.label.includes(' (')
+    ? tag.label.indexOf(' (') : tag.label.indexOf(':') + 1;
   const [rule, example] = split ? [tag.label.slice(0, split), tag.label.slice(split).trim()] : tag.label.split(' · ');
   drawVectorText(c, rule, x, y - 15 * u, 21 * u, P.fireflyGold, w - 32 * u);
   drawVectorText(c, example, x, y + 16 * u, 23 * u, '#FFFFFF', w - 32 * u);
@@ -758,12 +774,13 @@ function coachLayout(b: Board, cue: NonNullable<ReturnType<Tutorial['cue']>>) {
   const { compact, width, ui } = b;
   // Keep the short landscape band above the high bridge on Twin Sails.
   const tight = compact && b.level.level === 3 && b.signs[0].y - b.signs[0].h / 2 < 144 * ui;
-  const h = (tight ? 28 : compact ? 42 : 34) * ui;
+  const lines = compact && !tight && !cue.step ? cue.text.replace(': ', ':\n').split(/ · |\n| (?=HURTS)/) : [cue.text];
+  const h = (tight ? 28 : lines.length > 1 ? 54 : compact ? 42 : 34) * ui;
   const inset = !compact && width < 906 * ui ? 122 : 9;
   const w = Math.min(width - inset * 2 * ui, vectorTextWidth(cue.text, 18 * ui) + 102 * ui);
-  const x = width / 2, y = (tight ? 101 : compact ? 114 : 81) * ui;
+  const x = width / 2, y = (tight ? 101 : lines.length > 1 ? 119 : compact ? 114 : 81) * ui;
   const skip = control('ui_tutorial_skip', 'SKIP', x + w / 2 - 35 * ui, y, h / 2, 66 * ui);
-  return { ...cue, x, y, w, h, skip };
+  return { ...cue, x, y, w, h, skip, lines };
 }
 
 type Coach = ReturnType<typeof coachLayout>;
@@ -774,14 +791,18 @@ function drawCoach(c: Ctx, b: Board, coach: Coach, hover?: string) {
   box(c, x, y + 3 * u, w, h, h / 2, '#171C4299');
   box(c, x, y, w, h, h / 2, P.fireflyGold, 3 * u);
   box(c, x, y, w - 6 * u, h - 6 * u, h / 2, '#30346E');
-  const split = text.indexOf('·');
   const size = (b.compact ? 16 : 18) * u;
   const left = x - w / 2 + 13 * u;
   const room = w - 89 * u;
-  const label = coach.step && !coach.back ? text.slice(0, split + 1) : '';
-  const prefix = label ? Math.min(vectorTextWidth(label, size), room * 0.26) : 0;
-  if (label) drawVectorText(c, label, left + prefix / 2, y, size, P.fireflyGold, prefix);
-  drawVectorText(c, text.slice(label.length), left + (room + prefix) / 2, y, size, '#FFFFFF', room - prefix);
+  if (coach.lines.length > 1) {
+    coach.lines.forEach((line, i) => drawVectorText(c, line, left + room / 2, y + (i ? 10 : -10) * u,
+      17 * u, i ? '#FFFFFF' : P.fireflyGold, room));
+  } else {
+    const label = coach.step && !coach.back ? text.slice(0, text.indexOf('·') + 1) : '';
+    const prefix = label ? Math.min(vectorTextWidth(label, size), room * 0.26) : 0;
+    if (label) drawVectorText(c, label, left + prefix / 2, y, size, P.fireflyGold, prefix);
+    drawVectorText(c, text.slice(label.length), left + (room + prefix) / 2, y, size, '#FFFFFF', room - prefix);
+  }
   box(c, skip.x, y, 60 * u, h - 2 * inset, h / 2, hover === skip.id ? '#FFFFFF' : '#FFE495');
   drawVectorText(c, 'SKIP', skip.x, y, 15 * u, P.ink, 46 * u, false);
 }
@@ -860,29 +881,38 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
   const right = w - r - (compact ? 13 : 21) * ui;
   const buttonY = h - 40 * ui;
   const side = !compact && w >= 906 * ui;
-  const tuck = state.totalCrowns > 0 && !side;
+  const special = state.levelTag !== 'normal';
+  const underNight = !side && (bridgesLeft(state) > 0 || overdrive(state));
+  const splitRow = !side && special && (!compact || underNight);
+  const tuck = !side && (state.totalCrowns > 0 || splitRow);
   const topY = (tuck ? 31 : 41) * ui, topR = side ? r : 18.5 * ui;
   const topRight = side ? right : w - topR - 10 * ui;
   const spacing = topR * (side ? 2.42 : 2.3);
   const help = control('ui_help', 'HOW TO PLAY', topRight - spacing * 2, topY, topR);
   const counter = !state.totalCrowns ? undefined : {
-    x: tuck ? topRight - spacing : w / 2 + 167 * ui, y: (tuck ? 72 : 41) * ui,
-    w: (tuck ? 69 : 84) * ui, h: (tuck ? 22 : 37) * ui,
+    x: splitRow ? w - 38 * ui : tuck ? topRight - spacing : w / 2 + 167 * ui, y: (tuck ? 72 : 41) * ui,
+    w: (splitRow ? 57 : tuck ? 69 : 84) * ui, h: (tuck ? 22 : 37) * ui,
   };
   const target = crownGoal(state) ?? state.targetScore;
   const scoreW = (compact ? (target >= 100 ? 143 : 125) : 174) * ui;
-  const underNight = !side && bridgesLeft(state) > 0;
-  const stacked = underNight && overdrive(state);
+  const stacked = underNight && bridgesLeft(state) > 0 && overdrive(state);
   const cue = tutorial.cue(state);
   const coach = cue && coachLayout(b, cue);
   const raised = !compact && coach;
   const gap = help.x - topR - (9 * ui + scoreW);
+  // When score multipliers fill the center stack, the badge shares
+  // the row under the sound controls with the career crown counter.
+  const below = special && !splitRow && (!side || (w < 1060 * ui && !coach));
   const night = {
     x: compact ? 9 * ui + scoreW + gap / 2 : w / 2,
-    y: (stacked ? 15 : underNight ? 26 : raised ? 31 : 41) * ui,
+    y: (stacked ? 15 : underNight || below ? 26 : raised ? 31 : 41) * ui,
     w: compact ? Math.min(gap - 14 * ui, 116 * ui) : 216 * ui,
-    h: (stacked ? 23 : underNight ? 36 : compact ? 39 : raised ? 44 : 50) * ui,
+    h: (stacked ? 23 : underNight || below ? 42 : compact ? 49 : raised ? 44 : 50) * ui,
   };
+  const specialPos = splitRow ? { x: w - (counter ? 104 : 71) * ui, y: 72 * ui, scale: counter ? 0.78 : 0.9 }
+    : below ? { x: night.x, y: 66 * ui, scale: 0.92 }
+    : { x: night.x - 164 * ui, y: night.y, scale: 1.08 };
+  const levelsButton = control('ui_levels', 'SELECT NIGHT', night.x, night.y, night.h / 2, night.w);
   const hud = [
     control('ui_hint', 'Hint', right, buttonY, r),
     control('ui_undo', 'Undo', right - r * 2.42, buttonY, r),
@@ -899,6 +929,7 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
   const rewind = state.hintMode === 'rewind' ? control('ui_rewind_hint',
     state.hintRewindCount === state.moves ? 'RESTART' : 'REWIND -' + state.hintRewindCount,
     w / 2, top + 22 * ui, 21 * ui, 165 * ui) : undefined;
+  const tipLines = state.status === 'lost' ? strategyTip(b, state).split(/ · | (?=TO CROSS ALL)/) : [];
   const modal: Control[] = [];
   const dockBadge = state.status === 'won' && state.starsEarned === 3 &&
     (state.isMasterDock || state.alternateDockBestScore !== null);
@@ -927,18 +958,19 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
     }
   } else if (state.status === 'lost') {
     panel.w = (compact ? 364 : 466) * ui;
-    panel.h = 152 * ui;
+    panel.h = (tipLines.length > 1 ? 178 : 152) * ui;
     // A closed circuit often ends on the lowest dock. Give the captain
     // the opposite half of the board, clear of both the tip and buttons.
     const lowDock = b.nodes[state.currentNodeId].y > h / 2;
-    panel.y = lowDock ? top + (compact ? 82 : 105) * ui : bottom - 92 * ui;
+    panel.y = lowDock ? top + panel.h / 2 + (compact ? 7 : 27) * ui : bottom - panel.h / 2 - 15 * ui;
+    const actionsY = panel.y + panel.h / 2 - 44 * ui;
     modal.push(
-      control('ui_undo', 'UNDO', panel.x - 84 * ui, panel.y + 32 * ui, 22 * ui, 138 * ui),
-      control('ui_reset', 'RETRY', panel.x + 74 * ui, panel.y + 32 * ui, 23 * ui, 160 * ui),
+      control('ui_undo', 'UNDO', panel.x - 84 * ui, actionsY, 22 * ui, 138 * ui),
+      control('ui_reset', 'RETRY', panel.x + 74 * ui, actionsY, 23 * ui, 160 * ui),
     );
   }
   return { hud, help, coach, rules: rulesLayout(b), tags, charms, choices, rewind, modal, panel, dockBadge,
-    counter, night, scoreW, side, stacked };
+    counter, night, levelsButton, specialPos, tipLines, scoreW, side, stacked };
 }
 
 const playArrow = new Path2D('M-6 -8Q-6 -10 -4 -9L8 -1Q10 0 8 1L-4 9Q-6 10 -6 8Z');
@@ -951,7 +983,7 @@ function glossyButton(c: Ctx, item: Control, hovered: boolean, time = 0) {
   const ui = item.h / DOCK_BADGE_HEIGHT;
   const h = challenge ? 32 * ui : item.h;
   const [shade, face, light] = challenge ? ['#BC5819', '#FFB526', '#FFEB86']
-    : id === 'ui_next' || id === 'ui_help_close' ? ['#0C865B', '#24CA7D', '#77F399']
+    : id === 'ui_next' || id === 'ui_help_close' || id === 'ui_levels_resume' ? ['#0C865B', '#24CA7D', '#77F399']
     : id === 'ui_undo' || id === 'ui_rewind_hint' ? ['#6B33AC', '#AE63EF', '#DA95FF'] : ['#2052C4', '#388DEE', '#74D4FF'];
   c.save();
   c.translate(x, y);
@@ -990,11 +1022,133 @@ function glossyButton(c: Ctx, item: Control, hovered: boolean, time = 0) {
   c.restore();
 }
 
+const chapters = ['MEADOW', 'RAPIDS', 'STARLIGHT', 'FESTIVAL'];
+const badges = {
+  hard: { text: 'HARD', color: '#EF4444' },
+  boss: { text: 'BOSS', color: '#9333EA' },
+  relief: { text: 'BONUS', color: '#10B981' },
+};
+
+function specialBadge(c: Ctx, tag: LevelTag, x: number, y: number, u: number) {
+  if (tag === 'normal') return;
+  const { text, color } = badges[tag];
+  const w = (tag === 'relief' ? 81 : 70) * u;
+  box(c, x, y + u, w + 3 * u, 25 * u, 13 * u, P.ink, 2 * u);
+  box(c, x, y, w, 22 * u, 11 * u, color, 2.5 * u, P.fireflyGold);
+  drawVectorText(c, text, x, y, 16 * u, '#FFFFFF', w - 8 * u);
+}
+
+function levelsLayout(b: Board, s: State, chapter: number, levels: readonly LevelDef[]) {
+  const { width, height } = b;
+  const tall = height > width * 1.15;
+  const u = Math.min(width / (tall ? 390 : 880), height / (tall ? 766 : 580), 1.25);
+  const w = (tall ? 366 : 842) * u, h = (tall ? 728 : 536) * u;
+  const x = width / 2, y = height / 2, top = y - h / 2;
+  const close = control('ui_levels_close', '×', x + w / 2 - 36 * u, top + 38 * u, 24 * u);
+  const resume = control('ui_levels_resume', 'RESUME', x, top + h - 44 * u, 24 * u, 216 * u);
+  const tabStep = (w - (tall ? 24 : 36) * u) / chapters.length;
+  const tabs = CHAPTERS.map(({ id, startLevel, endLevel }, i) => {
+    let stars = 0;
+    for (let n = startLevel; n <= endLevel; n++) stars += s.bestStarsByLevel[n] ?? 0;
+    const title = 'CH ' + id + ' · ' + chapters[i];
+    return { ...control('ui_chapter', title, x + (i - 1.5) * tabStep, top + 106 * u,
+      29 * u, tabStep - (tall ? 7 : 12) * u), id: 'ui_chapter:' + id, stars };
+  });
+  const cols = tall ? 2 : 5;
+  const step = (w - (tall ? 32 : 48) * u) / cols;
+  const row = (tall ? 91 : 142) * u;
+  const firstY = top + (tall ? 234 : 226) * u;
+  const tiles = levels.filter(def => def.chapter === chapter).map(({ level, tag }, i) => {
+    const locked = level > s.maxUnlockedLevel;
+    const label = 'Night ' + level + (tag === 'normal' ? '' : ' ' + badges[tag].text) + (locked ? ' locked' : '');
+    const tx = x + (i % cols - (cols - 1) / 2) * step;
+    const ty = firstY + Math.floor(i / cols) * row;
+    return { ...control('ui_select_level', label, tx, ty, row / 2 - (tall ? 8 : 10) * u, step - 14 * u),
+      id: 'ui_select_level:' + level, level, tag, locked };
+  });
+  const targets = [close, ...tabs, ...tiles, resume];
+  return { chapter, panel: { x, y, w, h }, tall, u, tabs, tiles, resume, close, targets };
+}
+
+function littleStar(c: Ctx, x: number, y: number, size: number, lit = true) {
+  c.save();
+  c.translate(x, y);
+  c.scale(size / 42, size / 42);
+  paint(c, star, lit ? '#FFBF29' : '#7584A4', 4);
+  if (lit) paint(c, starShine, '#FFF5B3');
+  c.restore();
+}
+
+function littleCrown(c: Ctx, x: number, y: number, u: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(u, u);
+  c.translate(39, 3);
+  paint(c, crownIcon, P.fireflyGold, 2.2);
+  twinkle(c, -45, -6, 3.5, '#FFFFFF');
+  c.restore();
+}
+
+const shackle = new Path2D('M-7 0V-5A7 7 0 0 1 7 -5V0');
+function tileLock(c: Ctx, x: number, y: number, u: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(u, u);
+  paint(c, shackle, null, 8);
+  paint(c, shackle, null, 3.5, '#EFF7FF');
+  box(c, 0, 5, 23, 17, 4, '#C9D7EA', 2.8);
+  oval(c, 0, 4, 2.6, 2.6, P.ink);
+  box(c, 0, 6, 3, 6, 1, P.ink);
+  c.restore();
+}
+
+function drawLevels(c: Ctx, b: Board, s: State, layout: ReturnType<typeof levelsLayout>, hover?: string) {
+  const { panel: { x, y }, tall, u, tabs, tiles, close, resume, chapter } = layout;
+  drawPanel(c, b, layout, 'SELECT NIGHT', hover);
+  const statsX = tall ? x + 79 * u : x - 266 * u, statsY = tall ? y - 202 * u : close.y;
+  const stars = tabs.reduce((sum, tab) => sum + tab.stars, 0);
+  box(c, statsX, statsY, 174 * u, 32 * u, 16 * u, '#333674', 2.5 * u);
+  littleStar(c, statsX - 69 * u, statsY, 20 * u);
+  drawVectorText(c, stars + '/120', statsX - 23 * u, statsY, 17 * u, '#FFFFFF', 67 * u);
+  littleCrown(c, statsX + 32 * u, statsY, u);
+  drawVectorText(c, String(s.totalCrowns), statsX + 61 * u, statsY, 18 * u, '#FFF49A');
+  if (tall) drawVectorText(c, chapters[chapter - 1], x - 90 * u, statsY, 20 * u, P.ink, 140 * u, false);
+
+  tabs.forEach(({ id, x, y, w, label, stars }, i) => {
+    const active = i + 1 === chapter;
+    box(c, x, y + 3 * u, w!, 56 * u, 15 * u, active ? '#C26726' : '#463A82', 3 * u);
+    box(c, x, y - 2 * u, w!, 54 * u, 15 * u, active ? P.fireflyGold : hover === id ? '#807ADD' : '#5456A6', 3 * u);
+    drawVectorText(c, tall ? 'CH ' + (i + 1) : label, x, y - 12 * u, (tall ? 16 : 18) * u, '#FFF', w! - 16 * u);
+    littleStar(c, x - 20 * u, y + 10 * u, 15 * u);
+    drawVectorText(c, stars + '/30', x + 9 * u, y + 10 * u, 14 * u, active ? P.ink : '#FFF', 38 * u, false);
+  });
+  const bg = ['#85E7B9', '#8BDAFF', '#C9B7FF', '#FFBC96'][chapter - 1];
+  for (const tile of tiles) {
+    const { id, x, y, level, tag, locked } = tile;
+    const w = tile.w!, h = tile.h!, active = s.level === level;
+    const r = 18 * u;
+    if (active) box(c, x, y, w + 10 * u, h + 9 * u, r + 5 * u, P.fireflyGold, 2.5 * u, '#BF641F');
+    box(c, x, y + 2 * u, w, h, r, locked ? '#687597' : '#256699', 3 * u);
+    box(c, x, y - 2 * u, w, h - 3 * u, r, locked ? '#AEBBD2' : hover === id ? '#FFF3A5' : bg, 3 * u);
+    const cy = y - (tall ? 2 : 5) * u;
+    drawVectorText(c, String(level), x, cy, (tall ? 27 : 41) * u, locked ? '#D7E1F2' : '#FFFFFF');
+    if (locked) tileLock(c, x - 48 * u, cy, u);
+    if (s.crownedLevels.includes(level)) littleCrown(c, x + 48 * u, cy, 1.25 * u);
+    for (let i = 0; i < 3; i++) {
+      const size = (tall ? 14 : 21) * u;
+      littleStar(c, x + (i - 1) * size * 1.3, y + (tall ? 22 : 35) * u, size, i < (s.bestStarsByLevel[level] ?? 0));
+    }
+    specialBadge(c, tag, x, y - h / 2 + (tall ? 6 : 10) * u, u * (tall ? 0.87 : 1));
+  }
+  glossyButton(c, resume, hover === resume.id);
+}
+
 function rulesLayout(b: Board) {
   const { width, height } = b;
   const tall = width < height * 0.92;
   const u = Math.min(width / (tall ? 390 : 810), height / (tall ? 686 : 652), 1.25);
-  const w = (tall ? 366 : 776) * u, h = (tall ? 650 : 610) * u;
+  const w = (tall ? 366 : 776) * u;
+  const h = tall ? Math.min(714 * u, height - 36 * u) : 610 * u;
   const x = width / 2, y = height / 2;
   const top = y - h / 2, bottom = y + h / 2;
   const gap = (tall ? 10 : 16) * u;
@@ -1015,28 +1169,37 @@ function rulesLayout(b: Board) {
   return { panel: { x, y, w, h }, u, tall, cards, close, replay, resume };
 }
 
+// Keep each instruction together. A newline marks the preferred phone break.
 const rules = [
   { title: 'SILKY 1:1 DRAG', color: '#B5E8FF',
-    lines: ['DRAG OTTER ALONG CANALS', 'DRAG BACK = UNDO', 'TAP = QUICK SAIL'] },
+    lines: ['DRAG OTTER\nALONG CANALS', 'DRAG BACK = UNDO', 'TAP = QUICK SAIL'] },
   { title: 'SCORE TO UNLOCK', color: '#FFDF9D',
-    lines: ['CROSS EVERY BRIDGE', 'BEAT LOCK GOAL TO UNLOCK', 'SAVE × FOR LAST'] },
+    lines: ['CROSS\nEVERY BRIDGE', 'BEAT LOCK GOAL\nTO UNLOCK', '40 NIGHTS · 4 CHAPTERS'] },
   { title: '4 MATH BRIDGES', color: '#D6D8FF',
-    lines: ['+ ADD  - FOG  × MUL  ÷ DIV', 'TAKE - & ÷ EARLY', 'FLOOR DIVIDE (5÷2=2)'] },
-  { title: 'DOCKS, CHARMS & CROWNS', color: '#AFF1CF',
-    lines: ['ANY ⚓ DOCK CAN START', 'PICK CHARMS EVERY 3 NIGHTS', 'CHASE MASTER CROWNS'] },
+    lines: ['+ ADD  - FOG \n× MUL  ÷ DIV', 'TAKE ÷ EARLY ·\nSAVE - AFTER ×', 'FLOOR DIVIDE\n(5÷2=2)'] },
+  { title: 'DOCKS & CHARMS', color: '#AFF1CF',
+    lines: ['TAP ⚓ OR HOLD\nDOCK TO START', 'UP TO 4 CHARMS · CHASE 👑', 'TAP NIGHT BAR\nFOR LEVEL MAP'] },
 ];
 
 function strategyTip(b: Board, state: State) {
+  if (state.lossReason === 'dead_end') return 'TIP: DEAD END! UNDO TO A FORK TO CROSS ALL BRIDGES!';
+  if (state.lossReason === 'score_short' && state.startDockBestScore < state.targetScore) {
+    return 'TIP: THIS DOCK MAXES BELOW GOAL · TRY ANOTHER DOCK!';
+  }
   const ops = state.steps.map(step => b.curves[step.edgeId].edge.bridge.op);
   if (ops.some((op, i) => op === 'div' && (i >= state.totalEdges / 2 || ops.slice(0, i).includes('mul')))) {
     return 'TIP: TAKE ÷ EARLY WHILE SCORE IS LOW!';
   }
-  if (ops.some((op, i) => op === 'sub' && ops[i + 1] === 'mul')) return 'TIP: MULTIPLY BEFORE FOG (-N)!';
-  return 'TIP: SAVE × FOR LAST TO BEAT THE GOAL!';
+  if (state.steps.some((step, i) => ops[i] === 'sub' && ops.slice(i + 1).includes('mul') &&
+      step.scoreBefore >= b.curves[step.edgeId].edge.bridge.value)) {
+    return 'TIP: STACK + & × BEFORE FOG (-N)!';
+  }
+  return 'TIP: BUILD + BEFORE × TO BEAT THE GOAL!';
 }
 
-function drawRules(c: Ctx, b: Board, layout: ReturnType<typeof rulesLayout>, hover?: string) {
-  const { panel: { x, y, w, h }, u, tall, cards, close, replay, resume } = layout;
+function drawPanel(c: Ctx, b: Board, layout: { panel: Box; u: number; tall: boolean; close: Control },
+                   title: string, hover?: string) {
+  const { panel: { x, y, w, h }, u, tall, close } = layout;
   c.fillStyle = 'rgba(14, 21, 52, 0.72)';
   c.fillRect(0, 0, b.width, b.height);
   box(c, x, y + 8 * u, w, h, 32 * u, '#A85832', 5 * u);
@@ -1044,30 +1207,36 @@ function drawRules(c: Ctx, b: Board, layout: ReturnType<typeof rulesLayout>, hov
   const titleW = (tall ? 226 : 334) * u;
   box(c, x, close.y + 3 * u, titleW, 46 * u, 23 * u, '#BD5D28', 3 * u);
   box(c, x, close.y - 2 * u, titleW, 45 * u, 23 * u, P.fireflyGold, 3 * u);
-  drawVectorText(c, 'HOW TO PLAY', x, close.y - u, (tall ? 25 : 32) * u, P.cream, titleW - 30 * u);
+  drawVectorText(c, title, x, close.y - u, (tall ? 25 : 32) * u, P.cream, titleW - 30 * u);
   drawDockAnchor(c, x - w / 2 + 36 * u, close.y, 1.26 * u);
   oval(c, close.x, close.y + 2 * u, 22 * u, 22 * u, '#BE374A', 3 * u);
-  oval(c, close.x, close.y - u, 21 * u, 20 * u, P.coralBridge, 3 * u);
+  oval(c, close.x, close.y - u, 21 * u, 20 * u, hover === close.id ? P.coralLight : P.coralBridge, 3 * u);
   drawVectorText(c, '×', close.x, close.y - u, 34 * u, P.cream);
+}
+
+function drawRules(c: Ctx, b: Board, layout: ReturnType<typeof rulesLayout>, hover?: string) {
+  const { panel: { x, w }, u, tall, cards, replay, resume } = layout;
+  drawPanel(c, b, layout, 'HOW TO PLAY', hover);
   cards.forEach(({ x, y, w, h }, i) => {
     const { title, color, lines } = rules[i];
     box(c, x, y + 3 * u, w, h, 19 * u, '#BA875F');
     box(c, x, y, w, h, 19 * u, color, 2.7 * u);
     const top = y - h / 2;
-    drawVectorText(c, title, x, top + 23 * u, (tall ? 17 : 23) * u, '#FFFFFF', w - 14 * u);
-    const captionH = (tall ? 100 : 77) * u;
+    drawVectorText(c, title, x, top + 23 * u, (tall ? 15 : 23) * u, '#FFFFFF', w - 14 * u);
+    const captionH = (tall ? 135 : 77) * u;
     const captionY = top + h - 6 * u - captionH / 2;
     const artH = h - captionH - 46 * u;
     drawRuleIllustration(c, i, x, top + 40 * u + artH / 2, Math.min(w / 252, artH / 100));
     box(c, x, captionY, w - 12 * u, captionH, 14 * u, '#FFFFFFDB');
-    const rows = tall ? lines.flatMap(line => {
-      if (line.length <= 20) return line;
-      const split = line.lastIndexOf(' ', 13);
-      return [line.slice(0, split).trim(), line.slice(split).trim()];
-    }) : lines;
-    rows.forEach((line, j) => {
-      const cy = captionY + (j - (rows.length - 1) / 2) * 22 * u;
-      drawVectorText(c, line, x, cy, (tall ? 16 : 18) * u, P.ink, w - 24 * u, false);
+    const rowH = (tall ? 42 : 22) * u;
+    lines.forEach((line, j) => {
+      const cy = captionY + (j - 1) * rowH;
+      if (tall && j) box(c, x, cy - rowH / 2, w - 42 * u, 1.5 * u, u, color);
+      const rows = tall ? line.split(/\n| · /) : [line.replace('\n', ' ')];
+      rows.forEach((row, k) => {
+        const y = cy + (k - (rows.length - 1) / 2) * 17 * u;
+        drawVectorText(c, row.trim(), x, y, (tall ? 14 : 18) * u, P.ink, w - 24 * u, false);
+      });
     });
   });
   drawVectorText(c, 'REPLAY RESTARTS AT NIGHT 1', x, replay.y - replay.radius - 19 * u, 15 * u, P.woodDark, w - 20 * u, false);
@@ -1196,12 +1365,16 @@ function victoryStars(c: Ctx, earned: number, elapsed: number, panel: Box) {
 function stars(c: Ctx, b: Board) {
   const { width, boardRect: rect, unit: u } = b;
   const rng = sceneryRandom(615);
-  for (let i = 0; i < 94; i++) {
+  const starfall = b.level.chapter === 3;
+  for (let i = 0; i < (starfall ? 164 : 94); i++) {
     const x = rng() * width, y = rng() * (rect.y + rect.h * 0.09);
     if (y > rect.y && x > rect.x && x < width - rect.x) continue;
     const size = u * (0.7 + 1.8 * pulse(i));
     const color = i % 3 ? '#FFFFFCB0' : '#FFE5A2';
-    if (i % 5) oval(c, x, y, size * 0.62, size * 0.62, color);
+    if (starfall && i % 10 === 0) {
+      halo(c, x, y, size * 12, '#C4C1FFA8');
+      twinkle(c, x, y, size * 4, '#FFFFFF');
+    } else if (i % 5) oval(c, x, y, size * 0.62, size * 0.62, color);
     else twinkle(c, x, y, size * 2.2, color);
   }
 }
@@ -1575,7 +1748,8 @@ export class CanvasRenderer {
   private launchIntroDismissed = false;
   private tooltip?: Control;
   private rulesVisible = false;
-  private rulesPainted = false;
+  private levels?: ReturnType<typeof levelsLayout>;
+  private panelPainted = false;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly sim: GameSimulation,
               private readonly tutorial: Tutorial) {
@@ -1587,7 +1761,7 @@ export class CanvasRenderer {
   }
 
   resize() {
-    this.rulesPainted = false;
+    this.panelPainted = false;
     const { clientWidth: width, clientHeight: height } = this.canvas;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = Math.max(1, Math.round(dpr * width));
@@ -1596,6 +1770,7 @@ export class CanvasRenderer {
     this.ctx.lineCap = this.ctx.lineJoin = 'round';
     this.prepareBoard(Math.max(1, width), Math.max(1, height));
     this.updateControls();
+    if (this.levels) this.showLevels(this.levels.chapter);
   }
 
   private prepareBoard(width: number, height: number) {
@@ -1664,19 +1839,38 @@ export class CanvasRenderer {
     return this.sim.getState().status === 'won' && this.winRevealElapsed >= REVEAL_DELAY;
   }
 
+  get levelsOpen() { return !!this.levels; }
+  get paused() { return this.rulesOpen || this.levelsOpen; }
+
+  showLevels(chapter: number) {
+    if (!CHAPTERS.some(ch => ch.id === chapter)) return false;
+    this.levels = levelsLayout(this.board, this.sim.getState(), chapter, this.sim.getAllLevels());
+    this.panelPainted = false;
+    return true;
+  }
+
+  canSelectLevel(level: number) {
+    return this.levels?.tiles.some(tile => tile.level === level && !tile.locked);
+  }
+
+  closeLevels() {
+    this.levels = undefined;
+    this.panelPainted = false;
+    if (this.winFrameMs !== undefined) this.winFrameMs = performance.now();
+  }
+
   get rulesOpen() { return this.rulesVisible; }
   get tutorialStep() { return this.buttons.coach?.step ?? 0; }
   get tutorialActive() { return !!this.buttons.coach; }
 
   setRulesOpen(open: boolean) {
     this.rulesVisible = open;
-    this.rulesPainted = false;
+    this.panelPainted = false;
     // Victory timings use the crossing timestamp. Exclude time spent reading.
     if (!open && this.winFrameMs !== undefined) this.winFrameMs = performance.now();
   }
 
-  skipTutorial() {
-    this.tutorial.record('skip');
+  refreshTutorial() {
     this.updateControls();
   }
 
@@ -1684,13 +1878,16 @@ export class CanvasRenderer {
     const { modal, hud, tags, rewind, help, rules, coach } = this.buttons;
     const s = this.sim.getState();
     const simple = ({ id, label, kind, x, y, radius }: Control) => ({ id, label, kind, x, y, radius });
+    if (this.levels) return this.levels.targets.map(simple);
     if (this.rulesOpen) return [rules.resume, rules.replay].map(simple);
-    if (s.status === 'won' && !this.isWinCardInteractive()) return [simple(help)];
-    if (modal.length) return [...(rewind ? [rewind] : []), ...modal, help].map(simple);
+    const levels = this.buttons.levelsButton;
+    if (s.status === 'won' && !this.isWinCardInteractive()) return [simple(help), simple(levels)];
+    if (modal.length) return [...(rewind ? [rewind] : []), ...modal, help,
+      ...(s.status === 'charm_select' ? [] : [levels])].map(simple);
     const first = this.optimal()?.edgeIds[0];
     const edges = this.sim.getAvailableOutgoingEdges().sort((a, b) => Number(b.id === first) - Number(a.id === first));
     const targets: InteractiveTarget[] = edges.map(edge => ({
-      id: 'edge:' + edge.id, kind: 'edge', label: bridgeLabel(s, edge.bridge), ...this.board.curves[edge.id].mid,
+      id: 'edge:' + edge.id, kind: 'edge', label: bridgeLabel(this.sim, edge.bridge), ...this.board.curves[edge.id].mid,
       radius: this.board.canal * 0.46,
     }));
     const level = this.sim.getCurrentLevel();
@@ -1701,7 +1898,7 @@ export class CanvasRenderer {
     }
     if (rewind) targets.push(simple(rewind));
     if (coach && !this.dragging) targets.push(simple(coach.skip));
-    return [...targets, ...hud.map(simple), ...tags.map(simple)];
+    return [...targets, ...hud.map(simple), simple(levels), ...tags.map(simple)];
   }
 
   get geometry() { return this.board; }
@@ -1721,6 +1918,10 @@ export class CanvasRenderer {
       const w = q.id === 'ui_retry_alt_dock' ? q.w + 48 * ui : q.w;
       return contains({ ...q, w, h: q.h }, p);
     }
+    if (this.levels) {
+      if (!contains(this.levels.panel, p)) return this.levels.close.id;
+      return this.levels.targets.find(hit)?.id;
+    }
     if (this.rulesOpen) {
       if (hit(rules.replay)) return rules.replay.id;
       if (hit(rules.resume) || hit(rules.close) || !contains(rules.panel, p)) return rules.resume.id;
@@ -1729,6 +1930,7 @@ export class CanvasRenderer {
     if (hit(help)) return help.id;
     if (coach && !this.dragging && hit(coach.skip)) return coach.skip.id;
     const { status, moves } = this.sim.getState();
+    if (status !== 'charm_select' && hit(this.buttons.levelsButton)) return 'ui_levels';
     if (status === 'won' && !this.isWinCardInteractive()) {
       return hud.find(q => (q.id === 'ui_mute' || q.id === 'ui_haptics') && hit(q))?.id;
     }
@@ -1781,6 +1983,11 @@ export class CanvasRenderer {
   }
 
   setMouseHover(p: Point, target?: string) {
+    if (this.levels) {
+      const locked = this.levels.tiles.some(tile => tile.id === target && tile.locked);
+      this.setPointer(!locked && contains(this.levels.panel, p) ? target : undefined);
+      return;
+    }
     if (this.rulesOpen) {
       const { resume } = this.buttons.rules;
       const overResume = contains({ ...resume, w: resume.w!, h: resume.h! }, p);
@@ -1789,7 +1996,7 @@ export class CanvasRenderer {
     }
     this.setPointer(target);
     // Undo and Retry share IDs with dock and modal actions. Only label the circles.
-    this.tooltip = this.buttons.hud.find(q => distance(q, p) <= q.radius);
+    this.tooltip = target === 'ui_levels' ? this.buttons.levelsButton : this.buttons.hud.find(q => distance(q, p) <= q.radius);
     // Trust hit testing: a forced route ending at the last dock can be a finish.
     if (target === 'ui_undo' && !this.tooltip) {
       const s = this.sim.getState(), back = s.steps.at(-1);
@@ -1798,7 +2005,7 @@ export class CanvasRenderer {
   }
 
   setPointer(hover?: string, pressed?: string, dragging = false) {
-    if (hover !== this.hover) this.rulesPainted = false;
+    if (hover !== this.hover) this.panelPainted = false;
     this.tooltip = undefined;
     this.undoDock = undefined;
     this.hover = hover;
@@ -2136,7 +2343,7 @@ export class CanvasRenderer {
       const age = time - (this.crossed.get(edge.id) ?? -Infinity);
       const popScale = age > 0.5 ? 1 : 1 + 0.43 * Math.exp(-6 * age) * Math.sin(21 * age);
       const visited = s.visitedEdgeIds.includes(edge.id);
-      const label = visited ? edge.bridge.label : bridgeLabel(s, edge.bridge);
+      const label = visited ? edge.bridge.label : bridgeLabel(this.sim, edge.bridge);
       const opts = {
         kind: edge.bridge.kind, label, boosted: label !== edge.bridge.label, scale: b.bridge, time, popScale,
         visited, hovered: this.focused(edge.id), beacon: beacon && !visited,
@@ -2298,7 +2505,7 @@ export class CanvasRenderer {
     formulaPill(c, pill, text, active.preview.willExceedTarget);
     for (const { bridge, x } of tags) {
       box(c, x, y, 49 * b.ui, 33 * b.ui, 11 * b.ui, BRIDGES[bridge.kind].base, 3 * b.ui);
-      drawVectorText(c, bridgeLabel(this.sim.getState(), bridge), x, y, 22 * b.ui, '#FFFFFF');
+      drawVectorText(c, bridgeLabel(this.sim, bridge), x, y, 22 * b.ui, '#FFFFFF');
     }
   }
 
@@ -2322,11 +2529,27 @@ export class CanvasRenderer {
       star2Score: s.star2Score, star3Score: s.star3Score, time, lanternGlow,
     });
     box(c, center, badgeY + 5 * ui, badgeW, badgeH, badgeH, '#16184680');
-    box(c, center, badgeY, badgeW, badgeH, badgeH, '#3B3B98', 4 * ui);
+    box(c, center, badgeY, badgeW, badgeH, badgeH, '#3B3B98', 4 * ui,
+      this.hover === 'ui_levels' ? P.fireflyGold : P.ink);
     box(c, center, badgeY - 2 * ui, badgeW - 7 * ui, badgeH - 8 * ui, badgeH, '#5B5BC0');
     box(c, center, badgeY + ui, badgeW - 10 * ui, badgeH - 13 * ui, badgeH, '#4949AD');
-    drawVectorText(c, 'NIGHT ' + s.level + '/' + s.maxLevels, center, badgeY,
-      (stacked ? 16 : compact ? 18 : 27) * ui, '#FFFFFF', badgeW * 0.86);
+    const twoLines = compact && !stacked;
+    const grid = (compact || stacked ? 4 : 7) * ui;
+    const iconX = twoLines ? center + 29 * ui : center + badgeW / 2 - grid * 3.25;
+    const titleY = badgeY - (twoLines ? 8 * ui : 0);
+    for (const dx of [-0.76, 0.76]) for (const dy of [-0.76, 0.76]) {
+      box(c, iconX + dx * grid, titleY + dy * grid, grid, grid, grid / 4, P.fireflyGold);
+    }
+    const number = s.level + '/' + s.maxLevels;
+    if (twoLines) {
+      drawVectorText(c, 'NIGHT', center - 7 * ui, titleY, 14 * ui, '#FFFFFF');
+      drawVectorText(c, number, center, badgeY + 8 * ui, 17 * ui, '#FFFFFF');
+    } else {
+      drawVectorText(c, 'NIGHT ' + number, center - 1.75 * grid, badgeY,
+        (stacked ? 14 : 26) * ui, '#FFFFFF', badgeW - 7 * grid);
+    }
+    const badge = this.buttons.specialPos;
+    specialBadge(c, s.levelTag, badge.x, badge.y, badge.scale * ui);
     if (counter) crownCount(c, counter, s.totalCrowns, time);
     if (left) {
       const y = side && !overdrive(s) ? 41 : stacked ? 43 : 65;
@@ -2383,7 +2606,7 @@ export class CanvasRenderer {
     if (!this.tooltip || this.dragging) return;
     const { id, x, y, radius } = this.tooltip;
     const { width, height, ui } = this.board;
-    const text = id === 'ui_mute' ? (muted ? 'SOUND OFF' : 'SOUND ON')
+    const text = id === 'ui_levels' ? 'SELECT NIGHT' : id === 'ui_mute' ? (muted ? 'SOUND OFF' : 'SOUND ON')
       : id === 'ui_haptics' ? (vibration ? 'VIBRATE ON' : 'VIBRATE OFF')
       : id === 'ui_reset' ? 'RETRY' : id === 'ui_undo' ? 'UNDO' : id === 'ui_help' ? 'HOW TO PLAY' : 'HINT';
     const w = vectorTextWidth(text, 17 * ui) + 24 * ui, h = 30 * ui;
@@ -2436,8 +2659,10 @@ export class CanvasRenderer {
     const score = s.score + ' / ' + (s.isMasterDock ? s.score + '★' : s.targetScore);
     if (win) {
       const center = y - DOCK_BADGE_HEIGHT * ui / 2;
-      drawVectorText(c, s.level === s.maxLevels ? 'ALL 20 NIGHTS!' : 'NIGHT CLEAR!',
-        x, center - 68 * ui, 30 * ui, P.fireflyGold, w * 0.88);
+      const title = s.level === s.maxLevels ? 'ALL 40 NIGHTS!'
+        : s.levelTag === 'boss' ? 'CHAPTER ' + s.chapter + ' CLEAR!' : 'NIGHT CLEAR!';
+      drawVectorText(c, title,
+        x, center - 70 * ui, 26 * ui, P.fireflyGold, w * 0.88);
       if (overdrive(s)) {
         const ratio = s.score / s.targetScore;
         const tier = ratio >= 10 ? '×10+ ULTRA!' : ratio >= 5 ? '×5+ MEGA!' : ratio >= 2 ? '×2+ SUPER!' : undefined;
@@ -2455,16 +2680,19 @@ export class CanvasRenderer {
     } else {
       const headline = s.lossReason === 'score_short'
         ? score + ' · NEED +' + (s.targetScore - s.score) + ' TO UNLOCK!' : 'STUCK! NO BRIDGES LEFT';
-      drawVectorText(c, headline, x, y - 44 * ui, 26 * ui, '#FFAD73', w - 42 * ui);
-      drawVectorText(c, strategyTip(this.board, s), x, y - 14 * ui, 17 * ui, P.ink, w - 44 * ui, false);
+      const top = y - h / 2;
+      drawVectorText(c, headline, x, top + 32 * ui, 26 * ui, '#FFAD73', w - 42 * ui);
+      this.buttons.tipLines.forEach((line, i) => {
+        drawVectorText(c, line, x, top + (62 + 22 * i) * ui, 17 * ui, P.ink, w - 44 * ui, false);
+      });
     }
     for (const item of modal) glossyButton(c, item, this.hover === item.id, this.time);
   }
 
   render(dt: number, muted: boolean, vibration: boolean) {
-    // The canvas retains its pixels. A paused book only needs repainting
+    // The canvas retains its pixels. A paused panel only needs repainting
     // when a button changes hover state or the viewport changes.
-    if (this.rulesPainted) return;
+    if (this.panelPainted) return;
     const c = this.ctx, b = this.board, s = this.sim.getState();
     this.time += dt;
     if (this.settle) {
@@ -2472,7 +2700,7 @@ export class CanvasRenderer {
       this.settle.boatT = this.settle.start * (1 - f) ** 3;
       if (f === 1) this.settle = undefined;
     }
-    if (s.status === 'won' && !this.rulesOpen) {
+    if (s.status === 'won' && !this.paused) {
       // Exclude the part of the first frame before the crossing. A saved
       // victory opens fully revealed on its first paint, without a new delay.
       if (this.winFrameMs === undefined) this.winRevealElapsed = 1;
@@ -2492,7 +2720,7 @@ export class CanvasRenderer {
     c.drawImage(this.scenery, 0, 0, this.canvas.width, this.canvas.height, 0, 0, b.width, b.height);
     ambient(c, b, this.time);
     const launchPreview = this.drawNetwork(s);
-    const coach = !this.dragging && !this.rulesOpen ? this.buttons.coach : undefined;
+    const coach = !this.dragging && !this.paused ? this.buttons.coach : undefined;
     const finger = coach?.step && !coach.back ? spotlight(c, b, coach.step, this.time - this.coachStart) : undefined;
     this.drawVillage(s, dt);
     if (launchPreview) this.drawLaunchPreview(launchPreview.p, launchPreview.alpha);
@@ -2517,7 +2745,7 @@ export class CanvasRenderer {
       ? clamp((CHARM_WELCOME - s.elapsedSec) / 0.22) * (0.58 + 0.42 * pulse(s.elapsedSec * 8)) : 0;
     this.drawHud(s, muted, vibration, lanternGlow, welcome);
     this.drawPreviews(captain, welcome);
-    if (coach && !(this.tooltip && this.tooltip.y < b.top && b.width < 1050 * b.ui)) {
+    if (coach && !(this.tooltip && this.tooltip.y < b.top && (this.tooltip.id === 'ui_levels' || b.width < 1050 * b.ui))) {
       drawCoach(c, b, coach, this.hover);
     }
     if (!this.dragging && s.status === 'playing') {
@@ -2526,9 +2754,12 @@ export class CanvasRenderer {
       if (tag) drawCharmCard(c, b, tag);
     }
     this.overlay(s);
-    if (this.rulesOpen) {
+    if (this.levels) {
+      drawLevels(c, b, s, this.levels, this.hover);
+      this.panelPainted = true;
+    } else if (this.rulesOpen) {
       drawRules(c, b, this.buttons.rules, this.hover);
-      this.rulesPainted = true;
+      this.panelPainted = true;
     } else if (s.status !== 'charm_select' || this.tooltip?.id === 'ui_help') this.drawTooltip(muted, vibration);
   }
 }

@@ -55,6 +55,22 @@ function outgoingByDock(level: LevelDef) {
   return docks;
 }
 
+// For a fixed bridge, ordinal and charm history, the bonuses don't depend
+// on the incoming score. Resolve them once at zero, then apply the same
+// operation to every prefix without allocating a UI breakdown per visit.
+function bridgeScorer(context: Parameters<typeof evaluateBridgeStep>[0]) {
+  const { scoreAfter: offset, triggeredCharms } = evaluateBridgeStep(context);
+  const copies = triggeredCharms.includes('echo_bell') ? 2 : 1;
+  const value = context.bridge.value + Number(triggeredCharms.includes('twin_windmill'));
+  const factor = value ** copies;
+  switch (context.bridge.op) {
+    case 'add': return (score: number) => score + offset;
+    case 'sub': return (score: number) => Math.max(0, score - value * copies) + offset;
+    case 'mul': return (score: number) => score * factor + offset;
+    case 'div': return (score: number) => Math.floor(score / factor) + offset;
+  }
+}
+
 // The edge order matters even when two prefixes use exactly the same canals.
 // Keep the prefix on a backtracking stack and carry its scoring context by value.
 function enumerate(
@@ -65,14 +81,27 @@ function enumerate(
     totalValidPaths: 0, passingPaths: 0, failingPaths: 0, minScore: 0, maxScore: 0,
     bestScoreByStart: new Map(), bestPath: null, worstPath: null, truncated: false,
   };
-  const outgoing = outgoingByDock(level);
-  const used = new Set(visited);
+  // Each of the at most 12 canals has its own bit, including parallel
+  // canals. Keep the route itself ordered for hints and tie breaking.
+  const count = level.edges.length;
+  const complete = (1 << count) - 1;
+  let initialMask = 0;
+  const indices = new Map(level.nodes.map(({ id }, i) => [id, i]));
+  const transitions = level.edges.map((edge, i) => {
+    const bit = 1 << i;
+    if (visited.includes(edge.id)) initialMask |= bit;
+    return { edge, bit, scorers: [] as ReturnType<typeof bridgeScorer>[] };
+  });
+  const outgoing = level.nodes.map(({ id }) => transitions.flatMap(move => {
+    const to = destination(move.edge, id);
+    return to === undefined ? [] : [{ ...move, next: indices.get(to)! }];
+  }));
   const remaining: string[] = [];
-  const hasMultiplied = level.edges.some(e => used.has(e.id) && e.bridge.op === 'mul');
+  const hasMultiplied = level.edges.some(e => visited.includes(e.id) && e.bridge.op === 'mul');
   const last = level.edges.find(e => e.id === visited.at(-1));
 
-  function visit(start: string, node: string, brightness: number, multiplied: boolean, prevAdd: boolean) {
-    if (used.size === level.edges.length) {
+  function visit(start: string, node: number, mask: number, brightness: number, multiplied: boolean, prevAdd: boolean) {
+    if (mask === complete) {
       // Look for one more complete path before declaring a capped run truncated.
       if (result.totalValidPaths >= maxPaths) {
         result.truncated = true;
@@ -95,25 +124,25 @@ function enumerate(
       return;
     }
 
-    for (const edge of outgoing.get(node) ?? []) {
-      if (used.has(edge.id)) continue;
+    const ordinal = stepIndex + remaining.length;
+    const key = charms.length ? (ordinal * 2 + Number(multiplied)) * 2 + Number(prevAdd) : 0;
+    for (const { edge, next, bit, scorers } of outgoing[node]) {
+      if (mask & bit) continue;
       const { bridge } = edge;
-      const { scoreAfter } = evaluateBridgeStep({
-        bridge, scoreBefore: brightness, stepIndex: stepIndex + remaining.length,
-        totalEdges: level.edges.length, charms,
-        hasMultiplied: multiplied, previousWasAdd: prevAdd,
+      const scoreStep = scorers[key] ??= bridgeScorer({
+        bridge, scoreBefore: 0, stepIndex: ordinal, totalEdges: count,
+        charms, legacyCharms: level.legacyCharms, hasMultiplied: multiplied, previousWasAdd: prevAdd,
       });
-      used.add(edge.id);
       remaining.push(edge.id);
-      visit(start, destination(edge, node)!, scoreAfter, multiplied || bridge.op === 'mul', bridge.op === 'add');
+      visit(start, next, mask | bit, scoreStep(brightness), multiplied || bridge.op === 'mul', bridge.op === 'add');
       remaining.pop();
-      used.delete(edge.id);
       if (result.truncated) return;
     }
   }
 
   for (const start of starts) {
-    visit(start, start, score, hasMultiplied, last?.bridge.op === 'add');
+    const node = indices.get(start);
+    if (node !== undefined) visit(start, node, initialMask, score, hasMultiplied, last?.bridge.op === 'add');
     if (result.truncated) break;
   }
   return result;
@@ -123,7 +152,7 @@ export function solveLevelExact(
   level: LevelDef, charms: CharmId[] = [], options: { fromStartOnly?: boolean; maxPaths?: number } = {},
 ): ExactSolution {
   const starts = options.fromStartOnly ? [level.startNodeId] : level.nodes.map(n => n.id);
-  return enumerate(level, charms, starts, initialScore(level.baseScore, charms), [], 0, options.maxPaths);
+  return enumerate(level, charms, starts, initialScore(level.baseScore, charms, level.legacyCharms), [], 0, options.maxPaths);
 }
 
 /** A winning continuation from this exact prefix, or null even if a retry could win. */

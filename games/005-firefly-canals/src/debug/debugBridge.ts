@@ -1,9 +1,12 @@
+import type { SaveDebug } from '../../../../shared/save-sdk';
+import type { Progress } from '../progress';
 import type { HapticEvent } from '../audio/haptics';
 import type { AudioLogEvent } from '../audio/synth';
 import type { CoreActionResult, CoreState, DragTrackingTelemetry, InteractiveTarget, Point2D } from '../core/types';
 
 export interface GameTelemetry {
   rulesOpen: boolean;
+  levelsOpen: boolean;
   tutorialActive: boolean;
   tutorialStep: number;
   frameCount: number;
@@ -29,6 +32,11 @@ export interface OptimalRoute {
 
 export interface GameDebugBridge {
   version: '1.0';
+  save: SaveDebug<Progress> & {
+    getState(): Readonly<Progress>;
+    isDirty(): boolean;
+    getLastSavedAt(): number | null;
+  };
   getState(): Readonly<CoreState>;
   getInteractiveTargets(): InteractiveTarget[];
   loadLevel(level: number): void;

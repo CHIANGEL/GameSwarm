@@ -1,75 +1,28 @@
 import { HapticsController } from './audio/haptics';
 import { ProceduralAudio } from './audio/synth';
-import { LEVELS, previousCircuit } from './core/levels';
-import { GameSimulation } from './core/simulation';
+import { campaignFields, clampLevel, loadCampaign, save, useCurrentBoard } from './progress';
+import type { GameSimulation } from './core/simulation';
 import { forcedChainTo } from './core/solver';
-import type { CampaignCheckpoint, CoreActionResult, CoreState, DragTrackingTelemetry, LevelDef, Point2D as Point } from './core/types';
+import type { CoreActionResult, DragTrackingTelemetry, Point2D as Point } from './core/types';
 import { attachDebugBridge, type GameTelemetry } from './debug/debugBridge';
 import { CanvasRenderer, DOCK_HOLD_MS, distance, isAlternateDock } from './render/canvasRenderer';
 import { Tutorial } from './tutorial';
 
 const sessionStart = performance.now();
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
-const sim = new GameSimulation();
-const CHECKPOINT_KEY = 'firefly-canals:checkpoint:v1';
-let revisedBoard: LevelDef | undefined;
-
-function useCurrentBoard() {
-  if (!revisedBoard) return;
-  LEVELS[revisedBoard.level - 1] = revisedBoard;
-  revisedBoard = undefined;
-}
-
-function resume(checkpoint: CampaignCheckpoint) {
-  if (sim.restoreCheckpoint(checkpoint) || !checkpoint?.completedState) return;
-  // Keep an older win or pending charm deal on its original board until
-  // Retry or Next. Use the same strict replay validation for every version.
-  const previous = previousCircuit(checkpoint.level, checkpoint.completedState.steps);
-  if (!previous) return;
-  const index = previous.level - 1;
-  revisedBoard = LEVELS[index];
-  LEVELS[index] = previous;
-  if (!sim.restoreCheckpoint(checkpoint)) useCurrentBoard();
-}
-
-try {
-  const saved = localStorage.getItem(CHECKPOINT_KEY);
-  if (saved) resume(JSON.parse(saved));
-} catch {
-  useCurrentBoard();
-  // Corrupt JSON or denied storage leaves the fresh campaign intact.
-}
+let sim: GameSimulation;
+let renderer: CanvasRenderer;
+let tutorial: Tutorial;
+let audio: ProceduralAudio;
+let haptics: HapticsController;
 
 function saveCheckpoint() {
-  try {
-    localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(sim.getCheckpoint()));
-  } catch {
-    // Play can continue in memory in sandboxed embeds.
-  }
-}
-
-const tutorial = new Tutorial();
-const renderer = new CanvasRenderer(canvas, sim, tutorial);
-const audio = new ProceduralAudio();
-audio.setLevelKey(sim.getState().level);
-audio.prepare();
-const haptics = new HapticsController(() => audio.isAutoMuted());
-
-// Vibration is a persistent preference independent of the sound switch.
-const HAPTICS_KEY = 'firefly-canals:haptics';
-try {
-  haptics.setEnabled(localStorage.getItem(HAPTICS_KEY) !== 'false');
-} catch {
-  // Embedded games may have no storage access.
+  save.patch(campaignFields(sim));
 }
 
 function setHapticsEnabled(enabled: boolean) {
   haptics.setEnabled(enabled);
-  try {
-    localStorage.setItem(HAPTICS_KEY, String(enabled));
-  } catch {
-    // Keep the preference in memory for this session.
-  }
+  save.patch({ hapticsEnabled: enabled });
 }
 
 const frameDeltas: number[] = [];
@@ -86,6 +39,7 @@ function getTelemetry(): GameTelemetry {
   const percentile = (p: number) => round(sorted[Math.ceil(sorted.length * p) - 1] ?? 0);
   return {
     rulesOpen: renderer.rulesOpen,
+    levelsOpen: renderer.levelsOpen,
     tutorialActive: renderer.tutorialActive,
     tutorialStep: renderer.tutorialStep,
     frameCount,
@@ -98,18 +52,6 @@ function getTelemetry(): GameTelemetry {
     userMuted: audio.isUserMuted(),
     autoMuted: audio.isAutoMuted(),
   };
-}
-
-function saveProgress(s: Readonly<CoreState>) {
-  try {
-    const key = 'firefly-canals:stars:' + s.level;
-    const best = Number(localStorage.getItem(key)) || 0;
-    const furthest = Number(localStorage.getItem('firefly-canals:night')) || 1;
-    localStorage.setItem(key, String(Math.max(best, s.starsEarned)));
-    localStorage.setItem('firefly-canals:night', String(Math.max(furthest, Math.min(s.level + 1, s.maxLevels))));
-  } catch {
-    // A sandboxed iframe can deny even a read. The current run stays in memory.
-  }
 }
 
 let lastPointerPos: Point | undefined;
@@ -138,25 +80,70 @@ function uiResult(accepted: boolean): CoreActionResult {
   return { accepted, score, status, combo, clearedCount: 0 };
 }
 
+function unlockFeedback() {
+  audio.unlock();
+  haptics.flushOnGesture();
+}
+
+function clearFeedback() {
+  audio.clearPending();
+  haptics.clearPending();
+}
+
+function handleLevelMenu(id: string): CoreActionResult {
+  const before = sim.getState();
+  if (before.status === 'charm_select') return uiResult(false);
+  cancelGesture();
+  suppressHoverAt = lastPointerPos && { ...lastPointerPos };
+  if (id === 'ui_levels') {
+    renderer.showLevels(before.chapter);
+  } else if (id.startsWith('ui_chapter:')) {
+    if (!renderer.showLevels(Number(id.split(':')[1]))) return uiResult(false);
+  } else {
+    if (id.startsWith('ui_select_level:')) {
+      const level = Number(id.split(':')[1]);
+      if (!renderer.canSelectLevel(level)) return uiResult(false);
+      useCurrentBoard();
+      if (!sim.selectLevel(level)) return uiResult(false);
+      clearFeedback();
+      renderer.resetLaunchIntro();
+      renderer.onAction(before);
+      audio.setLevelKey(level);
+      saveCheckpoint();
+    } else if (id !== 'ui_levels_close' && id !== 'ui_levels_resume') {
+      return uiResult(false);
+    }
+    renderer.closeLevels();
+    lastTime = performance.now();
+  }
+  audio.playClick();
+  haptics.trigger('tap', undefined, id);
+  return uiResult(true);
+}
+
 function applyAction(id: string, glideDuration?: number): CoreActionResult {
   const replayTutorial = id === 'ui_replay_tutorial';
   const leaveRules = id === 'ui_help_close' || replayTutorial;
   if (renderer.rulesOpen !== leaveRules) return uiResult(false);
   cancelAutoSail();
+  if (id === 'ui_levels' || renderer.levelsOpen) return handleLevelMenu(id);
   const before = sim.getState();
   if (id === 'ui_help' || leaveRules || id === 'ui_tutorial_skip') {
     cancelGesture();
     suppressHoverAt = lastPointerPos && { ...lastPointerPos };
     if (id === 'ui_tutorial_skip') {
       if (!renderer.tutorialActive) return uiResult(false);
-      renderer.skipTutorial();
+      tutorial.record('skip');
+      renderer.refreshTutorial();
     } else {
       renderer.setRulesOpen(!leaveRules);
       if (leaveRules) lastTime = performance.now();
     }
-    audio.playClick();
-    haptics.trigger('tap', undefined, id);
-    if (!replayTutorial) return uiResult(true);
+    if (!replayTutorial) {
+      audio.playClick();
+      haptics.trigger('tap', undefined, id);
+      return uiResult(true);
+    }
     tutorial.record('replay');
     useCurrentBoard();
   }
@@ -164,7 +151,7 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
   let result: CoreActionResult;
   const replay = replayTutorial || (id === 'ui_next' && before.status === 'won' && before.level === before.maxLevels);
   if (id === 'ui_mute' || id === 'ui_haptics' || replay || id.startsWith('tag:')) {
-    if (id === 'ui_mute') audio.toggleUserMuted();
+    if (id === 'ui_mute') save.patch({ soundEnabled: !audio.toggleUserMuted() });
     if (id === 'ui_haptics') setHapticsEnabled(!haptics.isEnabled());
     if (id.startsWith('tag:')) renderer.toggleTag(id);
     if (replay) sim.reset(1, true);
@@ -183,14 +170,19 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
   }
   if (before.lastEvent.seq !== s.lastEvent.seq) renderer.onAction(before, glideDuration);
   if (!result.accepted) return result;
-  if (['ui_mute', 'ui_haptics', 'ui_reset', 'ui_retry_alt_dock', 'ui_next', 'ui_hint'].includes(id)) audio.playClick();
-  if (id === 'ui_retry_alt_dock') haptics.trigger('tap', undefined, id);
-  if (before.lastEvent.seq === s.lastEvent.seq) return result;
+  const changed = s.lastEvent.seq !== before.lastEvent.seq;
+  if (s.level !== before.level || id === 'ui_next' || id === 'ui_retry_alt_dock' ||
+      (changed && s.lastEvent.type === 'reset')) clearFeedback();
+  const tap = replayTutorial || ['ui_retry_alt_dock', 'ui_hint', 'ui_reset', 'ui_next'].includes(id);
+  if (tap || id === 'ui_mute' || id === 'ui_haptics') audio.playClick();
+  if (tap) haptics.trigger('tap', undefined, id);
+  if (!changed) return result;
   const { edgeId, type } = s.lastEvent;
   if (type === 'reset' || s.level !== before.level) audio.setLevelKey(s.level);
-  if (type === 'reset') haptics.stop();
   // Retry and Undo also leave a win, even when the Night number stays the same.
-  if (type === 'win' || before.status === 'won' || s.level !== before.level || replayTutorial) saveCheckpoint();
+  if (type === 'win' || type === 'charm' || before.status === 'won' || s.level !== before.level || replayTutorial) {
+    saveCheckpoint();
+  }
   if (type === 'undo' || id === 'ui_rewind_hint') {
     undoCount += before.moves - s.moves;
     audio.playUndo();
@@ -223,7 +215,6 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
     if (s.level === 1) tutorial.record('complete');
     audio.playWin(s.isMasterDock, result.combo);
     haptics.triggerWin(s.isMasterDock);
-    saveProgress(s);
   } else if (type === 'lose') {
     audio.playDizzy();
     haptics.trigger('fail', undefined, s.lossReason);
@@ -272,21 +263,18 @@ function setAutoMuted(away: boolean) {
 function syncAutoMute() {
   setAutoMuted(document.hidden || !document.hasFocus());
 }
-document.addEventListener('visibilitychange', syncAutoMute);
-window.addEventListener('focus', syncAutoMute);
-window.addEventListener('pageshow', syncAutoMute);
-for (const type of ['blur', 'pagehide']) {
-  window.addEventListener(type, () => setAutoMuted(true));
-}
-window.addEventListener('resize', () => {
-  cancelAutoSail();
-  cancelGesture();
-  renderer.resize();
-});
-window.addEventListener('keydown', event => {
+
+function keyDown(event: KeyboardEvent) {
+  unlockFeedback();
   cancelAutoSail();
   if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-  audio.unlock();
+  if (renderer.levelsOpen) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!event.repeat) applyAction('ui_levels_close');
+    }
+    return;
+  }
   if (event.key === '?' || event.key === 'F1' || (event.key === 'Escape' && renderer.rulesOpen)) {
     event.preventDefault();
     if (!event.repeat) applyAction(renderer.rulesOpen ? 'ui_help_close' : 'ui_help');
@@ -312,8 +300,7 @@ window.addEventListener('keydown', event => {
   if (sim.getState().status === 'won' && !renderer.isWinCardInteractive() && action !== 'ui_mute') return;
   cancelGesture();
   applyAction(action);
-});
-syncAutoMute();
+}
 
 function pointer(event: PointerEvent): Point {
   const rect = canvas.getBoundingClientRect();
@@ -344,7 +331,7 @@ function branches(p: Point, includeBack: boolean) {
 
 function hitTest(p: Point) {
   const ui = renderer.controlAt(p);
-  if (ui || renderer.rulesOpen) return ui;
+  if (ui || renderer.paused) return ui;
   const s = sim.getState();
   const { nodes, curves, boat, canal, lift } = renderer.geometry;
   if (s.status !== 'playing') return;
@@ -473,23 +460,34 @@ function dragTo(p: Point, now: number) {
   renderer.approachDock(pointerT, edgeId, speed);
 }
 
-canvas.addEventListener('contextmenu', event => event.preventDefault());
-window.addEventListener('pointerdown', cancelAutoSail, true);
-canvas.addEventListener('pointerdown', event => {
-  if (event.button === 2 && event.pointerType === 'mouse' && !renderer.rulesOpen) {
+let lastTime: number;
+function loop(now: number) {
+  const rawMs = Math.max(0, now - lastTime);
+  lastTime = now;
+  frameDeltas[frameCount % 240] = Math.min(rawMs, 250);
+  frameCount++;
+  const dt = renderer.paused ? 0 : Math.min(rawMs / 1000, 0.05);
+  if (!renderer.paused) sim.tick(dt);
+  renderer.render(dt, audio.isUserMuted(), haptics.isEnabled());
+  requestAnimationFrame(loop);
+}
+
+function pointerDown(event: PointerEvent) {
+  unlockFeedback();
+  if (event.button === 2 && event.pointerType === 'mouse' && !renderer.paused) {
     cancelGesture();
     applyAction('ui_undo');
     return;
   }
   if (event.button !== 0) return;
   const p = pointer(event);
-  // A second finger can open help and cancel an in-progress drag. Presses
-  // inside the book never reach the board, even between animation frames.
+  // A second finger can open either panel and cancel an in-progress drag.
+  // Panel presses never reach the board, even between animation frames.
   const id = hitTest(p);
-  if (renderer.rulesOpen || id === 'ui_help' || id === 'ui_tutorial_skip') {
+  const opensPanel = id === 'ui_help' || id === 'ui_levels';
+  if (renderer.paused || opensPanel || id === 'ui_tutorial_skip') {
     event.preventDefault();
-    if (id && (event.isPrimary || id === 'ui_help')) {
-      audio.unlock();
+    if (id && (event.isPrimary || opensPanel)) {
       lastPointerPos = p;
       applyAction(id);
     }
@@ -498,7 +496,6 @@ canvas.addEventListener('pointerdown', event => {
   if (!event.isPrimary || gesture) return;
   const playing = sim.getState().status === 'playing';
   if (playing) renderer.dismissLaunchIntro();
-  audio.unlock();
   lastPointerPos = p;
   if (playing) suppressHoverAt = undefined;
   if (!id?.startsWith('tag:') && renderer.dismissTag(id ? p : undefined)) return;
@@ -515,7 +512,6 @@ canvas.addEventListener('pointerdown', event => {
   canvas.setPointerCapture(event.pointerId);
   const boardTarget = id.startsWith('edge:') || id.startsWith('node:') || id.startsWith('chain:');
   if (!boardTarget) {
-    if (id === 'ui_hint' || id === 'ui_reset' || id === 'ui_next') haptics.trigger('tap', undefined, id);
     renderer.setPointer(id, id);
     applyAction(id);
     return;
@@ -531,9 +527,9 @@ canvas.addEventListener('pointerdown', event => {
   };
   renderer.setPointer(id, id);
   if (holdDock) renderer.showDockHold(holdDock);
-});
+}
 
-canvas.addEventListener('pointermove', event => {
+function pointerMove(event: PointerEvent) {
   if (!event.isPrimary || (gesture && event.pointerId !== gesture.id)) return;
   const p = pointer(event);
   lastPointerPos = p;
@@ -550,8 +546,12 @@ canvas.addEventListener('pointermove', event => {
     if (samples?.length) for (const sample of samples) dragTo(pointer(sample), sample.timeStamp);
     else dragTo(p, event.timeStamp);
   }
-});
-canvas.addEventListener('pointerup', event => {
+}
+
+function pointerUp(event: PointerEvent) {
+  // On touch the release may be the first activated event, even for HUD
+  // controls that handled the whole action on press and created no gesture.
+  unlockFeedback();
   if (!gesture && event.isPrimary && canvas.hasPointerCapture(event.pointerId)) {
     renderer.setPointer();
     return;
@@ -578,56 +578,126 @@ canvas.addEventListener('pointerup', event => {
   if (event.pointerType === 'mouse' && !suppressHoverAt) {
     renderer.setMouseHover(p, hitTest(p));
   }
-});
-for (const type of ['pointercancel', 'lostpointercapture'] as const) {
-  canvas.addEventListener(type, event => {
-    if (event.pointerId === gesture?.id) cancelGesture();
-  });
 }
-canvas.addEventListener('pointerleave', () => {
-  suppressHoverAt = undefined;
-  lastPointerPos = undefined;
-  if (!gesture) renderer.setPointer();
-});
 
-attachDebugBridge({
-  version: '1.0',
-  getHapticsLog: () => haptics.getLog(),
-  getAudioLog: () => audio.getAudioLog(),
-  getTelemetry,
-  getDragTrackingTelemetry: () => ({ ...tracking }),
-  setHapticsEnabled,
-  getState: () => sim.getState(),
-  getInteractiveTargets: () => renderer.getInteractiveTargets(),
-  getOptimalRoute: () => renderer.getOptimalRoute(),
-  loadLevel(level) {
-    if (renderer.rulesOpen) return;
+function interruptPlay() {
+  cancelAutoSail();
+  cancelGesture();
+  suppressHoverAt = lastPointerPos = undefined;
+  clearFeedback();
+}
+
+function jumpToLevel(level: number, clearCharms = false) {
+  interruptPlay();
+  if (renderer.rulesOpen) renderer.setRulesOpen(false);
+  if (renderer.levelsOpen) renderer.closeLevels();
+  useCurrentBoard();
+  const before = sim.getState();
+  sim.reset(clampLevel(level), clearCharms);
+  renderer.resetLaunchIntro();
+  audio.setLevelKey(sim.getState().level);
+  saveCheckpoint();
+  renderer.onAction(before);
+}
+
+function hydrate(followCheckpoint = false) {
+  const p = save.get();
+  sim = loadCampaign(p, followCheckpoint);
+  audio.setLevelKey(sim.getState().level);
+  audio.setUserMuted(!p.soundEnabled);
+  haptics.setEnabled(p.hapticsEnabled);
+  renderer = new CanvasRenderer(canvas, sim, tutorial);
+  lastTime = performance.now();
+}
+
+async function start() {
+  await save.init();
+  if (save.meta().pending) save.flush();
+  audio = new ProceduralAudio();
+  haptics = new HapticsController(() => audio.isAutoMuted());
+  tutorial = new Tutorial(save);
+  hydrate();
+  document.addEventListener('visibilitychange', syncAutoMute);
+  window.addEventListener('focus', syncAutoMute);
+  window.addEventListener('pageshow', syncAutoMute);
+  for (const type of ['blur', 'pagehide']) {
+    window.addEventListener(type, () => setAutoMuted(true));
+  }
+  window.addEventListener('resize', () => {
     cancelAutoSail();
     cancelGesture();
+    renderer.resize();
+  });
+  window.addEventListener('keydown', keyDown);
+  window.addEventListener('touchend', unlockFeedback, { passive: true });
+  window.addEventListener('click', unlockFeedback);
+  syncAutoMute();
+
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
+  window.addEventListener('pointerdown', cancelAutoSail, true);
+  canvas.addEventListener('pointerdown', pointerDown);
+  canvas.addEventListener('pointermove', pointerMove);
+  canvas.addEventListener('pointerup', pointerUp);
+  for (const type of ['pointercancel', 'lostpointercapture'] as const) {
+    canvas.addEventListener(type, event => {
+      if (event.pointerId === gesture?.id) cancelGesture();
+    });
+  }
+  canvas.addEventListener('pointerleave', () => {
     suppressHoverAt = undefined;
     lastPointerPos = undefined;
-    haptics.stop();
-    useCurrentBoard();
-    const before = sim.getState();
-    sim.reset(level, true);
-    renderer.resetLaunchIntro();
-    audio.setLevelKey(sim.getState().level);
-    saveCheckpoint();
-    renderer.onAction(before);
-  },
-  resetLevel() { cancelGesture(); applyAction('ui_reset'); },
-  applyAction(id) { cancelGesture(); return applyAction(id); },
-});
+    if (!gesture) renderer.setPointer();
+  });
 
-let lastTime = performance.now();
-function loop(now: number) {
-  const rawMs = Math.max(0, now - lastTime);
-  lastTime = now;
-  frameDeltas[frameCount % 240] = Math.min(rawMs, 250);
-  frameCount++;
-  const dt = renderer.rulesOpen ? 0 : Math.min(rawMs / 1000, 0.05);
-  if (!renderer.rulesOpen) sim.tick(dt);
-  renderer.render(dt, audio.isUserMuted(), haptics.isEnabled());
+  attachDebugBridge({
+    version: '1.0',
+    save: {
+      get: () => save.get(),
+      getState: () => save.get(),
+      isDirty: () => save.meta().pending,
+      getLastSavedAt: () => save.getLastSavedAt(),
+      meta: () => save.meta(),
+      flush: () => save.flush(),
+      jumpToLevel: level => jumpToLevel(level),
+      patch(changes) {
+        const before = save.get();
+        if (!save.patch(changes)) return;
+        const p = save.get();
+        if (p.currentLevel !== before.currentLevel || p.checkpointJson !== before.checkpointJson ||
+            p.highestUnlockedLevel !== before.highestUnlockedLevel) {
+          interruptPlay();
+          hydrate(changes.currentLevel === undefined && changes.checkpointJson !== undefined);
+          saveCheckpoint();
+          return;
+        }
+        if (p.soundEnabled !== before.soundEnabled) audio.setUserMuted(!p.soundEnabled);
+        if (p.hapticsEnabled !== before.hapticsEnabled) haptics.setEnabled(p.hapticsEnabled);
+        if (p.tutorialCompleted !== before.tutorialCompleted || p.tutorialSkipped !== before.tutorialSkipped) {
+          renderer.refreshTutorial();
+        }
+      },
+      reset() {
+        interruptPlay();
+        save.reset();
+        hydrate();
+      },
+    },
+    getHapticsLog: () => haptics.getLog(),
+    getAudioLog: () => audio.getAudioLog(),
+    getTelemetry,
+    getDragTrackingTelemetry: () => ({ ...tracking }),
+    setHapticsEnabled,
+    getState: () => sim.getState(),
+    getInteractiveTargets: () => renderer.getInteractiveTargets(),
+    getOptimalRoute: () => renderer.getOptimalRoute(),
+    loadLevel(level) {
+      if (renderer.paused) return;
+      jumpToLevel(level, true);
+    },
+    resetLevel() { cancelGesture(); applyAction('ui_reset'); },
+    applyAction(id) { cancelGesture(); return applyAction(id); },
+  });
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+
+void start();
