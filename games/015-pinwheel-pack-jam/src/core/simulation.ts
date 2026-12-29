@@ -40,7 +40,7 @@ export class GameSimulation {
     return this.picked.map((p) => p.kind);
   }
   get glass() {
-    return !this.board.moves && glassFirst(this.board.level);
+    return glassFirst(this.board);
   }
   get active() {
     return !this.settling && this.board.status === 'playing';
@@ -115,7 +115,7 @@ export class GameSimulation {
       moves: action.next.moves,
       stock: action.next.stock,
     };
-    this.board.cells[cell] = this.hand;
+    this.board.cells[cell] = (order(b) ?? this.hand).slice();
     this.picked = [];
     this.settling = { action, stage: { type: 'drop', cell }, index: -1, elapsed: 0, duration: 0.17 };
     this.events.push(this.settling.stage);
@@ -146,17 +146,18 @@ export class GameSimulation {
     }
     if (next.type === 'refill') {
       this.board = { ...action.next, status: 'playing' };
+      this.pile.refill(this.board);
     }
     if (next.type === 'pack') {
       this.combo = this.comboTime > 0 ? Math.min(5, this.combo + 1) : 1;
       this.lastPack = this.time;
-      this.score += 100 * (next.bonus ? 2 : 1) * (b.level >= 13 ? this.combo : 1);
+      this.score += 100 * (next.bonus ? 2 : 1) * (b.level >= 11 ? this.combo : 1);
     }
     this.events.push(next);
     r.elapsed -= r.duration;
     r.duration =
       next.type === 'refill'
-        ? 0.64
+        ? 0.86
         : next.type === 'fly'
           ? 0.32 + next.count * 0.065
           : next.type === 'pack'

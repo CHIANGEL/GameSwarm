@@ -1,32 +1,82 @@
 {
-  "method": "Exact legal-move DFS with replay witness per level. All colors accessible by free stirring. 500 seeded runs per level: 73% greedy with random tie break, 27% uniform legal placement. No undo or retries.",
-  "physicalReplay": "All DFS witnesses played with center hit tests and preview/resolve equality at 30, 60 and 120 Hz, including a swipe, free shakes as needed, fixed 1/120 s physics, and full undo to the initial board.",
-  "randomSeed": "0x15ca11 + level",
-  "deadlockDefinition": "Playing without a legal move or progress. Explicit losses (full, budget or no triple) allow undo and retry. Win rates describe the policy, not human players.",
-  "levelsSolved": 20,
-  "runs": 10000,
+  "method": "Exact DFS witnesses for every level, 500 seeded trials per strategy per level. Both policies break ties uniformly, have access to rule transitions (including lid reveals), and never undo, retry or consult the solution. Simulated rates are not human win rates.",
+  "weak": "90% most boxes this turn, 10% uniformly random legal drop.",
+  "smart": "Chase shipments, compare greedy continuations with a 3-turn horizon 65% of the time, 2 turns 28%, immediate 7%. Stop planning at a fresh wave. Policy is identical on every level.",
+  "physicalReplay": "Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score and every resolved table.",
+  "randomSeed": "0x15ca11 + level, LCG 1664525/1013904223",
+  "deadlockDefinition": "A playing state without a legal move or progress. Finite inventory bounds every trace. Explicit turn, space and supply losses are recoverable via undo or retry.",
+  "levelsSolved": 50,
+  "runs": 50000,
   "deadlocks": 0,
   "bands": [
     {
       "start": 1,
-      "end": 4,
-      "winPercent": 99.95
+      "end": 2,
+      "weak": 100,
+      "smart": 100,
+      "weakTarget": [
+        70,
+        100
+      ],
+      "smartTarget": [
+        100,
+        100
+      ],
+      "pass": true
     },
     {
-      "start": 5,
-      "end": 12,
-      "winPercent": 66.35
+      "start": 3,
+      "end": 10,
+      "weak": 30.38,
+      "smart": 95.38,
+      "weakTarget": [
+        25,
+        55
+      ],
+      "smartTarget": [
+        85,
+        100
+      ],
+      "pass": true
     },
     {
-      "start": 13,
-      "end": 20,
-      "winPercent": 44.05
+      "start": 11,
+      "end": 30,
+      "weak": 17.59,
+      "smart": 92.36,
+      "weakTarget": [
+        10,
+        35
+      ],
+      "smartTarget": [
+        75,
+        95
+      ],
+      "pass": true
+    },
+    {
+      "start": 31,
+      "end": 50,
+      "weak": 7.29,
+      "smart": 78.5,
+      "weakTarget": [
+        0,
+        20
+      ],
+      "smartTarget": [
+        65,
+        90
+      ],
+      "pass": true
     }
   ],
   "levels": [
     {
       "level": 1,
+      "chapter": "Sunny Square",
+      "badge": "",
       "goal": 3,
+      "waves": 1,
       "maxMoves": null,
       "counts": [
         18,
@@ -52,23 +102,50 @@
           ]
         }
       ],
+      "chains": [
+        1,
+        2
+      ],
+      "alternatePickOrders": 2,
       "replayShakes": 0,
       "replayScore": 300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 2,
-      "runs": 500,
-      "wins": 500,
-      "winPercent": 100,
-      "meanWinningMoves": 2.54,
-      "losses": {
-        "full": 0,
-        "budget": 0,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 2,
+      "chapter": "Sunny Square",
+      "badge": "",
       "goal": 3,
+      "waves": 1,
       "maxMoves": null,
       "counts": [
         18,
@@ -78,19 +155,19 @@
       "solved": true,
       "solution": [
         {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
+          "cell": 5,
           "hand": [
             1,
             1,
             1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
           ]
         },
         {
@@ -102,53 +179,84 @@
           ]
         }
       ],
+      "chains": [
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 0,
       "replayShakes": 0,
       "replayScore": 300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 3,
-      "runs": 500,
-      "wins": 500,
-      "winPercent": 100,
-      "meanWinningMoves": 3.69,
-      "losses": {
-        "full": 0,
-        "budget": 0,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 3,
-      "goal": 4,
-      "maxMoves": null,
+      "chapter": "Sunny Square",
+      "badge": "",
+      "goal": 6,
+      "waves": 1,
+      "maxMoves": 4,
       "counts": [
-        18,
-        18,
-        18
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
       ],
       "solved": true,
       "solution": [
         {
-          "cell": 4,
-          "hand": [
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            2,
-            2,
-            2
-          ]
-        },
-        {
-          "cell": 3,
+          "cell": 1,
           "hand": [
             0,
             0,
             0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            1
           ]
         },
         {
@@ -160,25 +268,56 @@
           ]
         }
       ],
+      "chains": [
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 5,
       "replayShakes": 0,
-      "replayScore": 400,
+      "replayScore": 600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 4,
-      "runs": 500,
-      "wins": 499,
-      "winPercent": 99.8,
-      "meanWinningMoves": 4.87,
-      "losses": {
-        "full": 1,
-        "budget": 0,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 75,
+        "winPercent": 15,
+        "losses": {
+          "full": 0,
+          "budget": 425,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 469,
+        "winPercent": 93.8,
+        "losses": {
+          "full": 0,
+          "budget": 31,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 4,
-      "goal": 4,
-      "maxMoves": null,
+      "chapter": "Sunny Square",
+      "badge": "HARD",
+      "goal": 6,
+      "waves": 1,
+      "maxMoves": 5,
       "counts": [
+        12,
+        12,
         12,
         12,
         12,
@@ -189,21 +328,21 @@
         {
           "cell": 4,
           "hand": [
-            2,
-            2,
-            2
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
             3,
             3,
             3
           ]
         },
         {
-          "cell": 1,
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 4,
           "hand": [
             0,
             0,
@@ -211,36 +350,76 @@
           ]
         },
         {
-          "cell": 5,
+          "cell": 4,
           "hand": [
             1,
             1,
             1
           ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 2,
       "replayShakes": 0,
-      "replayScore": 400,
-      "searchedStates": 4,
-      "runs": 500,
-      "wins": 500,
-      "winPercent": 100,
-      "meanWinningMoves": 5.01,
-      "losses": {
-        "full": 0,
-        "budget": 0,
-        "depleted": 0
+      "replayScore": 600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 5,
+      "weak": {
+        "runs": 500,
+        "wins": 45,
+        "winPercent": 9,
+        "losses": {
+          "full": 0,
+          "budget": 455,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 471,
+        "winPercent": 94.2,
+        "losses": {
+          "full": 0,
+          "budget": 29,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 5,
+      "chapter": "Sunny Square",
+      "badge": "BONUS",
       "goal": 4,
-      "maxMoves": 5,
+      "waves": 1,
+      "maxMoves": 3,
       "counts": [
         12,
         12,
         12,
+        6,
+        6,
         12
       ],
       "solved": true,
@@ -248,7 +427,7 @@
         {
           "cell": 4,
           "hand": [
-            0,
+            5,
             0,
             1
           ]
@@ -256,47 +435,60 @@
         {
           "cell": 4,
           "hand": [
-            3,
-            3,
-            3
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 1,
-          "hand": [
-            0,
-            0,
-            0
+            2,
+            2,
+            2
           ]
         }
       ],
+      "chains": [
+        3,
+        1
+      ],
+      "alternatePickOrders": 5,
       "replayShakes": 0,
       "replayScore": 400,
-      "searchedStates": 4,
-      "runs": 500,
-      "wins": 436,
-      "winPercent": 87.2,
-      "meanWinningMoves": 4.24,
-      "losses": {
-        "full": 0,
-        "budget": 64,
-        "depleted": 0
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 2,
+      "weak": {
+        "runs": 500,
+        "wins": 483,
+        "winPercent": 96.6,
+        "losses": {
+          "full": 0,
+          "budget": 17,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 6,
-      "goal": 5,
+      "chapter": "Sunny Square",
+      "badge": "",
+      "goal": 6,
+      "waves": 1,
       "maxMoves": 6,
       "counts": [
+        12,
+        12,
         12,
         12,
         12,
@@ -307,33 +499,9 @@
         {
           "cell": 4,
           "hand": [
-            1,
-            1,
-            2
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
             3,
             3,
             3
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
           ]
         },
         {
@@ -341,29 +509,85 @@
           "hand": [
             0,
             0,
-            0
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
           ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 2,
       "replayShakes": 0,
-      "replayScore": 500,
+      "replayScore": 600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 5,
-      "runs": 500,
-      "wins": 406,
-      "winPercent": 81.2,
-      "meanWinningMoves": 5.26,
-      "losses": {
-        "full": 0,
-        "budget": 94,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 222,
+        "winPercent": 44.4,
+        "losses": {
+          "full": 29,
+          "budget": 249,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 483,
+        "winPercent": 96.6,
+        "losses": {
+          "full": 0,
+          "budget": 17,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 7,
-      "goal": 5,
-      "maxMoves": 5,
+      "chapter": "Sunny Square",
+      "badge": "",
+      "goal": 6,
+      "waves": 1,
+      "maxMoves": 4,
       "counts": [
+        12,
+        12,
         12,
         12,
         12,
@@ -372,65 +596,87 @@
       "solved": true,
       "solution": [
         {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
           "cell": 4,
           "hand": [
-            2,
+            1,
             2,
             3
           ]
         },
         {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
           "cell": 1,
           "hand": [
-            0,
-            0,
-            0
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
           ]
         }
       ],
+      "chains": [
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 5,
       "replayShakes": 0,
-      "replayScore": 500,
-      "searchedStates": 5,
-      "runs": 500,
-      "wins": 294,
-      "winPercent": 58.8,
-      "meanWinningMoves": 5,
-      "losses": {
-        "full": 0,
-        "budget": 206,
-        "depleted": 0
+      "replayScore": 600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 4,
+      "weak": {
+        "runs": 500,
+        "wins": 72,
+        "winPercent": 14.4,
+        "losses": {
+          "full": 21,
+          "budget": 407,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 475,
+        "winPercent": 95,
+        "losses": {
+          "full": 0,
+          "budget": 25,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 8,
-      "goal": 5,
+      "chapter": "Sunny Square",
+      "badge": "",
+      "goal": 6,
+      "waves": 1,
       "maxMoves": 5,
       "counts": [
+        12,
         12,
         12,
         12,
@@ -440,15 +686,7 @@
       "solved": true,
       "solution": [
         {
-          "cell": 4,
-          "hand": [
-            2,
-            2,
-            3
-          ]
-        },
-        {
-          "cell": 4,
+          "cell": 8,
           "hand": [
             1,
             1,
@@ -458,17 +696,17 @@
         {
           "cell": 4,
           "hand": [
-            4,
-            4,
-            4
+            2,
+            2,
+            3
           ]
         },
         {
-          "cell": 4,
+          "cell": 5,
           "hand": [
-            0,
-            0,
-            0
+            4,
+            4,
+            4
           ]
         },
         {
@@ -478,37 +716,84 @@
             0,
             0
           ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 2,
       "replayShakes": 0,
-      "replayScore": 500,
+      "replayScore": 600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 5,
-      "runs": 500,
-      "wins": 315,
-      "winPercent": 63,
-      "meanWinningMoves": 5,
-      "losses": {
-        "full": 0,
-        "budget": 185,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 78,
+        "winPercent": 15.6,
+        "losses": {
+          "full": 21,
+          "budget": 401,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 473,
+        "winPercent": 94.6,
+        "losses": {
+          "full": 0,
+          "budget": 27,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 9,
-      "goal": 5,
+      "chapter": "Sunny Square",
+      "badge": "HARD",
+      "goal": 6,
+      "waves": 1,
       "maxMoves": 5,
       "counts": [
         12,
         12,
         12,
         12,
+        12,
         12
       ],
       "solved": true,
       "solution": [
         {
-          "cell": 4,
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 3,
           "hand": [
             2,
             2,
@@ -524,15 +809,7 @@
           ]
         },
         {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
+          "cell": 3,
           "hand": [
             0,
             0,
@@ -542,41 +819,96 @@
         {
           "cell": 1,
           "hand": [
-            0,
-            0,
-            0
+            1,
+            1,
+            1
           ]
         }
       ],
+      "chains": [
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 2,
       "replayShakes": 0,
-      "replayScore": 500,
+      "replayScore": 600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 5,
-      "runs": 500,
-      "wins": 277,
-      "winPercent": 55.4,
-      "meanWinningMoves": 5,
-      "losses": {
-        "full": 0,
-        "budget": 223,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 117,
+        "winPercent": 23.4,
+        "losses": {
+          "full": 2,
+          "budget": 381,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 475,
+        "winPercent": 95,
+        "losses": {
+          "full": 0,
+          "budget": 25,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 10,
-      "goal": 6,
+      "chapter": "Sunny Square",
+      "badge": "BOSS",
+      "goal": 10,
+      "waves": 2,
       "maxMoves": 7,
       "counts": [
-        12,
-        12,
-        12,
+        18,
+        18,
+        18,
+        18,
         12,
         12
       ],
       "solved": true,
       "solution": [
         {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
           "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 5,
           "hand": [
             3,
             3,
@@ -586,93 +918,101 @@
         {
           "cell": 4,
           "hand": [
-            4,
-            4,
-            0
+            0,
+            1,
+            2
           ]
         },
         {
           "cell": 4,
           "hand": [
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 1,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "cell": 1,
-          "hand": [
-            1,
-            1,
-            1
+            3,
+            3,
+            3
           ]
         }
       ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        3,
+        1
+      ],
+      "alternatePickOrders": 10,
       "replayShakes": 0,
-      "replayScore": 600,
-      "searchedStates": 7,
-      "runs": 500,
-      "wins": 290,
-      "winPercent": 58,
-      "meanWinningMoves": 7,
-      "losses": {
-        "full": 0,
-        "budget": 210,
-        "depleted": 0
+      "replayScore": 1000,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 6,
+      "weak": {
+        "runs": 500,
+        "wins": 123,
+        "winPercent": 24.6,
+        "losses": {
+          "full": 26,
+          "budget": 351,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 469,
+        "winPercent": 93.8,
+        "losses": {
+          "full": 0,
+          "budget": 31,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 11,
-      "goal": 6,
-      "maxMoves": 7,
+      "chapter": "Ribbon Row",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 8,
       "counts": [
-        12,
-        12,
-        12,
-        12,
-        12
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
       ],
       "solved": true,
       "solution": [
         {
-          "cell": 4,
+          "cell": 1,
           "hand": [
-            0,
-            0,
-            1
+            5,
+            5,
+            0
           ]
         },
         {
-          "cell": 4,
+          "cell": 3,
           "hand": [
-            2,
-            2,
+            1,
+            1,
             2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            3
           ]
         },
         {
@@ -684,19 +1024,27 @@
           ]
         },
         {
-          "cell": 1,
+          "cell": 3,
           "hand": [
-            3,
-            3,
-            3
+            4,
+            4,
+            4
           ]
         },
         {
           "cell": 4,
           "hand": [
-            0,
-            0,
-            0
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            5
           ]
         },
         {
@@ -708,25 +1056,59 @@
           ]
         }
       ],
+      "chains": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
       "replayShakes": 0,
-      "replayScore": 600,
-      "searchedStates": 6,
-      "runs": 500,
-      "wins": 392,
-      "winPercent": 78.4,
-      "meanWinningMoves": 6.33,
-      "losses": {
-        "full": 1,
-        "budget": 107,
-        "depleted": 0
+      "replayScore": 7900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 39,
+        "winPercent": 7.8,
+        "losses": {
+          "full": 0,
+          "budget": 461,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 484,
+        "winPercent": 96.8,
+        "losses": {
+          "full": 0,
+          "budget": 16,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 12,
+      "chapter": "Ribbon Row",
+      "badge": "",
       "goal": 6,
-      "maxMoves": 6,
+      "waves": 1,
+      "maxMoves": 4,
       "counts": [
+        12,
         12,
         12,
         12,
@@ -736,35 +1118,11 @@
       "solved": true,
       "solution": [
         {
-          "cell": 4,
+          "cell": 8,
           "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            1,
-            1,
-            2
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            3,
-            3,
-            3
-          ]
-        },
-        {
-          "cell": 5,
-          "hand": [
-            4,
-            4,
-            4
+            5,
+            5,
+            5
           ]
         },
         {
@@ -772,39 +1130,76 @@
           "hand": [
             0,
             0,
-            0
+            1
           ]
         },
         {
           "cell": 1,
           "hand": [
-            0,
-            0,
-            0
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
           ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "alternatePickOrders": 4,
       "replayShakes": 0,
-      "replayScore": 600,
-      "searchedStates": 6,
-      "runs": 500,
-      "wins": 244,
-      "winPercent": 48.8,
-      "meanWinningMoves": 6,
-      "losses": {
-        "full": 0,
-        "budget": 256,
-        "depleted": 0
+      "replayScore": 3600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 4,
+      "weak": {
+        "runs": 500,
+        "wins": 96,
+        "winPercent": 19.2,
+        "losses": {
+          "full": 22,
+          "budget": 382,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 477,
+        "winPercent": 95.4,
+        "losses": {
+          "full": 0,
+          "budget": 23,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 13,
-      "goal": 6,
-      "maxMoves": 6,
+      "chapter": "Ribbon Row",
+      "badge": "",
+      "goal": 7,
+      "waves": 1,
+      "maxMoves": 5,
       "counts": [
         12,
-        12,
+        18,
         12,
         12,
         12,
@@ -817,23 +1212,31 @@
           "hand": [
             0,
             0,
-            1
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            4
           ]
         },
         {
           "cell": 4,
           "hand": [
-            2,
-            2,
-            2
-          ]
-        },
-        {
-          "cell": 7,
-          "hand": [
-            3,
-            3,
-            3
+            1,
+            1,
+            1
           ]
         },
         {
@@ -843,52 +1246,90 @@
             5,
             5
           ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 1,
-          "hand": [
-            0,
-            0,
-            0
-          ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 4,
       "replayShakes": 0,
-      "replayScore": 3000,
-      "searchedStates": 6,
-      "runs": 500,
-      "wins": 272,
-      "winPercent": 54.4,
-      "meanWinningMoves": 6,
-      "losses": {
-        "full": 0,
-        "budget": 228,
-        "depleted": 0
+      "replayScore": 3200,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 5,
+      "weak": {
+        "runs": 500,
+        "wins": 63,
+        "winPercent": 12.6,
+        "losses": {
+          "full": 113,
+          "budget": 324,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 474,
+        "winPercent": 94.8,
+        "losses": {
+          "full": 7,
+          "budget": 19,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 14,
-      "goal": 6,
-      "maxMoves": 6,
+      "chapter": "Ribbon Row",
+      "badge": "HARD",
+      "goal": 13,
+      "waves": 2,
+      "maxMoves": 9,
       "counts": [
-        12,
-        12,
-        12,
-        12,
-        12,
-        12
+        18,
+        24,
+        18,
+        18,
+        18,
+        18
       ],
       "solved": true,
       "solution": [
+        {
+          "cell": 0,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
         {
           "cell": 4,
           "hand": [
@@ -898,15 +1339,15 @@
           ]
         },
         {
-          "cell": 4,
+          "cell": 5,
           "hand": [
             1,
             1,
-            2
+            1
           ]
         },
         {
-          "cell": 4,
+          "cell": 3,
           "hand": [
             3,
             3,
@@ -914,68 +1355,110 @@
           ]
         },
         {
-          "cell": 1,
-          "hand": [
-            4,
-            4,
-            4
-          ]
-        },
-        {
           "cell": 4,
           "hand": [
-            0,
-            0,
+            4,
+            5,
             0
           ]
         },
         {
           "cell": 1,
           "hand": [
-            0,
-            0,
-            0
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
           ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
       "replayShakes": 0,
-      "replayScore": 2300,
-      "searchedStates": 6,
-      "runs": 500,
-      "wins": 265,
-      "winPercent": 53,
-      "meanWinningMoves": 6,
-      "losses": {
-        "full": 0,
-        "budget": 235,
-        "depleted": 0
+      "replayScore": 8200,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 30,
+        "winPercent": 6,
+        "losses": {
+          "full": 45,
+          "budget": 425,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 456,
+        "winPercent": 91.2,
+        "losses": {
+          "full": 0,
+          "budget": 44,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 15,
-      "goal": 7,
+      "chapter": "Ribbon Row",
+      "badge": "BONUS",
+      "goal": 10,
+      "waves": 2,
       "maxMoves": 7,
       "counts": [
+        18,
+        18,
+        18,
         12,
         12,
-        12,
-        12,
-        12,
-        12
+        18
       ],
       "solved": true,
       "solution": [
         {
-          "cell": 4,
+          "cell": 1,
           "hand": [
-            2,
-            2,
-            3
+            0,
+            0,
+            0
           ]
         },
         {
           "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
           "hand": [
             1,
             1,
@@ -983,74 +1466,145 @@
           ]
         },
         {
-          "cell": 4,
+          "cell": 5,
           "hand": [
-            4,
-            4,
-            4
-          ]
-        },
-        {
-          "cell": 7,
-          "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 1,
-          "hand": [
-            5,
-            5,
-            5
+            2,
+            2,
+            2
           ]
         },
         {
           "cell": 4,
           "hand": [
+            5,
             0,
-            0,
-            0
+            1
           ]
         },
         {
-          "cell": 1,
+          "cell": 4,
           "hand": [
-            0,
-            0,
-            0
+            2,
+            2,
+            2
           ]
         }
       ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        3,
+        1
+      ],
+      "alternatePickOrders": 10,
       "replayShakes": 0,
-      "replayScore": 2700,
-      "searchedStates": 7,
-      "runs": 500,
-      "wins": 230,
-      "winPercent": 46,
-      "meanWinningMoves": 7,
-      "losses": {
-        "full": 2,
-        "budget": 268,
-        "depleted": 0
+      "replayScore": 5000,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 6,
+      "weak": {
+        "runs": 500,
+        "wins": 411,
+        "winPercent": 82.2,
+        "losses": {
+          "full": 20,
+          "budget": 69,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
       "level": 16,
-      "goal": 7,
-      "maxMoves": 7,
+      "chapter": "Ribbon Row",
+      "badge": "",
+      "goal": 13,
+      "waves": 2,
+      "maxMoves": 11,
       "counts": [
-        12,
-        12,
-        12,
-        12,
-        12,
-        12
+        18,
+        18,
+        24,
+        18,
+        18,
+        18
       ],
       "solved": true,
       "solution": [
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
         {
           "cell": 4,
           "hand": [
@@ -1064,19 +1618,115 @@
           "hand": [
             3,
             3,
-            4
+            3
           ]
         },
         {
           "cell": 4,
           "hand": [
-            5,
-            5,
-            5
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 6,
+      "replayShakes": 0,
+      "replayScore": 8300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 10,
+      "weak": {
+        "runs": 500,
+        "wins": 7,
+        "winPercent": 1.4,
+        "losses": {
+          "full": 92,
+          "budget": 401,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 401,
+        "winPercent": 80.2,
+        "losses": {
+          "full": 0,
+          "budget": 99,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 17,
+      "chapter": "Ribbon Row",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        24,
+        18,
+        12,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
           ]
         },
         {
           "cell": 5,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 7,
           "hand": [
             0,
             0,
@@ -1084,7 +1734,125 @@
           ]
         },
         {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
           "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
+      "replayShakes": 0,
+      "replayScore": 7800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 32,
+        "winPercent": 6.4,
+        "losses": {
+          "full": 8,
+          "budget": 460,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 414,
+        "winPercent": 82.8,
+        "losses": {
+          "full": 0,
+          "budget": 86,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 18,
+      "chapter": "Ribbon Row",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 8,
           "hand": [
             1,
             1,
@@ -1094,9 +1862,17 @@
         {
           "cell": 4,
           "hand": [
-            0,
-            0,
-            0
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            5
           ]
         },
         {
@@ -1108,44 +1884,77 @@
           ]
         }
       ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "alternatePickOrders": 9,
       "replayShakes": 0,
-      "replayScore": 2800,
-      "searchedStates": 7,
-      "runs": 500,
-      "wins": 230,
-      "winPercent": 46,
-      "meanWinningMoves": 7,
-      "losses": {
-        "full": 0,
-        "budget": 270,
-        "depleted": 0
+      "replayScore": 5900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 141,
+        "winPercent": 28.2,
+        "losses": {
+          "full": 35,
+          "budget": 324,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 482,
+        "winPercent": 96.4,
+        "losses": {
+          "full": 0,
+          "budget": 18,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
-      "level": 17,
-      "goal": 8,
-      "maxMoves": 9,
+      "level": 19,
+      "chapter": "Ribbon Row",
+      "badge": "HARD",
+      "goal": 14,
+      "waves": 2,
+      "maxMoves": 10,
       "counts": [
-        12,
-        12,
-        12,
-        12,
-        12,
-        12
+        18,
+        24,
+        18,
+        24,
+        18,
+        18
       ],
       "solved": true,
       "solution": [
         {
-          "cell": 4,
+          "cell": 0,
           "hand": [
-            4,
-            4,
+            5,
+            5,
             5
           ]
         },
         {
-          "cell": 4,
+          "cell": 1,
           "hand": [
             0,
             0,
@@ -1155,9 +1964,137 @@
         {
           "cell": 4,
           "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
             3,
             3,
             3
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 8,
+      "replayShakes": 0,
+      "replayScore": 8800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 10,
+      "weak": {
+        "runs": 500,
+        "wins": 22,
+        "winPercent": 4.4,
+        "losses": {
+          "full": 138,
+          "budget": 340,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 465,
+        "winPercent": 93,
+        "losses": {
+          "full": 4,
+          "budget": 31,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 20,
+      "chapter": "Ribbon Row",
+      "badge": "BOSS",
+      "goal": 17,
+      "waves": 3,
+      "maxMoves": 13,
+      "counts": [
+        24,
+        24,
+        24,
+        30,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            4
           ]
         },
         {
@@ -1169,19 +2106,11 @@
           ]
         },
         {
-          "cell": 1,
+          "cell": 4,
           "hand": [
             2,
             2,
-            2
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            0,
-            0,
-            0
+            3
           ]
         },
         {
@@ -1190,87 +2119,18 @@
             0,
             0,
             0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "cell": 1,
-          "hand": [
-            1,
-            1,
-            1
-          ]
-        }
-      ],
-      "replayShakes": 0,
-      "replayScore": 4600,
-      "searchedStates": 9,
-      "runs": 500,
-      "wins": 262,
-      "winPercent": 52.4,
-      "meanWinningMoves": 9,
-      "losses": {
-        "full": 8,
-        "budget": 230,
-        "depleted": 0
-      },
-      "deadlocks": 0
-    },
-    {
-      "level": 18,
-      "goal": 10,
-      "maxMoves": 11,
-      "counts": [
-        12,
-        12,
-        12,
-        12,
-        12,
-        12
-      ],
-      "solved": true,
-      "solution": [
-        {
-          "cell": 4,
-          "hand": [
-            4,
-            4,
-            4
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            5,
-            5,
-            0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            1,
-            1,
-            1
           ]
         },
         {
           "cell": 3,
           "hand": [
-            2,
-            2,
-            2
+            5,
+            5,
+            5
           ]
         },
         {
-          "cell": 5,
+          "cell": 0,
           "hand": [
             3,
             3,
@@ -1278,71 +2138,10 @@
           ]
         },
         {
-          "cell": 3,
-          "hand": [
-            1,
-            1,
-            1
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            4,
-            4,
-            4
-          ]
-        },
-        {
           "cell": 1,
           "hand": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "cell": 4,
-          "hand": [
-            3,
-            3,
-            3
-          ]
-        }
-      ],
-      "replayShakes": 0,
-      "replayScore": 6400,
-      "searchedStates": 9,
-      "runs": 500,
-      "wins": 128,
-      "winPercent": 25.6,
-      "meanWinningMoves": 9.76,
-      "losses": {
-        "full": 7,
-        "budget": 365,
-        "depleted": 0
-      },
-      "deadlocks": 0
-    },
-    {
-      "level": 19,
-      "goal": 11,
-      "maxMoves": 11,
-      "counts": [
-        12,
-        12,
-        18,
-        12,
-        18,
-        12
-      ],
-      "solved": true,
-      "solution": [
-        {
-          "cell": 4,
-          "hand": [
-            5,
-            5,
+            4,
+            4,
             5
           ]
         },
@@ -1363,7 +2162,7 @@
           ]
         },
         {
-          "cell": 1,
+          "cell": 5,
           "hand": [
             3,
             3,
@@ -1371,7 +2170,145 @@
           ]
         },
         {
-          "cell": 5,
+          "cell": 4,
+          "hand": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1
+      ],
+      "alternatePickOrders": 11,
+      "replayShakes": 0,
+      "replayScore": 8400,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 12,
+      "weak": {
+        "runs": 500,
+        "wins": 133,
+        "winPercent": 26.6,
+        "losses": {
+          "full": 30,
+          "budget": 337,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 499,
+        "winPercent": 99.8,
+        "losses": {
+          "full": 0,
+          "budget": 1,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 21,
+      "chapter": "Secret Arcade",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
           "hand": [
             4,
             4,
@@ -1381,9 +2318,214 @@
         {
           "cell": 4,
           "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "chains": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 7,
+      "replayShakes": 0,
+      "replayScore": 7900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 37,
+        "winPercent": 7.4,
+        "losses": {
+          "full": 20,
+          "budget": 443,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 466,
+        "winPercent": 93.2,
+        "losses": {
+          "full": 0,
+          "budget": 34,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 22,
+      "chapter": "Secret Arcade",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
             2,
             2,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
             4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
+      "replayShakes": 0,
+      "replayScore": 5800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 133,
+        "winPercent": 26.6,
+        "losses": {
+          "full": 23,
+          "budget": 344,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 480,
+        "winPercent": 96,
+        "losses": {
+          "full": 0,
+          "budget": 20,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 23,
+      "chapter": "Secret Arcade",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 10,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 8,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            0
           ]
         },
         {
@@ -1397,9 +2539,9 @@
         {
           "cell": 4,
           "hand": [
-            0,
-            0,
-            0
+            4,
+            4,
+            4
           ]
         },
         {
@@ -1409,32 +2551,359 @@
             3,
             3
           ]
+        },
+        {
+          "cell": 6,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            5
+          ]
         }
       ],
+      "chains": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "alternatePickOrders": 6,
       "replayShakes": 0,
-      "replayScore": 5300,
+      "replayScore": 6600,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
       "searchedStates": 9,
-      "runs": 500,
-      "wins": 193,
-      "winPercent": 38.6,
-      "meanWinningMoves": 9.94,
-      "losses": {
-        "full": 2,
-        "budget": 305,
-        "depleted": 0
+      "weak": {
+        "runs": 500,
+        "wins": 88,
+        "winPercent": 17.6,
+        "losses": {
+          "full": 33,
+          "budget": 379,
+          "depleted": 0
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 478,
+        "winPercent": 95.6,
+        "losses": {
+          "full": 0,
+          "budget": 22,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     },
     {
-      "level": 20,
+      "level": 24,
+      "chapter": "Secret Arcade",
+      "badge": "HARD",
       "goal": 13,
-      "maxMoves": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        24,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
+      "replayShakes": 0,
+      "replayScore": 7300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 28,
+        "winPercent": 5.6,
+        "losses": {
+          "full": 150,
+          "budget": 322,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 451,
+        "winPercent": 90.2,
+        "losses": {
+          "full": 9,
+          "budget": 40,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 25,
+      "chapter": "Secret Arcade",
+      "badge": "BONUS",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
       "counts": [
         18,
         18,
-        12,
         18,
-        12,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "chains": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 10,
+      "replayShakes": 0,
+      "replayScore": 7900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 370,
+        "winPercent": 74,
+        "losses": {
+          "full": 30,
+          "budget": 100,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 26,
+      "chapter": "Secret Arcade",
+      "badge": "",
+      "goal": 13,
+      "waves": 2,
+      "maxMoves": 10,
+      "counts": [
+        18,
+        18,
+        24,
+        18,
+        18,
         18
       ],
       "solved": true,
@@ -1450,9 +2919,1144 @@
         {
           "cell": 4,
           "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
+      "replayShakes": 0,
+      "replayScore": 8300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 46,
+        "winPercent": 9.2,
+        "losses": {
+          "full": 8,
+          "budget": 446,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 451,
+        "winPercent": 90.2,
+        "losses": {
+          "full": 0,
+          "budget": 49,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 27,
+      "chapter": "Secret Arcade",
+      "badge": "",
+      "goal": 14,
+      "waves": 2,
+      "maxMoves": 11,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 7,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
             1,
             1,
             2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 8,
+      "replayShakes": 0,
+      "replayScore": 8800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 10,
+      "weak": {
+        "runs": 500,
+        "wins": 28,
+        "winPercent": 5.6,
+        "losses": {
+          "full": 53,
+          "budget": 419,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 473,
+        "winPercent": 94.6,
+        "losses": {
+          "full": 3,
+          "budget": 24,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 28,
+      "chapter": "Secret Arcade",
+      "badge": "",
+      "goal": 13,
+      "waves": 2,
+      "maxMoves": 10,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        24,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 2,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "alternatePickOrders": 9,
+      "replayShakes": 0,
+      "replayScore": 8100,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 33,
+        "winPercent": 6.6,
+        "losses": {
+          "full": 43,
+          "budget": 424,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 400,
+        "winPercent": 80,
+        "losses": {
+          "full": 0,
+          "budget": 100,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 29,
+      "chapter": "Secret Arcade",
+      "badge": "HARD",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 2,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 7,
+      "replayShakes": 0,
+      "replayScore": 5800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 11,
+        "winPercent": 2.2,
+        "losses": {
+          "full": 25,
+          "budget": 464,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 445,
+        "winPercent": 89,
+        "losses": {
+          "full": 0,
+          "budget": 55,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 30,
+      "chapter": "Secret Arcade",
+      "badge": "BOSS",
+      "goal": 18,
+      "waves": 3,
+      "maxMoves": 13,
+      "counts": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 2,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 15,
+      "replayShakes": 0,
+      "replayScore": 11300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 12,
+      "weak": {
+        "runs": 500,
+        "wins": 11,
+        "winPercent": 2.2,
+        "losses": {
+          "full": 20,
+          "budget": 469,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 440,
+        "winPercent": 88,
+        "losses": {
+          "full": 0,
+          "budget": 60,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 31,
+      "chapter": "Prism Pier",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 8,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 7,
+      "replayShakes": 0,
+      "replayScore": 6700,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 149,
+        "winPercent": 29.8,
+        "losses": {
+          "full": 63,
+          "budget": 288,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 491,
+        "winPercent": 98.2,
+        "losses": {
+          "full": 0,
+          "budget": 9,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 32,
+      "chapter": "Prism Pier",
+      "badge": "",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 8,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 8,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 2,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 10,
+      "replayShakes": 0,
+      "replayScore": 7800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 0,
+        "winPercent": 0,
+        "losses": {
+          "full": 31,
+          "budget": 469,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 325,
+        "winPercent": 65,
+        "losses": {
+          "full": 0,
+          "budget": 175,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 33,
+      "chapter": "Prism Pier",
+      "badge": "",
+      "goal": 20,
+      "waves": 3,
+      "maxMoves": 14,
+      "counts": [
+        24,
+        24,
+        24,
+        24,
+        30,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 2,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 16,
+      "replayShakes": 0,
+      "replayScore": 12900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 13,
+      "weak": {
+        "runs": 500,
+        "wins": 86,
+        "winPercent": 17.2,
+        "losses": {
+          "full": 65,
+          "budget": 349,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 469,
+        "winPercent": 93.8,
+        "losses": {
+          "full": 0,
+          "budget": 31,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 34,
+      "chapter": "Prism Pier",
+      "badge": "HARD",
+      "goal": 13,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        24,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
           ]
         },
         {
@@ -1468,6 +4072,862 @@
           "hand": [
             4,
             4,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 9,
+      "replayShakes": 0,
+      "replayScore": 6800,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 9,
+      "weak": {
+        "runs": 500,
+        "wins": 1,
+        "winPercent": 0.2,
+        "losses": {
+          "full": 71,
+          "budget": 428,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 339,
+        "winPercent": 67.8,
+        "losses": {
+          "full": 0,
+          "budget": 161,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 35,
+      "chapter": "Prism Pier",
+      "badge": "BONUS",
+      "goal": 12,
+      "waves": 2,
+      "maxMoves": 9,
+      "counts": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 8,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        3,
+        1,
+        3,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 10,
+      "replayShakes": 0,
+      "replayScore": 6500,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 8,
+      "weak": {
+        "runs": 500,
+        "wins": 103,
+        "winPercent": 20.6,
+        "losses": {
+          "full": 1,
+          "budget": 396,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 477,
+        "winPercent": 95.4,
+        "losses": {
+          "full": 0,
+          "budget": 23,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 36,
+      "chapter": "Prism Pier",
+      "badge": "",
+      "goal": 21,
+      "waves": 3,
+      "maxMoves": 15,
+      "counts": [
+        36,
+        24,
+        24,
+        24,
+        24,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "alternatePickOrders": 14,
+      "replayShakes": 0,
+      "replayScore": 13700,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 13,
+        "winPercent": 2.6,
+        "losses": {
+          "full": 181,
+          "budget": 303,
+          "depleted": 3
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 372,
+        "winPercent": 74.4,
+        "losses": {
+          "full": 12,
+          "budget": 116,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 37,
+      "chapter": "Prism Pier",
+      "badge": "",
+      "goal": 20,
+      "waves": 3,
+      "maxMoves": 14,
+      "counts": [
+        24,
+        24,
+        24,
+        36,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 8,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1
+      ],
+      "alternatePickOrders": 16,
+      "replayShakes": 0,
+      "replayScore": 12900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 13,
+      "weak": {
+        "runs": 500,
+        "wins": 17,
+        "winPercent": 3.4,
+        "losses": {
+          "full": 130,
+          "budget": 353,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 456,
+        "winPercent": 91.2,
+        "losses": {
+          "full": 0,
+          "budget": 44,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 38,
+      "chapter": "Prism Pier",
+      "badge": "",
+      "goal": 21,
+      "waves": 3,
+      "maxMoves": 15,
+      "counts": [
+        24,
+        24,
+        30,
+        24,
+        30,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 8,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 15,
+      "replayShakes": 0,
+      "replayScore": 11300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 20,
+        "winPercent": 4,
+        "losses": {
+          "full": 86,
+          "budget": 384,
+          "depleted": 10
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 461,
+        "winPercent": 92.2,
+        "losses": {
+          "full": 2,
+          "budget": 37,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 39,
+      "chapter": "Prism Pier",
+      "badge": "HARD",
+      "goal": 20,
+      "waves": 3,
+      "maxMoves": 14,
+      "counts": [
+        24,
+        24,
+        24,
+        30,
+        24,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 0,
+          "hand": [
+            4,
+            4,
             4
           ]
         },
@@ -1483,7 +4943,1828 @@
           "cell": 4,
           "hand": [
             1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "alternatePickOrders": 13,
+      "replayShakes": 0,
+      "replayScore": 13400,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 0,
+        "winPercent": 0,
+        "losses": {
+          "full": 106,
+          "budget": 393,
+          "depleted": 1
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 320,
+        "winPercent": 64,
+        "losses": {
+          "full": 21,
+          "budget": 159,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 40,
+      "chapter": "Prism Pier",
+      "badge": "BOSS",
+      "goal": 19,
+      "waves": 3,
+      "maxMoves": 12,
+      "counts": [
+        30,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
             3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        3,
+        3
+      ],
+      "alternatePickOrders": 19,
+      "replayShakes": 0,
+      "replayScore": 9900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 11,
+      "weak": {
+        "runs": 500,
+        "wins": 31,
+        "winPercent": 6.2,
+        "losses": {
+          "full": 73,
+          "budget": 391,
+          "depleted": 5
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 391,
+        "winPercent": 78.2,
+        "losses": {
+          "full": 0,
+          "budget": 109,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 41,
+      "chapter": "Grand Parade",
+      "badge": "",
+      "goal": 20,
+      "waves": 3,
+      "maxMoves": 15,
+      "counts": [
+        24,
+        30,
+        24,
+        30,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 2,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 13,
+      "replayShakes": 0,
+      "replayScore": 13400,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 1,
+        "winPercent": 0.2,
+        "losses": {
+          "full": 37,
+          "budget": 462,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 406,
+        "winPercent": 81.2,
+        "losses": {
+          "full": 2,
+          "budget": 92,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 42,
+      "chapter": "Grand Parade",
+      "badge": "",
+      "goal": 21,
+      "waves": 3,
+      "maxMoves": 15,
+      "counts": [
+        24,
+        24,
+        24,
+        24,
+        42,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 7,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "alternatePickOrders": 15,
+      "replayShakes": 0,
+      "replayScore": 13200,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 5,
+        "winPercent": 1,
+        "losses": {
+          "full": 97,
+          "budget": 394,
+          "depleted": 4
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 342,
+        "winPercent": 68.4,
+        "losses": {
+          "full": 0,
+          "budget": 158,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 43,
+      "chapter": "Grand Parade",
+      "badge": "",
+      "goal": 20,
+      "waves": 3,
+      "maxMoves": 13,
+      "counts": [
+        30,
+        30,
+        24,
+        24,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 8,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "alternatePickOrders": 18,
+      "replayShakes": 0,
+      "replayScore": 12700,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 12,
+      "weak": {
+        "runs": 500,
+        "wins": 2,
+        "winPercent": 0.4,
+        "losses": {
+          "full": 34,
+          "budget": 456,
+          "depleted": 8
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 316,
+        "winPercent": 63.2,
+        "losses": {
+          "full": 1,
+          "budget": 164,
+          "depleted": 19
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 44,
+      "chapter": "Grand Parade",
+      "badge": "HARD",
+      "goal": 21,
+      "waves": 3,
+      "maxMoves": 14,
+      "counts": [
+        36,
+        24,
+        24,
+        24,
+        30,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "alternatePickOrders": 14,
+      "replayShakes": 0,
+      "replayScore": 13400,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 0,
+        "winPercent": 0,
+        "losses": {
+          "full": 70,
+          "budget": 416,
+          "depleted": 14
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 323,
+        "winPercent": 64.6,
+        "losses": {
+          "full": 0,
+          "budget": 177,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 45,
+      "chapter": "Grand Parade",
+      "badge": "BONUS",
+      "goal": 18,
+      "waves": 3,
+      "maxMoves": 11,
+      "counts": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        }
+      ],
+      "chains": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        3
+      ],
+      "alternatePickOrders": 20,
+      "replayShakes": 0,
+      "replayScore": 10900,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 10,
+      "weak": {
+        "runs": 500,
+        "wins": 257,
+        "winPercent": 51.4,
+        "losses": {
+          "full": 25,
+          "budget": 218,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 500,
+        "winPercent": 100,
+        "losses": {
+          "full": 0,
+          "budget": 0,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 46,
+      "chapter": "Grand Parade",
+      "badge": "",
+      "goal": 21,
+      "waves": 3,
+      "maxMoves": 15,
+      "counts": [
+        36,
+        24,
+        24,
+        24,
+        30,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1
+      ],
+      "alternatePickOrders": 15,
+      "replayShakes": 0,
+      "replayScore": 12300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 15,
+        "winPercent": 3,
+        "losses": {
+          "full": 48,
+          "budget": 412,
+          "depleted": 25
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 433,
+        "winPercent": 86.6,
+        "losses": {
+          "full": 0,
+          "budget": 67,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 47,
+      "chapter": "Grand Parade",
+      "badge": "",
+      "goal": 20,
+      "waves": 3,
+      "maxMoves": 14,
+      "counts": [
+        30,
+        30,
+        24,
+        24,
+        24,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2,
+        1
+      ],
+      "alternatePickOrders": 16,
+      "replayShakes": 0,
+      "replayScore": 13200,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 13,
+      "weak": {
+        "runs": 500,
+        "wins": 15,
+        "winPercent": 3,
+        "losses": {
+          "full": 64,
+          "budget": 414,
+          "depleted": 7
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 360,
+        "winPercent": 72,
+        "losses": {
+          "full": 0,
+          "budget": 140,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 48,
+      "chapter": "Grand Parade",
+      "badge": "",
+      "goal": 21,
+      "waves": 3,
+      "maxMoves": 15,
+      "counts": [
+        30,
+        24,
+        30,
+        24,
+        30,
+        24
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        2,
+        1
+      ],
+      "alternatePickOrders": 15,
+      "replayShakes": 0,
+      "replayScore": 13300,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 14,
+      "weak": {
+        "runs": 500,
+        "wins": 11,
+        "winPercent": 2.2,
+        "losses": {
+          "full": 174,
+          "budget": 312,
+          "depleted": 3
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 420,
+        "winPercent": 84,
+        "losses": {
+          "full": 11,
+          "budget": 69,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 49,
+      "chapter": "Grand Parade",
+      "badge": "HARD",
+      "goal": 26,
+      "waves": 4,
+      "maxMoves": 17,
+      "counts": [
+        36,
+        30,
+        30,
+        30,
+        36,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 6,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        }
+      ],
+      "chains": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "alternatePickOrders": 22,
+      "replayShakes": 0,
+      "replayScore": 15200,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 17,
+      "weak": {
+        "runs": 500,
+        "wins": 2,
+        "winPercent": 0.4,
+        "losses": {
+          "full": 48,
+          "budget": 450,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "smart": {
+        "runs": 500,
+        "wins": 293,
+        "winPercent": 58.6,
+        "losses": {
+          "full": 0,
+          "budget": 207,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
+      "deadlocks": 0
+    },
+    {
+      "level": 50,
+      "chapter": "Grand Parade",
+      "badge": "BOSS",
+      "goal": 26,
+      "waves": 4,
+      "maxMoves": 17,
+      "counts": [
+        30,
+        30,
+        30,
+        30,
+        42,
+        30
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 2,
+          "hand": [
+            5,
+            5,
             5
           ]
         },
@@ -1496,11 +6777,43 @@
           ]
         },
         {
-          "cell": 3,
+          "cell": 4,
           "hand": [
             2,
-            2,
-            2
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            5
           ]
         },
         {
@@ -1508,7 +6821,47 @@
           "hand": [
             0,
             0,
-            0
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
           ]
         },
         {
@@ -1518,20 +6871,74 @@
             4,
             4
           ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            0,
+            1
+          ]
         }
       ],
+      "chains": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        3,
+        3
+      ],
+      "alternatePickOrders": 23,
       "replayShakes": 0,
-      "replayScore": 7900,
-      "searchedStates": 10,
-      "runs": 500,
-      "wins": 182,
-      "winPercent": 36.4,
-      "meanWinningMoves": 11.19,
-      "losses": {
-        "full": 11,
-        "budget": 307,
-        "depleted": 0
+      "replayScore": 16400,
+      "replayHz": [
+        30,
+        60,
+        120
+      ],
+      "searchedStates": 16,
+      "weak": {
+        "runs": 500,
+        "wins": 1,
+        "winPercent": 0.2,
+        "losses": {
+          "full": 47,
+          "budget": 445,
+          "depleted": 7
+        },
+        "deadlocks": 0
       },
+      "smart": {
+        "runs": 500,
+        "wins": 356,
+        "winPercent": 71.2,
+        "losses": {
+          "full": 1,
+          "budget": 143,
+          "depleted": 0
+        },
+        "deadlocks": 0
+      },
+      "runs": 1000,
       "deadlocks": 0
     }
   ]

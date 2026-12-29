@@ -316,3 +316,137 @@ dialog i {
   font-size: 13px;
   color: #82451e;
 }
+.tabs,
+section,
+section span,
+.ruleTags {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.tabs button {
+  width: 16%;
+  padding: 8px 0;
+}
+section {
+  justify-content: space-between;
+  margin: 22px 3px 25px;
+}
+section h2 {
+  margin: 0;
+  color: #884113;
+}
+section svg {
+  width: 22px;
+}
+section span {
+  gap: 4px;
+  border-radius: 20px;
+  padding: 3px 10px;
+  background: #79371c;
+  color: #fff3c5;
+}
+.levels {
+  gap: 23px 6px;
+  margin-bottom: 22px;
+}
+.levels button {
+  position: relative;
+  font-size: 26px;
+  line-height: 1;
+  height: 67px;
+  padding-top: 6px;
+}
+.levels svg {
+  display: block;
+  margin: 3px auto 0;
+  width: 85%;
+  max-width: 48px;
+}
+.levels button:disabled {
+  opacity: 1;
+  filter: none;
+  color: #fff9e6;
+  background: linear-gradient(#c39e72, #9f7858);
+  border-color: #926136;
+  box-shadow:
+    0 3px #804c21,
+    inset 0 0 0 2px #efd1a8;
+  text-shadow: 0 2px #7b4c25;
+}
+b {
+  font:
+    400 12px/1 'Lilita One',
+    sans-serif;
+  padding: 3px 6px;
+  border-radius: 10px;
+  color: white;
+  border: 1px solid #fff6bc;
+  box-shadow: 0 2px 1px #7e3a1b66;
+  text-shadow: 0 1px #52272d;
+}
+.levels b {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+}
+.HARD {
+  background: #e52b44;
+}
+.BOSS {
+  background: #7837bd;
+}
+.BONUS {
+  background: #008669;
+}
+.ruleTags {
+  margin: 0 auto 12px;
+  gap: 5px;
+  font-size: 14px;
+}
+@media (max-width: 365px) {
+  .ruleTags {
+    font-size: 11px;
+    gap: 3px;
+  }
+  b {
+    font-size: 10px;
+    padding: 3px 4px;
+  }
+  section h2 {
+    font-size: 17px;
+  }
+  section span {
+    font-size: 14px;
+  }
+}
+@media (max-height: 550px) {
+  .ruleTags {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .tabs button {
+    padding: 4px;
+  }
+  section {
+    margin: 9px 4px 15px;
+  }
+  .levels {
+    gap: 16px 6px;
+    margin: 5px 0 10px;
+  }
+  .levels button {
+    height: 43px;
+    font-size: 18px;
+    padding-top: 3px;
+  }
+  .levels svg {
+    width: 33px;
+    margin-top: 0;
+  }
+  .levels b {
+    font-size: 10px;
+  }
+}

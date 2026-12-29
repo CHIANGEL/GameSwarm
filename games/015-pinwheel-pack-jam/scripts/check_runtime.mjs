@@ -122,9 +122,12 @@ try {
       await page.setViewportSize({ width: 360, height: 640 });
       await page.waitForTimeout(400);
       await page.evaluate(() => window.__GAME_DEBUG__.loadLevel(20));
-      await tap(null, 0);
+      const legal = (await page.evaluate(() => window.__GAME_DEBUG__.getInteractiveTargets())).find(
+        (t) => t.kind != null,
+      );
+      await tap(null, legal.kind);
       const before = await state();
-      assert.deepEqual(before.hand, [0]);
+      assert.deepEqual(before.hand, [legal.kind]);
       await tap('help');
       await page.waitForTimeout(140);
       assert.equal((await state()).panel, 'help');
@@ -136,6 +139,46 @@ try {
       assert.deepEqual(after.hand, before.hand);
       assert.deepEqual(after.cells, before.cells);
     }
+    // This HARD opener has a single open cell. Filling it with stars
+    // instead of shipping the flowers must offer both rollback and retry.
+    await page.evaluate(() => {
+      window.__GAME_DEBUG__.loadLevel(19);
+      document.addEventListener(
+        'pointerdown',
+        function measure(e) {
+          if (!e.target.closest('[data-id="retry"]')) return;
+          const start = performance.now();
+          document.removeEventListener('pointerdown', measure, true);
+          function check() {
+            const d = window.__GAME_DEBUG__;
+            const s = d.getState();
+            if (
+              !s.paused &&
+              !s.moves &&
+              s.elapsedSec &&
+              d.getInteractiveTargets().some((t) => t.kind != null)
+            )
+              window.retryMs = performance.now() - start;
+            else requestAnimationFrame(check);
+          }
+          requestAnimationFrame(check);
+        },
+        true,
+      );
+    });
+    for (let i = 0; i < 3; i++) await tap(null, 0);
+    await tap('cell-0');
+    await page.waitForFunction(() => window.__GAME_DEBUG__.getState().status === 'lost');
+    assert.equal(
+      await page.locator('dialog p:not(.score)').innerText(),
+      'On turn 1, drop three flowers at top left.',
+    );
+    await tap('retry');
+    await page.waitForFunction(() => window.retryMs !== undefined);
+    const ms = await page.evaluate(() => window.retryMs);
+    assert(ms < 300, 'Slow restart at ' + ms + ' ms');
+    assert.equal((await state()).level, 19);
+    console.log('L19 retry to active frame', ms, 'ms');
     await page.close();
     console.log(viewport, 'passed with disabled storage, simulated vibration endpoint and bundled assets');
   }

@@ -22,9 +22,9 @@ export interface Board {
   locks: number[];
   hidden: number[];
   stock: number[];
-  reserve: Order[];
+  waves: number;
   wave: number;
-  waveStart?: number;
+  waveStart: number;
   priority: number;
   status: Status;
 }

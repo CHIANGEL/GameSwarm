@@ -17,11 +17,13 @@ async function load(entry) {
 }
 const rules = await load('src/core/board.ts');
 const { GameSimulation } = await load('src/core/simulation.ts');
-const { levelBoard, play, outcomes, value, maxLevels } = rules;
+const { levelBoard, play, outcomes, maxLevels } = rules;
+const { levels: designs, badge, chapters, chapter } = await load('src/core/levels.ts');
+const futurePieces = (b) => designs[b.level - 1].waves.slice(b.wave).flatMap((w) => w.cells.flat());
 
 function verify(b, n) {
   assert.equal(
-    b.packed * 6 + b.stock.reduce((a, n) => a + n, 0) + b.cells.flat().length + b.reserve.flat().length,
+    b.packed * 6 + b.stock.reduce((a, n) => a + n, 0) + b.cells.flat().length + futurePieces(b).length,
     n,
   );
   assert(b.stock.every((n) => Number.isInteger(n) && n >= 0));
@@ -33,8 +35,14 @@ function search(b, path, seen) {
   const key = JSON.stringify(b);
   if (seen.has(key)) return null;
   seen.add(key);
-  // Ordering is heuristic, acceptance requires replaying an actual win.
-  for (const a of outcomes(b).sort((a, b) => value(b) - value(a))) {
+  // The bounded search orders the branches. Even if the heuristic misses,
+  // fall back to the complete legal move set and accept only a replayed win.
+  const first = rules.route(b);
+  if (first) {
+    const preferred = search(first.next, [...path, first.move], seen);
+    if (preferred) return preferred;
+  }
+  for (const a of outcomes(b)) {
     const sol = search(a.next, [...path, a.move], seen);
     if (sol) return sol;
   }
@@ -88,7 +96,7 @@ function replay(level, solution, hz) {
 function audit(level) {
   const start = levelBoard(level);
   const counts = start.stock.map(
-    (n, k) => n + [...start.cells.flat(), ...start.reserve.flat()].filter((x) => x === k).length,
+    (n, k) => n + [...start.cells.flat(), ...futurePieces(start)].filter((x) => x === k).length,
   );
   assert(counts.every((n) => n % 6 === 0));
   const total = counts.reduce((a, n) => a + n, 0);
@@ -96,103 +104,228 @@ function audit(level) {
   const solution = search(start, [], seen);
   assert(solution, 'Unsolvable level ' + level);
   let state = start;
+  const chains = [];
+  let alternatePickOrders = 0;
   for (const move of solution) {
-    state = play(state, move).next;
+    const { next, events } = play(state, move);
+    // Mixed scoops can be collected in any order. Searching only the
+    // canonical order is sound if both preview events and the state agree.
+    const [a, b, c] = move.hand;
+    const permutations = new Set(
+      [
+        [a, c, b],
+        [b, a, c],
+        [b, c, a],
+        [c, a, b],
+        [c, b, a],
+      ].map((hand) => hand.join('')),
+    );
+    permutations.delete(move.hand.join(''));
+    for (const key of permutations) {
+      const result = play(state, { cell: move.cell, hand: [...key].map(Number) });
+      assert.deepEqual(result.next, next);
+      assert.deepEqual(result.events, events);
+      alternatePickOrders++;
+    }
+    chains.push(next.packed - state.packed);
+    state = next;
     verify(state, total);
   }
   assert.equal(state.status, 'won');
+  assert.equal(state.wave, start.waves);
+  assert(state.cells.every((c) => !c.length));
   const proof = replay(level, solution, 120);
   for (const hz of [30, 60]) assert.deepEqual(replay(level, solution, hz), proof);
-  let seed = 0x15ca11 + level;
-  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
-  const runs = 500;
-  let wins = 0,
-    full = 0,
-    budget = 0,
-    depleted = 0,
-    deadlocks = 0,
-    moves = 0;
-  for (let i = 0; i < runs; i++) {
-    let b = start;
-    while (b.status === 'playing') {
-      const options = outcomes(b);
-      if (!options.length || b.moves > total / 3) {
-        deadlocks++;
-        break;
-      }
-      const best = Math.max(...options.map(value));
-      const good = options.filter((a) => value(a) === best);
-      const pool = random() < 0.27 ? options : good;
-      const action = pool[Math.floor(pool.length * random())];
-      b = action.next;
-      verify(b, total);
-    }
-    if (b.status === 'won') {
-      wins++;
-      moves += b.moves;
-    }
-    if (b.status === 'lost') {
-      if (b.limit && b.moves >= b.limit) budget++;
-      else if (!rules.choices(b).length) depleted++;
-      else full++;
-    }
-  }
-  assert.equal(deadlocks, 0);
-  assert.equal(wins + budget + depleted + full, runs);
+  const weak = bots(start, 500, 'weak', total);
+  const smart = bots(start, 500, 'smart', total);
+  const deadlocks = weak.deadlocks + smart.deadlocks;
+  console.log(level, chains.join(''), weak.winPercent, smart.winPercent, deadlocks);
   return {
     level,
+    chapter: chapters[chapter(level)],
+    badge: badge(level),
     goal: start.goal,
+    waves: start.waves,
     maxMoves: start.limit || null,
     counts,
     solved: true,
     solution,
+    chains,
+    alternatePickOrders,
     replayShakes: proof.shakes,
     replayScore: proof.score,
+    replayHz: [30, 60, 120],
     searchedStates: seen.size,
+    weak,
+    smart,
+    runs: weak.runs + smart.runs,
+    deadlocks,
+  };
+}
+
+// Uniform ties. The greedy player chases immediate packs. The planner looks
+// ahead through the next two orders and weighs future shipments. Neither
+// receives hints, a solution, undo, a target win rate or a level number.
+function leaders(options, score) {
+  let peak = -Infinity,
+    top = [];
+  for (const action of options) {
+    const rank = score(action);
+    if (rank > peak) {
+      peak = rank;
+      top = [];
+    }
+    if (rank === peak) top.push(action);
+  }
+  return top;
+}
+function greedy(options) {
+  return leaders(options, (a) => a.next.packed);
+}
+function planner(b, options, depth) {
+  const candidates = greedy(options);
+  if (candidates.length === 1) return candidates;
+  const future = (a, depth) => {
+    const z = a.next;
+    if (z.status === 'lost') return -100;
+    if (z.status === 'won' || z.wave !== b.wave) return 100;
+    if (!depth) return z.packed;
+    const pool = greedy(outcomes(z));
+    return Math.max(...pool.map((x) => future(x, depth - 1)));
+  };
+  return leaders(candidates, (a) => future(a, depth));
+}
+function bots(start, runs, strategy, total) {
+  let seed = 0x15ca11 + start.level;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const cache = new Map();
+  let wins = 0,
+    full = 0,
+    budget = 0,
+    depleted = 0,
+    deadlocks = 0;
+  for (let i = 0; i < runs; i++) {
+    let b = start;
+    while (b.status === 'playing') {
+      const key = [
+        b.moves,
+        b.packed,
+        b.wave,
+        b.waveStart,
+        b.cells.join('/'),
+        b.hidden,
+        b.locks,
+        b.stock,
+        b.priority,
+      ].join('|');
+      let node = cache.get(key);
+      if (!node) {
+        const options = outcomes(b);
+        if (!options.length || b.moves > total / 3) {
+          deadlocks++;
+          break;
+        }
+        const top = greedy(options);
+        node = { options, top };
+        if (strategy === 'smart') {
+          node.short = planner(b, top, 1);
+          node.long = planner(b, top, 2);
+        }
+        // Preserve common prefixes, not the long tail of blunders.
+        if (cache.size < 800) cache.set(key, node);
+      }
+      const pool =
+        strategy === 'weak'
+          ? random() < 0.1
+            ? node.options
+            : node.top
+          : random() < 0.65
+            ? node.long
+            : random() < 0.8
+              ? node.short
+              : node.top;
+      b = pool[Math.floor(random() * pool.length)].next;
+      verify(b, total);
+    }
+    if (b.status === 'won') wins++;
+    else if (b.limit && b.moves >= b.limit) budget++;
+    else if (!rules.choices(b).length) depleted++;
+    else full++;
+  }
+  assert.equal(wins + full + budget + depleted, runs);
+  return {
     runs,
     wins,
-    winPercent: wins / 5,
-    meanWinningMoves: +(moves / wins).toFixed(2),
+    winPercent: +((100 * wins) / runs).toFixed(2),
     losses: { full, budget, depleted },
     deadlocks,
   };
 }
-const levels = Array.from({ length: maxLevels }, (_, i) => audit(i + 1));
+
+const levels = designs.map((design, i) => {
+  for (const w of design.waves) {
+    assert(w.cells.length === 9 && Number.isInteger(w.cost));
+    assert(w.hidden.every((idx) => w.cells[idx].length > 0));
+    assert(w.locks.every((idx) => !w.cells[idx].length));
+  }
+  return audit(i + 1);
+});
 const bands = [
-  [1, 4],
-  [5, 12],
-  [13, 20],
-].map(([start, end]) => ({
-  start,
-  end,
-  winPercent: +(
-    levels.slice(start - 1, end).reduce((s, row) => s + row.wins, 0) /
-    (5 * (end - start + 1))
-  ).toFixed(2),
-}));
+  [1, 2, [70, 100], [100, 100]],
+  [3, 10, [25, 55], [85, 100]],
+  [11, 30, [10, 35], [75, 95]],
+  [31, maxLevels, [0, 20], [65, 90]],
+].map(([start, end, weakTarget, smartTarget]) => {
+  const group = levels.slice(start - 1, end);
+  const pct = (key) =>
+    +(
+      (100 * group.reduce((s, r) => s + r[key].wins, 0)) /
+      group.reduce((s, r) => s + r[key].runs, 0)
+    ).toFixed(2);
+  const weak = pct('weak'),
+    smart = pct('smart');
+  return {
+    start,
+    end,
+    weak,
+    smart,
+    weakTarget,
+    smartTarget,
+    pass:
+      weak >= weakTarget[0] &&
+      weak <= weakTarget[1] &&
+      (start !== 31 || weak < 20) &&
+      smart >= smartTarget[0] &&
+      smart <= smartTarget[1],
+  };
+});
+const failures = levels.filter(
+  (l) =>
+    l.deadlocks || l.smart.winPercent < 55 || (l.level > 2 && l.badge !== 'BONUS' && l.weak.winPercent > 75),
+);
 const report = {
   method:
-    'Exact legal-move DFS with replay witness per level. All colors accessible by free stirring. 500 seeded runs per level: 73% greedy with random tie break, 27% uniform legal placement. No undo or retries.',
+    'Exact DFS witnesses for every level, 500 seeded trials per strategy per level. Both policies break ties uniformly, have access to rule transitions (including lid reveals), and never undo, retry or consult the solution. Simulated rates are not human win rates.',
+  weak: '90% most boxes this turn, 10% uniformly random legal drop.',
+  smart:
+    'Chase shipments, compare greedy continuations with a 3-turn horizon 65% of the time, 2 turns 28%, immediate 7%. Stop planning at a fresh wave. Policy is identical on every level.',
   physicalReplay:
-    'All DFS witnesses played with center hit tests and preview/resolve equality at 30, 60 and 120 Hz, including a swipe, free shakes as needed, fixed 1/120 s physics, and full undo to the initial board.',
-  randomSeed: '0x15ca11 + level',
+    'Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score and every resolved table.',
+  randomSeed: '0x15ca11 + level, LCG 1664525/1013904223',
   deadlockDefinition:
-    'Playing without a legal move or progress. Explicit losses (full, budget or no triple) allow undo and retry. Win rates describe the policy, not human players.',
+    'A playing state without a legal move or progress. Finite inventory bounds every trace. Explicit turn, space and supply losses are recoverable via undo or retry.',
   levelsSolved: levels.length,
-  runs: 500 * maxLevels,
+  runs: levels.reduce((n, l) => n + l.runs, 0),
   deadlocks: levels.reduce((n, l) => n + l.deadlocks, 0),
   bands,
   levels,
 };
+console.table(bands);
+assert.equal(levels.length, 50);
+assert.deepEqual(
+  failures.map((l) => l.level),
+  [],
+);
+assert(bands.every((b) => b.pass));
 mkdirSync('qa_report', { recursive: true });
 writeFileSync('qa_report/solver_report.json', JSON.stringify(report, null, 2) + '\n');
-console.table(
-  levels.map(({ level, goal, winPercent, meanWinningMoves, deadlocks }) => ({
-    level,
-    goal,
-    winPercent,
-    meanWinningMoves,
-    deadlocks,
-  })),
-);
-console.table(bands);

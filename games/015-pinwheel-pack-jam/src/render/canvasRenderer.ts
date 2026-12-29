@@ -1,3 +1,4 @@
+import { chapter } from '../core/levels';
 import { open } from '../core/board';
 import { pond } from '../core/pile';
 import type { GameSimulation } from '../core/simulation';
@@ -71,6 +72,7 @@ export class CanvasRenderer {
   private c: C;
   private bg = document.createElement('canvas');
   private dpr = 1;
+  private theme = 0;
   layout!: Layout;
   effects: Effect[] = [];
   constructor(private canvas: HTMLCanvasElement) {
@@ -91,13 +93,17 @@ export class CanvasRenderer {
     plaza(g, l.width, l.height);
     g.translate(l.ox, l.oy);
     g.scale(l.scale, l.scale);
-    furniture(g, l);
+    furniture(g, l, this.theme);
     this.effects = [];
   }
   fx(type: Effect['type'], p: Point, born: number, kind = 0, slot = 0) {
     this.effects.push({ type, ...p, born, kind, slot });
   }
   render(s: GameSimulation, d: Display) {
+    if (chapter(s.board.level) !== this.theme) {
+      this.theme = chapter(s.board.level);
+      this.resize();
+    }
     const c = this.c,
       l = this.layout,
       t = s.time;
@@ -109,6 +115,7 @@ export class CanvasRenderer {
     // The portrait bonus strip sits between Help and the tutorial controls.
     // Update the same hit target used by the input and telemetry layers.
     if (!l.wide) l.button('help').y = s.board.priority >= 0 ? l.guide.y - 68 : l.gift.y;
+    if (!l.wide) l.button('levels').y = s.board.limit ? l.gift.y - 22 : l.gift.y;
     header(c, l, s);
     toolsBar(c, l, s, d.guide, d.muted, d.vibe, d.press);
     basket(c, l, s);
@@ -153,6 +160,19 @@ export class CanvasRenderer {
         r = l.diameter * 0.72;
       drum(c, p.x, p.y, r, true);
       s.hand.forEach((k, i) => toy(c, k, p.x + (i - 1) * r * 0.22, p.y, r * 0.3));
+    } else if (!d.press && s.active && guide.forecast) {
+      const center = l.wide ? point(369, 76) : point(59, l.guide.y - 26);
+      const w = l.wide ? 180 : 108,
+        h = l.wide ? 40 : 24;
+      c.save();
+      shadow(c, 10, 0, 0, '#ff9800');
+      rr(c, center.x - w / 2, center.y - h / 2, w, h, h / 2, 'transparent', '#ffe540', 3);
+      c.restore();
+      c.save();
+      c.translate(center.x + w * 0.52 + 3 * Math.sin(t * 6), center.y);
+      c.rotate(-0.73);
+      glove(c, 0, 0, l.wide ? 0.67 : 0.35);
+      c.restore();
     } else if (!d.press && s.active && guide.skip && (glow || guide.cell != null || guide.swipe)) {
       let p: Point;
       const loop = (t * 0.65) % 1;

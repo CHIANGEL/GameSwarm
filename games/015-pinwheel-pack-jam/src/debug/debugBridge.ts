@@ -1,8 +1,11 @@
+import type { SaveDebug } from '../../../../shared/save-sdk';
 import type { HapticEvent } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
 import type { Board, InteractiveTarget, Move } from '../core/types';
+import type { Progress } from '../progress';
 
 interface GameDebugBridge {
+  save: SaveDebug<Progress>;
   version: string;
   getState: () => Board & { elapsedSec: number; paused: boolean };
   getInteractiveTargets: () => InteractiveTarget[];

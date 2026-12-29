@@ -12,6 +12,8 @@ import {
   text,
   vertical,
 } from './art';
+import { badge, chapter, chapters } from '../core/levels';
+import { order } from '../core/board';
 import { toy } from './toys';
 import type { Layout } from './layout';
 import type { GameSimulation } from '../core/simulation';
@@ -22,6 +24,7 @@ export interface Guide {
   target?: number;
   cell?: number;
   swipe?: boolean;
+  forecast?: boolean;
 }
 export function header(c: C, l: Layout, sim: GameSimulation) {
   const { x, y } = l.gift,
@@ -60,16 +63,33 @@ export function header(c: C, l: Layout, sim: GameSimulation) {
   toy(c, 1, -80, 0, 32, 0.21);
   toy(c, 0, 80, 0, 30, 0.14);
   c.restore();
-  const badge = l.button('levels');
-  const r = badge.radius;
-  gloss(c, badge.x, badge.y, r * 2.24, r * 1.06);
-  text(c, 'LV ' + b.level, badge.x, badge.y + 2, r * 0.63, 'white', '#224983', r * 0.09, r * 1.92);
+  const mark = badge(b.level);
+  const badgeButton = l.button('levels');
+  const r = badgeButton.radius;
+  gloss(c, badgeButton.x, badgeButton.y, r * 2.24, r * 1.06);
+  text(
+    c,
+    'LV ' + b.level,
+    badgeButton.x,
+    badgeButton.y + 2,
+    r * 0.63,
+    'white',
+    '#224983',
+    r * 0.09,
+    r * 1.92,
+  );
+  if (mark) {
+    const tone = mark === 'HARD' ? '#da2541' : mark === 'BOSS' ? '#8232c9' : '#01866b';
+    const y = badgeButton.y - r * 0.55;
+    rr(c, badgeButton.x - r * 0.71, y - r * 0.226, r * 1.42, r * 0.45, 16, tone, '#fff0b7', 1.7);
+    text(c, mark, badgeButton.x, y + 1, r * 0.36, '#fff8cb', '#4f2447', 1.5);
+  }
   if (b.limit) {
     const left = b.limit - b.moves;
-    const sy = badge.y + r * 0.68;
+    const sy = badgeButton.y + r * 0.68;
     rr(
       c,
-      badge.x - r * 0.96,
+      badgeButton.x - r * 0.96,
       sy - r * 0.22,
       1.92 * r,
       r * 0.49,
@@ -78,11 +98,36 @@ export function header(c: C, l: Layout, sim: GameSimulation) {
       '#ffe7a8',
       1.4,
     );
-    text(c, left + ' TURN' + (left === 1 ? '' : 'S'), badge.x, sy + 2, r * 0.34, '#fffbd9');
+    text(c, left + ' TURN' + (left === 1 ? '' : 'S'), badgeButton.x, sy + 2, r * 0.34, '#fffbd9');
+  }
+  if (b.waves > 1) {
+    const cx = l.board.x + l.board.w / 2;
+    const cy = l.board.y + l.board.h - (l.wide ? 12 : 7);
+    const size = l.wide ? 17 : 13;
+    const w = l.wide ? 140 : 106;
+    rr(c, cx - w / 2, cy - size * 0.73, w, size * 1.46, 14, '#703719', '#ffe197', 2);
+    text(c, 'WAVE ' + b.wave + ' / ' + b.waves, cx, cy + 1, size, '#fff6d3');
+  }
+  const look = order(b, 1) ? 1 : 2;
+  const forecast = order(b, look);
+  if (forecast && b.level >= 3 && sim.active) {
+    c.save();
+    c.translate(l.wide ? 369 : 59, l.wide ? 76 : l.guide.y - 26);
+    if (!l.wide) c.scale(0.6, 0.6);
+    rr(c, -89, -19, 178, 38, 20, '#fff1c9', '#924c27', 2.5);
+    rr(c, -86, -16, 64, 32, 16, '#1c6494');
+    text(c, look === 1 ? 'NEXT' : 'IN 2', -54, 1, 21);
+    forecast.forEach((k, i) => toy(c, k, -3 + i * 36, 0, 31));
+    c.restore();
+  }
+  if (l.wide && b.level >= 3) {
+    const cx = l.board.x + 87;
+    rr(c, cx - 85, 125, 170, 30, 15, '#733b1a', '#ffe4a2', 1.8);
+    text(c, chapters[chapter(b.level)], cx, 141, 18, '#fff5ce');
   }
   if (b.priority >= 0) {
     // Keep three distinct fields even with four-digit scores and a live combo.
-    const bx = l.wide ? l.board.x + l.board.w / 2 : 330;
+    const bx = l.wide ? l.board.x + l.board.w - 97 : 330;
     const by = l.wide ? 140 : l.guide.y - 28;
     const zoom = l.wide ? 1 : 0.68;
     c.save();
@@ -93,9 +138,9 @@ export function header(c: C, l: Layout, sim: GameSimulation) {
     text(c, '×2', -35, 1, 20, '#ffda4f');
     rr(c, -19, -9, 1.5, 18, 1, '#e59b50');
     text(c, String(sim.score), 8, 1, 19, '#fff4d7', undefined, 0, 44);
-    const next = sim.comboTime > 0 ? Math.min(sim.combo + 1, 5) : 1;
-    rr(c, 35, -12, 35, 24, 12, next > 1 ? '#1762ad' : '#5c3726');
-    text(c, '×' + next, 52, 1, 18, '#fff4c3');
+    const multiplier = sim.comboTime > 0 ? sim.combo : 1;
+    rr(c, 35, -12, 35, 24, 12, multiplier > 1 ? '#1762ad' : '#5c3726');
+    text(c, '×' + multiplier, 52, 1, 18, '#fff4c3');
     if (sim.comboTime > 0) rr(c, 39, 9, (26 * sim.comboTime) / 8, 2, 1, '#ffdc43');
     c.restore();
   }

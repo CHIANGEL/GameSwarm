@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
+    "build:crazygames": "tsc --noEmit && vite build --mode crazygames",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "solve": "node scripts/solve_levels.mjs",

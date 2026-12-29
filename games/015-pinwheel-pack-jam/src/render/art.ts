@@ -19,17 +19,7 @@ export function paint(c: C, f: Paint, s?: Paint, w = 1) {
     c.stroke();
   }
 }
-export function rr(
-  c: C,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-  f: Paint,
-  s?: Paint,
-  l = 1,
-) {
+export function rr(c: C, x: number, y: number, w: number, h: number, r: number, f: Paint, s?: Paint, l = 1) {
   c.beginPath();
   c.roundRect(x, y, w, h, r);
   paint(c, f, s, l);
@@ -102,7 +92,14 @@ function grain(c: C, x: number, y: number, w: number, h: number) {
   }
   c.restore();
 }
-function table(c: C, rect: Rect, pool: boolean) {
+const rims = [
+  ['#7bbcff', '#3767bb', '#2552a8', '#437ada'],
+  ['#ffa2a4', '#de3d66', '#9e2150', '#ff5c70'],
+  ['#d4acff', '#864aca', '#4c2291', '#a361f8'],
+  ['#89ffef', '#0baea7', '#006478', '#0accbd'],
+  ['#fff19b', '#ffaf24', '#c05c11', '#ffa32e'],
+];
+function table(c: C, rect: Rect, pool: boolean, theme = 0) {
   const { x, y, w, h } = rect;
   c.save();
   c.translate(x, y);
@@ -147,7 +144,7 @@ function table(c: C, rect: Rect, pool: boolean) {
       w * 0.982,
       h - w * 0.017,
       radius * 0.88,
-      vertical(c, 0, h, '#7bbcff', '#3767bb', '#2552a8', '#437ada'),
+      vertical(c, 0, h, ...rims[theme]),
       '#92cbff83',
       w * 0.003,
     );
@@ -181,17 +178,7 @@ function table(c: C, rect: Rect, pool: boolean) {
       c.fillRect((((i * 293) % 1907) * w) / 1907, (((i * 297) % 1871) * h) / 1871, 1, 1);
     }
   } else {
-    rr(
-      c,
-      0,
-      0,
-      w,
-      h,
-      radius,
-      vertical(c, 0, h, '#f8bd7c', '#e2a361', '#e8a86a', '#d98b4e'),
-      '#bc7039',
-      1.5,
-    );
+    rr(c, 0, 0, w, h, radius, vertical(c, 0, h, '#f8bd7c', '#e2a361', '#e8a86a', '#d98b4e'), '#bc7039', 1.5);
     rr(
       c,
       2,
@@ -280,8 +267,8 @@ export function drum(c: C, x: number, y: number, d: number, gold = false) {
   }
   c.restore();
 }
-export function furniture(c: C, l: Layout) {
-  table(c, l.pool, true);
+export function furniture(c: C, l: Layout, theme = 0) {
+  table(c, l.pool, true, theme);
   table(c, l.board, false);
   for (let i = 0; i < 9; i++) {
     const p = l.cell(i);

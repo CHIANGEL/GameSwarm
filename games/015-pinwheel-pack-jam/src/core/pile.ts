@@ -1,4 +1,4 @@
-import { glassFirst, glass } from './board';
+import { glassFirst, wave } from './board';
 import type { Board, Point } from './types';
 
 export interface Piece extends Point {
@@ -41,8 +41,7 @@ export class Pile {
         y: 51 + this.random() * 118,
       };
       const kind = stock[i];
-      const bubble =
-        glassFirst(b.level) && kind === glass(b.level) && this.pieces.filter((p) => p.glass).length < 3;
+      const bubble = glassFirst(b) && kind === wave(b).glass && this.pieces.filter((p) => p.glass).length < 3;
       this.pieces.push({
         id: i,
         kind,
@@ -64,6 +63,14 @@ export class Pile {
       });
     }
     this.pieces.sort((a, b) => Number(a.glass) - Number(b.glass) || a.y - b.y);
+  }
+  refill(b: Board) {
+    let bubbles = 3;
+    for (const piece of this.pieces) {
+      piece.glass = glassFirst(b) && piece.kind === wave(b).glass && bubbles-- > 0;
+    }
+    this.shake(wave(b).glass);
+    this.awake = 0.8;
   }
   hit(at: Point) {
     for (let i = this.pieces.length - 1; i >= 0; i--) {
@@ -105,6 +112,11 @@ export class Pile {
   step(dt: number) {
     if (this.awake <= 0) return;
     this.awake -= dt;
+    if (this.awake < 1e-9) {
+      this.awake = 0;
+      for (const p of this.pieces) p.vx = p.vy = p.vz = p.z = p.spin = 0;
+      return;
+    }
     const drag = Math.exp(-4.6 * dt);
     for (const p of this.pieces) {
       p.x += dt * p.vx;

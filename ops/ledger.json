@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T09:51:38Z",
+  "updated_at": "2026-12-29T09:59:11Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1148,10 +1148,14 @@
       "lead_session_id": "orca_session_id:fa37bc6f-3af9-4fe0-a2ca-bd0f9d5593b6",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.86,
-      "bundle_bytes": 105979,
+      "playtest_score": 8.83,
+      "bundle_bytes": 121705,
       "live_url": "https://linjianghao.com/games/015-pinwheel-pack-jam/",
-      "certified_at": "2026-12-29T06:05:42Z"
+      "certified_at": "2026-12-29T09:59:11Z",
+      "version": "v2.0",
+      "levels": 50,
+      "save_sdk": true,
+      "cover": "cover.jpg"
     },
     {
       "slug": "016-amber-sand-gulp",
