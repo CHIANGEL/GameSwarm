@@ -6,7 +6,7 @@ import type {
   BridgeDef, CanalEdge, CharmId, CoreState, InteractiveTarget, JunctionPreview, LevelDef, LevelTag, Point2D as Point,
 } from '../core/types';
 import type { OptimalRoute } from '../debug/debugBridge';
-import { tutorialPath, type OnboardingSpotlight, type Tutorial } from '../tutorial';
+import { OPENING_CHOICE, tutorialPath, type OnboardingSpotlight, type Tutorial } from '../tutorial';
 import { Spotlight } from './spotlight';
 import {
   BRIDGES, drawBridgeDeck, drawBridgeBadge, drawCartoonTree, drawCharmMedallion, drawComicButton, drawFirefly,
@@ -39,6 +39,7 @@ const boxDistance = (b: Box, p: Point) => Math.hypot(
 const pulse = (t: number) => (1 + Math.sin(t)) / 2;
 const tint = [P.fireflyGold, P.coralBridge, P.berryLight, P.meadowLight, P.cream];
 const IMPACT_SEC = 0.48;
+const SWEEP_SEC = 0.52;
 const MAX_PARTICLES = 240;
 
 // Four eased legs, sampled from the crossing timestamp even on a slow frame.
@@ -250,16 +251,17 @@ function layout(width: number, height: number, level: LevelDef) {
   if (width < 520) staggerDecks(Object.values(curves), hitScale * 112);
   const canal = unit * (69 - density * 19);
   const boat = unit * (1.2 - density * 0.22);
+  const hero = boat * 1.12; // Keep the original dock and drag hit areas.
   const cottage = unit * (1.1 - density * 0.25);
   // The captain's origin is at the waist. Where a bridge rises immediately
   // below a dock, align the waterline (rather than the waist) with the dock.
   const lift: Record<string, number> = {};
   for (const [id, node] of Object.entries(nodes)) {
-    lift[id] = 6 * boat;
+    lift[id] = 6 * hero;
     for (const { deck: mid } of Object.values(curves)) {
       const dy = mid.y - 39 * bridge - node.y;
-      if (dy > 0 && Math.abs(mid.x - node.x) < 51 * boat + 31 * bridge) {
-        lift[id] = clamp(40 * boat + 23 * bridge - dy, lift[id], 39 * boat);
+      if (dy > 0 && Math.abs(mid.x - node.x) < 51 * hero + 31 * bridge) {
+        lift[id] = clamp(40 * hero + 23 * bridge - dy, lift[id], 39 * hero);
       }
     }
   }
@@ -275,9 +277,9 @@ function layout(width: number, height: number, level: LevelDef) {
     ...level.trees.map(p => ({ ...project(p), w: cottage * p.scale * 58, h: cottage * p.scale * 68 })),
   ] : [];
   const topHeaderSafeY = top + 16 + 4 * unit; // HUD clearance plus screen shake
-  const faceGap = 42 + 8 * boat; // head turn, rocking and idle bob
+  const faceGap = Math.max(50, 39 * hero); // head turn, rocking and idle bob
   return { level, width, height, ui, compact, top, bottom, topHeaderSafeY, faceGap, boardRect, project, nodes,
-    curves, bridges, signs, horizontalFork, previewScenery, unit, bridge, hitScale, canal, boat, cottage, lift };
+    curves, bridges, signs, horizontalFork, previewScenery, unit, bridge, hitScale, canal, boat, hero, cottage, lift };
 }
 type Board = ReturnType<typeof layout>;
 
@@ -500,9 +502,9 @@ function launchTag(b: Board, dock: Point): Box {
 }
 
 function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level: LevelDef, coach?: Coach): Bubble[] {
-  const { bridge, boat, nodes, curves } = b;
+  const { bridge, hero, nodes, curves } = b;
   const origin = nodes[state.currentNodeId];
-  const obstacles: Box[] = [{ x: origin.x, y: origin.y - b.lift[state.currentNodeId], w: boat * 106, h: boat * 89 }];
+  const obstacles: Box[] = [{ x: origin.x, y: origin.y - b.lift[state.currentNodeId], w: hero * 112, h: hero * 95 }];
   // Keep the approach to the last two bridges clear of the formula.
   if (coach?.step === 3 && state.moves === 2 && !coach.back && previews.length === 1 && !b.compact) {
     const curve = curves[previews[0].edgeId];
@@ -636,7 +638,7 @@ function dragStrip(b: Board, s: State, preview: JunctionPreview, pointer: Point,
 }
 
 function clearThumb(b: Board, bubble: Bubble, pointer: Point, others: Bubble[], pill: Box,
-                    captain: Box, popups: Popup[]) {
+                    captain: Box, popups: Popup[], shiftedSigns: Box[]) {
   const pad = THUMB_RADIUS + 12;
   // Include the scaled speech tail, border and shadow in every clearance test.
   const w = bubble.w * 1.12 + 2 * bubble.size, h = bubble.h * 1.12 + 2 * bubble.size;
@@ -654,7 +656,7 @@ function clearThumb(b: Board, bubble: Bubble, pointer: Point, others: Bubble[], 
     const rect = { x, y, w, h };
     const padded = previewBounds({ ...bubble, x, y }, b.unit);
     if (boxDistance(rect, pointer) < pad || overlaps(pill, rect) || overlaps(captain, rect) ||
-        b.signs.some(sign => overlaps(sign, rect)) ||
+        b.signs.some(sign => overlaps(sign, rect)) || shiftedSigns.some(sign => overlaps(sign, rect)) ||
         b.previewScenery.some(o => overlaps(o, rect)) ||
         others.some(q => q !== bubble && overlaps(q, rect)) ||
         popups.some(p => overlaps(sweptBox(p.lane), padded))) continue;
@@ -807,7 +809,7 @@ function coachLayout(b: Board, cue: NonNullable<ReturnType<Tutorial['cue']>>) {
 
 type Coach = ReturnType<typeof coachLayout>;
 
-function drawCoach(c: Ctx, b: Board, coach: Coach, hover?: string) {
+function drawCoach(c: Ctx, b: Board, coach: Coach, choosing: boolean, hover?: string) {
   const { x, y, w, h, skip, text } = coach;
   const u = b.ui, inset = 5 * u;
   box(c, x, y + 3 * u, w, h, h / 2, '#171C4299');
@@ -816,7 +818,10 @@ function drawCoach(c: Ctx, b: Board, coach: Coach, hover?: string) {
   const size = (b.compact ? 16 : 18) * u;
   const left = x - w / 2 + 13 * u;
   const room = w - 89 * u;
-  if (coach.lines.length > 1) {
+  if (choosing) {
+    // Keep SKIP under the same fingertip when the question becomes Step 1.
+    drawVectorText(c, OPENING_CHOICE.text, left + room / 2, y, (b.compact ? 26 : 22) * u, '#FFE875', room);
+  } else if (coach.lines.length > 1) {
     coach.lines.forEach((line, i) => drawVectorText(c, line, left + room / 2, y + (i ? 10 : -10) * u,
       17 * u, i ? '#FFFFFF' : P.fireflyGold, room));
   } else {
@@ -907,10 +912,9 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial, debutDismis
       control('ui_reset', 'RETRY', panel.x - 97 * ui, y + 2 * ui, 21 * ui, 106 * ui),
     );
     if (dockBadge && state.alternateDockNodeId) {
-      const label = 'OTHER DOCK: ' + state.alternateDockBestScore + '!';
-      const width = clamp(vectorTextWidth(label, 19) + 108, 266, 302);
+      const label = (compact ? 'NEXT: OTHER DOCK ' : 'NEXT CHALLENGE · OTHER DOCK: ') + state.alternateDockBestScore + '!';
       const radius = DOCK_BADGE_HEIGHT * ui / 2;
-      modal.push(control('ui_retry_alt_dock', label, panel.x, panel.y - radius + 49 * ui, radius, width * ui));
+      modal.push(control('ui_retry_alt_dock', label, panel.x, panel.y - radius + 49 * ui, radius, 302 * ui));
     }
   } else if (state.status === 'lost') {
     panel.w = (compact ? 364 : 466) * ui;
@@ -931,14 +935,14 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial, debutDismis
 
 const playArrow = new Path2D('M-6 -8Q-6 -10 -4 -9L8 -1Q10 0 8 1L-4 9Q-6 10 -6 8Z');
 
-function glossyButton(c: Ctx, item: Control, hovered: boolean, time = 0) {
+function glossyButton(c: Ctx, item: Control, hovered: boolean) {
   const { id, label, x, y, w } = item;
   if (!w || !item.h) return;
   const challenge = id === 'ui_retry_alt_dock';
-  // Keep the whole row tappable as the gold face lifts on hover.
+  // Keep the whole row tappable as the face lifts on hover.
   const ui = item.h / DOCK_BADGE_HEIGHT;
   const h = challenge ? 32 * ui : item.h;
-  const [shade, face, light] = challenge ? ['#BC5819', '#FFB526', '#FFEB86']
+  const [shade, face, light] = challenge ? ['#48318A', '#7961CC', '#AE9CFF']
     : id === 'ui_next' || id === 'ui_help_close' || id === 'ui_levels_resume' ? ['#0C865B', '#24CA7D', '#77F399']
     : id === 'ui_undo' || id === 'ui_rewind_hint' ? ['#6B33AC', '#AE63EF', '#DA95FF'] : ['#2052C4', '#388DEE', '#74D4FF'];
   c.save();
@@ -950,26 +954,20 @@ function glossyButton(c: Ctx, item: Control, hovered: boolean, time = 0) {
   if (challenge) {
     c.translate(0, -ui);
     box(c, 0, 5 * ui, w, h, h / 2, '#40235366');
-    box(c, 0, 4 * ui, w, h, h / 2, '#98501C', h * 0.075);
+    box(c, 0, 4 * ui, w, h, h / 2, '#372368', h * 0.075);
   } else box(c, 0, h * 0.1, w, h, h / 2, '#40235366');
   box(c, 0, 0, w, h, h / 2, shade, h * 0.075);
   box(c, 0, -h * 0.06, w - h * 0.1, h * 0.8, h / 2, face);
   box(c, 0, -h * 0.23, w - h * 0.36, h * 0.36, h / 2, light);
   box(c, h * 0.53 - w / 2, -h * 0.29, h * 0.33, h * 0.075, h, '#FFFFFFB0');
   if (challenge) {
-    drawDockAnchor(c, 23 * ui - w / 2, -ui, 0.72 * ui);
+    drawDockAnchor(c, 17 * ui - w / 2, -ui, 0.66 * ui);
     c.save();
-    c.translate(43 * ui - w / 2, -ui);
-    c.scale(ui, ui);
-    paint(c, playArrow, P.cream, 2.5);
+    c.translate(35 * ui - w / 2, -ui);
+    c.scale(0.84 * ui, 0.84 * ui);
+    paint(c, playArrow, P.fireflyGold, 2.5);
     c.restore();
-    drawVectorText(c, label, 6 * ui, -ui, 19 * ui, '#FFFFFF', w - 108 * ui);
-    c.save();
-    c.translate(w / 2 + 8 * ui, 2 * ui);
-    c.scale(0.82 * ui, 0.82 * ui);
-    paint(c, crownIcon, '#FFF098', 2.2);
-    c.restore();
-    dockSparkles(c, w, ui, time);
+    drawVectorText(c, label, 16 * ui, -ui, 18 * ui, '#FFFFFF', w - 58 * ui);
   } else {
     const replay = id === 'ui_replay_tutorial';
     const size = replay ? Math.min(h * 0.54, w * 0.105) : h * 0.54;
@@ -1226,25 +1224,44 @@ function crownCount(c: Ctx, rect: Box, count: number, time: number) {
   c.restore();
 }
 
-function crown(c: Ctx, x: number, y: number, u: number, ratio: string, tier?: string, base?: number) {
+function crown(c: Ctx, x: number, y: number, u: number, ratio: string) {
   c.save();
   c.translate(x, y);
   c.scale(u, u);
-  const w = base ? 252 : tier ? 236 : 114;
-  box(c, 0, 0, w, 27, 14, '#AF5628', 3);
-  box(c, 0, -2, w - 4, 21, 12, '#FFBF42');
-  c.translate(57 - w / 2, 0);
+  box(c, 0, 0, 114, 27, 14, '#AF5628', 3);
+  box(c, 0, -2, 110, 21, 12, '#FFBF42');
   paint(c, crownIcon, '#FFF098', 2);
-  if (base) {
-    // The card's starred target can differ from the denominator of this bonus.
-    box(c, 16, -1, 78, 22, 11, '#673828');
-    drawVectorText(c, ratio, 16, -1, 19, '#FFFFBF', 70);
-    drawVectorText(c, 'VS BASE ' + base, 124, -1, 19, '#FFFFBF', 120);
-  } else if (tier) {
-    drawVectorText(c, tier, 36, -1, 19, '#FFFFBF', 116);
-    box(c, 136, -1, 78, 22, 11, '#673828');
-    drawVectorText(c, ratio, 136, -1, 19, '#FFFFBF', 71);
-  } else drawVectorText(c, ratio, 11, -1, 19, '#FFFFBF', 71);
+  drawVectorText(c, ratio, 11, -1, 19, '#FFFFBF', 71);
+  c.restore();
+}
+
+function victoryRibbon(c: Ctx, x: number, y: number, ui: number, label: string, comeback = false) {
+  c.save();
+  c.translate(x, y);
+  c.scale(ui, ui);
+  const w = Math.min(306, vectorTextWidth(label, 19) + 28);
+  box(c, 0, 0, w, 31, 10, P.fireflyGold, 2.5);
+  box(c, 0, 0, w - 6, 25, 8, comeback ? '#007558' : '#FFDF67');
+  drawVectorText(c, label, 0, 0, 19, comeback ? '#F0FFF4' : P.ink, w - 15, comeback);
+  c.restore();
+}
+
+function targetBadge(c: Ctx, x: number, y: number, ui: number, s: State, time: number) {
+  const ratio = s.score / s.targetScore;
+  // A starred mastery goal is not the denominator of the base-score bonus.
+  const target = s.isMasterDock ? 'BASE ' + s.targetScore : 'TARGET';
+  const crowned = ratio >= 2;
+  c.save();
+  c.translate(x, y);
+  c.scale(ui, ui);
+  box(c, 0, 0, 158, 30, 15, '#FFBC31', 2.5, '#873A1D');
+  box(c, 0, 0, 152, 24, 12, '#693428');
+  if (crowned) {
+    littleCrown(c, -60, 0, 0.95);
+    twinkle(c, -66, -8, 4 + 3 * pulse(time * 6), '#FFFFFF');
+  }
+  drawVectorText(c, ratio.toFixed(2) + '× ' + target + '!', crowned ? 13 : 0, 0, 19, '#FFF38D',
+    crowned ? 115 : 141, false);
   c.restore();
 }
 
@@ -1300,7 +1317,8 @@ function victoryStars(c: Ctx, earned: number, elapsed: number, panel: Box) {
   for (let i = 0; i < 3; i++) {
     const f = clamp((elapsed - i * 0.125) / 0.36);
     if (!f) continue;
-    const scale = panel.h / 196 * (i === 1 ? 1.06 : 0.88) * (1 - (1 - f) ** 2 * (1 - 4.2 * f));
+    // Keep even the peak of the bounce between the title and score badge.
+    const scale = panel.h / 196 * (i === 1 ? 1.06 : 0.88) * (1 - (1 - f) ** 2 * (1 - 2.1 * f));
     c.save();
     c.translate(panel.x + (i - 1) * panel.w * 0.16, panel.y - panel.h * (i === 1 ? 0.157 : 0.13));
     c.scale(scale, scale);
@@ -1553,15 +1571,15 @@ class SpriteCache {
 }
 
 function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: number, cache: SpriteCache,
-                  end = 1, fromEnd = false) {
+                  warning: boolean, end = 1, fromEnd = false) {
   const { unit: u, canal } = b;
   const size = 0.92 + 0.08 * Math.sin(time * 4 + seed);
   const path = end === 1 && !fromEnd ? curve.path : curve.wake(end, fromEnd);
-  paint(c, path, null, canal * 0.64 * size, '#FFD1661F');
-  paint(c, path, null, canal * 0.43 * size, 'rgba(255,209,102,0.32)');
-  paint(c, path, null, 15 * u * size, '#FFB6259C');
-  paint(c, path, null, 9 * u, P.fireflyGold);
-  paint(c, path, null, 3.6 * u, P.cream);
+  paint(c, path, null, canal * 0.64 * size, warning ? '#8B74FF88' : '#FFD1661F');
+  paint(c, path, null, canal * 0.43 * size, warning ? '#8B74FF' : '#FFD16652');
+  paint(c, path, null, 15 * u * size, warning ? '#EC368FCA' : '#FFB6259C');
+  paint(c, path, null, 9 * u, warning ? '#FF7A90' : P.fireflyGold);
+  paint(c, path, null, 3.6 * u, warning ? '#FFCFDF' : P.cream);
   for (let i = 0; i < 3; i++) {
     const t = (time * 0.07 + i / 3 + seed * 0.71) % 1;
     if (fromEnd ? t < end : t > end) continue;
@@ -1570,7 +1588,8 @@ function litCanal(c: Ctx, curve: CanalCurve, b: Board, time: number, seed: numbe
     const d = (12 + Math.sin(time * 3 + i) * 5) * u * (i % 2 ? 1 : -1);
     const phase = time * 5 + (i + seed) * 13;
     const pose = Math.floor(phase * 8 / TAU) % 8;
-    cache.draw(c, 'fly' + pose, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d);
+    if (warning) twinkle(c, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d, 7 * u, '#FF7A90');
+    else cache.draw(c, 'fly' + pose, p.x - Math.sin(a) * d, p.y + Math.cos(a) * d);
     twinkle(c, p.x, p.y, (2 + 4 * pulse(time * 4 + i)) * u, '#FFFFFF');
   }
 }
@@ -1601,6 +1620,7 @@ type PopupLane = Box & { rise: number };
 
 interface Popup {
   lane: PopupLane;
+  equation: boolean;
   age: number;
   life: number;
   charmId?: CharmId;
@@ -1612,24 +1632,25 @@ interface Popup {
 // every side. The board shakes under the previews on multiplier crossings.
 function previewBounds(q: Bubble, unit: number): Box {
   const pad = 10 + q.size + 4 * unit;
-  return { x: q.x, y: q.y, w: q.w * 1.12 + 2 * pad, h: q.h * 1.12 + 2 * pad };
+  // When the tail points down, only the outline extends above the bubble.
+  const trim = q.anchor.y >= q.y ? 0.84 * q.size : 0;
+  return { x: q.x, y: q.y + trim / 2, w: q.w * 1.12 + 2 * pad, h: q.h * 1.12 + 2 * pad - trim };
 }
 
 // Plan around the whole glide so the face never pushes a reward through a
 // preview halfway across. Cover the distance between samples using the
 // quadratic's maximum speed on each axis, including lift and jump.
-function glideBounds(b: Board, curve: CanalCurve): Box[] {
+function glideBounds(b: Board, curve: CanalCurve, gap: number): Box[] {
   const { a, ctrl, b: end, edge } = curve;
   const steps = 8;
-  const gap = b.faceGap;
   const dx = Math.max(Math.abs(a.x - ctrl.x), Math.abs(end.x - ctrl.x)) / steps;
   const dy = Math.max(Math.abs(a.y - ctrl.y), Math.abs(end.y - ctrl.y)) / steps;
-  const jump = (edge.bridge.kind === 'mul_lighthouse' ? 39 : 11) * 0.64 * b.boat;
+  const jump = (edge.bridge.kind === 'mul_lighthouse' ? 39 : 11) * 0.64 * b.hero;
   const startLift = b.lift[edge.from], endLift = b.lift[edge.to];
   return Array.from({ length: steps + 1 }, (_, i) => {
     const t = i / steps, p = curve.at(t);
     const lift = startLift + t * (endLift - startLift);
-    return { x: p.x, y: p.y - lift - 16 * b.boat - jump / 2,
+    return { x: p.x, y: p.y - lift - 16 * b.hero - jump / 2,
       w: 2 * (gap + dx), h: 2 * (gap + dy) + jump + Math.abs(endLift - startLift) / steps };
   });
 }
@@ -1638,7 +1659,7 @@ function glideBounds(b: Board, curve: CanalCurve): Box[] {
 // columns for the closest free strip that fits the largest beat and its rise.
 function popupLane(b: Board, preferred: Box, travel: number, obstacles: Box[]): PopupLane | undefined {
   const { w, h } = preferred;
-  const left = w / 2 + 5, right = b.width - left;
+  const left = w / 2 + 12, right = b.width - left; // include the largest screen shake
   const columns = [clamp(preferred.x, left, right)];
   const top = (o: Box) => o.y - o.h / 2;
   obstacles.sort((a, b) => top(a) - top(b));
@@ -1675,6 +1696,32 @@ function sweptBox({ x, y, w, h, rise }: PopupLane, padding = 0): Box {
   return { x, y: y - rise / 2, w: w + 2 * padding, h: h + rise + 2 * padding };
 }
 
+function equationLane(b: Board, anchor: Point, obstacles: Box[]) {
+  // A compact equation at the landing reads better than full-size type
+  // across the map. Keep the larger size for small position differences.
+  let best: PopupLane | undefined, cost = Infinity;
+  for (const width of [220, 192, 164]) {
+    const rect = { ...anchor, w: width * b.unit, h: 48 * b.unit };
+    const lane = popupLane(b, rect, 21 * b.unit, obstacles);
+    if (!lane) continue;
+    const score = distance(lane, anchor) + (220 - width) * b.unit;
+    if (score < cost) {
+      best = lane;
+      cost = score;
+    }
+    if (cost <= 28 * b.unit) break;
+  }
+  return best;
+}
+
+function drawEquation(c: Ctx, label: string, { x, w, h }: Box, y: number, f: number) {
+  const u = h / 48;
+  const height = h * (0.82 + 0.1 * Math.sin(Math.PI * Math.min(1, f * 3)));
+  box(c, x, y, w - 4 * u, height, h / 2, '#FFAC27', 4 * u);
+  box(c, x, y, w - 11 * u, height - 7 * u, h / 2, '#412761', 2 * u, '#FFF597');
+  drawVectorText(c, label, x, y, height * 0.73, '#FFF484', w - 29 * u);
+}
+
 export class CanvasRenderer {
   private readonly ctx: Ctx;
   private readonly scenery = document.createElement('canvas');
@@ -1683,6 +1730,7 @@ export class CanvasRenderer {
   private buttons!: ReturnType<typeof controls>;
   private bubbles: Bubble[] = [];
   private popupObstacles: Box[] = [];
+  private shiftedSigns: Box[] = [];
   private route?: ReturnType<typeof solveFromCurrentState>;
   private time = 0;
   private coachStart = 0;
@@ -1690,8 +1738,10 @@ export class CanvasRenderer {
   private spotlight?: Spotlight;
   private winRevealElapsed = 0;
   private winFrameMs?: number;
+  private lastLossScore?: { level: number; score: number };
   private lights: number[] = [];
   private crossed = new Map<string, number>();
+  private canalSweep?: { start: number; count: number; length: number };
   private particles: Particle[] = [];
   private popups: Popup[] = [];
   private shockwaves: Shockwave[] = [];
@@ -1738,6 +1788,8 @@ export class CanvasRenderer {
     this.canvas.width = Math.max(1, Math.round(dpr * width));
     this.canvas.height = Math.max(1, Math.round(dpr * height));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx.fillStyle = P.ink;
+    this.ctx.fillRect(0, 0, width, height);
     this.ctx.lineCap = this.ctx.lineJoin = 'round';
     this.prepareBoard(Math.max(1, width), Math.max(1, height));
     this.updateControls();
@@ -1768,6 +1820,7 @@ export class CanvasRenderer {
     this.nextBurst = 0;
     this.shake.start = this.hudHitAt = this.unlockedAt = -Infinity;
     this.crossed.clear();
+    this.canalSweep = undefined;
   }
 
   private get shakeIntensity() {
@@ -1797,10 +1850,13 @@ export class CanvasRenderer {
     const s = this.sim.getState();
     this.buttons = controls(this.board, this.sim, this.tutorial, this.debutDismissed);
     this.spotlight = undefined;
-    this.coachStart = this.time;
+    // Resizing, requesting a hint or undoing a crossing must not restart the opening question.
+    this.coachStart = this.time - (this.tutorialStep === 1 ? s.elapsedSec : 0);
     this.bubbles = placeBubbles(this.board, s, this.sim.getJunctionPreviews(), this.sim.getCurrentLevel(), this.buttons.coach);
     const b = this.board;
-    this.popupObstacles = [...b.signs, ...this.bubbles.map(q => previewBounds(q, b.unit))];
+    // Even the largest check mark and speech tail stop short of the deck.
+    this.popupObstacles = [...b.signs.map(q => ({ ...q, y: q.y - 2 * b.bridge, h: q.h - 4 * b.bridge })),
+      ...this.bubbles.map(q => previewBounds(q, b.unit))];
     if (this.buttons.coach) this.popupObstacles.push(this.buttons.coach);
     // Any outgoing preview can become the live formula during a quick drag.
     if (this.bubbles.length) {
@@ -1874,10 +1930,10 @@ export class CanvasRenderer {
       const s = this.sim.getState(), b = this.board;
       const path = tutorialPath(s, b.level, this.optimal()?.edgeIds ?? []);
       if (!path.stroke.length) return;
-      const signs = b.signs.map(q => ({ ...q, y: q.y - 5 * b.bridge, w: 74 * b.bridge, h: 56 * b.bridge }));
+      const signs = b.signs.map(q => ({ ...q, y: q.y - 5 * b.bridge, w: 74 * b.bridge, h: 62 * b.bridge }));
       const previews = this.bubbles.map(q => ({ x: q.x, y: q.y, w: q.w * 1.12 + 6 * b.unit, h: q.h * 1.12 + 6 * b.unit }));
       const p = b.nodes[s.currentNodeId];
-      const face = { x: p.x, y: p.y - b.lift[s.currentNodeId] - 14 * b.boat, w: 39 * b.boat, h: 32 * b.boat };
+      const face = { x: p.x, y: p.y - b.lift[s.currentNodeId] - 14 * b.hero, w: 39 * b.hero, h: 32 * b.hero };
       this.spotlight = new Spotlight(b, coach.step, path, [...signs, ...previews, { ...coach, h: coach.h + 8 * b.ui }], face);
     }
     return this.spotlight;
@@ -1941,7 +1997,7 @@ export class CanvasRenderer {
           (dx <= 1.14 && dy >= 0.36 && dy <= 1.59);
       }
       if (!q.w || !q.h) return distance(q, p) <= q.radius;
-      // Include the sparkles at both ends of the gold pill.
+      // The secondary challenge keeps the whole row tappable.
       const w = q.id === 'ui_retry_alt_dock' ? q.w + 48 * ui : q.w;
       return contains({ ...q, w, h: q.h }, p);
     }
@@ -2005,8 +2061,11 @@ export class CanvasRenderer {
     this.launchIntroDismissed = true;
   }
 
-  resetLaunchIntro() {
+  // A fresh board (including a menu re-selection) starts a new comparison.
+  // Retry and Undo keep the score to beat within this session only.
+  beginNight() {
     this.launchIntroDismissed = false;
+    this.lastLossScore = undefined;
   }
 
   setMouseHover(p: Point, target?: string) {
@@ -2084,7 +2143,10 @@ export class CanvasRenderer {
     this.settle = undefined;
     if (s.score < s.targetScore || s.level !== before.level) this.unlockedAt = -Infinity;
     else if (before.score < s.targetScore && event.bridgeOp) this.unlockedAt = this.time;
-    if (s.level !== before.level) this.resetLaunchIntro();
+    if (before.status === 'won') this.lastLossScore = undefined;
+    if (event.type === 'lose') {
+      this.lastLossScore = s.lossReason === 'score_short' ? { level: s.level, score: s.score } : undefined;
+    }
     if (event.type === 'move' || event.type === 'start_change' || event.type === 'undo') this.dismissLaunchIntro();
     this.route = undefined;
     if (s.level !== 1 && s.moves) this.debutDismissed = true;
@@ -2129,25 +2191,42 @@ export class CanvasRenderer {
       } else {
         this.crossed.set(edgeId, this.time);
         const mul = event.bridgeOp === 'mul';
-        const color = mul ? '#DEACFF' : event.bridgeOp === 'sub' ? '#BDE4FF'
+        const color = mul ? '#FFDF51' : event.bridgeOp === 'sub' ? '#BDE4FF'
           : event.bridgeOp === 'div' ? BRIDGES.div_whirlpool.top : P.fireflyGold;
         const step = s.steps.at(-1)!;
         const beats = step.breakdown;
         const special = step.triggeredCharms.length > 0;
         const unlocked = before.score < s.targetScore && s.score >= s.targetScore;
+        if (mul || unlocked) {
+          const length = s.steps.reduce((sum, step) => sum + this.board.curves[step.edgeId].length, 0);
+          this.canalSweep = { start: this.time, count: s.steps.length, length };
+        }
         if (s.score > before.score) this.hudHitAt = this.time;
         this.impact(curve, color, s.combo, special, unlocked);
         const echo = step.triggeredCharms.includes('echo_bell');
-        const beatTime = echo ? 0.22 : BEAT;
-        const labels = beats.map(({ label, scoreAfter }, i) =>
-          echo && i === 0 ? label + ' → ' + scoreAfter : mul && !special ? label + '!' : label);
+        const beatTime = mul || echo ? 0.22 : BEAT;
+        // Use each resolved multiplier (including boosts and echoes) before
+        // any subsequent additive charm bonus.
+        const labels = beats.map(({ label, scoreAfter }, i) => {
+          if (mul && label.startsWith('×')) {
+            const from = i ? beats[i - 1].scoreAfter : step.scoreBefore;
+            return `${from} × ${label.slice(1)} → ${scoreAfter}!`;
+          }
+          return echo && i === 0 ? label + ' → ' + scoreAfter : label;
+        });
         if (special) labels.push('=' + step.scoreAfter + (mul ? '!' : ''));
         const b = this.board, size = 44 * b.unit;
         const w = Math.min(b.width - 20, 180 * b.unit, Math.max(...labels.map(label => vectorTextWidth(label, size))));
         const h = size + 4;
-        const preferred = { ...curve.deck, w, h };
-        const obstacles = [...this.popupObstacles, ...glideBounds(b, curve)];
-        const lane = popupLane(b, preferred, 56 * b.unit, obstacles);
+        const dock = b.nodes[s.currentNodeId];
+        const gap = mul ? 36 * b.hero + 4 : b.faceGap;
+        const face = { x: dock.x, y: dock.y - b.lift[s.currentNodeId] - 16 * b.hero,
+          w: 2 * gap, h: 2 * gap };
+        const obstacles = [...this.popupObstacles, ...(glideDuration ? glideBounds(b, curve, gap) : [face])];
+        if (this.activePointerPos) obstacles.push({ ...this.activePointerPos, w: 2 * THUMB_RADIUS, h: 2 * THUMB_RADIUS });
+        const lane = mul
+          ? equationLane(b, { x: face.x, y: face.y - gap - 30 * b.unit }, obstacles)
+          : popupLane(b, { ...curve.deck, w, h }, 56 * b.unit, obstacles);
         if (lane) {
           // Retire older sequences that would collide with the new reward
           // or jump to another lane midway through this crossing.
@@ -2159,7 +2238,8 @@ export class CanvasRenderer {
           labels.forEach((label, i) => {
             const charmId = beats[i]?.charmId;
             const total = i === beats.length;
-            this.popups.unshift({ lane, age: -beatTime * i, life: total ? 0.68 : special ? beatTime : 0.75,
+            const equation = mul && !!beats[i]?.label.startsWith('×');
+            this.popups.unshift({ lane, equation, age: -beatTime * i, life: total ? 0.68 : special ? beatTime : 0.75,
               label, charmId, color: charmId || total ? P.fireflyGold : color });
           });
         }
@@ -2242,11 +2322,54 @@ export class CanvasRenderer {
   }
 
 
-  private drawNetwork(s: State) {
+  // Return from the latest landing at constant arc speed. A following
+  // addition must not move the start of a sweep already in flight.
+  private drawCanalSweep(s: State) {
+    if (!this.canalSweep) return;
+    const { start, count, length } = this.canalSweep;
+    const f = (this.time - start) / SWEEP_SEC;
+    if (f >= 1 || s.status === 'lost' || count > s.steps.length) {
+      this.canalSweep = undefined;
+      return;
+    }
+    const c = this.ctx, b = this.board, u = b.unit;
+    const head = f * length, tail = Math.max(0, head - Math.min(length * 0.30, 240 * u));
+    const wave = new Path2D();
+    let d = 0, i = count - 1;
+    let curve = b.curves[s.steps[i].edgeId], q = curve.mid;
+    c.save();
+    c.globalAlpha = clamp((1 - f) * 5);
+    // Sample only the short moving section, including bends across docks.
+    for (let j = 0; j <= 24; j++) {
+      const offset = tail + (head - tail) * j / 24;
+      while (i > 0 && d + curve.length < offset) {
+        d += curve.length;
+        curve = b.curves[s.steps[--i].edgeId];
+      }
+      const t = (offset - d) / curve.length;
+      q = curve.at(curve.edge.from === s.steps[i].toNodeId ? t : 1 - t);
+      if (j === 0) wave.moveTo(q.x, q.y);
+      else wave.lineTo(q.x, q.y);
+      if (j % 3 === 0) {
+        const side = j % 2 ? 1 : -1;
+        twinkle(c, q.x + side * 16 * u, q.y - Math.sin(j + 16 * f) * 18 * u, (4 + j / 4) * u, '#FFF690');
+      }
+    }
+    paint(c, wave, null, b.canal * 0.93, '#FFB12166');
+    paint(c, wave, null, 22 * u, '#FFCD29');
+    paint(c, wave, null, 11 * u, '#FFFFB4');
+    halo(c, q.x, q.y, 58 * u, '#FFEA43');
+    twinkle(c, q.x, q.y, 26 * u, '#FFFFFF');
+    c.restore();
+  }
+
+  private drawNetwork(s: State, choosing: boolean) {
     const c = this.ctx, b = this.board, u = b.unit;
     const t = this.time;
     const intro = s.level === 1 && s.moves === 0 && s.status === 'playing';
-    const hints = s.hintMode === 'continue' ? s.hintEdgeIds : intro && s.hintMode === 'none' ? this.optimal()?.edgeIds.slice(0, 1) ?? [] : [];
+    // The automatic gold arrows and far-dock halo would give away the answer.
+    const autoHint = intro && !choosing && !this.dragging && s.hintMode === 'none';
+    const hints = s.hintMode === 'continue' ? s.hintEdgeIds : autoHint ? this.optimal()?.edgeIds.slice(0, 1) ?? [] : [];
     const available = this.sim.getAvailableOutgoingEdges();
     const beacon = bridgesLeft(s) > 0;
     const shimmer = pulse(t * 5);
@@ -2256,8 +2379,8 @@ export class CanvasRenderer {
       const visited = s.visitedEdgeIds.includes(curve.edge.id);
       if (curve.edge.id === moving?.edgeId) {
         const fromEnd = curve.edge.to === s.currentNodeId;
-        litCanal(c, curve, b, t, i, this.cache, fromEnd ? 1 - moving.boatT : moving.boatT, fromEnd !== visited);
-      } else if (visited) litCanal(c, curve, b, t, i, this.cache);
+        litCanal(c, curve, b, t, i, this.cache, s.status === 'lost', fromEnd ? 1 - moving.boatT : moving.boatT, fromEnd !== visited);
+      } else if (visited) litCanal(c, curve, b, t, i, this.cache, s.status === 'lost');
       else if (beacon) {
         // A broken gold trail leaves the solid wake to completed crossings.
         c.save();
@@ -2303,6 +2426,7 @@ export class CanvasRenderer {
         for (const f of [0.24, 0.76]) chevron(c, curve, f, false, u * (1.7 + pulse(t * 28)), '#FFEC80');
       }
     }
+    this.drawCanalSweep(s);
     const firstSpan = intro && hints.length ? b.curves[hints[0]].edge : undefined;
     const introDock = firstSpan && destination(firstSpan, s.currentNodeId);
     // Demonstrate an alternate launch on the first fog circuit.
@@ -2411,7 +2535,7 @@ export class CanvasRenderer {
     });
   }
 
-  private drawBridges(s: State, spotlight?: OnboardingSpotlight, foreground = false) {
+  private drawBridges(s: State, captain: Box, spotlight?: OnboardingSpotlight, foreground = false) {
     const c = this.ctx, b = this.board, time = this.time;
     const beacon = bridgesLeft(s) > 0;
     for (const curve of b.bridges) {
@@ -2421,25 +2545,49 @@ export class CanvasRenderer {
       const age = time - (this.crossed.get(edge.id) ?? -Infinity);
       const popScale = jellyScale(age);
       const visited = s.visitedEdgeIds.includes(edge.id);
+      const adjacent = !visited && s.status === 'playing' &&
+        (edge.from === s.currentNodeId || (!edge.directed && edge.to === s.currentNodeId));
+      const lanternLit = edge.bridge.op === 'mul' && (age < 0.84 || this.focused(edge.id) || this.glide?.edgeId === edge.id);
       const label = visited ? edge.bridge.label : bridgeLabel(this.sim, edge.bridge);
       const opts = {
+        adjacent, lanternLit,
         kind: edge.bridge.kind, label, boosted: label !== edge.bridge.label, time, popScale,
         scale: b.bridge * (focus?.pulseScale ?? 1), guidePulse: focus?.pulsePhase,
         visited, hovered: this.focused(edge.id), beacon: beacon && !visited, flashAlpha: hitFlash(age),
       };
       // The eddy passes behind the deck. Other bridges can reuse the timber
       // between hits while sails, fog, beams and labels stay live.
-      if (edge.bridge.op !== 'div' && !opts.beacon && !focus && age >= IMPACT_SEC) {
+      if (edge.bridge.op !== 'div' && !opts.beacon && !focus && !lanternLit && age >= IMPACT_SEC) {
         this.cache.draw(c, edge.id + visited, deck.x, deck.y);
         if (visited || edge.bridge.op !== 'add') drawBridgeDeck(c, deck.x, deck.y, curve.angle, opts, 'animated');
       } else drawBridgeDeck(c, deck.x, deck.y, curve.angle, opts);
-      drawBridgeBadge(c, deck.x, deck.y, opts);
       if (edge.directed) flowBadge(c, curve, b.unit, this.blocked?.id === edge.id && this.blocked.until > time, time);
       if (edge.bridge.kind === 'mul_lighthouse' && age < 0.55) lighthouseFlash(c, curve, b, age);
+      // Keep the value beside the boat while it crosses the sign. The
+      // tether stays anchored to the deck, independent of input tracking.
+      const sign = { x: deck.x, y: deck.y - 39 * b.bridge, w: 84 * b.bridge, h: 70 * b.bridge };
+      const moving = this.drag ?? this.glide ?? this.settle ?? this.arrival;
+      if (moving && overlaps(sign, captain)) {
+        const obstacles = [...this.popupObstacles, ...this.shiftedSigns,
+          ...this.popups.map(p => sweptBox(p.lane, 4)), captain];
+        const anchor = { ...sign, y: Math.min(sign.y - sign.h, captain.y - (captain.h + sign.h) / 2 - 2) };
+        const lane = popupLane(b, anchor, 0, obstacles);
+        if (lane) {
+          this.shiftedSigns.push(lane);
+          const post = new Path2D();
+          post.moveTo(deck.x, deck.y);
+          post.lineTo(lane.x, lane.y);
+          paint(c, post, null, 5 * b.unit, P.ink);
+          paint(c, post, null, 2.5 * b.unit, P.fireflyGold);
+          drawBridgeBadge(c, lane.x, lane.y + 39 * opts.scale, opts);
+          continue;
+        }
+      }
+      drawBridgeBadge(c, deck.x, deck.y, opts);
     }
   }
 
-  private drawBoat(s: State, dt: number, lanternGlow: number) {
+  private boatPose(s: State, dt: number, lanternGlow: number) {
     const b = this.board, time = this.time;
     const moving = this.drag ?? this.settle ?? this.arrival;
     let tilt: number | undefined;
@@ -2474,30 +2622,35 @@ export class CanvasRenderer {
       const remaining = this.blocked.until - time;
       pos = { ...pos, x: pos.x + Math.sin(remaining * 61) * remaining * 14 * b.unit };
     }
-    const scale = b.boat * (mood === 'win' || mood === 'dizzy' ? 1.1 : 1);
+    const scale = b.hero;
+    let basin: { x: number; y: number; reveal: number } | undefined;
     if (s.status === 'won') {
       const { panel } = this.buttons;
       const bottom = panel.y + panel.h / 2 + 8 * b.ui; // include the shadow
       const dockY = b.nodes[s.currentNodeId].y - b.lift[s.currentNodeId];
       // Allow for the full hat, rocking and raised paws at the final scale.
-      const minY = bottom + Math.max(44, 24 + 64 * scale);
+      const minY = bottom + 56 + 54 * scale;
       if (dockY < minY) {
         const t = clamp((this.winRevealElapsed - 0.1) / (REVEAL_DELAY - 0.1));
         const f = t * t * (3 - 2 * t);
         const y = Math.max(minY, (bottom + b.bottom) / 2);
-        victoryBasin(this.ctx, panel.x, y, scale, time, f);
+        basin = { x: panel.x, y, reveal: f };
         pos = { x: pos.x + (panel.x - pos.x) * f, y: pos.y + (y - pos.y) * f };
         lift *= 1 - f;
         bounce *= 1 - f;
       }
     }
-    halo(this.ctx, pos.x, pos.y - lift, 73 * scale, '#FFE69069');
-    drawOtterCaptain(this.ctx, pos.x, pos.y - lift, {
-      scale, facing: this.facing, mood, time, lanternGlow, bounce, tilt,
-      paddlePhase: moving ? this.paddlePhase : undefined,
-    });
-    // Match the head pivot in drawOtterCaptain, including the lighthouse jump.
-    return { x: pos.x, y: pos.y - lift - (25 + bounce) * 0.64 * scale, w: 126 * scale, h: 122 * scale };
+    // Resolve the pose once, before bridge signs, then paint above the decks.
+    const captain = { x: pos.x, y: pos.y - lift - (25 + bounce) * 0.64 * scale, w: 126 * scale, h: 122 * scale };
+    const draw = () => {
+      if (basin) victoryBasin(this.ctx, basin.x, basin.y, scale, time, basin.reveal);
+      halo(this.ctx, pos.x, pos.y - lift, 89 * scale, mood === 'dizzy' ? '#FF7A907F' : '#FFE87580');
+      drawOtterCaptain(this.ctx, pos.x, pos.y - lift, {
+        scale, facing: this.facing, mood, time, lanternGlow, bounce, tilt,
+        paddlePhase: moving ? this.paddlePhase : undefined,
+      });
+    };
+    return { captain, draw };
   }
 
   private effects(s: State, dt: number, captain: Box) {
@@ -2532,6 +2685,8 @@ export class CanvasRenderer {
       const faceGap = s.status === 'won' ? 20 : 4;
       c.globalAlpha *= clamp((boxDistance(captain, p) - faceGap * u) / (14 * u));
       if (!c.globalAlpha) return true;
+      // Keep even the long launch streaks away from the sign lettering.
+      if (this.board.signs.some(sign => contains(sign, p)) || this.shiftedSigns.some(sign => contains(sign, p))) return true;
       if (p.kind === 'firework') {
         const gap = Math.min(p.x, p.y, width - p.x, height - p.y);
         if (gap < 12 * u) return false;
@@ -2542,7 +2697,7 @@ export class CanvasRenderer {
         c.strokeStyle = p.color;
         c.lineWidth = 3 * u;
         c.stroke();
-      } else if (this.board.signs.some(sign => contains(sign, p))) return true;
+      }
       const r = p.size * (1 - f * 0.6);
       if (p.kind === 'spark') {
         c.globalAlpha *= 0.72 + 0.28 * Math.cos(19 * p.age + p.size);
@@ -2571,17 +2726,22 @@ export class CanvasRenderer {
       // reward is fading. Recheck its whole lane, including the remaining beats.
       const { lane } = p;
       const path = sweptBox(lane);
-      const gap = s.status === 'won' ? captain.w / 2 + 8 : this.board.faceGap;
-      if (boxDistance(path, captain) < gap || this.popupObstacles.some(o => overlaps(path, o))) {
+      const gap = p.equation ? 36 * this.board.hero + 4 : s.status === 'won' ? captain.w / 2 + 8 : this.board.faceGap;
+      const thumb = this.activePointerPos;
+      if (boxDistance(path, captain) < gap || (thumb && boxDistance(path, thumb) < THUMB_RADIUS) ||
+          this.popupObstacles.some(o => overlaps(path, o)) || this.shiftedSigns.some(o => overlaps(path, o))) {
         const face = { ...captain, w: 2 * gap, h: 2 * gap };
-        const next = popupLane(this.board, lane, lane.rise, [...this.popupObstacles, face]);
+        const obstacles = [...this.popupObstacles, ...this.shiftedSigns, face];
+        if (thumb) obstacles.push({ ...thumb, w: 2 * THUMB_RADIUS, h: 2 * THUMB_RADIUS });
+        const next = p.equation ? equationLane(this.board, lane, obstacles) : popupLane(this.board, lane, lane.rise, obstacles);
         if (!next) return true;
         Object.assign(lane, next);
       }
       if (occupied.some(o => overlaps(sweptBox(lane), o))) return false;
       occupied.push(sweptBox(lane, 8));
       const rise = p.life < 0.3 ? Math.min(16 * u, lane.rise) : lane.rise;
-      drawVectorText(c, p.label, lane.x, lane.y - rise * f, size, p.color, lane.w);
+      if (p.equation) drawEquation(c, p.label, lane, lane.y - rise * f, f);
+      else drawVectorText(c, p.label, lane.x, lane.y - rise * f, size, p.color, lane.w);
       return true;
     });
     c.restore();
@@ -2598,7 +2758,7 @@ export class CanvasRenderer {
     if (!p) return drawBubble(c, active, true, welcome);
     const { text, pill, strip, tags } = dragStrip(b, this.sim.getState(), active.preview, p, this.buttons);
     const { w, h, y } = pill;
-    const bubble = clearThumb(b, active, p, this.bubbles, strip, captain, this.popups);
+    const bubble = clearThumb(b, active, p, this.bubbles, strip, captain, this.popups, this.shiftedSigns);
     if (bubble) drawBubble(c, bubble, true, welcome);
     else box(c, pill.x, pill.y, w + 7 * b.ui, h + 7 * b.ui, h, P.fireflyGold, 3 * b.ui, '#FFD16678');
     formulaPill(c, pill, text, active.preview.willExceedTarget);
@@ -2778,20 +2938,27 @@ export class CanvasRenderer {
         : s.levelTag === 'boss' ? 'CHAPTER ' + s.chapter + ' CLEAR!' : 'NIGHT CLEAR!';
       drawVectorText(c, title,
         x, center - 70 * ui, 26 * ui, P.fireflyGold, w * 0.88);
-      if (overdrive(s)) {
-        const ratio = s.score / s.targetScore;
-        const tier = ratio >= 10 ? '×10+ ULTRA!' : ratio >= 5 ? '×5+ MEGA!' : ratio >= 2 ? '×2+ SUPER!' : undefined;
-        crown(c, x, center - 103 * ui, ui, scoreRatio(s), tier, crownGoal(s) ? s.targetScore : undefined);
+      const ratio = s.score / s.targetScore;
+      const flex = ratio >= 1.25;
+      const order = s.level === 1 && s.score >= 18;
+      const loss = this.lastLossScore;
+      const stampY = center - 103 * ui;
+      if (loss?.level === s.level && s.score > loss.score) {
+        victoryRibbon(c, x, stampY, ui, `COMEBACK! ${loss.score} → ${s.score} (+${s.score - loss.score})`, true);
+      } else if (overdrive(s) && ratio >= 2) {
+        victoryRibbon(c, x, stampY, ui, ratio >= 10 ? '×10+ ULTRA!' : ratio >= 5 ? '×5+ MEGA!' : '×2+ SUPER!');
       }
+      const secondRow = order || dockBadge || s.starsEarned < 3;
       victoryStars(c, s.starsEarned, this.winRevealElapsed - REVEAL_DELAY,
-        { x, y: dockBadge ? center : y - 10 * ui, w, h: 196 * ui });
-      if (s.starsEarned < 3) {
-        drawVectorText(c, score, x - 57 * ui, y + 12 * ui, 24 * ui, '#FFFFFF', 162 * ui);
-        formulaPill(c, { x: x + 89 * ui, y: y + 12 * ui, w: 106 * ui, h: 29 * ui }, '3★: ' + s.star3Score, true);
-      } else {
-        drawVectorText(c, score, x, (dockBadge ? center : y) + 12 * ui, (dockBadge ? 24 : 28) * ui, '#FFFFFF', w * 0.78);
-        if (s.isMasterDock) masterDock(c, x, center + 49 * ui, ui, this.time);
-      }
+        { x, y: secondRow ? center : y - 10 * ui, w, h: 196 * ui });
+      const scoreY = (secondRow ? center : y) + 12 * ui;
+      drawVectorText(c, score, x - (flex ? 83 : 0) * ui, scoreY, 28 * ui, '#FFFFFF', (flex ? 134 : 260) * ui);
+      if (flex) targetBadge(c, x + 72 * ui, scoreY, ui, s, this.time);
+      const rowY = center + 49 * ui;
+      if (order) victoryRibbon(c, x, rowY, ui, '×2 FIRST: 11 (LOCK) · ×2 LAST: 18!');
+      else if (s.starsEarned < 3) {
+        formulaPill(c, { x, y: rowY, w: 130 * ui, h: 29 * ui }, '3★: ' + s.star3Score, true);
+      } else if (s.isMasterDock) masterDock(c, x, rowY, ui, this.time);
     } else {
       const headline = s.lossReason === 'score_short'
         ? score + ' · NEED +' + (s.targetScore - s.score) + ' TO UNLOCK!' : 'STUCK! NO WAY OUT HERE';
@@ -2801,7 +2968,7 @@ export class CanvasRenderer {
         drawVectorText(c, line, x, top + (62 + 22 * i) * ui, 17 * ui, P.ink, w - 44 * ui, false);
       });
     }
-    for (const item of modal) glossyButton(c, item, this.hover === item.id, this.time);
+    for (const item of modal) glossyButton(c, item, this.hover === item.id);
   }
 
   render(dt: number, muted: boolean, vibration: boolean) {
@@ -2836,18 +3003,22 @@ export class CanvasRenderer {
     }
     c.drawImage(this.scenery, 0, 0, this.canvas.width, this.canvas.height, 0, 0, b.width, b.height);
     ambient(c, b, this.time);
-    const launchPreview = this.drawNetwork(s);
-    this.drawShockwaves();
     const coach = !this.dragging && !this.paused ? this.buttons.coach : undefined;
     const spotlight = this.visibleSpotlight(), age = this.time - this.coachStart;
     const frame = spotlight?.frame(age);
+    const choosing = frame?.handPos === null;
+    const launchPreview = this.drawNetwork(s, choosing);
+    this.drawShockwaves();
     this.drawVillage(s, dt);
-    this.drawBridges(s, frame);
+    const boat = this.boatPose(s, dt, lanternGlow);
+    const { captain } = boat;
+    this.shiftedSigns.length = 0;
+    this.drawBridges(s, captain, frame);
     if (spotlight && frame) {
       // Keep every target at full brightness, including multi-bridge cues.
-      spotlight.shade(c);
+      spotlight.shade(c, age);
       spotlight.drawTrail(c, frame, age);
-      this.drawBridges(s, frame, true);
+      this.drawBridges(s, captain, frame, true);
     }
     if (launchPreview) this.drawLaunchPreview(launchPreview.p, launchPreview.alpha);
     if (this.undoDock) {
@@ -2855,7 +3026,7 @@ export class CanvasRenderer {
       box(c, x, y, 58 * u, 24 * u, 12 * u, '#602DA0', 2.5 * u, '#E7CCFF');
       drawVectorText(c, 'UNDO', x, y, 15 * u, P.cream);
     }
-    const captain = this.drawBoat(s, dt, lanternGlow);
+    boat.draw();
     if (spotlight && frame) spotlight.drawHand(c, frame, age);
     this.effects(s, dt, captain);
     c.restore();
@@ -2872,7 +3043,7 @@ export class CanvasRenderer {
     this.drawHud(s, muted, vibration, lanternGlow, welcome);
     this.drawPreviews(captain, welcome);
     if (coach && !(this.tooltip && this.tooltip.y < b.top && (this.tooltip.id === 'ui_levels' || b.width < 1050 * b.ui))) {
-      drawCoach(c, b, coach, this.hover);
+      drawCoach(c, b, coach, choosing, this.hover);
     }
     if (!this.dragging && s.status === 'playing') {
       const tag = this.buttons.tags.find(q => q.id === this.inspectedTag) ??

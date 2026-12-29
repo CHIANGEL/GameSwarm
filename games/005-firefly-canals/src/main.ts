@@ -110,7 +110,7 @@ function handleLevelMenu(id: string): CoreActionResult {
       useCurrentBoard();
       if (!sim.selectLevel(level)) return uiResult(false);
       clearFeedback();
-      renderer.resetLaunchIntro();
+      renderer.beginNight();
       renderer.onAction(before);
       audio.setLevelKey(level);
       saveCheckpoint();
@@ -166,6 +166,7 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
   if (result.accepted && result.bridgeOp) firstRewardSec ??= Math.round(performance.now() - sessionStart) / 1000;
   const s = sim.getState();
   if (s.level !== before.level) useCurrentBoard();
+  if (s.level !== before.level || replayTutorial || (result.accepted && id.startsWith('level:'))) renderer.beginNight();
   // A modal closes on press. Its release must not point at a bridge underneath.
   const leftModal = (before.status === 'won' || before.status === 'charm_select') && s.status === 'playing';
   if (leftModal || s.level !== before.level) {
@@ -605,7 +606,7 @@ function jumpToLevel(level: number, clearCharms = false) {
   useCurrentBoard();
   const before = sim.getState();
   sim.reset(clampLevel(level), clearCharms);
-  renderer.resetLaunchIntro();
+  renderer.beginNight();
   audio.setLevelKey(sim.getState().level);
   saveCheckpoint();
   renderer.onAction(before);

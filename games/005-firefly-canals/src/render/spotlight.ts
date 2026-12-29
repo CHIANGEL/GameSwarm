@@ -1,5 +1,5 @@
 import type { Point2D as Point } from '../core/types';
-import type { OnboardingSpotlight, tutorialPath } from '../tutorial';
+import { OPENING_CHOICE, type OnboardingSpotlight, type tutorialPath } from '../tutorial';
 import type { CanvasRenderer } from './canvasRenderer';
 import { drawFirefly, drawTutorialHand } from './cartoonSprites';
 
@@ -7,7 +7,6 @@ type Board = CanvasRenderer['geometry'];
 type Ctx = CanvasRenderingContext2D;
 type Box = Point & { w: number; h: number };
 type Path = ReturnType<typeof tutorialPath>;
-type Frame = OnboardingSpotlight & { handPos: Point };
 
 const GOLD = '#FFE85C', CYAN = '#38F5FF';
 const TAU = 2 * Math.PI;
@@ -111,6 +110,7 @@ function ring(c: Ctx, p: Point, r: number, width: number, color: string) {
 
 export class Spotlight {
   private readonly hand;
+  private readonly handDelay;
   private readonly dimAlpha;
   private readonly dock?: Point;
   private readonly bridges: { curve: Board['curves'][string]; reverse: boolean }[];
@@ -118,6 +118,7 @@ export class Spotlight {
 
   constructor(private readonly board: Board, private readonly step: number, path: Path, obstacles: Box[], face: Box) {
     const b = board;
+    this.handDelay = step === 1 ? OPENING_CHOICE.seconds : 0;
     this.dimAlpha = step ? 0.56 : 0.50;
     this.bridges = path.stroke.map(({ id, reverse }) => ({ curve: b.curves[id], reverse }));
     this.focus = path.focusIds.map(id => b.curves[id]);
@@ -133,11 +134,28 @@ export class Spotlight {
   }
 
   private gestureProgress(time: number) {
-    return time / (1.6 + (this.bridges.length - 1) * 0.77) % 1;
+    return (time - this.handDelay) / (1.6 + (this.bridges.length - 1) * 0.77) % 1;
   }
 
-  frame(time: number): Frame {
+  private guideOpacity(time: number) {
+    if (!this.handDelay) return 1;
+    const f = Math.max(0, Math.min(1, (time - this.handDelay) / 0.16));
+    return f * f * (3 - 2 * f);
+  }
+
+  frame(time: number): OnboardingSpotlight {
+    // Only the gesture waits. The pulse phase runs continuously across the reveal.
     const pulsePhase = 0.5 + 0.5 * Math.sin(TAU * HZ * time);
+    const choosing = time < this.handDelay;
+    return {
+      active: true, level: this.board.level.level, step: this.step, mode: this.step ? 'lv1_step' : 'mechanic_debut',
+      focusEdgeIds: choosing ? [...OPENING_CHOICE.edgeIds] : this.focus.map(q => q.edge.id),
+      pulsePhase, pulseScale: 1 + 0.09 * pulsePhase, dimAlpha: this.dimAlpha,
+      handPos: choosing ? null : this.handPosition(time),
+    };
+  }
+
+  private handPosition(time: number) {
     // Ease in and out and round the corners between neighbouring samples.
     const travel = Math.max(0, Math.min(1, (this.gestureProgress(time) - 0.09) / 0.78));
     const { points } = this.hand;
@@ -146,14 +164,10 @@ export class Spotlight {
     const a = points[i - 1] ?? points[i], p = points[i], z = points[i + 1] ?? points[i];
     const smooth = (k: 'x' | 'y') => p[k] + 0.5 * ((a[k] - p[k]) * (1 - t) ** 2 + (z[k] - p[k]) * t ** 2);
     const bob = 2.5 * this.board.unit * Math.cos(TAU * time * 1.7);
-    return {
-      active: true, level: this.board.level.level, step: this.step, mode: this.step ? 'lv1_step' : 'mechanic_debut',
-      focusEdgeIds: this.focus.map(q => q.edge.id), pulsePhase, pulseScale: 1 + 0.09 * pulsePhase,
-      dimAlpha: this.dimAlpha, handPos: { x: smooth('x'), y: smooth('y') + bob },
-    };
+    return { x: smooth('x'), y: smooth('y') + bob };
   }
 
-  drawTrail(c: Ctx, frame: Frame, time: number) {
+  drawTrail(c: Ctx, frame: OnboardingSpotlight, time: number) {
     const { unit: u, bridge } = this.board;
     const ripple = (p: Point, r: number) => {
       glow(c, p, r * 1.5, '#FFEC75B0');
@@ -170,6 +184,16 @@ export class Spotlight {
       c.globalAlpha = 1;
     };
     c.save();
+    if (frame.handPos) this.drawDashes(c, time);
+    for (const id of frame.focusEdgeIds) ripple(this.board.curves[id].deck, bridge * 60);
+    if (this.dock) ripple(this.dock, 68 * u);
+    c.restore();
+  }
+
+  private drawDashes(c: Ctx, time: number) {
+    const u = this.board.unit;
+    c.save();
+    c.globalAlpha = this.guideOpacity(time);
     let offset = time * 94 * u;
     for (const { curve, reverse } of this.bridges) {
       c.save();
@@ -187,26 +211,29 @@ export class Spotlight {
       }
       offset -= curve.length;
     }
-    for (const curve of this.focus) ripple(curve.deck, bridge * 60);
-    if (this.dock) ripple(this.dock, 68 * u);
     c.restore();
   }
 
-  shade(c: Ctx) {
+  shade(c: Ctx, time: number) {
     // Paint directly on the world. Blitting an accelerated mask canvas here
     // can move subsequent frames off the fast 2D path on SwiftShader.
     const { width, height, bridge } = this.board;
+    // The two opening decks flank the captain at the same height. Slide the
+    // center and shrink the radius together to keep the left deck fully lit.
     const { x, y } = this.focus[0].deck;
-    const dim = c.createRadialGradient(x, y, 64 * bridge, x, y, 125 * bridge);
+    const spread = this.handDelay ? (this.board.curves.e4.deck.x - x) * 0.5 * (1 - this.guideOpacity(time)) : 0;
+    const dim = c.createRadialGradient(x + spread, y, 64 * bridge + spread, x + spread, y, 125 * bridge + spread);
     dim.addColorStop(0, 'rgba(8,12,34,0)');
     dim.addColorStop(1, 'rgba(8,12,34,' + this.dimAlpha + ')');
     c.fillStyle = dim;
     c.fillRect(0, 0, width, height);
   }
 
-  drawHand(c: Ctx, { handPos, pulsePhase }: Frame, time: number) {
+  drawHand(c: Ctx, { handPos, pulsePhase }: OnboardingSpotlight, time: number) {
+    if (!handPos) return;
     const u = this.board.unit;
     c.save();
+    c.globalAlpha = this.guideOpacity(time);
     c.translate(handPos.x, handPos.y);
     c.rotate(this.hand.angle);
     const press = 1 - Math.max(0, this.gestureProgress(time) - 0.88);

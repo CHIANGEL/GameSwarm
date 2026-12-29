@@ -2,6 +2,10 @@ import type { CanalEdge, CoreState, LevelDef, Point2D } from './core/types';
 import type { Progress } from './progress';
 import type { SaveManager } from '../../../shared/save-sdk';
 
+export const OPENING_CHOICE = {
+  seconds: 0.85, text: '×2 FIRST OR LAST?', edgeIds: ['e1', 'e4'],
+};
+
 const steps = [
   'STEP 1/3 · DRAG OTTER LEFT (+3 → 5)!',
   'STEP 2/3 · KEEP DRAGGING TO CROSS ALL!',

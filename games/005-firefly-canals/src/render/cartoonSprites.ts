@@ -34,6 +34,8 @@ export interface BridgeOptions {
   popScale: number;
   flashAlpha?: number;
   guidePulse?: number;
+  lanternLit?: boolean;
+  adjacent?: boolean;
   time: number;
   hovered?: boolean;
 }
@@ -296,8 +298,6 @@ function otterHead(c: Ctx, mood: OtterOptions['mood'], t: number): void {
   if (mood === 'dizzy') {
     shape(c, 'M-4 16Q-4 9 3 12Q8 14 13 10Q21 8 20 16Q19 20 15 18Q11 16 6 19Q-3 22 -4 16Z', '#582033', 2);
     shape(c, 'M0 17Q4 13 11 16Q3 20 0 17', '#FF8393');
-  } else if (mood === 'idle') {
-    line(c, 'M-8 8Q-1 18 8 9Q15 15 21 7M8 6V9', '#452331', 2.25);
   } else {
     shape(c, 'M-9 7Q3 14 9 8Q15 12 22 5Q18 21 8 21Q-2 23 -9 7Z', '#512034', 2.2);
     shape(c, 'M-2 16Q3 13 7 16Q13 13 16 16Q7 25 -2 16Z', '#FF8190');
@@ -407,6 +407,15 @@ export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOption
   oval(c, 0, 53, 79, 10, '#0A19447A');
   c.translate(dizzy ? 3.2 * Math.sin(t * 17) : 0, Math.sin(t * 3) * 1.7 - (opts.bounce ?? 0));
   if (opts.tilt === undefined) c.rotate(dizzy ? Math.sin(t * 12) * 0.052 : speeding ? -0.055 : stroke * 0.015);
+  // Light the water from the brass lamp in boat coordinates. Both the pool
+  // and its rippled reflection turn with the prow on a bend.
+  if (!dizzy) {
+    glow(c, 68, -13, 171 + 12 * light, 0.49 + 0.28 * light, '#FFE875');
+    for (let i = 0; i < 3; i++) {
+      const wave = Math.sin(t * 5 + i * 1.7);
+      oval(c, 66 + 7 * wave, 50 + i * 9, 18 - 4 * i + 4 * wave, 2, '#FFF491B5');
+    }
+  }
   // Keep orbiting stars and fireflies behind the cheering paws and face.
   if (win) {
     for (let i = 0; i < 6; i++) {
@@ -466,7 +475,7 @@ export function drawOtterCaptain(c: Ctx, x: number, y: number, opts: OtterOption
     paw(c, 32, 0, 0.26);
   }
   c.restore();
-  lantern(c, 68, -13, 0.9, light);
+  lantern(c, 68, -13, 1.22, dizzy ? light : 0.64 + light * 0.36);
   wake(c, t, speeding);
 
   if (dizzy) {
@@ -648,6 +657,7 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions, pass: DeckPass):
   }
   if (pass === 'animated') return drawDetails();
 
+  if (opts.lanternLit) glow(c, 0, -11, 107, 0.95, '#FFCA32');
   begin(c, 0, 20);
   c.rotate(heading);
   for (let j = 0; j < 3; j++) {
@@ -673,13 +683,17 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions, pass: DeckPass):
     }
     const lip = new Path2D();
     arch(lip, v, 14);
+    if (opts.lanternLit) {
+      paint(c, lip, null, 21, '#FFB21E80');
+      paint(c, lip, null, 13, '#FFEB69');
+    }
     if (opts.beacon) paint(c, lip, null, 16 + 3 * Math.sin(t * 5), GOLD);
     if (opts.guidePulse !== undefined) paint(c, lip, null, 13 + 6 * opts.guidePulse, '#FFE85C');
     paint(c, lip, null, 9);
-    paint(c, lip, null, 4.8, visited ? GOLD : b.top);
+    paint(c, lip, null, 4.8, opts.lanternLit || visited ? GOLD : b.top);
     c.save();
     c.translate(0, -1.25);
-    paint(c, lip, null, 1.6, visited ? '#FFFFAF' : b.floor);
+    paint(c, lip, null, 1.6, opts.lanternLit || visited ? '#FFFFAF' : b.floor);
     c.restore();
     for (const u of [-64 * side, 64 * side]) bridgePost(c, ...project(u, v, -23), kind, light);
   }
@@ -752,7 +766,8 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
   const { label, visited, hovered, time: t } = opts;
   const b = BRIDGES[opts.kind];
   begin(c, 0, -54, (visited ? 0.82 : 1) * (hovered ? 1.1 : 1) * opts.popScale);
-  if (hovered) glow(c, 0, 0, 65, 0.95);
+  if (opts.lanternLit) glow(c, 0, 0, 103, 1, '#FFE875');
+  else if (hovered || opts.adjacent) glow(c, 0, 0, 80, hovered ? 0.95 : 0.67, '#FFE875');
   const divide = opts.kind === 'div_whirlpool';
   const bubble = divide
     ? 'M-19 -27Q0 -37 19 -27Q42 -31 40 -10Q48 0 40 10Q40 30 20 26H9L0 37L-10 26H-20Q-40 30 -40 10Q-48 0 -40 -10Q-42 -31 -19 -27Z'
@@ -771,14 +786,21 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
     line(c, bubble, INK, 12);
     line(c, bubble, GOLD, 9);
   }
-  shape(c, bubble, visited ? '#CA8843' : b.dark, 4);
+  if (opts.lanternLit) {
+    // Brass caps and a luminous glass face echo the lamp on the bow.
+    line(c, bubble, '#FFB628', 13);
+    line(c, bubble, '#FFF790', 8);
+    box(c, -22, -36, 44, 9, 4, '#AF5425', 3);
+    line(c, 'M-17 -33H17', '#FFDA5C', 3);
+  } else if (opts.adjacent) line(c, bubble, '#FFDF76', 8);
+  shape(c, bubble, opts.lanternLit ? '#E67D18' : visited ? '#CA8843' : b.dark, 4);
   shape(c, 'M-22 -26H22Q37 -26 37 -11V5Q37 20 22 20H7L0 29L-8 20H-22Q-37 20 -37 5V-11Q-37 -26 -22 -26Z',
-    visited ? '#E7AD68' : b.base);
-  shape(c, 'M-36 -7Q-38 -26 -19 -26H21Q35 -26 36 -10Q2 -18 -36 -7', visited ? GOLD : b.top);
+    opts.lanternLit ? '#FFBB21' : visited ? '#E7AD68' : b.base);
+  shape(c, 'M-36 -7Q-38 -26 -19 -26H21Q35 -26 36 -10Q2 -18 -36 -7', opts.lanternLit ? '#FFF594' : visited ? GOLD : b.top);
   if (divide) line(c, 'M-32 -13Q-31 -21 -22 -22M25 -21L29 -19', WHITE, 3.6);
   else line(c, 'M-32 -12Q-30 -22 -20 -22H9M19 -22H23', '#FFFFFFA8', 3.4);
-  words(c, label, 0, 0, 40, 63, opts.boosted ? '#FFF4A4' : visited ? P.cream : WHITE);
-  if (opts.boosted) glint(c, 31, -26, 6 + Math.sin(t * 5));
+  words(c, label, 0, 0, 40, 63, opts.lanternLit ? '#FFFDE2' : opts.boosted ? '#FFF4A4' : visited ? P.cream : WHITE);
+  if (opts.boosted || opts.lanternLit) glint(c, 31, -26, 7 + 2 * Math.sin(t * 9));
   if (visited) {
     oval(c, 34, 18, 11, 11, GOLD, 3);
     line(c, 'M29 18L33 22L40 14', INK, 3.2);
