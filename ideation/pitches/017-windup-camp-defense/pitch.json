@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "017-windup-camp-defense",
+  "candidate_id": "C017",
+  "working_title": "Windup Camp (发条露营：骰位背包守卫)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-29",
+  "one_line_pitch": "《指尖幻影 / Backpack Brawl》异形背包合装塔防 × 《Die in the Dungeon》掷骰格位方向增幅！每波前把发条风扇、弹簧炮、蜂蜜盾拼入 4×4 露营包，再从 3 颗现掷发条骰中选 1 颗嵌进核心格——瞬间按方向箭头给相邻装备超频 ×2 射速/暴击，看整包机关联动轰碎发条怪潮！",
+  "scores": {
+    "platform_whitespace": 4,
+    "clarity_3s": 4,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 5,
+    "crazygames_fit": 5,
+    "total": 28
+  },
+  "assets": {
+    "key_art": "assets/mockup_gameplay.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "海内外吸金王牌品类 × Poki 空白机制升级（28/30）：背包塔防（M006）是全球混合休闲 LTV 天花板（CrazyGames Backpack Battles 7,000+ 票、YT Bag Fight 11 万启动、微信/抖音长年霸榜），但单纯摆装备合等级已趋于常规；融入 Poki 上仍为 WHITE_SPACE 的 M016（掷后选骰与格位方向增幅），让每次摆包都变成高潮迭起的‘齿轮连锁构筑’！",
+    "red_ocean_avoided": "避开数值冗长、满屏小字的硬核 PC 背包自走棋（Backpack Battles），以及单纯拼面积合高星的普通背包塔防（Bag Defense / Elf Backpack）；每波只给 3 颗清晰带箭头的彩色发条骰做即时空间增幅取舍，短局 5 分钟爽完 8 波！",
+    "platform_comparison": [
+      {
+        "platform": "Poki（第一主力平台）",
+        "status": "M016 WHITE_SPACE · M006 EMERGING",
+        "existing": "仅见基础版 Elf Backpack，尚无掷骰定向格位增幅联动",
+        "our_edge": "亮色童话发条露营风 + 清晰发光齿轮咬合连线，一放进骰子旁边炮台就呼呼加速，0 文字看懂连锁！"
+      },
+      {
+        "platform": "CrazyGames（高留存核心池）",
+        "status": "M006 已验证高口碑（7,000+ 票）· M016 EMERGING",
+        "existing": "CrazyGames 玩家极度偏爱策略肉鸽与塔防构筑，长游玩时长（Session Length）排全站前列",
+        "our_edge": "单局 8 波（每波 25 秒快节奏战斗）+ 波间扩容 + 3 选 1 骰子超频，完美契合 CrazyGames 中度留存爆款基因。"
+      },
+      {
+        "platform": "YouTube Playables",
+        "status": "M006 EMERGING（Bag Fight 11 万启动）· M016 EMERGING",
+        "existing": "以单调武器堆叠为主，缺少每波动态破局的随机骰位策略",
+        "our_edge": "单手拖放拼格 + 一键开波自动狂轰，包体 < 500 KB 纯离线极速启动。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M006 · 异形背包占格、同阶合成与自动波次守卫",
+    "mechanic_a_role": "提供极强空间收纳与数值成长快感：将 1×1 / 1×2 / L 型发条玩具武器装入有限露营包，两件同阶拖到一起立刻“咔哒！”合成高阶形态，波间解锁新背包格。",
+    "mechanic_b_title": "M016 · 掷后三选一发条骰 + 相对格位定向增幅",
+    "mechanic_b_role": "每波备战会现掷出 3 颗带点数与方向箭头的彩色发条骰（如‘上下左右 +2 射速’、‘横向双倍暴击’、‘护盾反伤脉冲’），选 1 颗嵌进背包——逼出精彩取舍：腾出中心格让 3 台炮同时吃满加成，还是保留大盾稳守前排？",
+    "skin_title": "S024 · 发条露营队（Windup Camp）",
+    "skin_role": "矢车菊蓝童话帐篷 + 橘红弹簧炮 + 柠黄加速风扇齿轮 + 嫩绿阳光草地，敌人是呆萌紫色发条果冻虫，可爱明快且接口特征一眼看清。"
+  },
+  "coupling_loop": "第 4 波备战：上方预告将涌来大批高移速紫泥虫 → 玩家把两台 Lv1 弹簧炮拖叠合成 Lv2 双管连发炮，接着从底部 3 颗新掷发条骰里挑中【橙色 6 点·十字加速骰】→ 拖入背包正中，相邻的风扇与双管炮立刻亮起金色咬合虚线、齿轮加速嗡鸣！→ 点【FIGHT!】开波，超频炮台疯狂倾泻橙黄连发弹幕、满屏爆出“×2!”大字暴击，守住营地再扩 2 格新背包！",
+  "anti_clone_diffs": [
+    "‘装备拼格 × 现掷骰位定向超频’双重空间博弈：每波的骰子点数与箭头方向动态变化，彻底打破普通背包游戏‘一套固定摆法躺赢全关’的后期乏味。",
+    "所见即所得的物理可视化增幅：零长篇属性表！把骰子拖悬在背包格上时，被连动的装备直接发光加速旋转并弹出“×2 SPD”悬浮徽章。",
+    "快节奏 8 波短局战役 + 4 章节不同怪潮主题：每局 4–6 分钟就能走完从寒酸小包到满格神装超频大杀四方的完整多巴胺曲线。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯离线 Canvas 2D 分屏设计（上 42% 阳光露营地自动战斗舞台 + 下 50% 4×4→5×5 木质发条背包网格与掷骰区）+ 丝滑程序化齿轮转动与弹幕粒子 + Web Audio 发条棘轮上弦/插扣咔哒/弹簧发射/暴击叮铃音效 + 分级震动 + 铁律 #9 新手引导与 ? 图解规则书。",
+    "palette": [
+      { "name": "Cornflower Tent Blue", "role": "露营帐篷与背包外框主色", "hex": "#2448D4" },
+      { "name": "Spring Cannon Orange", "role": "攻击武器与加速增幅骰色", "hex": "#FF612E" },
+      { "name": "Windup Gear Yellow", "role": "暴击数字、发条齿轮与联动连线色", "hex": "#FFDC26" },
+      { "name": "Meadow Camp Green", "role": "阳光草地战斗场与开波按钮色", "hex": "#74C833" },
+      { "name": "Canvas Cream", "role": "网格底板高对比浅色", "hex": "#FCFAE4" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 8s",
+      "stage": "首波聚光引导：拖入弹簧炮 + 嵌入首颗增幅骰",
+      "player_action": "拖动发条风扇和弹簧炮放进露营包，再把发光的【6点加速骰】放进它们中间。",
+      "feedback": "两台装备立刻被金线连动、齿轮咔哒加速旋转，箭头直接标出“+60% SPD”！"
+    },
+    {
+      "time": "8s – 20s",
+      "stage": "一键开波！全自动连动扫射第一波怪潮",
+      "player_action": "点击绿色 FIGHT! 按钮，观看露营包内齿轮联动触发上半区玩具炮台高频齐射。",
+      "feedback": "每次炮台开火对应背包里的格子同步跳动闪烁，发条小怪爆出金币与暴击数字！"
+    },
+    {
+      "time": "20s – 30s",
+      "stage": "首次两件合升 Lv2 + 扩包 2 格",
+      "player_action": "赢下第 1 波后免费扩张 2 格背包，把新买的弹簧炮拖到旧炮上合升 Lv2 双管炮！",
+      "feedback": "炫酷金色合体闪光 + 立刻进入第 2 波迎战重甲虫，构筑爽感彻底停不下来！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Chapter 1（Lv 1–5 · 晴空草地营地）",
+        "goal": "秒懂占格、同阶合升与骰子相邻定向增幅",
+        "new_twist": "4×4 初始包扩展至 4×5，解锁弹簧炮/旋风风扇/蜂蜜盾/闪电线圈 4 基础玩具",
+        "target_clear_rate": "90% – 100%"
+      },
+      {
+        "range": "Chapter 2（Lv 6–12 · 松果林突袭）",
+        "goal": "面对高速冲锋虫与远程吐泡怪，学会每波围绕新掷骰子重排阵型",
+        "new_twist": "引入十字/斜向/整行 3 类增幅骰 + 冰霜喷壶（减速控场）+ 磁铁收集器",
+        "target_clear_rate": "65% – 80%"
+      },
+      {
+        "range": "Chapter 3（Lv 13–20 · 发条巨甲虫总攻 + 无尽守夜）",
+        "goal": "满格 5×5 黄金超频神装爽割 Boss 波 + 解锁无尽守夜模式拉满长尾游玩时长",
+        "new_twist": "双骰共振链（两颗骰子同时照到同一 Lv3 武器触发终极超频）、护甲穿刺 Boss",
+        "target_clear_rate": "35% – 55%（无头战斗模拟器 10,000 局验证无死局且每章平衡达标）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "完整 20 关 + 无尽守夜免费试玩，测试单局平均游玩时长（目标 > 12 分钟）",
+        "guardrail": "包体 < 500 KB、零外部资源、数值平衡经无头模拟验证",
+        "expected_impact": "10 款矩阵里的‘留存与时长担当’"
+      },
+      {
+        "channel_or_hook": "L2 Poki & CrazyGames（主力发行）",
+        "trigger": "借 Poki M016 空白与 CrazyGames 策略构筑强基因冲刺长尾推荐榜",
+        "guardrail": "战斗与背包严格响应式适配 16:9 横屏（左右分屏）与手机竖屏（上下分屏）",
+        "expected_impact": "大幅拉升全矩阵平均会话时长与广告展示次数"
+      },
+      {
+        "channel_or_hook": "激励视频（黄金变现点）",
+        "trigger": "波间‘免费重掷 3 颗高级金骰’ / ‘额外解锁 2 格扩包’ / ‘残血满血重打本波’",
+        "guardrail": "零氪 0 广告 100% 可通全部 20 关",
+        "expected_impact": "构筑肉鸽品类最具商业化想象力的变现模型"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · src/core/ 背包多格放置/旋转/合并 + 骰位方向图增幅 + 确定性自动战斗模拟与 500x 平衡验算",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：固定一套摆法碾压全关或某波数值突刺不可解。兜底：用无头模拟器 scripts/solve_levels.mjs 对 20 关跑不同流派构筑验证，确保低/中/高策略分别落入目标胜率带。"
+      },
+      {
+        "module": "Worker B · 双屏自适应玩具露营渲染 + 背包联动脉冲连线 + Web Audio 发条声效 & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：触屏拖放多格道具易遮挡目标格。兜底：拖拽时道具浮起抬高 + 网格绿色合法/红色冲突投影 + 悬停即时预览被增幅武器。"
+      },
+      {
+        "module": "Worker C · HUD 交互 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "严格验证横屏左右分屏与竖屏上下分屏零重叠，28/28 >= 8.5 放行。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "是否批准 C017《发条露营：骰位背包守卫 (Windup Camp)》锁定 10 款旗舰矩阵的第 7 席？",
+    "更倾向短平快 20 关战役 + 无尽守夜，还是 100% 肉鸽爬塔模式？"
+  ]
+}

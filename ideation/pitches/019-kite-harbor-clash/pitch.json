@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "019-kite-harbor-clash",
+  "candidate_id": "C019",
+  "working_title": "Kite Harbor Clash (风筝港：解线兵潮)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-29",
+  "one_line_pitch": "《Mob Control》1,900 万级满屏兵潮过 ×3 门碾压爽感 × 《Tangle Master》一指移桩解交叉改航路！底部卷线桩源源不断放飞钴蓝鱼旗风筝群，拖起被红线压住的线端换进空桩——交叉“啪”地解开、风速暴涨，新风筝立刻涌向 ×3 倍增门反推敌方堡垒！",
+  "scores": {
+    "platform_whitespace": 5,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 5,
+    "crazygames_fit": 4,
+    "total": 29
+  },
+  "assets": {
+    "key_art": "assets/mockup_gameplay.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "千万级兵潮印钞机 × Poki 明确空白（29/30）：YouTube Playables 上 Mob Control 已跑出 1,900 万次启动量，而 Poki 在 M022（后置发兵、过门分流攻守据点）上仍处于 WHITE_SPACE！同时 Poki 的 Yarn Untangle 已证明移端解交叉极易懂；将两者焊成‘解线即改兵线、解结即爆发 ×3 冲锋’，彻底区别于市面上所有横移炮台换皮！",
+    "red_ocean_avoided": "避开 CrazyGames 已有的纯横滑炮台（Mob Rush）和静态限步纯解绳（Tangle Master）；把静态解绳变成实时兵潮对抗中的战术调兵拨片，爽感与策略瞬间翻倍！",
+    "platform_comparison": [
+      {
+        "platform": "Poki（第一主力平台）",
+        "status": "M022 WHITE_SPACE · M026 已验证高可读性",
+        "existing": "缺后置持续发兵过倍率门攻塔精品，而玩家已熟悉移球解线（Yarn Untangle）操作",
+        "our_edge": "碧蓝海港 + 钴蓝鱼旗 vs 朱红鸟旗风筝群铺天盖地冲锋，视觉清亮独特，3 秒看懂‘拖桩解线 = 放爆兵潮’！"
+      },
+      {
+        "platform": "CrazyGames（第二主力平台）",
+        "status": "M022 EMERGING · M026 EMERGING",
+        "existing": "Mob Rush 仅左右拖炮无拓扑航线变化",
+        "our_edge": "多桩航线交叉减速 + 换桩瞬间新兵改道而旧兵沿旧轨滞后抵达，形成极爽的实时两线调兵博弈！"
+      },
+      {
+        "platform": "YouTube Playables",
+        "status": "M022 与 M026 均已获数百万级启动验证（Mob Control 19M / Twisted Tangle 3.6M）",
+        "existing": "各自独立存在，零二合一创新品",
+        "our_edge": "纯离线 Canvas 2D 矢量折线 + 批量实例化风筝群（< 400 KB），满屏 300 只风筝丝滑 60fps。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M022 · 后场持续发兵、穿 ×2/×3 风门倍增与双塔攻防",
+    "mechanic_a_role": "提供最顶级的数量碾压多巴胺：后方卷线桩自动源源不断放飞蓝色鱼旗风筝，穿过发光 ×2 / ×3 风门瞬间一变三铺满天空，撞碎敌方红鸟风筝并轰塌上方红塔！",
+    "mechanic_b_title": "M026 · 绳端移桩解交叉 + 航线即时改道",
+    "mechanic_b_role": "两条航线交叉处会打结闪红火花、令经过的己方风筝减速 50%！把底部绳端拖进空闲木桩解开交叉，航线瞬间亮金提速并改接 ×3 大风门；而且已飞出的风筝仍沿旧线飞行，必须预判提前调兵救险！",
+    "skin_title": "S026 · 风筝港（Kite Harbor）",
+    "skin_role": "碧蓝晴空海港 + 温暖原木码头卷线桩 + 钴蓝鱼旗风筝 vs 朱红纸鸟风筝 + 金色风车倍率门，全年龄明亮童趣且阵营红蓝一眼分明。"
+  },
+  "coupling_loop": "开局左路蓝线被红线压成交叉结（闪火花减速），右塔血量只剩 65 即将被红鸟反推 → 玩家一指拖起左下蓝色绳端、顺着清晰虚线预显插进右侧空木桩 → “嘣！”交叉瞬间弹开、金色风道亮起直通空中【×3】大风门！→ 新一波蓝鱼风筝如洪流涌过 ×3 门暴增成 45 只大军，旧线上的残兵同时拖住左路敌潮，双路合围一声巨响炸飞敌方主堡！",
+  "anti_clone_diffs": [
+    "‘一指移桩 = 同时完成解结提速 + 改道过倍率门 + 救弱路’三效合一：每次拖动都有立竿见影的视觉与战局大反转。",
+    "旧流虚影 + 新流发光箭头双轨呈现：清晰展示已出兵的滞后路径与新兵的高速航线，彻底消除多线交叉误读。",
+    "零数值膨胀的纯粹数量碰撞爽感：单屏支持 250+ 只纸风筝流畅穿梭、空中碰撞炸出彩纸碎片，极度解压。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯离线 Canvas 2D 矢量风筝批量绘制 + 贝塞尔风线弹性摆动 + 交叉点火花与解结风浪特效 + Web Audio 轻快竹哨/卷筒咔哒换档/过门倍增和弦/破塔礼炮音 + 分级震动 + 铁律 #9 新手引导与 ? 图解规则书。",
+    "palette": [
+      { "name": "Harbor Sky Azure", "role": "碧蓝晴空与海湾背景色", "hex": "#39B7FF" },
+      { "name": "Cobalt Fish Kite", "role": "己方蓝鱼风筝群与己方桩色", "hex": "#1837B8" },
+      { "name": "Crimson Bird Kite", "role": "敌方红鸟风筝与敌塔色", "hex": "#FF383E" },
+      { "name": "Wind Gate Gold", "role": "倍率风门与解结加速线色", "hex": "#FFD136" },
+      { "name": "Sunlit Pier Cream", "role": "木质码头底栏高对比浅色", "hex": "#FFFAEA" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 6s",
+      "stage": "首关聚光引导：拖一次绳端，解开交叉！",
+      "player_action": "看到底部交叉打结闪红的蓝绳，顺手势把蓝线端拖进右侧发光空木桩。",
+      "feedback": "交叉“啪”地弹开、蓝线变金并提速 2 倍，成群蓝鱼风筝欢快加速冲出！"
+    },
+    {
+      "time": "6s – 16s",
+      "stage": "首次穿 ×3 风门，体验铺天盖地兵潮！",
+      "player_action": "观察风筝群浩浩荡荡穿过新航线上的【×3】金色风门，瞬间数量暴涨三倍！",
+      "feedback": "满屏密集纸风筝伴随递增竹哨音冲击红塔，血条哗啦啦狂掉！"
+    },
+    {
+      "time": "16s – 30s",
+      "stage": "动态换桩救另一路 + 推平敌方双塔获胜",
+      "player_action": "在左路红鸟反扑前再次把线端切回左桩，两波兵潮合围推平双塔赢得三星！",
+      "feedback": "敌塔爆裂漫天彩纸烟花，0.3 秒无缝冲向第 2 关！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 4（单交叉解结 + 过 ×2/×3 门爽感上手期）",
+        "goal": "3 秒理解‘解交叉提速 + 换线吃倍门 + 推平红塔’",
+        "new_twist": "3–4 木桩、1 座主红塔、静止 ×2/×3 风门",
+        "target_clear_rate": "95% – 100%"
+      },
+      {
+        "range": "Lv 5 – 12（双塔多线调兵 + 移动风门博弈期）",
+        "goal": "面对左右双红塔交替出兵与横向滑移的 ×3 / -5 风门，实时换桩抢窗口",
+        "new_twist": "固定铁锚桩（需绕桩解结）、飓风巨人风筝（连穿 2 门充能释放巨型蓝鲸风筝）",
+        "target_clear_rate": "65% – 80%"
+      },
+      {
+        "range": "Lv 13 – 20（三塔大港拓扑拉锯 + 巨舰 Boss 攻防期）",
+        "goal": "5 木桩复杂交叉网 + 三路轮番告急，考验提前半拍调兵的 RTS 爽感",
+        "new_twist": "敌方风剪干扰（周期压线制造新交叉）、金色暴风狂热波",
+        "target_clear_rate": "35% – 55%（无头确定性战局模拟器 20/20 关验证 100% 可胜且无不可解死局）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "全 20 关免费纯享，重点打磨拖拽绳端自动吸附与交叉视觉清晰度",
+        "guardrail": "纯离线 < 400 KB、300 风筝同屏 60fps",
+        "expected_impact": "验证 Mob Control × Tangle Master 的全新融合快感"
+      },
+      {
+        "channel_or_hook": "L2 Poki & CrazyGames（主力发行）",
+        "trigger": "直击 Poki M022 WHITE_SPACE 提审首页推荐，吸睛度拉满",
+        "guardrail": "零外链、严格 deltaTime、铁律 #9 新手引导与 ? 规则书、28/28 >= 8.5",
+        "expected_impact": "千万级已被验证大类在 Poki 的首发差异化占位"
+      },
+      {
+        "channel_or_hook": "激励视频（高转化变现位）",
+        "trigger": "战局胶着时‘立刻召唤 1 只巨型蓝鲸风筝清线’ / 开局‘全航线开场 ×2 狂风’",
+        "guardrail": "20 关 0 道具 100% 可三星通关",
+        "expected_impact": "兵潮对推临门一脚时的逆转大招转化率极高"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · src/core/ 航线拓扑交叉检测 + 分批时间戳兵流过门碰撞引擎 + 20 关自动策略通关校验",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：交叉检测与风筝换道同步混乱。兜底：严格按批次时间戳绑定每批风筝的出生航线，新旧路径分离结算，无头脚本验证 20/20 关策略解必胜。"
+      },
+      {
+        "module": "Worker B · 晴空海港矢量动画 + 弹性绳线/交叉火花/彩纸爆裂特效 + Web Audio & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：多线交叉眼花缭乱。兜底：清晰高低桩帽分层、交叉点亮红脉冲、拖拽绳端实时显示新路金色虚影与是否解结提示。"
+      },
+      {
+        "module": "Worker C · 双端触控/鼠标拖拽 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "严守 28/28 >= 8.5 门禁，确保单手拖桩零卡手、高潮兵潮零卡顿。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "是否批准 C019《风筝港：解线兵潮 (Kite Harbor Clash)》锁定 10 款旗舰矩阵的第 9 席？",
+    "偏好亮色晴空《风筝港》画风，还是此前候选库里的蒸汽朋克《黄铜甲虫车场 (C014)》？"
+  ]
+}

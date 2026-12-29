@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "candidates": [
     {
       "id": "C001",
@@ -330,6 +330,165 @@
       "target_platforms": [
         "poki",
         "crazygames"
+      ]
+    },
+    {
+      "id": "C015",
+      "slug": "015-pinwheel-pack-jam",
+      "working_title": "Pinwheel Pack Jam (翻堆彩扣箱)",
+      "formula": {
+        "mechanic_a": "M005 (物理翻堆搜寻集三)",
+        "mechanic_b": "M024 (邻盘自动吸合满盒出货)",
+        "skin": "S022 (彩扣游行玩具铺)"
+      },
+      "pitch": "在阳光游行玩具堆里拨翻藏匿彩扣集齐 3 枚落入 3x3 托盘格，相邻混色半盘按清晰金弧自动飞吸归整，凑满 6 孔啪地合盖发走并腾空连锁！",
+      "anti_clone_notes": "直击 Poki M005 + M024 双重 WHITE_SPACE，CrazyGames/YT M005 同样空白；用桌面余位反推翻堆找物优先级并预显归并轨迹。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "platform_whitespace": 5,
+        "total": 29
+      },
+      "status": "pending_greenlight",
+      "target_platforms": [
+        "poki",
+        "crazygames",
+        "youtube_playables"
+      ]
+    },
+    {
+      "id": "C016",
+      "slug": "016-amber-sand-gulp",
+      "working_title": "Amber Sand Gulp (晴湾挖沙大嘴龙)",
+      "formula": {
+        "mechanic_a": "M027 (一指擦除沙层重力引流)",
+        "mechanic_b": "M017 (扩径吞口与分级目标清单)",
+        "skin": "S023 (晴湾化石岛)"
+      },
+      "pitch": "手指划开金黄沙崖先放小琥珀喂大底部小翼龙能量圆兜，圆兜膨胀升级后再一划决堤放开上方巨型条纹恐龙蛋洪流，一口全吞！",
+      "anti_clone_notes": "直击 Poki M027 WHITE_SPACE；以物理吞口尺寸门槛区分传统一条路挖到底的 Sand Balls 与 CrazyGames Flow Well。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 5,
+        "platform_whitespace": 5,
+        "total": 29
+      },
+      "status": "pending_greenlight",
+      "target_platforms": [
+        "poki",
+        "crazygames",
+        "youtube_playables"
+      ]
+    },
+    {
+      "id": "C017",
+      "slug": "017-windup-camp-defense",
+      "working_title": "Windup Camp (发条露营：骰位背包守卫)",
+      "formula": {
+        "mechanic_a": "M006 (异形背包占格合装波次守卫)",
+        "mechanic_b": "M016 (掷后选骰与相对格位定向增幅)",
+        "skin": "S024 (发条露营队)"
+      },
+      "pitch": "每波前把发条风扇、弹簧炮、蜂蜜盾拼入露营包并合成升级，再从 3 颗现掷发条骰里挑一颗嵌进核心格，按方向箭头给相邻炮台超频 x2 狂轰怪潮！",
+      "anti_clone_notes": "直击 Poki M016 WHITE_SPACE + 全球顶流背包塔防 M006，每波随机掷骰定向超频打破传统固定摆法乏味。",
+      "scores": {
+        "clarity_3s": 4,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 5,
+        "platform_whitespace": 4,
+        "total": 28
+      },
+      "status": "pending_greenlight",
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ]
+    },
+    {
+      "id": "C018",
+      "slug": "018-sky-tether-survivors",
+      "working_title": "Sky Tether Survivors (追日滑翔：星锚割草)",
+      "formula": {
+        "mechanic_a": "M025 (360°自动火力割草与三选一超武进化)",
+        "mechanic_b": "M018 (空中星锚挂绳切线弹射扫星)",
+        "skin": "S025 (追日滑翔团)"
+      },
+      "pitch": "3 分钟高潮短局晴空割草！单指滑翔风筝粉红泡泡怪潮，贴近金色星锚松手甩尾切线高速弹射，一弧撕裂包围圈并磁吸满地经验星触发超武进化！",
+      "anti_clone_notes": "10 款矩阵唯一 360° 割草席；用星锚切线甩尾扫星打破普通吸血鬼慢速走位同质化，3 分钟短局与单手无敌冲刺降低操作风险。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 4,
+        "crazygames_fit": 5,
+        "platform_whitespace": 3,
+        "total": 27
+      },
+      "status": "pending_greenlight",
+      "target_platforms": [
+        "crazygames",
+        "poki"
+      ]
+    },
+    {
+      "id": "C019",
+      "slug": "019-kite-harbor-clash",
+      "working_title": "Kite Harbor Clash (风筝港：解线兵潮)",
+      "formula": {
+        "mechanic_a": "M022 (后场持续发兵过倍率门攻防据点)",
+        "mechanic_b": "M026 (绳端移桩解交叉改航路)",
+        "skin": "S026 (风筝港)"
+      },
+      "pitch": "底部木桩源源不断放飞钴蓝鱼旗风筝穿过 x2/x3 风门攻塔；一指拖起被红线压住交叉减速的绳端换进空桩，瞬间解结提速并改道 x3 大门反推双塔！",
+      "anti_clone_notes": "直击 Poki M022 WHITE_SPACE（YT Mob Control 1,900 万启动验证）；一指移桩同步解结提速+改道调兵，区别于纯横移炮台。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 4,
+        "platform_whitespace": 5,
+        "total": 29
+      },
+      "status": "pending_greenlight",
+      "target_platforms": [
+        "poki",
+        "crazygames"
+      ]
+    },
+    {
+      "id": "C020",
+      "slug": "020-jelly-jukebox-ricochet",
+      "working_title": "Jelly Jukebox (果冻唱机：千珠补钉)",
+      "formula": {
+        "mechanic_a": "M028 (定角连续球列逐击破砖)",
+        "mechanic_b": "M015 (消耗性蓄力星钉与刷新星主动补盘)",
+        "skin": "S027 (果冻唱机)"
+      },
+      "pitch": "一指拉线连发数十颗金珠钻进果冻琴键砖缝隙奏响五声音阶狂弹清屏；偏半格点亮角落彩虹刷新星复活全场消耗星钉，尾球连吃 x2 暴击音浪清场！",
+      "anti_clone_notes": "直击 Poki M015 WHITE_SPACE；把消耗星钉+刷新星补盘与唱机五声音阶合成结合，避开纯堆球数与 Salvo Bricks 三选一选卡。",
+      "scores": {
+        "clarity_3s": 5,
+        "juice_ceiling": 5,
+        "anti_clone_distance": 5,
+        "h5_procedural_fit": 5,
+        "crazygames_fit": 5,
+        "platform_whitespace": 4,
+        "total": 29
+      },
+      "status": "pending_greenlight",
+      "target_platforms": [
+        "poki",
+        "crazygames",
+        "youtube_playables"
       ]
     }
   ],

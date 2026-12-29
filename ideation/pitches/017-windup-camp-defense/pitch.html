@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenlight 立项书 · Windup Camp (发条露营：骰位背包守卫)</title>
+  <style>
+    :root {
+      --bg: #070d1a; --surface: #111b2e; --surface2: #17243d; --border: #253654;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; }
+    .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 32px; }
+    .hero-art { position: relative; min-height: 300px; background: #09101f; }
+    .hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .hero-info { padding: 26px 26px 24px 4px; display: flex; flex-direction: column; justify-content: center; }
+    .top-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.03em; }
+    .st-pending { background: rgba(251, 191, 36, 0.2); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .st-approved { background: rgba(52, 211, 153, 0.2); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .st-revise { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    .st-killed { background: rgba(251, 113, 133, 0.2); color: var(--rose); }
+    .pill-slug { background: var(--surface2); color: var(--accent); }
+    h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.2; }
+    .pitch-lead { margin: 0 0 18px; color: #cbd5e1; font-size: 0.96rem; }
+    .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sc-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; text-align: center; }
+    .sc-val { font-size: 1.15rem; font-weight: 800; color: var(--green); }
+    .sc-val span { font-size: 0.75rem; color: var(--muted); }
+    .sc-lbl { font-size: 0.73rem; color: var(--muted); }
+    section { margin-bottom: 36px; }
+    h2 { font-size: 1.32rem; margin: 0 0 14px; border-left: 4px solid var(--accent); padding-left: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .formula-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .f-node { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .f-tag { font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+    .f-node h3 { margin: 0 0 6px; font-size: 1rem; }
+    .f-node p { margin: 0; font-size: 0.85rem; color: #cbd5e1; }
+    .art-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .art-card { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .art-card img { width: 100%; height: 240px; object-fit: cover; display: block; cursor: zoom-in; }
+    .art-card figcaption { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+    .art-card figcaption strong { font-size: 0.94rem; }
+    .art-card figcaption span { font-size: 0.8rem; color: var(--muted); }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .swatch { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+    .dot { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+    .swatch strong { display: block; font-size: 0.82rem; }
+    .swatch small { color: var(--muted); font-size: 0.74rem; }
+    .sb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .sb-step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+    .sb-time { font-size: 0.82rem; font-weight: 800; color: var(--accent); }
+    .sb-title { font-size: 1rem; font-weight: 700; margin: 4px 0 8px; }
+    .sb-step p { margin: 0 0 10px; font-size: 0.84rem; color: #cbd5e1; }
+    .sb-juice { margin-top: auto; font-size: 0.8rem; color: var(--green); background: rgba(52, 211, 153, 0.1); padding: 7px 9px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface2); color: var(--muted); font-weight: 700; }
+    .sat-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .split-stack { display: flex; flex-direction: column; gap: 18px; }
+    .gate-box { background: linear-gradient(145deg, #10203a, #111b2e); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 16px; padding: 22px; }
+    .gate-box ul { margin: 10px 0 0; padding-left: 20px; }
+    .gate-box li { margin-bottom: 6px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal img { max-width: 92vw; max-height: 90vh; border-radius: 12px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-info { padding: 20px; }
+      .formula-box, .sb-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-art">
+        <img class="zoomable" src="assets/mockup_gameplay.jpg" alt="Key Art" />
+      </div>
+      <div class="hero-info">
+        <div class="top-badges">
+          <span class="pill st-pending">GREENLIGHT: PENDING_REVIEW</span>
+          <span class="pill pill-slug">017-windup-camp-defense · 总分 28/30</span>
+        </div>
+        <h1>Windup Camp (发条露营：骰位背包守卫)</h1>
+        <p class="pitch-lead">《指尖幻影 / Backpack Brawl》异形背包合装塔防 × 《Die in the Dungeon》掷骰格位方向增幅！每波前把发条风扇、弹簧炮、蜂蜜盾拼入 4×4 露营包，再从 3 颗现掷发条骰中选 1 颗嵌进核心格——瞬间按方向箭头给相邻装备超频 ×2 射速/暴击，看整包机关联动轰碎发条怪潮！</p>
+        <div class="score-grid"><div class="sc-item"><div class="sc-val">4<span>/5</span></div><div class="sc-lbl">目标平台空缺</div></div><div class="sc-item"><div class="sc-val">4<span>/5</span></div><div class="sc-lbl">3秒易懂度</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">解压爽感上限</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">防抄袭距离</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">H5程序化友好</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">海外变现适配</div></div></div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. 目标平台生态空缺论证（Why Now &amp; White-Space Opportunity）</h2>
+      <div class="card">
+        <p style="margin-top:0"><strong>核心机会论断：</strong>海内外吸金王牌品类 × Poki 空白机制升级（28/30）：背包塔防（M006）是全球混合休闲 LTV 天花板（CrazyGames Backpack Battles 7,000+ 票、YT Bag Fight 11 万启动、微信/抖音长年霸榜），但单纯摆装备合等级已趋于常规；融入 Poki 上仍为 WHITE_SPACE 的 M016（掷后选骰与格位方向增幅），让每次摆包都变成高潮迭起的‘齿轮连锁构筑’！</p>
+        <p style="color:#fbbf24;font-size:0.9rem"><strong>避开的红海陷阱：</strong>避开数值冗长、满屏小字的硬核 PC 背包自走棋（Backpack Battles），以及单纯拼面积合高星的普通背包塔防（Bag Defense / Elf Backpack）；每波只给 3 颗清晰带箭头的彩色发条骰做即时空间增幅取舍，短局 5 分钟爽完 8 波！</p>
+        <table>
+          <thead><tr><th>目标平台</th><th>当前供给状态</th><th>现有代表作</th><th>我们的错位切入优势</th></tr></thead>
+          <tbody><tr><td><strong>Poki（第一主力平台）</strong></td><td><span class='sat-tag'>M016 WHITE_SPACE · M006 EMERGING</span></td><td>仅见基础版 Elf Backpack，尚无掷骰定向格位增幅联动</td><td>亮色童话发条露营风 + 清晰发光齿轮咬合连线，一放进骰子旁边炮台就呼呼加速，0 文字看懂连锁！</td></tr><tr><td><strong>CrazyGames（高留存核心池）</strong></td><td><span class='sat-tag'>M006 已验证高口碑（7,000+ 票）· M016 EMERGING</span></td><td>CrazyGames 玩家极度偏爱策略肉鸽与塔防构筑，长游玩时长（Session Length）排全站前列</td><td>单局 8 波（每波 25 秒快节奏战斗）+ 波间扩容 + 3 选 1 骰子超频，完美契合 CrazyGames 中度留存爆款基因。</td></tr><tr><td><strong>YouTube Playables</strong></td><td><span class='sat-tag'>M006 EMERGING（Bag Fight 11 万启动）· M016 EMERGING</span></td><td>以单调武器堆叠为主，缺少每波动态破局的随机骰位策略</td><td>单手拖放拼格 + 一键开波自动狂轰，包体 &lt; 500 KB 纯离线极速启动。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 组合式创新与机制耦合拆解（Combinatorial Blueprint）</h2>
+      <div class="card">
+        <div class="formula-box">
+          <div class="f-node">
+            <div class="f-tag">原子机制 A · 核心约束</div>
+            <h3>M006 · 异形背包占格、同阶合成与自动波次守卫</h3>
+            <p>提供极强空间收纳与数值成长快感：将 1×1 / 1×2 / L 型发条玩具武器装入有限露营包，两件同阶拖到一起立刻“咔哒！”合成高阶形态，波间解锁新背包格。</p>
+          </div>
+          <div class="f-node">
+            <div class="f-tag">原子机制 B · 爽感/变数引擎</div>
+            <h3>M016 · 掷后三选一发条骰 + 相对格位定向增幅</h3>
+            <p>每波备战会现掷出 3 颗带点数与方向箭头的彩色发条骰（如‘上下左右 +2 射速’、‘横向双倍暴击’、‘护盾反伤脉冲’），选 1 颗嵌进背包——逼出精彩取舍：腾出中心格让 3 台炮同时吃满加成，还是保留大盾稳守前排？</p>
+          </div>
+          <div class="f-node">
+            <div class="f-tag">原创皮囊 · 全球视觉定位</div>
+            <h3>S024 · 发条露营队（Windup Camp）</h3>
+            <p>矢车菊蓝童话帐篷 + 橘红弹簧炮 + 柠黄加速风扇齿轮 + 嫩绿阳光草地，敌人是呆萌紫色发条果冻虫，可爱明快且接口特征一眼看清。</p>
+          </div>
+        </div>
+        <p><strong>核心因果耦合循环：</strong>第 4 波备战：上方预告将涌来大批高移速紫泥虫 → 玩家把两台 Lv1 弹簧炮拖叠合成 Lv2 双管连发炮，接着从底部 3 颗新掷发条骰里挑中【橙色 6 点·十字加速骰】→ 拖入背包正中，相邻的风扇与双管炮立刻亮起金色咬合虚线、齿轮加速嗡鸣！→ 点【FIGHT!】开波，超频炮台疯狂倾泻橙黄连发弹幕、满屏爆出“×2!”大字暴击，守住营地再扩 2 格新背包！</p>
+        <p style="margin-bottom:6px"><strong>防抄袭结构性差异（Inspired vs Clone 审查线）：</strong></p>
+        <ul style="margin-top:0"><li>‘装备拼格 × 现掷骰位定向超频’双重空间博弈：每波的骰子点数与箭头方向动态变化，彻底打破普通背包游戏‘一套固定摆法躺赢全关’的后期乏味。</li><li>所见即所得的物理可视化增幅：零长篇属性表！把骰子拖悬在背包格上时，被连动的装备直接发光加速旋转并弹出“×2 SPD”悬浮徽章。</li><li>快节奏 8 波短局战役 + 4 章节不同怪潮主题：每局 4–6 分钟就能走完从寒酸小包到满格神装超频大杀四方的完整多巴胺曲线。</li></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 概念视觉、实机模拟与素材规范（AI Concept Art Pack · 点击大图）</h2>
+      <div class="art-grid">
+            <figure class="art-card">
+              <img class="zoomable" src="assets/mockup_gameplay.jpg" alt="平台主视觉封面 (16:9 Key Art)" />
+              <figcaption>
+                <strong>平台主视觉封面 (16:9 Key Art)</strong>
+                <span>用于 CrazyGames / Poki / itch.io 列表缩略图与首屏点击率测试</span>
+              </figcaption>
+            </figure>
+            <figure class="art-card">
+              <img class="zoomable" src="assets/mockup_gameplay.jpg" alt="核心对局实机概念图 (Gameplay Mockup)" />
+              <figcaption>
+                <strong>核心对局实机概念图 (Gameplay Mockup)</strong>
+                <span>展示棋盘布局、HUD、核心爽感反馈瞬间与手势引导</span>
+              </figcaption>
+            </figure></div>
+      <div class="card">
+        <p style="margin-top:0"><strong>程序化美术落地策略（包体 &lt; 5MB）：</strong>纯离线 Canvas 2D 分屏设计（上 42% 阳光露营地自动战斗舞台 + 下 50% 4×4→5×5 木质发条背包网格与掷骰区）+ 丝滑程序化齿轮转动与弹幕粒子 + Web Audio 发条棘轮上弦/插扣咔哒/弹簧发射/暴击叮铃音效 + 分级震动 + 铁律 #9 新手引导与 ? 图解规则书。</p>
+        <div class="swatch-row"><div class="swatch"><span class="dot" style="background:#2448D4"></span><div><strong>Cornflower Tent Blue</strong><small>露营帐篷与背包外框主色 · #2448D4</small></div></div><div class="swatch"><span class="dot" style="background:#FF612E"></span><div><strong>Spring Cannon Orange</strong><small>攻击武器与加速增幅骰色 · #FF612E</small></div></div><div class="swatch"><span class="dot" style="background:#FFDC26"></span><div><strong>Windup Gear Yellow</strong><small>暴击数字、发条齿轮与联动连线色 · #FFDC26</small></div></div><div class="swatch"><span class="dot" style="background:#74C833"></span><div><strong>Meadow Camp Green</strong><small>阳光草地战斗场与开波按钮色 · #74C833</small></div></div><div class="swatch"><span class="dot" style="background:#FCFAE4"></span><div><strong>Canvas Cream</strong><small>网格底板高对比浅色 · #FCFAE4</small></div></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. 前 30 秒无文字上手分镜（0s → 30s Instant-Play Storyboard）</h2>
+      <div class="sb-grid">
+        <div class="sb-step">
+          <div class="sb-time">0s – 8s</div>
+          <div class="sb-title">首波聚光引导：拖入弹簧炮 + 嵌入首颗增幅骰</div>
+          <p>拖动发条风扇和弹簧炮放进露营包，再把发光的【6点加速骰】放进它们中间。</p>
+          <div class="sb-juice">⚡ 两台装备立刻被金线连动、齿轮咔哒加速旋转，箭头直接标出“+60% SPD”！</div>
+        </div>
+        <div class="sb-step">
+          <div class="sb-time">8s – 20s</div>
+          <div class="sb-title">一键开波！全自动连动扫射第一波怪潮</div>
+          <p>点击绿色 FIGHT! 按钮，观看露营包内齿轮联动触发上半区玩具炮台高频齐射。</p>
+          <div class="sb-juice">⚡ 每次炮台开火对应背包里的格子同步跳动闪烁，发条小怪爆出金币与暴击数字！</div>
+        </div>
+        <div class="sb-step">
+          <div class="sb-time">20s – 30s</div>
+          <div class="sb-title">首次两件合升 Lv2 + 扩包 2 格</div>
+          <p>赢下第 1 波后免费扩张 2 格背包，把新买的弹簧炮拖到旧炮上合升 Lv2 双管炮！</p>
+          <div class="sb-juice">⚡ 炫酷金色合体闪光 + 立刻进入第 2 波迎战重甲虫，构筑爽感彻底停不下来！</div>
+        </div></div>
+    </section>
+
+    <section>
+      <h2>5. 关卡节奏、商业化与研发投入拆账（Economy, Monetization &amp; ROI Split）</h2>
+      <div class="split-stack">
+        <div class="card">
+          <h3 style="margin-top:0">5.1 20 关渐进难度与求解器验收曲线</h3>
+          <table>
+            <thead><tr><th>关卡区间</th><th>玩家心理目标</th><th>新增变数/卡点</th><th>500x 求解器目标通关率</th></tr></thead>
+            <tbody><tr><td><strong>Chapter 1（Lv 1–5 · 晴空草地营地）</strong></td><td>秒懂占格、同阶合升与骰子相邻定向增幅</td><td>4×4 初始包扩展至 4×5，解锁弹簧炮/旋风风扇/蜂蜜盾/闪电线圈 4 基础玩具</td><td>90% – 100%</td></tr><tr><td><strong>Chapter 2（Lv 6–12 · 松果林突袭）</strong></td><td>面对高速冲锋虫与远程吐泡怪，学会每波围绕新掷骰子重排阵型</td><td>引入十字/斜向/整行 3 类增幅骰 + 冰霜喷壶（减速控场）+ 磁铁收集器</td><td>65% – 80%</td></tr><tr><td><strong>Chapter 3（Lv 13–20 · 发条巨甲虫总攻 + 无尽守夜）</strong></td><td>满格 5×5 黄金超频神装爽割 Boss 波 + 解锁无尽守夜模式拉满长尾游玩时长</td><td>双骰共振链（两颗骰子同时照到同一 Lv3 武器触发终极超频）、护甲穿刺 Boss</td><td>35% – 55%（无头战斗模拟器 10,000 局验证无死局且每章平衡达标）</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">5.2 渠道漏斗与变现点位拆账（CrazyGames 为主）</h3>
+          <table>
+            <thead><tr><th>渠道 / 广告点位</th><th>自然触发时机</th><th>防劝退护栏</th><th>留存 / 变现贡献</th></tr></thead>
+            <tbody><tr><td><strong>L0 / L1（CHIANGEL/games &amp; itch.io）</strong></td><td>完整 20 关 + 无尽守夜免费试玩，测试单局平均游玩时长（目标 &gt; 12 分钟）</td><td>包体 &lt; 500 KB、零外部资源、数值平衡经无头模拟验证</td><td>10 款矩阵里的‘留存与时长担当’</td></tr><tr><td><strong>L2 Poki &amp; CrazyGames（主力发行）</strong></td><td>借 Poki M016 空白与 CrazyGames 策略构筑强基因冲刺长尾推荐榜</td><td>战斗与背包严格响应式适配 16:9 横屏（左右分屏）与手机竖屏（上下分屏）</td><td>大幅拉升全矩阵平均会话时长与广告展示次数</td></tr><tr><td><strong>激励视频（黄金变现点）</strong></td><td>波间‘免费重掷 3 颗高级金骰’ / ‘额外解锁 2 格扩包’ / ‘残血满血重打本波’</td><td>零氪 0 广告 100% 可通全部 20 关</td><td>构筑肉鸽品类最具商业化想象力的变现模型</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">5.3 研发工期、AI Token 分工与风险拆账</h3>
+          <table>
+            <thead><tr><th>研发模块</th><th>负责角色</th><th>预估周期 / 预算占比</th><th>核心风险与兜底方案</th></tr></thead>
+            <tbody><tr><td><strong>Worker A · src/core/ 背包多格放置/旋转/合并 + 骰位方向图增幅 + 确定性自动战斗模拟与 500x 平衡验算</strong></td><td>Codex (Chat Mode, ultra)</td><td>约 35% AI Token</td><td>风险：固定一套摆法碾压全关或某波数值突刺不可解。兜底：用无头模拟器 scripts/solve_levels.mjs 对 20 关跑不同流派构筑验证，确保低/中/高策略分别落入目标胜率带。</td></tr><tr><td><strong>Worker B · 双屏自适应玩具露营渲染 + 背包联动脉冲连线 + Web Audio 发条声效 &amp; Haptics</strong></td><td>Codex (Chat Mode, max)</td><td>约 35% AI Token</td><td>风险：触屏拖放多格道具易遮挡目标格。兜底：拖拽时道具浮起抬高 + 网格绿色合法/红色冲突投影 + 悬停即时预览被增幅武器。</td></tr><tr><td><strong>Worker C · HUD 交互 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证</strong></td><td>Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon</td><td>约 30% AI Token</td><td>严格验证横屏左右分屏与竖屏上下分屏零重叠，28/28 &gt;= 8.5 放行。</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. 老板 Greenlight 立项裁决闸门</h2>
+      <div class="gate-box">
+        <p style="margin:0"><strong>当前状态：</strong>等待创始人拍板（回复 <code>APPROVED</code> 立项下发子工作区 / <code>REVISE</code> 调整方向或美术 / <code>KILL</code> 淘汰）。未经批准，<code>dispatch_project.py</code> 严禁启动开发。</p>
+        <ul><li>是否批准 C017《发条露营：骰位背包守卫 (Windup Camp)》锁定 10 款旗舰矩阵的第 7 席？</li><li>更倾向短平快 20 关战役 + 无尽守夜，还是 100% 肉鸽爬塔模式？</li></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="img-modal">
+    <img id="img-modal-src" src="" alt="" />
+  </div>
+  <script>
+    const m = document.getElementById('img-modal');
+    const ms = document.getElementById('img-modal-src');
+    document.querySelectorAll('.zoomable').forEach(el => el.addEventListener('click', () => {
+      ms.src = el.src;
+      m.classList.add('open');
+    }));
+    m.addEventListener('click', () => m.classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.remove('open'); });
+  </script>
+</body>
+</html>

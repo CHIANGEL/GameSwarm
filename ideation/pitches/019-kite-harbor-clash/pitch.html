@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greenlight 立项书 · Kite Harbor Clash (风筝港：解线兵潮)</title>
+  <style>
+    :root {
+      --bg: #070d1a; --surface: #111b2e; --surface2: #17243d; --border: #253654;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --green: #34d399;
+      --amber: #fbbf24; --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; }
+    .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 32px; }
+    .hero-art { position: relative; min-height: 300px; background: #09101f; }
+    .hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .hero-info { padding: 26px 26px 24px 4px; display: flex; flex-direction: column; justify-content: center; }
+    .top-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.03em; }
+    .st-pending { background: rgba(251, 191, 36, 0.2); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .st-approved { background: rgba(52, 211, 153, 0.2); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .st-revise { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    .st-killed { background: rgba(251, 113, 133, 0.2); color: var(--rose); }
+    .pill-slug { background: var(--surface2); color: var(--accent); }
+    h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.2; }
+    .pitch-lead { margin: 0 0 18px; color: #cbd5e1; font-size: 0.96rem; }
+    .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sc-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; text-align: center; }
+    .sc-val { font-size: 1.15rem; font-weight: 800; color: var(--green); }
+    .sc-val span { font-size: 0.75rem; color: var(--muted); }
+    .sc-lbl { font-size: 0.73rem; color: var(--muted); }
+    section { margin-bottom: 36px; }
+    h2 { font-size: 1.32rem; margin: 0 0 14px; border-left: 4px solid var(--accent); padding-left: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .formula-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    .f-node { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .f-tag { font-size: 0.72rem; font-weight: 800; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+    .f-node h3 { margin: 0 0 6px; font-size: 1rem; }
+    .f-node p { margin: 0; font-size: 0.85rem; color: #cbd5e1; }
+    .art-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .art-card { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .art-card img { width: 100%; height: 240px; object-fit: cover; display: block; cursor: zoom-in; }
+    .art-card figcaption { padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+    .art-card figcaption strong { font-size: 0.94rem; }
+    .art-card figcaption span { font-size: 0.8rem; color: var(--muted); }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .swatch { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+    .dot { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.2); flex-shrink: 0; }
+    .swatch strong { display: block; font-size: 0.82rem; }
+    .swatch small { color: var(--muted); font-size: 0.74rem; }
+    .sb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .sb-step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; }
+    .sb-time { font-size: 0.82rem; font-weight: 800; color: var(--accent); }
+    .sb-title { font-size: 1rem; font-weight: 700; margin: 4px 0 8px; }
+    .sb-step p { margin: 0 0 10px; font-size: 0.84rem; color: #cbd5e1; }
+    .sb-juice { margin-top: auto; font-size: 0.8rem; color: var(--green); background: rgba(52, 211, 153, 0.1); padding: 7px 9px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface2); color: var(--muted); font-weight: 700; }
+    .sat-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .split-stack { display: flex; flex-direction: column; gap: 18px; }
+    .gate-box { background: linear-gradient(145deg, #10203a, #111b2e); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 16px; padding: 22px; }
+    .gate-box ul { margin: 10px 0 0; padding-left: 20px; }
+    .gate-box li { margin-bottom: 6px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal img { max-width: 92vw; max-height: 90vh; border-radius: 12px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-info { padding: 20px; }
+      .formula-box, .sb-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-art">
+        <img class="zoomable" src="assets/mockup_gameplay.jpg" alt="Key Art" />
+      </div>
+      <div class="hero-info">
+        <div class="top-badges">
+          <span class="pill st-pending">GREENLIGHT: PENDING_REVIEW</span>
+          <span class="pill pill-slug">019-kite-harbor-clash · 总分 29/30</span>
+        </div>
+        <h1>Kite Harbor Clash (风筝港：解线兵潮)</h1>
+        <p class="pitch-lead">《Mob Control》1,900 万级满屏兵潮过 ×3 门碾压爽感 × 《Tangle Master》一指移桩解交叉改航路！底部卷线桩源源不断放飞钴蓝鱼旗风筝群，拖起被红线压住的线端换进空桩——交叉“啪”地解开、风速暴涨，新风筝立刻涌向 ×3 倍增门反推敌方堡垒！</p>
+        <div class="score-grid"><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">目标平台空缺</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">3秒易懂度</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">解压爽感上限</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">防抄袭距离</div></div><div class="sc-item"><div class="sc-val">5<span>/5</span></div><div class="sc-lbl">H5程序化友好</div></div><div class="sc-item"><div class="sc-val">4<span>/5</span></div><div class="sc-lbl">海外变现适配</div></div></div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. 目标平台生态空缺论证（Why Now &amp; White-Space Opportunity）</h2>
+      <div class="card">
+        <p style="margin-top:0"><strong>核心机会论断：</strong>千万级兵潮印钞机 × Poki 明确空白（29/30）：YouTube Playables 上 Mob Control 已跑出 1,900 万次启动量，而 Poki 在 M022（后置发兵、过门分流攻守据点）上仍处于 WHITE_SPACE！同时 Poki 的 Yarn Untangle 已证明移端解交叉极易懂；将两者焊成‘解线即改兵线、解结即爆发 ×3 冲锋’，彻底区别于市面上所有横移炮台换皮！</p>
+        <p style="color:#fbbf24;font-size:0.9rem"><strong>避开的红海陷阱：</strong>避开 CrazyGames 已有的纯横滑炮台（Mob Rush）和静态限步纯解绳（Tangle Master）；把静态解绳变成实时兵潮对抗中的战术调兵拨片，爽感与策略瞬间翻倍！</p>
+        <table>
+          <thead><tr><th>目标平台</th><th>当前供给状态</th><th>现有代表作</th><th>我们的错位切入优势</th></tr></thead>
+          <tbody><tr><td><strong>Poki（第一主力平台）</strong></td><td><span class='sat-tag'>M022 WHITE_SPACE · M026 已验证高可读性</span></td><td>缺后置持续发兵过倍率门攻塔精品，而玩家已熟悉移球解线（Yarn Untangle）操作</td><td>碧蓝海港 + 钴蓝鱼旗 vs 朱红鸟旗风筝群铺天盖地冲锋，视觉清亮独特，3 秒看懂‘拖桩解线 = 放爆兵潮’！</td></tr><tr><td><strong>CrazyGames（第二主力平台）</strong></td><td><span class='sat-tag'>M022 EMERGING · M026 EMERGING</span></td><td>Mob Rush 仅左右拖炮无拓扑航线变化</td><td>多桩航线交叉减速 + 换桩瞬间新兵改道而旧兵沿旧轨滞后抵达，形成极爽的实时两线调兵博弈！</td></tr><tr><td><strong>YouTube Playables</strong></td><td><span class='sat-tag'>M022 与 M026 均已获数百万级启动验证（Mob Control 19M / Twisted Tangle 3.6M）</span></td><td>各自独立存在，零二合一创新品</td><td>纯离线 Canvas 2D 矢量折线 + 批量实例化风筝群（&lt; 400 KB），满屏 300 只风筝丝滑 60fps。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. 组合式创新与机制耦合拆解（Combinatorial Blueprint）</h2>
+      <div class="card">
+        <div class="formula-box">
+          <div class="f-node">
+            <div class="f-tag">原子机制 A · 核心约束</div>
+            <h3>M022 · 后场持续发兵、穿 ×2/×3 风门倍增与双塔攻防</h3>
+            <p>提供最顶级的数量碾压多巴胺：后方卷线桩自动源源不断放飞蓝色鱼旗风筝，穿过发光 ×2 / ×3 风门瞬间一变三铺满天空，撞碎敌方红鸟风筝并轰塌上方红塔！</p>
+          </div>
+          <div class="f-node">
+            <div class="f-tag">原子机制 B · 爽感/变数引擎</div>
+            <h3>M026 · 绳端移桩解交叉 + 航线即时改道</h3>
+            <p>两条航线交叉处会打结闪红火花、令经过的己方风筝减速 50%！把底部绳端拖进空闲木桩解开交叉，航线瞬间亮金提速并改接 ×3 大风门；而且已飞出的风筝仍沿旧线飞行，必须预判提前调兵救险！</p>
+          </div>
+          <div class="f-node">
+            <div class="f-tag">原创皮囊 · 全球视觉定位</div>
+            <h3>S026 · 风筝港（Kite Harbor）</h3>
+            <p>碧蓝晴空海港 + 温暖原木码头卷线桩 + 钴蓝鱼旗风筝 vs 朱红纸鸟风筝 + 金色风车倍率门，全年龄明亮童趣且阵营红蓝一眼分明。</p>
+          </div>
+        </div>
+        <p><strong>核心因果耦合循环：</strong>开局左路蓝线被红线压成交叉结（闪火花减速），右塔血量只剩 65 即将被红鸟反推 → 玩家一指拖起左下蓝色绳端、顺着清晰虚线预显插进右侧空木桩 → “嘣！”交叉瞬间弹开、金色风道亮起直通空中【×3】大风门！→ 新一波蓝鱼风筝如洪流涌过 ×3 门暴增成 45 只大军，旧线上的残兵同时拖住左路敌潮，双路合围一声巨响炸飞敌方主堡！</p>
+        <p style="margin-bottom:6px"><strong>防抄袭结构性差异（Inspired vs Clone 审查线）：</strong></p>
+        <ul style="margin-top:0"><li>‘一指移桩 = 同时完成解结提速 + 改道过倍率门 + 救弱路’三效合一：每次拖动都有立竿见影的视觉与战局大反转。</li><li>旧流虚影 + 新流发光箭头双轨呈现：清晰展示已出兵的滞后路径与新兵的高速航线，彻底消除多线交叉误读。</li><li>零数值膨胀的纯粹数量碰撞爽感：单屏支持 250+ 只纸风筝流畅穿梭、空中碰撞炸出彩纸碎片，极度解压。</li></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 概念视觉、实机模拟与素材规范（AI Concept Art Pack · 点击大图）</h2>
+      <div class="art-grid">
+            <figure class="art-card">
+              <img class="zoomable" src="assets/mockup_gameplay.jpg" alt="平台主视觉封面 (16:9 Key Art)" />
+              <figcaption>
+                <strong>平台主视觉封面 (16:9 Key Art)</strong>
+                <span>用于 CrazyGames / Poki / itch.io 列表缩略图与首屏点击率测试</span>
+              </figcaption>
+            </figure>
+            <figure class="art-card">
+              <img class="zoomable" src="assets/mockup_gameplay.jpg" alt="核心对局实机概念图 (Gameplay Mockup)" />
+              <figcaption>
+                <strong>核心对局实机概念图 (Gameplay Mockup)</strong>
+                <span>展示棋盘布局、HUD、核心爽感反馈瞬间与手势引导</span>
+              </figcaption>
+            </figure></div>
+      <div class="card">
+        <p style="margin-top:0"><strong>程序化美术落地策略（包体 &lt; 5MB）：</strong>纯离线 Canvas 2D 矢量风筝批量绘制 + 贝塞尔风线弹性摆动 + 交叉点火花与解结风浪特效 + Web Audio 轻快竹哨/卷筒咔哒换档/过门倍增和弦/破塔礼炮音 + 分级震动 + 铁律 #9 新手引导与 ? 图解规则书。</p>
+        <div class="swatch-row"><div class="swatch"><span class="dot" style="background:#39B7FF"></span><div><strong>Harbor Sky Azure</strong><small>碧蓝晴空与海湾背景色 · #39B7FF</small></div></div><div class="swatch"><span class="dot" style="background:#1837B8"></span><div><strong>Cobalt Fish Kite</strong><small>己方蓝鱼风筝群与己方桩色 · #1837B8</small></div></div><div class="swatch"><span class="dot" style="background:#FF383E"></span><div><strong>Crimson Bird Kite</strong><small>敌方红鸟风筝与敌塔色 · #FF383E</small></div></div><div class="swatch"><span class="dot" style="background:#FFD136"></span><div><strong>Wind Gate Gold</strong><small>倍率风门与解结加速线色 · #FFD136</small></div></div><div class="swatch"><span class="dot" style="background:#FFFAEA"></span><div><strong>Sunlit Pier Cream</strong><small>木质码头底栏高对比浅色 · #FFFAEA</small></div></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. 前 30 秒无文字上手分镜（0s → 30s Instant-Play Storyboard）</h2>
+      <div class="sb-grid">
+        <div class="sb-step">
+          <div class="sb-time">0s – 6s</div>
+          <div class="sb-title">首关聚光引导：拖一次绳端，解开交叉！</div>
+          <p>看到底部交叉打结闪红的蓝绳，顺手势把蓝线端拖进右侧发光空木桩。</p>
+          <div class="sb-juice">⚡ 交叉“啪”地弹开、蓝线变金并提速 2 倍，成群蓝鱼风筝欢快加速冲出！</div>
+        </div>
+        <div class="sb-step">
+          <div class="sb-time">6s – 16s</div>
+          <div class="sb-title">首次穿 ×3 风门，体验铺天盖地兵潮！</div>
+          <p>观察风筝群浩浩荡荡穿过新航线上的【×3】金色风门，瞬间数量暴涨三倍！</p>
+          <div class="sb-juice">⚡ 满屏密集纸风筝伴随递增竹哨音冲击红塔，血条哗啦啦狂掉！</div>
+        </div>
+        <div class="sb-step">
+          <div class="sb-time">16s – 30s</div>
+          <div class="sb-title">动态换桩救另一路 + 推平敌方双塔获胜</div>
+          <p>在左路红鸟反扑前再次把线端切回左桩，两波兵潮合围推平双塔赢得三星！</p>
+          <div class="sb-juice">⚡ 敌塔爆裂漫天彩纸烟花，0.3 秒无缝冲向第 2 关！</div>
+        </div></div>
+    </section>
+
+    <section>
+      <h2>5. 关卡节奏、商业化与研发投入拆账（Economy, Monetization &amp; ROI Split）</h2>
+      <div class="split-stack">
+        <div class="card">
+          <h3 style="margin-top:0">5.1 20 关渐进难度与求解器验收曲线</h3>
+          <table>
+            <thead><tr><th>关卡区间</th><th>玩家心理目标</th><th>新增变数/卡点</th><th>500x 求解器目标通关率</th></tr></thead>
+            <tbody><tr><td><strong>Lv 1 – 4（单交叉解结 + 过 ×2/×3 门爽感上手期）</strong></td><td>3 秒理解‘解交叉提速 + 换线吃倍门 + 推平红塔’</td><td>3–4 木桩、1 座主红塔、静止 ×2/×3 风门</td><td>95% – 100%</td></tr><tr><td><strong>Lv 5 – 12（双塔多线调兵 + 移动风门博弈期）</strong></td><td>面对左右双红塔交替出兵与横向滑移的 ×3 / -5 风门，实时换桩抢窗口</td><td>固定铁锚桩（需绕桩解结）、飓风巨人风筝（连穿 2 门充能释放巨型蓝鲸风筝）</td><td>65% – 80%</td></tr><tr><td><strong>Lv 13 – 20（三塔大港拓扑拉锯 + 巨舰 Boss 攻防期）</strong></td><td>5 木桩复杂交叉网 + 三路轮番告急，考验提前半拍调兵的 RTS 爽感</td><td>敌方风剪干扰（周期压线制造新交叉）、金色暴风狂热波</td><td>35% – 55%（无头确定性战局模拟器 20/20 关验证 100% 可胜且无不可解死局）</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">5.2 渠道漏斗与变现点位拆账（CrazyGames 为主）</h3>
+          <table>
+            <thead><tr><th>渠道 / 广告点位</th><th>自然触发时机</th><th>防劝退护栏</th><th>留存 / 变现贡献</th></tr></thead>
+            <tbody><tr><td><strong>L0 / L1（CHIANGEL/games &amp; itch.io）</strong></td><td>全 20 关免费纯享，重点打磨拖拽绳端自动吸附与交叉视觉清晰度</td><td>纯离线 &lt; 400 KB、300 风筝同屏 60fps</td><td>验证 Mob Control × Tangle Master 的全新融合快感</td></tr><tr><td><strong>L2 Poki &amp; CrazyGames（主力发行）</strong></td><td>直击 Poki M022 WHITE_SPACE 提审首页推荐，吸睛度拉满</td><td>零外链、严格 deltaTime、铁律 #9 新手引导与 ? 规则书、28/28 &gt;= 8.5</td><td>千万级已被验证大类在 Poki 的首发差异化占位</td></tr><tr><td><strong>激励视频（高转化变现位）</strong></td><td>战局胶着时‘立刻召唤 1 只巨型蓝鲸风筝清线’ / 开局‘全航线开场 ×2 狂风’</td><td>20 关 0 道具 100% 可三星通关</td><td>兵潮对推临门一脚时的逆转大招转化率极高</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">5.3 研发工期、AI Token 分工与风险拆账</h3>
+          <table>
+            <thead><tr><th>研发模块</th><th>负责角色</th><th>预估周期 / 预算占比</th><th>核心风险与兜底方案</th></tr></thead>
+            <tbody><tr><td><strong>Worker A · src/core/ 航线拓扑交叉检测 + 分批时间戳兵流过门碰撞引擎 + 20 关自动策略通关校验</strong></td><td>Codex (Chat Mode, ultra)</td><td>约 35% AI Token</td><td>风险：交叉检测与风筝换道同步混乱。兜底：严格按批次时间戳绑定每批风筝的出生航线，新旧路径分离结算，无头脚本验证 20/20 关策略解必胜。</td></tr><tr><td><strong>Worker B · 晴空海港矢量动画 + 弹性绳线/交叉火花/彩纸爆裂特效 + Web Audio &amp; Haptics</strong></td><td>Codex (Chat Mode, max)</td><td>约 35% AI Token</td><td>风险：多线交叉眼花缭乱。兜底：清晰高低桩帽分层、交叉点亮红脉冲、拖拽绳端实时显示新路金色虚影与是否解结提示。</td></tr><tr><td><strong>Worker C · 双端触控/鼠标拖拽 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证</strong></td><td>Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon</td><td>约 30% AI Token</td><td>严守 28/28 &gt;= 8.5 门禁，确保单手拖桩零卡手、高潮兵潮零卡顿。</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. 老板 Greenlight 立项裁决闸门</h2>
+      <div class="gate-box">
+        <p style="margin:0"><strong>当前状态：</strong>等待创始人拍板（回复 <code>APPROVED</code> 立项下发子工作区 / <code>REVISE</code> 调整方向或美术 / <code>KILL</code> 淘汰）。未经批准，<code>dispatch_project.py</code> 严禁启动开发。</p>
+        <ul><li>是否批准 C019《风筝港：解线兵潮 (Kite Harbor Clash)》锁定 10 款旗舰矩阵的第 9 席？</li><li>偏好亮色晴空《风筝港》画风，还是此前候选库里的蒸汽朋克《黄铜甲虫车场 (C014)》？</li></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="img-modal">
+    <img id="img-modal-src" src="" alt="" />
+  </div>
+  <script>
+    const m = document.getElementById('img-modal');
+    const ms = document.getElementById('img-modal-src');
+    document.querySelectorAll('.zoomable').forEach(el => el.addEventListener('click', () => {
+      ms.src = el.src;
+      m.classList.add('open');
+    }));
+    m.addEventListener('click', () => m.classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.remove('open'); });
+  </script>
+</body>
+</html>

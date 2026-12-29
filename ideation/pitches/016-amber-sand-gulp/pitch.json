@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "016-amber-sand-gulp",
+  "candidate_id": "C016",
+  "working_title": "Amber Sand Gulp (晴湾挖沙大嘴龙)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-29",
+  "one_line_pitch": "《Sand Balls》一指挖沙造坡物理爽感 × 《All in Hole》黑洞扩径吞噬清单！手指划开金黄沙崖先放小琥珀喂大底部小翼龙的能量圆兜，圆兜肉眼可见膨胀两圈后再决堤放开上方巨型条纹恐龙蛋洪流，叮叮当当一口全吞！",
+  "scores": {
+    "platform_whitespace": 5,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 4,
+    "crazygames_fit": 5,
+    "total": 29
+  },
+  "assets": {
+    "key_art": "assets/mockup_gameplay.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "物理解压双爆款合体（29/30）：Sand Balls 全球 100M+ 下载级一指挖沙手感，在 Poki 仍是 WHITE_SPACE（仅无目标沙盒）；叠加《All in Hole》式‘先吃小球扩口 → 才能吞下巨型目标蛋’的顺序成长约束，彻底打破传统挖沙一条路挖到底的无脑感，爽感与策略双升维！",
+    "red_ocean_avoided": "避开单调挖一条竖沟就过关的老式 Sand Balls，以及 CrazyGames 已有的 Flow Well 回填浇花；用‘吞口尺寸门槛’强迫玩家规划两段开挖顺序，一划解锁决堤暴爽高潮！",
+    "platform_comparison": [
+      {
+        "platform": "Poki（第一主力平台）",
+        "status": "M027 WHITE_SPACE · M017 EMERGING",
+        "existing": "Dirtnap Sandbox 仅自由挖土无定量送达，缺 Sand Balls 级定量多球物理闯关",
+        "our_edge": "金黄条纹沙崖 + 蔚蓝海岸 + 呆萌紫色大嘴小翼龙，第一眼极具买量吸睛度，0.5 秒懂怎么划！"
+      },
+      {
+        "platform": "CrazyGames（第二主力平台）",
+        "status": "M027 EMERGING · M017 EMERGING",
+        "existing": "有 Flow Well（挖沙浇花）和独立黑洞游戏，但零‘挖沙引流 × 扩径吞噬分级目标’组合",
+        "our_edge": "小球滚入扩口、大蛋卡口弹开再吞下的物理戏剧性，天然适合短视频传播与高完播留存。"
+      },
+      {
+        "platform": "YouTube Playables",
+        "status": "M027 EMERGING（Dig to Dog 420 万启动已证高需求）",
+        "existing": "Dig to Dog 仅单主体避障，缺乏成群彩球瀑布滚落与扩径成长爽感",
+        "our_edge": "64–128 颗 Q 弹琥珀球倾泻入兜 + 升调玻璃珠音阶 + 细密震动，解压感直冲天灵盖。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M027 · 一指擦除沙层与重力滚球引流（Sand Balls 爽核）",
+    "mechanic_a_role": "手指在沙层直接抹出光滑连续斜坡，彩球群顺真实重力滚落并染亮沿途白球扩充球潮，绕开火山岩/漏海口。",
+    "mechanic_b_title": "M017 · 扩径吞口与分级目标清单（All in Hole 爽核）",
+    "mechanic_b_role": "底部小翼龙的圆兜有严格物理接收口径（Lv1 小珠 → Lv2 中琥珀 → Lv3 巨型恐龙蛋）；先放巨蛋会被弹飞漏海，必须先开偏道放小珠群喂大圆兜，再一划决堤吞光巨蛋！",
+    "skin_title": "S023 · 晴湾化石岛（Sunny Fossil Bay）",
+    "skin_role": "阳光金黄分层砂岩崖 + 碧海晴空 + 珊瑚红弹性挡板 + 呆萌紫色大嘴小翼龙，色彩明亮温暖，零阴暗压抑。"
+  },
+  "coupling_loop": "看关卡顶部困着 3 颗巨型条纹恐龙蛋（需 Lv2 圆兜），左侧沙袋藏着 18 颗小金琥珀与 12 颗休眠白珠 → 手指先从左侧划出一条优雅弧道，小琥珀叮当滚落染亮白珠、哗啦啦倾泻进小翼龙兜里 → 吞口能量环“咚！”地膨胀升级为 Lv2 发光大兜 → 玩家顺势一划掏穿顶部沙坝，3 颗巨蛋裹挟余球轰隆滚下全部一口吞净，小翼龙拍翅欢呼！",
+  "anti_clone_diffs": [
+    "‘先喂小珠扩口、再决堤吞大蛋’的天然分阶段策略：让每一关都自带先抑后扬的叙事高潮，彻底区别于纯一笔挖到底的 Sand Balls 换皮。",
+    "高帧率 8-bit 掩码 + 胶囊笔刷物理：180×320 离散掩码仅占 57 KB，脏矩形重绘 + 抬高笔刷防手指遮挡 + 球心净空保证零卡墙穿模。",
+    "真实口径可视化：翼龙圆兜的发光圆环与物理吞取半径 1:1 严格一致，球大兜小一眼看清，零理解成本。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯离线 Canvas 2D 双层纹理掩码擦除（金黄砂岩层 + 挖开后露出浅暖沙壁阴影）+ 确定性固定步长圆形多球碰撞物理（支持 30/60/120Hz 一致轨迹）+ Web Audio 细腻砂砾沙沙摩擦声/玻璃珠清脆叮当音阶/圆兜升级低频嗡鸣 + 渐进微震动 + 铁律 #9 新手引导与 ? 图解规则书。",
+    "palette": [
+      { "name": "Golden Sandstone", "role": "可挖掘分层砂岩主色", "hex": "#FFB82E" },
+      { "name": "Azure Bay Sky", "role": "晴空与海岸背景色", "hex": "#168CFF" },
+      { "name": "Coral Bumper Red", "role": "不可挖珊瑚挡板与警示色", "hex": "#F54653" },
+      { "name": "Ptero Gulp Violet", "role": "大嘴小翼龙与发光扩径环主色", "hex": "#6939DA" },
+      { "name": "Warm Sand Rim", "role": "挖空沟槽高对比浅底色", "hex": "#FFF2BE" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 6s",
+      "stage": "首关聚光引导：一指划沙，感受丝滑掘进",
+      "player_action": "沿虚线划开左侧沙层，让 10 颗金琥珀滚向底部小翼龙。",
+      "feedback": "沙粒簌簌崩落，琥珀球成串叮当落入圆兜，音效随连吞升调！"
+    },
+    {
+      "time": "6s – 16s",
+      "stage": "圆兜升级 Lv2，解锁巨型恐龙蛋",
+      "player_action": "看到翼龙圆兜“嗡”地撑大发光、顶上巨蛋解锁高亮后，划开第二段沙坝。",
+      "feedback": "巨蛋轰隆隆滚落滑道、一口被大圆兜稳稳吞下，爆出金色震屏星芒！"
+    },
+    {
+      "time": "16s – 30s",
+      "stage": "避开珊瑚漏口 + 满球三星冲关",
+      "player_action": "绕过底部漏海缝隙把剩余白珠染亮一并送入圆兜完成通关。",
+      "feedback": "翼龙展翅跳跃撒花，0.3 秒无缝下一关！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 4（挖沙手感与 Lv1→Lv2 扩口教学期）",
+        "goal": "秒懂划沙造坡、染亮白珠与先小后大扩口吞蛋",
+        "new_twist": "宽沙道、安全挡边、单次 Lv1→Lv2 扩口",
+        "target_clear_rate": "95% – 100%"
+      },
+      {
+        "range": "Lv 5 – 12（分岔斜坡、珊瑚机关与三阶扩口期）",
+        "goal": "引入漏海风险口、弹性珊瑚跳板与 Lv1→Lv2→Lv3 巨型化石蛋",
+        "new_twist": "风车闸门（先放少量球压开开关）、倍增彩虹环（过环球数 ×2）",
+        "target_clear_rate": "65% – 80%"
+      },
+      {
+        "range": "Lv 13 – 20（双媒介避险与极限保球大师期）",
+        "goal": "高密多层沙崖 + 岩浆/毒刺坑绕行 + 限时移动兜位考验精准控速",
+        "new_twist": "石块落石封坑（用巨石先填平坑再放球）、移动巡航翼龙",
+        "target_clear_rate": "40% – 55%（无头脚本按预设折线通路 20/20 关 100% 物理回放通过验证）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "全 20 关零广告体验，重点调优笔刷宽容度、球体不卡缝与 60fps 流畅度",
+        "guardrail": "纯离线 < 450 KB，64–128 球全量压测无卡顿",
+        "expected_impact": "物理解压品类极强口碑扩散"
+      },
+      {
+        "channel_or_hook": "L2 Poki & CrazyGames（主力发行）",
+        "trigger": "直击 Poki M027 WHITE_SPACE 提审，短平快强视觉极易获首页瀑布流测试量",
+        "guardrail": "严格固定物理步长 deltaTime 跨刷新率一致、铁律 #9 完备",
+        "expected_impact": "全年龄段最高点击率（CTR）潜力选手之一"
+      },
+      {
+        "channel_or_hook": "激励视频（变现钩子）",
+        "trigger": "漏球惜败时‘天降 10 颗金琥珀补量’ / ‘开局圆兜直接 Lv2’",
+        "guardrail": "全部 20 关 0 道具 100% 可三星通关",
+        "expected_impact": "差 2 颗球通关时的补球激励转化极高"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · src/core/ 180×320 8-bit 沙层掩码 + 固定步长多球/扩径物理引擎 + 20 关无头通关验证脚本",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 40% AI Token",
+        "risk_and_mitigation": "风险：窄口卡球、高速穿墙或球数不守恒。兜底：胶囊扫掠擦除强制留出 >= 2.6×球径最小通道、子步积分防穿透、自动化脚本对 20/20 关沿参考挖沙路径验证球量守恒与通关率。"
+      },
+      {
+        "module": "Worker B · 双层砂岩纹理脏矩形渲染 + 翼龙张口吞球/升级光环动效 + Web Audio & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "风险：手指遮挡挖沙点。兜底：触控偏移抬升 + 清晰发光挖掘圈 + 实时滚落轨迹微粒。"
+      },
+      {
+        "module": "Worker C · 双端适配 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "严守 28/28 >= 8.5 门禁，桌面鼠标与手机单指实测零滞后、零漏球 bug。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "是否批准 C016《晴湾挖沙大嘴龙 (Amber Sand Gulp)》锁定 10 款旗舰矩阵的第 6 席？",
+    "偏好 20 关精巧机关闯关为主，还是额外增加‘无尽深崖挖沙冲高分’模式？"
+  ]
+}

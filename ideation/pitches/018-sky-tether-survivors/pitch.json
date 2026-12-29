@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "018-sky-tether-survivors",
+  "candidate_id": "C018",
+  "working_title": "Sky Tether Survivors (追日滑翔：星锚割草)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-29",
+  "one_line_pitch": "3 分钟短局《Vampire Survivors》360° 全向自动开火割草 × 《Stickman Hook》金色星锚切线弹射突围！单指滑翔风筝粉红泡泡怪潮，贴近空中金色星锚松手甩尾高速弹射——一弧撕裂怪圈、把沿途满地经验星磁铁吸干，立刻触发三选一超武进化清屏！",
+  "scores": {
+    "platform_whitespace": 3,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 4,
+    "crazygames_fit": 5,
+    "total": 27
+  },
+  "assets": {
+    "key_art": "assets/mockup_gameplay.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "10 款旗舰矩阵唯一‘360° 全向割草肉鸽’动作王牌（27/30）：坦诚披露风险——纯割草（M025）在 CrazyGames/YT 已密集、Poki 处于 EMERGING，绝不能做普通吸血鬼换皮！但它是网页端单局时长与爽感上限最高的动作大类，叠加 M018‘空中星锚挂绳切线弹射扫星’后，把传统慢吞吞走位升级为‘甩尾弹射割草 + 一串吸星进化’，形成极强手感与视觉差异化！",
+    "red_ocean_avoided": "避开 30 分钟冗长暗黑像素吸血鬼仿品（Vampire Pixel Survivors / Marine Survivors），专为 H5 打磨 3 分钟极速高潮局（15 秒首升级、90 秒首超武进化、180 秒终极 Boss 决战），阳光高空卡通画风全年龄通杀。",
+    "platform_comparison": [
+      {
+        "platform": "CrazyGames（高动作流量核心站）",
+        "status": "M025 热门常青大类 · 融合 M018 摆荡弹射形成强差异化",
+        "existing": "Marine Survivors 等均为传统慢速步行风筝，被包围只能硬吃或等移速词条",
+        "our_edge": "空中星锚切线甩尾弹射不仅瞬间脱围，还能触发‘尾风旋翼’沿弹射弧线秒杀一路怪群+全吸经验星，操作上限与爽感翻倍！"
+      },
+      {
+        "platform": "Poki（动作精选冲刺）",
+        "status": "M025 EMERGING（Bacon Survivor 16,318 票已证需求）",
+        "existing": "仅见偏简单摇杆割草，缺乏高质感短局武器进化 + 标志性机动钩索动作",
+        "our_edge": "蓝紫晴空 + 亮橙滑翔小狮 + 粉红泡泡怪 + 白色切线拖尾，色彩识别度爆表，3 秒进入割草快感。"
+      },
+      {
+        "platform": "YouTube Playables & itch.io",
+        "status": "已验证超强题材需求（Samurai Survival 52 万+ 启动）",
+        "existing": "同类多缺乏短局爆发节奏与独特核心机动",
+        "our_edge": "纯 Canvas 2D 空间哈希高频批处理（< 550 KB），200+ 怪同屏丝滑 60fps。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M025 · 360° 自由走位、自动火力与三选一超武进化",
+    "mechanic_a_role": "提供最极致的数字清屏多巴胺：单指/WASD 自由盘旋，风刃/星弹/回旋镖/雷环全自动倾泻，拾取经验星瞬间暂停三选一，60–90 秒即合成漫天弹幕超武！",
+    "mechanic_b_title": "M018 · 空中星锚挂绳摆荡 + 切线高速弹射扫星",
+    "mechanic_b_role": "竞技场分布发光金色星锚（自带清晰虚线吸附圈）；滑入圈内可顺势摆荡蓄能、沿切线弹射爆发无敌冲刺，瞬间撕开怪潮并把孤岛里的经验星群一网打尽！",
+    "skin_title": "S025 · 追日滑翔团（Daystar Gliders）",
+    "skin_role": "蓝紫晴空云海 + 亮橙色护目镜小狮滑翔员 + Q 弹粉红泡泡史莱姆怪群 + 金色太阳航标锚，彻底摆脱暗黑血腥，明亮动感。"
+  },
+  "coupling_loop": "第 75 秒：粉红泡泡怪潮从四面收拢、满地铺满闪亮金星 → 玩家顺势飞向右上角金色星锚，白色虚线吸附环亮起、绳索轻挂摆动半圈 → 看准经验星最密集的切线方向果断弹射！→ 小狮滑翔员化作金色流星高速穿切怪阵、触发尾风双倍伤害清出一条星光大道，磁铁吸满整条经验条立刻弹出三选一进化【超武·日冕飓风环】，满屏泡泡连环炸裂！",
+  "anti_clone_diffs": [
+    "独创‘星锚切线弹射扫星’动作引擎：解决传统割草中后期纯绕圈的枯燥感，让每次脱围都变成高光操作瞬间（且支持纯摇杆新手稳健走位 + 松手/空格一键弹射，绝不误触坑新客！）。",
+    "专为 H5 精调的 3 分钟黄金高潮曲线：0–3s 自动清路、15s 首次三选一、75–90s 首次超武进化、150s 精英团、180s 巨型彩虹泡泡王决战。",
+    "高密度同屏零掉帧架构：空间哈希网格碰撞 + 对象池零 GC 抖动 + 危险轮廓永不裁剪，SwiftShader 与低端手机双稳帧。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯离线 Canvas 2D 高速批量渲染 + 空间哈希碰撞引擎 + 清晰虚拟浮现摇杆（触屏任意处按下即滑）+ 星锚吸附半径高对比虚线 + Web Audio 轻快风鸣/泡泡连爆波波音/吸星琶音/弹射破空音 + 节制分层震动 + 铁律 #9 新手引导与 ? 图解规则书。",
+    "palette": [
+      { "name": "Cobalt Sky Sea", "role": "蓝紫高空主舞台背景色", "hex": "#4032B5" },
+      { "name": "Lion Cub Tangerine", "role": "主角滑翔小狮高对比色", "hex": "#FF7C19" },
+      { "name": "Sun Anchor Gold", "role": "星锚、经验星与超武高光色", "hex": "#FFDB26" },
+      { "name": "Bubble Slime Pink", "role": "泡泡怪群明亮辨识色", "hex": "#FC4799" },
+      { "name": "Cloud Cream White", "role": "浮云、挂绳与切线拖尾色", "hex": "#FFFBE4" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 6s",
+      "stage": "首局 3 秒即开割：滑动盘旋 + 自动风刃清怪",
+      "player_action": "任意处轻滑控制小狮滑翔，自动风刃立刻切碎首批粉红泡泡怪掉出闪亮星星。",
+      "feedback": "泡泡连爆清脆音效 + 经验星磁吸叮叮当当直冲等级条！"
+    },
+    {
+      "time": "6s – 16s",
+      "stage": "首次星锚挂绳弹射教学 + 首次三选一升级",
+      "player_action": "滑进金色星锚虚线圈，触发切线弹射瞬间穿切星群直冲 Lv2，弹出三张图标大卡选新武器。",
+      "feedback": "切线白色星轨极度丝滑，选完武器立刻双弹幕齐射爽感翻倍！"
+    },
+    {
+      "time": "16s – 30s",
+      "stage": "首波精英泡泡怪来袭 + 磁铁狂吸升 Lv3",
+      "player_action": "绕圈引怪再借第二颗星锚斜切清场，吃下精英掉落的大星宝箱连升两级。",
+      "feedback": "满屏暴击与升级光环，3 分钟高潮节奏彻底点燃！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Stage 1 – 2（3 分钟晴空试飞 · 4 基础武器 + 4 进化超武）",
+        "goal": "15 秒首次升级、90 秒解锁首个超武、180 秒爽杀首个云鲸 Boss",
+        "new_twist": "清晰星锚分布、温和怪速、必出至少 1 套超武进化配方提示",
+        "target_clear_rate": "85% – 95%"
+      },
+      {
+        "range": "Stage 3 – 6（夕阳风谷 / 极光云海 / 暴风雷岛 · 6 武器 + 6 超武）",
+        "goal": "引入冲锋蜂群、弹幕水母与加速气流锚，放大星锚弹射的策略价值",
+        "new_twist": "串联双星锚‘连续弹射 ×3 伤害’、局外金币永久解锁 6 项轻成长天赋",
+        "target_clear_rate": "50% – 70%"
+      },
+      {
+        "range": "Endless Sky Blitz（无尽冲分模式）",
+        "goal": "无限波次竞速与最高星数榜，支撑超长留存",
+        "new_twist": "每分钟刷新巨型精英潮与金色双倍星锚",
+        "target_clear_rate": "高复玩冲榜验证（无头 500x 自动 AI 走位压测零崩溃、帧预算稳定）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "全 6 关 + 无尽模式免费体验，重点实测‘摇杆走位 vs 星锚触发’零误触手感",
+        "guardrail": "纯离线 < 600 KB，200+ 怪同屏无卡顿",
+        "expected_impact": "补齐 10 款矩阵中不可或缺的纯正割草动作爽游"
+      },
+      {
+        "channel_or_hook": "L2 CrazyGames & Poki",
+        "trigger": "借高完成度 3 分钟短局 + 星锚弹射差异化切入割草长青流量池",
+        "guardrail": "开局 3 秒即战斗、三选一零长文纯图标强化、铁律 #9 完备",
+        "expected_impact": "全矩阵最高复玩频次动作担当"
+      },
+      {
+        "channel_or_hook": "激励视频（超高转化钩子）",
+        "trigger": "三选一升级时‘全部三个我都要！’ / 战败时‘满血核爆清屏复活 1 次’",
+        "guardrail": "0 广告 100% 可通关全部 6 大场景 Boss",
+        "expected_impact": "割草品类‘全都要’与复活广告转化率业界公认最高"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · src/core/ 空间哈希割草战斗引擎 + 6 武器/6 超武进化树 + 星锚切线物理 + 无头压力平衡模拟器",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：挂绳弹射与自由走位抢手势导致误触。兜底：采用极清晰的双控方案——走位自动贴锚蓄能，‘轻点屏幕/松手在圈内/桌面 Space’一键切线弹射，并带 0.6s 无敌帧防弹射撞怪暴毙。"
+      },
+      {
+        "module": "Worker B · 高速 Canvas 2D 云海割草渲染 + 弹幕/星轨对象池 + Web Audio & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：后期满屏怪+经验星+弹幕导致低端掉帧或看不清主角。兜底：严格对象池+经验星自动合并成大星+主角与敌人外轮廓高对比分层。"
+      },
+      {
+        "module": "Worker C · 三选一卡片 UI + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "严格过 28/28 >= 8.5 认证，实测 180 秒高潮波次 SwiftShader 稳帧不卡。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "是否批准 C018《追日滑翔：星锚割草 (Sky Tether Survivors)》锁定 10 款旗舰矩阵的第 8 席？",
+    "注：此席为‘高天花板动作实验席’，若你希望极低操作风险，我们也可将星锚弹射改为一键冷却磁力冲刺——请指示偏好。"
+  ]
+}

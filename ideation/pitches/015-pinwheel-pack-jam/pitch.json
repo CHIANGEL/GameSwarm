@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "015-pinwheel-pack-jam",
+  "candidate_id": "C015",
+  "working_title": "Pinwheel Pack Jam (翻堆彩扣箱)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-29",
+  "one_line_pitch": "《抓大鹅》式一指物理翻堆搜寻 × 《Coffee Pack》邻盘自动吸合满盒打包！在阳光游行玩具堆里拨翻藏匿的彩扣集齐 3 枚落入 3×3 托盘格，相邻混色半盘自动飞吸归整，凑满 6 孔啪地合盖发走、瞬间腾空引爆多盘连锁！",
+  "scores": {
+    "platform_whitespace": 5,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 5,
+    "crazygames_fit": 4,
+    "total": 29
+  },
+  "assets": {
+    "key_art": "assets/mockup_gameplay.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "双料空白王牌（29/30，全库最高）：M005（主动翻堆集三）在 Poki、CrazyGames、YouTube Playables 三大核心站全为 WHITE_SPACE（仅 itch.io 有 Moving Day），同时国内微信畅玩与抖音人气同日双榜高居第 4！M024（邻盘自动分杯满盒退场）在 Poki 同样为 WHITE_SPACE！两股海内外超级印钞流派合体，彻底击穿海外网页端空白！",
+    "red_ocean_avoided": "避开死板无翻堆的 3D 堆物点消（Triple Tap 3D / Goods Triple）和纯排队等车的公交排堵（Bus Jam），不做枯燥货架整理，用‘拨翻物理堆 + 桌面余位触发跨盘吸合连炸’制造 3 秒上头的秩序解压爽感。",
+    "platform_comparison": [
+      {
+        "platform": "Poki（第一主力平台）",
+        "status": "M005 WHITE_SPACE · M024 WHITE_SPACE（双白空缺！）",
+        "existing": "仅见固定货架逐件移动（Market Sort）与顶层叠牌（Tiles Master），零主动翻堆与零邻盘按余量自动合盒精品",
+        "our_edge": "海蓝游行广场 + 奶油木桌高对比视觉避开 Poki 薄荷绿，单指轻拨/摇晃物理弹跳找物 + 跨盘磁吸打包，男女老少 3 秒上瘾。"
+      },
+      {
+        "platform": "CrazyGames（第二扩量池）",
+        "status": "M005 WHITE_SPACE · M024 EMERGING",
+        "existing": "有蛋糕拼盘（Cake Sort 3D），但无《抓大鹅》式主动拨翻物理杂物堆",
+        "our_edge": "上方动态翻堆决定你拿什么，下方 3×3 托盘余位反过来决定你该先找哪色，双向策略远超纯抽盲盒。"
+      },
+      {
+        "platform": "YouTube Playables",
+        "status": "M005 WHITE_SPACE · M024 EMERGING",
+        "existing": "仅限时静态集三与 340 万启动量的蛋糕拼盘，缺翻堆与托盘空间归并联动",
+        "our_edge": "纯 Canvas 2D 矢量分层渲染（< 350 KB），竖屏单手极度顺手，天然适合碎片 90 秒一局。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M005 · 物理翻找堆叠物品集三（抓大鹅爽核）",
+    "mechanic_a_role": "提供极强触感解压：上方是一盆层层叠压的 Q 弹彩扣/星徽/风车玩具，玩家可单指划拨或点摇晃按钮把底层的目标色弹翻出来，连点 3 枚同色合成 1 份半装圆鼓盘。",
+    "mechanic_b_title": "M024 · 邻盘自动吸合与满盒发走（Coffee Pack 爽核）",
+    "mechanic_b_role": "把半装圆鼓盘放入下方 3×3 桌面格，只要与相邻托盘共享同色且有空孔，彩扣就按清晰预显弧线自动飞吸归整，凑齐 6 孔瞬间合盖盖章退场，一格腾空带动三盘连消！",
+    "skin_title": "S022 · 彩扣游行玩具铺（Pinwheel Parade）",
+    "skin_role": "海蓝广场边框 + 温暖奶油木桌，高饱和果红星扣、柠黄风车、葡萄紫菱扣、青蓝小鸭 4–6 种纯几何+印纹双编码潮玩，色盲友好且全年龄讨喜。"
+  },
+  "coupling_loop": "看下方 3×3 桌面已有两只缺 2 颗红星就能封箱的半盘 → 一指拨翻上方层叠玩具堆，叮当弹开压着的木鸭，露出闪亮红星连点 3 枚装成半盘 → 拖放到两只红盘中间空位，落盘前预览虚线亮起 → 松手瞬间彩扣沿金弧跨盘飞吸、两只 6 孔鼓盒“啪啪！”同时合盖飞出交单，空出 2 个关键桌面格并触发连锁再吸合！",
+  "anti_clone_diffs": [
+    "双向因果耦合：彻底区别于《抓大鹅》死板 7 格槽——下方托盘余位直接改变你在上方堆里优先翻找哪种颜色，避免纯靠运气死等。",
+    "零困惑预显归并轨迹：针对 Coffee Pack 商店差评痛点（邻盘转移方向不透明），落盘前高亮标出即将飞吸的彩扣与空位，松手后按序逐批飞入，爽感与可读性拉满。",
+    "纯离线轻量化高质感：Canvas 2D 分层物理投影 + 马林巴木扣/盖章程序化音效 + 分级震动，包体 < 400 KB。"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯离线 Canvas 2D 分层渲染 + 2D 刚体弹跳翻堆物理（无重型 3D 模型依赖）+ 柔和立体圆角高光与投射阴影 + Web Audio 木扣落孔/鼓面绷紧/合盖礼炮音 + 分级触觉震动 + 铁律 #9 首关三步互动引导与 ? 四卡图解规则书。",
+    "palette": [
+      { "name": "Parade Royal Blue", "role": "主舞台外框高对比底色", "hex": "#2354BA" },
+      { "name": "Warm Cream Table", "role": "托盘桌面浅色呼吸背景", "hex": "#FFF6D6" },
+      { "name": "Berry Star Red", "role": "红星扣主视觉色", "hex": "#FF4458" },
+      { "name": "Sunny Pinwheel Gold", "role": "黄风车与满盒封盖高亮色", "hex": "#FFDA32" },
+      { "name": "Grape Diamond", "role": "紫菱扣区分色", "hex": "#9D51FF" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 6s",
+      "stage": "首关互动聚光引导：拨翻玩具堆 + 点齐 3 枚红星",
+      "player_action": "一指拨开上层压着的黄风车，点击 3 枚外露红星扣自动弹入半盘。",
+      "feedback": "物理拨翻手感清脆弹跳，三枚入盘音效升调叮咚！"
+    },
+    {
+      "time": "6s – 16s",
+      "stage": "首次落盘吸合封箱体验",
+      "player_action": "把红星半盘拖进相邻已有 3 颗红星的桌面格旁。",
+      "feedback": "预显金线亮起，彩扣啪啪啪飞吸满 6 孔，礼盒啪地合盖盖章飞走腾出两格！"
+    },
+    {
+      "time": "16s – 30s",
+      "stage": "首次双盒连锁封箱 + 通关三星结算",
+      "player_action": "利用刚腾出的格位放下混色盘，一次连锁带走红、黄两盒完成首关订单。",
+      "feedback": "漫天彩色纸屑 + 2 步极速进入第 2 关，彻底上头！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 4（翻堆找物与单次合盒上手期）",
+        "goal": "3 秒理解‘拨翻集三 → 摆盘互吸 → 满 6 封箱’核心闭环",
+        "new_twist": "3 色玩具、宽敞 3×3 桌面、强预显转移虚线",
+        "target_clear_rate": "95% – 100%（无头模拟 100% 保证总件数为 6 的倍数且零死局）"
+      },
+      {
+        "range": "Lv 5 – 12（混色托盘与连锁腾格成瘾期）",
+        "goal": "引入 4–5 色与双色混装盘，鼓励精准规划摆放触发 2–3 盒连锁清场",
+        "new_twist": "丝带锁盒（邻格封箱解锁）、易碎玻璃球（摇晃不碎但需优先取走）",
+        "target_clear_rate": "65% – 80%"
+      },
+      {
+        "range": "Lv 13 – 20（高密大堆与订单优先级大师期）",
+        "goal": "6 色满载玩具堆 + 有限桌面格极限腾挪，触发‘只差一格翻盘’心跳爽感",
+        "new_twist": "顶部订单优先奖励箱、双层暗盒（邻盒出货揭开）、限时连击倍率",
+        "target_clear_rate": "35% – 55%（500x 蒙特卡洛 100% 有解验证）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "全 20 关免费纯享，校验翻堆手感与邻盘吸合清晰度",
+        "guardrail": "零广告、纯离线 < 400 KB",
+        "expected_impact": "验证双料白空缺组合的 D1 留存与复玩粘性"
+      },
+      {
+        "channel_or_hook": "L2 Poki & CrazyGames（主力发行）",
+        "trigger": "直击 Poki M005 + M024 双重 WHITE_SPACE 提审首页推荐",
+        "guardrail": "严格满足离线零外链、铁律 #9 新手引导与 ? 规则书、28/28 内测 >= 8.5",
+        "expected_impact": "整理益智类头部吸量王牌"
+      },
+      {
+        "channel_or_hook": "激励视频（高转化变现位）",
+        "trigger": "桌面满格前‘解锁临时 1 格托盘’ / ‘强力磁吸清空 1 盒’ / ‘大风车洗堆’",
+        "guardrail": "全部 20 关 0 道具 100% 可通，求解器强制验证",
+        "expected_impact": "整理品类满槽救命点的激励转化率长期稳居全品类前三"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · src/core/ 翻堆层级遮挡 + 托盘邻接归并引擎 + 20 关 500x 求解器",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：两层缓冲（集三托盘 + 3×3 桌面）若配比不当容易死锁。兜底：core 层严格做总件数守恒与邻接归并优先级确定性算法，并用 500x 模拟确保每关高容错可解。"
+      },
+      {
+        "module": "Worker B · Canvas 2D 物理弹跳玩具堆渲染 + 飞吸弧线/封箱礼炮动效 + Web Audio & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：杂物重叠难以辨认颜色或点歪。兜底：形状+颜色+印纹三重编码、点击扩大容错吸附、物理拨翻自动散开防重叠。"
+      },
+      {
+        "module": "Worker C · 双端布局 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "严格过 28/28 >= 8.5 PLAYTEST_CERTIFIED 门禁，确保落盘前转移预览零歧义。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "是否批准 C015《翻堆彩扣箱 (Pinwheel Pack Jam)》锁定 10 款旗舰矩阵的第 5 席？",
+    "如需改回纯 Hexa Sort 六角叠片（备选 C021）或微调玩具主题风格，请直接批示。"
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "slug": "020-jelly-jukebox-ricochet",
+  "candidate_id": "C020",
+  "working_title": "Jelly Jukebox (果冻唱机：千珠补钉)",
+  "greenlight_status": "PENDING_REVIEW",
+  "created_at": "2026-12-29",
+  "one_line_pitch": "《Ballz / Holedown》数十颗弹珠钻缝狂弹清屏 × 《Peglin》消耗性星钉蓄力与主动打刷新星复活全盘！拉出清晰虚线一发放出 30 颗霓虹弹珠，在果冻琴键砖间奏响升调电音狂轰——偏半格点亮右侧‘刷新霓虹星’，全盘消耗星钉叮咚复活，下一发直接音浪清场！",
+  "scores": {
+    "platform_whitespace": 4,
+    "clarity_3s": 5,
+    "juice_ceiling": 5,
+    "anti_clone_distance": 5,
+    "h5_procedural_fit": 5,
+    "crazygames_fit": 5,
+    "total": 29
+  },
+  "assets": {
+    "key_art": "assets/mockup_gameplay.jpg",
+    "mockup_gameplay": "assets/mockup_gameplay.jpg"
+  },
+  "whitespace_thesis": {
+    "headline": "经典弹射爽感 × Poki 补盘机制空白（29/30）：多球破砖（M028）是全球经久不衰的 3 秒即玩解压王者（Ballz 10M+、Poki 99 Balls 17,026 票、YT Bricks Breaker 130 万启动），但纯堆球数容易陷入重复；融合 Poki 上明确 WHITE_SPACE 的 M015（消耗性增幅钉 + 命中刷新星主动补盘），把每一发瞄准都变成‘直接保底破砖 vs 偏半格复活全场增幅星钉’的绝妙街机博弈！",
+    "red_ocean_avoided": "避开 itch.io 已有的纯三选一选卡破砖（Salvo Bricks）和单调黑底白球换皮（99 Balls / Brick Bash Saga）；用‘复古潮玩果冻唱机音画 + 主动补盘星钉反射网’打造视听爽感天花板！",
+    "platform_comparison": [
+      {
+        "platform": "Poki（第一主力平台）",
+        "status": "M015 WHITE_SPACE · M028 EMERGING（99 Balls 17K 票已证大盘）",
+        "existing": "99 Balls 仅单调瞄数字球增发，无消耗性反射星钉与刷新星补盘机制",
+        "our_edge": "宝蓝唱机 + 亮粉/橙黄Q弹果冻砖 + 每次反弹自动弹奏和谐音乐音阶，音画解压感碾压黑底老游戏！"
+      },
+      {
+        "platform": "CrazyGames（街机休闲核心站）",
+        "status": "M028 热门常青 · M015 EMERGING",
+        "existing": "传统破砖竞品偏旧，缺少现代 Juice 音画与补盘反射面管理策略",
+        "our_edge": "扫掠连续碰撞保证 0 穿墙 + 自动尾球 3× 快进加速防等待烦躁 + 20 关下钻挑战与无尽冲分双模式！"
+      },
+      {
+        "platform": "YouTube Playables",
+        "status": "M028 百万级流量大盘 · M015 EMERGING",
+        "existing": "Bricks Breaker Quest 130 万启动，玩法 8 年未升级",
+        "our_edge": "超轻包体（< 300 KB 纯离线 Canvas 2D），秒开秒射，单手滑动瞄准零门槛。"
+      }
+    ]
+  },
+  "formula": {
+    "mechanic_a_title": "M028 · 定角连续球列、逐击破砖与下钻/防压底张力",
+    "mechanic_a_role": "提供核爆级反射解压：一次拉线瞄准连发 10→40 颗弹珠，前球刚轰穿缺口，后球顺着新缺口钻进砖墙背面疯狂弹跳几十连击！",
+    "mechanic_b_title": "M015 · 消耗性蓄力星钉 + 命中刷新星主动复活全盘",
+    "mechanic_b_role": "棋盘散布发光实心星钉（碰一次让后续撞击暴击 ×2 或分裂火花，随即变为空心失效）；只有瞄准击中角落闪烁的‘彩虹刷新星’，所有空心星钉才“叮咚！”全盘亮回实心——创造极强跨回合反射面管理策略！",
+    "skin_title": "S027 · 果冻唱机（Jelly Jukebox）",
+    "skin_role": "宝蓝复古潮玩唱机盘面 + 暖奶油圆角边框 + 亮粉/蜜橘/柠黄半透明果冻琴键砖（粗白大数字+裂纹双编码）+ 白色霓虹星钉，每次连弹自动合成五声音阶旋律！"
+  },
+  "coupling_loop": "第 7 回合：底线只剩 1 格就是一块 24 血亮粉果冻大砖，而左侧 4 颗强力星钉上轮全被撞成空心 → 玩家拉出清晰折返瞄准虚线：如果直打底砖只能刮掉 14 血，不如稍微抬高 6° 让前球先削开右上角缺口、顺带碰亮【彩虹刷新星】！→ 松手瞬间 24 颗金珠呼啸而出，第 5 颗球叮咚点亮刷新星复活全场星钉，后面 19 颗球借复活星钉全部双倍暴击钻进砖背，伴随狂飙的复古电子琴连音轰碎整排果冻砖！",
+  "anti_clone_diffs": [
+    "‘前球开缝 + 尾球钻背 + 主动打刷新星复活反射面’三位一体：同一角度因刷新星开关呈现天壤之别的收益，彻底告别无脑斜角瞎射。",
+    "唱机动态音乐合成引擎（Web Audio 五声音阶连击共鸣）：连弹次数越高，音阶越华丽清脆，把破砖升级为人人都能弹奏的解压音乐玩具。",
+    "绝不拖泥带水的尾球快进与零穿墙扫掠物理：固定步长 swept-circle 碰撞 + 4 秒自动弹出/平滑启动 2×/3× 加速，拒绝 Ballz 后期看一颗慢球弹半分钟的痛点！"
+  ],
+  "visual_direction": {
+    "procedural_strategy": "纯离线 Canvas 2D 高帧率光感渲染 + 严格扫掠圆连续碰撞（Swept Circle，确保高球速零穿墙、跨 30/60/120Hz 同角同结果）+ Web Audio 复古果冻弹跳/五声音阶升调和弦/刷新星霓虹颤音 + 节制律动微震 + 铁律 #9 新手引导与 ? 图解规则书。",
+    "palette": [
+      { "name": "Jukebox Royal Blue", "role": "唱机盘面主背景色", "hex": "#273DAE" },
+      { "name": "Gummy Berry Pink", "role": "高血量果冻琴键砖主色", "hex": "#FF489C" },
+      { "name": "Tangerine Pinball", "role": "弹珠流与中血量砖色", "hex": "#FF9C15" },
+      { "name": "Lemon Chord Gold", "role": "低血量砖与暴击星光色", "hex": "#FFED56" },
+      { "name": "Jukebox Cream Frame", "role": "唱机外框与刷新星高光色", "hex": "#FFFCED" }
+    ]
+  },
+  "storyboard_30s": [
+    {
+      "time": "0s – 6s",
+      "stage": "首关聚光引导：拉出弹道虚线，钻缝狂弹！",
+      "player_action": "向下拖动拉出清晰的带折返预测虚线，瞄准缝隙松手放出首串 10 颗金珠。",
+      "feedback": "果冻砖 Q 弹压缩、数字狂跳归零炸出糖果水花，唱机自动弹响清脆五声音阶！"
+    },
+    {
+      "time": "6s – 16s",
+      "stage": "首次打亮刷新星，见证全盘星钉复活暴击！",
+      "player_action": "看到星钉撞完变空心后，微调角度击中侧边闪耀的【彩虹刷新星】。",
+      "feedback": "全盘空心星钉“叮咚！”一波波重新亮实，尾球连吃 ×2 暴击瞬间清光上排砖！"
+    },
+    {
+      "time": "16s – 30s",
+      "stage": "吃下加球音符 + 一发爽快清场过关",
+      "player_action": "顺带吃掉 +3 音符扩充球列至 16 颗，斜射钻入顶排果冻大砖背后连弹清屏！",
+      "feedback": "弹出华丽唱机金唱片三星评价，0.3 秒直冲第 2 关！"
+    }
+  ],
+  "economy_and_split": {
+    "level_pacing": [
+      {
+        "range": "Lv 1 – 5（钻缝手感 + 星钉消耗与刷新星启蒙期）",
+        "goal": "3 秒学会拉线瞄准、借星钉暴击与击中刷新星补盘",
+        "new_twist": "清晰折返虚线、大缝隙砖阵、每关 1 颗高显眼刷新星",
+        "target_clear_rate": "95% – 100%"
+      },
+      {
+        "range": "Lv 6 – 14（锚固果冻块、斜坡三角砖与限发下钻期）",
+        "goal": "引入 Holedown 式精巧关卡目标（清光底部核心音符砖/限回合下钻）与反弹三角砖",
+        "new_twist": "雷电共鸣钉（碰击横向清一行）、护甲冰砖（需暴击破壳）、双刷新星联动",
+        "target_clear_rate": "65% – 80%"
+      },
+      {
+        "range": "Lv 15 – 20（唱片大 Boss 砖阵 + Endless Jukebox 无尽冲分）",
+        "goal": "25→45 颗千珠瀑布音浪狂欢 + 无尽模式长尾冲分榜",
+        "new_twist": "多段可拆解唱机核心砖 + 黄金双倍连音槽",
+        "target_clear_rate": "40% – 55%（确定性扫掠物理无头模拟 20/20 关均证明存在高余量可胜角度序列）"
+      }
+    ],
+    "monetization_split": [
+      {
+        "channel_or_hook": "L0 / L1（CHIANGEL/games & itch.io）",
+        "trigger": "全 20 关 + 无尽冲分免费试玩，严检高速多球零穿墙与唱机音效爽感",
+        "guardrail": "纯离线 < 300 KB，10 款矩阵中包体最轻、上手最快选手",
+        "expected_impact": "零门槛大众街机爽感口碑担当"
+      },
+      {
+        "channel_or_hook": "L2 Poki & CrazyGames（主力发行）",
+        "trigger": "直击 Poki M015 补盘空白，以超精良视听升级经典 99 Balls 生态位",
+        "guardrail": "100% 离线零外链、支持一键召回残球与自动加速、铁律 #9 完备",
+        "expected_impact": "极高首局留存与跨年龄段通杀流量"
+      },
+      {
+        "channel_or_hook": "激励视频（高转化变现位）",
+        "trigger": "压底危机时‘音浪震飞最底两行砖’ / ‘本轮额外 +10 颗金珠’",
+        "guardrail": "全部 20 关 0 道具 100% 可通",
+        "expected_impact": "差一行就压底时的清底救命广告转化率极稳"
+      }
+    ],
+    "dev_cost_split": [
+      {
+        "module": "Worker A · src/core/ Swept-Circle 扫掠连续物理 + 消耗星钉/延迟防重叠补盘 + 20 关确定性求解校验",
+        "owner": "Codex (Chat Mode, ultra)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：多球卡死水平往复或补钉刷新在球内部。兜底：强制最小垂直反弹角防死循环、补钉延迟至无球重叠时弹出、扫掠碰撞按抵达时刻稳定编号裁决确保跨帧率结果一致。"
+      },
+      {
+        "module": "Worker B · 宝蓝果冻唱机 Canvas 渲染 + 折返瞄准虚线/果冻弹性形变 + Web Audio 五声音阶动态合奏 & Haptics",
+        "owner": "Codex (Chat Mode, max)",
+        "estimate": "约 35% AI Token",
+        "risk_and_mitigation": "风险：几十颗球同时撞击导致爆音或闪白刺眼。兜底：限流和弦合成器峰值 <= 0.45 + 柔和果冻缩放光晕替代全屏白闪。"
+      },
+      {
+        "module": "Worker C · 双端滑拉瞄准 + 尾球加速/召回按钮 + 铁律 #9 引导与 ? 规则书 + 独立四人群真机认证",
+        "owner": "Codex (Chat Mode, ultra) + Sub-Lead Gemini Neon",
+        "estimate": "约 30% AI Token",
+        "risk_and_mitigation": "严守 28/28 >= 8.5 门禁，桌面与手机双端瞄准丝滑跟手。"
+      }
+    ]
+  },
+  "greenlight_questions": [
+    "是否批准 C020《果冻唱机：千珠补钉 (Jelly Jukebox)》锁定 10 款旗舰矩阵的第 10 席？",
+    "若你想把其中任意 1 席换成《Pixel Flow》黑边高密像素车阵或 C021 六角叠片，也可直接点名替换！"
+  ]
+}
