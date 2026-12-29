@@ -1,7 +1,38 @@
+import { coast, heavens, windmill } from './landmarks'
+
 type Context = CanvasRenderingContext2D
 type Paint = string | CanvasGradient
 
 const horizon = 392
+const weather = [
+  undefined,
+  undefined,
+  {
+    sky: ['#09b5ce', '#49e4e0', '#b0fadb', '#fcffd3'],
+    mist: ['#32b5b0', '#7cdcc2', '#c2f4cd'],
+    sea: ['#91f8d6', '#31dac2', '#08b8bc', '#15c8b7', '#60edbc', '#eeffc5'],
+    tint: '#ccffdc38',
+  },
+  {
+    sky: ['#9771fe', '#f89feb', '#ffbfef', '#fff4d0'],
+    mist: ['#af76d5', '#eaa9de', '#ffd6df'],
+    sea: ['#ffebcd', '#ffb8ce', '#ed84c6', '#cb8cec', '#8edcee', '#fff2df'],
+    tint: '#ffacdf5e',
+  },
+  {
+    sky: ['#ba57af', '#fc686f', '#ff9953', '#ffe78d'],
+    mist: ['#a35282', '#db6380', '#ff9579'],
+    sea: ['#ffdf92', '#ff976e', '#e46476', '#a560ab', '#7b99cb', '#f9c693'],
+    tint: '#ff706ca1',
+  },
+  {
+    sky: ['#2d288e', '#414fd8', '#808cfe', '#ffbbfc'],
+    mist: ['#5442af', '#8269d6', '#c698ed'],
+    sea: ['#d3bcff', '#907cfc', '#4b50c8', '#2a83de', '#40cedc', '#a1fff2'],
+    tint: '#9575f7bc',
+  },
+]
+type Weather = typeof weather[number]
 
 function shade(gradient: CanvasGradient, ...colors: string[]): CanvasGradient {
   colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color))
@@ -26,7 +57,7 @@ function oval(ctx: Context, x: number, y: number, rx: number, ry: number, paint:
 
 // The outline connects the lobes. Soft, overlapping pools of light give them
 // volume without drawing hard seams between adjacent puffs.
-function cloud(ctx: Context, x: number, y: number, sx: number, sy: number, alpha = 1): void {
+function cloud(ctx: Context, x: number, y: number, sx: number, sy: number, alpha = 1, tint?: string): void {
   ctx.save()
   ctx.translate(x, y)
   ctx.scale(sx, sy)
@@ -67,6 +98,10 @@ function cloud(ctx: Context, x: number, y: number, sx: number, sy: number, alpha
   }
   ctx.fillStyle = vertical(ctx, -23, 0, '#b8daf100', '#bdddefe0')
   ctx.fillRect(-96, -23, 176, 26)
+  if (tint) {
+    ctx.fillStyle = vertical(ctx, -58, 0, '#fff8d800', tint, tint)
+    ctx.fillRect(-96, -64, 176, 68)
+  }
   ctx.restore()
 }
 
@@ -94,8 +129,8 @@ function sky(ctx: Context, left: number, right: number): void {
   cloud(ctx, 421, 344, -2.8, 0.88, 0.62)
 }
 
-function headlands(ctx: Context): void {
-  const haze = vertical(ctx, 273, 394, '#71c7e9', '#8bdaee', '#b6edee')
+function headlands(ctx: Context, air?: Weather): void {
+  const haze = vertical(ctx, 273, 394, ...(air?.mist ?? ['#71c7e9', '#8bdaee', '#b6edee']))
   shape(
     ctx,
     'M-1500 393V260 Q-443 372 -318 346 C-300 347 -293 321 -265 323 ' +
@@ -107,7 +142,7 @@ function headlands(ctx: Context): void {
     ctx,
     'M-211 392 C-150 375 -161 345 -124 345 C-107 345 -99 361 -85 359 ' +
       'C-49 352 -70 323 -20 332 Q3 335 54 393Z',
-    vertical(ctx, 323, 396, '#66c4e9', '#94dfed'),
+    vertical(ctx, 323, 396, ...(air?.mist ?? ['#66c4e9', '#94dfed'])),
   )
   shape(
     ctx,
@@ -119,7 +154,7 @@ function headlands(ctx: Context): void {
   shape(
     ctx,
     'M444 393 Q488 389 511 364 C548 318 575 354 590 344 ' + 'Q635 310 670 353 Q691 374 775 392Z',
-    vertical(ctx, 326, 396, '#5ec3e7', '#98e2eb'),
+    vertical(ctx, 326, 396, ...(air?.mist ?? ['#5ec3e7', '#98e2eb'])),
   )
   const light = vertical(ctx, 289, 390, '#e6fff95c', '#c4ffff00')
   shape(
@@ -132,14 +167,11 @@ function headlands(ctx: Context): void {
   )
 }
 
-function lagoon(ctx: Context, left: number, right: number): void {
+function lagoon(ctx: Context, left: number, right: number, air?: Weather): void {
   const water = ctx.createLinearGradient(0, horizon, 0, 720)
-  water.addColorStop(0, '#76d7f4')
-  water.addColorStop(0.07, '#35bdf1')
-  water.addColorStop(0.29, '#13b6e8')
-  water.addColorStop(0.54, '#1cd6dc')
-  water.addColorStop(0.79, '#74efe0')
-  water.addColorStop(1, '#cef8d9')
+  const sea = air?.sea ?? ['#76d7f4', '#35bdf1', '#13b6e8', '#1cd6dc', '#74efe0', '#cef8d9']
+  const stops = [0, 0.07, 0.29, 0.54, 0.79, 1]
+  sea.forEach((color, i) => water.addColorStop(stops[i], color))
   ctx.fillStyle = water
   ctx.fillRect(left, horizon, right - left, 720 - horizon)
   ctx.fillStyle = '#f4ffff95'
@@ -154,10 +186,11 @@ function lagoon(ctx: Context, left: number, right: number): void {
 
   // Flatten the island reflections into broken bands, then scatter glints in
   // world space, so changing the viewport never reshuffles the water.
-  for (const [x, y, width] of [
+  const reflections = air ? [] : [
     [-408, 439, 299],
     [824, 427, 267],
-  ]) {
+  ]
+  for (const [x, y, width] of reflections) {
     oval(ctx, x, y + 8, width, 23, vertical(ctx, y, y + 32, '#078eac63', '#09aeba00'))
     oval(
       ctx,
@@ -422,12 +455,82 @@ function eastIsland(ctx: Context): void {
   ctx.restore()
 }
 
-/** Paint a static background in the caller's 720-high world coordinates. */
-export function drawBay(ctx: CanvasRenderingContext2D, left: number, right: number): void {
+// Pull the skyline up on narrow screens. The same headlands peek above
+// the ridge on phones, with the two landmarks clear of the central HUD.
+function panorama(ctx: Context, left: number, right: number, pad: number, chapter: number, air: NonNullable<Weather>) {
+  const zoom = Math.max(0.46, Math.min(1, (right - left - 320) / 840))
+  // The HUD descends into the scene by 65% of the vertical letterbox.
+  // Follow it partway, leaving the rainbow and stars high in the sky.
+  const offset = pad * 0.54
+  const top = -offset / zoom
+  const bottom = (720 + pad - offset) / zoom
+  ctx.translate(200, offset)
+  ctx.scale(zoom, zoom)
+  ctx.translate(-200, 0)
+  left = 200 + (left - 200) / zoom
+  right = 200 + (right - 200) / zoom
+  const span = Math.min(512, (right - left) * 0.397)
+  const west = 200 - span, east = 200 + span
+  ctx.fillStyle = vertical(ctx, top, horizon, ...air.sky)
+  ctx.fillRect(left, top, right - left, horizon - top + 1)
+  heavens(ctx, chapter, west, east, left, right, top)
+  const opacity = chapter === 5 ? 0.44 : 0.9
+  cloud(ctx, west - 121, 121, 1.32, 1.25, opacity, air.tint)
+  cloud(ctx, west + 193, 155, -0.8, 0.81, opacity * 0.83, air.tint)
+  cloud(ctx, east - 173, 102, 1.28, 0.64, opacity * 0.74, air.tint)
+  cloud(ctx, east + 173, 172, -1.59, 1.46, opacity, air.tint)
+  cloud(ctx, west + 72, 315, 2.9, 1.38, opacity * 0.8, air.tint)
+  cloud(ctx, east - 104, 331, -3.8, 1.1, opacity * 0.8, air.tint)
+  headlands(ctx, air)
   ctx.save()
+  ctx.translate(0, horizon)
+  ctx.scale(1, (bottom - horizon) / (720 - horizon))
+  ctx.translate(0, -horizon)
+  lagoon(ctx, left, right, air)
+  ctx.restore()
+  if (chapter === 2) {
+    ctx.save()
+    ctx.translate(west + 436, 0)
+    oval(ctx, -394, 440, 288, 14, '#008b9573')
+    oval(ctx, -394, 440, 239, 7, '#8cffee90')
+    westIsland(ctx)
+    ctx.restore()
+    ctx.save()
+    ctx.translate(east - 718, 0)
+    oval(ctx, 814, 430, 260, 12, '#008b9552')
+    oval(ctx, 814, 430, 228, 7, '#66ffdb8f')
+    eastIsland(ctx)
+    ctx.restore()
+    windmill(ctx, west, 284, 1 - Math.min(0.21, pad * 0.0025), 0.65)
+    windmill(ctx, east, 313, 0.69, 0.43)
+    thicket(ctx, west - 26, 286, 0.66)
+    thicket(ctx, west + 28, 286, 0.43)
+    thicket(ctx, east - 10, 316, 0.53)
+  } else {
+    coast(ctx, chapter, west, east)
+  }
+  ctx.fillStyle = vertical(ctx, 220, 460, '#fff9ce00', air.mist[2] + '25', '#ffffff00')
+  ctx.fillRect(left, 220, right - left, 240)
+}
+
+/** Paint a static background in the caller's 720-high world coordinates. */
+export function drawBay(ctx: Context, left: number, right: number, chapter = 1): void {
+  drawPaddedBay(ctx, left, right, 0, chapter)
+}
+
+export function drawPaddedBay(ctx: Context, left: number, right: number, pad: number, chapter: number): void {
+  ctx.save()
+  const air = weather[chapter]
+  ctx.translate(0, -pad)
+  if (!air) ctx.scale(1, 1 + pad / 720)
   const frame = new Path2D()
-  frame.rect(left, 0, right - left, 720)
+  frame.rect(left, 0, right - left, air ? 720 + pad : 720)
   ctx.clip(frame)
+  if (air) {
+    panorama(ctx, left, right, pad, chapter, air)
+    ctx.restore()
+    return
+  }
   sky(ctx, left, right)
   headlands(ctx)
   lagoon(ctx, left, right)

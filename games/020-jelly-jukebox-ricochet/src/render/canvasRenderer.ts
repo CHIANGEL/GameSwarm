@@ -1,7 +1,7 @@
 import type { CoreState, Impact, Point } from '../core/types'
-import { LINE } from '../core/levels'
+import { LINE, CHAPTERS, isObjective } from '../core/levels'
 import { preview } from '../core/physics'
-import { GOLD_THRESHOLD, remaining, turnsLeft } from '../core/simulation'
+import { forecast, GOLD_THRESHOLD, remaining, turnsLeft } from '../core/simulation'
 import { type Ctx, brown, cream, disc, glint, gold, grad, label, navy, path, rect, sprite } from './draw'
 import { backdrop, cabinet, cannon } from './cabinet'
 import { clearSprites, drawBall, drawBrick, drawPeg } from './pieces'
@@ -34,6 +34,8 @@ export class CanvasRenderer {
   private y = 0
   scale = 1
   private time = 0
+  private chapter = 0
+  private prediction?: { moves: number; angle: number; after: CoreState }
   private juice = new Juice()
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -54,10 +56,10 @@ export class CanvasRenderer {
     this.c.lineJoin = this.c.lineCap = 'round'
     clearSprites()
     this.field = sprite(this.w, this.h, ratio, (c) => {
-      backdrop(c, this.w, this.h, this.scale)
+      backdrop(c, this.w, this.h, this.scale, this.chapter)
       c.translate(this.x, this.y)
       c.scale(this.scale, this.scale)
-      cabinet(c)
+      cabinet(c, this.chapter)
     })
   }
 
@@ -69,6 +71,7 @@ export class CanvasRenderer {
   }
   reset() {
     this.juice = new Juice()
+    this.prediction = undefined
   }
   impact(e: Impact) {
     this.juice.impact(e)
@@ -77,6 +80,10 @@ export class CanvasRenderer {
   render(s: CoreState, dt: number, options: Options) {
     const c = this.c,
       { guide, dragging, angle, muted } = options
+    if (this.chapter !== s.chapter) {
+      this.chapter = s.chapter
+      this.resize()
+    }
     const j = this.juice
     this.time += dt
     const t = this.time
@@ -87,12 +94,14 @@ export class CanvasRenderer {
     const turns = turnsLeft(s)
     const count = turns === 1 ? '1 SHOT' : turns + ' SHOTS'
     const margin = (this.w - 756 * this.scale) / 2
+    const chapter = CHAPTERS[s.chapter].toUpperCase()
     if (margin >= 148) {
       const scale = Math.min(margin / 600, this.h / 1080)
       for (let i = 0; i < 2; i++) {
         c.save()
         c.translate(i ? this.w - margin / 2 : margin / 2, this.h / 2)
         c.scale(scale, scale)
+        if (!i) label(c, chapter, 0, -6, 32, gold, navy, 6)
         const title = i ? (s.endless ? 'HIGH SCORE' : 'BEST COMBO') : goal
         label(c, title, 0, 46, 35, '#a3ebff', navy, 7)
         label(
@@ -123,7 +132,9 @@ export class CanvasRenderer {
     } else if (this.y > 38) {
       label(
         c,
-        s.endless ? 'ENDLESS   •   BEST  ' + options.best : 'WAVE  ' + s.level + '   /   20',
+        s.endless
+          ? 'ENDLESS   •   BEST  ' + options.best
+          : chapter + '   •   ' + s.level + ' / ' + s.maxLevels,
         this.w / 2,
         this.h - this.y / 2,
         Math.min(18, this.y * 0.42),
@@ -162,18 +173,23 @@ export class CanvasRenderer {
     c.translate(j.shake * Math.sin(t * 219), j.shake * Math.cos(t * 166))
     if (j.flash > 0)
       disc(c, 378, 840, (1 - j.flash) * 750, null, 'rgba(163,255,255,' + j.flash * 0.6 + ')', 6)
+    if (s.badge) {
+      const tint = s.badge === 'HARD' ? '#eb255d' : s.badge === 'BOSS' ? '#902eda' : '#058675'
+      rect(c, 104, 205, 100, 34, 14, tint, gold, 2.5)
+      label(c, s.badge, 154, 223, 25, cream, navy, 3, 88)
+    }
     const text =
       s.goal === 'clear' ? goal + '  •  ' + left + ' LEFT' : goal + '  •  ' + left + ' LEFT   /   ' + count
     label(
       c,
       s.status === 'won' ? 'WAVE CLEAR!' : text,
-      378,
+      s.badge ? 430 : 378,
       223,
       25,
       turns <= 1 ? '#ff9c99' : '#d2f6ff',
       navy,
       4,
-      462,
+      s.badge ? 422 : 462,
     )
     if (s.goal === 'clear') {
       c.setLineDash([10, 11])
@@ -194,7 +210,21 @@ export class CanvasRenderer {
     for (const p of s.pegs) drawPeg(c, p, t, j.stars[p.id] || 0)
     c.save()
     c.translate(0, -j.drop * j.drop * s.drop)
-    for (const k of s.bricks) if (k.hp) drawBrick(c, k, j.keys[k.id] || 0)
+    if (dragging && s.shots && (this.prediction?.angle !== angle || this.prediction.moves !== s.moves)) {
+      this.prediction = { moves: s.moves, angle, after: forecast(s, angle) }
+    }
+    const after = dragging && s.shots ? this.prediction?.after : undefined
+    let damage = 0
+    s.bricks.forEach((k, i) => {
+      if (!k.hp) return
+      const goal = isObjective(s, k)
+      drawBrick(c, k, j.keys[k.id] || 0, goal && s.locked)
+      if (after && goal && after.bricks[i].hp < k.hp) {
+        damage += k.hp - after.bricks[i].hp
+        rect(c, k.x - 37, k.y - 37, 74, 74, 12, null, '#52ff9b', 6)
+        rect(c, k.x - 34, k.y - 34, 68, 68, 10, null, cream, 2)
+      }
+    })
     c.restore()
     if (!s.firing && s.status === 'playing' && (dragging || !!guide || !s.moves))
       this.trajectory(s, angle, dragging, t)
@@ -202,6 +232,40 @@ export class CanvasRenderer {
     if (!s.firing && s.status === 'playing') {
       const a = (angle * Math.PI) / 180
       drawBall(c, 378 + Math.sin(a) * 132, 1212 - Math.cos(a) * 132, false)
+    }
+    if (!s.firing && s.status === 'playing' && s.shots && (!guide || dragging)) {
+      const degrees = Math.abs(angle) + '°' + (angle < 0 ? ' L' : angle > 0 ? ' R' : '')
+      const cue = s.locked
+        ? 'Hit a rainbow to unlock'
+        : remaining(s).some((k) => k.plate)
+          ? 'Bank past the silver plate'
+          : 'Drag to preview target hits'
+      const feedback = damage
+        ? 'Target hit   −' + damage
+        : s.locked && !after?.locked
+          ? 'Unlock!'
+          : after && after.bolts > s.bolts
+            ? 'Lightning!'
+            : after && after.refreshes > s.refreshes
+              ? 'Recharge!'
+              : after && after.blocked > s.blocked
+                ? 'Guarded!'
+                : after && after.combo
+                  ? 'Clear a lane'
+                  : 'No hits'
+      const tint = damage ? '#6effac' : gold
+      rect(c, 157, 1012, 442, 50, 24, '#102358ec', tint, 2)
+      label(
+        c,
+        dragging ? degrees + '   •   ' + feedback : cue,
+        378,
+        1039,
+        30,
+        dragging ? tint : cream,
+        navy,
+        3,
+        410,
+      )
     }
     if (s.firing) {
       label(c, s.combo > 1 ? s.combo + ' HIT COMBO' : 'ON AIR', 378, 1038, 38, cream, navy, 8, 299)

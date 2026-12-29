@@ -74,7 +74,14 @@ function guide(c: C, sim: GameSimulation, time: number, dragging: boolean) {
   c.strokeStyle = '#fffce4'
   c.stroke()
   c.setLineDash([])
-  const spread = sim.route === 'amber' ? 54 : sim.route === 'medium' ? 44 : 29
+  const spread =
+    sim.map.split && (sim.route === 'amber' || sim.route === 'second')
+      ? 34
+      : sim.route === 'amber'
+        ? 54
+        : sim.route === 'medium'
+          ? 44
+          : 29
   const x = sim.route === 'egg' ? origin.x : sim.map.sources[sim.route].x
   const y = sim.route === 'egg' ? 141 : origin.y
   const g = c.createRadialGradient(x, y, spread * 0.55, x, y, spread + 25)
@@ -88,6 +95,48 @@ function guide(c: C, sim: GameSimulation, time: number, dragging: boolean) {
     glow(c, at.x, at.y, 24, '#ffff93', '#ffac2700')
     arc(c, at.x, at.y, 10, 3, '#fffeec')
     hand(c, at)
+  }
+  c.restore()
+}
+
+function pinwheel(c: C, p: Circle, teal: boolean, left: number, time: number) {
+  const { x, y, r } = p
+  const edge = left ? (teal ? '#066688' : '#b14516') : '#217343'
+  c.save()
+  c.translate(x, y)
+  c.lineJoin = 'round'
+  oval(c, 2, 4, r, r, '#7b3e2442')
+  oval(c, 0, 0, r, r, left ? (teal ? '#037ca7' : '#ee8329') : '#3ece72')
+  arc(c, 0, 0, r + 1, 2.6, '#fffbcd')
+  c.save()
+  c.rotate(time * (left ? 1.6 : 3.7))
+  for (let i = 0; i < 5; i++) {
+    c.rotate(TAU / 5)
+    c.beginPath()
+    c.moveTo(0, 0)
+    c.quadraticCurveTo(-r * 0.55, -r * 0.52, 0, -r * 0.95)
+    c.lineTo(r * 0.52, -r * 0.45)
+    c.closePath()
+    c.fillStyle = left ? (teal ? '#72ffff' : '#ffed46') : '#a4ff92'
+    c.fill()
+    c.strokeStyle = edge
+    c.lineWidth = 1
+    c.stroke()
+    fill(c, 'M0 0 L0 -20 Q-9 -14 0 0', '#fff9')
+  }
+  c.restore()
+  oval(c, 0, 0, 11, 11, '#fffbd9')
+  arc(c, 0, 0, 11, 1.5, edge)
+  if (left) label(c, String(left), 0, 1, 15, edge, '#fffbd9')
+  else {
+    c.beginPath()
+    c.moveTo(-5, 0)
+    c.lineTo(-1, 5)
+    c.lineTo(6, -5)
+    c.strokeStyle = edge
+    c.lineWidth = 3.5
+    c.lineCap = 'round'
+    c.stroke()
   }
   c.restore()
 }
@@ -128,6 +177,7 @@ function pit(c: C, p: Circle, danger: boolean, time: number) {
 }
 
 export class CanvasRenderer {
+  private chapter = 1
   private c: C
   private bg!: HTMLCanvasElement
   private grooves = new Grooves()
@@ -162,7 +212,7 @@ export class CanvasRenderer {
     const bg = layer(w * d, h * d)
     this.bg = bg.canvas
     bg.setTransform(d * s, 0, 0, d * s, this.x0 * d, this.y0 * d)
-    backdrop(bg, -this.x0 / s, 400 + this.x0 / s, this.y0 / s)
+    backdrop(bg, -this.x0 / s, 400 + this.x0 / s, this.y0 / s, this.chapter)
     const style = document.documentElement.style
     style.setProperty('--scene', s.toString())
     style.setProperty('--pad', this.y0 + 'px')
@@ -325,6 +375,10 @@ export class CanvasRenderer {
   }
 
   render(sim: GameSimulation, dt: number, showGuide: boolean, pointer: Point | null) {
+    if (this.chapter !== sim.map.chapter) {
+      this.chapter = sim.map.chapter
+      this.resize()
+    }
     const c = this.c,
       d = this.dpr,
       k = d * this.scale,
@@ -343,7 +397,23 @@ export class CanvasRenderer {
       if (sim.plugged) {
         gem(c, 'stone', m.plug.x, m.plug.y, 24)
         label(c, 'OK', m.plug.x, m.plug.y, 15, '#d8ff7a', '#28562d')
-      } else pit(c, m.plug, true, time)
+      } else {
+        const { x, y, r } = m.plug
+        pit(c, m.plug, true, time)
+        c.save()
+        c.setLineDash([6, 4])
+        c.lineDashOffset = -time * 20
+        arc(c, x, y, r + 3, 3.2, '#fff')
+        c.restore()
+        const stone = sim.balls.find((b) => b.kind === 'stone' && !b.gone)
+        if (stone && !stone.awake) {
+          c.save()
+          c.translate((stone.x + x) / 2, (stone.y + y) / 2 + Math.sin(time * 4) * 2)
+          c.rotate(-Math.atan2(x - stone.x, y - stone.y))
+          fill(c, 'M-10 -6 L0 0 L10 -6 L10 1 L0 9 L-10 1Z', '#fffbdc', '#8a3c1c', 1.7)
+          c.restore()
+        }
+      }
     }
     for (const [i, p] of m.rocks.entries()) {
       oval(c, p.x + 5, p.y + 9, p.r, p.r * 0.92, '#7d2b1765', i % 2 ? 0.13 : -0.6)
@@ -363,7 +433,8 @@ export class CanvasRenderer {
       spark(c, x + Math.sin(time * 2) * r, y + Math.cos(time * 2) * r, 9)
       label(c, '×2', x, y, 18)
     }
-    if (m.gate && s.size === 1) {
+    for (const [i, p] of m.mills.entries()) pinwheel(c, p, p.teal, sim.charge[i], time)
+    if (m.gate && !sim.gateOpen) {
       const p = m.sources.egg
       const w = m.eggs * 24
       fill(
@@ -375,12 +446,9 @@ export class CanvasRenderer {
       )
       c.save()
       c.translate(p.x, 167)
-      c.rotate(time * 1.6)
-      for (let i = 0; i < 4; i++) {
-        c.rotate(Math.PI / 2)
-        fill(c, 'M0 0 L-7 -21 L3 -23 L5 -8Z', '#fa6152', '#9c251a', 1.5)
-      }
-      oval(c, 0, 0, 6, 6, '#ffdc57')
+      fill(c, 'M-6 0 v-5 a6 6 0 0 1 12 0 v5 h-3 v-5 a3 3 0 0 0 -6 0 v5 Z', '#fffce1', '#913d12', 2)
+      fill(c, 'M-10 -3 h20 v14 h-20Z', '#ff5b3e', '#993819', 1.6)
+      oval(c, 0, 3, 2.8, 3, '#fffacc')
       c.restore()
     }
     this.gulp = Math.max(0, this.gulp - dt * 5)

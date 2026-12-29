@@ -1,3 +1,5 @@
+import type { SaveDebug } from '../../../../shared/save-sdk'
+import type { Progress } from '../progress'
 import type { HapticEvent } from '../audio/haptics'
 import type { CoreState, InteractiveTarget, Point } from '../core/types'
 
@@ -39,6 +41,7 @@ export interface Telemetry extends FeedbackState {
 
 export interface GameDebugBridge {
   version: string
+  save: SaveDebug<Progress>
   getState: () => Readonly<DebugState>
   getInteractiveTargets: () => InteractiveTarget[]
   loadLevel: (level: number) => void

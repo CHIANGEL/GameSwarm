@@ -1,4 +1,4 @@
-import { drawBay } from './bay'
+import { drawPaddedBay } from './bay'
 import { type C, colors, down, fill, layer, oval, randomizer } from './art'
 import type { Terrain } from '../core/terrain'
 
@@ -24,29 +24,61 @@ function dust(c: C) {
   return grain
 }
 
-function strata(c: C) {
+// Light/dark pairs for the wide beds, ochre, seams, highlights and beach.
+// Keep the excavated wall and playable surface at the same contrast by night.
+const sand = [
+  undefined,
+  undefined,
+  {
+    bed: ['#ffdc71', '#fac04e'], ochre: ['#f6b44c', '#df8941'],
+    seam: ['#ce7845', '#ba613c'], light: ['#fff2ae', '#ffe487'],
+    rim: ['#f5ff94', '#fff7bb', '#ffc656'], beach: ['#ffe896', '#ffdf7c', '#ffc762', '#fff2ad'],
+    shade: '#78462680',
+  },
+  {
+    bed: ['#ffcf91', '#ffae69'], ochre: ['#ff9969', '#ed735c'],
+    seam: ['#dd5d67', '#c44d62'], light: ['#fff0be', '#ffdb99'],
+    rim: ['#ffcea2', '#fff4ce', '#ff9a6c'], beach: ['#ffdb9c', '#ffd788', '#ffad73', '#ffe2ac'],
+    shade: '#ac32688c',
+  },
+  {
+    bed: ['#ffc457', '#ff9e3d'], ochre: ['#f8843d', '#e65b30'],
+    seam: ['#ba473c', '#a63640'], light: ['#ffdf7d', '#ffbf50'],
+    rim: ['#ff925c', '#fff2a4', '#ffaf32'], beach: ['#ffbf65', '#ffda80', '#fa8c47', '#ffbd62'],
+    shade: '#771957a1',
+  },
+  {
+    bed: ['#ffda94', '#ffba68'], ochre: ['#ee9967', '#d77961'],
+    seam: ['#b85e68', '#985078'], light: ['#ffefc9', '#ffde97'],
+    rim: ['#b8e6ff', '#fff5cf', '#ffa872'], beach: ['#ffcb90', '#ffdc9a', '#f8ad72', '#ef9f92'],
+    shade: '#542593a1',
+  },
+]
+
+function strata(c: C, palette: typeof sand[number]) {
   const rand = randomizer(24)
   c.save()
   c.clip(fill(c, ridge, down(c, 156, 658, '#ffe28a', '#ffc75e', '#f4ad47', '#ea9743', '#d77e37')))
-  const rows: [number, number, string, string][] = [
-    [171, 64, '#ffc35c', '#f4af47'],
-    [228, 24, '#ef9950', '#de7643'],
-    [246, 32, '#dc6743', '#d55b3a'],
-    [279, 54, '#ffb751', '#fabb61'],
-    [318, 16, '#ffd883', '#ffcb77'],
-    [333, 54, '#fcb853', '#ea9946'],
-    [381, 36, '#ed9249', '#d9763c'],
-    [407, 16, '#d66442', '#c25a37'],
-    [426, 37, '#e98149', '#ee8c4a'],
-    [456, 55, '#ffb54e', '#f6ab50'],
-    [495, 14, '#ffd076', '#ffca72'],
-    [510, 35, '#f7a644', '#e69136'],
-    [538, 20, '#ea8240', '#db7138'],
-    [556, 32, '#cf5c3a', '#d56137'],
-    [587, 77, '#f29e3f', '#d47738'],
+  type Bed = 'bed' | 'ochre' | 'seam' | 'light'
+  const rows: [number, number, Bed, string, string][] = [
+    [171, 64, 'bed', '#ffc35c', '#f4af47'],
+    [228, 24, 'ochre', '#ef9950', '#de7643'],
+    [246, 32, 'seam', '#dc6743', '#d55b3a'],
+    [279, 54, 'bed', '#ffb751', '#fabb61'],
+    [318, 16, 'light', '#ffd883', '#ffcb77'],
+    [333, 54, 'bed', '#fcb853', '#ea9946'],
+    [381, 36, 'ochre', '#ed9249', '#d9763c'],
+    [407, 16, 'seam', '#d66442', '#c25a37'],
+    [426, 37, 'ochre', '#e98149', '#ee8c4a'],
+    [456, 55, 'bed', '#ffb54e', '#f6ab50'],
+    [495, 14, 'light', '#ffd076', '#ffca72'],
+    [510, 35, 'bed', '#f7a644', '#e69136'],
+    [538, 20, 'ochre', '#ea8240', '#db7138'],
+    [556, 32, 'seam', '#cf5c3a', '#d56137'],
+    [587, 77, 'ochre', '#f29e3f', '#d47738'],
   ]
   let i = 0
-  for (const [y, h, top, bottom] of rows) {
+  for (const [y, h, bed, top, bottom] of rows) {
     const p = new Path2D()
     const phase = ++i * 0.9
     for (let x = -90; x < 510; x += 4) {
@@ -61,25 +93,25 @@ function strata(c: C) {
     p.lineTo(510, 665)
     p.lineTo(-90, 665)
     p.closePath()
-    fill(c, p, down(c, y, y + h, top, bottom))
+    fill(c, p, down(c, y, y + h, ...(palette?.[bed] ?? [top, bottom])))
   }
   fill(
     c,
     ridge,
     colors(
       c.createLinearGradient(-75, 0, 475, 0),
-      '#80341799',
+      palette?.shade ?? '#80341799',
       '#ffe18d26',
       '#ffec991c',
       '#ffcf5d26',
-      '#8526046c',
+      palette?.shade ?? '#8526046c',
     ),
   )
   // The sunlit, gently crumbling lip of the cliff.
   fill(
     c,
     'M-70 139 H480 V182 Q418 158 341 172 C271 185 239 159 176 174 S59 157 -70 178Z',
-    down(c, 152, 183, '#ffde79', '#ffefac', '#f6ad48'),
+    down(c, 152, 183, ...(palette?.rim ?? ['#ffde79', '#ffefac', '#f6ad48'])),
   )
   fill(
     c,
@@ -115,19 +147,16 @@ function strata(c: C) {
   c.restore()
 }
 
-export function backdrop(c: C, left: number, right: number, pad: number) {
-  c.save()
-  c.translate(0, -pad)
-  c.scale(1, 1 + pad / 720)
-  drawBay(c, left, right)
-  c.restore()
+export function backdrop(c: C, left: number, right: number, pad: number, chapter = 1) {
+  const palette = sand[chapter]
+  drawPaddedBay(c, left, right, pad, chapter)
   c.save()
   c.shadowColor = '#4e451850'
   c.shadowOffsetY = 8
   c.shadowBlur = 12
   fill(c, ridge, '#b06a34', '#ffeb9b', 2)
   c.restore()
-  strata(c)
+  strata(c, palette)
   const ground = new Path2D()
   for (let x = left - 10; x < right + 30; x += 8)
     ground.lineTo(
@@ -137,7 +166,8 @@ export function backdrop(c: C, left: number, right: number, pad: number) {
   ground.lineTo(right + 40, 760 + pad)
   ground.lineTo(left - 30, 760 + pad)
   c.save()
-  c.clip(fill(c, ground, down(c, 624, 738 + pad, '#ffd47b', '#ffda83', '#ffbf59', '#ffe598')))
+  const beach = palette?.beach ?? ['#ffd47b', '#ffda83', '#ffbf59', '#ffe598']
+  c.clip(fill(c, ground, down(c, 624, 738 + pad, ...beach)))
   const rand = randomizer(156)
   for (let i = 0; i < 22; i++) {
     const x = rand() * (right - left) + left

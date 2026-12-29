@@ -153,7 +153,7 @@ export function camp(c: Ctx) {
 export function fire(c: Ctx, t: number, theme: number) {
   const { glow, grad, path, oval } = paint(c)
   const pulse = Math.sin(t * 8.2) + Math.sin(t * 12.3) * 0.37
-  const r = (theme === 3 ? 118 : 68) + pulse * 4
+  const r = (theme === 4 ? 118 : theme === 3 ? 91 : 68) + pulse * 4
   oval(75, 368, r, r, glow(75, 368, r, '#ffdb44b3', '#ff841932', '#ff991000'))
   c.translate(75, 382)
   c.scale(1 - 0.035 * pulse, 1 + 0.061 * pulse)

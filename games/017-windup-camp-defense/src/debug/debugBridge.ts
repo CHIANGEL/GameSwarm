@@ -1,5 +1,6 @@
 import type { HapticEvent } from '../audio/haptics'
 import type { CoreState, InteractiveTarget } from '../core/types'
+import type { saveDebug } from '../progress'
 
 export interface AudioLogEntry {
   timeMs: number
@@ -11,6 +12,7 @@ export interface AudioLogEntry {
 }
 
 export interface GameDebugBridge {
+  save: ReturnType<typeof saveDebug>
   version: string
   getState: () => Readonly<CoreState>
   getInteractiveTargets: () => InteractiveTarget[]

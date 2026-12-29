@@ -1,3 +1,6 @@
+import { chapter, LEVELS, mission, counter, dieNames, starsEarned } from '../core/campaign'
+import { packSize, countersWave, recap } from '../core/simulation'
+import { dieColors } from './toys'
 import {
   type C,
   at,
@@ -45,8 +48,31 @@ function controls(c: C, v: View, ratio: number) {
   for (let i = 0; i < 3; i++) heart(c, 236 + 44 * i, 52, i < s.hearts)
   coin(c, 379, 50, 19)
   label(c, String(s.coins), 428, 52, 32, cream, ink, 5, 52)
-  wooden(c, 26, 92, 119, 42, 14, true)
-  label(c, s.level > 20 ? 'NIGHT ' + (s.level - 20) : 'LV ' + s.level, 85, 114, 27, '#703211', ink, 0, 99)
+  const route = mission(s.level)
+  wooden(c, 23, 94, 186, 53, 17, true)
+  path(c, [37, 108, 48, 104, 59, 110, 70, 106, 70, 132, 59, 137, 48, 132, 37, 136], '#92cc40', ink, 3, true)
+  path(c, [48, 105, 48, 132, 59, 136, 59, 110], '#ffec9f', ink, 2, true)
+  label(
+    c,
+    s.level > LEVELS ? 'NIGHT ' + (s.level - LEVELS) : 'MAP   LV ' + s.level,
+    139,
+    122,
+    27,
+    '#703211',
+    ink,
+    0,
+    116,
+  )
+  if (route.tag !== 'CAMP') {
+    const shades =
+      route.tag === 'HARD'
+        ? ['#ffb038', '#e92d1d']
+        : route.tag === 'BONUS'
+          ? ['#95de2d', '#258a36']
+          : ['#e583fa', '#732599']
+    box(c, 217, 98, 115, 45, 14, grad(c, 98, 142, ...shades), ink, 4)
+    label(c, route.tag, 274, 122, 29, '#fffaca', ink, 4, 100)
+  }
   for (const x of [704, 623, 542]) roundButton(c, x, 51, 34)
   label(c, '?', 704, 53, 48, ink, ink, 0)
   path(c, [606, 46, 614, 46, 624, 37, 624, 65, 614, 57, 606, 57], ink, ink, 2, true)
@@ -76,10 +102,19 @@ function controls(c: C, v: View, ratio: number) {
       rush: 'Fast bugs',
       armor: 'Armored bugs',
       spit: 'Bubble spitters',
-      boss: 'Armor boss',
+      split: 'Split bugs',
+      mini: 'Minis',
+      boss: s.level >= 10 ? 'Piercing king' : 'King bug',
     }[s.upcoming]
     wooden(c, 26, 564, 230, 51, 17)
     label(c, name, 140, 591, 29, cream, ink, 4, 204)
+    if (s.level >= 3) {
+      const match = counter(s),
+        ready = countersWave(v.sim)
+      const colors = dieColors[match]
+      box(c, 265, 564, 219, 51, 16, grad(c, 565, 610, colors[1], colors[2]), ink, 4)
+      label(c, dieNames[match] + (ready ? ' ON!' : ' bonus'), 375, 591, 29, cream, ink, 4, 197)
+    }
   } else if (s.status === 'battle') {
     wooden(c, 26, 560, 228, 54, 17)
     box(c, 39, 578, 202, 20, 10, '#4c2617')
@@ -87,14 +122,14 @@ function controls(c: C, v: View, ratio: number) {
       c,
       40,
       578,
-      Math.max(6, (200 * (s.spawned - s.enemies.length)) / s.count),
+      Math.max(6, (200 * (s.spawned + s.children - s.enemies.length)) / (s.count + s.children)),
       19,
       9,
       grad(c, 578, 597, '#dafe3a', '#4cb927'),
       '#43661a',
       1.5,
     )
-    label(c, s.spawned - s.enemies.length + ' / ' + s.count, 140, 588, 26)
+    label(c, s.spawned + s.children - s.enemies.length + ' / ' + (s.count + s.children), 140, 588, 26)
     if (s.combo > 1) label(c, '×' + s.combo + ' COMBO', 625, 577, 40, '#fff13d', '#6d230d', 7)
   }
 }
@@ -196,16 +231,16 @@ export class CanvasRenderer {
     this.shake = 0
     this.recoil = {}
   }
-  burst(p: Point, merge = false) {
+  burst(p: Point, merge = false, counter = false) {
     spray(this.board, p, merge ? 42 : 16, ['#fff75e', '#fffadb', '#ffb011'], merge ? 22 : 12)
-    if (merge)
+    if (merge || counter)
       this.board.push({
         ...p,
         dx: -0.09,
         dy: 0,
         duration: 1,
         age: 0,
-        text: 'UPGRADE!',
+        text: counter ? 'COUNTER!' : 'UPGRADE!',
         size: 32,
         color: '#fff544',
       })
@@ -272,7 +307,8 @@ export class CanvasRenderer {
     c.translate(-378, 0)
     c.save()
     c.translate(Math.sin(75 * t) * this.shake * 6, Math.cos(t * 69) * this.shake * 5)
-    field(c, s.level > 20 ? 3 : s.level >= 13 ? 2 : s.level >= 6 ? 1 : 0, t)
+    const theme = chapter(s.level)
+    field(c, theme, t)
     if (s.status === 'prep') {
       for (let k = 0; k < 7; k++) {
         const p = trail(0.299 + 0.088 * k + 0.006 * Math.sin(t * 2 + k))
@@ -283,6 +319,7 @@ export class CanvasRenderer {
           k === 3 ? s.upcoming : k % 2 === 0 || s.upcoming === 'boss' ? 'jelly' : s.upcoming,
           t + 0.51 * k,
           0,
+          theme,
         )
       }
     }
@@ -303,12 +340,12 @@ export class CanvasRenderer {
         const progress = 0.427 - (n - s.elapsedSec / v.sim.interval()) * 0.089
         if (progress < 0.07) continue
         const p = trail(progress)
-        slime(c, p.x, p.y, v.sim.incoming(n), t + n * 0.44, 0)
+        slime(c, p.x, p.y, v.sim.incoming(n), t + n * 0.44, 0, theme)
       }
     }
     for (const e of s.enemies) {
       const p = road(e.p)
-      if (e.kind === 'boss' && s.level >= 13) {
+      if (e.kind === 'boss' && s.level >= 10) {
         const target = bossStrikes.find((n) => n > e.p)
         if (target) {
           const progress = 1 - (target - e.p) / 0.23
@@ -322,7 +359,7 @@ export class CanvasRenderer {
           c.stroke()
         }
       }
-      slime(c, p.x, p.y, e.kind, t + e.id * 0.44, e.hit)
+      slime(c, p.x, p.y, e.kind, t + e.id * 0.44, e.hit, theme)
       if (e.hp < e.maxHp || e.kind === 'boss') {
         const y = p.y - (e.kind === 'boss' ? 90 : 58)
         box(c, p.x - 28, y, 56, 8, 4, '#611e23', ink, 2)
@@ -346,15 +383,27 @@ export class CanvasRenderer {
     if (s.status === 'won' || s.status === 'lost') {
       const won = s.status === 'won'
       const title = won ? (s.wave === 8 ? 'CAMP SAVED!' : 'WAVE CLEAR!') : 'CAMP OVERRUN!'
+      const slots = packSize(s.level, s.wave + 1).capacity - s.capacity
       const detail = won
         ? s.wave === 8
-          ? s.level === 20
+          ? s.level === LEVELS
             ? 'Endless watch unlocked'
-            : 'Next camp unlocked'
-          : s.capacity < 25
-            ? '+' + Math.min(2, 25 - s.capacity) + ' pack slots   •   +10 coins'
-            : '+10 coins   •   Pack full'
-        : 'Stack toys and link a speed die'
+            : s.level > LEVELS
+              ? 'Watch the next moon'
+              : 'Next camp unlocked'
+          : '+15 coins' +
+            (slots ? '   •   +' + slots + (slots === 1 ? ' pack slot' : ' pack slots') : '   •   Full pack')
+        : recap(v.sim)
+      if (won && s.wave === 8) {
+        for (let k=0; k<3; k++) {
+          const r = k===1 ? 48 : 39
+          const points = Array.from({length:10},(_,i) => {
+            const a=i*Math.PI/5, length= i%2 ? r*0.52 : r
+            return [378 + (k-1)*88 + Math.sin(a)*length, (k===1 ? 172 : 192)- Math.cos(a)*length]
+          }).flat()
+          path(c, points, k<starsEarned(s) ? grad(c,145,215,'#fff9a8','#ffcd24','#f4810b') : '#92705b',ink,6,true)
+        }
+      }
       wooden(c, 130, 236, 496, 149, 32)
       label(c, title, 378, 291, 55, won ? '#ffec48' : '#ff9264', ink, 8, 445)
       label(c, detail, 378, 347, 29, cream, ink, 4, 432)

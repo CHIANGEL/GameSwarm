@@ -70,15 +70,16 @@ try {
   }
 
   await page.goto(base)
+  await page.waitForFunction(() => !!window.__GAME_DEBUG__)
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('1000 18px Nunito')))
   if (!process.argv.includes('--layout-only')) {
-    for (let level = 1; level <= 20; level++) {
+    for (let level = 1; level <= 50; level++) {
       assert.equal((await state()).level, level)
-      for (let move = 0; move < 4; move++) {
+      for (let move = 0; move < 5; move++) {
         const { route } = await state()
         await drag()
-        if (move === 0 && (level === 1 || level === 17)) {
+        if (move === 0 && (level === 1 || level === 41)) {
           await tap('help')
           const before = await freeze()
           assert.ok(before[0].paused)
@@ -102,14 +103,63 @@ try {
       const result = await state()
       assert.equal(result.status, 'won', JSON.stringify(result))
       console.log(level, result.moves, 'digs', result.eggs, 'eggs', result.elapsedSec.toFixed(2) + 's')
-      if (level < 20) await tap('next')
+      if (level < 50) await tap('next')
     }
     await tap('next')
-    assert.equal(await page.locator('#map button:enabled').count(), 20)
+    for (let chapter = 5; chapter >= 1; chapter--) {
+      assert.equal(await page.locator('#map button:enabled').count(), 10)
+      assert.equal(await page.locator('#chapter-index').textContent(), 'Chapter ' + chapter + ' / 5')
+      if (chapter > 1) await tap('prev-page')
+    }
     console.log(await page.evaluate(() => window.__GAME_DEBUG__.getTelemetry()))
   }
 
-  // Check constrained screens with no web storage. Level 17 shows both
+  // Hydrate a finished 20-level save, open the actual map, then prove a
+  // reset beats the legacy keys even after another full page load.
+  await page.evaluate(() => {
+    localStorage.removeItem(window.__GAME_DEBUG__.save.meta().key)
+    const key = 'amber-bay-'
+    localStorage.setItem(key + 'level', '20')
+    localStorage.setItem(key + 'mute', '1')
+    localStorage.setItem(key + 'haptic', '0')
+    for (let i = 0; i < 20; i++) localStorage.setItem(key + 'stars-' + i, String((i % 3) + 1))
+  })
+  await page.reload()
+  await page.waitForFunction(() => !!window.__GAME_DEBUG__)
+  const readProgress = () => page.evaluate(() => window.__GAME_DEBUG__.save.get())
+  const legacy = await readProgress()
+  assert.equal((await state()).level, 20)
+  assert.equal(legacy.currentLevel, 20)
+  assert.equal(legacy.highestUnlockedLevel, 21)
+  assert.equal(legacy.soundEnabled, false)
+  assert.equal(legacy.hapticsEnabled, false)
+  assert.equal(legacy.stars, '123'.repeat(6) + '12' + '0'.repeat(30))
+  await tap('levels')
+  assert.equal(await page.locator('#chapter-stars').textContent(), '20 / 30')
+  await tap('next-page')
+  assert.equal(await page.locator('#map button:enabled').count(), 1)
+  await page.locator('#map [data-level="21"]').tap()
+  assert.equal((await state()).level, 21)
+  await tap('sound')
+  await tap('buzz')
+  await page.reload()
+  await page.waitForFunction(() => !!window.__GAME_DEBUG__)
+  assert.deepEqual(await readProgress(), {
+    ...legacy,
+    currentLevel: 21,
+    soundEnabled: true,
+    hapticsEnabled: true,
+  })
+  await page.evaluate(() => window.__GAME_DEBUG__.save.reset())
+  await page.reload()
+  await page.waitForFunction(() => !!window.__GAME_DEBUG__)
+  assert.equal((await state()).level, 1)
+  assert.equal((await readProgress()).stars, '0'.repeat(50))
+  assert.equal((await readProgress()).highestUnlockedLevel, 1)
+  assert.equal(await page.evaluate(() => localStorage.getItem('amber-bay-level')), '20')
+  console.log('Legacy level, stars and settings migrated. Level 21 playable, reset survived reload.')
+
+  // Check constrained screens with no web storage. Level 41 shows both
   // the full onboarding prompt and a live countdown alongside the HUD.
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
@@ -119,6 +169,7 @@ try {
     })
   })
   await page.reload()
+  await page.waitForFunction(() => !!window.__GAME_DEBUG__)
   await page.evaluate(() => document.fonts.ready)
   const sizes = [
     [390, 844],
@@ -134,7 +185,7 @@ try {
   ]
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
-    await page.evaluate(() => window.__GAME_DEBUG__.loadLevel(17))
+    await page.evaluate(() => window.__GAME_DEBUG__.loadLevel(41))
     await page.waitForFunction(() => innerWidth === document.documentElement.clientWidth)
     const conflicts = await page.evaluate(() => {
       const items = [

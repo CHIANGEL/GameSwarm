@@ -20,30 +20,47 @@ export function lesson(s: CoreState): Guide | undefined {
     if (s.moves === 2 && note) return { text: 'Hit a note for three extra balls!', target: note }
     if (s.moves < 5) return { text: 'Clear every jelly before the line!', target: core }
   }
+  const rainbow = s.pegs.find((p) => p.kind === 'refresh')!
   if (s.moves > 0) {
-    if (s.moves === 1 && s.level === 6 && match('anchor'))
-      return { text: 'Bolted keys stay put. Bank around them!', target: match('anchor')! }
-    if (s.moves === 1 && s.level === 15)
-      return { text: 'Chain 16 hits for double damage!', target: { x: 378, y: 725 } }
+    if (s.moves === 1) {
+      if (s.level === 3) return { text: 'Drag until the purple note glows green!', target: core }
+      if (s.level === 6)
+        return s.locked
+          ? { text: 'Hit the rainbow before the purple key!', target: rainbow }
+          : { text: 'Now break the unlocked purple note!', target: core }
+      if (s.level === 10) return { text: 'Chain 16 hits to double damage!', target: { x: 378, y: 725 } }
+      if (s.level === 21) return { text: 'Rainbows restore spent lightning too!', target: rainbow }
+    }
     return
   }
   switch (s.level) {
     case 2:
       return { text: 'Gold stars double damage for this shot!', target: s.pegs[8] }
     case 3:
-      return { text: 'Bounce off walls to reach the back!', target: { x: 80, y: 495 } }
+      return { text: 'Drag past the plate. Green means a hit!', target: core, pull: true }
+    case 4:
+      return { text: 'HARD! Bank around both silver plates.', target: core }
+    case 5:
+      return { text: 'Bonus balls! Break both purple notes.', target: core }
     case 6:
-      return { text: 'Break purple music keys before shots run out!', target: core }
-    case 7:
-      return { text: 'Triangles deflect shots along the slope!', target: match('ramp')! }
+      return { text: 'Hit the rainbow to unlock purple notes!', target: rainbow }
     case 8:
-      return { text: 'Hit lightning to erase the lowest row!', target: s.pegs[2] }
+      return { text: 'Power up with stars to break rivets!', target: match('anchor')! }
     case 10:
-      return { text: 'Power up with stars to crack ice!', target: match('ice')! }
-    case 12:
-      return { text: 'Two rainbows. Recharge twice in one shot!', target: s.pegs[0] }
-    case 15:
-      return { text: 'Smash all three layers of each record!', target: core }
+      return { text: 'Unlock the record. Smash all three layers!', target: rainbow }
+    case 11:
+      return { text: 'Triangles deflect shots along the slope!', target: match('ramp')! }
+    case 13:
+      return { text: 'Star power cracks blue ice!', target: match('ice')! }
+    case 21:
+      return {
+        text: 'Lightning clears the lowest blocker row!',
+        target: s.pegs.find((p) => p.kind === 'bolt')!,
+      }
+    case 31:
+      return { text: 'Two rainbows. Recharge twice per shot!', target: rainbow }
+    case 41:
+      return { text: 'Bank above silver to pierce record armor!', target: core }
   }
 }
 
@@ -79,7 +96,7 @@ export function spotlight(c: Ctx, guide: Guide, t: number) {
   c.setLineDash([])
   const phase = (t / 1.65) % 1
   if (guide.pull) {
-    const a = (aimAt(guide.target) * Math.PI) / 180
+    const a = ((guide.target.x === 378 ? -12 : aimAt(guide.target)) * Math.PI) / 180
     const u = -Math.sin(a) * 121,
       v = Math.cos(a) * 121
     c.translate(326, 1100)

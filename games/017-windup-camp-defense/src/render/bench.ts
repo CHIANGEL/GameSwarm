@@ -1,3 +1,5 @@
+import { LEVELS, counter, mission } from '../core/campaign'
+import { countersWave } from '../core/simulation'
 import {
   type C,
   ink,
@@ -59,7 +61,14 @@ function wood() {
     const y = j * 7
     c.beginPath()
     c.moveTo(-10, y)
-    c.bezierCurveTo(180, y + Math.sin(j * 0.3) * 42, 450, y + Math.cos(j * 0.2) * 37, 810, y - 10 * Math.sin(j))
+    c.bezierCurveTo(
+      180,
+      y + Math.sin(j * 0.3) * 42,
+      450,
+      y + Math.cos(j * 0.2) * 37,
+      810,
+      y - 10 * Math.sin(j),
+    )
     c.bezierCurveTo(421, y + Math.cos(j * 0.2) * 37 + 5, 196, y + Math.sin(j * 0.3) * 41, -10, y + 4)
     draw(c, j % 3 === 2 ? '#fff2b21c' : '#6b29121c', '')
   }
@@ -96,7 +105,17 @@ function pack(c: C, s: CoreState) {
   box(c, x - 1, y + 6, w + 2, h + 2, 34, '#81411d', ink, 3)
   box(c, x, y, w, h, 32, grad(c, y, y + h, '#fff6ce', '#dfb279', '#ffdaa0', '#c78b4e'), '#64331b', 3)
   stitch(c, x + 10, y + 10, w - 20, h - 20, 22)
-  box(c, x + 18, y + 18, w - 36, h - 36, 16, grad(c, y, y + h, '#b58254', '#e5b072', '#b27c4d'), '#734520', 2.7)
+  box(
+    c,
+    x + 18,
+    y + 18,
+    w - 36,
+    h - 36,
+    16,
+    grad(c, y, y + h, '#b58254', '#e5b072', '#b27c4d'),
+    '#734520',
+    2.7,
+  )
   for (let k = 0; k < s.rows * s.cols; k++) {
     const p = cell(s, k % s.cols, Math.floor(k / s.cols)),
       d = u / 2 - 3
@@ -232,7 +251,16 @@ export function bench(c: C, v: View) {
       label(c, 'SOLD', 538, 284, 24)
       label(c, 'OUT', 538, 310, 22)
     } else {
-      toy(c, { kind: s.buys ? 'coil' : 'cannon', x: 0, y: 0, rank: 1, id: 'shop' }, 537, 276, 57, t, false, true)
+      toy(
+        c,
+        { kind: s.buys ? 'coil' : 'cannon', x: 0, y: 0, rank: 1, id: 'shop' },
+        537,
+        276,
+        57,
+        t,
+        false,
+        true,
+      )
       label(c, '+', 567, 258, 29, '#afed58', ink, 4)
       coin(c, 519, 326, 14)
       label(c, '' + PRICE, 552, 326, 26, canBuy ? '#ffea74' : cream)
@@ -275,6 +303,10 @@ export function bench(c: C, v: View) {
     const p = tray(k),
       placed = d.x >= 0,
       hot = active && help.id === d.id
+    if (prep && (s.level > 1 || s.wave > 2) && d.effect === counter(s)) {
+      box(c, p.x - 56, 488, 112, 120, 18, '#ffc33130', countersWave(sim) ? '#96fd60' : '#ffeb5b', 4)
+      star(c, p.x + 44, 503, 14, '#ffdf3f')
+    }
     if (hot) oval(c, p.x, p.y - 5, 58, 56, '#ffdc261a', '#ffe54e', 4)
     if (placed || drag?.id === d.id) c.globalAlpha = 0.35
     at(c, p.x, p.y - 11, () => die(c, d, 0, 0, 77, t, !!hot), 1, v.roll * Math.PI * 2 * (k % 2 ? -1 : 1))
@@ -352,7 +384,7 @@ export function bench(c: C, v: View) {
     ? 'FIGHT!'
     : won
       ? s.wave === 8
-        ? s.level === 20
+        ? s.level === LEVELS
           ? 'ENDLESS!'
           : 'NEXT CAMP'
         : 'NEXT WAVE'
@@ -386,7 +418,7 @@ export function bench(c: C, v: View) {
         ? 'Pack two dice for resonance'
         : 'Drag toys • Pick one die'
       : won
-        ? 'Wave clear!  +10 coins'
+        ? 'Wave clear!  +15 coins'
         : lost
           ? 'Try merging two matching toys'
           : 'Toys fire automatically!')
@@ -398,7 +430,12 @@ export function bench(c: C, v: View) {
       s.slots === 2 && s.dice.filter((d) => d.x >= 0).length === 1
         ? 'Pick a second die'
         : 'Ready! Defend your camp'
-  if (prep && !help && s.dice.some((d) => d.x >= 0) && !s.items.some((i) => isAttack(i) && sim.links(i).length))
+  if (
+    prep &&
+    !help &&
+    s.dice.some((d) => d.x >= 0) &&
+    !s.items.some((i) => isAttack(i) && sim.links(i).length)
+  )
     phrase = 'Aim arrows at a weapon to boost it'
   if (
     prep &&
@@ -413,16 +450,29 @@ export function bench(c: C, v: View) {
     phrase = 'Stack matching toys to upgrade'
   if (s.status === 'battle' && s.combo > 2) phrase = 'Windup combo  ×' + s.combo + '!'
   if (won) phrase = (s.hearts === 3 ? 'Perfect!  +50 bonus   •   ' : '') + 'Score  ' + s.score
-  if (s.wave === 8 && s.level >= 13) {
+  if (won && s.wave === 8) phrase = 'Perfect waves  ' + s.perfect + '/8   •   Counters  ' + s.counters + '/8'
+  if (prep && !help && s.level >= 3) {
+    if (s.wave === 1 && !s.items.some((i) => isAttack(i) && i.x >= 0)) phrase = mission(s.level).tip
+    else if (s.dice.some((d) => d.x >= 0) && !countersWave(sim))
+      phrase = 'Aim ' + dieNames[counter(s)] + ' at a weapon for bonus damage'
+    else if (countersWave(sim))
+      phrase =
+        s.slots === 2 && s.dice.filter((d) => d.x >= 0).length === 1
+          ? 'Counter ready! Aim a second die'
+          : 'Counter active! Boost your strongest weapon'
+  }
+  if (s.wave === 8 && s.level >= 10) {
     if (prep && !help)
       phrase = s.items.some((i) => i.x >= 0 && i.rank === 3 && sim.links(i).length === 2 && isAttack(i))
         ? 'Resonance! Beat the boss before it strikes'
-        : 'Boss pierces shields! Double-link a rank 3 weapon'
+        : s.slots === 2
+          ? 'Boss pierces shields! Double-link a rank 3 weapon'
+          : 'Piercing king! Link ' + dieNames[counter(s)] + ' to a cannon'
     const king = s.enemies.find((e) => e.kind === 'boss')
     if (king && s.status === 'battle')
       phrase = king.p < bossStrikes[1] ? 'Boss charging a piercing strike!' : 'Last stand! Stop the boss!'
-    if (lost) phrase = 'Link two dice to a rank 3 weapon'
   }
+  if (lost) phrase = 'Retry this wave or restart from ?'
   if (drag)
     phrase =
       result === 'merge'
@@ -443,7 +493,13 @@ export function bench(c: C, v: View) {
   if (active && help.id) {
     const i = s.items.find((a) => a.id === help.id),
       d = s.dice.find((a) => a.id === help.id)
-    const a = i ? itemAt(s, i) : d ? diceAt(s, d) : help.id === 'buy' ? { x: 538, y: 290 } : { x: 350, y: 685 }
+    const a = i
+      ? itemAt(s, i)
+      : d
+        ? diceAt(s, d)
+        : help.id === 'buy'
+          ? { x: 538, y: 290 }
+          : { x: 350, y: 685 }
     const b = help.to ? cell(s, help.to.x, help.to.y) : a
     if (help.to) {
       const tiles = i ? cells({ ...i, ...help.to }) : [help.to]

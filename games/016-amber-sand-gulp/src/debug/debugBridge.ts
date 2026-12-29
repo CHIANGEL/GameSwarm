@@ -1,3 +1,5 @@
+import type { SaveDebug } from '../../../../shared/save-sdk'
+import type { Progress } from '../progress'
 import type { HapticEvent } from '../audio/haptics'
 import type { CoreState, InteractiveTarget } from '../core/types'
 
@@ -11,6 +13,7 @@ export interface AudioLogEntry {
 }
 
 export interface GameDebugBridge {
+  save: SaveDebug<Progress>
   version: string
   getState: () => Readonly<CoreState>
   getInteractiveTargets: () => InteractiveTarget[]

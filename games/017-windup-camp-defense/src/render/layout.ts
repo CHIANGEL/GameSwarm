@@ -1,3 +1,4 @@
+import { counter, mission } from '../core/campaign'
 import { GameSimulation, cells, isAttack, pointsAt, unlocked, PRICE } from '../core/simulation'
 import type { CoreState, Die, Item, Point, InteractiveTarget } from '../core/types'
 
@@ -90,8 +91,9 @@ export function suggested(sim: GameSimulation, id: string): Point | undefined {
       if (s.wave === 1 && x === 1 && y === 1) rate += 0.5
       for (const j of s.items)
         if (j.x >= 0 && cells(j).some((p) => pointsAt({ ...d, x, y }, p))) {
-          rate += (isAttack(j) ? j.rank * 3 : 1) * (j.kind === 'cannon' ? 1.5 : 1)
-          if (s.slots === 2 && j.rank === 3 && sim.links(j).length) rate += 10
+          // A tap favors coverage. Aim manually to target a high rank or double link.
+          rate += isAttack(j) ? 3 : 1
+          if (s.wave === 1 && j.kind === 'cannon') rate += 2
         }
     } else if (i) {
       if (s.wave === 1 && i.kind === 'fan' && x === 0 && y === 0) rate += 50
@@ -151,7 +153,34 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
       'The spark coil hits nearby bugs too',
       s.items.find((i) => i.x < 0 && i.kind === 'coil'),
     )
-  if (s.level === 6) {
+  if (s.level === 2 && s.wave === 1 && !s.items.some((i) => i.x < 0) && !s.dice.some((d) => d.x >= 0))
+    return hint('Tap a die or drag to aim', s.dice[0])
+  const armed = s.items.some((i) => i.x >= 0 && isAttack(i))
+  if (
+    s.level >= 3 &&
+    armed &&
+    s.dice.every((d) => d.x < 0) &&
+    ((s.level === 3 && s.wave <= 3) ||
+      (s.level === 4 && s.wave === 1) ||
+      (s.level === 10 && s.wave === 8) ||
+      (s.level === 11 && s.wave === 1))
+  ) {
+    const target = s.dice.find((d) => d.effect === counter(s))
+    const tip =
+      s.upcoming === 'armor'
+        ? 'Aim CRIT at cannons to break armor'
+        : s.upcoming === 'split'
+          ? 'HARD! PULSE catches both halves'
+          : s.upcoming === 'boss'
+            ? 'Boss pierces shields. Aim CRIT at cannons'
+            : s.upcoming === 'spit'
+              ? 'SPEED stops spitters before they shoot'
+              : 'Aim SPEED at weapons to counter chargers'
+    return hint(tip, target)
+  }
+  if (mission(s.level).tag === 'BONUS' && s.wave === 1 && s.buys === 0)
+    return { id: 'buy', text: 'Bonus coins! Buy a cannon to merge' }
+  if (s.level === 6 || s.level === 11) {
     const frost = s.items.find((i) => i.x < 0 && i.kind === 'frost'),
       magnet = s.items.find((i) => i.x < 0 && i.kind === 'magnet')
     if (frost) return hint('Frost slows the fast bugs', frost)
@@ -166,7 +195,7 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
       )
   }
   if (
-    s.level === 13 &&
+    s.level === 21 &&
     s.items.some((i) => i.x >= 0 && isAttack(i)) &&
     s.dice.filter((d) => d.x >= 0).length === 1
   ) {
@@ -227,7 +256,8 @@ export class Layout {
         if (i.x < 0) add(i.id, itemAt(s, i), 102, 99, i.kind)
         else for (const tile of cells(i)) add(i.id, cell(s, tile.x, tile.y), unit(s), unit(s), i.kind)
       }
-      for (const d of s.dice) add(d.id, diceAt(s, d), d.x < 0 ? 115 : unit(s), d.x < 0 ? 130 : unit(s), d.effect)
+      for (const d of s.dice)
+        add(d.id, diceAt(s, d), d.x < 0 ? 115 : unit(s), d.x < 0 ? 130 : unit(s), d.effect)
       add('undo', { x: 538, y: 161 }, 95, 90)
       add('buy', { x: 538, y: 298 }, 100, 116)
       if (help) add('skip', { x: 538, y: 32 }, 98, 56)
@@ -245,6 +275,15 @@ export class Layout {
       89,
     )
     const ratio = Math.min(1.12, Math.max(0.78, this.fw / this.fh / 1.18))
+    result.push({
+      id: 'map',
+      label: 'Camp map',
+      x: (113 * this.fw) / 756,
+      y: (123 * this.fh * ratio) / 640,
+      w: (196 * this.fw) / 756,
+      h: (72 * this.fh * ratio) / 640,
+      radius: (36 * this.fh * ratio) / 640,
+    })
     for (const [k, id] of ['rules', 'sound', 'haptics'].entries()) {
       const w = (76 * this.fw) / 756,
         h = ((84 * this.fh) / 640) * ratio

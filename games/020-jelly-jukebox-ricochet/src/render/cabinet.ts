@@ -74,7 +74,14 @@ function neon(c: Ctx, fn: () => void) {
   shadow(c)
 }
 
-export function cabinet(c: Ctx) {
+const palettes = [
+  ['#405ecd', '#2a42ad', '#23338d', '#152058'],
+  ['#25b0e3', '#1167bb', '#194491', '#132355'],
+  ['#8655e8', '#5832bc', '#3b208b', '#211452'],
+  ['#1e9dbf', '#126585', '#0e4b75', '#152252'],
+  ['#ac498f', '#79268a', '#4e2175', '#2b184c'],
+]
+export function cabinet(c: Ctx, chapter = 0) {
   shadow(c, '#071036b5', 32, 10)
   rect(c, 1, 1, 754, 1342, 110, grad(c, 0, 1344, '#fffbe0', '#f6ddb0', '#ffeab8', '#fff8d6', '#e6bc83'))
   shadow(c)
@@ -112,17 +119,7 @@ export function cabinet(c: Ctx) {
   label(c, '?', 640, 107, 43, '#975117', cream, 3)
   // The blue enamel playfield, recessed into the shell.
   rect(c, 55, 161, 646, 1127, 69, grad(c, 160, 1120, '#b29071', '#ffe6ba', '#fff7dd'))
-  rect(
-    c,
-    62,
-    173,
-    632,
-    1108,
-    60,
-    halo(c, 368, 671, 648, '#405ecd', '#2a42ad', '#23338d', '#152058'),
-    '#fff5da',
-    3,
-  )
+  rect(c, 62, 173, 632, 1108, 60, halo(c, 368, 671, 648, ...palettes[chapter]), '#fff5da', 3)
   c.save()
   c.clip()
   for (const x of [79, 677]) for (const y of [190, 1253]) speaker(c, x, y, 128)
@@ -232,10 +229,19 @@ export function logo(c: Ctx, x: number, y: number, scale: number) {
 }
 
 // The speaker wings appear only when there is room outside the cabinet.
-export function backdrop(c: Ctx, w: number, h: number, scale: number) {
+export function backdrop(c: Ctx, w: number, h: number, scale: number, chapter = 0) {
   const x = w / 2,
     y = h / 2
-  c.fillStyle = halo(c, x, y, Math.max(w, h) * 0.75, '#395ec9', '#142c86', '#0e195c', '#08133d')
+  c.fillStyle = halo(
+    c,
+    x,
+    y,
+    Math.max(w, h) * 0.75,
+    palettes[chapter][0],
+    palettes[chapter][2],
+    palettes[chapter][3],
+    '#08133d',
+  )
   c.fillRect(0, 0, w, h)
   c.save()
   c.translate(x, y)

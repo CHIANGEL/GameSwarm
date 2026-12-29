@@ -1,12 +1,6 @@
 {
   "seed": 160029,
-  "totals": {
-    "wins": 7080,
-    "losses": 671,
-    "incomplete": 2249,
-    "recovered": 2920
-  },
-  "exactWins": 20,
+  "exactWins": 50,
   "replayHz": [
     30,
     60,
@@ -14,40 +8,60 @@
   ],
   "physicsHz": 120,
   "trialsPerLevel": 500,
-  "total": 10000,
+  "trialsPerPolicy": 250,
+  "total": 25000,
   "deadlocks": 0,
   "bands": [
     {
       "from": 1,
-      "to": 4,
-      "firstTryPct": 96.85
+      "to": 2,
+      "naive": 100,
+      "smart": 100,
+      "pass": true
     },
     {
-      "from": 5,
-      "to": 12,
-      "firstTryPct": 79.83
+      "from": 3,
+      "to": 10,
+      "naive": 35.7,
+      "smart": 88.35,
+      "pass": true
     },
     {
-      "from": 13,
-      "to": 20,
-      "firstTryPct": 48.75
+      "from": 11,
+      "to": 30,
+      "naive": 17.02,
+      "smart": 88.44,
+      "pass": true
+    },
+    {
+      "from": 31,
+      "to": 50,
+      "naive": 16.78,
+      "smart": 80.86,
+      "pass": true
     }
   ],
-  "method": "Search enumerates 1–5 equal cuts per segment and alternative medium bends on stone levels. Play each cut for 1/30s, wait until the next stage plus 0.4s, then start its stroke. A second check replays the on-screen hints at 3 cuts. Random trials perturb each vertex independently (uniform ±jitter world units), 1–5 cuts per segment, occasional egg-first attempts. Incomplete means still playing after a stage wait of 4.5s. A deadlock means a failed or incomplete run cannot be solved by restoring the initial stroke snapshot and replaying the witness. Rates are simulated, not player data.",
+  "exceptions": [],
+  "method": "Enumerate 1–5 cuts per segment and alternative teal bends on stone levels. Each cut lasts 1/30 s. Wait for a stage change plus 0.4 s. Compare exact final state, balls, terrain mask, gate and stone at 30/60/120 Hz. Simulated first attempts use identical seeded 1–5 cuts, uniform independent ±16 px vertex noise (±4 in the two guided levels). Greedy follows the HUD and aims directly or via one visible pickup, sometimes trying eggs first (20%) or prioritizing a visible stone (50%). Planner follows staged waypoints around hazards, through banks and devices. Incomplete means no stage/size change within 4.5s or no win within five strokes. Every failed or unfinished run must be recoverable by restoring its initial snapshot and replaying the exact solution. Rates are simulations, not human data.",
   "levels": [
     {
       "level": 1,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "egg"
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 3.6833,
+        "timeSec": 4,
         "score": 600,
-        "cuts": 1,
+        "cuts": 4,
         "tested": 5,
         "solved": 5
       },
@@ -68,6 +82,10 @@
           {
             "x": 177,
             "y": 398
+          },
+          {
+            "x": 218,
+            "y": 430
           },
           {
             "x": 258,
@@ -108,6 +126,10 @@
             "y": 398
           },
           {
+            "x": 218,
+            "y": 430
+          },
+          {
             "x": 258,
             "y": 477
           },
@@ -121,28 +143,43 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 9,
-        "orderErrors": 12,
-        "wins": 488,
-        "losses": 12,
+      "naive": {
+        "wins": 250,
+        "losses": 0,
         "incomplete": 0,
-        "firstTryPct": 97.6,
-        "recovered": 12,
-        "deadlocks": 0
+        "firstTryPct": 100,
+        "avgWinSec": 3.95,
+        "recovered": 0,
+        "deadlocks": 0,
+        "failures": {}
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "incomplete": 0,
+        "firstTryPct": 100,
+        "avgWinSec": 3.95,
+        "recovered": 0,
+        "deadlocks": 0,
+        "failures": {}
       }
     },
     {
       "level": 2,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "egg"
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 4.025,
+        "timeSec": 4.0667,
         "score": 600,
         "cuts": 1,
         "tested": 5,
@@ -167,6 +204,10 @@
             "y": 379
           },
           {
+            "x": 217,
+            "y": 430
+          },
+          {
             "x": 250,
             "y": 477
           },
@@ -205,6 +246,10 @@
             "y": 379
           },
           {
+            "x": 217,
+            "y": 430
+          },
+          {
             "x": 250,
             "y": 477
           },
@@ -218,150 +263,72 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 9,
-        "orderErrors": 19,
-        "wins": 481,
-        "losses": 18,
-        "incomplete": 1,
-        "firstTryPct": 96.2,
-        "recovered": 19,
-        "deadlocks": 0
+      "naive": {
+        "wins": 250,
+        "losses": 0,
+        "incomplete": 0,
+        "firstTryPct": 100,
+        "avgWinSec": 4.14,
+        "recovered": 0,
+        "deadlocks": 0,
+        "failures": {}
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "incomplete": 0,
+        "firstTryPct": 100,
+        "avgWinSec": 4.14,
+        "recovered": 0,
+        "deadlocks": 0,
+        "failures": {}
       }
     },
     {
       "level": 3,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "egg"
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 4.0333,
+        "timeSec": 3.9667,
         "score": 600,
-        "cuts": 1,
+        "cuts": 5,
         "tested": 5,
         "solved": 5
       },
       "paths": {
         "amber": [
           {
-            "x": 318,
-            "y": 254
+            "x": 76,
+            "y": 228
           },
           {
-            "x": 301.8,
-            "y": 305.3
+            "x": 107.05,
+            "y": 280.94
           },
           {
-            "x": 258,
-            "y": 382
+            "x": 191,
+            "y": 360
           },
           {
-            "x": 258,
-            "y": 421
+            "x": 191,
+            "y": 399
           },
           {
-            "x": 163,
-            "y": 477
+            "x": 214,
+            "y": 431
           },
           {
-            "x": 200,
-            "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ],
-        "egg": [
-          {
-            "x": 50,
-            "y": 149
-          },
-          {
-            "x": 107,
-            "y": 176
-          },
-          {
-            "x": 185,
-            "y": 196
-          },
-          {
-            "x": 207,
-            "y": 268
-          },
-          {
-            "x": 258,
-            "y": 382
-          },
-          {
-            "x": 258,
-            "y": 421
-          },
-          {
-            "x": 163,
-            "y": 477
-          },
-          {
-            "x": 200,
-            "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ]
-      },
-      "monteCarlo": {
-        "jitter": 9,
-        "orderErrors": 17,
-        "wins": 480,
-        "losses": 17,
-        "incomplete": 3,
-        "firstTryPct": 96,
-        "recovered": 20,
-        "deadlocks": 0
-      }
-    },
-    {
-      "level": 4,
-      "solution": {
-        "status": "won",
-        "stages": [
-          "amber",
-          "egg"
-        ],
-        "eggs": 3,
-        "missed": 0,
-        "timeSec": 3.825,
-        "score": 600,
-        "cuts": 1,
-        "tested": 5,
-        "solved": 5
-      },
-      "paths": {
-        "amber": [
-          {
-            "x": 145,
-            "y": 223
-          },
-          {
-            "x": 164.71,
-            "y": 274.71
-          },
-          {
-            "x": 218,
-            "y": 352
-          },
-          {
-            "x": 218,
-            "y": 391
-          },
-          {
-            "x": 169,
+            "x": 237,
             "y": 477
           },
           {
@@ -391,15 +358,19 @@
             "y": 268
           },
           {
-            "x": 218,
-            "y": 352
+            "x": 191,
+            "y": 360
           },
           {
-            "x": 218,
-            "y": 391
+            "x": 191,
+            "y": 399
           },
           {
-            "x": 169,
+            "x": 214,
+            "y": 431
+          },
+          {
+            "x": 237,
             "y": 477
           },
           {
@@ -412,30 +383,178 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 9,
-        "orderErrors": 15,
-        "wins": 488,
-        "losses": 12,
-        "incomplete": 0,
-        "firstTryPct": 97.6,
-        "recovered": 12,
-        "deadlocks": 0
+      "naive": {
+        "wins": 80,
+        "losses": 128,
+        "incomplete": 42,
+        "firstTryPct": 32,
+        "avgWinSec": 3.54,
+        "recovered": 170,
+        "deadlocks": 0,
+        "failures": {
+          "Grow the ring first": 45,
+          "Too few pearls left": 83,
+          "unfinished egg": 42
+        }
+      },
+      "smart": {
+        "wins": 241,
+        "losses": 0,
+        "incomplete": 9,
+        "firstTryPct": 96.4,
+        "avgWinSec": 4.12,
+        "recovered": 9,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 9
+        }
+      }
+    },
+    {
+      "level": 4,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 4.8583,
+        "score": 700,
+        "cuts": 4,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 285,
+            "y": 214
+          },
+          {
+            "x": 256.11,
+            "y": 258.33
+          },
+          {
+            "x": 178,
+            "y": 325
+          },
+          {
+            "x": 178,
+            "y": 364
+          },
+          {
+            "x": 214,
+            "y": 430
+          },
+          {
+            "x": 250,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 176
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 178,
+            "y": 325
+          },
+          {
+            "x": 178,
+            "y": 364
+          },
+          {
+            "x": 214,
+            "y": 430
+          },
+          {
+            "x": 250,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 60,
+        "losses": 148,
+        "incomplete": 42,
+        "firstTryPct": 24,
+        "avgWinSec": 4.21,
+        "recovered": 190,
+        "deadlocks": 0,
+        "failures": {
+          "Grow the ring first": 46,
+          "unfinished amber": 4,
+          "Too few pearls left": 97,
+          "unfinished egg": 38,
+          "Lost to the tide": 5
+        }
+      },
+      "smart": {
+        "wins": 213,
+        "losses": 0,
+        "incomplete": 37,
+        "firstTryPct": 85.2,
+        "avgWinSec": 5.04,
+        "recovered": 37,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 37
+        }
       }
     },
     {
       "level": 5,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "BONUS",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
-          "medium",
           "egg"
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 5.1833,
-        "score": 780,
+        "timeSec": 3.6333,
+        "score": 1200,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -447,46 +566,28 @@
             "y": 242
           },
           {
-            "x": 100.9,
+            "x": 101.71000000000001,
             "y": 285.92
           },
           {
-            "x": 152,
+            "x": 155,
             "y": 352
           },
           {
-            "x": 152,
+            "x": 155,
             "y": 391
           },
           {
-            "x": 224,
+            "x": 189,
+            "y": 430
+          },
+          {
+            "x": 223,
             "y": 477
           },
           {
             "x": 200,
             "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ],
-        "medium": [
-          {
-            "x": 321,
-            "y": 347
-          },
-          {
-            "x": 321,
-            "y": 397
-          },
-          {
-            "x": 218,
-            "y": 499
-          },
-          {
-            "x": 200,
-            "y": 560
           },
           {
             "x": 200,
@@ -511,15 +612,19 @@
             "y": 268
           },
           {
-            "x": 152,
+            "x": 155,
             "y": 352
           },
           {
-            "x": 152,
+            "x": 155,
             "y": 391
           },
           {
-            "x": 224,
+            "x": 189,
+            "y": 430
+          },
+          {
+            "x": 223,
             "y": 477
           },
           {
@@ -532,30 +637,50 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 36,
-        "wins": 425,
-        "losses": 36,
-        "incomplete": 39,
-        "firstTryPct": 85,
-        "recovered": 75,
-        "deadlocks": 0
+      "naive": {
+        "wins": 131,
+        "losses": 41,
+        "incomplete": 78,
+        "firstTryPct": 52.4,
+        "avgWinSec": 3.27,
+        "recovered": 119,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 78,
+          "Grow the ring first": 41
+        }
+      },
+      "smart": {
+        "wins": 237,
+        "losses": 0,
+        "incomplete": 13,
+        "firstTryPct": 94.8,
+        "avgWinSec": 3.93,
+        "recovered": 13,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 13
+        }
       }
     },
     {
       "level": 6,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
-          "medium",
+          "second",
           "egg"
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 5.5917,
-        "score": 780,
+        "timeSec": 4.7417,
+        "score": 660,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -563,23 +688,27 @@
       "paths": {
         "amber": [
           {
-            "x": 300,
-            "y": 226
+            "x": 325,
+            "y": 220
           },
           {
-            "x": 277.59000000000003,
-            "y": 285.90999999999997
+            "x": 310.42,
+            "y": 268.84
           },
           {
-            "x": 217,
-            "y": 375
+            "x": 271,
+            "y": 342
           },
           {
-            "x": 217,
-            "y": 414
+            "x": 271,
+            "y": 381
           },
           {
-            "x": 254,
+            "x": 245,
+            "y": 432
+          },
+          {
+            "x": 245,
             "y": 477
           },
           {
@@ -591,22 +720,34 @@
             "y": 592
           }
         ],
-        "medium": [
+        "second": [
           {
-            "x": 92,
-            "y": 305
+            "x": 84,
+            "y": 230
           },
           {
-            "x": 92,
-            "y": 355
+            "x": 98.56,
+            "y": 282.44
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 136,
+            "y": 344
+          },
+          {
+            "x": 136,
+            "y": 379
+          },
+          {
+            "x": 167,
+            "y": 430
+          },
+          {
+            "x": 155,
+            "y": 476
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -620,7 +761,7 @@
           },
           {
             "x": 107,
-            "y": 176
+            "y": 185
           },
           {
             "x": 185,
@@ -631,16 +772,12 @@
             "y": 268
           },
           {
-            "x": 217,
-            "y": 375
+            "x": 200,
+            "y": 370
           },
           {
-            "x": 217,
-            "y": 414
-          },
-          {
-            "x": 254,
-            "y": 477
+            "x": 200,
+            "y": 479
           },
           {
             "x": 200,
@@ -652,21 +789,41 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 55,
-        "wins": 410,
-        "losses": 55,
-        "incomplete": 35,
-        "firstTryPct": 82,
-        "recovered": 90,
-        "deadlocks": 0
+      "naive": {
+        "wins": 117,
+        "losses": 46,
+        "incomplete": 87,
+        "firstTryPct": 46.8,
+        "avgWinSec": 4.75,
+        "recovered": 133,
+        "deadlocks": 0,
+        "failures": {
+          "Grow the ring first": 46,
+          "unfinished egg": 87
+        }
+      },
+      "smart": {
+        "wins": 211,
+        "losses": 0,
+        "incomplete": 39,
+        "firstTryPct": 84.4,
+        "avgWinSec": 5.4,
+        "recovered": 39,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 39
+        }
       }
     },
     {
       "level": 7,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "medium",
@@ -674,7 +831,7 @@
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 5.3083,
+        "timeSec": 5.2333,
         "score": 780,
         "cuts": 1,
         "tested": 5,
@@ -683,23 +840,27 @@
       "paths": {
         "amber": [
           {
-            "x": 122,
-            "y": 230
+            "x": 114,
+            "y": 232
           },
           {
-            "x": 128.48,
-            "y": 275.15
+            "x": 124.8,
+            "y": 276.74
           },
           {
-            "x": 146,
-            "y": 343
+            "x": 154,
+            "y": 344
           },
           {
-            "x": 146,
-            "y": 382
+            "x": 154,
+            "y": 383
           },
           {
-            "x": 213,
+            "x": 183,
+            "y": 430
+          },
+          {
+            "x": 211,
             "y": 477
           },
           {
@@ -714,19 +875,19 @@
         "medium": [
           {
             "x": 321,
-            "y": 326
+            "y": 317
           },
           {
             "x": 321,
-            "y": 376
+            "y": 393
           },
           {
-            "x": 218,
-            "y": 499
+            "x": 222,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -751,15 +912,19 @@
             "y": 268
           },
           {
-            "x": 146,
-            "y": 343
+            "x": 154,
+            "y": 344
           },
           {
-            "x": 146,
-            "y": 382
+            "x": 154,
+            "y": 383
           },
           {
-            "x": 213,
+            "x": 183,
+            "y": 430
+          },
+          {
+            "x": 211,
             "y": 477
           },
           {
@@ -772,21 +937,42 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 46,
-        "wins": 436,
-        "losses": 27,
-        "incomplete": 37,
-        "firstTryPct": 87.2,
-        "recovered": 64,
-        "deadlocks": 0
+      "naive": {
+        "wins": 123,
+        "losses": 49,
+        "incomplete": 78,
+        "firstTryPct": 49.2,
+        "avgWinSec": 4.65,
+        "recovered": 127,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 16,
+          "unfinished egg": 78,
+          "Grow the ring first": 33
+        }
+      },
+      "smart": {
+        "wins": 238,
+        "losses": 0,
+        "incomplete": 12,
+        "firstTryPct": 95.2,
+        "avgWinSec": 5.4,
+        "recovered": 12,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 12
+        }
       }
     },
     {
       "level": 8,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "medium",
@@ -794,32 +980,36 @@
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 6.175,
-        "score": 780,
-        "cuts": 1,
+        "timeSec": 6.3333,
+        "score": 750,
+        "cuts": 4,
         "tested": 5,
         "solved": 5
       },
       "paths": {
         "amber": [
           {
-            "x": 302,
-            "y": 251
+            "x": 305,
+            "y": 243
           },
           {
-            "x": 275.53999999999996,
-            "y": 296.97
+            "x": 276.11,
+            "y": 292.25
           },
           {
-            "x": 204,
+            "x": 198,
             "y": 366
           },
           {
-            "x": 204,
+            "x": 198,
             "y": 405
           },
           {
-            "x": 245,
+            "x": 222,
+            "y": 437
+          },
+          {
+            "x": 246,
             "y": 477
           },
           {
@@ -834,19 +1024,19 @@
         "medium": [
           {
             "x": 92,
-            "y": 347
+            "y": 335
           },
           {
             "x": 92,
-            "y": 397
+            "y": 411
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -871,15 +1061,19 @@
             "y": 268
           },
           {
-            "x": 204,
+            "x": 198,
             "y": 366
           },
           {
-            "x": 204,
+            "x": 198,
             "y": 405
           },
           {
-            "x": 245,
+            "x": 222,
+            "y": 437
+          },
+          {
+            "x": 246,
             "y": 477
           },
           {
@@ -892,30 +1086,55 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 44,
-        "wins": 405,
-        "losses": 4,
-        "incomplete": 91,
-        "firstTryPct": 81,
-        "recovered": 95,
-        "deadlocks": 0
+      "naive": {
+        "wins": 83,
+        "losses": 126,
+        "incomplete": 41,
+        "firstTryPct": 33.2,
+        "avgWinSec": 5.42,
+        "recovered": 167,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished amber": 5,
+          "unfinished egg": 33,
+          "Too few pearls left": 77,
+          "Grow the ring first": 27,
+          "Teal too soon": 22,
+          "unfinished medium": 3
+        }
+      },
+      "smart": {
+        "wins": 234,
+        "losses": 0,
+        "incomplete": 16,
+        "firstTryPct": 93.6,
+        "avgWinSec": 6.44,
+        "recovered": 16,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 16
+        }
       }
     },
     {
       "level": 9,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "HARD",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
+          "second",
           "medium",
           "egg"
         ],
-        "eggs": 3,
+        "eggs": 4,
         "missed": 0,
-        "timeSec": 5.6917,
-        "score": 1080,
+        "timeSec": 6.9,
+        "score": 940,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -923,23 +1142,380 @@
       "paths": {
         "amber": [
           {
-            "x": 87,
+            "x": 68,
+            "y": 231
+          },
+          {
+            "x": 89.87,
+            "y": 274.92
+          },
+          {
+            "x": 149,
+            "y": 341
+          },
+          {
+            "x": 149,
+            "y": 380
+          },
+          {
+            "x": 170,
+            "y": 432
+          },
+          {
+            "x": 170,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 323,
+            "y": 219
+          },
+          {
+            "x": 300.88,
+            "y": 276.96
+          },
+          {
+            "x": 244,
+            "y": 345
+          },
+          {
+            "x": 244,
+            "y": 380
+          },
+          {
+            "x": 218,
+            "y": 430
+          },
+          {
+            "x": 230,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 72,
+        "losses": 104,
+        "incomplete": 74,
+        "firstTryPct": 28.8,
+        "avgWinSec": 6.94,
+        "recovered": 178,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 46,
+          "unfinished egg": 74,
+          "Teal too soon": 58
+        }
+      },
+      "smart": {
+        "wins": 211,
+        "losses": 1,
+        "incomplete": 38,
+        "firstTryPct": 84.4,
+        "avgWinSec": 7.21,
+        "recovered": 39,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 38,
+          "Teal too soon": 1
+        }
+      }
+    },
+    {
+      "level": 10,
+      "verticalWins": 0,
+      "chapter": 1,
+      "type": "BOSS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 6.5,
+        "score": 1880,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 326,
             "y": 221
           },
           {
-            "x": 104.28,
-            "y": 280.09
+            "x": 305.48,
+            "y": 274.76
           },
           {
-            "x": 151,
-            "y": 368
+            "x": 250,
+            "y": 355
           },
           {
-            "x": 151,
-            "y": 407
+            "x": 250,
+            "y": 394
           },
           {
-            "x": 229,
+            "x": 231,
+            "y": 432
+          },
+          {
+            "x": 231,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 74,
+            "y": 229
+          },
+          {
+            "x": 95.27999999999997,
+            "y": 275.92
+          },
+          {
+            "x": 150,
+            "y": 331
+          },
+          {
+            "x": 150,
+            "y": 366
+          },
+          {
+            "x": 169,
+            "y": 430
+          },
+          {
+            "x": 169,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 48,
+        "losses": 128,
+        "incomplete": 74,
+        "firstTryPct": 19.2,
+        "avgWinSec": 6.64,
+        "recovered": 202,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 62,
+          "unfinished egg": 74,
+          "Teal too soon": 66
+        }
+      },
+      "smart": {
+        "wins": 182,
+        "losses": 18,
+        "incomplete": 50,
+        "firstTryPct": 72.8,
+        "avgWinSec": 6.8,
+        "recovered": 68,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 18,
+          "unfinished egg": 50
+        }
+      }
+    },
+    {
+      "level": 11,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.3167,
+        "score": 780,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 91,
+            "y": 234
+          },
+          {
+            "x": 106.39,
+            "y": 277.92
+          },
+          {
+            "x": 148,
+            "y": 344
+          },
+          {
+            "x": 148,
+            "y": 383
+          },
+          {
+            "x": 193,
+            "y": 430
+          },
+          {
+            "x": 222,
             "y": 477
           },
           {
@@ -954,19 +1530,19 @@
         "medium": [
           {
             "x": 321,
-            "y": 305
+            "y": 335
           },
           {
             "x": 321,
-            "y": 355
+            "y": 411
           },
           {
-            "x": 218,
-            "y": 499
+            "x": 222,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -991,15 +1567,19 @@
             "y": 268
           },
           {
-            "x": 151,
-            "y": 368
+            "x": 148,
+            "y": 344
           },
           {
-            "x": 151,
-            "y": 407
+            "x": 148,
+            "y": 383
           },
           {
-            "x": 229,
+            "x": 193,
+            "y": 430
+          },
+          {
+            "x": 222,
             "y": 477
           },
           {
@@ -1012,21 +1592,42 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 46,
-        "wins": 421,
+      "naive": {
+        "wins": 32,
+        "losses": 93,
+        "incomplete": 125,
+        "firstTryPct": 12.8,
+        "avgWinSec": 4.8,
+        "recovered": 218,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 76,
+          "unfinished egg": 125,
+          "Teal too soon": 17
+        }
+      },
+      "smart": {
+        "wins": 227,
         "losses": 0,
-        "incomplete": 79,
-        "firstTryPct": 84.2,
-        "recovered": 79,
-        "deadlocks": 0
+        "incomplete": 23,
+        "firstTryPct": 90.8,
+        "avgWinSec": 5.59,
+        "recovered": 23,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 23
+        }
       }
     },
     {
-      "level": 10,
+      "level": 12,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "medium",
@@ -1034,9 +1635,9 @@
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 6.775,
-        "score": 1080,
-        "cuts": 3,
+        "timeSec": 6.2083,
+        "score": 780,
+        "cuts": 2,
         "tested": 5,
         "solved": 5
       },
@@ -1044,22 +1645,26 @@
         "amber": [
           {
             "x": 271,
-            "y": 246
+            "y": 226
           },
           {
-            "x": 249.94,
-            "y": 291.97
+            "x": 254.8,
+            "y": 281.81
           },
           {
-            "x": 193,
-            "y": 361
+            "x": 211,
+            "y": 365
           },
           {
-            "x": 193,
-            "y": 400
+            "x": 211,
+            "y": 404
           },
           {
-            "x": 233,
+            "x": 244,
+            "y": 436
+          },
+          {
+            "x": 255,
             "y": 477
           },
           {
@@ -1074,19 +1679,19 @@
         "medium": [
           {
             "x": 92,
-            "y": 326
+            "y": 299
           },
           {
             "x": 92,
-            "y": 376
+            "y": 375
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -1111,12 +1716,1148 @@
             "y": 268
           },
           {
-            "x": 193,
-            "y": 361
+            "x": 211,
+            "y": 365
+          },
+          {
+            "x": 211,
+            "y": 404
+          },
+          {
+            "x": 244,
+            "y": 436
+          },
+          {
+            "x": 255,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 48,
+        "losses": 152,
+        "incomplete": 50,
+        "firstTryPct": 19.2,
+        "avgWinSec": 5.53,
+        "recovered": 202,
+        "deadlocks": 0,
+        "failures": {
+          "Lost to the tide": 53,
+          "Gold mill missed": 38,
+          "Save more big amber": 58,
+          "unfinished egg": 50,
+          "Too few pearls left": 3
+        }
+      },
+      "smart": {
+        "wins": 237,
+        "losses": 0,
+        "incomplete": 13,
+        "firstTryPct": 94.8,
+        "avgWinSec": 6.22,
+        "recovered": 13,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 13
+        }
+      }
+    },
+    {
+      "level": 13,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 7.1,
+        "score": 840,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 68,
+            "y": 225
+          },
+          {
+            "x": 81.23,
+            "y": 266.05
+          },
+          {
+            "x": 117,
+            "y": 328
+          },
+          {
+            "x": 117,
+            "y": 367
+          },
+          {
+            "x": 97,
+            "y": 432
+          },
+          {
+            "x": 170,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 332,
+            "y": 225
+          },
+          {
+            "x": 318.28,
+            "y": 286.18
+          },
+          {
+            "x": 283,
+            "y": 358
+          },
+          {
+            "x": 283,
+            "y": 393
+          },
+          {
+            "x": 302,
+            "y": 430
+          },
+          {
+            "x": 230,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
           },
           {
             "x": 193,
-            "y": 400
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 45,
+        "losses": 172,
+        "incomplete": 33,
+        "firstTryPct": 18,
+        "avgWinSec": 6.3,
+        "recovered": 205,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 121,
+          "unfinished egg": 33,
+          "Teal too soon": 51
+        }
+      },
+      "smart": {
+        "wins": 237,
+        "losses": 0,
+        "incomplete": 13,
+        "firstTryPct": 94.8,
+        "avgWinSec": 7.38,
+        "recovered": 13,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 13
+        }
+      }
+    },
+    {
+      "level": 14,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.175,
+        "score": 940,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 324,
+            "y": 242
+          },
+          {
+            "x": 311.31,
+            "y": 287.15
+          },
+          {
+            "x": 277,
+            "y": 355
+          },
+          {
+            "x": 277,
+            "y": 394
+          },
+          {
+            "x": 297,
+            "y": 432
+          },
+          {
+            "x": 252,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 67,
+            "y": 208
+          },
+          {
+            "x": 80.72000000000003,
+            "y": 264.58
+          },
+          {
+            "x": 116,
+            "y": 331
+          },
+          {
+            "x": 116,
+            "y": 366
+          },
+          {
+            "x": 106,
+            "y": 430
+          },
+          {
+            "x": 148,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 39,
+        "losses": 182,
+        "incomplete": 29,
+        "firstTryPct": 15.6,
+        "avgWinSec": 6.65,
+        "recovered": 211,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 51,
+          "Gold mill missed": 131,
+          "unfinished egg": 29
+        }
+      },
+      "smart": {
+        "wins": 209,
+        "losses": 0,
+        "incomplete": 41,
+        "firstTryPct": 83.6,
+        "avgWinSec": 7.6,
+        "recovered": 41,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 41
+        }
+      }
+    },
+    {
+      "level": 15,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "BONUS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.0417,
+        "score": 1560,
+        "cuts": 2,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 114,
+            "y": 224
+          },
+          {
+            "x": 130.2,
+            "y": 281.86
+          },
+          {
+            "x": 174,
+            "y": 368
+          },
+          {
+            "x": 174,
+            "y": 407
+          },
+          {
+            "x": 219,
+            "y": 439
+          },
+          {
+            "x": 199,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 299
+          },
+          {
+            "x": 321,
+            "y": 375
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 174,
+            "y": 368
+          },
+          {
+            "x": 174,
+            "y": 407
+          },
+          {
+            "x": 219,
+            "y": 439
+          },
+          {
+            "x": 199,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 29,
+        "losses": 121,
+        "incomplete": 100,
+        "firstTryPct": 11.6,
+        "avgWinSec": 4.92,
+        "recovered": 221,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 100,
+          "Gold mill missed": 103,
+          "Teal too soon": 18
+        }
+      },
+      "smart": {
+        "wins": 240,
+        "losses": 0,
+        "incomplete": 10,
+        "firstTryPct": 96,
+        "avgWinSec": 5.44,
+        "recovered": 10,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 10
+        }
+      }
+    },
+    {
+      "level": 16,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.5333,
+        "score": 780,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 305,
+            "y": 247
+          },
+          {
+            "x": 286.37,
+            "y": 290.1
+          },
+          {
+            "x": 236,
+            "y": 355
+          },
+          {
+            "x": 236,
+            "y": 394
+          },
+          {
+            "x": 203,
+            "y": 430
+          },
+          {
+            "x": 170,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 92,
+            "y": 317
+          },
+          {
+            "x": 55,
+            "y": 393
+          },
+          {
+            "x": 178,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 176
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 236,
+            "y": 355
+          },
+          {
+            "x": 236,
+            "y": 394
+          },
+          {
+            "x": 203,
+            "y": 430
+          },
+          {
+            "x": 170,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 0,
+        "losses": 236,
+        "incomplete": 14,
+        "firstTryPct": 0,
+        "avgWinSec": null,
+        "recovered": 250,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 35,
+          "Teal mill missed": 201,
+          "unfinished egg": 14
+        }
+      },
+      "smart": {
+        "wins": 231,
+        "losses": 9,
+        "incomplete": 10,
+        "firstTryPct": 92.4,
+        "avgWinSec": 5.9,
+        "recovered": 19,
+        "deadlocks": 0,
+        "failures": {
+          "Teal mill missed": 9,
+          "unfinished egg": 10
+        }
+      }
+    },
+    {
+      "level": 17,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.925,
+        "score": 750,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 125,
+            "y": 214
+          },
+          {
+            "x": 147.68,
+            "y": 264.48
+          },
+          {
+            "x": 209,
+            "y": 340
+          },
+          {
+            "x": 209,
+            "y": 379
+          },
+          {
+            "x": 176,
+            "y": 430
+          },
+          {
+            "x": 166,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 335
+          },
+          {
+            "x": 321,
+            "y": 411
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 209,
+            "y": 340
+          },
+          {
+            "x": 209,
+            "y": 379
+          },
+          {
+            "x": 176,
+            "y": 430
+          },
+          {
+            "x": 166,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 34,
+        "losses": 142,
+        "incomplete": 74,
+        "firstTryPct": 13.6,
+        "avgWinSec": 5.7,
+        "recovered": 216,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 58,
+          "Too few pearls left": 45,
+          "Gold mill missed": 34,
+          "unfinished medium": 16,
+          "Teal too soon": 18,
+          "Teal mill missed": 45
+        }
+      },
+      "smart": {
+        "wins": 224,
+        "losses": 0,
+        "incomplete": 26,
+        "firstTryPct": 89.6,
+        "avgWinSec": 6.35,
+        "recovered": 26,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished medium": 11,
+          "unfinished egg": 15
+        }
+      }
+    },
+    {
+      "level": 18,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 6.075,
+        "score": 840,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 319,
+            "y": 231
+          },
+          {
+            "x": 307.12,
+            "y": 275.74
+          },
+          {
+            "x": 275,
+            "y": 343
+          },
+          {
+            "x": 275,
+            "y": 382
+          },
+          {
+            "x": 242,
+            "y": 432
+          },
+          {
+            "x": 242,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 90,
+            "y": 219
+          },
+          {
+            "x": 101.75999999999999,
+            "y": 276.04
+          },
+          {
+            "x": 132,
+            "y": 343
+          },
+          {
+            "x": 132,
+            "y": 378
+          },
+          {
+            "x": 170,
+            "y": 430
+          },
+          {
+            "x": 158,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 162,
+            "y": 413
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 41,
+        "losses": 182,
+        "incomplete": 27,
+        "firstTryPct": 16.4,
+        "avgWinSec": 5.93,
+        "recovered": 209,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 48,
+          "Teal mill missed": 134,
+          "unfinished egg": 27
+        }
+      },
+      "smart": {
+        "wins": 195,
+        "losses": 24,
+        "incomplete": 31,
+        "firstTryPct": 78,
+        "avgWinSec": 6.39,
+        "recovered": 55,
+        "deadlocks": 0,
+        "failures": {
+          "Teal mill missed": 24,
+          "unfinished egg": 31
+        }
+      }
+    },
+    {
+      "level": 19,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 6.325,
+        "score": 880,
+        "cuts": 5,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 88,
+            "y": 234
+          },
+          {
+            "x": 108.25,
+            "y": 276.69
+          },
+          {
+            "x": 163,
+            "y": 341
+          },
+          {
+            "x": 163,
+            "y": 380
+          },
+          {
+            "x": 208,
+            "y": 430
+          },
+          {
+            "x": 233,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 317
+          },
+          {
+            "x": 321,
+            "y": 393
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 163,
+            "y": 341
+          },
+          {
+            "x": 163,
+            "y": 380
+          },
+          {
+            "x": 208,
+            "y": 430
           },
           {
             "x": 233,
@@ -1132,21 +2873,698 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 49,
-        "wins": 403,
-        "losses": 49,
-        "incomplete": 48,
-        "firstTryPct": 80.6,
-        "recovered": 97,
-        "deadlocks": 0
+      "naive": {
+        "wins": 15,
+        "losses": 180,
+        "incomplete": 55,
+        "firstTryPct": 6,
+        "avgWinSec": 5.81,
+        "recovered": 235,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 93,
+          "unfinished egg": 55,
+          "Teal mill missed": 51,
+          "Too few pearls left": 18,
+          "Teal too soon": 18
+        }
+      },
+      "smart": {
+        "wins": 207,
+        "losses": 5,
+        "incomplete": 38,
+        "firstTryPct": 82.8,
+        "avgWinSec": 6.58,
+        "recovered": 43,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 38,
+          "Teal mill missed": 5
+        }
       }
     },
     {
-      "level": 11,
+      "level": 20,
+      "verticalWins": 0,
+      "chapter": 2,
+      "type": "BOSS",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.1583,
+        "score": 1880,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 328,
+            "y": 228
+          },
+          {
+            "x": 316.93,
+            "y": 280.94
+          },
+          {
+            "x": 287,
+            "y": 360
+          },
+          {
+            "x": 287,
+            "y": 399
+          },
+          {
+            "x": 307,
+            "y": 432
+          },
+          {
+            "x": 238,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 63,
+            "y": 222
+          },
+          {
+            "x": 75.04000000000002,
+            "y": 269.84000000000003
+          },
+          {
+            "x": 106,
+            "y": 326
+          },
+          {
+            "x": 106,
+            "y": 361
+          },
+          {
+            "x": 87,
+            "y": 430
+          },
+          {
+            "x": 162,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 16,
+        "losses": 216,
+        "incomplete": 18,
+        "firstTryPct": 6.4,
+        "avgWinSec": 6.56,
+        "recovered": 234,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 159,
+          "Teal too soon": 50,
+          "unfinished egg": 18,
+          "Too few pearls left": 7
+        }
+      },
+      "smart": {
+        "wins": 200,
+        "losses": 0,
+        "incomplete": 50,
+        "firstTryPct": 80,
+        "avgWinSec": 7.59,
+        "recovered": 50,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 50
+        }
+      }
+    },
+    {
+      "level": 21,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.3833,
+        "score": 1080,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 115,
+            "y": 233
+          },
+          {
+            "x": 131.2,
+            "y": 285.94
+          },
+          {
+            "x": 175,
+            "y": 365
+          },
+          {
+            "x": 189.88,
+            "y": 404
+          },
+          {
+            "x": 217,
+            "y": 483
+          },
+          {
+            "x": 217,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 299
+          },
+          {
+            "x": 321,
+            "y": 375
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 175,
+            "y": 365
+          },
+          {
+            "x": 189.88,
+            "y": 404
+          },
+          {
+            "x": 217,
+            "y": 483
+          },
+          {
+            "x": 217,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 43,
+        "losses": 61,
+        "incomplete": 146,
+        "firstTryPct": 17.2,
+        "avgWinSec": 5.23,
+        "recovered": 207,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 26,
+          "unfinished egg": 146,
+          "Teal too soon": 18,
+          "Grow the ring first": 17
+        }
+      },
+      "smart": {
+        "wins": 231,
+        "losses": 0,
+        "incomplete": 19,
+        "firstTryPct": 92.4,
+        "avgWinSec": 5.55,
+        "recovered": 19,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 19
+        }
+      }
+    },
+    {
+      "level": 22,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.6583,
+        "score": 1030,
+        "cuts": 5,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 305,
+            "y": 231
+          },
+          {
+            "x": 291.5,
+            "y": 270.82
+          },
+          {
+            "x": 255,
+            "y": 331
+          },
+          {
+            "x": 228.96,
+            "y": 370
+          },
+          {
+            "x": 198,
+            "y": 474
+          },
+          {
+            "x": 198,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 92,
+            "y": 317
+          },
+          {
+            "x": 92,
+            "y": 393
+          },
+          {
+            "x": 178,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 176
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 255,
+            "y": 331
+          },
+          {
+            "x": 228.96,
+            "y": 370
+          },
+          {
+            "x": 198,
+            "y": 474
+          },
+          {
+            "x": 198,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 64,
+        "losses": 134,
+        "incomplete": 52,
+        "firstTryPct": 25.6,
+        "avgWinSec": 4.99,
+        "recovered": 186,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 94,
+          "Teal too soon": 40,
+          "unfinished egg": 52
+        }
+      },
+      "smart": {
+        "wins": 236,
+        "losses": 1,
+        "incomplete": 13,
+        "firstTryPct": 94.4,
+        "avgWinSec": 5.68,
+        "recovered": 14,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 13,
+          "Too few pearls left": 1
+        }
+      }
+    },
+    {
+      "level": 23,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 7.025,
+        "score": 970,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 78,
+            "y": 231
+          },
+          {
+            "x": 87.18,
+            "y": 274.1
+          },
+          {
+            "x": 112,
+            "y": 339
+          },
+          {
+            "x": 138.04,
+            "y": 378
+          },
+          {
+            "x": 158,
+            "y": 474
+          },
+          {
+            "x": 158,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 331,
+            "y": 219
+          },
+          {
+            "x": 320.92,
+            "y": 277.88
+          },
+          {
+            "x": 295,
+            "y": 347
+          },
+          {
+            "x": 295,
+            "y": 382
+          },
+          {
+            "x": 254,
+            "y": 430
+          },
+          {
+            "x": 242,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 117,
+        "losses": 49,
+        "incomplete": 84,
+        "firstTryPct": 46.8,
+        "avgWinSec": 6.39,
+        "recovered": 133,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 44,
+          "unfinished egg": 84,
+          "Grow the ring first": 5
+        }
+      },
+      "smart": {
+        "wins": 236,
+        "losses": 0,
+        "incomplete": 14,
+        "firstTryPct": 94.4,
+        "avgWinSec": 6.98,
+        "recovered": 14,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 14
+        }
+      }
+    },
+    {
+      "level": 24,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "medium",
@@ -1154,7 +3572,7 @@
         ],
         "eggs": 4,
         "missed": 0,
-        "timeSec": 5.6167,
+        "timeSec": 6.7583,
         "score": 1180,
         "cuts": 5,
         "tested": 5,
@@ -1163,23 +3581,27 @@
       "paths": {
         "amber": [
           {
-            "x": 303,
-            "y": 238
+            "x": 293,
+            "y": 228
           },
           {
-            "x": 290.85,
-            "y": 274.95
+            "x": 269.51,
+            "y": 276.02
           },
           {
-            "x": 258,
-            "y": 331
+            "x": 206,
+            "y": 348
           },
           {
-            "x": 258,
-            "y": 370
+            "x": 220.88,
+            "y": 387
           },
           {
-            "x": 189,
+            "x": 251,
+            "y": 474
+          },
+          {
+            "x": 251,
             "y": 477
           },
           {
@@ -1193,20 +3615,660 @@
         ],
         "medium": [
           {
-            "x": 79,
-            "y": 347
+            "x": 92,
+            "y": 299
           },
           {
-            "x": 79,
-            "y": 397
+            "x": 92,
+            "y": 375
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 176
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 206,
+            "y": 348
+          },
+          {
+            "x": 220.88,
+            "y": 387
+          },
+          {
+            "x": 251,
+            "y": 474
+          },
+          {
+            "x": 251,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 16,
+        "losses": 180,
+        "incomplete": 54,
+        "firstTryPct": 6.4,
+        "avgWinSec": 6.64,
+        "recovered": 234,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 110,
+          "unfinished egg": 37,
+          "Save more big amber": 44,
+          "Teal mill missed": 12,
+          "unfinished amber": 14,
+          "Lost to the tide": 14,
+          "unfinished medium": 3
+        }
+      },
+      "smart": {
+        "wins": 183,
+        "losses": 40,
+        "incomplete": 27,
+        "firstTryPct": 73.2,
+        "avgWinSec": 7,
+        "recovered": 67,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 37,
+          "unfinished egg": 26,
+          "Teal mill missed": 2,
+          "Lost to the tide": 1,
+          "unfinished medium": 1
+        }
+      }
+    },
+    {
+      "level": 25,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "BONUS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.05,
+        "score": 2040,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 85,
+            "y": 239
+          },
+          {
+            "x": 109.3,
+            "y": 286.2
+          },
+          {
+            "x": 175,
+            "y": 357
+          },
+          {
+            "x": 189.88,
+            "y": 396
+          },
+          {
+            "x": 206,
+            "y": 475
+          },
+          {
+            "x": 206,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 317
+          },
+          {
+            "x": 321,
+            "y": 393
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 175,
+            "y": 357
+          },
+          {
+            "x": 189.88,
+            "y": 396
+          },
+          {
+            "x": 206,
+            "y": 475
+          },
+          {
+            "x": 206,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 34,
+        "losses": 81,
+        "incomplete": 135,
+        "firstTryPct": 13.6,
+        "avgWinSec": 4.97,
+        "recovered": 216,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 134,
+          "Too few pearls left": 42,
+          "Teal too soon": 22,
+          "unfinished amber": 1,
+          "Grow the ring first": 17
+        }
+      },
+      "smart": {
+        "wins": 241,
+        "losses": 0,
+        "incomplete": 9,
+        "firstTryPct": 96.4,
+        "avgWinSec": 5.34,
+        "recovered": 9,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 9
+        }
+      }
+    },
+    {
+      "level": 26,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 7.0333,
+        "score": 970,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 331,
+            "y": 225
+          },
+          {
+            "x": 315.34000000000003,
+            "y": 277.12
+          },
+          {
+            "x": 273,
+            "y": 355
+          },
+          {
+            "x": 246.96,
+            "y": 394
+          },
+          {
+            "x": 256,
+            "y": 474
+          },
+          {
+            "x": 256,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 60,
+            "y": 225
+          },
+          {
+            "x": 76.80000000000001,
+            "y": 273.76
+          },
+          {
+            "x": 120,
+            "y": 331
+          },
+          {
+            "x": 120,
+            "y": 366
+          },
+          {
+            "x": 101,
+            "y": 430
+          },
+          {
+            "x": 144,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 64,
+        "losses": 142,
+        "incomplete": 44,
+        "firstTryPct": 25.6,
+        "avgWinSec": 6.66,
+        "recovered": 186,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 34,
+          "Gold mill missed": 60,
+          "Teal too soon": 48,
+          "unfinished egg": 43,
+          "unfinished second": 1
+        }
+      },
+      "smart": {
+        "wins": 221,
+        "losses": 0,
+        "incomplete": 29,
+        "firstTryPct": 88.4,
+        "avgWinSec": 7.32,
+        "recovered": 29,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 29
+        }
+      }
+    },
+    {
+      "level": 27,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 6.0083,
+        "score": 1080,
+        "cuts": 3,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 123,
+            "y": 226
+          },
+          {
+            "x": 145.68,
+            "y": 278.12
+          },
+          {
+            "x": 207,
+            "y": 356
+          },
+          {
+            "x": 192.12,
+            "y": 395
+          },
+          {
+            "x": 166,
+            "y": 474
+          },
+          {
+            "x": 166,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 299
+          },
+          {
+            "x": 321,
+            "y": 375
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 207,
+            "y": 356
+          },
+          {
+            "x": 192.12,
+            "y": 395
+          },
+          {
+            "x": 166,
+            "y": 474
+          },
+          {
+            "x": 166,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 54,
+        "losses": 111,
+        "incomplete": 85,
+        "firstTryPct": 21.6,
+        "avgWinSec": 5.95,
+        "recovered": 196,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 67,
+          "unfinished egg": 55,
+          "unfinished amber": 23,
+          "Gold mill missed": 6,
+          "unfinished medium": 7,
+          "Teal mill missed": 16,
+          "Teal too soon": 22
+        }
+      },
+      "smart": {
+        "wins": 230,
+        "losses": 2,
+        "incomplete": 18,
+        "firstTryPct": 92,
+        "avgWinSec": 6.55,
+        "recovered": 20,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 18,
+          "Too few pearls left": 2
+        }
+      }
+    },
+    {
+      "level": 28,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.85,
+        "score": 1080,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 306,
+            "y": 240
+          },
+          {
+            "x": 293.03999999999996,
+            "y": 279.82
+          },
+          {
+            "x": 258,
+            "y": 340
+          },
+          {
+            "x": 243.12,
+            "y": 379
+          },
+          {
+            "x": 183,
+            "y": 474
+          },
+          {
+            "x": 183,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 92,
+            "y": 317
+          },
+          {
+            "x": 92,
+            "y": 393
+          },
+          {
+            "x": 178,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
           },
           {
             "x": 200,
@@ -1232,14 +4294,18 @@
           },
           {
             "x": 258,
-            "y": 331
+            "y": 340
           },
           {
-            "x": 258,
-            "y": 370
+            "x": 243.12,
+            "y": 379
           },
           {
-            "x": 189,
+            "x": 183,
+            "y": 474
+          },
+          {
+            "x": 183,
             "y": 477
           },
           {
@@ -1252,30 +4318,233 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 49,
-        "wins": 361,
-        "losses": 25,
-        "incomplete": 114,
-        "firstTryPct": 72.2,
-        "recovered": 139,
-        "deadlocks": 0
+      "naive": {
+        "wins": 72,
+        "losses": 129,
+        "incomplete": 49,
+        "firstTryPct": 28.8,
+        "avgWinSec": 5.16,
+        "recovered": 178,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 35,
+          "Teal too soon": 38,
+          "unfinished egg": 49,
+          "Too few pearls left": 56
+        }
+      },
+      "smart": {
+        "wins": 240,
+        "losses": 2,
+        "incomplete": 8,
+        "firstTryPct": 96,
+        "avgWinSec": 5.94,
+        "recovered": 10,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 8,
+          "Too few pearls left": 2
+        }
       }
     },
     {
-      "level": 12,
+      "level": 29,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "HARD",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
+          "second",
           "medium",
           "egg"
         ],
         "eggs": 4,
         "missed": 0,
-        "timeSec": 6.2167,
-        "score": 1180,
+        "timeSec": 7.5,
+        "score": 1120,
+        "cuts": 4,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 72,
+            "y": 223
+          },
+          {
+            "x": 83.07,
+            "y": 271.02
+          },
+          {
+            "x": 113,
+            "y": 343
+          },
+          {
+            "x": 127.88,
+            "y": 382
+          },
+          {
+            "x": 175,
+            "y": 474
+          },
+          {
+            "x": 175,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 337,
+            "y": 227
+          },
+          {
+            "x": 324.96,
+            "y": 280.36
+          },
+          {
+            "x": 294,
+            "y": 343
+          },
+          {
+            "x": 294,
+            "y": 378
+          },
+          {
+            "x": 313,
+            "y": 430
+          },
+          {
+            "x": 225,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 28,
+        "losses": 172,
+        "incomplete": 50,
+        "firstTryPct": 11.2,
+        "avgWinSec": 6.98,
+        "recovered": 222,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 120,
+          "Teal too soon": 51,
+          "unfinished egg": 50,
+          "Teal mill missed": 1
+        }
+      },
+      "smart": {
+        "wins": 197,
+        "losses": 4,
+        "incomplete": 49,
+        "firstTryPct": 78.8,
+        "avgWinSec": 7.96,
+        "recovered": 53,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 49,
+          "Too few pearls left": 3,
+          "Teal mill missed": 1
+        }
+      }
+    },
+    {
+      "level": 30,
+      "verticalWins": 0,
+      "chapter": 3,
+      "type": "BOSS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 6.9667,
+        "score": 2140,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -1283,23 +4552,214 @@
       "paths": {
         "amber": [
           {
-            "x": 110,
-            "y": 224
+            "x": 318,
+            "y": 220
           },
           {
-            "x": 131.33,
-            "y": 279.4
+            "x": 305.58,
+            "y": 272.53
           },
           {
-            "x": 189,
-            "y": 362
+            "x": 272,
+            "y": 351
           },
           {
-            "x": 189,
-            "y": 401
+            "x": 245.96,
+            "y": 390
           },
           {
-            "x": 147,
+            "x": 248,
+            "y": 474
+          },
+          {
+            "x": 248,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 91,
+            "y": 230
+          },
+          {
+            "x": 103.32,
+            "y": 278.3
+          },
+          {
+            "x": 135,
+            "y": 335
+          },
+          {
+            "x": 135,
+            "y": 370
+          },
+          {
+            "x": 116,
+            "y": 430
+          },
+          {
+            "x": 152,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 60,
+        "losses": 109,
+        "incomplete": 81,
+        "firstTryPct": 24,
+        "avgWinSec": 6.5,
+        "recovered": 190,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 50,
+          "unfinished egg": 81,
+          "Too few pearls left": 13,
+          "Gold mill missed": 46
+        }
+      },
+      "smart": {
+        "wins": 200,
+        "losses": 0,
+        "incomplete": 50,
+        "firstTryPct": 80,
+        "avgWinSec": 6.99,
+        "recovered": 50,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 50
+        }
+      }
+    },
+    {
+      "level": 31,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 6.2917,
+        "score": 880,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 321,
+            "y": 367
+          },
+          {
+            "x": 321,
+            "y": 414
+          }
+        ],
+        "amber": [
+          {
+            "x": 94,
+            "y": 234
+          },
+          {
+            "x": 113.71000000000001,
+            "y": 277.1
+          },
+          {
+            "x": 167,
+            "y": 342
+          },
+          {
+            "x": 167,
+            "y": 381
+          },
+          {
+            "x": 184,
+            "y": 430
+          },
+          {
+            "x": 201,
             "y": 477
           },
           {
@@ -1313,20 +4773,704 @@
         ],
         "medium": [
           {
-            "x": 308,
-            "y": 305
+            "x": 321,
+            "y": 275
           },
           {
-            "x": 308,
-            "y": 355
+            "x": 321,
+            "y": 420
           },
           {
-            "x": 218,
-            "y": 499
+            "x": 222,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 167,
+            "y": 342
+          },
+          {
+            "x": 167,
+            "y": 381
+          },
+          {
+            "x": 184,
+            "y": 430
+          },
+          {
+            "x": 201,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 101,
+        "losses": 16,
+        "incomplete": 133,
+        "firstTryPct": 40.4,
+        "avgWinSec": 6.24,
+        "recovered": 149,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 4,
+          "unfinished egg": 127,
+          "Stone missed": 11,
+          "Too few pearls left": 1,
+          "unfinished medium": 6
+        }
+      },
+      "smart": {
+        "wins": 227,
+        "losses": 0,
+        "incomplete": 23,
+        "firstTryPct": 90.8,
+        "avgWinSec": 6.54,
+        "recovered": 23,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 23
+        }
+      }
+    },
+    {
+      "level": 32,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.275,
+        "score": 880,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 15
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 92,
+            "y": 367
+          },
+          {
+            "x": 92,
+            "y": 414
+          }
+        ],
+        "amber": [
+          {
+            "x": 289,
+            "y": 228
+          },
+          {
+            "x": 269.02,
+            "y": 283.81
+          },
+          {
+            "x": 215,
+            "y": 367
+          },
+          {
+            "x": 215,
+            "y": 406
+          },
+          {
+            "x": 248,
+            "y": 438
+          },
+          {
+            "x": 256,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 92,
+            "y": 275
+          },
+          {
+            "x": 92,
+            "y": 408
+          },
+          {
+            "x": 178,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 176
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 215,
+            "y": 367
+          },
+          {
+            "x": 215,
+            "y": 406
+          },
+          {
+            "x": 248,
+            "y": 438
+          },
+          {
+            "x": 256,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 73,
+        "losses": 89,
+        "incomplete": 88,
+        "firstTryPct": 29.2,
+        "avgWinSec": 6.64,
+        "recovered": 177,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 43,
+          "Too few pearls left": 18,
+          "unfinished medium": 12,
+          "unfinished egg": 73,
+          "Save more big amber": 2,
+          "Teal too soon": 10,
+          "Stone missed": 16,
+          "unfinished amber": 3
+        }
+      },
+      "smart": {
+        "wins": 209,
+        "losses": 1,
+        "incomplete": 40,
+        "firstTryPct": 83.6,
+        "avgWinSec": 7.51,
+        "recovered": 41,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 37,
+          "Lost to the tide": 1,
+          "unfinished medium": 3
+        }
+      }
+    },
+    {
+      "level": 33,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 6.6833,
+        "score": 1180,
+        "cuts": 5,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 321,
+            "y": 367
+          },
+          {
+            "x": 321,
+            "y": 414
+          }
+        ],
+        "amber": [
+          {
+            "x": 84,
+            "y": 244
+          },
+          {
+            "x": 98.04,
+            "y": 290.38
+          },
+          {
+            "x": 136,
+            "y": 360
+          },
+          {
+            "x": 162.04,
+            "y": 399
+          },
+          {
+            "x": 216,
+            "y": 478
+          },
+          {
+            "x": 216,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 275
+          },
+          {
+            "x": 321,
+            "y": 420
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 136,
+            "y": 360
+          },
+          {
+            "x": 162.04,
+            "y": 399
+          },
+          {
+            "x": 216,
+            "y": 478
+          },
+          {
+            "x": 216,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 46,
+        "losses": 136,
+        "incomplete": 68,
+        "firstTryPct": 18.4,
+        "avgWinSec": 6.45,
+        "recovered": 204,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 66,
+          "Too few pearls left": 123,
+          "unfinished medium": 2,
+          "Stone missed": 5,
+          "Teal too soon": 8
+        }
+      },
+      "smart": {
+        "wins": 216,
+        "losses": 1,
+        "incomplete": 33,
+        "firstTryPct": 86.4,
+        "avgWinSec": 6.97,
+        "recovered": 34,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 33,
+          "Too few pearls left": 1
+        }
+      }
+    },
+    {
+      "level": 34,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 8.525,
+        "score": 910,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 356,
+            "y": 376
+          },
+          {
+            "x": 319,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 326,
+            "y": 225
+          },
+          {
+            "x": 316.01,
+            "y": 268.92
+          },
+          {
+            "x": 289,
+            "y": 335
+          },
+          {
+            "x": 289,
+            "y": 374
+          },
+          {
+            "x": 266,
+            "y": 432
+          },
+          {
+            "x": 228,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 74,
+            "y": 225
+          },
+          {
+            "x": 84.36000000000001,
+            "y": 282.96
+          },
+          {
+            "x": 111,
+            "y": 351
+          },
+          {
+            "x": 111,
+            "y": 386
+          },
+          {
+            "x": 92,
+            "y": 430
+          },
+          {
+            "x": 172,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 24,
+        "losses": 94,
+        "incomplete": 132,
+        "firstTryPct": 9.6,
+        "avgWinSec": 7.86,
+        "recovered": 226,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 69,
+          "unfinished amber": 103,
+          "Teal too soon": 24,
+          "Too few pearls left": 1,
+          "unfinished egg": 28,
+          "unfinished medium": 1
+        }
+      },
+      "smart": {
+        "wins": 178,
+        "losses": 1,
+        "incomplete": 71,
+        "firstTryPct": 71.2,
+        "avgWinSec": 9,
+        "recovered": 72,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 38,
+          "unfinished amber": 33,
+          "Gold mill missed": 1
+        }
+      }
+    },
+    {
+      "level": 35,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "BONUS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 6.5083,
+        "score": 1840,
+        "cuts": 2,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 321,
+            "y": 367
+          },
+          {
+            "x": 321,
+            "y": 414
+          }
+        ],
+        "amber": [
+          {
+            "x": 126,
+            "y": 231
+          },
+          {
+            "x": 143.01,
+            "y": 282.3
+          },
+          {
+            "x": 189,
+            "y": 359
+          },
+          {
+            "x": 174.12,
+            "y": 398
+          },
+          {
+            "x": 153,
+            "y": 477
+          },
+          {
+            "x": 153,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 321,
+            "y": 275
+          },
+          {
+            "x": 321,
+            "y": 408
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
           },
           {
             "x": 200,
@@ -1352,14 +5496,18 @@
           },
           {
             "x": 189,
-            "y": 362
+            "y": 359
           },
           {
-            "x": 189,
-            "y": 401
+            "x": 174.12,
+            "y": 398
           },
           {
-            "x": 147,
+            "x": 153,
+            "y": 477
+          },
+          {
+            "x": 153,
             "y": 477
           },
           {
@@ -1372,54 +5520,93 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 19,
-        "orderErrors": 43,
-        "wins": 332,
-        "losses": 24,
-        "incomplete": 144,
-        "firstTryPct": 66.4,
-        "recovered": 168,
-        "deadlocks": 0
+      "naive": {
+        "wins": 60,
+        "losses": 25,
+        "incomplete": 165,
+        "firstTryPct": 24,
+        "avgWinSec": 6.38,
+        "recovered": 190,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 153,
+          "unfinished medium": 11,
+          "Teal too soon": 10,
+          "Stone missed": 15,
+          "unfinished stone": 1
+        }
+      },
+      "smart": {
+        "wins": 233,
+        "losses": 0,
+        "incomplete": 17,
+        "firstTryPct": 93.2,
+        "avgWinSec": 6.71,
+        "recovered": 17,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished medium": 3,
+          "unfinished egg": 14
+        }
       }
     },
     {
-      "level": 13,
+      "level": 36,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
+          "stone",
           "amber",
           "medium",
           "egg"
         ],
-        "eggs": 3,
+        "eggs": 4,
         "missed": 0,
-        "timeSec": 6.3167,
-        "score": 780,
+        "timeSec": 6.7083,
+        "score": 1180,
         "cuts": 1,
-        "tested": 5,
-        "solved": 5
+        "tested": 20,
+        "solved": 20
       },
       "paths": {
+        "stone": [
+          {
+            "x": 92,
+            "y": 367
+          },
+          {
+            "x": 92,
+            "y": 414
+          }
+        ],
         "amber": [
           {
-            "x": 313,
-            "y": 244
+            "x": 304,
+            "y": 234
           },
           {
-            "x": 286.81,
-            "y": 292.43
+            "x": 286.18,
+            "y": 286.94
           },
           {
-            "x": 216,
-            "y": 365
+            "x": 238,
+            "y": 366
           },
           {
-            "x": 216,
-            "y": 404
+            "x": 223.12,
+            "y": 405
           },
           {
-            "x": 247,
+            "x": 186,
+            "y": 484
+          },
+          {
+            "x": 186,
             "y": 477
           },
           {
@@ -1433,20 +5620,371 @@
         ],
         "medium": [
           {
-            "x": 79,
-            "y": 326
+            "x": 92,
+            "y": 275
           },
           {
-            "x": 79,
-            "y": 376
+            "x": 92,
+            "y": 408
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 176
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 238,
+            "y": 366
+          },
+          {
+            "x": 223.12,
+            "y": 405
+          },
+          {
+            "x": 186,
+            "y": 484
+          },
+          {
+            "x": 186,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 64,
+        "losses": 89,
+        "incomplete": 97,
+        "firstTryPct": 25.6,
+        "avgWinSec": 6.6,
+        "recovered": 186,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 91,
+          "Teal too soon": 8,
+          "Too few pearls left": 64,
+          "unfinished medium": 6,
+          "Stone missed": 16,
+          "Gold mill missed": 1
+        }
+      },
+      "smart": {
+        "wins": 217,
+        "losses": 0,
+        "incomplete": 33,
+        "firstTryPct": 86.8,
+        "avgWinSec": 6.96,
+        "recovered": 33,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 33
+        }
+      }
+    },
+    {
+      "level": 37,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.6667,
+        "score": 940,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 44,
+            "y": 376
+          },
+          {
+            "x": 81,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 64,
+            "y": 225
+          },
+          {
+            "x": 80.2,
+            "y": 273.84
+          },
+          {
+            "x": 124,
+            "y": 347
+          },
+          {
+            "x": 124,
+            "y": 386
+          },
+          {
+            "x": 150,
+            "y": 432
+          },
+          {
+            "x": 150,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 336,
+            "y": 225
+          },
+          {
+            "x": 319.2,
+            "y": 277.44
+          },
+          {
+            "x": 276,
+            "y": 339
+          },
+          {
+            "x": 276,
+            "y": 374
+          },
+          {
+            "x": 250,
+            "y": 430
+          },
+          {
+            "x": 250,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 56,
+        "losses": 22,
+        "incomplete": 172,
+        "firstTryPct": 22.4,
+        "avgWinSec": 7.45,
+        "recovered": 194,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished amber": 107,
+          "unfinished egg": 65,
+          "Teal too soon": 22
+        }
+      },
+      "smart": {
+        "wins": 190,
+        "losses": 0,
+        "incomplete": 60,
+        "firstTryPct": 76,
+        "avgWinSec": 7.98,
+        "recovered": 60,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished amber": 6,
+          "unfinished egg": 54
+        }
+      }
+    },
+    {
+      "level": 38,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.0667,
+        "score": 1180,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 15
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 92,
+            "y": 367
+          },
+          {
+            "x": 92,
+            "y": 414
+          }
+        ],
+        "amber": [
+          {
+            "x": 295,
+            "y": 242
+          },
+          {
+            "x": 273.67,
+            "y": 281.82
+          },
+          {
+            "x": 216,
+            "y": 342
+          },
+          {
+            "x": 230.88,
+            "y": 381
+          },
+          {
+            "x": 253,
+            "y": 474
+          },
+          {
+            "x": 253,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 92,
+            "y": 275
+          },
+          {
+            "x": 92,
+            "y": 408
+          },
+          {
+            "x": 178,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
           },
           {
             "x": 200,
@@ -1472,11 +6010,313 @@
           },
           {
             "x": 216,
-            "y": 365
+            "y": 342
           },
           {
-            "x": 216,
-            "y": 404
+            "x": 230.88,
+            "y": 381
+          },
+          {
+            "x": 253,
+            "y": 474
+          },
+          {
+            "x": 253,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 8,
+        "losses": 176,
+        "incomplete": 66,
+        "firstTryPct": 3.2,
+        "avgWinSec": 7.26,
+        "recovered": 242,
+        "deadlocks": 0,
+        "failures": {
+          "Save more big amber": 75,
+          "Gold mill missed": 16,
+          "unfinished egg": 28,
+          "Too few pearls left": 76,
+          "unfinished medium": 9,
+          "Stone missed": 1,
+          "unfinished amber": 29,
+          "Watch the spikes": 8
+        }
+      },
+      "smart": {
+        "wins": 204,
+        "losses": 5,
+        "incomplete": 41,
+        "firstTryPct": 81.6,
+        "avgWinSec": 7.56,
+        "recovered": 46,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 28,
+          "Too few pearls left": 2,
+          "unfinished medium": 11,
+          "Save more big amber": 3,
+          "unfinished amber": 2
+        }
+      }
+    },
+    {
+      "level": 39,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 8.025,
+        "score": 1110,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 44,
+            "y": 376
+          },
+          {
+            "x": 81,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 72,
+            "y": 239
+          },
+          {
+            "x": 84.42,
+            "y": 284.97
+          },
+          {
+            "x": 118,
+            "y": 354
+          },
+          {
+            "x": 144.04,
+            "y": 393
+          },
+          {
+            "x": 171,
+            "y": 474
+          },
+          {
+            "x": 171,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 319,
+            "y": 211
+          },
+          {
+            "x": 306.68,
+            "y": 266.66
+          },
+          {
+            "x": 275,
+            "y": 332
+          },
+          {
+            "x": 275,
+            "y": 367
+          },
+          {
+            "x": 294,
+            "y": 430
+          },
+          {
+            "x": 229,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 31,
+        "losses": 82,
+        "incomplete": 137,
+        "firstTryPct": 12.4,
+        "avgWinSec": 7.8,
+        "recovered": 219,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished amber": 99,
+          "Gold mill missed": 43,
+          "unfinished egg": 30,
+          "Too few pearls left": 11,
+          "Teal too soon": 28,
+          "unfinished second": 8
+        }
+      },
+      "smart": {
+        "wins": 199,
+        "losses": 2,
+        "incomplete": 49,
+        "firstTryPct": 79.6,
+        "avgWinSec": 8.7,
+        "recovered": 51,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 43,
+          "unfinished amber": 6,
+          "Lost to the tide": 2
+        }
+      }
+    },
+    {
+      "level": 40,
+      "verticalWins": 0,
+      "chapter": 4,
+      "type": "BOSS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.975,
+        "score": 2240,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 356,
+            "y": 376
+          },
+          {
+            "x": 319,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 322,
+            "y": 218
+          },
+          {
+            "x": 308.5,
+            "y": 269.3
+          },
+          {
+            "x": 272,
+            "y": 346
+          },
+          {
+            "x": 257.12,
+            "y": 385
+          },
+          {
+            "x": 247,
+            "y": 474
           },
           {
             "x": 247,
@@ -1490,23 +6330,136 @@
             "x": 200,
             "y": 592
           }
+        ],
+        "second": [
+          {
+            "x": 78,
+            "y": 232
+          },
+          {
+            "x": 92,
+            "y": 281.68
+          },
+          {
+            "x": 128,
+            "y": 340
+          },
+          {
+            "x": 128,
+            "y": 375
+          },
+          {
+            "x": 109,
+            "y": 430
+          },
+          {
+            "x": 153,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
         ]
       },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 50,
-        "wins": 346,
-        "losses": 8,
-        "incomplete": 146,
-        "firstTryPct": 69.2,
-        "recovered": 154,
-        "deadlocks": 0
+      "naive": {
+        "wins": 46,
+        "losses": 54,
+        "incomplete": 150,
+        "firstTryPct": 18.4,
+        "avgWinSec": 7.62,
+        "recovered": 204,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 49,
+          "unfinished amber": 100,
+          "Gold mill missed": 28,
+          "Teal too soon": 26,
+          "unfinished second": 1
+        }
+      },
+      "smart": {
+        "wins": 183,
+        "losses": 0,
+        "incomplete": 67,
+        "firstTryPct": 73.2,
+        "avgWinSec": 8.42,
+        "recovered": 67,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 67
+        }
       }
     },
     {
-      "level": 14,
+      "level": 41,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
           "medium",
@@ -1514,7 +6467,7 @@
         ],
         "eggs": 4,
         "missed": 0,
-        "timeSec": 5.8833,
+        "timeSec": 6.6583,
         "score": 880,
         "cuts": 1,
         "tested": 5,
@@ -1523,23 +6476,27 @@
       "paths": {
         "amber": [
           {
-            "x": 117,
-            "y": 226
+            "x": 289,
+            "y": 224
           },
           {
-            "x": 122.13,
-            "y": 268.69
+            "x": 266.86,
+            "y": 275.71
           },
           {
-            "x": 136,
-            "y": 333
+            "x": 207,
+            "y": 353
           },
           {
-            "x": 136,
-            "y": 372
+            "x": 207,
+            "y": 392
           },
           {
-            "x": 226,
+            "x": 240,
+            "y": 430
+          },
+          {
+            "x": 251,
             "y": 477
           },
           {
@@ -1553,282 +6510,20 @@
         ],
         "medium": [
           {
-            "x": 308,
-            "y": 347
+            "x": 79,
+            "y": 335
           },
           {
-            "x": 308,
-            "y": 397
-          },
-          {
-            "x": 218,
-            "y": 499
-          },
-          {
-            "x": 200,
-            "y": 560
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ],
-        "egg": [
-          {
-            "x": 350,
-            "y": 149
-          },
-          {
-            "x": 293,
-            "y": 176
-          },
-          {
-            "x": 215,
-            "y": 196
-          },
-          {
-            "x": 193,
-            "y": 268
-          },
-          {
-            "x": 136,
-            "y": 333
-          },
-          {
-            "x": 136,
-            "y": 372
-          },
-          {
-            "x": 226,
-            "y": 477
-          },
-          {
-            "x": 200,
-            "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ]
-      },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 43,
-        "wins": 256,
-        "losses": 89,
-        "incomplete": 155,
-        "firstTryPct": 51.2,
-        "recovered": 244,
-        "deadlocks": 0
-      }
-    },
-    {
-      "level": 15,
-      "solution": {
-        "status": "won",
-        "stages": [
-          "amber",
-          "stone",
-          "medium",
-          "egg"
-        ],
-        "eggs": 4,
-        "missed": 0,
-        "timeSec": 7.4,
-        "score": 1150,
-        "cuts": 2,
-        "tested": 20,
-        "solved": 15
-      },
-      "paths": {
-        "amber": [
-          {
-            "x": 95,
-            "y": 231
-          },
-          {
-            "x": 121.19,
-            "y": 286.81
-          },
-          {
-            "x": 192,
-            "y": 370
-          },
-          {
-            "x": 192,
-            "y": 409
-          },
-          {
-            "x": 151,
-            "y": 477
-          },
-          {
-            "x": 200,
-            "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ],
-        "stone": [
-          {
-            "x": 321,
-            "y": 372
-          },
-          {
-            "x": 321,
-            "y": 416
-          }
-        ],
-        "medium": [
-          {
-            "x": 321,
-            "y": 281
-          },
-          {
-            "x": 321,
+            "x": 79,
             "y": 411
           },
           {
-            "x": 218,
-            "y": 499
-          },
-          {
-            "x": 200,
-            "y": 560
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ],
-        "egg": [
-          {
-            "x": 350,
-            "y": 149
-          },
-          {
-            "x": 293,
-            "y": 176
-          },
-          {
-            "x": 215,
-            "y": 196
-          },
-          {
-            "x": 193,
-            "y": 268
-          },
-          {
-            "x": 192,
-            "y": 370
-          },
-          {
-            "x": 192,
-            "y": 409
-          },
-          {
-            "x": 151,
-            "y": 477
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
             "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ]
-      },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 51,
-        "wins": 199,
-        "losses": 45,
-        "incomplete": 256,
-        "firstTryPct": 39.8,
-        "recovered": 301,
-        "deadlocks": 0
-      }
-    },
-    {
-      "level": 16,
-      "solution": {
-        "status": "won",
-        "stages": [
-          "amber",
-          "stone",
-          "medium",
-          "egg"
-        ],
-        "eggs": 4,
-        "missed": 0,
-        "timeSec": 6.675,
-        "score": 1180,
-        "cuts": 1,
-        "tested": 20,
-        "solved": 20
-      },
-      "paths": {
-        "amber": [
-          {
-            "x": 287,
-            "y": 251
-          },
-          {
-            "x": 272.96,
-            "y": 294.92
-          },
-          {
-            "x": 235,
-            "y": 361
-          },
-          {
-            "x": 235,
-            "y": 400
-          },
-          {
-            "x": 187,
-            "y": 477
-          },
-          {
-            "x": 200,
-            "y": 554
-          },
-          {
-            "x": 200,
-            "y": 592
-          }
-        ],
-        "stone": [
-          {
-            "x": 92,
-            "y": 372
-          },
-          {
-            "x": 92,
-            "y": 416
-          }
-        ],
-        "medium": [
-          {
-            "x": 92,
-            "y": 281
-          },
-          {
-            "x": 92,
-            "y": 411
-          },
-          {
-            "x": 182,
-            "y": 499
-          },
-          {
-            "x": 200,
-            "y": 560
           },
           {
             "x": 200,
@@ -1853,15 +6548,19 @@
             "y": 268
           },
           {
-            "x": 235,
-            "y": 361
+            "x": 207,
+            "y": 353
           },
           {
-            "x": 235,
-            "y": 400
+            "x": 207,
+            "y": 392
           },
           {
-            "x": 187,
+            "x": 240,
+            "y": 430
+          },
+          {
+            "x": 251,
             "y": 477
           },
           {
@@ -1874,55 +6573,85 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 46,
-        "wins": 287,
-        "losses": 37,
-        "incomplete": 176,
-        "firstTryPct": 57.4,
-        "recovered": 213,
-        "deadlocks": 0
+      "naive": {
+        "wins": 39,
+        "losses": 92,
+        "incomplete": 119,
+        "firstTryPct": 15.6,
+        "avgWinSec": 5.96,
+        "recovered": 211,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 81,
+          "Gold mill missed": 38,
+          "Too few pearls left": 31,
+          "unfinished medium": 38,
+          "Grow the ring first": 9,
+          "Teal too soon": 14
+        }
+      },
+      "smart": {
+        "wins": 195,
+        "losses": 13,
+        "incomplete": 42,
+        "firstTryPct": 78,
+        "avgWinSec": 6.86,
+        "recovered": 55,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished medium": 14,
+          "unfinished egg": 28,
+          "Aim ahead of the ring": 13
+        }
       }
     },
     {
-      "level": 17,
+      "level": 42,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
-          "stone",
+          "second",
           "medium",
           "egg"
         ],
         "eggs": 4,
         "missed": 0,
-        "timeSec": 7.4167,
-        "score": 850,
-        "cuts": 2,
-        "tested": 20,
-        "solved": 15
+        "timeSec": 6.1667,
+        "score": 940,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
       },
       "paths": {
         "amber": [
           {
-            "x": 102,
-            "y": 230
+            "x": 78,
+            "y": 227
           },
           {
-            "x": 126.84,
-            "y": 287.86
+            "x": 90.96000000000001,
+            "y": 273.79
           },
           {
-            "x": 194,
-            "y": 374
+            "x": 126,
+            "y": 344
           },
           {
-            "x": 194,
-            "y": 413
+            "x": 126,
+            "y": 383
           },
           {
-            "x": 142,
+            "x": 169,
+            "y": 432
+          },
+          {
+            "x": 169,
             "y": 477
           },
           {
@@ -1934,32 +6663,56 @@
             "y": 592
           }
         ],
-        "stone": [
+        "second": [
           {
-            "x": 321,
-            "y": 372
+            "x": 313,
+            "y": 223
           },
           {
-            "x": 321,
-            "y": 416
+            "x": 300.12,
+            "y": 277.74
+          },
+          {
+            "x": 267,
+            "y": 342
+          },
+          {
+            "x": 267,
+            "y": 377
+          },
+          {
+            "x": 219,
+            "y": 430
+          },
+          {
+            "x": 231,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
           }
         ],
         "medium": [
           {
-            "x": 321,
-            "y": 281
+            "x": 200,
+            "y": 253
           },
           {
-            "x": 321,
-            "y": 411
-          },
-          {
-            "x": 218,
-            "y": 499
+            "x": 238,
+            "y": 413
           },
           {
             "x": 200,
-            "y": 560
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
           },
           {
             "x": 200,
@@ -1973,7 +6726,7 @@
           },
           {
             "x": 293,
-            "y": 176
+            "y": 185
           },
           {
             "x": 215,
@@ -1984,16 +6737,12 @@
             "y": 268
           },
           {
-            "x": 194,
-            "y": 374
+            "x": 200,
+            "y": 370
           },
           {
-            "x": 194,
-            "y": 413
-          },
-          {
-            "x": 142,
-            "y": 477
+            "x": 200,
+            "y": 479
           },
           {
             "x": 200,
@@ -2005,55 +6754,91 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 54,
-        "wins": 170,
-        "losses": 112,
-        "incomplete": 218,
-        "firstTryPct": 34,
-        "recovered": 330,
-        "deadlocks": 0
+      "naive": {
+        "wins": 25,
+        "losses": 208,
+        "incomplete": 17,
+        "firstTryPct": 10,
+        "avgWinSec": 6.1,
+        "recovered": 225,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 50,
+          "Teal mill missed": 158,
+          "unfinished egg": 17
+        }
+      },
+      "smart": {
+        "wins": 178,
+        "losses": 25,
+        "incomplete": 47,
+        "firstTryPct": 71.2,
+        "avgWinSec": 6.96,
+        "recovered": 72,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 47,
+          "Teal mill missed": 25
+        }
       }
     },
     {
-      "level": 18,
+      "level": 43,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
-          "amber",
           "stone",
+          "amber",
           "medium",
           "egg"
         ],
         "eggs": 4,
         "missed": 0,
-        "timeSec": 6.7833,
+        "timeSec": 7.025,
         "score": 1180,
         "cuts": 1,
         "tested": 20,
         "solved": 20
       },
       "paths": {
+        "stone": [
+          {
+            "x": 79,
+            "y": 367
+          },
+          {
+            "x": 79,
+            "y": 414
+          }
+        ],
         "amber": [
           {
-            "x": 298,
-            "y": 234
+            "x": 304,
+            "y": 244
           },
           {
-            "x": 284.77,
-            "y": 285.3
+            "x": 290.23,
+            "y": 287.92
           },
           {
-            "x": 249,
-            "y": 362
+            "x": 253,
+            "y": 354
           },
           {
-            "x": 249,
-            "y": 401
+            "x": 238.12,
+            "y": 393
           },
           {
-            "x": 183,
+            "x": 179,
+            "y": 474
+          },
+          {
+            "x": 179,
             "y": 477
           },
           {
@@ -2065,32 +6850,22 @@
             "y": 592
           }
         ],
-        "stone": [
-          {
-            "x": 92,
-            "y": 372
-          },
-          {
-            "x": 92,
-            "y": 416
-          }
-        ],
         "medium": [
           {
-            "x": 92,
-            "y": 281
+            "x": 79,
+            "y": 275
           },
           {
-            "x": 92,
-            "y": 411
+            "x": 79,
+            "y": 408
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -2115,15 +6890,19 @@
             "y": 268
           },
           {
-            "x": 249,
-            "y": 362
+            "x": 253,
+            "y": 354
           },
           {
-            "x": 249,
-            "y": 401
+            "x": 238.12,
+            "y": 393
           },
           {
-            "x": 183,
+            "x": 179,
+            "y": 474
+          },
+          {
+            "x": 179,
             "y": 477
           },
           {
@@ -2136,55 +6915,83 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 62,
-        "wins": 257,
-        "losses": 26,
-        "incomplete": 217,
-        "firstTryPct": 51.4,
-        "recovered": 243,
-        "deadlocks": 0
+      "naive": {
+        "wins": 30,
+        "losses": 146,
+        "incomplete": 74,
+        "firstTryPct": 12,
+        "avgWinSec": 6.61,
+        "recovered": 220,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 110,
+          "unfinished egg": 64,
+          "unfinished medium": 10,
+          "Too few pearls left": 26,
+          "Teal too soon": 5,
+          "Stone missed": 5
+        }
+      },
+      "smart": {
+        "wins": 222,
+        "losses": 0,
+        "incomplete": 28,
+        "firstTryPct": 88.8,
+        "avgWinSec": 7.33,
+        "recovered": 28,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 28
+        }
       }
     },
     {
-      "level": 19,
+      "level": 44,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "HARD",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
           "amber",
-          "stone",
+          "second",
           "medium",
           "egg"
         ],
         "eggs": 4,
         "missed": 0,
         "timeSec": 7.375,
-        "score": 1150,
-        "cuts": 2,
-        "tested": 20,
-        "solved": 20
+        "score": 1120,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
       },
       "paths": {
         "amber": [
           {
-            "x": 304,
-            "y": 249
+            "x": 69,
+            "y": 226
           },
           {
-            "x": 281.05,
-            "y": 291.28
+            "x": 80.34,
+            "y": 267.46
           },
           {
-            "x": 219,
-            "y": 355
+            "x": 111,
+            "y": 330
           },
           {
-            "x": 219,
-            "y": 394
+            "x": 125.88,
+            "y": 369
           },
           {
-            "x": 257,
+            "x": 164,
+            "y": 474
+          },
+          {
+            "x": 164,
             "y": 477
           },
           {
@@ -2196,32 +7003,202 @@
             "y": 592
           }
         ],
-        "stone": [
+        "second": [
           {
-            "x": 79,
-            "y": 372
+            "x": 340,
+            "y": 224
           },
           {
-            "x": 79,
-            "y": 416
+            "x": 327.68,
+            "y": 284.72
+          },
+          {
+            "x": 296,
+            "y": 356
+          },
+          {
+            "x": 296,
+            "y": 391
+          },
+          {
+            "x": 315,
+            "y": 430
+          },
+          {
+            "x": 236,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 19,
+        "losses": 208,
+        "incomplete": 23,
+        "firstTryPct": 7.6,
+        "avgWinSec": 7.12,
+        "recovered": 231,
+        "deadlocks": 0,
+        "failures": {
+          "Teal too soon": 52,
+          "Too few pearls left": 62,
+          "unfinished egg": 23,
+          "Gold mill missed": 93,
+          "Aim ahead of the ring": 1
+        }
+      },
+      "smart": {
+        "wins": 172,
+        "losses": 12,
+        "incomplete": 66,
+        "firstTryPct": 68.8,
+        "avgWinSec": 7.9,
+        "recovered": 78,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 66,
+          "Teal mill missed": 4,
+          "Too few pearls left": 7,
+          "Watch the spikes": 1
+        }
+      }
+    },
+    {
+      "level": 45,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "BONUS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 3,
+        "missed": 0,
+        "timeSec": 5.2167,
+        "score": 2000,
+        "cuts": 1,
+        "tested": 5,
+        "solved": 5
+      },
+      "paths": {
+        "amber": [
+          {
+            "x": 306,
+            "y": 220
+          },
+          {
+            "x": 281.7,
+            "y": 279.09
+          },
+          {
+            "x": 216,
+            "y": 367
+          },
+          {
+            "x": 201.12,
+            "y": 406
+          },
+          {
+            "x": 189,
+            "y": 485
+          },
+          {
+            "x": 189,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
           }
         ],
         "medium": [
           {
             "x": 79,
-            "y": 281
+            "y": 299
           },
           {
             "x": 79,
-            "y": 411
+            "y": 375
           },
           {
-            "x": 182,
-            "y": 499
+            "x": 178,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -2246,15 +7223,19 @@
             "y": 268
           },
           {
-            "x": 219,
-            "y": 355
+            "x": 216,
+            "y": 367
           },
           {
-            "x": 219,
-            "y": 394
+            "x": 201.12,
+            "y": 406
           },
           {
-            "x": 257,
+            "x": 189,
+            "y": 485
+          },
+          {
+            "x": 189,
             "y": 477
           },
           {
@@ -2267,55 +7248,93 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 49,
-        "wins": 179,
-        "losses": 49,
-        "incomplete": 272,
-        "firstTryPct": 35.8,
-        "recovered": 321,
-        "deadlocks": 0
+      "naive": {
+        "wins": 45,
+        "losses": 86,
+        "incomplete": 119,
+        "firstTryPct": 18,
+        "avgWinSec": 5.09,
+        "recovered": 205,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 118,
+          "Grow the ring first": 16,
+          "Too few pearls left": 50,
+          "Teal too soon": 19,
+          "Aim ahead of the ring": 1,
+          "unfinished amber": 1
+        }
+      },
+      "smart": {
+        "wins": 238,
+        "losses": 0,
+        "incomplete": 12,
+        "firstTryPct": 95.2,
+        "avgWinSec": 5.34,
+        "recovered": 12,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 12
+        }
       }
     },
     {
-      "level": 20,
+      "level": 46,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "regular",
       "solution": {
         "status": "won",
+        "reason": "",
+        "stars": 3,
         "stages": [
-          "amber",
           "stone",
+          "amber",
           "medium",
           "egg"
         ],
         "eggs": 4,
         "missed": 0,
-        "timeSec": 7.0167,
+        "timeSec": 6.95,
         "score": 1180,
         "cuts": 2,
         "tested": 20,
-        "solved": 20
+        "solved": 15
       },
       "paths": {
+        "stone": [
+          {
+            "x": 308,
+            "y": 367
+          },
+          {
+            "x": 308,
+            "y": 414
+          }
+        ],
         "amber": [
           {
-            "x": 104,
-            "y": 234
+            "x": 112,
+            "y": 236
           },
           {
-            "x": 118.04,
-            "y": 276.28
+            "x": 133.06,
+            "y": 275.40999999999997
           },
           {
-            "x": 156,
-            "y": 340
+            "x": 190,
+            "y": 335
           },
           {
-            "x": 156,
-            "y": 379
+            "x": 175.12,
+            "y": 374
           },
           {
-            "x": 207,
+            "x": 148,
+            "y": 474
+          },
+          {
+            "x": 148,
             "y": 477
           },
           {
@@ -2327,32 +7346,22 @@
             "y": 592
           }
         ],
-        "stone": [
-          {
-            "x": 308,
-            "y": 372
-          },
-          {
-            "x": 308,
-            "y": 416
-          }
-        ],
         "medium": [
           {
             "x": 308,
-            "y": 281
+            "y": 275
           },
           {
             "x": 308,
-            "y": 411
+            "y": 408
           },
           {
-            "x": 218,
-            "y": 499
+            "x": 222,
+            "y": 493
           },
           {
             "x": 200,
-            "y": 560
+            "y": 554
           },
           {
             "x": 200,
@@ -2377,15 +7386,19 @@
             "y": 268
           },
           {
-            "x": 156,
-            "y": 340
+            "x": 190,
+            "y": 335
           },
           {
-            "x": 156,
-            "y": 379
+            "x": 175.12,
+            "y": 374
           },
           {
-            "x": 207,
+            "x": 148,
+            "y": 474
+          },
+          {
+            "x": 148,
             "y": 477
           },
           {
@@ -2398,15 +7411,781 @@
           }
         ]
       },
-      "monteCarlo": {
-        "jitter": 24,
-        "orderErrors": 57,
-        "wins": 256,
-        "losses": 26,
-        "incomplete": 218,
-        "firstTryPct": 51.2,
-        "recovered": 244,
-        "deadlocks": 0
+      "naive": {
+        "wins": 52,
+        "losses": 107,
+        "incomplete": 91,
+        "firstTryPct": 20.8,
+        "avgWinSec": 7.03,
+        "recovered": 198,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 85,
+          "Stone missed": 12,
+          "unfinished egg": 68,
+          "Teal too soon": 9,
+          "unfinished amber": 18,
+          "unfinished medium": 5,
+          "Save more big amber": 1
+        }
+      },
+      "smart": {
+        "wins": 180,
+        "losses": 37,
+        "incomplete": 33,
+        "firstTryPct": 72,
+        "avgWinSec": 7.4,
+        "recovered": 70,
+        "deadlocks": 0,
+        "failures": {
+          "Aim ahead of the ring": 5,
+          "Too few pearls left": 11,
+          "unfinished egg": 33,
+          "Teal mill missed": 21
+        }
+      }
+    },
+    {
+      "level": 47,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 8.3333,
+        "score": 940,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 356,
+            "y": 376
+          },
+          {
+            "x": 319,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 327,
+            "y": 221
+          },
+          {
+            "x": 312.15,
+            "y": 274.76
+          },
+          {
+            "x": 272,
+            "y": 355
+          },
+          {
+            "x": 272,
+            "y": 394
+          },
+          {
+            "x": 249,
+            "y": 432
+          },
+          {
+            "x": 241,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 64,
+            "y": 229
+          },
+          {
+            "x": 79.95999999999998,
+            "y": 275.92
+          },
+          {
+            "x": 121,
+            "y": 331
+          },
+          {
+            "x": 121,
+            "y": 366
+          },
+          {
+            "x": 102,
+            "y": 430
+          },
+          {
+            "x": 159,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 40,
+        "losses": 69,
+        "incomplete": 141,
+        "firstTryPct": 16,
+        "avgWinSec": 7.75,
+        "recovered": 210,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 33,
+          "unfinished amber": 103,
+          "Teal too soon": 25,
+          "unfinished egg": 37,
+          "Too few pearls left": 11,
+          "unfinished second": 1
+        }
+      },
+      "smart": {
+        "wins": 190,
+        "losses": 0,
+        "incomplete": 60,
+        "firstTryPct": 76,
+        "avgWinSec": 8.59,
+        "recovered": 60,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 53,
+          "unfinished amber": 7
+        }
+      }
+    },
+    {
+      "level": 48,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "regular",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.025,
+        "score": 1180,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 308,
+            "y": 367
+          },
+          {
+            "x": 308,
+            "y": 414
+          }
+        ],
+        "amber": [
+          {
+            "x": 90,
+            "y": 237
+          },
+          {
+            "x": 106.2,
+            "y": 277.23
+          },
+          {
+            "x": 150,
+            "y": 338
+          },
+          {
+            "x": 164.88,
+            "y": 377
+          },
+          {
+            "x": 224,
+            "y": 474
+          },
+          {
+            "x": 224,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 308,
+            "y": 275
+          },
+          {
+            "x": 308,
+            "y": 408
+          },
+          {
+            "x": 222,
+            "y": 493
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 176
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 150,
+            "y": 338
+          },
+          {
+            "x": 164.88,
+            "y": 377
+          },
+          {
+            "x": 224,
+            "y": 474
+          },
+          {
+            "x": 224,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 33,
+        "losses": 150,
+        "incomplete": 67,
+        "firstTryPct": 13.2,
+        "avgWinSec": 6.58,
+        "recovered": 217,
+        "deadlocks": 0,
+        "failures": {
+          "Gold mill missed": 49,
+          "Teal too soon": 10,
+          "Too few pearls left": 81,
+          "unfinished egg": 58,
+          "Stone missed": 8,
+          "unfinished medium": 9,
+          "Save more big amber": 2
+        }
+      },
+      "smart": {
+        "wins": 215,
+        "losses": 6,
+        "incomplete": 29,
+        "firstTryPct": 86,
+        "avgWinSec": 7.21,
+        "recovered": 35,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 6,
+          "unfinished egg": 29
+        }
+      }
+    },
+    {
+      "level": 49,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "HARD",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 8.5333,
+        "score": 1120,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 356,
+            "y": 376
+          },
+          {
+            "x": 319,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 319,
+            "y": 225
+          },
+          {
+            "x": 308.2,
+            "y": 271.79
+          },
+          {
+            "x": 279,
+            "y": 342
+          },
+          {
+            "x": 264.12,
+            "y": 381
+          },
+          {
+            "x": 227,
+            "y": 474
+          },
+          {
+            "x": 227,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 81,
+            "y": 225
+          },
+          {
+            "x": 92.19999999999999,
+            "y": 279.74
+          },
+          {
+            "x": 121,
+            "y": 344
+          },
+          {
+            "x": 121,
+            "y": 379
+          },
+          {
+            "x": 102,
+            "y": 430
+          },
+          {
+            "x": 173,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 50,
+            "y": 149
+          },
+          {
+            "x": 107,
+            "y": 185
+          },
+          {
+            "x": 185,
+            "y": 196
+          },
+          {
+            "x": 207,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 28,
+        "losses": 84,
+        "incomplete": 138,
+        "firstTryPct": 11.2,
+        "avgWinSec": 8.24,
+        "recovered": 222,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished amber": 104,
+          "Gold mill missed": 56,
+          "Teal too soon": 24,
+          "unfinished egg": 33,
+          "Too few pearls left": 3,
+          "unfinished second": 1,
+          "Aim ahead of the ring": 1
+        }
+      },
+      "smart": {
+        "wins": 196,
+        "losses": 0,
+        "incomplete": 54,
+        "firstTryPct": 78.4,
+        "avgWinSec": 8.95,
+        "recovered": 54,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished egg": 47,
+          "unfinished amber": 6,
+          "unfinished medium": 1
+        }
+      }
+    },
+    {
+      "level": 50,
+      "verticalWins": 0,
+      "chapter": 5,
+      "type": "BOSS",
+      "solution": {
+        "status": "won",
+        "reason": "",
+        "stars": 3,
+        "stages": [
+          "stone",
+          "amber",
+          "second",
+          "medium",
+          "egg"
+        ],
+        "eggs": 4,
+        "missed": 0,
+        "timeSec": 7.925,
+        "score": 2240,
+        "cuts": 1,
+        "tested": 20,
+        "solved": 20
+      },
+      "paths": {
+        "stone": [
+          {
+            "x": 44,
+            "y": 376
+          },
+          {
+            "x": 81,
+            "y": 452
+          }
+        ],
+        "amber": [
+          {
+            "x": 75,
+            "y": 236
+          },
+          {
+            "x": 85.53,
+            "y": 281.56
+          },
+          {
+            "x": 114,
+            "y": 350
+          },
+          {
+            "x": 128.88,
+            "y": 389
+          },
+          {
+            "x": 148,
+            "y": 474
+          },
+          {
+            "x": 148,
+            "y": 477
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "second": [
+          {
+            "x": 334,
+            "y": 214
+          },
+          {
+            "x": 322.52,
+            "y": 270.12
+          },
+          {
+            "x": 293,
+            "y": 336
+          },
+          {
+            "x": 293,
+            "y": 371
+          },
+          {
+            "x": 312,
+            "y": 430
+          },
+          {
+            "x": 252,
+            "y": 476
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "medium": [
+          {
+            "x": 200,
+            "y": 253
+          },
+          {
+            "x": 200,
+            "y": 358
+          },
+          {
+            "x": 200,
+            "y": 474
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ],
+        "egg": [
+          {
+            "x": 350,
+            "y": 149
+          },
+          {
+            "x": 293,
+            "y": 185
+          },
+          {
+            "x": 215,
+            "y": 196
+          },
+          {
+            "x": 193,
+            "y": 268
+          },
+          {
+            "x": 200,
+            "y": 370
+          },
+          {
+            "x": 200,
+            "y": 479
+          },
+          {
+            "x": 200,
+            "y": 554
+          },
+          {
+            "x": 200,
+            "y": 592
+          }
+        ]
+      },
+      "naive": {
+        "wins": 19,
+        "losses": 79,
+        "incomplete": 152,
+        "firstTryPct": 7.6,
+        "avgWinSec": 7.76,
+        "recovered": 231,
+        "deadlocks": 0,
+        "failures": {
+          "unfinished amber": 104,
+          "Gold mill missed": 55,
+          "Teal too soon": 23,
+          "unfinished egg": 38,
+          "unfinished second": 9,
+          "unfinished medium": 1,
+          "Too few pearls left": 1
+        }
+      },
+      "smart": {
+        "wins": 201,
+        "losses": 1,
+        "incomplete": 48,
+        "firstTryPct": 80.4,
+        "avgWinSec": 8.62,
+        "recovered": 49,
+        "deadlocks": 0,
+        "failures": {
+          "Too few pearls left": 1,
+          "unfinished egg": 36,
+          "unfinished amber": 10,
+          "unfinished medium": 2
+        }
       }
     }
   ]

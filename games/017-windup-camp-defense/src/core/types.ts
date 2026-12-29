@@ -1,5 +1,5 @@
 export type Kind = 'fan' | 'cannon' | 'coil' | 'shield' | 'frost' | 'magnet'
-export type Bug = 'jelly' | 'rush' | 'armor' | 'spit' | 'boss'
+export type Bug = 'jelly' | 'rush' | 'armor' | 'spit' | 'boss' | 'split' | 'mini'
 export type Point = { x: number; y: number }
 export type Item = Point & { id: string; kind: Kind; rank: number }
 export type Die = Point & {
@@ -41,6 +41,10 @@ export interface CoreState {
   rows: number
   cols: number
   capacity: number
+  locks: number
+  perfect: number
+  counters: number
+  children: number
   slots: number
   items: Item[]
   dice: Die[]

@@ -78,7 +78,11 @@ export class ProceduralAudio {
     this.last.set(sound, timeMs)
     const [base, life, gain] = tones[sound]
     const pitch =
-      sound === 'gulp' ? 2 ** (Math.min(21, combo - 1) / 12) : sound === 'egg' ? 1 + 0.09 * combo : 1
+      sound === 'gulp'
+        ? 1 + 3.5 * (1 - Math.exp((1 - combo) / 25))
+        : sound === 'egg'
+          ? 1 + 0.09 * combo
+          : 1
     const freqHz = Math.round(base * pitch)
     const now = c.currentTime
     this.log.push({ timeMs, sound, freqHz, combo, gain, muted: false })

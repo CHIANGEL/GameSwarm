@@ -1,3 +1,4 @@
+import { ice, season } from './fieldSeason'
 import { type Ctx, paint, tau } from './fieldPaint'
 
 // Uniform distance along the switchback, including the portions behind the HUD.
@@ -67,14 +68,16 @@ export function trail(p: number) {
 
 const palettes = [
   ['#4c973f', '#a5c951', '#c7df58', '#d1e768', '#87bf49', '#367e41', '#f9dc99', '#d39b57', '#598d2b'],
-  ['#195e50', '#60a252', '#8bc957', '#9dd758', '#4ca74f', '#206744', '#f7d591', '#bc8151', '#397637'],
-  ['#963955', '#df7951', '#f5ba58', '#ffce60', '#d37143', '#8c4243', '#ffe0a3', '#c47c55', '#bc5f32'],
+  ['#124e49', '#318373', '#64b678', '#83ca69', '#379265', '#125040', '#f7d591', '#bc8151', '#397637'],
+  ['#8b2e53', '#d75237', '#f79736', '#ffb44c', '#ce5230', '#7f2940', '#ffe0a3', '#c47c55', '#bc5f32'],
+  ['#356cba', '#77c9ed', '#99edfb', '#a4f3ff', '#6ec4ed', '#476dc0', '#f6feff', '#85a4d7', '#7bade5'],
   ['#112454', '#274e75', '#37768b', '#478589', '#224c73', '#202450', '#afc3e0', '#676b90', '#294768'],
 ]
 const pineColors = [
   ['#1d472c', '#215739', '#398048', '#70aa41', '#add34c'],
   ['#153e38', '#12513e', '#1e7457', '#51a765', '#a3d777'],
   ['#5c293c', '#8d3641', '#be5534', '#ea8028', '#ffc539'],
+  ['#2c4b88', '#2e6caa', '#4098b1', '#6bcdd8', '#b7f6ff'],
   ['#111b3e', '#1c2952', '#1e416a', '#267187', '#68b2bf'],
 ]
 export function woodland(c: Ctx, theme: number) {
@@ -86,8 +89,8 @@ export function woodland(c: Ctx, theme: number) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
     return state / 4294967296
   }
-  const night = theme === 3
-  const sun = night ? '#9aebff' : '#ffff93'
+  const frost = theme === 3, night = theme === 4
+  const sun = night || frost ? '#9aebff' : '#ffff93'
   c.fillStyle = grad(0, 0, 0, 640, ...colors.slice(0, 6))
   c.fillRect(0, 0, 756, 640)
   oval(350, 338, 540, 520, glow(365, 346, 430, sun + '56', sun + '18', pine[1] + '42'))
@@ -125,7 +128,8 @@ export function woodland(c: Ctx, theme: number) {
     }
     c.restore()
   }
-  for (let i = 0; i < 270; i++) grass(rand() * 756, rand() * 640, 0.3 + rand() * 0.63)
+  if (frost) ice(c)
+  else for (let i = 0; i < 270; i++) grass(rand() * 756, rand() * 640, 0.3 + rand() * 0.63)
   // Broken bands of warm dirt, following the same normals as the road border.
   function strip(
     left: number,
@@ -152,7 +156,11 @@ export function woodland(c: Ctx, theme: number) {
     apply(p, fill, stroke, width)
   }
   strip(-1, 1, colors[7], pine[0] + '3d', 12)
-  strip(-1, 1, colors[7], night ? '#263257' : '#88643d', 2)
+  strip(-1, 1, colors[7], night ? '#263257' : frost ? '#467dae' : '#88643d', 2)
+  if (frost) {
+    strip(-1, -0.92, '#d7eeff')
+    strip(0.92, 1, '#d7eeff')
+  }
   strip(-0.97, 0.94, colors[6] + '88')
   strip(-0.83, 0.96, colors[6] + 'a8')
   strip(-0.71, 0.68, colors[6] + '98')
@@ -229,6 +237,10 @@ export function woodland(c: Ctx, theme: number) {
     path('M-21 -27L-11 -37Q-6 -42 0 -39L20 -33L25 -23L6 -16L-10 -17Z', grad(-5, -39, 1, -18, '#efe0b9', '#bcae90'))
     path('M34 -6L25 -23L18 -18L19 1Z', '#d8c4a363')
     line('M-20 -27L-10 -18L5 -16L23 -23M-8 -38L-12 -34', '#ffefc5aa', 2)
+    if (frost) path(
+      'M-30 -20Q-17 -51 7 -43L19 -39Q30 -36 32 -19Q27 -12 20 -16Q17 -4 4 -12Q-2 -6 -14 -15Q-33 -12 -30 -20',
+      grad(0, -41, 2, -10, '#fff', '#dafaff', '#a9c8fd'), '#6398c9', 1.8,
+    )
     if (!flat) {
       grass(-8, 7, 0.84, true)
       grass(24, 4, 0.6)
@@ -287,6 +299,13 @@ export function woodland(c: Ctx, theme: number) {
         sun + '24',
       )
       line('M-43 -14Q-17 -43 -6 -70', pine[4] + '92', 2.5)
+      if (frost) {
+        path(
+          'M-39 -24Q-14 -55 -8 -74Q0 -99 9 -74Q20 -46 40 -23Q47 -8 28 -15Q25 -2 10 -12Q-1 1 -12 -12Q-25 -6 -27 -17Q-46 -9 -39 -24Z',
+          grad(0, -66, 0, -7, '#ffffff', '#e5ffff', '#a6c8fe'), '#497eb9', 2,
+        )
+        line('M-31 -25Q-10 -57 -5 -71M-12 -24Q-5 -30 -4 -39', '#fff', 3)
+      }
       c.restore()
     }
     c.restore()
@@ -296,6 +315,15 @@ export function woodland(c: Ctx, theme: number) {
     c.translate(x, y)
     c.scale(s, s)
     oval(3, 1, 48, 11, pine[0] + '60')
+    if (frost) {
+      path(
+        'M-56 -8Q-58 -26 -35 -27Q-17 -54 9 -43Q29 -43 34 -28Q60 -27 55 -8Q48 8 27 6Q-5 23 -30 9Q-55 10 -56 -8Z',
+        grad(0, -40, 0, 15, '#fff', '#d8faff', '#91b4f0'), '#538ace', 2,
+      )
+      line('M-47 -16Q-28 -26 -16 -15M-21 -30Q-10 -40 5 -38M20 -12Q29 -22 43 -16', '#fff', 3.5)
+      c.restore()
+      return
+    }
     if (tree) {
       path('M-16 0Q-3 -23 -17 -49L-7 -42L0 -34L15 -50Q3 -20 14 0L4 -2L-2 3L-7 -3Z', '#95643c', '#503b26', 2)
       c.translate(0, -42)
@@ -316,13 +344,15 @@ export function woodland(c: Ctx, theme: number) {
     for (let i = 0; i < 8; i++) oval(-31 + rand() * 55, -34 - rand() * 24, 2.5, 4, sun + '47', undefined, 0, -0.6)
     c.restore()
   }
-  fir(169, 104, 0.82)
-  fir(99, 157, 1.12)
+  const tree = theme === 2 || theme === 0 ? (x: number, y: number, s: number) => shrub(x, y, s, true) : fir
+  tree(169, 104, 0.82)
+  tree(99, 157, 1.12)
   fir(0, 126, 1.2)
-  fir(24, 221, 1.12)
-  shrub(589, 94, 0.96, true)
-  fir(666, 136, 1.11)
-  fir(730, 206, 1.17)
+  tree(24, 221, 1.12)
+  if (frost) fir(589, 94, 0.87)
+  else shrub(589, 94, 0.96, true)
+  tree(666, 136, 1.11)
+  tree(730, 206, 1.17)
   shrub(-6, 282, 0.94)
   shrub(38, 286, 0.65)
   fir(24, 665, 1.32)
@@ -341,11 +371,12 @@ export function woodland(c: Ctx, theme: number) {
     c.save()
     c.translate(x, y)
     c.scale(s, s)
+    if (night) oval(0, -18, 44, 44, glow(0, -18, 44, '#52f9ffe0', '#297eff00'))
     shadow(1, -1, 12, 4)
     path('M-4 -14Q-11 0 -3 0Q12 2 5 -14Z', grad(-4, -11, 2, 0, '#8a4326', '#ffefb4', '#ecc68d'), '#6b391f')
     path(
       'M-13 -15Q-5 -35 6 -26Q11 -23 14 -16C19 -7 -18 -6 -13 -15Z',
-      grad(0, -27, 2, -9, '#ffbe4d', '#f07629', '#ad3924'),
+      night ? grad(0, -27, 2, -9, '#e4ffff', '#37ffff', '#5161ec') : grad(0, -27, 2, -9, '#ffbe4d', '#f07629', '#ad3924'),
       '#692e1c',
       1.8,
     )
@@ -358,9 +389,18 @@ export function woodland(c: Ctx, theme: number) {
     line('M-10 -17Q-7 -24 -3 -25', '#fff3b161', 2)
     c.restore()
   }
-  cap(160, 143, 1)
+  season(c, theme)
+  if (frost) return
+  if (theme !== 2) cap(160, 143, 1)
   cap(723, 263, 1)
   cap(145, 501, 1)
+  if (theme === 1 || night) {
+    cap(213, 182, 0.82)
+    cap(624, 201, 1.14)
+    cap(638, 205, 0.58)
+    cap(565, 587, 0.95)
+    cap(171, 520, 0.76)
+  }
   for (const [x, y, s] of [
     [48, 432, 1],
     [257, 107, 0.55],
@@ -374,6 +414,16 @@ export function woodland(c: Ctx, theme: number) {
     [674, 620, 0.9],
     [736, 605, 0.95],
   ]) {
+    if (theme === 2) {
+      c.save()
+      c.translate(x, y)
+      c.rotate(x)
+      c.scale(s, s)
+      path('M0 6L-13 2L-9 0L-14 -7L-4 -3L0 -14L4 -4L13 -8L10 -1L14 0L0 6Z', '#fb5722', '#a14821', 1.3)
+      line('M0 10V-6M-7 -2L0 3L7 -2', '#ffd454', 1.7)
+      c.restore()
+      continue
+    }
     oval(x, y + 4, 8 * s, 3 * s, pine[0] + '48')
     for (let k = 0; k < 5; k++)
       oval(

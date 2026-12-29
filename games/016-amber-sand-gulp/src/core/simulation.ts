@@ -47,6 +47,7 @@ export class GameSimulation {
   balls: Ball[] = []
   events: Pulse[] = []
   plugged = false
+  charge: number[]
   private fraction = 0
   private lastHit = -1
   private nextBounce = 0
@@ -61,8 +62,16 @@ export class GameSimulation {
     s.goal = m.quota
     s.eggGoal = m.eggs
     s.remainingSec = m.limit || null
-    this.pocket('amber', 6, 3)
-    this.pocket('pearl', 4, 3)
+    this.charge = m.mills.map((p) => p.need)
+    if (m.split) {
+      this.pocket('amber', 3, 3)
+      this.pocket('amber', 3, 3, 1)
+      this.pocket('pearl', 3, 3)
+      this.pocket('pearl', 3, 3, 1)
+    } else {
+      this.pocket('amber', 6, 3)
+      this.pocket('pearl', 4, 3)
+    }
     if (m.middle) this.pocket('medium', 3, 2)
     if (m.stone) this.pocket('stone', 1, 1)
     for (let i = 0; i < m.eggs; i++) this.add('egg', m.flip ? 50 + i * 48 : 350 - i * 48, 141)
@@ -73,6 +82,8 @@ export class GameSimulation {
     const ball: Ball = {
       kind,
       id: this.balls.length,
+      bank: 0,
+      passed: 0,
       x,
       y,
       r: radius[kind],
@@ -88,15 +99,15 @@ export class GameSimulation {
     return ball
   }
 
-  private pocket(kind: Kind, cols: number, rows: number) {
+  private pocket(kind: Kind, cols: number, rows: number, bank = 0) {
     const r = radius[kind],
       step = 2 * r + 1,
       w = step * (cols - 1) * 0.5,
       h = step * (rows - 1) * 0.5
-    const { x, y } = this.map.sources[kind]
+    const { x, y } = this.map.sources[bank ? (kind === 'amber' ? 'second' : 'white') : kind]
     for (let i = 0; i < rows; i++) {
       const yy = y - h + i * step
-      for (let j = 0; j < cols; j++) this.add(kind, x - w + j * step, yy)
+      for (let j = 0; j < cols; j++) this.add(kind, x - w + j * step, yy).bank = bank
       this.terrain.carve(point(x - w, yy), point(x + w, yy), r + 4)
     }
     if (cols > 1) {
@@ -105,11 +116,25 @@ export class GameSimulation {
     }
   }
 
+  get par() {
+    return 2 + Number(this.map.middle) + Number(this.map.split) + Number(this.map.stone)
+  }
+  get gateOpen() {
+    return (!this.map.stone || this.plugged) && this.charge.every((n) => n <= 0)
+  }
   get route(): Route {
-    const s = this.state
-    if (s.size === 1) return 'amber'
-    if (s.size === this.map.maxSize) return 'egg'
-    if (this.map.stone && !this.plugged) return 'stone'
+    const m = this.map,
+      s = this.state
+    if (m.stone && !this.plugged) return 'stone'
+    if (s.size === 1 || m.mills.some((p, i) => !p.teal && this.charge[i] > 0)) {
+      if (m.split) {
+        const left = this.balls.filter((b) => count(b) && b.bank === 0 && !b.gone)
+        const right = this.balls.some((b) => count(b) && b.bank === 1 && !b.gone)
+        if (right && (left.length <= 6 || !left.some((b) => b.lit))) return 'second'
+      }
+      return 'amber'
+    }
+    if (s.size === m.maxSize && this.gateOpen) return 'egg'
     return 'medium'
   }
 
@@ -124,6 +149,7 @@ export class GameSimulation {
       fraction: this.fraction,
       lastHit: this.lastHit,
       plugged: this.plugged,
+      charge: this.charge.slice(),
     }
   }
   restore(save: ReturnType<GameSimulation['snapshot']>) {
@@ -137,6 +163,7 @@ export class GameSimulation {
     this.fraction = save.fraction
     this.lastHit = save.lastHit
     this.plugged = save.plugged
+    this.charge = save.charge
     this.lossDelay = this.nextBounce = 0
     this.events.length = 0
   }
@@ -163,8 +190,9 @@ export class GameSimulation {
       if (ball.awake || ball.gone || !ball.lit) continue
       const u = clamp(((ball.x - a.x) * dx + (ball.y - a.y) * dy) * k, 0, 1)
       if ((ball.x - a.x - u * dx) ** 2 + (ball.y - a.y - u * dy) ** 2 < (this.brush + ball.r + 5) ** 2) {
-        if (ball.kind === 'egg' && this.map.gate && this.state.size === 1) continue
-        for (const other of this.balls) if (other.kind === ball.kind) other.awake = true
+        if (ball.kind === 'egg' && !this.gateOpen) continue
+        for (const other of this.balls)
+          if (other.kind === ball.kind && other.bank === ball.bank) other.awake = true
       }
     }
     return this.terrain.carve(a, b, this.brush)
@@ -193,7 +221,7 @@ export class GameSimulation {
   private fail(reason: string) {
     if (this.lossDelay) return
     this.state.reason = reason
-    this.lossDelay = 0.48
+    this.lossDelay = 0.135
     this.endStroke()
   }
 
@@ -209,8 +237,8 @@ export class GameSimulation {
       return
     }
     s.elapsedSec = ++this.ticks * STEP
-    if (m.moving) {
-      s.mouth.x = 200 + 42 * Math.sin(s.elapsedSec * (1.15 + (s.level - 17) * 0.17))
+    if (m.limit) {
+      s.mouth.x = 200 + m.amplitude * Math.sin(s.elapsedSec * m.speed)
       s.remainingSec = Math.max(0, m.limit - s.elapsedSec)
       if (!s.remainingSec) {
         this.fail('Time ran out')
@@ -236,6 +264,7 @@ export class GameSimulation {
         if (b.kind === 'stone') {
           this.plugged = b.gone = true
           this.emit('plug', m.plug)
+          this.checkGate()
         } else this.spill(b, 'Plug the pit first')
         continue
       }
@@ -243,9 +272,28 @@ export class GameSimulation {
         this.spill(b, m.lava ? 'Watch the spikes' : 'Lost to the tide')
         continue
       }
+      for (let i = 0; i < m.mills.length; i++) {
+        const wheel = m.mills[i]
+        if (
+          !this.charge[i] ||
+          b.passed & (1 << i) ||
+          !b.lit ||
+          (wheel.teal ? b.kind !== 'medium' : !count(b))
+        )
+          continue
+        if (dist2(b, wheel) < wheel.r ** 2) {
+          b.passed |= 1 << i
+          if (!--this.charge[i]) {
+            this.emit('light', wheel)
+            this.checkGate()
+          }
+        }
+      }
       if (m.ring && !b.doubled && b.lit && count(b) && dist2(b, m.ring) < m.ring.r ** 2) {
         b.doubled = true
         const clone = this.add('amber', b.x, b.y - b.r * 1.65)
+        clone.bank = b.bank
+        clone.passed = b.passed
         clone.awake = clone.doubled = true
         clone.vx = b.vx - 48
         clone.vy = b.vy * 0.5
@@ -279,6 +327,21 @@ export class GameSimulation {
       }
     }
     if (this.lossDelay || s.status !== 'playing') return
+    for (let i = 0; i < m.mills.length; i++) {
+      if (!this.charge[i]) continue
+      const teal = m.mills[i].teal
+      let supply = 0,
+        lit = false
+      for (const b of this.balls) {
+        if (b.gone || b.passed & (1 << i) || (teal ? b.kind !== 'medium' : !count(b))) continue
+        if (b.lit) lit = true
+        supply += !teal && m.ring && !b.doubled ? 2 : 1
+      }
+      if (!lit || supply < this.charge[i]) {
+        this.fail(teal ? 'Teal mill missed' : 'Gold mill missed')
+        return
+      }
+    }
     if (s.size < m.maxSize) {
       let available = 0,
         lit = false
@@ -290,6 +353,12 @@ export class GameSimulation {
       if (available + s.energy < s.goal || (!lit && s.size === 1))
         this.fail(s.size === 1 ? 'Too few pearls left' : 'Save more big amber')
     }
+  }
+
+  private checkGate() {
+    if (!this.gateOpen) return
+    this.emit('open', this.map.sources.egg)
+    for (const b of this.balls) if (b.kind === 'egg') b.awake = true
   }
 
   private wall(b: Ball) {
@@ -346,7 +415,7 @@ export class GameSimulation {
     if (d2 >= r * r) return
     // A heavy ball dislodges sleeping pearls without charging them.
     if ((!a.awake && !a.lit && b.r > radius.pearl) || (!b.awake && !b.lit && a.r > radius.pearl)) {
-      for (const p of this.balls) if (!p.lit) p.awake = true
+      for (const p of this.balls) if (!p.lit && p.bank === (a.lit ? b : a).bank) p.awake = true
     }
     const d = Math.sqrt(d2)
     const nx = d ? dx / d : 1,
@@ -370,7 +439,8 @@ export class GameSimulation {
     b.gone = true
     s.missed++
     this.emit('spill', b, b.kind)
-    if (b.kind === 'egg' || b.kind === 'stone') this.fail(reason)
+    if (b.kind === 'egg' || b.kind === 'stone') this.fail(b.kind === 'stone' ? 'Stone missed' : reason)
+    else if (b.kind === 'medium' && reason === 'Grow the ring first') this.fail('Teal too soon')
   }
 
   private receive(b: Ball) {
@@ -381,7 +451,7 @@ export class GameSimulation {
     // lateral tracking. A moving catcher can drop balls on its far side.
     const dx = mouth.x - b.x,
       dy = mouth.y - b.y
-    if (m.moving && Math.abs(dx) > 102) {
+    if (m.moving && Math.abs(dx) > 94) {
       this.spill(b, 'Aim ahead of the ring')
       return
     }
@@ -403,12 +473,12 @@ export class GameSimulation {
     }
     s.combo = s.elapsedSec - this.lastHit < 0.58 ? s.combo + 1 : 1
     this.lastHit = s.elapsedSec
-    s.score += b.kind === 'egg' ? 100 : b.kind === 'medium' ? 30 : 10
+    s.score += (b.kind === 'egg' ? 100 : b.kind === 'medium' ? 30 : 10) * (m.bonus || m.boss ? 2 : 1)
     this.emit('gulp', mouth, b.kind)
     if (b.kind === 'egg') {
       if (++s.eggs === m.eggs) {
         s.status = 'won'
-        s.stars = s.missed === 0 ? 3 : s.missed <= 4 ? 2 : 1
+        s.stars = s.missed === 0 && s.moves <= this.par + 1 ? 3 : s.missed <= 4 ? 2 : 1
         this.endStroke()
         this.emit('win', mouth)
       }
@@ -419,10 +489,6 @@ export class GameSimulation {
         s.energy = 0
         s.goal = s.size === m.maxSize ? m.eggs : m.mediumGoal
         this.emit('grow', mouth)
-        if (m.gate && s.size === 2) {
-          this.emit('open', m.sources.egg)
-          for (const egg of this.balls) if (egg.kind === 'egg') egg.awake = true
-        }
       }
     }
   }

@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "solve": "node scripts/solve_levels.mjs"
+    "solve": "node scripts/solve_levels.mjs",
+    "build:crazygames": "tsc --noEmit && vite build --mode crazygames"
   },
   "devDependencies": {
     "esbuild": "^0.25.12",

@@ -16,6 +16,7 @@ export interface Brick extends Point {
   kind: Kind
   color: number
   flip: boolean
+  plate: boolean
   shield: boolean
 }
 export interface Peg extends Point {
@@ -40,6 +41,13 @@ export interface Contact {
 }
 export interface CoreState {
   level: number
+  chapter: number
+  badge: string
+  locked: boolean
+  blocked: number
+  refreshes: number
+  bankHits: number
+  bolts: number
   maxLevels: number
   status: 'playing' | 'won' | 'lost'
   endless: boolean

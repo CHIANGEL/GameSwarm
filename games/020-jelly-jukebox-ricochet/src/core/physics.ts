@@ -4,11 +4,18 @@ import { GUN, HALF, LEFT, RIGHT, R, TOP, FLOOR } from './levels'
 const EPS = 1e-7
 export const MAX_ANGLE = 76
 export const clampAngle = (deg: number) => Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, deg))
+export const snap = (s: CoreState, angle: number) =>
+  s.shots ? Math.round(clampAngle(angle) * 2) / 2 : clampAngle(angle)
 export const aimAt = (p: Point) => clampAngle((Math.atan2(p.x - GUN.x, GUN.y - p.y) * 180) / Math.PI)
 export function launch(degrees: number) {
   const a = (clampAngle(degrees) * Math.PI) / 180
-  const dx = Math.sin(a),
-    dy = -Math.cos(a)
+  // Browser and server libm may disagree in the last bit. Canonicalize the
+  // launch vector before a long chain of grazing contacts can amplify it.
+  const x = Math.round(Math.sin(a) * 1e12)
+  const y = -Math.round(Math.cos(a) * 1e12)
+  const length = Math.sqrt(x * x + y * y)
+  const dx = x / length,
+    dy = y / length
   return { x: GUN.x + dx * 116, y: GUN.y + dy * 116, dx, dy }
 }
 
@@ -121,7 +128,7 @@ export function sweep(s: CoreState, b: Ray, spent?: Set<number>): Contact {
 }
 
 export function preview(s: CoreState, angle: number) {
-  const b = launch(angle),
+  const b = launch(snap(s, angle)),
     points: Point[] = [{ x: b.x, y: b.y }],
     spent = new Set<number>()
   let bounces = 0

@@ -63,7 +63,8 @@ async function run(width, height, mobile) {
       await p.mouse.move(b.x, b.y, { steps: 7 })
       return p.mouse.up()
     }
-    const move = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
+    const move = (type, point) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
     await move('touchStart', a)
     await move('touchMove', { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
     await move('touchMove', b)
@@ -117,9 +118,25 @@ async function run(width, height, mobile) {
   assert.ok((await info()).s.elapsedSec > suspended.elapsedSec)
   await tap('rules')
   await tap('resume')
+  await tap('map')
+  assert.equal((await frozen()).status, 'battle')
+  assert.ok(await p.locator('#map-endless').isDisabled())
+  for (let chapter = 0; chapter < 4; chapter++) {
+    const stops = (await targets()).filter((t) => t.id.startsWith('map-level-'))
+    assert.deepEqual(
+      stops.map((t) => t.id),
+      Array.from({ length: 10 }, (_, i) => 'map-level-' + (10 * chapter + i + 1)),
+    )
+    for (const t of stops) assert.ok(t.x > 0 && t.x < width && t.y > 0 && t.y < height)
+    await tap('map-next')
+  }
+  await tap('map-close')
+  assert.ok(!(await info()).s.paused)
   await tap('speed')
   await tap('speed')
   await p.waitForFunction(() => window.__GAME_DEBUG__.getState().status === 'won')
+  // The next wave must be recoverable even before clicking through the victory screen.
+  assert.equal(await p.evaluate(() => window.__GAME_DEBUG__.save.get().wave), 2)
   await tap('next')
   await tap('gear2-0')
   assert.ok((await info()).s.items.some((i) => i.rank === 2))
@@ -127,6 +144,46 @@ async function run(width, height, mobile) {
   assert.equal((await info()).s.buys, 1)
   await tap('undo')
   assert.equal((await info()).s.buys, 0)
+  await tap('map')
+  await tap('map-prev')
+  await tap('map-level-39')
+  await tap('map-start')
+  const hard = (await info()).s
+  assert.equal(hard.level, 39)
+  assert.equal(hard.mission.tag, 'HARD')
+  assert.equal(hard.capacity, 13)
+  await tap('gear1-1')
+  const challenge = (await info()).s
+  await tap('fight')
+  await tap('speed')
+  await tap('speed')
+  await p.waitForFunction(() => window.__GAME_DEBUG__.getState().status === 'lost')
+  assert.ok((await info()).s.recap)
+  // Measure in-page event-to-frame latency without counting Playwright transport.
+  await p.evaluate(() => {
+    document.addEventListener(
+      'pointerup',
+      () => {
+        const start = performance.now()
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            window.retryMs = performance.now() - start
+          }),
+        )
+      },
+      { once: true, capture: true },
+    )
+  })
+  await tap('retry')
+  await p.waitForFunction(() => Number.isFinite(window.retryMs))
+  const retryMs = await p.evaluate(() => window.retryMs)
+  const retry = (await info()).s
+  assert.equal(retry.status, 'prep')
+  assert.equal(retry.elapsedSec, 0)
+  assert.deepEqual(retry.items, challenge.items)
+  assert.deepEqual(retry.dice, challenge.dice)
+  assert.ok(retryMs < 300, 'Retry took ' + retryMs + ' ms')
+  console.log('Level 39 retry latency (ms)', retryMs)
   const summary = await p.evaluate(() => window.__GAME_DEBUG__.getTelemetry())
   console.log(width, height, summary)
   await ctx.close()
@@ -135,7 +192,9 @@ try {
   await run(1280, 720, false)
   await run(390, 844, true)
   assert.deepEqual(failures, [])
-  console.log('PASS: subpath, input, placement, storage, modal, practice, blur, battle, shop, undo')
+  console.log(
+    'PASS: subpath, input, placement, storage, modal, practice, blur, battle, shop, undo, map, HARD, retry',
+  )
 } finally {
   await browser.close()
   server.httpServer.close()

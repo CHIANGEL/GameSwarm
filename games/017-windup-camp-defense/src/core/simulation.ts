@@ -1,3 +1,5 @@
+import { chapter, counter, counterPower, dieNames, formation, LEVELS, mission } from './campaign'
+export { counter, mission } from './campaign'
 import type { Bug, CoreState, Die, Enemy, GameEvent, Item, Kind, Move, Point } from './types'
 
 export const PRICE = 25
@@ -36,7 +38,7 @@ export function unlocked(s: CoreState, x: number, y: number) {
     y >= 0 &&
     x < s.cols &&
     y < s.rows &&
-    (x < 4 ? 4 * y + x : 20 + y) < s.capacity
+    !(s.locks & (1 << (5 * y + x)))
   )
 }
 export function pointsAt(d: Die, p: Point) {
@@ -77,7 +79,15 @@ export const dieLabel = (d: Die) =>
       : 'PULSE'
 export const bossStrikes = [0.32, 0.55] as const
 export function movement(kind: Bug) {
-  return kind === 'rush' ? 0.173 : kind === 'boss' ? 0.071 : kind === 'armor' ? 0.093 : 0.117
+  return kind === 'mini'
+    ? 0.145
+    : kind === 'rush'
+      ? 0.208
+      : kind === 'boss'
+        ? 0.071
+        : kind === 'armor'
+          ? 0.093
+          : 0.117
 }
 type Gun = { i: Item; power: number; delay: number; cd: number; crit: number; pulse: number }
 type Missile = { g: Gun; enemy: Enemy; ttl: number }
@@ -85,10 +95,10 @@ function emptyState(level: number, seed: number): CoreState {
   return {
     level,
     wave: 1,
-    maxLevels: 20,
+    maxLevels: LEVELS,
     status: 'prep',
     hearts: 3,
-    coins: 0,
+    coins: level % 5 === 0 && level <= LEVELS ? PRICE : 0,
     score: 0,
     combo: 0,
     moves: 0,
@@ -96,6 +106,10 @@ function emptyState(level: number, seed: number): CoreState {
     rows: 4,
     cols: 4,
     capacity: 16,
+    locks: 0,
+    perfect: 0,
+    counters: 0,
+    children: 0,
     slots: 1,
     items: [{ kind: 'shield', id: 'shield', rank: 1, x: 0, y: 2 }],
     dice: [],
@@ -110,11 +124,41 @@ function emptyState(level: number, seed: number): CoreState {
   }
 }
 
-// Difficulty scales health; speed, armor and spawn order depend on the wave.
-export function difficulty(level: number) {
-  if (level <= 5) return 3.2 + (level - 1) * 0.12
-  if (level <= 12) return 3.85 + (level - 6) * 0.012
-  return 4.31 + (level - 13) * 0.011 + Math.max(0, level - 20) * 0.22
+// A fixed set of rivets per route plus new pockets opened in order.
+// Positions use a permanent five-column stride, even while the pack is 4x4.
+export function packSize(level: number, wave: number) {
+  const tag = mission(level).tag
+  const pins = level <= 2 || tag === 'BONUS' ? 0 : tag === 'HARD' ? 3 : level >= 11 ? 2 : 1
+  const rim = [3, 13, 2, 18, 11, 17, 5, 12]
+  let locks = 0
+  for (let i = 0; i < pins; i++) locks |= 1 << rim[(level + i * 3) % rim.length]
+  const size = Math.min(25, 16 + (wave - 1) * (pins ? 1 : 2))
+  for (let i = size; i < 25; ++i) locks |= 1 << (i < 20 ? 20 + i - 16 : 4 + 5 * (i - 20))
+  return { locks, capacity: size - pins, cols: size > 20 ? 5 : 4, rows: size > 16 ? 5 : 4 }
+}
+export const difficulty = (level: number) => mission(level).pressure
+const waveCount = (level: number, wave: number) => (level < 3 ? 6 + wave : wave === 1 ? 9 : 10 + wave * 2)
+export const countersWave = (sim: GameSimulation) =>
+  sim.s.items.some((i) => isAttack(i) && sim.links(i).some((d) => d.effect === counter(sim.s)))
+export function recap(sim: GameSimulation) {
+  const s = sim.s
+  const effect = dieNames[counter(s)]
+  if (!countersWave(sim)) return 'Aim ' + effect + ' at your strongest cannon'
+  if (
+    s.items.some(
+      (i) =>
+        i.rank < 3 &&
+        isAttack(i) &&
+        s.items.some((j) => j !== i && j.x >= 0 && j.kind === i.kind && j.rank === i.rank),
+    )
+  )
+    return 'Merge matching weapons for more firepower'
+  if (s.slots === 2 && !s.items.some((i) => i.rank === 3 && sim.links(i).length === 2 && isAttack(i)))
+    return 'Aim both dice at a rank 3 weapon'
+  if (s.coins >= PRICE && s.buys < 2) return 'Shop for a spare, then merge it'
+  if (s.upcoming === 'boss') return 'Piercing ignores shields. Boost more guns'
+  if (s.upcoming === 'split') return 'Boost a coil to hit both halves'
+  return 'Move ' + effect + ' to link more weapons'
 }
 export class GameSimulation {
   s: CoreState
@@ -140,12 +184,16 @@ export class GameSimulation {
       !Number.isInteger(state.wave) ||
       state.wave < 1 ||
       state.wave > 8 ||
-      state.capacity !== Math.min(25, 16 + (state.wave - 1) * 2) ||
-      state.cols !== (state.capacity > 20 ? 5 : 4) ||
-      state.rows !== Math.ceil(state.capacity / state.cols) ||
+      !Object.entries(packSize(state.level, state.wave)).every(([key, value]) => state[key] === value) ||
       !Array.isArray(state.enemies) ||
       state.enemies.length > 0 ||
-      state.count !== (state.wave === 1 ? 9 : 10 + 2 * state.wave) ||
+      state.count !== waveCount(state.level, state.wave) ||
+      state.upcoming !== formation(state.level, state.wave) ||
+      state.slots !== (state.level >= 21 ? 2 : 1) ||
+      order.length > state.slots ||
+      new Set(order).size !== order.length ||
+      !order.every((id: string) => state.dice.some((d: Die) => d.id === id && d.x >= 0)) ||
+      state.dice.filter((d: Die) => d.x >= 0).length !== order.length ||
       !Number.isInteger(state.level) ||
       state.level < 1 ||
       !Array.isArray(state.dice) ||
@@ -178,6 +226,59 @@ export class GameSimulation {
     this.residue = 0
   }
 
+  // Reconstruct derived fields instead of trusting an older pack shape.
+  restoreProgress(text: string) {
+    const { state, rng, order } = JSON.parse(text)
+    const { level, seed, wave } = state
+    if (![level, seed, wave].every(Number.isSafeInteger) || level < 1 || wave < 1 || wave > 8)
+      throw Error('Invalid progress')
+    const fresh = new GameSimulation(level, seed)
+    fresh.s.wave = wave
+    fresh.prepare()
+    const s = fresh.s
+    for (const key of ['moves', 'buys', 'score', 'coins', 'perfect', 'counters'] as const)
+      if (Number.isSafeInteger(state[key]) && state[key] >= 0) s[key] = state[key]
+    const items: Item[] = state.items
+    const dice: Die[] = state.dice
+    if (
+      new Set(items.map((i) => i.id)).size !== items.length ||
+      items.some((i) => !/^(shield|(gear|extra)[1-8]-[01])$/.test(i.id) || !Object.hasOwn(shape, i.kind))
+    )
+      throw Error('Invalid gear')
+    const saved = items.map(({ id, x, y }) => ({ id, x, y }))
+    const packed = [...order].map((id) => dice.find((d) => d.id === id)!)
+    s.items = items.map((i) => ({ ...i, x: -1, y: -1 }))
+    s.dice = dice.map((d) => ({ ...d, x: -1, y: -1 }))
+    const reflow = []
+    for (const p of saved)
+      if (p.x >= 0) {
+        if (fresh.check(p.id, p.x, p.y) === 'put') fresh.place(p.id, p.x, p.y)
+        else reflow.push(p.id)
+      }
+    for (const id of reflow) {
+      let placed = false
+      for (let i = 0; i < 25; i++) {
+        const x = i % 5,
+          y = Math.floor(i / 5)
+        if (fresh.check(id, x, y) === 'put') {
+          fresh.place(id, x, y)
+          placed = true
+          break
+        }
+      }
+      if (!placed && s.items.filter((i) => i.x < 0).length > 3) {
+        // Old packs could be larger. Refund overflow instead of hiding tray items.
+        const item = s.items.find((i) => i.id === id)!
+        s.items.splice(s.items.indexOf(item), 1)
+        s.coins += PRICE * 2 ** (item.rank - 1)
+      }
+    }
+    for (const d of packed.slice(-s.slots)) fresh.place(d.id, d.x, d.y)
+    if (s.items.filter((i) => i.x < 0).length > 3) throw Error('Tray overflow')
+    s.moves = state.moves ?? 0
+    this.restore(JSON.stringify({ state: s, rng, order: fresh.order }))
+  }
+
   constructor(level = 1, seed = 1) {
     this.s = emptyState(Math.max(1, Math.floor(level)), seed)
     this.prepare()
@@ -190,29 +291,17 @@ export class GameSimulation {
     const s = this.s,
       w = s.wave
     this.rng = (s.seed + Math.imul(w, 0x7bb267) + Math.imul(s.level, 0x1f17)) >>> 0
-    const hard = s.level >= 6
+    const hard = s.level >= 11
     this.order = []
     s.status = 'prep'
     s.hearts = 3
     s.guards = s.kills = s.spawned = s.elapsedSec = s.combo = s.buys = 0
     s.enemies = []
-    s.slots = s.level >= 13 ? 2 : 1
-    s.capacity = Math.min(25, 16 + (w - 1) * 2)
-    s.cols = s.capacity > 20 ? 5 : 4
-    s.rows = Math.ceil(s.capacity / s.cols)
-    s.count = w === 1 ? 9 : 10 + 2 * w
-    s.upcoming =
-      w === 8
-        ? 'boss'
-        : w === 4
-          ? 'rush'
-          : w % 2 === 0
-            ? 'armor'
-            : hard && w >= 3
-              ? 'spit'
-              : w > 1
-                ? 'rush'
-                : 'jelly'
+    s.slots = s.level >= 21 ? 2 : 1
+    Object.assign(s, packSize(s.level, w))
+    s.count = waveCount(s.level, w)
+    s.children = 0
+    s.upcoming = formation(s.level, w)
     s.items = s.items.filter((i) => i.x >= 0)
     const other: Kind[] = hard
       ? ['coil', 'frost', 'magnet', 'fan', 'cannon', 'shield']
@@ -237,19 +326,26 @@ export class GameSimulation {
       const r = this.random()
       const pattern =
         k === 0
-          ? w > 1 && hard && r < 0.36
+          ? w > 1 && s.level >= 6 && r < 0.36
             ? 'diagonal'
             : 'cross'
           : k === 1
-            ? hard && r < 0.65
+            ? s.level >= 6 && r < 0.65
               ? 'row'
               : 'horizontal'
-            : hard && r < 0.48
+            : s.level >= 6 && r < 0.48
               ? 'diagonal'
               : r < 0.65
                 ? 'cross'
                 : 'vertical'
-      return { x: -1, y: -1, id: 'die' + k, pips, pattern, effect: k === 0 ? 'speed' : k === 1 ? 'crit' : 'pulse' }
+      return {
+        x: -1,
+        y: -1,
+        id: 'die' + k,
+        pips,
+        pattern,
+        effect: k === 0 ? 'speed' : k === 1 ? 'crit' : 'pulse',
+      }
     })
   }
   links(i: Item) {
@@ -258,7 +354,9 @@ export class GameSimulation {
     return this.s.dice.filter((d) => d.x >= 0 && tiles.some((p) => pointsAt(d, p)))
   }
   itemAt(x: number, y: number) {
-    return this.s.items.find((i) => i.x >= 0 && shape[i.kind].some(([a, b]) => i.x + a === x && i.y + b === y))
+    return this.s.items.find(
+      (i) => i.x >= 0 && shape[i.kind].some(([a, b]) => i.x + a === x && i.y + b === y),
+    )
   }
   valid(x: number, y: number) {
     return unlocked(this.s, x, y)
@@ -347,13 +445,14 @@ export class GameSimulation {
         crit = 0.12,
         pulse = 0
       for (const d of links) {
+        if (d.effect === counter(s)) power *= counterPower(s)
         if (d.effect === 'speed') delay /= boost(d)
         if (d.effect === 'crit') crit += 0.1 * d.pips
         if (d.effect === 'pulse') pulse += 0.12 * d.pips
       }
       if (resonance) {
-        power *= 1.5
-        delay *= 0.7
+        power *= 1.2
+        delay *= 0.85
       }
       this.guns.push({ i, power, delay, crit, pulse, cd: 0.12 + this.guns.length * 0.065 })
     }
@@ -379,24 +478,41 @@ export class GameSimulation {
   incoming(n: number): Bug {
     const s = this.s,
       w = s.wave
-    let kind: Bug = n % 3 === 1 ? 'jelly' : s.upcoming
-    if (w === 8) kind = n === s.count - 5 ? 'boss' : n % 3 === 0 ? 'armor' : 'rush'
-    if (n % 5 === 3 && w > 2 && s.level >= 6) kind = 'rush'
-    return kind
+    if (w === 8) {
+      if (n === s.count - 5) return 'boss'
+      if (s.level >= 11 && n % 6 === 2) return 'spit'
+      if (s.level >= 21 && n % 6 === 4) return 'split'
+      return n % 3 === 0 ? 'armor' : 'rush'
+    }
+    if (n % 3 !== 1) return s.upcoming
+    if (w > 1 && s.level >= 11) return formation(s.level, w - 1)
+    if (s.level >= 6 && w > 2) return n % 2 === 0 ? 'rush' : 'jelly'
+    return 'jelly'
   }
   interval() {
-    return this.s.wave === 1 ? 1.1 : 1.24 - 0.065 * this.s.wave
+    if (this.s.level <= 2) return 0.66
+    return this.s.wave === 1 ? 0.86 : 1.13 - 0.06 * this.s.wave
   }
   private spawn() {
     const s = this.s,
       w = s.wave,
       n = s.spawned++,
       kind = this.incoming(n)
-    const factor = { boss: s.level >= 13 ? 8.4 : 4, armor: 1.44, rush: 0.76, jelly: 1, spit: 1.05 }[kind]
+    const factor = {
+      boss: (s.level % 10 === 0 ? 6 : 4) + chapter(s.level),
+      armor: 1.48,
+      rush: 0.75,
+      jelly: 1,
+      spit: 0.97,
+      split: 0.61,
+      mini: 0.24,
+    }[kind]
     const hp = Math.ceil(
-      (w === 1 ? 23 : 26 + 12 * (w - 2)) *
-        factor *
-        (w === 1 ? 1 + Math.min(19, s.level - 1) * 0.065 : difficulty(s.level)),
+      (w === 1
+        ? s.level < 3
+          ? 16
+          : 9 * Math.min(3.9, difficulty(s.level))
+        : (26 + 12 * (w - 2)) * difficulty(s.level)) * factor,
     )
     s.enemies.push({ kind, p: 0.09, id: n, hp, maxHp: hp, slow: 0, hit: 0, shot: false })
     this.nextSpawn += this.interval()
@@ -405,10 +521,26 @@ export class GameSimulation {
     const s = this.s
     if (e.hp <= 0) return
     e.hit = 1
+    if (e.kind === 'armor' && !crit) amount = Math.max(1, Math.round(amount * 0.82))
     if (g.i.kind === 'frost') e.slow = 1.8
-    if (g.i.kind === 'fan' && !(s.level >= 13 && e.kind === 'boss')) e.p = Math.max(0.1, e.p - 0.012)
+    if (g.i.kind === 'fan' && !(s.level >= 10 && e.kind === 'boss')) e.p = Math.max(0.1, e.p - 0.012)
     e.hp -= amount
     if (e.hp <= 0) {
+      if (e.kind === 'split') {
+        for (const offset of [-0.035, 0.035]) {
+          const hp = Math.ceil(e.maxHp * 0.22)
+          s.enemies.push({
+            kind: 'mini',
+            p: e.p + offset,
+            id: s.count + s.children++,
+            hp,
+            maxHp: hp,
+            slow: 0,
+            hit: 0,
+            shot: false,
+          })
+        }
+      }
       s.kills++
       s.coins += this.coinsPerKill
       s.score += 10
@@ -455,11 +587,11 @@ export class GameSimulation {
         continue
       }
       const was = e.p
-      e.p += movement(e.kind) * STEP * (e.slow > 0 ? (e.kind === 'boss' && s.level >= 13 ? 0.85 : 0.48) : 1)
+      e.p += movement(e.kind) * STEP * (e.slow > 0 ? (e.kind === 'boss' && s.level >= 10 ? 0.85 : 0.48) : 1)
       e.slow = Math.max(0, e.slow - STEP)
       e.hit = Math.max(0, e.hit - STEP * 7)
       // Armored kings wind up two piercing attacks. A quick kill preserves all hearts.
-      if (s.level >= 13 && e.kind === 'boss' && bossStrikes.some((at) => was < at && e.p >= at)) {
+      if (s.level >= 10 && e.kind === 'boss' && bossStrikes.some((at) => was < at && e.p >= at)) {
         s.hearts--
         this.emit('hurt', e, undefined, 1)
         if (!s.hearts) {
@@ -500,7 +632,9 @@ export class GameSimulation {
     }
     if (!front && s.spawned === s.count) {
       s.status = 'won'
-      s.coins += 10
+      if (s.hearts === 3) s.perfect++
+      if (countersWave(this)) s.counters++
+      s.coins += 15
       s.score += s.hearts === 3 ? 150 : 100
       this.emit('win')
     }

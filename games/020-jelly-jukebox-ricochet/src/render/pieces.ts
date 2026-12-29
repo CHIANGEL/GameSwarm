@@ -73,7 +73,7 @@ function keycap(c: Ctx, color: number, triangle: boolean, flip: boolean) {
 export function keyColor(k: Brick) {
   return k.shield ? 4 : k.kind === 'core' || k.kind === 'boss' ? 5 : k.color
 }
-export function drawBrick(c: Ctx, k: Brick, hit: number) {
+export function drawBrick(c: Ctx, k: Brick, hit: number, locked = false) {
   const color = keyColor(k),
     tri = k.kind === 'ramp'
   c.save()
@@ -107,6 +107,25 @@ export function drawBrick(c: Ctx, k: Brick, hit: number) {
   const edge = color === 2 ? '#a06410' : k.kind === 'boss' ? navy : jelly[color][0]
   label(c, k.hp, x, y + 1, size * (1 + 0.15 * hit), edge, edge, 5, tri ? 32 : 56)
   label(c, k.hp, x, y - 1, size * (1 + 0.15 * hit), '#fffef6', edge, 3, tri ? 32 : 56)
+  if (k.plate) {
+    path(
+      c,
+      'M-36 20L-25 26H25L36 20V33L0 40L-36 33Z',
+      grad(c, 21, 18, '#effaff', '#99abcd', '#46649a'),
+      navy,
+      3,
+    )
+    path(c, 'M-33 25L-24 29H24L33 25', null, cream, 2)
+    for (const x of [-28, 28]) disc(c, x, 32, 2.4, navy)
+  }
+  if (locked) {
+    c.translate(24, -23)
+    path(c, 'M-7 -1V-7A7 7 0 0 1 7 -7V-1', null, navy, 8)
+    path(c, 'M-7 -1V-7A7 7 0 0 1 7 -7V-1', null, cream, 4)
+    rect(c, -13, -4, 26, 20, 6, grad(c, -4, 20, '#fff04a', '#ff798b', '#92faff'), navy, 3)
+    disc(c, 0, 4, 3, navy)
+    rect(c, -1.6, 4, 3.2, 7, 1, navy)
+  }
   c.restore()
 }
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T09:38:27Z",
+  "updated_at": "2026-12-29T09:51:38Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1171,10 +1171,14 @@
       "lead_session_id": "orca_session_id:ed6dced0-9bc5-439b-89b0-e5e81fbcf6ca",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.79,
-      "bundle_bytes": 115624,
+      "playtest_score": 8.85,
+      "bundle_bytes": 162175,
       "live_url": "https://linjianghao.com/games/016-amber-sand-gulp/",
-      "certified_at": "2026-12-29T05:50:04Z"
+      "certified_at": "2026-12-29T09:51:38Z",
+      "version": "v2.0",
+      "levels": 50,
+      "save_sdk": true,
+      "cover": "cover.jpg"
     },
     {
       "slug": "017-windup-camp-defense",
@@ -1194,10 +1198,14 @@
       "lead_session_id": "orca_session_id:d65197c6-db6a-4302-b6c6-8dc466c472b6",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.7,
-      "bundle_bytes": 134880,
+      "playtest_score": 8.85,
+      "bundle_bytes": 177870,
       "live_url": "https://linjianghao.com/games/017-windup-camp-defense/",
-      "certified_at": "2026-12-29T05:50:04Z"
+      "certified_at": "2026-12-29T09:51:38Z",
+      "version": "v2.0",
+      "levels": 40,
+      "save_sdk": true,
+      "cover": "cover.jpg"
     },
     {
       "slug": "018-sky-tether-survivors",
@@ -1267,10 +1275,14 @@
       "lead_session_id": "orca_session_id:b51158df-ae06-4260-ba92-20cd7a912221",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.75,
-      "bundle_bytes": 88875,
+      "playtest_score": 8.73,
+      "bundle_bytes": 111579,
       "live_url": "https://linjianghao.com/games/020-jelly-jukebox-ricochet/",
-      "certified_at": "2026-12-29T05:54:01Z"
+      "certified_at": "2026-12-29T09:51:38Z",
+      "version": "v2.0",
+      "levels": 50,
+      "save_sdk": true,
+      "cover": "cover.jpg"
     }
   ]
 }

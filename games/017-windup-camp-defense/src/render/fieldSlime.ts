@@ -1,18 +1,18 @@
 import { type Ctx, brass, ink, key, paint, steel, surface } from './fieldPaint'
+import { buckler, crown, horns, kings, shells } from './fieldRegalia'
 
 const palettes: Record<string, string[]> = {
   jelly: ['#ffe0ff', '#e495f4', '#b565d5', '#803d9f', '#552769', '#d68fe5'],
   rush: ['#ffe5df', '#ff939e', '#ec465f', '#ae284f', '#681f46', '#ffab88'],
   armor: ['#e2edff', '#b797f9', '#8464db', '#503994', '#382357', '#af95fa'],
   spit: ['#ecffba', '#a5f384', '#37cca2', '#168981', '#144557', '#a2ffd3'],
-  boss: ['#f7c9ff', '#d968eb', '#8c38b2', '#572281', '#38134c', '#ff78cb'],
+  split: ['#ffffc7', '#ccff63', '#78f328', '#26aa39', '#0a512e', '#d9ff3e'],
+  mini: ['#efffff', '#91ffff', '#11ebe5', '#129bc0', '#123d70', '#bcffff'],
 }
 
-function makeSlime(kind: string) {
-  const c = surface(104, 88)
-  c.translate(52, 54)
+function gel(c: Ctx, kind: string, chapter: number) {
   const { path, oval, grad, glow, line } = paint(c)
-  const [gleam, light, base, shade, rim, bounce] = palettes[kind] || palettes.jelly
+  const [gleam, light, base, shade, rim, bounce] = kind === 'boss' ? kings[chapter] : palettes[kind] || palettes.jelly
   const armor = kind === 'armor',
     boss = kind === 'boss',
     fast = kind === 'rush'
@@ -20,13 +20,9 @@ function makeSlime(kind: string) {
     path('M-23 0Q-41 -3 -47 -21Q-30 -13 -16 -19L-11 -6L-36 4L-43 -5Z', grad(-31, -20, -30, 1, ...brass), ink, 2)
     line('M-41 -16L-27 -11', '#fffca1', 2)
   }
-  if (boss) {
-    for (const j of [-1, 1]) {
-      c.save()
-      c.scale(j, 1)
-      path('M20 0Q39 -3 42 -23Q29 -11 15 -15L9 -9Z', grad(29, -20, 36, -2, ...brass), ink, 2)
-      c.restore()
-    }
+  if (boss) horns(c, chapter)
+  if (kind === 'mini') {
+    path('M-18 -18L-17 -38L-5 -32L5 -45L12 -31L24 -33L17 -16Z', grad(0, -44, 0, -20, '#edffff', '#29ffef', '#1294d9'), rim, 2.6)
   }
   // Thin translucent rim and reflected grass light at the foot of the gel.
   path(
@@ -57,7 +53,7 @@ function makeSlime(kind: string) {
   oval(12, -15, 1.7, 1.3, '#fffbed')
   oval(-29, 5, 2, 1.2, gleam + 'aa')
   if (armor || boss) {
-    const metal = boss ? ['#fce1f6', '#99639c', '#573861', '#34203b', '#754363'] : steel
+    const metal = boss ? shells[chapter] : steel
     path(
       'M-33 4Q-36 -28 -8 -31Q15 -34 28 -14Q2 -21 -11 -7L-16 8Q-28 12 -33 4',
       grad(-29, -25, -9, 8, ...metal),
@@ -74,16 +70,8 @@ function makeSlime(kind: string) {
       [-9, -23],
     ])
       oval(x, y, 2.4, 2.4, grad(x, y - 2, x, y + 2, ...brass), ink, 1.2)
-    if (boss) {
-      path(
-        'M-10 -17L-18 -39L-4 -31L2 -45L10 -31L23 -38L18 -17Q4 -21 -10 -17Z',
-        grad(-10, -38, 7, -18, ...brass),
-        ink,
-        2,
-      )
-      path('M-2 -27L3 -34L8 -27L3 -21Z', grad(0, -31, 7, -24, '#ffabb4', '#ff175c', '#970e56'), ink, 1.3)
-      line('M-7 -21Q4 -24 16 -21', '#fffeaa', 2.4)
-    } else {
+    if (boss) crown(c, chapter)
+    else {
       path(
         'M-8 -18Q-15 -35 -24 -38Q-10 -44 5 -20Z',
         grad(-13, -33, -5, -22, '#fffdd0', '#ebb057', '#ae532e'),
@@ -95,9 +83,10 @@ function makeSlime(kind: string) {
   if (fast) {
     path('M-27 -10Q-10 -16 28 -9L30 -2Q-8 -8 -30 -1Z', grad(-10, -12, -8, -1, ...brass), ink, 1.4)
     line('M-23 -9L-10 -11', '#fff9b6', 2)
+    path('M-36 5L-17 -7L-20 1L-6 -1L-29 16L-24 5Z', '#ffef42', '#892226', 1.7)
   }
   for (const side of [1, -1]) {
-    const x = 15 + side * 10,
+    const x = (kind === 'split' ? 7 : 15) + side * 10,
       y = side === 1 ? -4 : -2
     const w = side === 1 ? 6.8 : 7.7
     if (fast) oval(x, y, w + 2, 10, grad(x, y - 9, x, y + 8, ...brass), ink, 1.5)
@@ -116,6 +105,9 @@ function makeSlime(kind: string) {
     oval(23, 9, 11, 9, glow(26, 5, 15, gleam, base, shade), rim, 1.5)
     oval(26, 8, 6.2, 5.5, grad(26, 1, 27, 14, ink, '#328074'), ink, 1.6)
     line('M15 6L18 4', '#e8ffa8', 2.8)
+  } else if (kind === 'split') {
+    path('M-2 8Q6 12 17 7Q9 24 -2 8Z', '#40233a', ink)
+    oval(8, 13, 4.6, 2.2, '#ff9b9d')
   } else if (boss) {
     path('M2 7Q15 11 28 4C28 19 8 19 2 7', '#371328', ink)
     path('M5 8L11 9L9 14ZM19 8L25 6L23 12Z', '#fff8dc')
@@ -129,6 +121,25 @@ function makeSlime(kind: string) {
     path('M14 11Q18 8 22 11L17 11Z', '#ff91a0')
     line('M12 14Q18 12 23 13', gleam + '9c', 1.25)
   }
+  if (armor) buckler(c)
+}
+
+function makeSlime(kind: string, chapter: number) {
+  const c = surface(104, 88)
+  c.translate(52, 54)
+  if (kind === 'split') {
+    // One sprite and one flash mask keep the pair together until it splits.
+    const { path, grad } = paint(c)
+    path('M-28 -2Q-6 -29 27 -4L31 13Q0 30 -30 14Z', grad(0, -8, 0, 18, '#d5ff2f', '#42bc27'), '#165732', 2.3)
+    for (const j of [-1, 1]) {
+      c.save()
+      c.translate(j * 20, 1 + j * 4)
+      c.scale(0.71, 0.77)
+      c.rotate(j * 0.16)
+      gel(c, kind, chapter)
+      c.restore()
+    }
+  } else gel(c, kind, chapter)
   const white = surface(104, 88)
   white.drawImage(c.canvas, 0, 0, 104, 88)
   white.globalCompositeOperation = 'source-in'
@@ -138,27 +149,49 @@ function makeSlime(kind: string) {
 }
 
 const sprites = new Map<string, ReturnType<typeof makeSlime>>()
-export function slime(c: Ctx, x: number, y: number, kind: string, t: number, hit: number): void {
-  if (!sprites.has(kind)) sprites.set(kind, makeSlime(kind))
-  const img = sprites.get(kind)!
+export function slime(c: Ctx, x: number, y: number, kind: string, t: number, hit: number, chapter = 0): void {
+  chapter = chapter >= 0 && chapter < 5 ? chapter | 0 : 0
+  const id = kind === 'boss' ? kind + chapter : kind
+  if (!sprites.has(id)) sprites.set(id, makeSlime(kind, chapter))
+  const img = sprites.get(id)!
   c.save()
   c.translate(x, y)
   const { line, shadow, oval } = paint(c)
   const boss = kind === 'boss',
-    rush = kind === 'rush'
-  const phase = t * (rush ? 11 : boss ? 4.8 : 7) + x * 0.019 + y * 0.021
+    rush = kind === 'rush',
+    mini = kind === 'mini',
+    split = kind === 'split'
+  const phase = t * (rush ? 13 : mini ? 12 : boss ? 4.8 : 7) + x * 0.019 + y * 0.021
   const hop = Math.sin(phase),
     sway = Math.cos(phase)
-  const scale = boss ? 1.32 : rush ? 0.83 : kind === 'armor' ? 1.09 : 1
+  const scale = boss ? 1.32 : rush ? 0.86 : mini ? 0.59 : kind === 'armor' ? 1.09 : 1
   const orient = y < 122 || y > 353 ? -1 : 1
   c.scale(orient * scale, scale)
-  shadow(0, 18, 35 + hop * 1.7, 9)
-  c.translate(0, 17 - hop * (rush ? 3 : 1.45))
+  shadow(0, 18, (split ? 42 : 35) + hop * 1.7, 9)
+  if (rush) {
+    c.save()
+    c.translate(-42 + 4 * sway, 0)
+    const streak = 'M-28 -12H12M-42 0H6M-18 10H16'
+    line(streak, '#e3361d99', 5)
+    line(streak, '#fff59a', 2.7)
+    c.restore()
+    c.transform(1, 0, -0.19, 1, 0, 0)
+  }
+  c.translate(0, 17 - hop * (rush || mini ? 3.4 : 1.45))
   c.scale(1 - hop * 0.039 + hit * 0.09, 1 + hop * 0.049 - hit * 0.14)
   c.translate(0, -18)
-  c.rotate(sway * 0.035)
+  c.rotate(sway * (split ? 0.098 : 0.035))
   c.drawImage(img.body, -52, -54, 104, 88)
-  if (!boss && kind !== 'armor') {
+  if (split) {
+    for (const j of [-1, 1]) {
+      const x = j * (33 + sway * 4)
+      const y = -31 + j * 4 - hop * 3
+      const d = 'M' + j * 20 + ' -13Q' + j * 20 + ' -27 ' + x + ' ' + y
+      line(d, ink, 5)
+      line(d, '#9bf62e', 2.7)
+      oval(x, y, 4, 4, '#dcff53', ink, 1.6)
+    }
+  } else if (!boss && !mini && kind !== 'armor') {
     const a = 'M12 -16Q12 -29 ' + (22 + sway * 4) + ' ' + (-34 - hop * 2)
     line(a, ink, 5.7)
     line(a, palettes[kind]?.[2] || '#b45bde', 3.1)
@@ -166,9 +199,9 @@ export function slime(c: Ctx, x: number, y: number, kind: string, t: number, hit
   }
   key(
     c,
-    boss ? -19 : -6,
-    boss ? -29 : -20,
-    boss ? 0.82 : 0.75,
+    boss ? -24 : split ? 0 : mini ? -18 : -6,
+    boss ? -27 : split ? -14 : mini ? -18 : -20,
+    boss ? 0.74 : split ? 0.68 : 0.75,
     -0.25 + 0.22 * sway,
     0.91 + 0.09 * Math.sin(phase * 0.77),
   )

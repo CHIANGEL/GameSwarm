@@ -1,5 +1,5 @@
 import { GUN, HALF, LINE, makeLevel, isObjective } from './levels'
-import { advance, launch, reflect, sweep } from './physics'
+import { advance, launch, reflect, sweep, snap } from './physics'
 import type { Ball, Brick, CoreState, Effect, Impact, Peg, Point } from './types'
 
 const HZ = 120,
@@ -12,7 +12,7 @@ export const turnsLeft = (s: CoreState) =>
     ? s.shots - s.moves
     : Math.max(
         0,
-        Math.ceil((LINE - HALF - Math.max(...s.bricks.filter((b) => b.hp).map((b) => b.y))) / s.drop),
+        Math.ceil((LINE - HALF - Math.max(0, ...s.bricks.filter((b) => b.hp).map((b) => b.y))) / s.drop),
       )
 
 export class GameSimulation {
@@ -32,7 +32,7 @@ export class GameSimulation {
   fire(angle: number) {
     const s = this.state
     if (s.status !== 'playing' || s.firing || !Number.isFinite(angle)) return false
-    this.angle = angle
+    this.angle = snap(s, angle)
     this.accumulator = this.ticks = this.launched = 0
     this.gap = Math.max(5, 10 - Math.floor(s.ammo / 6))
     s.pending = s.ammo
@@ -96,7 +96,7 @@ export class GameSimulation {
       if (c.peg) {
         this.collect(c.peg)
         if (c.peg.kind === 'note') continue
-      } else if (c.brick) this.damage(c.brick)
+      } else if (c.brick) this.damage(c.brick, false, c.ny)
       else this.emit('bounce', b)
       if (!s.firing) return false
       reflect(b, c)
@@ -115,17 +115,35 @@ export class GameSimulation {
     }
     s.damage = Math.max(2, s.damage)
     if (p.kind === 'refresh') {
+      s.locked = false
+      s.refreshes++
       for (const pin of s.pegs) if (pin.kind === 'star' || pin.kind === 'bolt') pin.active = true
       for (const ball of s.balls) ball.next = null
     }
     if (p.kind === 'bolt') {
+      s.bolts++
       const row = Math.max(...s.bricks.filter((k) => k.hp).map((k) => k.y))
-      for (const k of s.bricks) if (k.y === row && k.hp && s.firing) this.damage(k, true)
+      for (const k of s.bricks)
+        if (k.y === row && k.hp && s.firing && !isObjective(s, k)) this.damage(k, true)
     }
   }
 
-  private damage(k: Brick, bolt = false) {
+  private damage(k: Brick, bolt = false, ny = 0) {
     const s = this.state
+    if (
+      (isObjective(s, k) && s.locked) ||
+      (k.plate && (bolt || ny > 0.55)) ||
+      (k.kind === 'anchor' && s.damage < 2)
+    ) {
+      s.blocked++
+      this.emit('armor', k, k.id, 4)
+      return
+    }
+    if (k.plate) {
+      k.plate = false
+      s.bankHits++
+      this.emit('armor', k, k.id, 5)
+    }
     if (k.shield) {
       if (s.damage >= 2) k.shield = false
       this.emit('armor', k, k.id, 4)
@@ -143,7 +161,7 @@ export class GameSimulation {
     }
     if (!k.hp && !remaining(s).length) {
       const spare = s.shots ? turnsLeft(s) : 6 - s.moves
-      s.stars = spare >= 2 ? 3 : spare >= 1 ? 2 : 1
+      s.stars = spare >= 2 || (spare === 1 && s.bestCombo >= GOLD_THRESHOLD) ? 3 : spare >= 1 ? 2 : 1
       s.score += s.stars * 500
       this.finish('won')
     }
@@ -174,4 +192,19 @@ export class GameSimulation {
   private emit(type: Effect, p: Point, target = -1, color = 0) {
     this.notify?.({ type, x: p.x, y: p.y, combo: this.state.combo, target, color })
   }
+}
+
+// Aiming uses the same contacts and turn transitions as release. Only settled
+// boards can be forked. No callbacks, input timers or mutable items are shared.
+export function forecast(s: CoreState, angle: number) {
+  const sim = new GameSimulation()
+  sim.state = {
+    ...s,
+    bricks: s.bricks.map((b) => ({ ...b })),
+    pegs: s.pegs.map((p) => ({ ...p })),
+    balls: [],
+  }
+  if (!sim.fire(angle)) return s
+  while (sim.state.firing) sim.tick(0.05)
+  return sim.state
 }

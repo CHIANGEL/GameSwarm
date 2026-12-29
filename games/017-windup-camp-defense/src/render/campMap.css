@@ -1,0 +1,372 @@
+#camp-map {
+  --ink: #542817;
+  --unit: min(1.17vw, 1.92dvh, 10px);
+  --node: min(10vw, 13dvh, 84px);
+  width: min(96vw, 812px);
+  height: min(94dvh, 612px);
+  padding: clamp(8px, 1.65dvh, 14px);
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(#f0ac5a, #bd6a34 15%, #efa956 65%, #ad5c30);
+  grid-template: 'title night total close' 5.5em 'map map map map' 1fr 'info info info info' 9em / 1fr auto auto auto;
+  font-size: var(--unit);
+  line-height: 1;
+  gap: 1em;
+  align-items: center;
+  isolation: isolate;
+}
+#camp-map[open] {
+  display: grid;
+}
+#camp-map::backdrop {
+  background: #27142cb8;
+}
+#camp-map svg {
+  width: 1.12em;
+  height: 1.12em;
+  stroke: var(--ink);
+  pointer-events: none;
+}
+#camp-map .wood,
+#camp-map #map-land > svg,
+#camp-map .route > svg,
+#camp-map #map-stops {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+#camp-map .wood {
+  opacity: 0.18;
+  z-index: -1;
+}
+#camp-map button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  font-size: inherit;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: linear-gradient(#fff5c1, #f1a552);
+  box-shadow:
+    inset 0 0 0 2px #fff2aeaa,
+    0 3px #673516,
+    0 5px 0 #48291752;
+  transition:
+    filter 0.12s,
+    scale 0.12s;
+}
+#camp-map button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  #camp-map button:enabled:hover {
+    filter: brightness(1.09);
+    scale: 1.04;
+  }
+}
+#camp-map button:enabled:active {
+  transform: none;
+  scale: 0.95;
+}
+#camp-map #map-title,
+#camp-map .total,
+#camp-map #map-count,
+#camp-map .chapter,
+#camp-map .brief {
+  display: flex;
+  align-items: center;
+}
+#camp-map #map-title,
+#camp-map .chapter,
+#camp-map #map-start {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.135em var(--ink);
+  color: #fff6ce;
+  text-shadow: 0 0.1em var(--ink);
+}
+#camp-map #map-title {
+  grid-area: title;
+  font-size: 4em;
+  gap: 0.14em;
+  white-space: nowrap;
+}
+#camp-map .total {
+  grid-area: total;
+  gap: 0.18em;
+  padding: 0.21em 0.47em;
+  border-radius: 1em;
+  color: #fff6ca;
+  background: #6e341d;
+  box-shadow:
+    inset 0 2px #411f13,
+    0 2px #ffdf97;
+  font-size: 2.4em;
+}
+#camp-map #map-close,
+#camp-map .chapter button {
+  width: 4.7em;
+  height: 4.7em;
+}
+#camp-map #map-close {
+  grid-area: close;
+  align-self: start;
+}
+#camp-map #map-close svg,
+#camp-map .chapter button svg {
+  width: 72%;
+  height: 72%;
+}
+#camp-map #map-prev svg {
+  transform: rotate(180deg);
+}
+#camp-map #map-endless {
+  grid-area: night;
+  border-radius: 0.85em;
+  height: 2.26em;
+  padding: 0 0.6em;
+  font-size: 2em;
+  background: linear-gradient(#825fbd, #533777);
+  color: #fff6c5;
+  gap: 0.25em;
+  box-shadow:
+    inset 0 0 0 2px #dec4ff69,
+    0 3px #3c1d18;
+}
+#camp-map #map-endless:disabled {
+  cursor: default;
+  background: linear-gradient(#685677, #483451);
+}
+#camp-map #map-endless span {
+  font-size: 0.8em;
+  color: #f0d8f8;
+  border-left: 1px solid;
+  padding-left: 0.45em;
+  margin-left: 0.15em;
+}
+#camp-map #map-endless[aria-pressed='true'] {
+  outline: 3px solid #fff03d;
+}
+#camp-map #map-land {
+  --sky: #98dffc;
+  --hill: #77b070;
+  --grass: #90c052;
+  --light: #c6df69;
+  --pine: #408440;
+  --edge: #275832;
+  grid-area: map;
+  position: relative;
+  align-self: stretch;
+  overflow: hidden;
+  border: 3px solid #673315;
+  border-radius: 18px;
+  background: var(--sky);
+  box-shadow: 0 2px #ffcd87;
+  touch-action: none;
+}
+#camp-map #map-land[data-page='1'] {
+  --sky: #68bcdb;
+  --hill: #449484;
+  --grass: #54ab6c;
+  --light: #98cf6a;
+  --pine: #207359;
+  --edge: #163f36;
+}
+#camp-map #map-land[data-page='2'] {
+  --sky: #ffa163;
+  --hill: #b94844;
+  --grass: #e68139;
+  --light: #ffc251;
+  --pine: #b34237;
+  --edge: #632c2f;
+}
+#camp-map #map-land[data-page='3'] {
+  --sky: #7378bf;
+  --hill: #5574ad;
+  --grass: #69baca;
+  --light: #b3e7ea;
+  --pine: #23648d;
+  --edge: #1e4265;
+}
+#camp-map #map-land .hills {
+  stroke: none;
+}
+#camp-map .chapter {
+  position: relative;
+  margin: 0.8em 1.2em;
+  justify-content: space-between;
+  text-align: center;
+}
+#camp-map #map-count {
+  font-size: 1.8em;
+  background: #522d1d;
+  padding: 0.14em 0.55em;
+  border-radius: 1em;
+  width: fit-content;
+  margin: auto;
+  -webkit-text-stroke: 0;
+}
+#camp-map #map-count svg {
+  margin: 0 0.18em 0 0.55em;
+}
+#camp-map #map-name {
+  font-size: 3.3em;
+  -webkit-text-stroke: 0.14em var(--ink);
+}
+#camp-map .route {
+  position: absolute;
+  inset: 6.7em 0 0.6em;
+}
+#camp-map .tall {
+  display: none;
+}
+#camp-map #map-stops button {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  width: var(--node);
+  height: var(--node);
+  font-size: calc(var(--node) * 0.49);
+  background: linear-gradient(#fffef0, #ffdf98 70%, #f7b765);
+  border: 0.075em solid var(--ink);
+  box-shadow:
+    inset 0 0 0 0.05em #fffce4,
+    inset 0 0 0 0.1em #df9748,
+    0 0.1em #874421,
+    0 0.17em #4834175e;
+  text-shadow: 0 0.045em white;
+}
+#camp-map #map-stops [aria-pressed='true'] {
+  background: linear-gradient(#78eaff, #1788e8);
+  color: white;
+  text-shadow: 0 0.07em #173f72;
+  -webkit-text-stroke: 0.084em #153961;
+  paint-order: stroke fill;
+  box-shadow:
+    inset 0 0 0 0.075em #cdfaff,
+    0 0 0 0.1em #ffed44,
+    0 0 0 0.15em #ad621a,
+    0 0.22em #66371988;
+}
+#camp-map .stars {
+  position: absolute;
+  bottom: -0.17em;
+  display: flex;
+  justify-content: center;
+  border-radius: 1em;
+  background: #6c3922;
+  padding: 0 0.08em 0.04em;
+}
+#camp-map .stars svg {
+  height: 0.57em;
+  width: 0.57em;
+}
+#camp-map .badge {
+  position: absolute;
+  top: -19%;
+  background: #bd3030;
+  padding: 0.04em 0.48em 0.11em;
+  border: 0.13em solid #582414;
+  border-radius: 1em;
+  font-size: max(0.44em, 11px);
+  color: #fffad6;
+  text-shadow: 0 0.08em #57242a;
+  -webkit-text-stroke: 0;
+}
+#camp-map .BONUS {
+  background: #198059;
+}
+#camp-map .BOSS {
+  background: #7e2aba;
+}
+#camp-map .brief {
+  grid-area: info;
+  height: 100%;
+  border-radius: 1.7em;
+  border: 2px solid #784224;
+  box-shadow:
+    inset 0 0 0 2px #fffad6,
+    0 2px #713719;
+  background: linear-gradient(#fff9d8, #ffe2a2);
+  padding: 0.75em 1.3em;
+  justify-content: space-between;
+  gap: 1em;
+}
+#camp-map #map-mission {
+  font-size: 2.65em;
+}
+#camp-map #map-tip {
+  font-size: max(12px, 1.65em);
+  line-height: 1.14;
+  margin: 0.24em 0 0;
+}
+#camp-map #map-start {
+  border-radius: 0.6em;
+  border-width: 3px;
+  color: #fffce1;
+  background: linear-gradient(#b2f735, #34b520);
+  -webkit-text-stroke: 0.15em #25491b;
+  font-size: 3.2em;
+  gap: 0.2em;
+  width: 5.5em;
+  height: 1.85em;
+}
+#camp-map #map-start svg {
+  width: 0.73em;
+  height: 0.73em;
+}
+@media (max-width: 620px) and (min-height: 500px), (orientation: portrait) {
+  #camp-map {
+    --unit: min(2.39vw, 1.5dvh, 11px);
+    --node: min(19vw, 8.2dvh, 83px);
+    width: min(96vw, 470px);
+    padding: 1em;
+    height: min(95dvh, 790px);
+    grid-template: 'title total close' 5em 'map map map' 1fr 'info info info' 11em 'night night night' 4.8em / 1fr auto auto;
+    gap: 0.85em;
+  }
+  #camp-map #map-title {
+    font-size: 2.79em;
+  }
+  #camp-map .total {
+    font-size: 1.93em;
+  }
+  #camp-map #map-endless {
+    font-size: 2.25em;
+    height: 100%;
+  }
+  #camp-map .wide {
+    display: none;
+  }
+  #camp-map .tall {
+    display: block;
+  }
+  #camp-map #map-stops button {
+    left: var(--tx);
+    top: var(--ty);
+  }
+  #camp-map #map-name {
+    font-size: 2.87em;
+  }
+  #camp-map .chapter {
+    margin: 0.9em 0.6em;
+  }
+  #camp-map .brief {
+    padding: 0.6em 0.85em;
+  }
+  #camp-map #map-mission {
+    font-size: 2.13em;
+  }
+  #camp-map #map-tip {
+    font-size: max(12px, 1.5em);
+  }
+  #camp-map #map-start {
+    width: 4em;
+    font-size: 2.65em;
+    height: 2.25em;
+  }
+}

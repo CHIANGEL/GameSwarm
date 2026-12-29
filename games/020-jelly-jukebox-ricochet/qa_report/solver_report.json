@@ -1,310 +1,1442 @@
 {
-  "method": "Swept-circle witnesses replayed from clean state at 30/60/120 Hz. Degrees clockwise from vertical. Spare is unused shots or extra drops available to the lowest surviving key before the final shot. The ordered impact log and settled board must match at all three rates.",
-  "trials": "Seeded aim at live objectives or keys with jitter, occasional banks and refresh attempts. No search assistance. Losses count separately from stuck simulations.",
-  "margin": "Best of up to 32 winning sequences. Successful replays out of 20 with ±0.8° aim jitter and spare shots at surviving objectives.",
-  "deadlockDefinition": "No winning witness for a level, rejected legal input, non-finite trajectory, wall escape, or unresolved simulation at timeout fails the run.",
+  "aimPreview": {
+    "openingAnglesVerified": 14640,
+    "method": "Every half-degree opening angle on shot-limited boards. Compare the HUD prediction against a real 30 Hz volley, ignoring only wall time. Check that the input board is unchanged and locks prevent damage."
+  },
+  "endless": {
+    "wavesReplayed": 80,
+    "cycleStart": 21,
+    "cycleLength": 30,
+    "score": 6167245
+  },
   "seed": 20261229,
-  "solved": 20,
+  "solved": 50,
+  "frequenciesHz": [
+    30,
+    60,
+    120
+  ],
+  "trialsPerStrategy": 250,
   "trialsPerLevel": 500,
-  "simulations": 10000,
+  "simulations": 25000,
   "deadlocks": 0,
   "bands": [
     {
       "from": 1,
-      "to": 5,
-      "winRate": 1
+      "to": 2,
+      "weak": 1,
+      "smart": 1,
+      "pass": true
     },
     {
-      "from": 6,
-      "to": 14,
-      "winRate": 0.698
+      "from": 3,
+      "to": 10,
+      "weak": 0.328,
+      "smart": 0.9685,
+      "pass": true
     },
     {
-      "from": 15,
-      "to": 20,
-      "winRate": 0.5273333333333333
+      "from": 11,
+      "to": 30,
+      "weak": 0.1432,
+      "smart": 0.8876,
+      "pass": true
+    },
+    {
+      "from": 31,
+      "to": 50,
+      "weak": 0.077,
+      "smart": 0.819,
+      "pass": true
     }
   ],
+  "weak": "One uninformed shot. 40% random angle, 35% live objective, 25% any live key. Direct aim jitters by up to four degrees.",
+  "smart": "One-volley lookahead. Compare direct, mirrored, pin, gap and free shots using remaining health, plates, locks and ammo. No access to witnesses. These are bot results, not human pass rates.",
+  "method": "Witness angles clockwise from vertical. Re-run from scratch at all three frequencies. Ordered contacts and settled state must agree. Rejected shots, nonfinite or out-of-bounds trajectories, no winning witness, or unresolved games abort verification. Exhausted shots and line crossings are losses.",
   "levels": [
     {
       "level": 1,
-      "wins": 500,
-      "losses": 0,
-      "winRate": 1,
-      "avgWinningMoves": 3.32,
+      "previewChecks": 0,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": "line",
+      "weak": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 3.17
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 1.85
+      },
       "witness": [
-        36.6,
-        3.8
+        -37.587587513029575
       ],
-      "score": 7000,
-      "spare": 40,
-      "marginWins": 20
+      "score": 7370,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 2,
-      "wins": 500,
-      "losses": 0,
-      "winRate": 1,
-      "avgWinningMoves": 3.37,
+      "previewChecks": 0,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": "line",
+      "weak": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 3.38
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 1.88
+      },
       "witness": [
-        36.8,
-        36.6
+        -3.0049705560489706
       ],
-      "score": 9075,
-      "spare": 33,
-      "marginWins": 20
+      "score": 8845,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 3,
-      "wins": 500,
-      "losses": 0,
-      "winRate": 1,
-      "avgWinningMoves": 3.6,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 112,
+        "losses": 138,
+        "winRate": 0.448,
+        "avgWinningMoves": 2.3
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 1.81
+      },
       "witness": [
-        -2.5,
-        -11.6
+        3
       ],
-      "score": 9480,
-      "spare": 28,
-      "marginWins": 20
+      "score": 12845,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 0,
+      "bolts": 0
     },
     {
       "level": 4,
-      "wins": 500,
-      "losses": 0,
-      "winRate": 1,
-      "avgWinningMoves": 3.7,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 3,
+      "weak": {
+        "wins": 60,
+        "losses": 190,
+        "winRate": 0.24,
+        "avgWinningMoves": 2.62
+      },
+      "smart": {
+        "wins": 240,
+        "losses": 10,
+        "winRate": 0.96,
+        "avgWinningMoves": 2.31
+      },
       "witness": [
-        40.4,
-        36.6
+        -7,
+        -11
       ],
-      "score": 13155,
-      "spare": 24,
-      "marginWins": 20
+      "score": 15290,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 2,
+      "bolts": 0
     },
     {
       "level": 5,
-      "wins": 500,
-      "losses": 0,
-      "winRate": 1,
-      "avgWinningMoves": 4.33,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BONUS",
+      "shots": 4,
+      "weak": {
+        "wins": 192,
+        "losses": 58,
+        "winRate": 0.768,
+        "avgWinningMoves": 3.05
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 2.02
+      },
       "witness": [
-        -36,
-        -66
+        -6
       ],
-      "score": 17375,
-      "spare": 21,
-      "marginWins": 20
+      "score": 17775,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 0,
+      "bolts": 0
     },
     {
       "level": 6,
-      "wins": 419,
-      "losses": 81,
-      "winRate": 0.838,
-      "avgWinningMoves": 3.52,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 68,
+        "losses": 182,
+        "winRate": 0.272,
+        "avgWinningMoves": 2.66
+      },
+      "smart": {
+        "wins": 249,
+        "losses": 1,
+        "winRate": 0.996,
+        "avgWinningMoves": 2.16
+      },
       "witness": [
-        -36
+        -29
       ],
-      "score": 19885,
-      "spare": 4,
-      "marginWins": 20
+      "score": 12350,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 7,
-      "wins": 341,
-      "losses": 159,
-      "winRate": 0.682,
-      "avgWinningMoves": 3.99,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 55,
+        "losses": 195,
+        "winRate": 0.22,
+        "avgWinningMoves": 3.6
+      },
+      "smart": {
+        "wins": 248,
+        "losses": 2,
+        "winRate": 0.992,
+        "avgWinningMoves": 3.02
+      },
       "witness": [
-        41.1,
-        -8.1
+        7.5,
+        -36.5
       ],
-      "score": 26825,
-      "spare": 3,
-      "marginWins": 20
+      "score": 20840,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 8,
-      "wins": 310,
-      "losses": 190,
-      "winRate": 0.62,
-      "avgWinningMoves": 4.62,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 41,
+        "losses": 209,
+        "winRate": 0.164,
+        "avgWinningMoves": 2.71
+      },
+      "smart": {
+        "wins": 242,
+        "losses": 8,
+        "winRate": 0.968,
+        "avgWinningMoves": 2.3
+      },
       "witness": [
-        -3.7,
-        55.3,
-        59.4
+        37
       ],
-      "score": 34620,
-      "spare": 3,
-      "marginWins": 19
+      "score": 25100,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 9,
-      "wins": 338,
-      "losses": 162,
-      "winRate": 0.676,
-      "avgWinningMoves": 4.94,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 3,
+      "weak": {
+        "wins": 26,
+        "losses": 224,
+        "winRate": 0.104,
+        "avgWinningMoves": 2.65
+      },
+      "smart": {
+        "wins": 208,
+        "losses": 42,
+        "winRate": 0.832,
+        "avgWinningMoves": 2.69
+      },
       "witness": [
-        11.9,
-        12.3
+        41.5,
+        6.5
       ],
-      "score": 34055,
-      "spare": 4,
-      "marginWins": 20
+      "score": 28695,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 10,
-      "wins": 261,
-      "losses": 239,
-      "winRate": 0.522,
-      "avgWinningMoves": 5.1,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BOSS",
+      "shots": 4,
+      "weak": {
+        "wins": 102,
+        "losses": 148,
+        "winRate": 0.408,
+        "avgWinningMoves": 3.27
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 2.26
+      },
       "witness": [
-        -14.2,
-        35.7,
-        37.4
+        28
       ],
-      "score": 34995,
-      "spare": 3,
-      "marginWins": 20
+      "score": 21705,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 11,
-      "wins": 340,
-      "losses": 160,
-      "winRate": 0.68,
-      "avgWinningMoves": 3.63,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 70,
+        "losses": 180,
+        "winRate": 0.28,
+        "avgWinningMoves": 3.41
+      },
+      "smart": {
+        "wins": 249,
+        "losses": 1,
+        "winRate": 0.996,
+        "avgWinningMoves": 2.57
+      },
       "witness": [
-        2.2
+        2
       ],
-      "score": 29965,
-      "spare": 4,
-      "marginWins": 20
+      "score": 43330,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 12,
-      "wins": 424,
-      "losses": 76,
-      "winRate": 0.848,
-      "avgWinningMoves": 3.82,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 48,
+        "losses": 202,
+        "winRate": 0.192,
+        "avgWinningMoves": 2.75
+      },
+      "smart": {
+        "wins": 247,
+        "losses": 3,
+        "winRate": 0.988,
+        "avgWinningMoves": 2.23
+      },
       "witness": [
-        8.8,
-        -10.9
+        -36.5
       ],
-      "score": 37675,
-      "spare": 3,
-      "marginWins": 20
+      "score": 36905,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 13,
-      "wins": 370,
-      "losses": 130,
-      "winRate": 0.74,
-      "avgWinningMoves": 3.84,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 48,
+        "losses": 202,
+        "winRate": 0.192,
+        "avgWinningMoves": 3.35
+      },
+      "smart": {
+        "wins": 233,
+        "losses": 17,
+        "winRate": 0.932,
+        "avgWinningMoves": 3.13
+      },
       "witness": [
-        3.4,
-        -11.1
+        8,
+        -12.5
       ],
-      "score": 26880,
-      "spare": 3,
-      "marginWins": 20
+      "score": 50730,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 14,
-      "wins": 338,
-      "losses": 162,
-      "winRate": 0.676,
-      "avgWinningMoves": 3.75,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 4,
+      "weak": {
+        "wins": 13,
+        "losses": 237,
+        "winRate": 0.052,
+        "avgWinningMoves": 3.85
+      },
+      "smart": {
+        "wins": 196,
+        "losses": 54,
+        "winRate": 0.784,
+        "avgWinningMoves": 3.64
+      },
       "witness": [
-        -2.3,
-        -11
+        -26,
+        -12.5
       ],
-      "score": 64610,
-      "spare": 3,
-      "marginWins": 17
+      "score": 72395,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 0
     },
     {
       "level": 15,
-      "wins": 259,
-      "losses": 241,
-      "winRate": 0.518,
-      "avgWinningMoves": 3.38,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BONUS",
+      "shots": 4,
+      "weak": {
+        "wins": 168,
+        "losses": 82,
+        "winRate": 0.672,
+        "avgWinningMoves": 2.85
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 1.86
+      },
       "witness": [
-        3.7,
-        2.4
+        2
       ],
-      "score": 17795,
-      "spare": 2,
-      "marginWins": 13
+      "score": 19495,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 0,
+      "bolts": 0
     },
     {
       "level": 16,
-      "wins": 254,
-      "losses": 246,
-      "winRate": 0.508,
-      "avgWinningMoves": 3.46,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 39,
+        "losses": 211,
+        "winRate": 0.156,
+        "avgWinningMoves": 3.31
+      },
+      "smart": {
+        "wins": 244,
+        "losses": 6,
+        "winRate": 0.976,
+        "avgWinningMoves": 2.86
+      },
       "witness": [
-        4.1,
-        2.7
+        8,
+        62.5
       ],
-      "score": 28075,
-      "spare": 2,
-      "marginWins": 18
+      "score": 65280,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 17,
-      "wins": 231,
-      "losses": 269,
-      "winRate": 0.462,
-      "avgWinningMoves": 3.36,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 28,
+        "losses": 222,
+        "winRate": 0.112,
+        "avgWinningMoves": 2.93
+      },
+      "smart": {
+        "wins": 231,
+        "losses": 19,
+        "winRate": 0.924,
+        "avgWinningMoves": 2.76
+      },
       "witness": [
-        3.6,
-        2.8
+        -45.5
       ],
-      "score": 34020,
-      "spare": 2,
-      "marginWins": 14
+      "score": 80875,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 18,
-      "wins": 305,
-      "losses": 195,
-      "winRate": 0.61,
-      "avgWinningMoves": 3.31,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 13,
+        "losses": 237,
+        "winRate": 0.052,
+        "avgWinningMoves": 3.54
+      },
+      "smart": {
+        "wins": 206,
+        "losses": 44,
+        "winRate": 0.824,
+        "avgWinningMoves": 3.62
+      },
       "witness": [
-        7.8,
+        -17.5,
         -8
       ],
-      "score": 79970,
-      "spare": 2,
-      "marginWins": 19
+      "score": 62605,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 1,
+      "bolts": 0
     },
     {
       "level": 19,
-      "wins": 259,
-      "losses": 241,
-      "winRate": 0.518,
-      "avgWinningMoves": 3.42,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 4,
+      "weak": {
+        "wins": 11,
+        "losses": 239,
+        "winRate": 0.044,
+        "avgWinningMoves": 3.55
+      },
+      "smart": {
+        "wins": 178,
+        "losses": 72,
+        "winRate": 0.712,
+        "avgWinningMoves": 3.45
+      },
       "witness": [
-        14.4,
-        -57
+        22.5,
+        39
       ],
-      "score": 46270,
-      "spare": 2,
-      "marginWins": 20
+      "score": 73210,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 2,
+      "bolts": 0
     },
     {
       "level": 20,
-      "wins": 274,
-      "losses": 226,
-      "winRate": 0.548,
-      "avgWinningMoves": 3.33,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BOSS",
+      "shots": 5,
+      "weak": {
+        "wins": 43,
+        "losses": 207,
+        "winRate": 0.172,
+        "avgWinningMoves": 4.35
+      },
+      "smart": {
+        "wins": 249,
+        "losses": 1,
+        "winRate": 0.996,
+        "avgWinningMoves": 3.61
+      },
       "witness": [
-        6.9,
-        13.7
+        -13.5,
+        -37
       ],
-      "score": 62535,
-      "spare": 2,
-      "marginWins": 20
+      "score": 76915,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 0
+    },
+    {
+      "level": 21,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 31,
+        "losses": 219,
+        "winRate": 0.124,
+        "avgWinningMoves": 3.55
+      },
+      "smart": {
+        "wins": 232,
+        "losses": 18,
+        "winRate": 0.928,
+        "avgWinningMoves": 3.17
+      },
+      "witness": [
+        3.5,
+        -53
+      ],
+      "score": 65180,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 2,
+      "bolts": 3
+    },
+    {
+      "level": 22,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 30,
+        "losses": 220,
+        "winRate": 0.12,
+        "avgWinningMoves": 3.73
+      },
+      "smart": {
+        "wins": 212,
+        "losses": 38,
+        "winRate": 0.848,
+        "avgWinningMoves": 3.18
+      },
+      "witness": [
+        45.5,
+        -29
+      ],
+      "score": 100635,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 2,
+      "bolts": 3
+    },
+    {
+      "level": 23,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 20,
+        "losses": 230,
+        "winRate": 0.08,
+        "avgWinningMoves": 3.45
+      },
+      "smart": {
+        "wins": 203,
+        "losses": 47,
+        "winRate": 0.812,
+        "avgWinningMoves": 3.4
+      },
+      "witness": [
+        -71,
+        36.5
+      ],
+      "score": 61675,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 2
+    },
+    {
+      "level": 24,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 4,
+      "weak": {
+        "wins": 3,
+        "losses": 247,
+        "winRate": 0.012,
+        "avgWinningMoves": 3.67
+      },
+      "smart": {
+        "wins": 182,
+        "losses": 68,
+        "winRate": 0.728,
+        "avgWinningMoves": 3.64
+      },
+      "witness": [
+        -35.5,
+        -33.5
+      ],
+      "score": 72630,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 2,
+      "bolts": 2
+    },
+    {
+      "level": 25,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BONUS",
+      "shots": 4,
+      "weak": {
+        "wins": 76,
+        "losses": 174,
+        "winRate": 0.304,
+        "avgWinningMoves": 3.39
+      },
+      "smart": {
+        "wins": 250,
+        "losses": 0,
+        "winRate": 1,
+        "avgWinningMoves": 2.8
+      },
+      "witness": [
+        22
+      ],
+      "score": 52965,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 0,
+      "bolts": 1
+    },
+    {
+      "level": 26,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 5,
+      "weak": {
+        "wins": 22,
+        "losses": 228,
+        "winRate": 0.088,
+        "avgWinningMoves": 4.59
+      },
+      "smart": {
+        "wins": 247,
+        "losses": 3,
+        "winRate": 0.988,
+        "avgWinningMoves": 3.51
+      },
+      "witness": [
+        67,
+        -14.5
+      ],
+      "score": 98870,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 2,
+      "bolts": 3
+    },
+    {
+      "level": 27,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 19,
+        "losses": 231,
+        "winRate": 0.076,
+        "avgWinningMoves": 3.37
+      },
+      "smart": {
+        "wins": 216,
+        "losses": 34,
+        "winRate": 0.864,
+        "avgWinningMoves": 3.19
+      },
+      "witness": [
+        -3,
+        -2
+      ],
+      "score": 78915,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 2,
+      "bolts": 2
+    },
+    {
+      "level": 28,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 17,
+        "losses": 233,
+        "winRate": 0.068,
+        "avgWinningMoves": 3.53
+      },
+      "smart": {
+        "wins": 203,
+        "losses": 47,
+        "winRate": 0.812,
+        "avgWinningMoves": 3.43
+      },
+      "witness": [
+        70,
+        46.5
+      ],
+      "score": 66930,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 3
+    },
+    {
+      "level": 29,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 5,
+      "weak": {
+        "wins": 6,
+        "losses": 244,
+        "winRate": 0.024,
+        "avgWinningMoves": 4.5
+      },
+      "smart": {
+        "wins": 181,
+        "losses": 69,
+        "winRate": 0.724,
+        "avgWinningMoves": 4.44
+      },
+      "witness": [
+        -30.5,
+        -24.5
+      ],
+      "score": 105635,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 1,
+      "bolts": 1
+    },
+    {
+      "level": 30,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BOSS",
+      "shots": 5,
+      "weak": {
+        "wins": 11,
+        "losses": 239,
+        "winRate": 0.044,
+        "avgWinningMoves": 4.73
+      },
+      "smart": {
+        "wins": 229,
+        "losses": 21,
+        "winRate": 0.916,
+        "avgWinningMoves": 3.94
+      },
+      "witness": [
+        52.5,
+        -58
+      ],
+      "score": 123780,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 1,
+      "bolts": 1
+    },
+    {
+      "level": 31,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 5,
+      "weak": {
+        "wins": 33,
+        "losses": 217,
+        "winRate": 0.132,
+        "avgWinningMoves": 4.52
+      },
+      "smart": {
+        "wins": 243,
+        "losses": 7,
+        "winRate": 0.972,
+        "avgWinningMoves": 4.09
+      },
+      "witness": [
+        39.5,
+        -64.5
+      ],
+      "score": 82780,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 4,
+      "bolts": 3
+    },
+    {
+      "level": 32,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 13,
+        "losses": 237,
+        "winRate": 0.052,
+        "avgWinningMoves": 3.69
+      },
+      "smart": {
+        "wins": 205,
+        "losses": 45,
+        "winRate": 0.82,
+        "avgWinningMoves": 3.39
+      },
+      "witness": [
+        -39,
+        -67
+      ],
+      "score": 88800,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 3,
+      "bolts": 3
+    },
+    {
+      "level": 33,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 13,
+        "losses": 237,
+        "winRate": 0.052,
+        "avgWinningMoves": 3.85
+      },
+      "smart": {
+        "wins": 187,
+        "losses": 63,
+        "winRate": 0.748,
+        "avgWinningMoves": 3.62
+      },
+      "witness": [
+        -12,
+        36.5
+      ],
+      "score": 137460,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 4,
+      "bolts": 4
+    },
+    {
+      "level": 34,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 5,
+      "weak": {
+        "wins": 11,
+        "losses": 239,
+        "winRate": 0.044,
+        "avgWinningMoves": 4.55
+      },
+      "smart": {
+        "wins": 173,
+        "losses": 77,
+        "winRate": 0.692,
+        "avgWinningMoves": 4.43
+      },
+      "witness": [
+        -33,
+        -3,
+        -36.5
+      ],
+      "score": 119295,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 6,
+      "bolts": 5
+    },
+    {
+      "level": 35,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BONUS",
+      "shots": 4,
+      "weak": {
+        "wins": 67,
+        "losses": 183,
+        "winRate": 0.268,
+        "avgWinningMoves": 3.69
+      },
+      "smart": {
+        "wins": 249,
+        "losses": 1,
+        "winRate": 0.996,
+        "avgWinningMoves": 2.95
+      },
+      "witness": [
+        -33.5
+      ],
+      "score": 47530,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 2,
+      "bolts": 4
+    },
+    {
+      "level": 36,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 26,
+        "losses": 224,
+        "winRate": 0.104,
+        "avgWinningMoves": 2.81
+      },
+      "smart": {
+        "wins": 228,
+        "losses": 22,
+        "winRate": 0.912,
+        "avgWinningMoves": 2.62
+      },
+      "witness": [
+        33.5
+      ],
+      "score": 55965,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 1,
+      "bolts": 1
+    },
+    {
+      "level": 37,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 21,
+        "losses": 229,
+        "winRate": 0.084,
+        "avgWinningMoves": 2.38
+      },
+      "smart": {
+        "wins": 186,
+        "losses": 64,
+        "winRate": 0.744,
+        "avgWinningMoves": 2.6
+      },
+      "witness": [
+        -12
+      ],
+      "score": 62940,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 3
+    },
+    {
+      "level": 38,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 5,
+      "weak": {
+        "wins": 16,
+        "losses": 234,
+        "winRate": 0.064,
+        "avgWinningMoves": 4.81
+      },
+      "smart": {
+        "wins": 198,
+        "losses": 52,
+        "winRate": 0.792,
+        "avgWinningMoves": 4.13
+      },
+      "witness": [
+        20.5,
+        -30
+      ],
+      "score": 114790,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 4,
+      "bolts": 3
+    },
+    {
+      "level": 39,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 5,
+      "weak": {
+        "wins": 6,
+        "losses": 244,
+        "winRate": 0.024,
+        "avgWinningMoves": 4.83
+      },
+      "smart": {
+        "wins": 164,
+        "losses": 86,
+        "winRate": 0.656,
+        "avgWinningMoves": 4.42
+      },
+      "witness": [
+        33.5,
+        22
+      ],
+      "score": 160670,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 3,
+      "bolts": 1
+    },
+    {
+      "level": 40,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BOSS",
+      "shots": 5,
+      "weak": {
+        "wins": 16,
+        "losses": 234,
+        "winRate": 0.064,
+        "avgWinningMoves": 4.44
+      },
+      "smart": {
+        "wins": 204,
+        "losses": 46,
+        "winRate": 0.816,
+        "avgWinningMoves": 4.2
+      },
+      "witness": [
+        30,
+        36.5
+      ],
+      "score": 95730,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 3,
+      "bolts": 3
+    },
+    {
+      "level": 41,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 12,
+        "losses": 238,
+        "winRate": 0.048,
+        "avgWinningMoves": 3.92
+      },
+      "smart": {
+        "wins": 218,
+        "losses": 32,
+        "winRate": 0.872,
+        "avgWinningMoves": 3.48
+      },
+      "witness": [
+        -30,
+        -42
+      ],
+      "score": 94255,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 2
+    },
+    {
+      "level": 42,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 3,
+      "weak": {
+        "wins": 21,
+        "losses": 229,
+        "winRate": 0.084,
+        "avgWinningMoves": 2.67
+      },
+      "smart": {
+        "wins": 214,
+        "losses": 36,
+        "winRate": 0.856,
+        "avgWinningMoves": 2.56
+      },
+      "witness": [
+        62
+      ],
+      "score": 74770,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 2
+    },
+    {
+      "level": 43,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 21,
+        "losses": 229,
+        "winRate": 0.084,
+        "avgWinningMoves": 3.43
+      },
+      "smart": {
+        "wins": 213,
+        "losses": 37,
+        "winRate": 0.852,
+        "avgWinningMoves": 3.29
+      },
+      "witness": [
+        -50,
+        62.5
+      ],
+      "score": 92800,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 2,
+      "bolts": 2
+    },
+    {
+      "level": 44,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 4,
+      "weak": {
+        "wins": 6,
+        "losses": 244,
+        "winRate": 0.024,
+        "avgWinningMoves": 4
+      },
+      "smart": {
+        "wins": 186,
+        "losses": 64,
+        "winRate": 0.744,
+        "avgWinningMoves": 3.42
+      },
+      "witness": [
+        30,
+        -37.5
+      ],
+      "score": 90800,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 2,
+      "bolts": 3
+    },
+    {
+      "level": 45,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BONUS",
+      "shots": 3,
+      "weak": {
+        "wins": 58,
+        "losses": 192,
+        "winRate": 0.232,
+        "avgWinningMoves": 2.83
+      },
+      "smart": {
+        "wins": 248,
+        "losses": 2,
+        "winRate": 0.992,
+        "avgWinningMoves": 2.41
+      },
+      "witness": [
+        -33.5
+      ],
+      "score": 42630,
+      "stars": 3,
+      "bankHits": 0,
+      "refreshes": 2,
+      "bolts": 4
+    },
+    {
+      "level": 46,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 11,
+        "losses": 239,
+        "winRate": 0.044,
+        "avgWinningMoves": 3.73
+      },
+      "smart": {
+        "wins": 215,
+        "losses": 35,
+        "winRate": 0.86,
+        "avgWinningMoves": 3.48
+      },
+      "witness": [
+        37,
+        17.5
+      ],
+      "score": 64335,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 3,
+      "bolts": 3
+    },
+    {
+      "level": 47,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 12,
+        "losses": 238,
+        "winRate": 0.048,
+        "avgWinningMoves": 3.83
+      },
+      "smart": {
+        "wins": 219,
+        "losses": 31,
+        "winRate": 0.876,
+        "avgWinningMoves": 3.52
+      },
+      "witness": [
+        -35.5,
+        33
+      ],
+      "score": 114790,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 3,
+      "bolts": 2
+    },
+    {
+      "level": 48,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "",
+      "shots": 4,
+      "weak": {
+        "wins": 18,
+        "losses": 232,
+        "winRate": 0.072,
+        "avgWinningMoves": 3.61
+      },
+      "smart": {
+        "wins": 177,
+        "losses": 73,
+        "winRate": 0.708,
+        "avgWinningMoves": 3.46
+      },
+      "witness": [
+        12,
+        71.5
+      ],
+      "score": 94790,
+      "stars": 3,
+      "bankHits": 1,
+      "refreshes": 1,
+      "bolts": 2
+    },
+    {
+      "level": 49,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "HARD",
+      "shots": 4,
+      "weak": {
+        "wins": 1,
+        "losses": 249,
+        "winRate": 0.004,
+        "avgWinningMoves": 4
+      },
+      "smart": {
+        "wins": 175,
+        "losses": 75,
+        "winRate": 0.7,
+        "avgWinningMoves": 3.51
+      },
+      "witness": [
+        -30,
+        -25
+      ],
+      "score": 114330,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 3,
+      "bolts": 1
+    },
+    {
+      "level": 50,
+      "previewChecks": 305,
+      "repeatedStraight": "lost",
+      "badge": "BOSS",
+      "shots": 5,
+      "weak": {
+        "wins": 3,
+        "losses": 247,
+        "winRate": 0.012,
+        "avgWinningMoves": 4
+      },
+      "smart": {
+        "wins": 193,
+        "losses": 57,
+        "winRate": 0.772,
+        "avgWinningMoves": 4.15
+      },
+      "witness": [
+        30,
+        -37
+      ],
+      "score": 130670,
+      "stars": 3,
+      "bankHits": 2,
+      "refreshes": 3,
+      "bolts": 5
     }
   ]
 }

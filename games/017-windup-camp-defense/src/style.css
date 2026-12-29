@@ -190,3 +190,19 @@ footer {
     padding: 6px 2px;
   }
 }
+
+.trail-tip {
+  color: #fff6cf;
+  text-align: center;
+  margin: 4px 0 9px;
+  text-shadow: 0 1px 2px #612b14;
+}
+@media (max-height: 635px) {
+  .trail-tip {
+    font-size: 12px;
+    margin: 3px 0 5px;
+  }
+  main {
+    margin: 3px 0;
+  }
+}

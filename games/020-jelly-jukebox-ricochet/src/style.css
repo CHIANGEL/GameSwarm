@@ -58,8 +58,7 @@ nav button:focus-visible {
   width: min(94vw, 530px);
   border: 5px solid #fff5ce;
   border-radius: 32px;
-  overflow: hidden;
-  padding: clamp(14px, 3vh, 22px) clamp(12px, 3vw, 21px);
+  padding: clamp(14px, 3vh, 22px) clamp(10px, 3vw, 21px) clamp(18px, 3vh, 22px);
   box-shadow:
     0 0 0 3px #bc711b,
     0 0 0 6px #ffdf84,
@@ -128,81 +127,256 @@ nav button:focus-visible {
   font-size: 33px;
   border-radius: 50%;
   line-height: 0.85;
+  z-index: 1;
+}
+dialog.panel {
+  max-width: calc(100% - 20px);
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.panel,
+dialog.panel * {
+  touch-action: pan-y;
 }
 .cards,
 .pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 .cards article {
-  background: #0c205f99;
+  background: linear-gradient(#0b205e, #182f89);
   border: 2px solid #6885da;
   border-radius: 20px;
-  padding: 7px 9px 12px;
-  font:
-    800 clamp(13px, 2.1vh, 15px)/1.25 Nunito,
-    sans-serif;
-}
-.cards h2 {
-  font-family: 'Lilita One', sans-serif;
-  font-weight: 400;
+  padding: 8px 10px 12px;
 }
 .cards svg {
   display: block;
   margin: auto;
   width: 100%;
-  height: clamp(42px, 10vh, 75px);
-}
-.cards text {
-  font:
-    32px 'Lilita One',
-    sans-serif;
-  fill: white;
+  height: clamp(40px, 9vh, 72px);
+  font-size: 22px;
   text-anchor: middle;
 }
-.tip {
-  font:
-    800 14px Nunito,
-    sans-serif;
-  margin: 13px 0 16px;
+.cards p,
+.tip,
+#tip {
+  font: 800 clamp(13px, min(3.7vw, 2.1vh), 15px)/1.23 Nunito, sans-serif;
+  margin: 0;
+  text-wrap: pretty;
 }
+.cards p + p {
+  margin-top: 4px;
+}
+.cards b {
+  color: #7cfff3;
+}
+.tip {
+  margin: 12px 0 16px;
+}
+.tip b {
+  background: #d62051;
+  border: 1px solid #ff9d8a;
+  border-radius: 6px;
+  padding: 0 4px;
+  color: white;
+}
+.tip strong {
+  color: #ffeb8e;
+}
+
+/* Chapter records and their ten playable keys */
+#waves[open] {
+  display: grid;
+  gap: 15px;
+  background:
+    radial-gradient(circle, #ffffff0a 2px, transparent 2.5px) 0 0 / 11px 11px,
+    radial-gradient(ellipse at top, #415edb, #142976 85%);
+}
+#pick {
+  margin: 0;
+}
+#chapters,
 #grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 9px;
-  margin: 0 0 20px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(7px, 2.2vw, 11px);
+}
+#chapters button {
+  --label: #ff5492;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(#223380, #0f1d56);
+  border-color: #7794f9;
+  box-shadow: 0 3px #091447;
+  color: #fffbea;
+  font-size: clamp(14px, 4.4vw, 18px);
+  border-radius: 16px;
+  padding: 6px 1px;
+  line-height: 1;
+}
+#chapters button:nth-child(2) { --label: #36dfff; }
+#chapters button:nth-child(3) { --label: #ffae21; }
+#chapters button:nth-child(4) { --label: #46efbe; }
+#chapters button:nth-child(5) { --label: #d58bff; }
+#chapters button::before {
+  content: '';
+  width: clamp(29px, 5.7vh, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--label);
+  background:
+    radial-gradient(circle, #12133a 7%, var(--label) 9% 29%, #fffaec 31% 34%, transparent 36%),
+    repeating-conic-gradient(transparent, #b4cdff77 15deg, transparent 42deg 180deg),
+    repeating-radial-gradient(#11143d 0 2px, #3d4678 2px 3px);
+  box-shadow: 0 2px 3px #050b42aa;
+}
+#chapters button[aria-pressed="true"] {
+  background: linear-gradient(#fff49f, #ffb41b);
+  border-color: #fff9ce;
+  box-shadow: 0 3px #bc6014, 0 0 10px #ffce5188;
+  color: #763607;
+}
+.track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: 18px;
+  background: #0b1c5f;
+  box-shadow: inset 0 2px 6px #040d3e, 0 1px #6078dc;
+}
+#chapter {
+  font-size: clamp(17px, 5vw, 23px);
+  color: #fffbe3;
+  margin: 0;
+}
+#chapter-stars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(16px, 4.8vw, 21px);
+  color: #ffeb8e;
+}
+#grid {
+  row-gap: 14px;
+  margin: 2px 0 6px;
 }
 #grid button {
-  border-radius: 14px;
+  --edge: #a71c57;
+  --shine: #ffa4d0;
+  --jelly: #fa3c92;
+  position: relative;
+  border-radius: 15px;
+  padding: 0 0 15px;
+  line-height: 1;
+  height: clamp(72px, 11.4vh, 87px);
+  background:
+    radial-gradient(ellipse 13px 4px at 19% 9%, #ffffffcc, transparent 80%),
+    linear-gradient(#ffffff66, transparent 35%, #69002718 82%, #ffffff3b),
+    var(--jelly);
+  border-color: var(--shine);
+  box-shadow: 0 4px var(--edge), 0 7px #07144980, inset 0 -3px 0 #ffffff30;
   color: white;
-  background: linear-gradient(#ff72b1, #f53482);
-  border-color: #ffb5d9;
-  box-shadow: 0 4px #9f1c55;
-  text-shadow: 0 2px #92254e;
+  text-shadow: 0 2px var(--edge), 0 0 4px var(--edge);
+  font-size: clamp(28px, 7.5vw, 36px);
+}
+#grid button.done:not([data-badge]) {
+  --edge: #006482;
+  --shine: #95fff0;
+  --jelly: #09b6bf;
+}
+#grid button[data-badge] {
+  padding-top: 14px;
+}
+#grid [data-badge="HARD"] {
+  --edge: #b21c32;
+  --shine: #ffb579;
+  --jelly: #ff5932;
+}
+#grid [data-badge="BONUS"] {
+  --edge: #086455;
+  --shine: #afffbe;
+  --jelly: #11bf85;
+}
+#grid [data-badge="BOSS"] {
+  --edge: #5111a5;
+  --shine: #f2b5ff;
+  --jelly: #9347ff;
+}
+#grid .badge {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 2px 0;
+  background: var(--edge);
+  color: #fff6b9;
+  font-size: clamp(11px, 3.4vw, 14px);
+  line-height: 1;
+  letter-spacing: .04em;
+  border-radius: 12px 12px 4px 4px;
+  text-shadow: none;
 }
 #grid button.active {
-  outline: 3px solid #fff560;
+  outline: 3px solid #fff369;
   outline-offset: 1px;
 }
-#grid button.done {
-  background: linear-gradient(#76e8dd, #0ca8ba);
-  border-color: #a0fff9;
-  box-shadow: 0 4px #087586;
-  text-shadow: 0 2px #0d627b;
+#grid button:focus-visible {
+  outline: 3px dashed white;
+}
+#chapters button:active,
+#grid button:active {
+  box-shadow: none;
+}
+.rating {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  border-radius: 12px;
+  padding: 2px 3px;
+  background: #13184bba;
+}
+.rating i,
+#chapter-stars::before,
+#stars i {
+  background: linear-gradient(#fff7b1, #ffa61e);
+  clip-path: polygon(50% 0, 65% 32%, 100% 39%, 75% 65%, 82% 100%, 50% 83%, 18% 100%, 25% 65%, 0 39%, 35% 32%);
+}
+.rating i {
+  width: clamp(10px, 3.3vw, 15px);
+  aspect-ratio: 1;
+}
+.rating .empty {
+  background: #e1ebff57;
+}
+#chapter-stars::before {
+  content: '';
+  width: 1em;
+  height: 1em;
 }
 #best {
   color: #ffeb9e;
-  font-size: 17px;
+  font-size: clamp(14px, 4.2vw, 17px);
+  margin: 13px 0 10px;
 }
+
+/* Results */
 #result {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
+  pointer-events: none;
 }
 #result .panel {
-  overflow: visible;
+  pointer-events: auto;
   position: relative;
   margin-top: 48px;
 }
@@ -231,8 +405,6 @@ nav button:focus-visible {
 #stars i {
   width: 48px;
   height: 45px;
-  background: linear-gradient(#fff7b1, #ffa61e);
-  clip-path: polygon(50% 0, 65% 32%, 100% 39%, 75% 65%, 82% 100%, 50% 83%, 18% 100%, 25% 65%, 0 39%, 35% 32%);
 }
 #stars i.empty {
   background: #122462;
@@ -244,80 +416,19 @@ nav button:focus-visible {
 #result.lost #disc {
   filter: grayscale(1);
 }
-@media (max-height: 630px) {
-  .panel {
-    padding: 10px 12px;
-    border-radius: 22px;
-  }
-  .panel h1 {
-    font-size: 27px;
-    margin-bottom: 10px;
-  }
-  .panel .close {
-    top: 6px;
-    width: 33px;
-    height: 33px;
-  }
-  .cards {
-    gap: 6px;
-  }
-  .cards article {
-    padding: 4px;
-    font-size: 12px;
-  }
-  .cards svg {
-    height: 40px;
-  }
-  .panel button {
-    min-height: 36px;
-    font-size: 16px;
-    padding: 5px;
-  }
-  .tip {
-    margin: 7px;
-    font-size: 12px;
-  }
-  #grid {
-    gap: 7px;
-    margin-bottom: 12px;
-  }
-  #best {
-    margin: 9px;
-  }
-  #disc {
-    width: 76px;
-    height: 76px;
-    margin-top: -52px;
-  }
+/* Keep Try Again stationary, including during the inline result animation. */
+#result.lost .panel {
+  transform: none !important;
 }
-@media (max-height: 475px) and (orientation: landscape) {
-  #rules {
-    width: min(96vw, 760px);
-  }
-  .cards {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  #grid {
-    grid-template-columns: repeat(10, 1fr);
-  }
-  #waves {
-    width: min(95vw, 550px);
-  }
-  #result .panel {
-    margin-top: 0;
-  }
-  #disc {
-    display: none;
-  }
-  #summary {
-    margin: 9px;
-  }
+#result.lost #summary {
+  margin-bottom: 9px;
 }
-#result {
-  pointer-events: none;
-}
-#result .panel {
-  pointer-events: auto;
+#tip {
+  padding: 7px;
+  background: #0b1c5f;
+  color: #fff2a1;
+  border-radius: 12px;
+  margin-bottom: 15px;
 }
 
 @media (max-width: 450px) {
@@ -325,45 +436,348 @@ nav button:focus-visible {
     font-size: clamp(25px, 8.6vw, 34px);
   }
   .panel .close {
-    width: 36px;
-    height: 36px;
-    right: 9px;
+    right: 7px;
     top: 10px;
   }
   .pair button {
     font-size: clamp(15px, 4.8vw, 19px);
   }
   .cards article {
-    font-size: clamp(12px, 3.7vw, 15px);
-  }
-  .cards svg {
-    height: clamp(36px, 8vh, 64px);
+    padding: 6px 5px 10px;
   }
   .panel h2 {
     font-size: clamp(16px, 5.3vw, 21px);
   }
 }
-@media (max-width: 450px) and (max-height: 700px) {
+@media (max-height: 680px), (max-width: 360px) {
   .panel {
-    padding: 12px;
+    padding: 10px 10px 14px;
+    border-radius: 22px;
+  }
+  .panel h1 {
+    font-size: 27px;
+    margin-bottom: 10px;
+  }
+  .panel .close {
+    top: 5px;
+    right: 7px;
+    width: 34px;
+    height: 34px;
+    font-size: 28px;
+  }
+  .panel button {
+    min-height: 38px;
+    font-size: 16px;
+    padding: 5px;
+  }
+  .cards {
+    gap: 6px;
   }
   .cards article {
-    padding: 5px 3px 9px;
+    padding: 4px;
+    border-radius: 15px;
+  }
+  .cards p,
+  .tip {
     font-size: 12px;
   }
   .cards svg {
     height: 40px;
   }
   .tip {
-    font-size: 12px;
-    margin: 8px;
+    margin: 8px 0;
+  }
+  #waves[open] {
+    gap: 11px;
+  }
+  #grid {
+    row-gap: 10px;
+  }
+  #grid button {
+    height: 68px;
+    font-size: 27px;
+  }
+  #best {
+    margin: 9px 0;
+  }
+  #disc {
+    width: 76px;
+    height: 76px;
+    margin-top: -52px;
   }
 }
-@media (max-height: 340px) and (orientation: landscape) {
+@media (max-width: 510px) and (min-height: 681px) and (max-height: 740px) {
   .cards svg {
-    height: 31px;
+    height: 48px;
+  }
+  .cards p {
+    font-size: 13px;
+  }
+}
+@media (max-height: 530px) and (min-width: 440px) {
+  #rules {
+    width: min(96vw, 820px);
+  }
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cards article {
+    padding: 3px 2px;
+  }
+  .cards svg {
+    height: min(7vw, 40px);
+  }
+  .cards p {
+    font-size: clamp(10.5px, 2.25vw, 12px);
+    line-height: 1.16;
+  }
+  #waves[open] {
+    width: min(96vw, 750px);
+    grid-template-columns: 3fr 4fr 4fr;
+    grid-template-areas:
+      "pick track track"
+      "pages pages pages"
+      "levels levels deck";
+    gap: 12px;
+    align-items: center;
+  }
+  #pick {
+    grid-area: pick;
+    font-size: clamp(20px, 4vw, 28px);
+  }
+  .track {
+    grid-area: track;
+    margin-right: 44px;
+  }
+  #chapter,
+  #chapter-stars {
+    font-size: clamp(15px, 3.2vw, 20px);
+  }
+  #chapters {
+    grid-area: pages;
+  }
+  #chapters button {
+    flex-direction: row;
+    padding: 4px 0;
+    font-size: clamp(14px, 2.9vw, 18px);
+  }
+  #chapters button::before {
+    width: clamp(24px, 8vh, 36px);
+  }
+  #grid {
+    grid-area: levels;
+    margin: 0;
+  }
+  #grid button {
+    height: clamp(64px, 22vh, 80px);
+    font-size: clamp(25px, 8vh, 32px);
+  }
+  .rating i {
+    width: clamp(10px, 3.6vh, 14px);
+  }
+  #grid .badge {
+    font-size: clamp(11px, 2vw, 14px);
+  }
+  .deck {
+    grid-area: deck;
+  }
+  .deck .pair {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #best {
+    font-size: 13px;
+    line-height: 1.05;
+  }
+}
+@media (max-height: 475px) {
+  #result .panel {
+    margin-top: 0;
+  }
+  #disc {
+    display: none;
+  }
+  #summary {
+    margin: 9px 0;
+    font-size: 17px;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .panel {
+    padding: 6px 8px 10px;
+  }
+  .panel h1 {
+    font-size: 23px;
+    margin-bottom: 7px;
+  }
+  .panel button {
+    min-height: 34px;
+  }
+  .panel .close {
+    top: 3px;
+    width: 30px;
+    height: 30px;
+    font-size: 25px;
+    min-height: 0;
+  }
+  .cards svg {
+    height: 32px;
   }
   .cards h2 {
     font-size: 16px;
+    margin-bottom: 3px;
+  }
+  .cards p + p {
+    margin-top: 2px;
+  }
+  #waves[open] {
+    gap: 9px;
+  }
+  .track {
+    padding: 4px 9px;
+  }
+  #best {
+    margin: 7px 0;
+  }
+}
+@media (max-width: 439px) and (max-height: 530px) {
+  .panel {
+    padding: 7px 8px 10px;
+  }
+  .panel button {
+    min-height: 34px;
+  }
+  .cards p,
+  .tip {
+    font-size: 11px;
+  }
+  .cards article {
+    padding: 2px 3px;
+  }
+  .cards p + p {
+    margin-top: 2px;
+  }
+  .tip {
+    margin: 5px 0;
+  }
+  .cards svg {
+    height: 30px;
+  }
+  .cards h2 {
+    font-size: 17px;
+    margin-bottom: 3px;
+  }
+  #waves[open] {
+    gap: 8px;
+  }
+  #chapters button {
+    padding: 3px 0;
+  }
+  #chapters button::before {
+    width: 22px;
+  }
+  #grid button {
+    height: 60px;
+    font-size: 22px;
+  }
+  #grid .badge {
+    font-size: 11px;
+  }
+  .rating i {
+    width: 10px;
+  }
+  #best {
+    font-size: 12px;
+  }
+}
+@media (max-height: 310px) and (orientation: landscape) {
+  .panel {
+    padding: 5px 7px 9px;
+  }
+  .panel button {
+    font-size: 14px;
+    min-height: clamp(28px, 11.8vh, 34px);
+    padding: 3px;
+  }
+  #rules[open] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+  #how {
+    font-size: 20px;
+    line-height: 26px;
+    margin: 0;
+  }
+  .tip {
+    grid-area: 1 / 2;
+    font-size: 11px;
+    margin: 0 36px 0 0;
+  }
+  .cards,
+  #rules .pair {
+    grid-column: 1 / -1;
+  }
+  .cards article {
+    padding: 2px 1px;
+  }
+  .cards p {
+    font-size: clamp(10.5px, 2.25vw, 11px);
+    line-height: 1.12;
+  }
+  .cards svg {
+    height: 10vh;
+  }
+  #waves[open] {
+    gap: 7px;
+  }
+  #chapters button {
+    padding: 1px 0;
+  }
+  #grid {
+    row-gap: 8px;
+  }
+  #grid button {
+    height: 22vh;
+    font-size: 8vh;
+  }
+  #grid .badge {
+    font-size: 10px;
+    padding: 1px 0;
+  }
+  .rating {
+    bottom: 2px;
+  }
+  #best {
+    font-size: 11px;
+    margin: 6px 0;
+  }
+}
+@media (max-height: 265px) and (orientation: landscape) {
+  #rules[open] {
+    gap: 4px;
+  }
+  .cards p {
+    font-size: 10.5px;
+  }
+  .cards h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+  .deck .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .deck button {
+    min-height: 33px;
+  }
+  .deck .pair button {
+    font-size: clamp(11px, 2.4vw, 14px);
+    padding: 2px;
+  }
+  #tip {
+    padding: 4px;
+    margin-bottom: 8px;
   }
 }

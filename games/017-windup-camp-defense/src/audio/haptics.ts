@@ -21,8 +21,9 @@ const pulses: Record<Kind, { pattern: number[]; priority: number; gapMs: number 
 function vibrate(pattern: number | number[]): boolean {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(pattern)
-      return true
+      if (navigator.userActivation?.hasBeenActive === false) return false
+      if (window.top !== window && window.top?.location.origin !== location.origin) return false
+      return navigator.vibrate(pattern)
     }
   } catch {
     // Embedded browsers may expose the API but disallow its use.
@@ -34,6 +35,7 @@ export class HapticsController {
   private enabled = true
   private autoMuted = false
   private nextAt = 0
+  private vibrating = false
   private priority = 0
   private log: HapticEvent[] = []
 
@@ -55,7 +57,8 @@ export class HapticsController {
 
   private cancel(): void {
     this.nextAt = 0
-    vibrate(0)
+    if (this.vibrating) vibrate(0)
+    this.vibrating = false
   }
 
   getLog(): ReadonlyArray<HapticEvent> {
@@ -79,7 +82,8 @@ export class HapticsController {
     this.priority = pulse.priority
 
     // Retain the intended pattern for playtest telemetry even on desktop.
-    this.log.push({ timeMs, kind, pattern: pat, supported: vibrate(pat) })
+    this.vibrating = vibrate(pat)
+    this.log.push({ timeMs, kind, pattern: pat, supported: this.vibrating })
     if (this.log.length > 120) this.log.shift()
   }
 }

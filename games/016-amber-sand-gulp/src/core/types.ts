@@ -5,6 +5,8 @@ export interface Circle extends Point {
 export type Kind = 'amber' | 'pearl' | 'egg' | 'medium' | 'stone'
 export interface Ball extends Circle {
   id: number
+  bank: number
+  passed: number
   kind: Kind
   vx: number
   vy: number

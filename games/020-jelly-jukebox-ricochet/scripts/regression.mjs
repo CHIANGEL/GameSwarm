@@ -201,7 +201,8 @@ async function run(width, height, mobile) {
   await press('endless')
   assert((await get()).endless)
   await press('menu')
-  await page.locator('#grid button').last().click()
+  await page.locator('[data-chapter="2"]').click()
+  await page.locator('[data-level="20"]').click()
   assert.equal((await get()).level, 20)
   assert(!(await get()).endless)
   if (!mobile) {
@@ -212,13 +213,15 @@ async function run(width, height, mobile) {
       await settled()
       await input.up()
     }
-    for (let i = 0; i < 4 && (await get()).status === 'playing'; i++) await fireFast(world(378, 440))
+    for (let i = 0; i < 5 && (await get()).status === 'playing'; i++) await fireFast(world(378, 440))
     assert.equal((await get()).status, 'lost')
+    assert(await page.isVisible('#tip'))
     await shot('fail')
     const t = Date.now()
     await press('advance')
     assert.equal((await get()).moves, 0)
-    assert(Date.now() - t < 500)
+    console.log('Retry ms', Date.now() - t)
+    assert(Date.now() - t < 300)
     await page.evaluate(() => window.__GAME_DEBUG__.loadLevel(1))
     await fireFast(world(560, 1107))
     if ((await get()).status === 'playing') {
@@ -314,7 +317,7 @@ async function campaign() {
     await page.mouse.up()
     const state = await get()
     assert.equal(state.moves, before.moves + 1)
-    assert(Math.abs(state.angle - target) < 0.08)
+    assert(Math.abs(state.angle - target) < (state.shots ? 0.26 : 0.08))
     await page.mouse.move(640, 340)
     await page.mouse.down()
     await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().firing, null, { timeout: 12000 })
@@ -354,13 +357,18 @@ async function campaign() {
     })
     assert.equal(current.status, 'won')
     wins++
-    if (s.level === 20) await page.screenshot({ path: dir + '/album.png' })
+    if (s.level === 50) await page.screenshot({ path: dir + '/album.png' })
     await page.locator('#advance').click()
   }
   assert.equal((await get()).endless, true)
   assert.equal((await get()).level, 1)
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('jelly-jukebox-v1')))
-  assert.equal(saved.completed, (1 << 20) - 1)
+  const saved = await page.evaluate(async () => {
+    const { save } = window.__GAME_DEBUG__
+    await save.flush()
+    return JSON.parse(localStorage.getItem(save.meta().key)).data
+  })
+  assert.match(saved.stars, /^[1-3]{50}$/)
+  assert.equal(saved.highestUnlockedLevel, 50)
   assert.deepEqual(errors, [])
   console.log({
     wins,
@@ -373,10 +381,152 @@ async function campaign() {
   await page.close()
 }
 
+// An acceleration touch can finish directly over a result that did not exist
+// when the finger went down. It must not click the newly revealed control.
+async function holdThroughResult() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const state = () => page.evaluate(() => window.__GAME_DEBUG__.getState())
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, x, y) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] })
+  await page.goto(origin)
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.save.meta().hydrated)
+  for (const [x, y, id] of [
+    [196, 515, 'advance'],
+    [210, 587, 'select'],
+  ]) {
+    await page.evaluate(() => window.__GAME_DEBUG__.loadLevel(3))
+    await touch('touchStart', 196, 533)
+    await touch('touchMove', 174, 683)
+    await touch('touchEnd')
+    await page.waitForTimeout(260)
+    assert((await state()).firing)
+    await touch('touchStart', x, y)
+    await page.waitForSelector('#result:not([hidden])')
+    await page.waitForTimeout(330)
+    assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [x, y]), id)
+    await touch('touchEnd')
+    await page.waitForTimeout(180)
+    const held = await state()
+    assert.equal(held.level, 3)
+    assert.equal(held.status, 'won')
+    assert.equal(held.modal, null)
+    await page.touchscreen.tap(x, y)
+    const fresh = await state()
+    if (id === 'advance') assert.equal(fresh.level, 4)
+    else assert.equal(fresh.modal, 'waves')
+    console.log('Hold across result and fresh tap passed', id)
+  }
+  await page.close()
+}
+
+// Prove the late campaign can be played at phone scale, with only touch gestures.
+// This is a witness replay. The independent audit runs without solution data.
+async function touchCampaign() {
+  const { levels } = JSON.parse(await readFile('qa_report/solver_report.json', 'utf8'))
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (e) => {
+    if (e.type() === 'error') errors.push(e.text())
+  })
+  const state = () => page.evaluate(() => window.__GAME_DEBUG__.getState())
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type, x, y) =>
+    cdp.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+    })
+  await page.goto(origin)
+  await page.tap('#menu')
+  await page.tap('[data-chapter="3"]')
+  await page.tap('[data-level="30"]')
+  let volleys = 0
+  for (const level of levels.slice(29)) {
+    const start = await state()
+    assert.equal(start.level, level.level)
+    for (const angle of level.witness) {
+      const x = start.gun.x,
+        y = start.gun.y - 86
+      const rad = (angle * Math.PI) / 180
+      const dx = -124 * Math.sin(rad),
+        dy = 124 * Math.cos(rad)
+      await touch('touchStart', x, y)
+      for (let i = 1; i <= 4; i++) await touch('touchMove', x + (dx * i) / 4, y + (dy * i) / 4)
+      const aimed = await state()
+      assert(aimed.dragging)
+      assert.equal(aimed.angle, angle)
+      await touch('touchEnd')
+      assert((await state()).firing)
+      volleys++
+      await touch('touchStart', x, y)
+      await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().firing, null, { timeout: 12000 })
+      await touch('touchEnd')
+    }
+    const won = await state()
+    assert.equal(won.status, 'won')
+    assert.equal(won.score, level.score)
+    assert.equal(won.stars, 3)
+    console.log('Touch wave', won.level, won.score, won.moves)
+    if (level.level < 50) await page.tap('#advance')
+  }
+  // Hide/reload while still at the results panel. No explicit flush here.
+  await page.reload()
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.save.meta().hydrated)
+  assert.equal((await state()).level, 50)
+  await page.tap('#menu')
+  assert.equal(await page.locator('#chapter-stars').innerText(), '30 / 30')
+  assert.equal(await page.locator('#grid .done').count(), 10)
+  assert.deepEqual(errors, [])
+  console.log('Touch replay and final chapter reload passed', volleys, 'volleys')
+  await page.close()
+}
+
+async function migration() {
+  const page = await browser.newPage()
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'jelly-jukebox-v1',
+      JSON.stringify({ completed: 0x80005, mute: true, vibrate: false, scores: [205, 901, 71] }),
+    ),
+  )
+  const loaded = async () => {
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.save?.meta().hydrated)
+    return page.evaluate(() => window.__GAME_DEBUG__.save.get())
+  }
+  await page.goto(origin)
+  const legacy = await loaded()
+  assert.equal(legacy.currentLevel, 21)
+  assert.equal(legacy.stars, '101' + '0'.repeat(16) + '1' + '0'.repeat(30))
+  assert.equal(legacy.topRuns, '901,205,71')
+  assert.equal(legacy.soundEnabled, false)
+  assert.equal(legacy.hapticsEnabled, false)
+  assert(legacy.tutorialCompleted)
+  await page.click('#menu')
+  await page.click('[data-level="24"]')
+  await page.evaluate(() => window.__GAME_DEBUG__.save.flush())
+  await page.reload()
+  assert.equal((await loaded()).currentLevel, 24)
+  await page.close()
+  console.log('Legacy migration and SDK precedence passed')
+}
+
 try {
-  await firstInput()
-  await run(1280, 720, false)
-  await run(390, 844, true)
+  await holdThroughResult()
+  if (process.argv.includes('--touch-campaign')) await touchCampaign()
+  else {
+    await migration()
+    await firstInput()
+    await run(1280, 720, false)
+    await run(390, 844, true)
+  }
   if (process.argv.includes('--campaign')) await campaign()
   assert.deepEqual(errors, [])
   console.log('Regression checks passed')
