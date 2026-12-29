@@ -8,6 +8,7 @@ export { turret } from './fieldTurret'
 export { trail } from './fieldWoodland'
 
 let cache: { theme: number; image: HTMLCanvasElement; sprite: HTMLCanvasElement } | undefined
+let ground: HTMLCanvasElement | undefined
 
 function scenery(theme: number) {
   const c = surface(756, 640)
@@ -26,7 +27,9 @@ function scenery(theme: number) {
     const snow = grad(0, 208, 0, 258, '#ffffff', '#b4e6ff')
     path(
       'M101 198Q120 207 139 215L144 226Q158 235 168 225L206 235L216 256Q202 248 193 251Q189 262 181 249L165 246Q144 255 131 233Q115 228 111 219Q102 227 92 224Z',
-      snow, '#396db0', 1.9,
+      snow,
+      '#396db0',
+      1.9,
     )
   }
   if (theme === 4) {
@@ -53,8 +56,23 @@ function scenery(theme: number) {
 export function field(c: Ctx, theme: number, t: number): void {
   c.save()
   theme = theme >= 0 && theme < 5 ? theme | 0 : 0
-  if (cache?.theme !== theme) cache = { theme, image: scenery(theme), sprite: mote(theme) }
-  c.drawImage(cache.image, 0, 0, 756, 640)
+  // Resize the high-resolution landscape once, then copy it at 1:1.
+  // Align only the background to device pixels. Actors keep sub-pixel motion.
+  const m = c.getTransform(),
+    w = Math.ceil(756 * m.a),
+    h = Math.ceil(640 * m.d)
+  const changed = cache?.theme !== theme
+  if (!cache || changed) cache = { theme, image: scenery(theme), sprite: mote(theme) }
+  if (!ground || changed || ground.width !== w || ground.height !== h) {
+    ground ??= document.createElement('canvas')
+    ground.width = w
+    ground.height = h
+    ground.getContext('2d', { willReadFrequently: true })!.drawImage(cache.image, 0, 0, w, h)
+  }
+  c.save()
+  c.resetTransform()
+  c.drawImage(ground, Math.round(m.e), Math.round(m.f))
+  c.restore()
   drift(c, cache.sprite, theme, t)
   fire(c, t, theme)
   c.restore()

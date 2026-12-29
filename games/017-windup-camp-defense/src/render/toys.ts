@@ -43,6 +43,9 @@ function fan(c: C, t: number) {
   box(c, 5, -8, 36, 16, 5, grad(c, -8, 10, '#ddfbff', '#58a7d5', '#23456a'), '#102c4f', 2)
   key(c, 35, 0, 0, t)
   oval(c, -17, 1, 33, 33, grad(c, -32, 30, '#f7fff9', '#9be6fe', '#226291'), '#142e51', 2.8)
+  rotor(c, t)
+}
+export function rotor(c: C, t: number) {
   oval(c, -17, 0, 28, 28, '#18558b', '#09254a', 2)
   for (let i = 0; i < 5; i++)
     at(
@@ -160,7 +163,16 @@ function special(c: C, k: Kind, t: number) {
     }
   }
 }
-export function toy(c: C, i: Item, x: number, y: number, unit: number, t: number, glow = false, compact = false) {
+export function toy(
+  c: C,
+  i: Item,
+  x: number,
+  y: number,
+  unit: number,
+  t: number,
+  glow = false,
+  compact = false,
+) {
   const [lit, mid, dark, edge] = palettes[i.kind]
   const slots = cells({ ...i, x: 0, y: 0 })
   const cols = compact ? 1 : 1 + Math.max(...slots.map((v) => v.x)),

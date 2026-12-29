@@ -73,7 +73,7 @@ try {
     await p.waitForFunction(() => window.__GAME_DEBUG__.getState().status !== 'battle')
     const result = await state()
     assert.equal(result.status, 'won')
-    for (const field of ['hearts', 'kills', 'score', 'coins', 'moves'])
+    for (const field of ['hearts', 'kills', 'shots', 'hits', 'score', 'coins', 'moves'])
       assert.equal(result[field], wave[field])
     console.log('Lv', result.level, 'wave', result.wave, 'score', result.score, 'hearts', result.hearts)
   }

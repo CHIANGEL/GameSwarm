@@ -6,6 +6,9 @@ export interface AudioLogEntry {
   timeMs: number
   sound: string
   freqHz: number
+  pitch: number
+  voices: number
+  layers: number
   combo: number
   gain: number
   muted: boolean

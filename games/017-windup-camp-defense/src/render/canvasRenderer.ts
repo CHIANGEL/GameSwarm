@@ -20,9 +20,11 @@ import {
   TAU,
 } from './paint'
 import { field, slime, trail, turret } from './field'
+import { spotlight } from './spotlight'
+import { Volley, road, spot } from './volley'
 import { Layout } from './layout'
 import { bench, type View } from './bench'
-import type { CoreState, Point, GameEvent, Kind } from '../core/types'
+import type { CoreState, Point, GameEvent } from '../core/types'
 import { isAttack, bossStrikes } from '../core/simulation'
 
 type Particle = Point & {
@@ -32,14 +34,10 @@ type Particle = Point & {
   duration: number
   size: number
   color: string
+  total?: number
   text?: string
   coin?: boolean
 }
-type Shot = { from: Point; to: Point; age: number; kind: Kind }
-const spot = (k: Kind) =>
-  k === 'cannon' ? { x: 239, y: 461 } : k === 'fan' ? { x: 385, y: 318 } : { x: 356, y: 418 }
-const road = (p: number) => trail(0.37 + 0.63 * p)
-
 function controls(c: C, v: View, ratio: number) {
   const s = v.sim.s
   wooden(c, 19, 17, 448, 66, 23)
@@ -163,7 +161,7 @@ function particles(c: C, ps: Particle[], dt: number) {
       at(
         c,
         Math.max(55, Math.min(687, p.x)),
-        p.y - 38 - 70 * f,
+        p.y - 36 - 88 * f,
         () => {
           label(c, p.text!, 0, 0, p.size, p.color, '#60200a', 7)
         },
@@ -182,103 +180,84 @@ function particles(c: C, ps: Particle[], dt: number) {
     c.restore()
   }
 }
-function projectile(c: C, sh: Shot) {
-  const f = sh.age / 0.16,
-    dx = sh.to.x - sh.from.x,
-    dy = sh.to.y - sh.from.y
-  at(
-    c,
-    sh.from.x + f * dx,
-    sh.from.y + f * dy,
-    () => {
-      const cannon = sh.kind === 'cannon'
-      path(c, [-59, 0, -18, -5, -32, -13, 3, -5, 3, 5, -40, 10, -24, 4], cannon ? '#ff9a14' : '#fff074', '')
-      path(c, [-39, 0, -4, -3, -4, 4], '#fffce1', '')
-      if (cannon) {
-        oval(c, 0, 0, 22, 10, grad(c, -10, 10, '#fffedf', '#eea466', '#b65222'), ink, 2)
-        path(c, [8, -9, 23, 0, 8, 9], '#ff4815', ink, 1.4, true)
-        path(c, [-9, -8, -9, 8], '', '#fffaf4', 5)
-      } else gear(c, 0, 0, 19, f * 8)
-    },
-    1,
-    Math.atan2(dy, dx),
-  )
-}
-
 export class CanvasRenderer {
   layout = new Layout(innerWidth, innerHeight)
   ctx: C
-  private shots: Shot[] = []
+  guide: ReturnType<typeof spotlight> = null
+  private volley = new Volley()
+  stats() {
+    return { ...this.volley.stats(), pixelRatio: this.dpr }
+  }
   private board: Particle[] = []
   private fx: Particle[] = []
-  private shake = 0
-  private recoil: Record<string, number> = {}
+
   private dpr = 1
+  private native = 1
+  private slowFrames = 0
   constructor(private canvas: HTMLCanvasElement) {
-    this.ctx = canvas.getContext('2d', { alpha: false })!
+    this.ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
     this.resize()
   }
   resize() {
     this.layout = new Layout(innerWidth, innerHeight)
-    this.dpr = Math.min(devicePixelRatio || 1, 2)
+    this.native = Math.min(devicePixelRatio || 1, 2)
+    this.slowFrames = 0
+    this.rasterize(this.native)
+  }
+  private rasterize(scale: number) {
+    this.dpr = scale
     this.canvas.width = Math.round(this.layout.w * this.dpr)
     this.canvas.height = Math.round(this.layout.h * this.dpr)
   }
   clear() {
     this.board = []
-    this.shots = []
+    this.volley = new Volley()
+    this.guide = null
     this.fx = []
-    this.shake = 0
-    this.recoil = {}
   }
   burst(p: Point, merge = false, counter = false) {
-    spray(this.board, p, merge ? 42 : 16, ['#fff75e', '#fffadb', '#ffb011'], merge ? 22 : 12)
-    if (merge || counter)
-      this.board.push({
-        ...p,
-        dx: -0.09,
-        dy: 0,
-        duration: 1,
-        age: 0,
-        text: counter ? 'COUNTER!' : 'UPGRADE!',
-        size: 32,
-        color: '#fff544',
-      })
+    if (this.board.length > 115) this.board.splice(0, this.board.length - 115)
+    spray(
+      this.board,
+      p,
+      merge ? 42 : counter ? 25 : 16,
+      counter ? ['#72fff6', '#fffadb', '#ffe635'] : ['#fff75e', '#fffadb', '#ffb011'],
+      merge ? 22 : 12,
+    )
   }
   event(e: GameEvent, s: CoreState) {
     const p = road(e.p)
-    if (e.type === 'shoot') {
-      const kind = s.items.find((i) => i.id === e.id)!.kind
-      this.recoil[kind] = 1
-      this.shots.push({ kind, from: spot(kind), to: p, age: 0 })
-    }
+    this.volley.event(e, s, p)
     if (e.type === 'hit') {
-      const crit = e.crit
-      spray(this.fx, p, crit ? 16 : 5, ['#fff9a3', '#ffde35', '#fff8dc'])
-      // Keep adjacent damage bursts readable during a full-pack volley.
-      const previous = this.fx.find((a) => a.text && Math.abs(a.x - p.x) < 130 && Math.abs(a.y - p.y) < 74)
-      if (!previous || (crit && previous.size < 40)) {
-        if (previous) previous.duration = previous.age
-
+      // Close impacts share a total until the preceding number rises clear.
+      const prev = this.fx.find(
+        (a) => a.total && Math.abs(p.x - a.x) < 132 && Math.abs(p.y - a.y) < 82 && a.age < 0.21,
+      )
+      if (prev) {
+        prev.total! += e.damage
+        if (e.crit) {
+          prev.color = '#ffdf27'
+          prev.size = 39
+        }
+        prev.text = String(prev.total) + (prev.size > 35 ? '!' : '')
+      } else {
         this.fx.push({
           ...p,
-          dx: -0.16,
+          dx: -0.12,
           dy: 0,
-          duration: crit ? 0.43 : 0.28,
+          duration: 0.33,
           age: 0,
-          text: e.damage + (crit ? '! ×2' : ''),
-          size: crit ? 45 : 32,
-          color: crit ? '#ffde26' : '#fff9c9',
+          total: e.damage,
+          text: e.damage + (e.crit ? '!' : ''),
+          size: e.crit ? 39 : 30,
+          color: e.crit ? '#ffdf27' : '#fff9c9',
         })
       }
-      if (crit) this.shake = 0.25
     }
     if (e.type === 'kill') {
-      spray(this.fx, p, 12, ['#da85ff', '#fff887', '#ffbb35'])
       this.fx.push({ ...p, dx: 0, dy: 0, duration: 0.55, age: 0, coin: true, color: '', size: 0 })
     }
     if (e.type === 'hurt' || e.type === 'block') {
-      this.shake = 1
       this.fx.push({
         x: 355,
         y: 557,
@@ -298,7 +277,7 @@ export class CanvasRenderer {
   private stage(c: C, v: View, dt: number) {
     const { t } = v,
       s = v.sim.s
-    this.shake = Math.max(0, this.shake - 4 * dt)
+
     c.save()
     const aspect = this.layout.fw / this.layout.fh
     const stretch = Math.max(1, Math.min(1.1, 1.18 / aspect))
@@ -306,7 +285,7 @@ export class CanvasRenderer {
     c.scale(stretch, 1)
     c.translate(-378, 0)
     c.save()
-    c.translate(Math.sin(75 * t) * this.shake * 6, Math.cos(t * 69) * this.shake * 5)
+    this.volley.begin(c, t, dt)
     const theme = chapter(s.level)
     field(c, theme, t)
     if (s.status === 'prep') {
@@ -325,15 +304,14 @@ export class CanvasRenderer {
     }
     const guns = s.items.filter((i) => isAttack(i) && (i.x >= 0 || (s.status === 'prep' && s.wave === 1)))
     const kinds = [...new Set(guns.map((i) => i.kind))]
-    const side = kinds.find((k) => k !== 'cannon' && k !== 'fan')
-    for (const kind of ['fan', side, 'cannon'] as const) {
+    for (const kind of ['frost', 'fan', 'coil', 'cannon'] as const) {
       if (!kind || !kinds.includes(kind)) continue
       const p = spot(kind)
-      const r = this.recoil[kind] || 0
-      this.recoil[kind] = Math.max(0, r - 5 * dt)
+      const r = this.volley.kickback(kind, dt)
       const rank = Math.max(...guns.filter((i) => i.kind === kind).map((i) => i.rank))
-      turret(c, p.x, p.y, kind, rank, t, r)
-      if (r > 0.35) star(c, p.x + 61, p.y - 10, 25 * r, '#fff5ae')
+      turret(c, p.x, p.y, kind, rank, t, r, s.status === 'battle')
+
+      if (r > 0.35) star(c, p.x + (kind === 'fan' ? 28 : 54), p.y - 10, 25 * r, '#fff5ae')
     }
     if (s.status === 'battle') {
       for (let n = s.spawned; n < Math.min(s.spawned + 5, s.count); n++) {
@@ -359,19 +337,14 @@ export class CanvasRenderer {
           c.stroke()
         }
       }
-      slime(c, p.x, p.y, e.kind, t + e.id * 0.44, e.hit, theme)
+      slime(c, p.x, p.y, e.kind, t + e.id * 0.44, this.volley.flash(e.id), theme)
       if (e.hp < e.maxHp || e.kind === 'boss') {
         const y = p.y - (e.kind === 'boss' ? 90 : 58)
         box(c, p.x - 28, y, 56, 8, 4, '#611e23', ink, 2)
         box(c, p.x - 27, y + 1, (54 * e.hp) / e.maxHp, 6, 3, e.slow ? '#74effc' : '#acfa42', '')
       }
     }
-    for (let k = this.shots.length - 1; k >= 0; k--) {
-      const sh = this.shots[k]
-      sh.age += dt * Math.min(v.speed, 1.65)
-      if (sh.age > 0.16) this.shots.splice(k, 1)
-      else projectile(c, sh)
-    }
+    this.volley.paint(c, s, theme, t, dt, v.speed)
     c.restore()
     particles(c, this.fx, dt)
     c.restore()
@@ -395,13 +368,21 @@ export class CanvasRenderer {
             (slots ? '   •   +' + slots + (slots === 1 ? ' pack slot' : ' pack slots') : '   •   Full pack')
         : recap(v.sim)
       if (won && s.wave === 8) {
-        for (let k=0; k<3; k++) {
-          const r = k===1 ? 48 : 39
-          const points = Array.from({length:10},(_,i) => {
-            const a=i*Math.PI/5, length= i%2 ? r*0.52 : r
-            return [378 + (k-1)*88 + Math.sin(a)*length, (k===1 ? 172 : 192)- Math.cos(a)*length]
+        for (let k = 0; k < 3; k++) {
+          const r = k === 1 ? 48 : 39
+          const points = Array.from({ length: 10 }, (_, i) => {
+            const a = (i * Math.PI) / 5,
+              length = i % 2 ? r * 0.52 : r
+            return [378 + (k - 1) * 88 + Math.sin(a) * length, (k === 1 ? 172 : 192) - Math.cos(a) * length]
           }).flat()
-          path(c, points, k<starsEarned(s) ? grad(c,145,215,'#fff9a8','#ffcd24','#f4810b') : '#92705b',ink,6,true)
+          path(
+            c,
+            points,
+            k < starsEarned(s) ? grad(c, 145, 215, '#fff9a8', '#ffcd24', '#f4810b') : '#92705b',
+            ink,
+            6,
+            true,
+          )
         }
       }
       wooden(c, 130, 236, 496, 149, 32)
@@ -416,16 +397,31 @@ export class CanvasRenderer {
   render(v: View, dt: number) {
     const c = this.ctx,
       l = this.layout
+    // Limit fill cost on sustained slow frames. Change resolution at most
+    // once per battle, never during targeting, and restore it for the result.
+    if (dt) this.slowFrames = Math.max(0, Math.min(12, this.slowFrames + (dt > 0.042 ? 1 : -1)))
+    const fighting = v.sim.s.status === 'battle'
+    if (fighting && this.dpr === this.native && this.slowFrames >= 7) {
+      const budget = Math.max(0.78, Math.sqrt(540000 / (l.w * l.h)))
+      if (budget < this.native * 0.93) this.rasterize(budget)
+    } else if (!fighting && this.dpr !== this.native) this.rasterize(this.native)
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     c.lineJoin = c.lineCap = 'round'
-    c.fillStyle = '#a55c30'
-    c.fillRect(0, 0, l.w, l.h)
+    // Both panels paint their own opaque background. Only the margins
+    // outside the board art and the camera shake gutter need a base.
+    c.fillStyle = '#816335'
+    c.fillRect(0, 0, l.fw, 8)
+    c.fillRect(0, l.fh - 8, l.fw, 8)
+    c.fillRect(0, 0, 8, l.fh)
+    c.fillRect(l.fw - 8, 0, 8, l.fh)
     c.save()
     c.beginPath()
     c.rect(l.bx, l.by, l.bw, l.bh)
     c.clip()
-    c.fillStyle = grad(c, 0, l.h, '#b76937', '#ce8d4a', '#9b5224')
-    c.fillRect(l.bx, l.by, l.bw, l.bh)
+    if (l.ox - 139 * l.scale > l.bx || l.oy - 14 * l.scale > l.by) {
+      c.fillStyle = grad(c, 0, l.h, '#b76937', '#ce8d4a', '#9b5224')
+      c.fillRect(l.bx, l.by, l.bw, l.bh)
+    }
     c.translate(l.ox, l.oy)
     c.scale(l.scale, l.scale)
     bench(c, v)
@@ -444,5 +440,6 @@ export class CanvasRenderer {
       c.fillStyle = '#ffcf83'
       c.fillRect(l.fw + 2, 0, 2, l.h)
     }
+    this.guide = spotlight(c, l, v)
   }
 }

@@ -1,21 +1,24 @@
 export interface HapticEvent {
   timeMs: number
-  kind: 'tap' | 'charge' | 'hit' | 'combo' | 'win' | 'fail'
+  kind: 'tap' | 'charge' | 'hit' | 'combo' | 'burst' | 'armor' | 'boss' | 'win' | 'fail'
   pattern: number[]
   supported: boolean
 }
 
 type Kind = HapticEvent['kind']
 
-// Hits and combos share a cooldown. Input can interrupt combat, and
-// victory or defeat can interrupt either without losing its second pulse.
+// All guns share one cooldown. A fracture cuts through the firing pulses.
+// Keep the boss finale intact even when the wave ends in the same frame.
 const pulses: Record<Kind, { pattern: number[]; priority: number; gapMs: number }> = {
+  burst: { pattern: [8, 18, 9], priority: 0, gapMs: 260 },
   hit: { pattern: [16], priority: 0, gapMs: 200 },
   combo: { pattern: [22], priority: 0, gapMs: 240 },
   tap: { pattern: [10], priority: 1, gapMs: 65 },
   charge: { pattern: [12, 24, 14], priority: 2, gapMs: 100 },
-  win: { pattern: [25, 45, 55], priority: 3, gapMs: 180 },
-  fail: { pattern: [40, 30, 40], priority: 3, gapMs: 180 },
+  armor: { pattern: [14, 24, 28], priority: 3, gapMs: 340 },
+  win: { pattern: [25, 45, 55], priority: 4, gapMs: 180 },
+  fail: { pattern: [40, 30, 40], priority: 4, gapMs: 180 },
+  boss: { pattern: [34, 28, 18, 34, 62], priority: 5, gapMs: 600 },
 }
 
 function vibrate(pattern: number | number[]): boolean {
@@ -36,6 +39,7 @@ export class HapticsController {
   private autoMuted = false
   private nextAt = 0
   private vibrating = false
+  private pending?: Kind
   private priority = 0
   private log: HapticEvent[] = []
 
@@ -56,6 +60,7 @@ export class HapticsController {
   }
 
   private cancel(): void {
+    this.pending = undefined
     this.nextAt = 0
     if (this.vibrating) vibrate(0)
     this.vibrating = false
@@ -67,6 +72,18 @@ export class HapticsController {
 
   clearLog(): void {
     this.log = []
+  }
+
+  // Several hits, a kill and the victory event can share one rendered frame.
+  // Only submit the strongest pulse to the motor. Input still responds immediately.
+  queue(kind: Kind): void {
+    if (!this.enabled || this.autoMuted) return
+    if (!this.pending || pulses[kind].priority > pulses[this.pending].priority) this.pending = kind
+  }
+
+  flush(): void {
+    if (this.pending) this.trigger(this.pending)
+    this.pending = undefined
   }
 
   trigger(kind: Kind, pattern?: number[]): void {

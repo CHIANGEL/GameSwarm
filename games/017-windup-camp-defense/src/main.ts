@@ -37,6 +37,7 @@ async function startCamp() {
   const v: View = {
     sim: readRun() ?? fresh(save.get().currentLevel),
     t: 0,
+    guideStart: 0,
     roll: 1,
     undo: false,
     speed: 1,
@@ -131,7 +132,9 @@ async function startCamp() {
     buzz.trigger('fail')
   }
   function sync() {
-    v.help = guide(v.sim, skipped)
+    const help = guide(v.sim, skipped)
+    if (v.help?.id !== help?.id || v.help?.text !== help?.text) v.guideStart = v.t + v.noteLife
+    v.help = help
     v.undo = history.length > 0
     v.sim.onEvent = event
   }
@@ -142,6 +145,7 @@ async function startCamp() {
     v.flash = {}
     v.noteLife = 0
     v.roll = 1
+    v.guideStart = v.t
     renderer.clear()
     sync()
     last = performance.now()
@@ -179,36 +183,46 @@ async function startCamp() {
       case 'shoot': {
         v.flash[e.id] = 1
         const kind = s.items.find((i) => i.id === e.id)?.kind
-        audio.play(kind === 'cannon' ? 'shot' : kind === 'fan' ? 'whirr' : 'zap')
+        audio.play(kind === 'cannon' ? 'shot' : kind === 'fan' ? 'whirr' : 'zap', e.combo)
+        audio.play('salvo', e.combo)
+        audio.play('ratchet', e.combo)
+        if (s.shots % 8 === 0) buzz.queue('burst')
         break
       }
       case 'hit':
         audio.play(e.crit ? 'crit' : 'hit', e.combo)
-        if (e.crit) buzz.trigger('combo')
+        if (e.bug === 'armor' && e.crit) audio.play('crack', e.combo)
+        if (e.crit) buzz.queue('combo')
+        else if (s.hits % 7 === 1) buzz.queue('hit')
         break
       case 'kill':
         reward()
         audio.play('coin', e.combo)
-        if (!e.crit && e.combo % 3 === 1) buzz.trigger('hit')
+        audio.play('shatter', e.combo)
+        if (e.bug === 'armor') {
+          audio.play('crack', e.combo)
+          buzz.queue('armor')
+        } else if (e.bug === 'boss') buzz.queue('boss')
+        else if (!e.crit && e.combo % 3 === 1) buzz.queue('hit')
         break
       case 'hurt':
         audio.play('hurt')
-        buzz.trigger('fail')
+        buzz.queue('fail')
         break
       case 'block':
         audio.play('snap')
-        buzz.trigger('hit')
+        buzz.queue('hit')
         break
       case 'win':
         audio.play('win')
-        buzz.trigger('win')
+        buzz.queue('win')
         saveWin()
         won++
         reward()
         break
       case 'fail':
         audio.play('fail')
-        buzz.trigger('fail')
+        buzz.queue('fail')
         lost++
         break
     }
@@ -237,12 +251,16 @@ async function startCamp() {
       s.items.some((i) => isAttack(i) && sim.links(i).some((d) => d.id === id && d.effect === counter(s)))
     if (action === 'merge') {
       merges++
+      show('Upgrade!  Rank ' + match!.rank, 0.56)
       audio.play('merge', match!.rank)
       buzz.trigger('combo')
     } else {
       audio.play(linked ? 'link' : 'snap', linked ? 3 : 1)
       buzz.trigger(linked ? 'charge' : 'hit')
-      if (counterHit) show('Counter!  +' + Math.round((counterPower(s) - 1) * 100) + '% damage')
+      const dual = linked && s.items.find((i) => isAttack(i) && sim.links(i).length === 2)
+      if (dual)
+        show(dual.rank === 3 ? 'Resonance! Rank 3 supercharged' : 'Double boost! Two dice on one weapon', 1.1)
+      else if (counterHit) show('Counter!  +' + Math.round((counterPower(s) - 1) * 100) + '% damage', 0.62)
       if (!item && !linked && action === 'put') show('Aim arrows at toys for a boost')
     }
     if (action !== 'return') {
@@ -258,6 +276,10 @@ async function startCamp() {
     const i = s.items.find((o) => o.id === id),
       d = s.dice.find((o) => o.id === id)
     if (i && i.x >= 0) {
+      const match = s.items.find(
+        (j) => j !== i && j.x >= 0 && j.rank === i.rank && j.kind === i.kind && i.rank < 3,
+      )
+      if (match) return drop(id, match)
       if (s.items.filter((j) => j.x < 0).length >= 3) {
         block('Tray full. Drag to move')
         return
@@ -269,7 +291,8 @@ async function startCamp() {
       drop(id, { x: -1, y: -1 })
       return
     }
-    drop(id, suggested(v.sim, id))
+    // Use the exact square demonstrated by the hand, including constrained double links.
+    drop(id, v.help?.id === id && v.help.to ? v.help.to : suggested(v.sim, id))
   }
   const restart = document.getElementById('restart')!
   function resume() {
@@ -363,6 +386,7 @@ async function startCamp() {
       }
       v.help = undefined
       audio.play('fight')
+      audio.play('ratchet', 0)
       buzz.trigger('charge')
       return
     }
@@ -456,7 +480,7 @@ async function startCamp() {
     const p = renderer.layout.local(screen(e))
     d.x = p.x
     d.y = p.y
-    if (!d.active && Math.hypot(p.x - d.start.x, p.y - d.start.y) > 9) {
+    if (!d.active && Math.hypot(p.x - d.start.x, p.y - d.start.y) > 8 / renderer.layout.scale) {
       d.active = true
       audio.play('tap')
       buzz.trigger('charge')
@@ -473,9 +497,9 @@ async function startCamp() {
     if (!d || d.pointer !== e.pointerId) return
     v.drag = undefined
     const p = renderer.layout.local(screen(e))
-    if (!d.active && Math.hypot(p.x - d.start.x, p.y - d.start.y) < 10) auto(d.id)
+    if (!d.active && Math.hypot(p.x - d.start.x, p.y - d.start.y) <= 8 / renderer.layout.scale) auto(d.id)
     else {
-      const q = snap(v.sim, { ...d, ...p })
+      const q = snap(v.sim, { ...d, ...p }, v.help)
       if (p.x < 0 || p.x > 600 || p.y < 64 || p.y > 623) {
         invalidDrops++
         block('Drop inside the pack')
@@ -548,7 +572,7 @@ async function startCamp() {
     audio.play('roll')
   }
   attachDebugBridge({
-    version: '2.0.0',
+    version: '3.0.0',
     save: saveDebug(hydrated),
     getState: () => ({
       ...JSON.parse(JSON.stringify(v.sim.s)),
@@ -583,6 +607,9 @@ async function startCamp() {
       const f = frames.slice().sort((a, b) => a - b)
       const pct = (p: number) => Number((f[Math.floor(f.length * p)] ?? 0).toFixed(2))
       return {
+        guide: v.help && !v.drag && renderer.guide?.id === v.help.id ? renderer.guide : null,
+        audio: audio.getStats(),
+        effects: renderer.stats(),
         frameMs: { p50: pct(0.5), p95: pct(0.95), samples: f.length },
         invalidDrops,
         blockedActions,
@@ -616,6 +643,8 @@ async function startCamp() {
       v.noteLife = Math.max(0, v.noteLife - dt)
       for (const id in v.flash) v.flash[id] = Math.max(0, v.flash[id] - dt * 5)
       for (let n = 0; n < v.speed; n++) v.sim.tick(dt)
+      buzz.flush()
+      audio.sample()
       renderer.render(v, dt)
     }
     requestAnimationFrame(loop)

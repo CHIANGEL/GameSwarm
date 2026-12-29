@@ -1,4 +1,4 @@
-import { counter, mission } from '../core/campaign'
+import { counter } from '../core/campaign'
 import { GameSimulation, cells, isAttack, pointsAt, unlocked, PRICE } from '../core/simulation'
 import type { CoreState, Die, Item, Point, InteractiveTarget } from '../core/types'
 
@@ -30,11 +30,11 @@ export type Drag = {
   pointer: number
   active: boolean
 }
-export function snap(sim: GameSimulation, drag: Drag) {
+export function snap(sim: GameSimulation, drag: Drag, help?: Help) {
   const { s } = sim,
     u = unit(s)
   const i = s.items.find((v) => v.id === drag.id)
-  let x = (drag.x - left(s)) / u,
+  const x = (drag.x - left(s)) / u,
     y = (drag.y - TOP) / u
   const hovered = sim.itemAt(Math.floor(x), Math.floor(y))
   if (i && hovered && sim.check(i.id, Math.floor(x), Math.floor(y)) === 'merge')
@@ -50,7 +50,20 @@ export function snap(sim: GameSimulation, drag: Drag) {
   )
     return { x: -1, y: -1 }
   if (!i && drag.y >= 475 && drag.y <= 623 && drag.x >= 84 && drag.x < 516) return { x: -1, y: -1 }
+  // The animated gesture ends at the center of the entire footprint. Allow
+  // either tile for that specific lesson, without stealing adjacent drops.
+  if (help?.id === drag.id && help.to && i && i.x < 0) {
+    const tiles = cells({ ...i, ...help.to })
+    if (
+      tiles.some((q) => Math.floor(x) === q.x && Math.floor(y) === q.y) &&
+      sim.check(i.id, help.to.x, help.to.y) !== 'bad'
+    )
+      return help.to
+  }
   const p = { x: Math.floor(x + drag.dx), y: Math.floor(y + drag.dy) }
+  // Returning to the rack is explicit. A near miss above the pack must
+  // never alias the (-1,-1) return command or overflow a full rack.
+  if (p.x === -1 && p.y === -1) p.x = -2
   if (sim.check(drag.id, p.x, p.y) !== 'bad') return p
   // Snap a centered two-cell toy to a nearby open footprint when the finger is near an edge.
   if (i && i.x < 0 && x >= 0 && y >= 0 && x < s.cols && y < s.rows) {
@@ -61,7 +74,7 @@ export function snap(sim: GameSimulation, drag: Drag) {
       if (sim.check(i.id, a, b) === 'put') return { x: a, y: b }
     }
   }
-  let best = 0.87,
+  let best = 0.99,
     target = p
   for (let k = 0; k < s.cols * s.rows; k++) {
     const u = k % s.cols,
@@ -74,7 +87,7 @@ export function snap(sim: GameSimulation, drag: Drag) {
   }
   return target
 }
-export function suggested(sim: GameSimulation, id: string): Point | undefined {
+export function suggested(sim: GameSimulation, id: string, required: Item[] = []): Point | undefined {
   const { s } = sim,
     i = s.items.find((v) => v.id === id),
     d = s.dice.find((v) => v.id === id)
@@ -85,12 +98,16 @@ export function suggested(sim: GameSimulation, id: string): Point | undefined {
       y = Math.floor(k / s.cols),
       move = sim.check(id, x, y)
     if (move === 'merge') return { x, y }
-    if (move === 'bad' || s.dice.some((o) => o.x === x && o.y === y)) continue
-    let rate = -k * 0.01
+    if (move === 'bad') continue
+    const occupied = s.dice.some((o) => o.x === x && o.y === y)
+    if (occupied && (d?.x !== -1 || s.dice.filter((o) => o.x >= 0).length < s.slots)) continue
+    let rate = -k * 0.01 - (occupied && s.slots > 1 ? 1 : 0)
     if (d) {
+      const aimed = { ...d, x, y }
+      if (!required.every((item) => cells(item).some((tile) => pointsAt(aimed, tile)))) continue
       if (s.wave === 1 && x === 1 && y === 1) rate += 0.5
       for (const j of s.items)
-        if (j.x >= 0 && cells(j).some((p) => pointsAt({ ...d, x, y }, p))) {
+        if (j.x >= 0 && cells(j).some((p) => pointsAt(aimed, p))) {
           // A tap favors coverage. Aim manually to target a high rank or double link.
           rate += isAttack(j) ? 3 : 1
           if (s.wave === 1 && j.kind === 'cannon') rate += 2
@@ -112,8 +129,15 @@ export type Help = { text: string; id?: string; to?: Point }
 export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
   const s = sim.s
   if (skip || s.status !== 'prep') return
-  const hint = (text: string, target?: { id: string }) =>
-    target && { text, id: target.id, to: suggested(sim, target.id) }
+  const weapons = s.items.filter((i) => i.x >= 0 && isAttack(i))
+  const hint = (text: string, target?: { id: string }, required: Item[] = []) => {
+    if (!target) return
+    const to = suggested(sim, target.id, required)
+    if (!to) return
+    const die = s.dice.find((d) => d.id === target.id)
+    if (die && !weapons.some((w) => cells(w).some((p) => pointsAt({ ...die, ...to }, p)))) return
+    return { text, id: target.id, to }
+  }
   if (s.level === 1 && s.wave === 1) {
     const cannon = s.items.find((i) => i.kind === 'cannon' && i.x < 0)
     if (cannon) return hint('Drag the cannon into your pack', cannon)
@@ -127,7 +151,13 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
         fan,
       )
     }
-    if (s.dice.every((d) => d.x < 0)) return hint('Link both toys with the gold die', s.dice[0])
+    if (s.dice.every((d) => d.x < 0)) {
+      const pair = weapons.filter((w) => w.kind === 'fan' || w.kind === 'cannon')
+      return (
+        (pair.length === 2 && hint('Link both toys with the gold die', s.dice[0], pair)) ||
+        hint('Aim the gold die at a weapon', s.dice[0])
+      )
+    }
     if (!s.items.some((i) => isAttack(i) && sim.links(i).length)) {
       return hint(
         'Point die arrows at your toys',
@@ -146,14 +176,36 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
     if (match) return hint('Stack matching cannons to upgrade', match)
     if (s.buys === 0 && s.coins >= PRICE && s.items.filter((i) => i.x < 0).length < 3)
       return { id: 'buy', text: 'Tap the shop for another cannon' }
-    if (!s.dice.some((d) => d.x >= 0)) return hint('New wave, new dice! Boost your cannon', s.dice[0])
+    if (!s.dice.some((d) => d.x >= 0)) return hint('New wave, new dice! Boost a weapon', s.dice[0])
   }
   if (s.wave === 3 && s.level === 1)
     return hint(
       'The spark coil hits nearby bugs too',
       s.items.find((i) => i.x < 0 && i.kind === 'coil'),
     )
-  if (s.level === 2 && s.wave === 1 && !s.items.some((i) => i.x < 0) && !s.dice.some((d) => d.x >= 0))
+  // Show the new tactic from the first frame, before a die can be linked.
+  const intros: Record<number, string> = {
+    2: 'Tap to pack. Stack matches to upgrade',
+    3: 'Pack a cannon. SPEED catches chargers',
+    4: 'Split bugs! Pack a cannon for PULSE',
+    6: 'Pack a cannon. CRIT cracks armor',
+    10: 'Merge cannons before the piercing king arrives',
+    11: 'Pack fast! Spitters attack from range',
+    21: 'Pack a weapon for two dice',
+  }
+  if (s.wave === 1 && intros[s.level] && !s.items.some((i) => i.x >= 0 && isAttack(i)))
+    return hint(
+      intros[s.level],
+      s.items.find((i) => i.kind === 'cannon'),
+    )
+  if (
+    s.wave === 1 &&
+    s.level === 21 &&
+    s.items.some((i) => i.x >= 0 && isAttack(i)) &&
+    s.dice.every((d) => d.x < 0)
+  )
+    return hint('Aim the first die at a weapon', s.dice[0])
+  if (s.level === 2 && s.wave === 1 && !s.dice.some((d) => d.x >= 0))
     return hint('Tap a die or drag to aim', s.dice[0])
   const armed = s.items.some((i) => i.x >= 0 && isAttack(i))
   if (
@@ -161,14 +213,16 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
     armed &&
     s.dice.every((d) => d.x < 0) &&
     ((s.level === 3 && s.wave <= 3) ||
-      (s.level === 4 && s.wave === 1) ||
+      ([4, 6].includes(s.level) && s.wave === 1) ||
       (s.level === 10 && s.wave === 8) ||
       (s.level === 11 && s.wave === 1))
   ) {
     const target = s.dice.find((d) => d.effect === counter(s))
     const tip =
       s.upcoming === 'armor'
-        ? 'Aim CRIT at cannons to break armor'
+        ? target?.pattern === 'row'
+          ? 'CRIT boosts this entire row against armor'
+          : 'Aim CRIT at cannons to break armor'
         : s.upcoming === 'split'
           ? 'HARD! PULSE catches both halves'
           : s.upcoming === 'boss'
@@ -178,15 +232,31 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
               : 'Aim SPEED at weapons to counter chargers'
     return hint(tip, target)
   }
-  if (mission(s.level).tag === 'BONUS' && s.wave === 1 && s.buys === 0)
+  if (
+    s.level === 5 &&
+    s.wave === 1 &&
+    s.buys === 0 &&
+    s.items.filter((i) => i.x < 0).length < 3 &&
+    s.coins >= PRICE
+  )
     return { id: 'buy', text: 'Bonus coins! Buy a cannon to merge' }
+  if (s.level === 1 && s.wave === 5) {
+    const shield = s.items.find((i) => i.x < 0 && i.kind === 'shield')
+    if (shield) return hint('Pack a shield to block one hit', shield)
+  }
   if (s.level === 6 || s.level === 11) {
     const frost = s.items.find((i) => i.x < 0 && i.kind === 'frost'),
       magnet = s.items.find((i) => i.x < 0 && i.kind === 'magnet')
     if (frost) return hint('Frost slows the fast bugs', frost)
     if (magnet) return hint('Magnets earn extra coins per bug', magnet)
     const special = s.dice.find((d) => d.pattern === 'row' || d.pattern === 'diagonal')
-    if (special && s.dice.every((d) => d.x < 0) && s.items.some((i) => i.x >= 0 && isAttack(i)))
+    if (
+      s.level === 6 &&
+      s.wave <= 3 &&
+      special &&
+      s.dice.every((d) => d.x < 0) &&
+      s.items.some((i) => i.x >= 0 && isAttack(i))
+    )
       return hint(
         special.pattern === 'row'
           ? 'Double arrows boost the entire row'
@@ -194,17 +264,41 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
         special,
       )
   }
+  const placed = s.dice.filter((d) => d.x >= 0)
+  if (
+    s.level === 21 &&
+    s.wave === 1 &&
+    placed.length === 2 &&
+    weapons.length &&
+    !weapons.some((w) => sim.links(w).length === 2)
+  ) {
+    const kept = weapons.flatMap((w) => sim.links(w))[0]
+    const remove = placed.find((d) => d !== kept)!
+    return { id: remove.id, text: 'Tap to free a slot for double boost' }
+  }
   if (
     s.level === 21 &&
     s.items.some((i) => i.x >= 0 && isAttack(i)) &&
     s.dice.filter((d) => d.x >= 0).length === 1
   ) {
-    const top = s.items.find((i) => i.rank === 3 && sim.links(i).length > 0 && isAttack(i))
-    if (top || s.wave === 1)
-      return hint(
-        'Link two dice to supercharge rank 3',
-        s.dice.find((d) => d.x < 0),
-      )
+    // The second die must reach the SAME weapon. A horizontal die can be
+    // boxed out by the first die, even with many other open tiles.
+    const linked = weapons.filter((w) => sim.links(w).length && (s.wave === 1 || w.rank === 3))
+    linked.sort((a, b) => b.rank - a.rank || Number(b.kind === 'cannon') - Number(a.kind === 'cannon'))
+    for (const weapon of linked) {
+      for (const die of s.dice) {
+        if (die.x >= 0) continue
+        const step = hint(
+          weapon.rank === 3
+            ? 'Link two dice to supercharge rank 3'
+            : 'Boost the same weapon with another die',
+          die,
+          [weapon],
+        )
+        if (step) return step
+      }
+    }
+    if (s.wave === 1) return { id: placed[0].id, text: 'Tap to remove. Try a different angle' }
   }
 }
 export class Layout {

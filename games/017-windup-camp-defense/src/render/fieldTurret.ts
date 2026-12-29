@@ -44,7 +44,15 @@ function cog(c: Ctx, x: number, y: number, r: number, angle: number, gold = true
   path(d, grad(-r, 0, r, 0, ...metal), ink, 1.9)
   c.translate(0, -3)
   path(d, g, '#723619', 1.7)
-  oval(0, 0, r * 0.43, r * 0.43, grad(0, -r * 0.5, 0, r * 0.5, '#763618', '#eb932c', '#ffe576'), '#89401f', 1.5)
+  oval(
+    0,
+    0,
+    r * 0.43,
+    r * 0.43,
+    grad(0, -r * 0.5, 0, r * 0.5, '#763618', '#eb932c', '#ffe576'),
+    '#89401f',
+    1.5,
+  )
   oval(-r * 0.14, -r * 0.57, r * 0.23, r * 0.07, '#fff6a0')
   c.restore()
 }
@@ -163,7 +171,12 @@ function coil(c: Ctx, rank: number) {
     ink,
     2.5,
   )
-  path('M-38 -37L-10 -57L-2 -58L32 -44L6 -26Z', grad(-12, -59, -5, -26, '#9adcff', '#589cf0', '#3874cf'), ink, 1.9)
+  path(
+    'M-38 -37L-10 -57L-2 -58L32 -44L6 -26Z',
+    grad(-12, -59, -5, -26, '#9adcff', '#589cf0', '#3874cf'),
+    ink,
+    1.9,
+  )
   path('M-38 -37L7 -25L7 9L-34 1Z', grad(-38, -28, 4, -14, ...sky), ink, 1.9)
   path('M8 -26L34 -42L33 -9L8 9Z', grad(8, -19, 33, -20, '#4477bb', '#1e4181'), ink, 1.7)
   line('M-33 -37L6 -27L30 -42M6 -24L6 4', '#b3edffce', 1.6)
@@ -335,14 +348,23 @@ function machine(kind: string, rank: number) {
 }
 const machines = new Map<string, ReturnType<typeof machine>>()
 
-export function turret(c: Ctx, x: number, y: number, kind: string, rank: number, t: number, recoil: number): void {
+export function turret(
+  c: Ctx,
+  x: number,
+  y: number,
+  kind: string,
+  rank: number,
+  t: number,
+  recoil: number,
+  firing = false,
+): void {
   const id = kind + rank
   if (!machines.has(id)) machines.set(id, machine(kind, rank))
   const sprite = machines.get(id)!
   c.save()
   c.translate(x, y)
   const { glow, oval, grad, box } = paint(c)
-  const middle = Math.abs(y - 418) < 18 && Math.abs(x - 356) < 18
+  const middle = kind === 'frost' || (Math.abs(y - 418) < 18 && Math.abs(x - 356) < 18)
   const k = (middle ? 0.81 : kind === 'cannon' ? 0.98 : 1) + (rank - 1) * 0.025
   c.scale(k, k)
   c.drawImage(sprite.base, -76, -81, 160, 150)
@@ -357,19 +379,19 @@ export function turret(c: Ctx, x: number, y: number, kind: string, rank: number,
     c.scale(0.67, 0.67)
   }
   box(-40, -23, 22, 13, 4, grad(0, -23, 0, -10, ...brass), ink, 2)
-  key(c, -32, -16, 1.26, -1.16 + 0.055 * oscillate, 0.91 + 0.09 * Math.cos(t * 5 + x))
+  key(c, -32, -16, 1.26, -1.16 + (firing ? t * 12 : 0.055 * oscillate), 0.91 + 0.09 * Math.cos(t * 5 + x))
   c.restore()
   c.drawImage(sprite.head, -76, -81, 160, 150)
   if (kind === 'coil') {
     c.save()
     c.translate(-1, -43)
     c.scale(1, 0.69)
-    cog(c, 0, 0, 20, t * 1.45, rank !== 2)
+    cog(c, 0, 0, 20, t * (firing ? 10 : 1.45), rank !== 2)
     c.restore()
     const radius = 17 + oscillate * 3 + recoil * 9
     oval(50, -10, radius, radius, glow(50, -10, radius, '#fffedc', '#ffe95b88', '#ffe31b00'))
     oval(50, -10, 4.4 + oscillate, 9 + oscillate, '#fffcd1', undefined, 0, 0.25)
-  } else if (kind === 'fan') blades(c, t + recoil * 0.12, rank)
+  } else if (kind === 'fan') blades(c, t * (firing ? 2 : 1) + recoil * 0.12, rank)
   else if (kind === 'magnet') {
     for (const j of [-1, 1]) {
       const a = 40 + j * 2,

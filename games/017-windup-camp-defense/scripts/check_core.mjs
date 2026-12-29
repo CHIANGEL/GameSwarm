@@ -83,6 +83,14 @@ for (const { level, solution } of report.levels) {
   for (const hz of [60, 120, 144]) assert.deepEqual(replay(level, seed, waves, hz), baseline)
 }
 assert.ok(count.resonance > 0)
+const full = new GameSimulation(5)
+assert.equal(full.s.items.filter((i) => i.x < 0).length, 2)
+assert.equal(full.buy(), true)
+const shield = full.s.items.find((i) => i.kind === 'shield')
+assert.equal(full.place(shield.id, -1, -1), 'bad')
+assert.equal(full.place('gear1-0', 2, 1), 'put')
+assert.equal(full.place(shield.id, -1, -1), 'return')
+boundary(full.s)
 const sim = new GameSimulation(40)
 assert.equal(sim.start(), false)
 assert.equal(sim.place('gear1-0', 3, 1), 'bad')
@@ -90,11 +98,15 @@ assert.equal(sim.place('gear1-0', 0, 2), 'bad')
 assert.equal(sim.place('gear1-1', 0, 0), 'put')
 assert.equal(sim.place('die0', 1, 1), 'put')
 assert.equal(sim.place('die1', 2, 1), 'put')
+assert.equal(sim.displacedDie('die2', 3, 1).id, 'die0')
+assert.equal(sim.displacedDie('die2', 2, 1).id, 'die1')
+assert.equal(sim.displacedDie('die0', 3, 1), undefined)
 assert.equal(sim.place('die2', 3, 1), 'put')
 assert.deepEqual(
   sim.s.dice.map((d) => d.x),
   [-1, 2, 3],
 )
+assert.equal(sim.displacedDie('die2', 2, 1).id, 'die1')
 assert.equal(sim.place('die2', 2, 1), 'put')
 assert.deepEqual(
   sim.s.dice.map((d) => d.x),

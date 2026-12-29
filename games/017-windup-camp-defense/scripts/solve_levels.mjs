@@ -163,8 +163,8 @@ function fight(sim, hz = 30) {
   return Math.round(sim.s.elapsedSec * 30)
 }
 function result(sim, ticks) {
-  const { wave, status, kills, hearts, coins, score, moves } = sim.s
-  return { wave, status, ticks, kills, hearts, coins, score, moves }
+  const { wave, status, kills, shots, hits, hearts, coins, score, moves } = sim.s
+  return { wave, status, ticks, kills, shots, hits, hearts, coins, score, moves }
 }
 function play(level, seed, policy, path) {
   const sim = new GameSimulation(level, seed)
@@ -298,6 +298,7 @@ function summary(levels) {
   ]
 }
 function report(levels) {
+  const waves = levels.flatMap((r) => r.solution.waves)
   const sum = (key) => levels.reduce((n, r) => n + r[key], 0)
   return {
     game: 'Windup Camp',
@@ -310,6 +311,12 @@ function report(levels) {
     levelsSolvedAndReplayed: levels.filter((r) => r.solution.waves.length === WAVES).length,
     wavesReplayedPerRate: levels.reduce((sum, row) => sum + row.solution.waves.length, 0),
     actionsPerRate: levels.flatMap((r) => r.solution.waves).reduce((n, w) => n + w.actions.length, 0),
+    fire: {
+      shots: waves.reduce((n, w) => n + w.shots, 0),
+      hitsIncludingSplash: waves.reduce((n, w) => n + w.hits, 0),
+      minShotsPerWave: Math.min(...waves.map((w) => w.shots)),
+      maxShotsPerWave: Math.max(...waves.map((w) => w.shots)),
+    },
     replayHz: [30, 60, 120],
     fixedStepSec: STEP,
     failedSeeds: sum('failedSeeds'),

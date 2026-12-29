@@ -83,25 +83,31 @@ export function stud(c: C, x: number, y: number, r = 5) {
   oval(c, x, y, r, r, grad(c, y - r, y + r, '#fff1a6', '#df9436', '#995326'), '#80461d', 1.4)
   oval(c, x - r * 0.28, y - r * 0.34, r * 0.25, r * 0.23, '#fffad2', '')
 }
+let cog: HTMLCanvasElement | undefined
 export function gear(c: C, x: number, y: number, r: number, angle = 0) {
-  at(
-    c,
-    x,
-    y,
-    () => {
-      const pts: number[] = []
-      for (let i = 0; i < 40; i++) {
-        const a = (i * TAU) / 40,
-          rr = i % 4 < 2 ? 1 : 0.78
-        pts.push(rr * Math.cos(a) * 30, rr * Math.sin(a) * 30)
-      }
-      path(c, pts, grad(c, -25, 30, '#fffaa0', '#ffde36', '#f49615'), '#844219', 2.7, true)
-      oval(c, 0, 0, 15, 15, '#efa72f', '#fff490', 3)
-      oval(c, 0, 0, 10, 10, '#fff88d', '#8f4417', 2)
-    },
-    r / 30,
-    angle,
-  )
+  if (!cog) {
+    cog = document.createElement('canvas')
+    cog.width = cog.height = 144
+    const g = cog.getContext('2d', { willReadFrequently: true })!
+    g.translate(72, 72)
+    g.scale(2.25, 2.25)
+    g.lineJoin = 'round'
+    const pts: number[] = []
+    for (let i = 0; i < 40; i++) {
+      const a = (i * TAU) / 40,
+        rr = i % 4 < 2 ? 30 : 23.4
+      pts.push(rr * Math.cos(a), rr * Math.sin(a))
+    }
+    path(g, pts, grad(g, -25, 30, '#fffaa0', '#ffde36', '#f49615'), '#844219', 2.7, true)
+    oval(g, 0, 0, 15, 15, '#efa72f', '#fff490', 3)
+    oval(g, 0, 0, 10, 10, '#fff88d', '#8f4417', 2)
+  }
+  const d = (r * 32) / 30
+  c.save()
+  c.translate(x, y)
+  c.rotate(angle)
+  c.drawImage(cog, -d, -d, d * 2, d * 2)
+  c.restore()
 }
 export function coin(c: C, x: number, y: number, r: number) {
   at(
@@ -163,7 +169,13 @@ export function star(c: C, x: number, y: number, r: number, color: string) {
     c,
     x,
     y,
-    () => path(c, [0, -1, 0.24, -0.23, 0.86, 0, 0.24, 0.23, 0, 1, -0.24, 0.23, -0.86, 0, -0.24, -0.23], color, ''),
+    () =>
+      path(
+        c,
+        [0, -1, 0.24, -0.23, 0.86, 0, 0.24, 0.23, 0, 1, -0.24, 0.23, -0.86, 0, -0.24, -0.23],
+        color,
+        '',
+      ),
     r,
   )
 }

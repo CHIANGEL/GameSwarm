@@ -68,6 +68,11 @@ export const attack: Record<Kind, [number, number]> = {
   shield: [0, 0],
   magnet: [0, 0],
 }
+// One wound-up charge is metered into individual projectiles. Eight health
+// units per original unit keep armor and splash rounding at pellet precision.
+export const rounds = { cannon: 8, fan: 6, coil: 7, frost: 6, shield: 0, magnet: 0 }
+const HP_SCALE = 8
+export const FLIGHT = 4 * STEP
 export const boost = (d: Die) => 1 + d.pips / 6
 export const dieLabel = (d: Die) =>
   d.effect === 'speed'
@@ -114,6 +119,8 @@ function emptyState(level: number, seed: number): CoreState {
     items: [{ kind: 'shield', id: 'shield', rank: 1, x: 0, y: 2 }],
     dice: [],
     enemies: [],
+    shots: 0,
+    hits: 0,
     kills: 0,
     count: 0,
     spawned: 0,
@@ -295,7 +302,7 @@ export class GameSimulation {
     this.order = []
     s.status = 'prep'
     s.hearts = 3
-    s.guards = s.kills = s.spawned = s.elapsedSec = s.combo = s.buys = 0
+    s.guards = s.shots = s.hits = s.kills = s.spawned = s.elapsedSec = s.combo = s.buys = 0
     s.enemies = []
     s.slots = s.level >= 21 ? 2 : 1
     Object.assign(s, packSize(s.level, w))
@@ -367,7 +374,8 @@ export class GameSimulation {
     const i = s.items.find((a) => a.id === id)
     const d = s.dice.find((a) => a.id === id)
     if (!i && !d) return 'bad'
-    if (x === -1 && y === -1 && (i ?? d)!.x >= 0) return 'return'
+    if (x === -1 && y === -1 && (i ?? d)!.x >= 0)
+      return i && s.items.filter((j) => j.x < 0).length >= 3 ? 'bad' : 'return'
     if (!this.valid(x, y)) return 'bad'
     const target = this.itemAt(x, y)
     if (i && target && i !== target && target.kind === i.kind && target.rank === i.rank && i.rank < 3)
@@ -381,6 +389,15 @@ export class GameSimulation {
     }
     return 'put'
   }
+  // A targeted swap wins over the oldest socket. Share the decision with
+  // the drag preview so it never promises a third link.
+  displacedDie(id: string, x: number, y: number) {
+    if (x < 0) return
+    const other = this.s.dice.find((a) => a.id !== id && a.x === x && a.y === y)
+    if (other) return other
+    if (this.order.includes(id) || this.order.length < this.s.slots) return
+    return this.s.dice.find((a) => a.id === this.order[0])
+  }
   place(id: string, x: number, y: number): Move {
     const move = this.check(id, x, y)
     if (move === 'bad') return move
@@ -393,15 +410,13 @@ export class GameSimulation {
       i.x = x
       i.y = y
     } else {
+      const out = this.displacedDie(id, x, y)
       this.order = this.order.filter((v) => v !== id)
       const d = s.dice.find((a) => a.id === id)!
-      const old = s.dice.find((a) => a !== d && a.x === x && a.y === y)
       if (x >= 0) {
-        const drop = old?.id ?? (this.order.length >= s.slots ? this.order[0] : null)
-        if (drop) {
-          const out = s.dice.find((a) => a.id === drop)!
+        if (out) {
           out.x = out.y = -1
-          this.order = this.order.filter((v) => v !== drop)
+          this.order = this.order.filter((v) => v !== out.id)
         }
         this.order.push(id)
       }
@@ -454,7 +469,15 @@ export class GameSimulation {
         power *= 1.2
         delay *= 0.85
       }
-      this.guns.push({ i, power, delay, crit, pulse, cd: 0.12 + this.guns.length * 0.065 })
+      const n = rounds[i.kind]
+      this.guns.push({
+        i,
+        power: (power * HP_SCALE) / n,
+        delay: delay / n,
+        crit,
+        pulse,
+        cd: 0.04 + (this.guns.length % 5) * 0.017,
+      })
     }
     s.status = 'battle'
     return true
@@ -472,7 +495,16 @@ export class GameSimulation {
     return true
   }
   private emit(type: GameEvent['type'], e?: Enemy, g?: Gun, damage = 0, crit = false) {
-    this.onEvent?.({ type, p: e?.p ?? 0, id: g?.i.id ?? '', damage, crit, combo: this.s.combo })
+    this.onEvent?.({
+      type,
+      enemyId: e?.id ?? -1,
+      bug: e?.kind,
+      p: e?.p ?? 0,
+      id: g?.i.id ?? '',
+      damage,
+      crit,
+      combo: this.s.combo,
+    })
   }
   // Let the renderer queue the correct enemies before they enter firing range.
   incoming(n: number): Bug {
@@ -507,23 +539,27 @@ export class GameSimulation {
       split: 0.61,
       mini: 0.24,
     }[kind]
-    const hp = Math.ceil(
-      (w === 1
-        ? s.level < 3
-          ? 16
-          : 9 * Math.min(3.9, difficulty(s.level))
-        : (26 + 12 * (w - 2)) * difficulty(s.level)) * factor,
-    )
+    const hp =
+      HP_SCALE *
+      Math.ceil(
+        (w === 1
+          ? s.level < 3
+            ? 16
+            : 9 * Math.min(3.9, difficulty(s.level))
+          : (26 + 12 * (w - 2)) * difficulty(s.level)) * factor,
+      )
     s.enemies.push({ kind, p: 0.09, id: n, hp, maxHp: hp, slow: 0, hit: 0, shot: false })
     this.nextSpawn += this.interval()
   }
   private hurt(e: Enemy, amount: number, g: Gun, crit: boolean) {
     const s = this.s
     if (e.hp <= 0) return
+    s.hits++
     e.hit = 1
     if (e.kind === 'armor' && !crit) amount = Math.max(1, Math.round(amount * 0.82))
     if (g.i.kind === 'frost') e.slow = 1.8
-    if (g.i.kind === 'fan' && !(s.level >= 10 && e.kind === 'boss')) e.p = Math.max(0.1, e.p - 0.012)
+    if (g.i.kind === 'fan' && !(s.level >= 10 && e.kind === 'boss'))
+      e.p = Math.max(0.1, e.p - 0.012 / rounds.fan)
     e.hp -= amount
     if (e.hp <= 0) {
       if (e.kind === 'split') {
@@ -574,7 +610,7 @@ export class GameSimulation {
     if (this.nextSpawn <= 0 && s.spawned < s.count) this.spawn()
     for (let n = this.missiles.length - 1; n >= 0; n--) {
       const m = this.missiles[n]
-      if ((m.ttl -= STEP) <= 0) {
+      if ((m.ttl -= STEP) <= 1e-10) {
         this.impact(m.g, m.enemy)
         this.missiles.splice(n, 1)
       }
@@ -625,8 +661,9 @@ export class GameSimulation {
     for (const g of this.guns) {
       g.cd = Math.max(-STEP, g.cd - STEP)
       if (front && g.cd <= 0) {
+        s.shots++
         this.emit('shoot', front, g)
-        this.missiles.push({ g, enemy: front, ttl: 0.14 })
+        this.missiles.push({ g, enemy: front, ttl: FLIGHT })
         g.cd += g.delay
       }
     }

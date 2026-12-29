@@ -1,3 +1,4 @@
+import { motion } from './spotlight'
 import { LEVELS, counter, mission } from '../core/campaign'
 import { countersWave } from '../core/simulation'
 import {
@@ -45,16 +46,35 @@ import {
   isAttack,
   unlocked,
 } from '../core/simulation'
-import { toy, die, dieNames, dieColors } from './toys'
+import { toy, die, dieNames, dieColors, rotor } from './toys'
 
-let cache: HTMLCanvasElement | undefined
-function wood() {
-  if (cache) return cache
-  const canvas = document.createElement('canvas')
-  canvas.width = 1600
-  canvas.height = 1600
-  const c = canvas.getContext('2d')!
-  c.scale(2, 2)
+// Keep the leather and engraved slots on a single, bounded backing surface.
+// The grid changes on wave transitions, never during a volley.
+let backing: { key: string; image: HTMLCanvasElement } | undefined
+function table(c: C, s: CoreState) {
+  const key = [s.rows, s.cols, s.locks].join('/')
+  if (backing?.key !== key) {
+    const image = backing?.image ?? document.createElement('canvas')
+    image.width = 1760
+    image.height = 1640
+    const g = image.getContext('2d', { willReadFrequently: true })!
+    g.scale(2, 2)
+    g.translate(140, 15)
+    g.lineJoin = g.lineCap = 'round'
+    g.save()
+    g.translate(-140, -15)
+    g.scale(1.1, 1.025)
+    wood(g)
+    g.restore()
+    leather(g, -260, 0, 1120, 64)
+    pack(g, s)
+    wooden(g, 87, 477, 426, 144, 28)
+    box(g, 98, 486, 404, 124, 22, grad(g, 486, 610, '#582615', '#88452a', '#72341d'), '#552515', 2.2)
+    backing = { key, image }
+  }
+  c.drawImage(backing.image, -140, -15, 880, 820)
+}
+function wood(c: C) {
   c.fillStyle = grad(c, 0, 800, '#a05428', '#d6904f', '#e4a45d', '#c77e41', '#95502d')
   c.fillRect(0, 0, 800, 800)
   for (let j = 0; j < 115; j++) {
@@ -80,8 +100,6 @@ function wood() {
   ]) {
     for (let r = 1; r < 5; r++) oval(c, x, y, 14 * r, 3 * r, '', '#833a181f', 2.7)
   }
-  cache = canvas
-  return cache
 }
 function stitch(c: C, x: number, y: number, w: number, h: number, r: number) {
   c.setLineDash([6, 6])
@@ -165,34 +183,6 @@ function pack(c: C, s: CoreState) {
       c.restore()
     }
 }
-function glove(c: C, x: number, y: number, angle: number) {
-  at(
-    c,
-    x,
-    y,
-    () => {
-      c.beginPath()
-      c.moveTo(-7, 26)
-      c.lineTo(-7, 1)
-      c.bezierCurveTo(-7, -9, 7, -9, 7, 0)
-      c.lineTo(7, 20)
-      c.quadraticCurveTo(13, 12, 19, 20)
-      c.quadraticCurveTo(27, 15, 31, 25)
-      c.quadraticCurveTo(43, 19, 42, 35)
-      c.lineTo(39, 52)
-      c.quadraticCurveTo(16, 73, 3, 58)
-      c.lineTo(-20, 35)
-      c.quadraticCurveTo(-23, 21, -7, 30)
-      c.closePath()
-      draw(c, grad(c, 10, 63, '#fffefa', '#fff3d5', '#e6a866'), ink, 4)
-      box(c, 4, 54, 37, 13, 6, '#62baff', ink, 4)
-      path(c, [8, 21, 8, 29], '', '#ae744e', 2)
-      path(c, [20, 21, 20, 29], '', '#ae744e', 2)
-    },
-    0.86,
-    angle,
-  )
-}
 export type View = {
   sim: GameSimulation
   drag?: Drag
@@ -202,26 +192,103 @@ export type View = {
   muted: boolean
   haptics: boolean
   t: number
+  guideStart: number
   roll: number
   flash: Record<string, number>
   note: string
   noteLife: number
 }
+// Equipment is locked during combat. Rasterize the wood, tray and toy plates
+// once in display pixels, then animate the working parts above them.
+let panel: { image: HTMLCanvasElement; state: CoreState; scale: number; wave: number } | undefined
 export function bench(c: C, v: View) {
+  const s = v.sim.s
+  if (s.status !== 'battle') {
+    if (panel) panel.wave = 0
+    drawPanel(c, v)
+    return
+  }
+  const m = c.getTransform(),
+    scale = Math.min(m.a, 2)
+  if (!panel || panel.state !== s || panel.wave !== s.wave || panel.scale !== scale) {
+    const image = panel?.image ?? document.createElement('canvas')
+    image.width = Math.ceil(880 * scale)
+    image.height = Math.ceil(820 * scale)
+    const g = image.getContext('2d', { willReadFrequently: true })!
+    g.lineJoin = g.lineCap = 'round'
+    g.scale(scale, scale)
+    g.translate(140, 15)
+    drawPanel(g, v)
+    panel = { image, state: s, scale, wave: s.wave }
+  }
+  if (scale === m.a) {
+    c.save()
+    c.resetTransform()
+    c.drawImage(panel.image, Math.round(m.e - 140 * scale), Math.round(m.f - 15 * scale))
+    c.restore()
+  } else c.drawImage(panel.image, -140, -15, 880, 820)
+  const t = v.t,
+    u = unit(s)
+  for (const i of s.items) {
+    if (i.x < 0 || !isAttack(i)) continue
+    const p = itemAt(s, i),
+      linked = v.sim.links(i).length > 0,
+      flash = v.flash[i.id] || 0
+    if (i.kind === 'fan') at(c, p.x, p.y, () => rotor(c, t * (linked ? 8 : 4)), u / 80)
+    gear(
+      c,
+      p.x - u * (i.kind === 'cannon' || i.kind === 'fan' ? 0.78 : 0.29),
+      p.y + u * 0.28,
+      u * (0.16 + flash * 0.035),
+      -t * (linked ? 12 : 7),
+    )
+    if (flash) star(c, p.x + u * 0.23, p.y - u * 0.28, flash * 14, '#fff5a4')
+  }
+  for (const d of s.dice)
+    if (d.x >= 0) {
+      const q = cell(s, d.x, d.y)
+      for (const i of s.items) {
+        if (i.x < 0) continue
+        const dest = cells(i).find((tile) => pointsAt(d, tile))
+        if (!dest) continue
+        const p = cell(s, dest.x, dest.y),
+          f = 0.42 + 0.27 * ((t * 3) % 1)
+        star(c, q.x + (p.x - q.x) * f, q.y + (p.y - q.y) * f, 7 + 4 * Math.sin(t * 20), '#fffe97')
+      }
+    }
+  gear(c, 539, 179, 28, t * 9)
+  label(c, '' + s.kills, 539, 257, 38, '#ffdf42', ink, 5)
+  label(c, '' + s.guards, 539, 355, 35)
+  label(c, 'SPEED  ×' + v.speed, action.x, action.y + 1, 37, '#fffdef', '#173519', 6, 236)
+  const king = s.wave === 8 && s.level >= 10 && s.enemies.find((e) => e.kind === 'boss')
+  const text = king
+    ? king.p < bossStrikes[1]
+      ? 'Boss charging a piercing strike!'
+      : 'Last stand! Stop the boss!'
+    : s.combo > 2
+      ? 'Windup combo  ×' + s.combo + '!'
+      : 'Toys fire automatically!'
+  label(c, v.noteLife ? v.note : text, 300, 33, 27, '#fff5cf', '#54200e', 4, 520)
+}
+function drawPanel(c: C, v: View) {
   const { sim, t, help } = v,
     s = sim.s,
     u = unit(s),
     drag = v.drag?.active ? v.drag : undefined
   const prep = s.status === 'prep',
-    current = drag && snap(sim, drag),
+    current = drag && snap(sim, drag, help),
     result = current && drag && sim.check(drag.id, current.x, current.y)
   const pick = s.dice.find((d) => d.id === drag?.id)
   const selected = pick && current && result === 'put' ? { ...pick, ...current } : undefined
+  const outgoing = selected && sim.displacedDie(selected.id, selected.x, selected.y)
+  const shownDice = [
+    ...s.dice.filter((o) => o.x >= 0 && o !== pick && o !== outgoing),
+    ...(selected ? [selected] : []),
+  ]
   const shadow = s.items.find((i) => i.id === drag?.id)
-  const active = help && !drag && !v.noteLife
-  c.drawImage(wood(), -140, -15, 880, 820)
-  leather(c, -260, 0, 1120, 64)
-  pack(c, s)
+  const { scale, opacity, beat } = motion(v)
+  const active = help && opacity > 0
+  table(c, s)
   const accessories = prep
     ? s.items.filter((i) => i.x < 0)
     : s.items
@@ -246,6 +313,12 @@ export function bench(c: C, v: View) {
     c.restore()
     label(c, 'UNDO', 538, 199, 21, cream, ink, 4)
     const canBuy = s.coins >= PRICE && accessories.length < 3 && s.buys < 2
+    c.save()
+    if (active && help.id === 'buy') {
+      c.translate(538, 295)
+      c.scale(scale, scale)
+      c.translate(-538, -295)
+    }
     wooden(c, 490, 239, 96, 111, 16, canBuy)
     if (s.buys >= 2) {
       label(c, 'SOLD', 538, 284, 24)
@@ -265,17 +338,18 @@ export function bench(c: C, v: View) {
       coin(c, 519, 326, 14)
       label(c, '' + PRICE, 552, 326, 26, canBuy ? '#ffea74' : cream)
     }
+    c.restore()
     label(c, 'SHOP', 538, 366, 21)
   } else {
     leather(c, 10, 93, 104, 338)
     label(c, 'PACK', 62, 124, 23)
     accessories.forEach((i, k) => toy(c, i, 62, 189 + 88 * k, 72, t, false, true))
     leather(c, 489, 126, 99, 279)
-    gear(c, 539, 179, 26, t)
+    if (s.status !== 'battle') gear(c, 539, 179, 28, t)
     label(c, 'KILLS', 539, 222, 20)
-    label(c, '' + s.kills, 539, 257, 38, '#ffdf42', ink, 5)
+    if (s.status !== 'battle') label(c, '' + s.kills, 539, 257, 38, '#ffdf42', ink, 5)
     label(c, 'GUARD', 539, 318, 20)
-    label(c, '' + s.guards, 539, 355, 35)
+    if (s.status !== 'battle') label(c, '' + s.guards, 539, 355, 35)
   }
   if (prep)
     accessories.forEach((i, k) => {
@@ -283,22 +357,26 @@ export function bench(c: C, v: View) {
         hot = active && help.id === i.id
       if (i.id === drag?.id) c.globalAlpha = 0.35
       if (hot) box(c, p.x - 47, p.y - 48, 94, 96, 15, '#ffe3364d', '#ffed59', 5)
-      toy(c, i, p.x, p.y, 85, t, !!hot, true)
+      toy(c, i, p.x, p.y, hot ? 85 * scale : 85, t, !!hot, true)
       c.globalAlpha = 1
     })
   for (const i of s.items) {
     if (i.x < 0) continue
     const p = itemAt(s, i),
-      speed = sim.links(i).length,
+      speed = sim.links(i).filter((d) => d !== pick && d !== outgoing).length,
       preview = selected && cells(i).some((tile) => pointsAt(selected, tile))
     if (i.id === drag?.id) c.globalAlpha = 0.35
-    const flash = v.flash[i.id] || 0
+    const flash = s.status === 'battle' ? 0 : v.flash[i.id] || 0
     toy(c, i, p.x, p.y, u * (1 + 0.07 * flash), t * (speed || preview ? 5 : 1), !!(speed || preview))
     if (flash) star(c, p.x + u * 0.23, p.y - u * 0.28, flash * 23, '#fff5a4')
     c.globalAlpha = 1
   }
-  wooden(c, 87, 477, 426, 144, 28)
-  box(c, 98, 486, 404, 124, 22, grad(c, 486, 610, '#582615', '#88452a', '#72341d'), '#552515', 2.2)
+  const used = s.dice.filter((d) => d.x >= 0).length
+  if (prep) {
+    label(c, 'DICE', 44, 530, 22)
+    label(c, used + '/' + s.slots, 44, 559, 26, used === s.slots ? '#bfff65' : cream)
+    if (used === s.slots) label(c, 'SWAP', 555, 546, 22, '#fff5b1')
+  }
   for (const [k, d] of s.dice.entries()) {
     const p = tray(k),
       placed = d.x >= 0,
@@ -309,7 +387,14 @@ export function bench(c: C, v: View) {
     }
     if (hot) oval(c, p.x, p.y - 5, 58, 56, '#ffdc261a', '#ffe54e', 4)
     if (placed || drag?.id === d.id) c.globalAlpha = 0.35
-    at(c, p.x, p.y - 11, () => die(c, d, 0, 0, 77, t, !!hot), 1, v.roll * Math.PI * 2 * (k % 2 ? -1 : 1))
+    at(
+      c,
+      p.x,
+      p.y - 11,
+      () => die(c, d, 0, 0, 77, t, !!hot),
+      hot ? scale : 1,
+      (prep ? v.roll : 0) * Math.PI * 2 * (k % 2 ? -1 : 1),
+    )
     c.globalAlpha = 1
     label(
       c,
@@ -322,10 +407,7 @@ export function bench(c: C, v: View) {
       3,
     )
   }
-  for (const d of [
-    ...s.dice.filter((o) => o.x >= 0 && o !== pick && !(selected && s.slots === 1)),
-    ...(selected ? [selected] : []),
-  ]) {
+  for (const d of shownDice) {
     const p = cell(s, d.x, d.y)
     const connected = s.items.filter((i) => i.x >= 0 && cells(i).some((tile) => pointsAt(d, tile)))
     for (const i of connected) {
@@ -333,16 +415,22 @@ export function bench(c: C, v: View) {
         q = cell(s, dest.x, dest.y)
       const a = Math.atan2(q.y - p.y, q.x - p.x)
       c.save()
-      c.lineDashOffset = -t * 48
+      path(c, [p.x, p.y, q.x, q.y], '', '#6d310a', 11)
+      path(c, [p.x, p.y, q.x, q.y], '', '#14eee9', 6 + beat * 3)
+      c.lineDashOffset = -t * (prep ? 86 : 150)
       c.setLineDash([6, 5])
       path(c, [p.x, p.y, q.x, q.y], '', '#ffe635', 6)
       c.restore()
       arrow(c, p.x + (q.x - p.x) * 0.58, p.y + (q.y - p.y) * 0.58, u * 0.24, a, '#fffbc3', '#efa01d')
     }
-    die(c, d, p.x, p.y, u, t, true)
+    die(c, d, p.x, p.y, u * (active && help.id === d.id ? scale : 1), t, true)
     if (connected.length) {
       const y = p.y + (d.y === s.rows - 1 ? -0.56 : 0.57) * u
-      const dual = connected.some((i) => i.rank === 3 && sim.links(i).length === 2)
+      const dual = connected.some(
+        (i) =>
+          i.rank === 3 &&
+          shownDice.filter((die) => cells(i).some((tile) => pointsAt(die, tile))).length === 2,
+      )
       const badge = dual
         ? 'MAX!'
         : connected.some(isAttack)
@@ -391,7 +479,7 @@ export function bench(c: C, v: View) {
       : lost
         ? 'RETRY'
         : 'SPEED  ×' + v.speed
-  const pulse = active && help.id === 'fight' ? Math.sin(t * 5) * 0.03 : 0
+  const pulse = active && help.id === 'fight' ? (scale - 1) * 0.55 : 0
   at(
     c,
     action.x,
@@ -407,10 +495,12 @@ export function bench(c: C, v: View) {
       box(c, -134, -38, 268, 73, 22, grad(c, -38, 36, ...shades), '#273b13', 2.6)
       box(c, -130, -35, 260, 66, 20, '', '#ffff995f', 3)
       path(c, [-120, -18, -115, -24, -110, -26], '', '#ffffbf', 5)
-      label(c, go, 0, 1, prep ? 46 : 37, '#fffdef', lost ? '#7d230c' : '#173519', 6, 236)
+      if (s.status !== 'battle')
+        label(c, go, 0, 1, prep ? 46 : 37, '#fffdef', lost ? '#7d230c' : '#173519', 6, 236)
     },
     1 + pulse,
   )
+  if (s.status === 'battle') return
   let phrase =
     help?.text ??
     (prep
@@ -448,7 +538,6 @@ export function bench(c: C, v: View) {
     )
   )
     phrase = 'Stack matching toys to upgrade'
-  if (s.status === 'battle' && s.combo > 2) phrase = 'Windup combo  ×' + s.combo + '!'
   if (won) phrase = (s.hearts === 3 ? 'Perfect!  +50 bonus   •   ' : '') + 'Score  ' + s.score
   if (won && s.wave === 8) phrase = 'Perfect waves  ' + s.perfect + '/8   •   Counters  ' + s.counters + '/8'
   if (prep && !help && s.level >= 3) {
@@ -468,9 +557,6 @@ export function bench(c: C, v: View) {
         : s.slots === 2
           ? 'Boss pierces shields! Double-link a rank 3 weapon'
           : 'Piercing king! Link ' + dieNames[counter(s)] + ' to a cannon'
-    const king = s.enemies.find((e) => e.kind === 'boss')
-    if (king && s.status === 'battle')
-      phrase = king.p < bossStrikes[1] ? 'Boss charging a piercing strike!' : 'Last stand! Stop the boss!'
   }
   if (lost) phrase = 'Retry this wave or restart from ?'
   if (drag)
@@ -481,50 +567,14 @@ export function bench(c: C, v: View) {
           ? 'Return to tray'
           : result === 'put'
             ? selected
-              ? dieLabel(selected) + '  •  Release to link'
+              ? dieLabel(selected) +
+                (outgoing ? '  •  Swap out ' + dieNames[outgoing.effect] : '  •  Release to link')
               : 'Release to pack'
             : 'Find an open space'
   if (v.noteLife) phrase = v.note
   label(c, phrase, help ? 251 : center, 33, 27, '#fff5cf', '#54200e', 4, help ? 446 : 520)
   if (help) {
     box(c, 490, 11, 95, 43, 14, '#fbd491', '#55260e', 2.6)
-    label(c, 'Skip', 538, 33, 25, ink, ink, 0)
-  }
-  if (active && help.id) {
-    const i = s.items.find((a) => a.id === help.id),
-      d = s.dice.find((a) => a.id === help.id)
-    const a = i
-      ? itemAt(s, i)
-      : d
-        ? diceAt(s, d)
-        : help.id === 'buy'
-          ? { x: 538, y: 290 }
-          : { x: 350, y: 685 }
-    const b = help.to ? cell(s, help.to.x, help.to.y) : a
-    if (help.to) {
-      const tiles = i ? cells({ ...i, ...help.to }) : [help.to]
-      for (const tile of tiles) {
-        const q = cell(s, tile.x, tile.y)
-        if (!sim.valid(tile.x, tile.y)) continue
-        box(c, q.x - u * 0.48, q.y - u * 0.48, u * 0.96, u * 0.96, 12, '#ffdf3e42', '#ffe564', 3.3)
-      }
-      c.save()
-      c.setLineDash([4, 10])
-      c.lineDashOffset = -t * 40
-      path(c, [a.x, a.y, b.x, b.y], '', '#fff6b4', 5)
-      c.restore()
-    }
-    const phase = (t * 0.61) % 1,
-      p = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (phase - 0.2) * 1.65)))
-    c.save()
-    c.globalAlpha = Math.min(1, (1 - phase) * 6)
-    const halo = c.createRadialGradient(a.x, a.y, 25, a.x, a.y, 86)
-    halo.addColorStop(0, '#ffed6100')
-    halo.addColorStop(0.51, '#ffe75137')
-    halo.addColorStop(1, '#ffda2300')
-    oval(c, a.x, a.y, 86, 86, halo, '')
-    oval(c, a.x, a.y, 49 + 4 * Math.sin(t * 6), 49 + 4 * Math.sin(t * 6), '', '#fff592', 3)
-    glove(c, a.x + (b.x - a.x) * p + 7, a.y + (b.y - a.y) * p + 7 + 5 * Math.sin(t * 6), -0.35)
-    c.restore()
+    label(c, 'SKIP', 538, 33, 25, ink, ink, 0)
   }
 }

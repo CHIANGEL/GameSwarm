@@ -21,6 +21,8 @@ export type Enemy = {
 export type GameEvent = {
   type: 'hit' | 'kill' | 'hurt' | 'block' | 'win' | 'fail' | 'shoot'
   p: number
+  enemyId: number
+  bug?: Bug
   id: string
   damage: number
   crit: boolean
@@ -49,6 +51,8 @@ export interface CoreState {
   items: Item[]
   dice: Die[]
   enemies: Enemy[]
+  shots: number
+  hits: number
   kills: number
   count: number
   spawned: number

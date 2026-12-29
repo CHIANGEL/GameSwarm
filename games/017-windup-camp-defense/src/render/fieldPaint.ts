@@ -9,7 +9,7 @@ export function surface(w: number, h: number, scale = 2) {
   const canvas = document.createElement('canvas')
   canvas.width = w * scale
   canvas.height = h * scale
-  const ctx = canvas.getContext('2d')!
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.scale(scale, scale)
   return ctx
 }
@@ -34,7 +34,16 @@ export function paint(c: Ctx) {
   function line(d: string, color: Paint, w = 1.5) {
     path(d, '', color, w)
   }
-  function oval(x: number, y: number, rx: number, ry: number, fill: Paint, stroke?: Paint, w?: number, tilt = 0) {
+  function oval(
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    fill: Paint,
+    stroke?: Paint,
+    w?: number,
+    tilt = 0,
+  ) {
     const p = new Path2D()
     p.ellipse(x, y, rx, ry, tilt, 0, tau)
     apply(p, fill, stroke, w)

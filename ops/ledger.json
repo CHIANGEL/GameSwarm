@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T13:54:00Z",
+  "updated_at": "2026-12-29T13:58:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1237,11 +1237,11 @@
       "lead_session_id": "orca_session_id:d65197c6-db6a-4302-b6c6-8dc466c472b6",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.85,
-      "bundle_bytes": 177870,
+      "playtest_score": 8.80,
+      "bundle_bytes": 194738,
       "live_url": "https://linjianghao.com/games/017-windup-camp-defense/",
-      "certified_at": "2026-12-29T09:51:38Z",
-      "version": "v2.0",
+      "certified_at": "2026-12-29T13:55:04Z",
+      "version": "v3.0",
       "levels": 40,
       "save_sdk": true,
       "cover": "cover.jpg"

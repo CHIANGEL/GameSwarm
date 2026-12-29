@@ -1,6 +1,6 @@
 {
   "name": "gameswarm-017-windup-camp-defense",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,8 +9,9 @@
     "build:crazygames": "tsc --noEmit && vite build --mode crazygames",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/check_core.mjs && node scripts/solve_levels.mjs --replay",
+    "test": "node scripts/check_core.mjs && node scripts/check_guides.mjs && node scripts/solve_levels.mjs --replay",
     "solve": "node scripts/solve_levels.mjs",
+    "test:juice": "node scripts/check_juice.mjs",
     "test:browser": "node scripts/check_input.mjs",
     "test:save": "node scripts/check_save.mjs"
   },
