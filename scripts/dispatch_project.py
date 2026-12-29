@@ -29,10 +29,35 @@ TEMPLATE_DIR = os.path.join(ROOT_DIR, "templates", "h5-game-starter")
 GAMES_DIR = os.path.join(ROOT_DIR, "games")
 LEDGER_PATH = os.path.join(ROOT_DIR, "ops", "ledger.json")
 ORCA_BIN = os.environ.get("ORCA_CLI_COMMAND", "/home/chiangel/.orca/cli/bin/orca")
+TEMPLATE_GAME_ID = "h5-game-starter"
 
 
 def validate_slug(slug: str) -> bool:
-    return bool(re.match(r"^[0-9a-z][0-9a-z-]{2,48}$", slug))
+    # Match the SDK's namespace rules and reserve the starter's own save slot.
+    return (
+        slug != TEMPLATE_GAME_ID
+        and 3 <= len(slug) <= 49
+        and re.fullmatch(r"[0-9a-z]+(?:-[0-9a-z]+)*", slug) is not None
+    )
+
+
+def copy_starter(slug: str, target_dir: str) -> None:
+    # Check before creating the destination, so a renamed or duplicated field
+    # cannot silently ship a second game using the starter's save key.
+    entry = os.path.join("src", "main.ts")
+    with open(os.path.join(TEMPLATE_DIR, entry), encoding="utf-8") as f:
+        source = f.read()
+    marker = rf"(?m)^([ \t]*)gameId: '{re.escape(TEMPLATE_GAME_ID)}',"
+    source, count = re.subn(marker, rf"\g<1>gameId: '{slug}',", source)
+    if count != 1:
+        raise ValueError(f"Expected one gameId set to '{TEMPLATE_GAME_ID}' in template {entry}")
+
+    shutil.copytree(
+        TEMPLATE_DIR, target_dir,
+        ignore=shutil.ignore_patterns("node_modules", "dist", "dist-crazygames", ".vite", "*.tsbuildinfo"),
+    )
+    with open(os.path.join(target_dir, entry), "w", encoding="utf-8") as f:
+        f.write(source)
 
 
 def detect_orca_repo_kind() -> Optional[Dict]:
@@ -62,6 +87,7 @@ def build_sublead_prompt(slug: str, title: str, hq_session: str) -> str:
     lines = [
         f"你是 GameSwarm 子游戏项目「{title}」({slug}) 的 Sub-Project Lead（Gemini Neon）。",
         f"请先阅读以下文件：{rel_game}/BRIEF.md、{rel_game}/AGENTS.md、docs/SOP_SUBPROJECT_LEAD.md、docs/CRAZYGAMES_QA_CHECKLIST.md、docs/INTERNAL_PLAYTEST_PROTOCOL.md，并查看 {rel_game}/concept_art/ 中的全部概念视觉参考图。",
+        f"请按 docs/SAVE_SYSTEM_GUIDE.md 保留共享存档接入（gameId 为 {slug}），完成双目标构建、预检与持久化验收。",
         f"文件边界与调度铁律：你和你的 Codex (gpt-6.3-astra) 工人仅允许修改 {rel_game}/ 目录内的文件；所有 Codex 工人严禁终端模式，必须通过 `{ORCA_BIN} agent launch --agent codex --worktree current --surface chat --model gpt-6.3-astra --effort ultra`（或 `max`）以非终端聊天模式启动。",
         "请按照 SOP_SUBPROJECT_LEAD.md 的流水线，组织 Codex 工人并行实现：核心解耦逻辑(src/core/) + 精确无头关卡求解器验证 + 严格对标概念图的程序化高质感渲染、Web Audio 合成音效与分级震动引擎(src/audio/haptics.ts) + 首关分步交互式新手引导与顶栏常驻 ? 图解规则书弹窗(How-to-Play，AGENTS.md 铁律 #9) + window.__GAME_DEBUG__ 调试桥 + 静态预检(check_bundle.py)。",
         f"强制内测认证门禁：严禁交付毛坯原型！在向 HQ 提交 merge_ready 前，必须严格执行 docs/INTERNAL_PLAYTEST_PROTOCOL.md，派发独立非研发 Codex 认证官通过 Playwright 直接操作编译后的 dist/ 网页模拟 4 类真实人群（1280x720 与 390x844），直至 28/28 单项全 >= 8.5/10、P0=0、P1=0 且产出 {rel_game}/qa_report/INTERNAL_PLAYTEST_REPORT.md（PLAYTEST_CERTIFIED）与 {rel_game}/DELIVERY_REPORT.md（临时大量 QA 过程 PNG 请勿塞入 Git，仅保留代表图与完整 markdown/json 证据），再提交当前分支。",
@@ -108,7 +134,11 @@ def main() -> int:
     args = parser.parse_args()
 
     if not validate_slug(args.slug):
-        print(f"ERROR: Invalid slug '{args.slug}'. Use lowercase alphanumeric + hyphens (e.g. 001-voxel-jam).", file=sys.stderr)
+        print(
+            f"ERROR: Invalid slug '{args.slug}'. Use 3–49 lowercase letters/digits with single internal "
+            f"hyphens (e.g. 001-voxel-jam). '{TEMPLATE_GAME_ID}' is reserved.",
+            file=sys.stderr,
+        )
         return 2
 
     # Enforce Greenlight Gate (unless dry-run explicitly inspecting a template)
@@ -224,8 +254,12 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    # 1. Copy starter template
-    shutil.copytree(TEMPLATE_DIR, target_dir)
+    # 1. Copy starter template with its own save namespace
+    try:
+        copy_starter(args.slug, target_dir)
+    except (ValueError, OSError) as exc:
+        print(f"ERROR: Cannot scaffold starter: {exc}", file=sys.stderr)
+        return 1
 
     # 2. Inject BRIEF.md and reference concept art (if pitch_dir exists)
     shutil.copyfile(brief_path, os.path.join(target_dir, "BRIEF.md"))

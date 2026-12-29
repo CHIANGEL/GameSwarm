@@ -7,6 +7,7 @@ Works with zero third-party dependencies (Python 3 stdlib only).
 
 Usage:
   python3 qa/check_bundle.py games/<slug>
+  python3 qa/check_bundle.py games/<slug> --platform crazygames
   python3 qa/check_bundle.py templates/h5-game-starter --source-only
 """
 
@@ -14,8 +15,12 @@ import argparse
 import os
 import re
 import sys
+from html.parser import HTMLParser
 from typing import List, Tuple
 
+CRAZYGAMES_SDK = "https://sdk.crazygames.com/crazygames-sdk-v3.js"
+MARKUP = (".html", ".htm", ".svg")
+TEXT_ASSETS = (".js", ".mjs", ".cjs", ".css", ".json", ".webmanifest", ".xml")
 CDN_PATTERNS = [
     r"https?://fonts\.googleapis\.com",
     r"https?://fonts\.gstatic\.com",
@@ -24,6 +29,66 @@ CDN_PATTERNS = [
     r"https?://cdnjs\.cloudflare\.com",
     r"https?://esm\.sh",
 ]
+
+
+class AssetParser(HTMLParser):
+    """Allow the SDK only as a script src in the CrazyGames entry point."""
+
+    INERT = {"template", "noscript", "textarea", "title", "iframe"}
+
+    def __init__(self, rel: str, allow_sdk: bool):
+        super().__init__()
+        self.rel = rel
+        self.allow_sdk = allow_sdk
+        self.sdk_count = 0
+        self.inert_depth = 0
+        self.errors = set()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.INERT:
+            self.inert_depth += 1
+        attributes = dict(attrs)
+        script_type = (attributes.get("type") or "").strip().lower()
+        is_sdk = (
+            self.allow_sdk and not self.inert_depth and tag == "script"
+            and attributes.get("src") == CRAZYGAMES_SDK
+            and len(attrs) == len(attributes) and "nomodule" not in attributes
+            and script_type in ("", "module", "text/javascript", "application/javascript")
+        )
+        if is_sdk:
+            self.sdk_count += 1
+        for name, value in attrs:
+            if not value or (name == "src" and is_sdk):
+                continue
+            if name == "xmlns" or name.startswith("xmlns:"):
+                continue  # Namespace identifiers are not network requests.
+            if name in ("src", "href", "xlink:href", "poster", "data", "action", "srcset", "imagesrcset"):
+                urls = value.split(",") if name.endswith("srcset") else [value]
+                if any(url.lstrip().startswith(("/", "\\")) for url in urls):
+                    self.errors.add(f"Absolute {name} path in {self.rel}; use relative './'")
+            self.handle_data(value)
+
+    def handle_endtag(self, tag):
+        if tag in self.INERT and self.inert_depth:
+            self.inert_depth -= 1
+
+    def handle_data(self, value):
+        # Scan inline scripts/styles and standalone chunks, including JSON-escaped URLs.
+        value = value.replace(r"\/", "/")
+        if re.search(r"""\b(?:https?|wss?|ftps?)://|(?:^|["'`(=])\s*//[\w\[]""", value, re.I):
+            self.errors.add(f"External URL found in {self.rel}; bundle assets locally")
+        if re.search(r"""(?:url\(|@import\s+)\s*['"]?/""", value, re.I):
+            self.errors.add(f"Absolute CSS asset path in {self.rel}; use relative './'")
+
+    def check(self, text: str) -> List[str]:
+        if self.rel.lower().endswith(MARKUP):
+            self.feed(text)
+            self.close()
+            if self.allow_sdk and self.sdk_count != 1:
+                self.errors.add(f'{self.rel} must load exactly one <script src="{CRAZYGAMES_SDK}"></script>')
+        else:
+            self.handle_data(text)
+        return sorted(self.errors)
 
 
 def read_text(path: str) -> str:
@@ -41,7 +106,7 @@ def walk_files(root: str, exts: Tuple[str, ...]) -> List[str]:
     return result
 
 
-def check_project(project_dir: str, source_only: bool) -> Tuple[List[str], List[str]]:
+def check_project(project_dir: str, source_only: bool, platform: str = "offline") -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
 
@@ -70,12 +135,13 @@ def check_project(project_dir: str, source_only: bool) -> Tuple[List[str], List[
         txt = read_text(fpath)
         combined_src += "\n" + txt
         rel = os.path.relpath(fpath, project_dir)
-        for pat in CDN_PATTERNS:
-            if re.search(pat, txt):
-                errors.append(f"External CDN detected in {rel} (matches {pat}); must be 100% offline")
-        if fpath.endswith("index.html"):
-            if re.search(r'(src|href)\s*=\s*["\']/(?!/)', txt):
-                errors.append("Absolute root path (src/href='/...') found in index.html; use relative './'")
+        if fpath == index_html:
+            # Platform scripts must be injected at build time only.
+            errors.extend(AssetParser(rel, allow_sdk=False).check(txt))
+        else:
+            for pat in CDN_PATTERNS:
+                if re.search(pat, txt):
+                    errors.append(f"External CDN detected in {rel} (matches {pat}); must be 100% offline")
 
     if "__GAME_DEBUG__" not in combined_src:
         errors.append("Missing `window.__GAME_DEBUG__` debug bridge in source")
@@ -95,12 +161,18 @@ def check_project(project_dir: str, source_only: bool) -> Tuple[List[str], List[
     else:
         warnings.append("Missing `src/core/` directory for decoupled headless simulation")
 
-    # 4. Built dist/ checks
-    dist_dir = os.path.join(project_dir, "dist")
+    # 4. Check only the selected output, including nested lazy-loaded chunks.
+    crazygames = platform == "crazygames"
+    dist = "dist-crazygames" if crazygames else "dist"
+    dist_dir = os.path.join(project_dir, dist)
     if not source_only:
         if not os.path.isdir(dist_dir):
-            errors.append("Missing `dist/` build output (run `npm run build` first, or pass --source-only)")
+            build = "build:crazygames" if crazygames else "build"
+            errors.append(f"Missing `{dist}/` build output (run `npm run {build}` first, or pass --source-only)")
         else:
+            dist_index = os.path.join(dist_dir, "index.html")
+            if not os.path.isfile(dist_index):
+                errors.append(f"{dist}/index.html missing")
             total_bytes = 0
             file_count = 0
             for dirpath, _, filenames in os.walk(dist_dir):
@@ -108,6 +180,10 @@ def check_project(project_dir: str, source_only: bool) -> Tuple[List[str], List[
                     fp = os.path.join(dirpath, fn)
                     file_count += 1
                     total_bytes += os.path.getsize(fp)
+                    if fn.lower().endswith(MARKUP + TEXT_ASSETS):
+                        rel = os.path.relpath(fp, project_dir)
+                        parser = AssetParser(rel, crazygames and fp == dist_index)
+                        errors.extend(parser.check(read_text(fp)))
             mb = total_bytes / (1024 * 1024)
             if mb > 10.0:
                 errors.append(f"Bundle size {mb:.2f} MB exceeds 10 MB hard limit")
@@ -116,28 +192,19 @@ def check_project(project_dir: str, source_only: bool) -> Tuple[List[str], List[
             if file_count > 300:
                 warnings.append(f"Bundle file count {file_count} exceeds recommended 300 files")
 
-            dist_index = os.path.join(dist_dir, "index.html")
-            if not os.path.isfile(dist_index):
-                errors.append("dist/index.html missing")
-            else:
-                d_txt = read_text(dist_index)
-                if re.search(r'(src|href)\s*=\s*["\']/(?!/)', d_txt):
-                    errors.append("Absolute root asset path found in dist/index.html; verify Vite `base: './'`")
-                for pat in CDN_PATTERNS:
-                    if re.search(pat, d_txt):
-                        errors.append(f"External CDN found in dist/index.html ({pat})")
-
     return errors, warnings
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Preflight validator for GameSwarm H5 projects.")
     parser.add_argument("project_dir", help="Path to game project directory")
-    parser.add_argument("--source-only", action="store_true", help="Skip dist/ checks")
+    parser.add_argument("--source-only", action="store_true", help="Skip build output checks")
+    parser.add_argument("--platform", choices=("offline", "crazygames"), default="offline",
+                        help="Check dist/ (default) or dist-crazygames/ with the official SDK v3")
     args = parser.parse_args()
 
-    errors, warnings = check_project(args.project_dir, args.source_only)
-    print(f"=== GameSwarm Preflight Check: {args.project_dir} ===")
+    errors, warnings = check_project(args.project_dir, args.source_only, args.platform)
+    print(f"=== GameSwarm Preflight Check: {args.project_dir} ({args.platform}) ===")
     for w in warnings:
         print(f"  [WARN]  {w}")
     for e in errors:
