@@ -396,6 +396,11 @@ footer button {
     900 clamp(12px, 1.8vw, 15px) / 1.2 Nunito,
     sans-serif;
 }
+#guide span {
+  display: block;
+  margin-top: 0.35em;
+  color: #0b5386;
+}
 #guide b {
   color: #bc1936;
 }
@@ -418,5 +423,92 @@ footer button {
   #guide {
     font-size: 12px;
     margin-top: 5px;
+  }
+}
+
+/* The second action lives on the score postcard. Next Stage stays primary. */
+#save-card {
+  position: relative;
+  display: block;
+  margin: 8px auto 3px;
+  max-width: 100%;
+  width: min(346px, 60dvh);
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 2px #955128,
+    0 4px 0 #a9552e;
+}
+#save-card canvas {
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+#save-card span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #064b97;
+  font-size: 16px;
+  padding: 4px 0;
+  color: #fff;
+}
+#save-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 34%, #fff6 47%, #fff3 53%, transparent 65%);
+  animation: glint 2.45s ease-in-out infinite;
+}
+@keyframes glint {
+  from {
+    transform: translateX(-100%);
+  }
+  60%,
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #save-card::after {
+    display: none;
+  }
+}
+#finish {
+  max-height: 96dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+#finish article {
+  touch-action: pan-y;
+}
+#finish #stats {
+  margin: 10px auto 0;
+  font-size: clamp(14px, 4vw, 17px);
+}
+#finish #goal {
+  font-size: clamp(14px, 4vw, 17px);
+}
+@media (max-height: 520px) and (min-width: 501px) {
+  #finish:has(#save-card:not([hidden])) {
+    width: min(780px, 96vw);
+  }
+  #finish:has(#save-card:not([hidden])) article {
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+  #save-card {
+    grid-column: 1;
+    grid-row: 1/6;
+    width: 100%;
+    margin: 0;
+  }
+  #finish:has(#save-card:not([hidden])) article > :not(#save-card) {
+    grid-column: 2;
   }
 }

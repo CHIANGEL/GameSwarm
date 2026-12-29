@@ -325,7 +325,7 @@ export class Impact {
 
   // Keep text above the last gate. Reserve the moving arches, raid strips,
   // deck and tips. Older score popups may yield to a new callout.
-  labels(c: C, w: number, h: number, s: number, tutorial: boolean) {
+  labels(c: C, w: number, h: number, s: number, tutorial: boolean, crownLane: number) {
     if (!this.bursts.length) return
     const sorted = this.bursts
       .slice()
@@ -336,6 +336,12 @@ export class Impact {
     for (const b of sorted) {
       const { kind: k, p, lane, n, combo } = b
       if (won && k !== 'win') continue
+      // Reserve the centre and opposite flank for the airborne school and its equation.
+      if (
+        crownLane >= 0 &&
+        (k === 'whale' || k === 'pop' || (k === 'gate' && (n === 66 || lane !== crownLane)))
+      )
+        continue
       if (k === 'pop' && sorted.some((a) => a.kind === 'whale' && a.lane === lane)) continue
       if (this.captions.some((l) => l.kind === k && l.lane === lane)) continue
       if (

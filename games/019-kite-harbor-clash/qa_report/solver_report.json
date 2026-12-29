@@ -38,7 +38,7 @@
       "to": 2,
       "weak": 100,
       "smart": 100,
-      "mash": 99.9,
+      "mash": 100,
       "randomLive": 100,
       "live84": 100,
       "live117": 100,
@@ -92,7 +92,7 @@
       "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 751,
+        "ticks": 383,
         "hull": 65,
         "stars": 3,
         "gusts": 0,
@@ -105,7 +105,7 @@
             1
           ],
           [
-            270,
+            150,
             "move",
             0
           ]
@@ -117,7 +117,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 13.1
+        "medianSeconds": 6.8
       },
       "smart": {
         "wins": 500,
@@ -125,15 +125,15 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 13.1
+        "medianSeconds": 6.8
       },
       "mash": {
-        "wins": 499,
-        "losses": 1,
+        "wins": 500,
+        "losses": 0,
         "deadlocks": 0,
-        "winPct": 99.8,
-        "avgStars": 2.976,
-        "medianSeconds": 13.2
+        "winPct": 100,
+        "avgStars": 2.99,
+        "medianSeconds": 9.1
       },
       "randomLive": {
         "wins": 500,
@@ -141,7 +141,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 11.9
+        "medianSeconds": 8.8
       },
       "live84": {
         "wins": 500,
@@ -149,7 +149,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 11.2
+        "medianSeconds": 9.6
       },
       "live117": {
         "wins": 500,
@@ -157,7 +157,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 12.3
+        "medianSeconds": 10
       },
       "live150": {
         "wins": 500,
@@ -165,7 +165,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 12.6
+        "medianSeconds": 6.5
       },
       "live190": {
         "wins": 500,
@@ -173,7 +173,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 13.2
+        "medianSeconds": 7.2
       }
     },
     {
@@ -181,10 +181,10 @@
       "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 772,
+        "ticks": 420,
         "hull": 62,
         "stars": 3,
-        "gusts": 3,
+        "gusts": 2,
         "lateSwaps": 0,
         "early": 0,
         "actions": [
@@ -194,7 +194,7 @@
             0
           ],
           [
-            330,
+            210,
             "move",
             1
           ]
@@ -206,7 +206,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 12.8
+        "medianSeconds": 7.3
       },
       "smart": {
         "wins": 500,
@@ -214,15 +214,15 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 12.8
+        "medianSeconds": 7.3
       },
       "mash": {
         "wins": 500,
         "losses": 0,
         "deadlocks": 0,
         "winPct": 100,
-        "avgStars": 2.99,
-        "medianSeconds": 14.7
+        "avgStars": 3,
+        "medianSeconds": 9.6
       },
       "randomLive": {
         "wins": 500,
@@ -230,7 +230,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 14.2
+        "medianSeconds": 7.2
       },
       "live84": {
         "wins": 500,
@@ -238,7 +238,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 13.2
+        "medianSeconds": 9.6
       },
       "live117": {
         "wins": 500,
@@ -246,7 +246,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 11.7
+        "medianSeconds": 10
       },
       "live150": {
         "wins": 500,
@@ -254,7 +254,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 11.3
+        "medianSeconds": 10.6
       },
       "live190": {
         "wins": 500,
@@ -262,7 +262,7 @@
         "deadlocks": 0,
         "winPct": 100,
         "avgStars": 3,
-        "medianSeconds": 11.9
+        "medianSeconds": 6.8
       }
     },
     {

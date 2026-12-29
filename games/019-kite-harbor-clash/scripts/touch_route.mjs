@@ -70,8 +70,16 @@ try {
             const damage = g.maxHp.reduce((a, b) => a + b)
             assert.equal(g.score, damage * 5 + g.hull * 4 + g.speedBonus)
             best = Math.max(best, g.score)
-            if (g.stars === 3 && g.speedBonus)
-              assert((await page.locator('#goal').innerText()).includes('+' + g.speedBonus + ' speed'))
+            const stats = await page.locator('#stats').innerText()
+            assert(stats.includes(g.score + ' pts') && stats.includes('+' + g.speedBonus + ' speed'))
+            const trophy = await page.locator('#trophy').getAttribute('aria-label')
+            assert(trophy.includes('stage ' + n + ', ' + g.elapsedSec.toFixed(2) + ' seconds'))
+            if (g.stars === 3)
+              assert(
+                (await page.locator('#goal').innerText()).includes(
+                  g.earlyMoves + (g.earlyMoves === 1 ? ' early swap' : ' early swaps'),
+                ),
+              )
           }
           assert.equal(data.bestScore, best)
           if (!greedy) assert.equal(g.status, 'won')

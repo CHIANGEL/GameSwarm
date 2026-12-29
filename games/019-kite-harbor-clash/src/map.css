@@ -23,7 +23,7 @@
   background: radial-gradient(circle at 70% 43%, #fffbaf 6%, #fff8cd77 6.5%, transparent 25%),
     linear-gradient(var(--sky), #c8faff 64%);
 }
-#atlas header > svg {
+#atlas header > canvas {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -61,8 +61,9 @@
   letter-spacing: normal;
   -webkit-text-stroke: 0;
 }
-#atlas span svg {
+#atlas span img {
   width: 1.15em;
+  height: 1.15em;
 }
 #atlas nav, #atlas section {
   display: grid;
@@ -131,16 +132,14 @@
   background: linear-gradient(#fff885, #ffd126 44%, #ffad12 45%, #ff7900);
   box-shadow: inset 0 0 0 3px #fff9b7, 0 4px var(--edge), 0 7px #98532038;
 }
-#atlas [aria-current] use {
-  stroke-width: 2.4;
-}
 #atlas section button div {
   display: flex;
   justify-content: center;
   margin-top: .08em;
 }
-#atlas section svg {
+#atlas section img {
   width: min(29%, 26px);
+  aspect-ratio: 1;
   height: auto;
 }
 #atlas small {
@@ -198,7 +197,7 @@
   #atlas section { margin-top: 18px; row-gap: 18px }
   #atlas section button { height: clamp(54px, 16vh, 76px); font-size: clamp(24px, 7vh, 33px) }
   #atlas small { font-size: 12px; top: -1em }
-  #atlas section svg { max-width: 17px }
+  #atlas section img { max-width: 17px }
   #atlas p { margin-block: 10px 5px; font-size: 15px }
 }
 

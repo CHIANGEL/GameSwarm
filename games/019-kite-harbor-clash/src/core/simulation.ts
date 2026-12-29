@@ -47,9 +47,22 @@ export class GameSimulation {
   boosted = 0
   kills = 0
   whales = 0
+  // The opening school only gets one crown per tower. The second one
+  // rewards reacting to a collapse, without locking out a slower player.
+  private switchAt = -1
+  get crownWindow() {
+    return this.level === 1 ? 120 : this.level === 2 ? 96 : 0
+  }
+  get crownLeft() {
+    if (!this.crownWindow || this.switchAt < 0 || this.snapped === this.turn || this.status !== 'playing')
+      return 0
+    return Math.max(0, this.switchAt + this.crownWindow - this.ticks)
+  }
+  swapTicks = -1
   passed = 0
   gustCharge = 0
   gusts = 0
+  rescued = 0
   readonly chapter: number
   readonly badge: string
   readonly leaks: number[]
@@ -95,7 +108,11 @@ export class GameSimulation {
     }
     this.flights = this.flights.filter((f) => f.count > 0)
     this.kills += cleared
-    this.launch(lane, false, 8, 0.68)
+    // Returning while the second crown still glows triples one escort.
+    // A late switch still fires the regular eight-fish gust.
+    const extra = this.level === 2 && this.whales === 2 && !this.rescued ? 16 : 0
+    this.rescued += extra
+    this.launch(lane, false, 8 + extra, 0.68)
     this.emit('gust', lane, 0.68, cleared)
   }
   stars = 0
@@ -250,6 +267,14 @@ export class GameSimulation {
     if (lane === this.route) {
       const turn = this.turn + Number(lane === this.forecast)
       if (turn > this.snapped) {
+        if (this.crownWindow) {
+          if (this.switchAt >= 0) this.swapTicks = this.ticks - this.switchAt
+          if (!turn || this.crownLeft) {
+            const lead = this.launch(lane, false, 22, 0.26)
+            lead.whale = true
+            this.whales++
+          }
+        }
         this.snapped = turn
         this.boosted = 125
         this.nextBlue = this.ticks + 1
@@ -291,6 +316,7 @@ export class GameSimulation {
       birds.raid = true
       if (counter) this.counters++
     }
+    if (this.crownWindow) this.switchAt = this.ticks
     this.wind = to
     this.remaining = this.period
     this.turn++
@@ -370,6 +396,7 @@ export class GameSimulation {
           this.combo++
           this.bestCombo = Math.max(this.combo, this.bestCombo)
           this.emit('gate', f.lane, GATE, f.count)
+          if (f.whale) this.emit('whale', f.lane, GATE, f.count)
         }
       }
       if (this.rings && !f.charged && f.p >= RING && f.count > 0) {
@@ -466,10 +493,13 @@ export class GameSimulation {
       gustCharge: this.gustCharge,
       gustReady: this.gustReady,
       gusts: this.gusts,
+      rescued: this.rescued,
       whaleCharge: this.whaleCharge,
       lastLeak: this.lastLeak,
       lastDamage: this.lastDamage,
       whales: this.whales,
+      crownLeft: this.crownLeft,
+      swapTicks: this.swapTicks,
       passed: this.passed,
       kills: this.kills,
       flights: this.flights.map((f) => ({ ...f })),

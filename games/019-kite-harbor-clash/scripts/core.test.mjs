@@ -233,3 +233,74 @@ test('repeated knots double the raid outside bonus stages and reset on restart',
     assert.equal(new GameSimulation(level).badDrops, 0)
   }
 })
+
+test('opening crown really triples once, then a quick return earns a second one', () => {
+  for (const level of [1, 2]) {
+    for (const offset of [-1, 0, 1]) {
+      const g = new GameSimulation(level)
+      assert(g.move(g.wind))
+      const lead = g.flights.find((f) => f.whale)
+      assert.equal(lead.count, 22)
+      advance(g, 23)
+      assert.equal(lead.gate, 3)
+      assert.equal(lead.count, 66)
+      assert.equal(g.effects.filter((e) => e.kind === 'whale').length, 1)
+      while (!g.crossed && g.ticks < 400) advance(g, 1)
+      assert.equal(g.crownLeft, g.crownWindow)
+      advance(g, g.crownWindow + offset)
+      assert(g.move(g.wind))
+      assert.equal(g.swapTicks, g.crownWindow + offset)
+      assert.equal(g.whales, offset < 0 ? 2 : 1)
+      assert.equal(g.crownLeft, 0)
+      advance(g, 1000)
+      assert.equal(g.status, 'won')
+      assert.equal(g.stars, 3)
+      if (level === 2) {
+        assert(g.gusts > 0)
+        assert.equal(g.rescued, offset < 0 ? 16 : 0)
+      }
+    }
+  }
+  const g = new GameSimulation(1)
+  g.move(1)
+  advance(g, 10)
+  g.move(0)
+  advance(g, 10)
+  g.move(1)
+  assert.equal(g.whales, 1)
+  assert.equal(g.flights.filter((f) => f.whale).length, 1)
+  assert.equal(new GameSimulation(3).crownWindow, 0)
+})
+
+test('last hit cannot swallow victory or leave a vibration pending after blur', async (t) => {
+  const { HapticsController } = await import('../src/audio/haptics.ts')
+  let now = 1000
+  t.mock.method(performance, 'now', () => now)
+  for (const action of ['foreground', 'blur', 'off']) {
+    const h = new HapticsController()
+    h.trigger('hit')
+    now += 16
+    h.trigger('win')
+    h.flushVictory()
+    assert.deepEqual(
+      h.getLog().map((e) => e.kind),
+      ['hit'],
+    )
+    if (action === 'blur') {
+      h.setAutoMuted(true)
+      h.setAutoMuted(false)
+    }
+    if (action === 'off') {
+      h.setEnabled(false)
+      h.setEnabled(true)
+    }
+    now += 50
+    h.flushVictory()
+    now += 1000
+    h.flushVictory()
+    assert.deepEqual(
+      h.getLog().map((e) => e.kind),
+      action === 'foreground' ? ['hit', 'win'] : ['hit'],
+    )
+  }
+})

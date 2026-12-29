@@ -1,0 +1,685 @@
+{
+  "version": "3.1.1",
+  "script": "index-BG-WhD8I.js",
+  "sha256": "a32a5d1fbc8d41f1a4d65581b4e3ce4f3bb6180e90b55198d10f03cf2ed3f3aa",
+  "coverSha256": "2737644936e574d1eaef92aeac6fef0c0ed8e17a1f2e0f048bb5d3fa1b25a285",
+  "capture": "Uncut Playwright recordVideo. Browser capture timestamps sampled on a cumulative 25 FPS grid to avoid per-frame rounding drift. Compare videoMs with sampledUntilMs.",
+  "timing": "NavigationStart (ms), no pre-roll removed. First interactive = first observed frame with an exposed pin. Input = trusted press of the first successful drag. Drop = first observed move. Hit = visible x3 lane burst under 200 ms old, flash > 0.25, >=20 particles on screen, audio peak > 0.05. Subjective impact reviewed separately.",
+  "buckets": "Index i covers [i,i+1) seconds. eventsPerSecond counts newly rendered impact events, not audio layers. audioPeakPerSecond is the highest analyser peak sampled by rAF. Last bucket may be partial. Playwright WebM is silent.",
+  "desktop": {
+    "file": "first_15s_desktop.webm",
+    "width": 1280,
+    "height": 720,
+    "sha256": "50177b8b58ace98a96ecb8b26c6685da12693be865518fec9121d2dbeff45c46",
+    "videoMs": 18400,
+    "eventsPerSecond": [
+      0,
+      0,
+      2,
+      10,
+      8,
+      2,
+      2,
+      3,
+      3,
+      3,
+      6,
+      4,
+      6,
+      3,
+      0,
+      0,
+      0,
+      6,
+      4
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.14996,
+      0.5542,
+      0.62618,
+      0.74928,
+      0.7026,
+      0.48066,
+      0.63485,
+      0.65326,
+      0.58621,
+      0.67554,
+      0.67039,
+      0.6534,
+      0.75194,
+      0,
+      0,
+      0.13745,
+      0.6452,
+      0.62108
+    ],
+    "inputs": [
+      {
+        "ms": 1851,
+        "type": "mouse",
+        "target": "game",
+        "x": 389,
+        "y": 625
+      },
+      {
+        "ms": 6797,
+        "type": "mouse",
+        "target": "game",
+        "x": 899,
+        "y": 625
+      },
+      {
+        "ms": 15265,
+        "type": "mouse",
+        "target": "next",
+        "x": 730,
+        "y": 562
+      },
+      {
+        "ms": 16521,
+        "type": "mouse",
+        "target": "game",
+        "x": 899,
+        "y": 625
+      }
+    ],
+    "milestones": [
+      {
+        "ms": 264,
+        "stage": 1,
+        "event": "loaded"
+      },
+      {
+        "ms": 2628,
+        "stage": 1,
+        "event": "snap",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 3029,
+        "stage": 1,
+        "event": "gate",
+        "lane": 1,
+        "count": 12
+      },
+      {
+        "ms": 3029,
+        "stage": 1,
+        "event": "whale",
+        "lane": 1,
+        "count": 66
+      },
+      {
+        "ms": 4946,
+        "stage": 1,
+        "event": "break",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 7350,
+        "stage": 1,
+        "event": "snap",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 13431,
+        "stage": 1,
+        "event": "break",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 13431,
+        "stage": 1,
+        "event": "win",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 15447,
+        "stage": 2,
+        "event": "loaded"
+      },
+      {
+        "ms": 17269,
+        "stage": 2,
+        "event": "snap",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 17683,
+        "stage": 2,
+        "event": "gate",
+        "lane": 0,
+        "count": 12
+      },
+      {
+        "ms": 17683,
+        "stage": 2,
+        "event": "whale",
+        "lane": 0,
+        "count": 66
+      }
+    ],
+    "results": [
+      {
+        "stage": 1,
+        "ms": 13779,
+        "stars": 3,
+        "bestCombo": 10,
+        "kills": 54,
+        "score": 2069,
+        "summary": "Stage Clear!\nSave card\n\n2069 pts · 54 birds · +984 speed\n\nSwap 2.42s · Release under 2s for twins!\n\nRetry\nNext Stage",
+        "card": "UNTOUCHED, stage 1, 10.78 seconds, 2 moves, 10 combo, 2.42s SWAP",
+        "swapTicks": 145,
+        "whales": 1,
+        "rescued": 0
+      }
+    ],
+    "timeToInteractiveMs": 264,
+    "firstDragMs": 1990,
+    "timeToFirstInputMs": 1851,
+    "firstValidDropMs": 2628,
+    "timeToFirstDopamineHitMs": 3029,
+    "hit": {
+      "gateFlash": 0.802,
+      "particles": 110,
+      "peak": 0.6175,
+      "combatMs": 383
+    },
+    "sampledUntilMs": 18417,
+    "grid": {
+      "file": "open_beta_10s_desktop.jpg",
+      "sha256": "100d0e9d27421c9463b62111caa37fe9b962e29ebec0931d777d45ce2f8f22ac"
+    }
+  },
+  "mobile": {
+    "file": "first_15s_mobile.webm",
+    "width": 390,
+    "height": 844,
+    "sha256": "2d258689af38682e8956546669c3c645e0f9a9cb90f3ddf3b83f81ab726e7ca2",
+    "videoMs": 18360,
+    "eventsPerSecond": [
+      0,
+      0,
+      1,
+      11,
+      8,
+      2,
+      5,
+      3,
+      5,
+      6,
+      3,
+      0,
+      0,
+      1,
+      9,
+      7,
+      9,
+      4,
+      0
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.22275,
+      0.57273,
+      0.66113,
+      0.76402,
+      0.70634,
+      0.6661,
+      0.53868,
+      0.69908,
+      0.67146,
+      0.74814,
+      0,
+      0,
+      0.57203,
+      0.62912,
+      0.62562,
+      0.70288,
+      0.74002,
+      0
+    ],
+    "inputs": [
+      {
+        "ms": 1853,
+        "type": "touch",
+        "target": "game",
+        "x": 60,
+        "y": 739
+      },
+      {
+        "ms": 5534,
+        "type": "touch",
+        "target": "game",
+        "x": 338,
+        "y": 739
+      },
+      {
+        "ms": 11971,
+        "type": "touch",
+        "target": "next",
+        "x": 277,
+        "y": 607
+      },
+      {
+        "ms": 13156,
+        "type": "touch",
+        "target": "game",
+        "x": 338,
+        "y": 739
+      }
+    ],
+    "milestones": [
+      {
+        "ms": 183,
+        "stage": 1,
+        "event": "loaded"
+      },
+      {
+        "ms": 2651,
+        "stage": 1,
+        "event": "snap",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 3046,
+        "stage": 1,
+        "event": "gate",
+        "lane": 1,
+        "count": 12
+      },
+      {
+        "ms": 3046,
+        "stage": 1,
+        "event": "whale",
+        "lane": 1,
+        "count": 66
+      },
+      {
+        "ms": 4959,
+        "stage": 1,
+        "event": "break",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 6288,
+        "stage": 1,
+        "event": "snap",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 6671,
+        "stage": 1,
+        "event": "whale",
+        "lane": 0,
+        "count": 66
+      },
+      {
+        "ms": 10171,
+        "stage": 1,
+        "event": "break",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 10171,
+        "stage": 1,
+        "event": "win",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 12078,
+        "stage": 2,
+        "event": "loaded"
+      },
+      {
+        "ms": 13904,
+        "stage": 2,
+        "event": "snap",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 14308,
+        "stage": 2,
+        "event": "gate",
+        "lane": 0,
+        "count": 12
+      },
+      {
+        "ms": 14308,
+        "stage": 2,
+        "event": "whale",
+        "lane": 0,
+        "count": 66
+      },
+      {
+        "ms": 17038,
+        "stage": 2,
+        "event": "break",
+        "lane": 0,
+        "count": 1
+      }
+    ],
+    "results": [
+      {
+        "stage": 1,
+        "ms": 10518,
+        "stars": 3,
+        "bestCombo": 8,
+        "kills": 42,
+        "score": 2134,
+        "summary": "Stage Clear!\nSave card\n\n2134 pts · 42 birds · +1049 speed\n\nSwap 1.33s · Next swap under 1.6s!\n\nRetry\nNext Stage",
+        "card": "TWIN WHALES, stage 1, 7.52 seconds, 2 moves, 8 combo, 1.33s SWAP",
+        "swapTicks": 80,
+        "whales": 2,
+        "rescued": 0
+      }
+    ],
+    "timeToInteractiveMs": 183,
+    "firstDragMs": 2054,
+    "timeToFirstInputMs": 1853,
+    "firstValidDropMs": 2651,
+    "timeToFirstDopamineHitMs": 3046,
+    "hit": {
+      "gateFlash": 0.802,
+      "particles": 110,
+      "peak": 0.5633,
+      "combatMs": 383
+    },
+    "sampledUntilMs": 18400,
+    "grid": {
+      "file": "open_beta_10s_mobile.jpg",
+      "sha256": "aac4576610c3a118e2a1701b2e858c7c43b8a92a3db163050599f6e87a65a52b"
+    }
+  },
+  "climax": {
+    "file": "full_round_climax.webm",
+    "width": 390,
+    "height": 844,
+    "sha256": "e243276c0f7b3cd018c8e96cbc0d349e86276ff95200a49d8dacc2c8c163f1e1",
+    "videoMs": 26800,
+    "eventsPerSecond": [
+      0,
+      0,
+      2,
+      10,
+      8,
+      2,
+      5,
+      4,
+      5,
+      5,
+      3,
+      0,
+      0,
+      0,
+      1,
+      11,
+      6,
+      11,
+      1,
+      4,
+      5,
+      6,
+      8,
+      0,
+      0,
+      0,
+      0
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.14337,
+      0.46032,
+      0.65887,
+      0.76552,
+      0.6531,
+      0.65204,
+      0.59895,
+      0.69377,
+      0.67491,
+      0.75984,
+      0,
+      0,
+      0,
+      0.57716,
+      0.65203,
+      0.58186,
+      0.73403,
+      0.56941,
+      0.65002,
+      0.65443,
+      0.66247,
+      0.74848,
+      0.16931,
+      0,
+      0,
+      0
+    ],
+    "inputs": [
+      {
+        "ms": 1821,
+        "type": "touch",
+        "target": "game",
+        "x": 60,
+        "y": 739
+      },
+      {
+        "ms": 5469,
+        "type": "touch",
+        "target": "game",
+        "x": 338,
+        "y": 739
+      },
+      {
+        "ms": 12790,
+        "type": "touch",
+        "target": "next",
+        "x": 277,
+        "y": 607
+      },
+      {
+        "ms": 14003,
+        "type": "touch",
+        "target": "game",
+        "x": 338,
+        "y": 739
+      },
+      {
+        "ms": 18453,
+        "type": "touch",
+        "target": "game",
+        "x": 60,
+        "y": 739
+      },
+      {
+        "ms": 25356,
+        "type": "touch",
+        "target": "next",
+        "x": 277,
+        "y": 607
+      }
+    ],
+    "milestones": [
+      {
+        "ms": 158,
+        "stage": 1,
+        "event": "loaded"
+      },
+      {
+        "ms": 2627,
+        "stage": 1,
+        "event": "snap",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 3012,
+        "stage": 1,
+        "event": "gate",
+        "lane": 1,
+        "count": 12
+      },
+      {
+        "ms": 3012,
+        "stage": 1,
+        "event": "whale",
+        "lane": 1,
+        "count": 66
+      },
+      {
+        "ms": 4945,
+        "stage": 1,
+        "event": "break",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 6222,
+        "stage": 1,
+        "event": "snap",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 6606,
+        "stage": 1,
+        "event": "whale",
+        "lane": 0,
+        "count": 66
+      },
+      {
+        "ms": 10106,
+        "stage": 1,
+        "event": "break",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 10106,
+        "stage": 1,
+        "event": "win",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 12904,
+        "stage": 2,
+        "event": "loaded"
+      },
+      {
+        "ms": 14739,
+        "stage": 2,
+        "event": "snap",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 15125,
+        "stage": 2,
+        "event": "gate",
+        "lane": 0,
+        "count": 12
+      },
+      {
+        "ms": 15125,
+        "stage": 2,
+        "event": "whale",
+        "lane": 0,
+        "count": 66
+      },
+      {
+        "ms": 17872,
+        "stage": 2,
+        "event": "break",
+        "lane": 0,
+        "count": 1
+      },
+      {
+        "ms": 19206,
+        "stage": 2,
+        "event": "snap",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 19588,
+        "stage": 2,
+        "event": "whale",
+        "lane": 1,
+        "count": 66
+      },
+      {
+        "ms": 22705,
+        "stage": 2,
+        "event": "break",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 22705,
+        "stage": 2,
+        "event": "win",
+        "lane": 1,
+        "count": 1
+      },
+      {
+        "ms": 25461,
+        "stage": 3,
+        "event": "loaded"
+      }
+    ],
+    "results": [
+      {
+        "stage": 1,
+        "ms": 10452,
+        "stars": 3,
+        "bestCombo": 8,
+        "kills": 42,
+        "score": 2135,
+        "summary": "Stage Clear!\nSave card\n\n2135 pts · 42 birds · +1050 speed\n\nSwap 1.28s · Next swap under 1.6s!\n\nRetry\nNext Stage",
+        "card": "TWIN WHALES, stage 1, 7.47 seconds, 2 moves, 8 combo, 1.28s SWAP",
+        "swapTicks": 77,
+        "whales": 2,
+        "rescued": 0
+      },
+      {
+        "stage": 2,
+        "ms": 23048,
+        "stars": 3,
+        "bestCombo": 11,
+        "kills": 58,
+        "score": 2319,
+        "summary": "Stage Clear!\nSave card\n\n2319 pts · 58 birds · +1041 speed\n\nSwap 1.33s · +16 extra! Three towers next!\n\nRetry\nNext Stage",
+        "card": "TRIPLE GUST, stage 2, 7.95 seconds, 2 moves, 11 combo, 1.33s SWAP",
+        "swapTicks": 80,
+        "whales": 2,
+        "rescued": 16
+      }
+    ],
+    "timeToInteractiveMs": 158,
+    "firstDragMs": 2022,
+    "timeToFirstInputMs": 1821,
+    "firstValidDropMs": 2627,
+    "timeToFirstDopamineHitMs": 3012,
+    "hit": {
+      "gateFlash": 0.8,
+      "particles": 110,
+      "peak": 0.5416,
+      "combatMs": 383
+    },
+    "sampledUntilMs": 26867
+  }
+}

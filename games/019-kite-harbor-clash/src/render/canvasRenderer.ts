@@ -25,10 +25,10 @@ import {
 import { gate, header, knot, rope } from './props'
 import { paintHarbor } from './harbor'
 import { Impact, flashWhite } from './impact'
+import { crownSchool, triple } from './crown'
 import { Spotlight, pulse } from './guide'
 
 const ease = (p: number) => p * p * (3 - 2 * p)
-const partColors = ['#ff3859', '#fcea64', '#ff9043', '#45dbff', '#fff', '#496aff']
 const point = (x: number, y: number) => ({ x, y })
 
 export class CanvasRenderer {
@@ -376,6 +376,10 @@ export class CanvasRenderer {
       const p = f.p
       const x = this.laneX(f.lane, p),
         y = this.laneY(p)
+      if (f.whale && g.crownWindow) {
+        crownSchool(c, this.w, this.h, s, t, f.lane, x, y, p, this.impact.contact(f.lane, p), 0)
+        continue
+      }
       const tilt = Math.atan2(this.laneX(f.lane, p + 0.006) - x, this.h * 0.006 * 0.472)
       const old = f.route !== g.wind && !f.red && g.started
       const contact = this.impact.contact(f.lane, p)
@@ -443,7 +447,10 @@ export class CanvasRenderer {
       const spring = this.gateFlash[i] * Math.sin((1 - this.gateFlash[i]) * 13)
       const sx = 364 * scale * (1 + spring * 0.069 + flash * 0.05)
       const sy = 364 * scale * (1 - spring * 0.12 + flash * 0.17)
+      const primed = g.crownWindow && g.crossed && value === 3
+      if (primed) c.globalAlpha = 0.72
       c.drawImage(arch, x - sx / 2, y - sy / 2, sx, sy)
+      if (primed) c.globalAlpha = 1
       if (flash) {
         at(c, x, y, scale)
         c.globalAlpha = flash
@@ -482,6 +489,30 @@ export class CanvasRenderer {
       }
     }
   }
+  // Trace the confirmed drop from the socket to the multiplier in the
+  // same 23 ticks it takes the front of the school to reach the arch.
+  private sparkLine() {
+    const { game: g, c, s } = this
+    const p = g.flights.find((f) => f.whale && f.count)?.p
+    if (p === undefined || p > 0.445) return
+    const u = clamp((p - 0.26) / 0.12)
+    const pin = this.slot(g.wind)
+    const gateX = this.laneX(g.wind, GATE)
+    const curve = (t: number) => point(mix(pin.x, gateX, t), mix(pin.y - 26 * this.ps, this.laneY(GATE), t))
+    const a = curve(Math.max(0, u - 0.68)),
+      b = curve(u)
+    const beam = new Path2D()
+    beam.moveTo(a.x, a.y)
+    beam.lineTo(b.x, b.y)
+    c.save()
+    c.globalAlpha = clamp((0.445 - p) * 17)
+    paint(c, beam, undefined, '#ff970a88', 22 * s)
+    paint(c, beam, undefined, '#ffef37', 13 * s)
+    paint(c, beam, undefined, '#fff', 6 * s)
+    glow(c, b.x, b.y, 87 * s, '#ffed2e')
+    sparkle(c, b.x, b.y, 44 * s)
+    c.restore()
+  }
   private boardArt() {
     const { game: g, c, h, w, ps: s, now: t } = this
     const hover = this.drag ? this.pick(this.drag.x, this.drag.y, true) : -1
@@ -490,7 +521,7 @@ export class CanvasRenderer {
       gold = this.slot(g.route)
     const dest = this.drag
       ? hover >= 0 && hover !== g.lane
-        ? point(mix(this.drag.x, this.slot(hover).x, 0.8), mix(this.drag.y, blue.y, 0.85))
+        ? point(mix(this.drag.x, this.slot(hover).x, 0.8), mix(this.drag.y, blue.y, 0.9) - 48 * s)
         : point(this.drag.x, this.drag.y - 23 * s)
       : this.back && this.retreat
         ? point(mix(blue.x, this.retreat.x, this.back), mix(blue.y, this.retreat.y, this.back))
@@ -507,7 +538,7 @@ export class CanvasRenderer {
         oval(c, 0, 0, 50 + Math.sin(t * 5) * 6, 31 + Math.sin(t * 5) * 4, undefined, '#fff49b', 4)
         sparkle(c, 31, -17, 9 + Math.cos(t * 6) * 5)
       }
-      if (lane !== -1 && !g.hp[lane] && lane !== g.lane) path(c, 'M-11 0L-4 7L11 -8', undefined, '#9cebbe', 6)
+      if (lane !== -1 && !g.hp[lane] && lane !== g.lane) path(c, 'M-13 0H13', undefined, '#cfa272', 6)
       c.restore()
     })
     const n = g.hp.length
@@ -544,7 +575,7 @@ export class CanvasRenderer {
       const v = ((a.x - top.x) * dy - (a.y - top.y) * dx) / z
       if (u > 0 && u < 1 && v > 0 && v < 1) knot(c, top.x + u * dx, top.y + u * dy, s, t)
     }
-    if (g.crossed && !showGuide) {
+    if (g.crossed && !showGuide && hover !== g.route) {
       const start = point(dest.x, dest.y - 36 * s)
       const bend = point((start.x + gold.x) * 0.5, h * 0.83)
       const route = new Path2D()
@@ -570,6 +601,23 @@ export class CanvasRenderer {
           : 1 + this.dropped * 0.19 * Math.sin(this.dropped * 8))
     glow(c, dest.x, dest.y - scale * 39, 67 * scale, '#c5faff', 0.88)
     c.drawImage(this.posts[0], dest.x - 70 * scale, dest.y - 90 * scale, 140 * scale, 122 * scale)
+    if (this.drag && hover === g.route && g.crossed) {
+      at(c, gold.x, gold.y, s)
+      oval(c, 0, 0, 50, 24, undefined, '#fffddd', 6)
+      // An up arrow on the lifted pin, a tick only once it is seated.
+      at(c, 0, -149, 1 + 0.1 * pulse(t))
+      oval(c, 0, 0, 29, 29, '#ffaa12', '#fff', 4)
+      path(c, 'M-13 1L0 -13L13 1M0 -13V14', undefined, 'white', 7)
+      c.restore()
+      c.restore()
+    }
+    if (this.dropped && !this.drag) {
+      at(c, blue.x, blue.y - 101 * s, s * (1 + this.dropped * 0.18))
+      c.globalAlpha = clamp(this.dropped * 2)
+      oval(c, 0, 0, 24, 24, '#14ba78', '#fff', 4)
+      path(c, 'M-12 0L-4 8L13 -10', undefined, '#fff', 7)
+      c.restore()
+    }
     if (g.forecast >= 0) {
       at(c, gold.x, gold.y + 47 * s, s)
       box(c, -52, -17, 104, 34, 14, '#087c91', '#affff6', 3)
@@ -608,7 +656,15 @@ export class CanvasRenderer {
     const { c, game: g, w, h, s, ps, now: t, guide } = this
     if (!this.tutorial || g.status !== 'playing' || this.selected) return guide.clear()
     const reveal = (name: string, x: number, y: number, radius: number, aspect = 1) =>
-      guide.reveal(c, w, h, t, name, { x, y, r: radius * s, aspect }, g.started ? 0.29 : 0.47)
+      guide.reveal(
+        c,
+        w,
+        h,
+        t,
+        name,
+        { x, y, r: radius * s, aspect },
+        g.crownWindow ? 0.13 : g.started ? 0.29 : 0.47,
+      )
     const gate = (lane: number) =>
       reveal('gate', this.laneX(lane, GATE), this.laneY(GATE), g.moving ? 103 : 136, 0.69)
     const fleet = (i: number) => reveal('tower', this.xs[i], h * 0.34 - 88 * s, 116, 1.1)
@@ -617,8 +673,20 @@ export class CanvasRenderer {
       if (g.elapsedSec < 3.9 || g.turn > 0) return fleet(g.wind)
     }
     if (g.crossed) {
+      if (g.crownLeft > g.crownWindow - 20 && g.crownLeft > 0) return guide.clear()
       const local = g.forecast >= 0 ? (69 - g.remaining) / 60 : t
-      return guide.drag(c, w, h, local, ps, this.pin(), this.slot(g.route), g.forecast >= 0, !g.started)
+      return guide.drag(
+        c,
+        w,
+        h,
+        local,
+        ps,
+        this.pin(),
+        this.slot(g.route),
+        g.forecast >= 0,
+        !g.started,
+        !!g.crownLeft || (!g.started && !!g.crownWindow),
+      )
     }
     if (g.level > 1 && g.elapsedSec < 1.75) {
       switch (g.level) {
@@ -677,28 +745,8 @@ export class CanvasRenderer {
             : this.laneY(p)
       this.impact.paint(c, e, x, y, s, this.w, this.h)
     }
-    if (!g.started && !g.moving) {
-      const x = this.w * 0.5,
-        y = this.h * 0.449
-      at(c, x, y, s * (1 + Math.sin(t * 4) * 0.09), -0.08)
-      glow(c, 0, 0, 94, '#fff084')
-      for (let j = 0; j < 22; j++) {
-        const a = j * 2.4
-        const r = 65 + Math.cos(j * 17) * 26
-        at(c, r * Math.sin(a), r * Math.cos(a) + Math.sin(t * 2 + j) * 6, 1, a + t)
-        if (j % 3) box(c, -5, -8, 10, 16, 2, partColors[j % 6], '#67344288', 1)
-        else sparkle(c, 0, 0, 12, '#ffff98')
-        c.restore()
-      }
-      path(
-        c,
-        'M-64 -15L-33 -19L-36 -54L-9 -29L12 -51L16 -26L48 -42L36 -10L65 -6L35 9L46 32L17 23L5 49L-9 23L-52 38L-33 10L-66 14L-40 1Z',
-        '#fff789',
-        '#ff7d28',
-        4,
-      )
-      text(c, 'POP!', 0, -1, 42, '#fff', '#62263c', 6)
-      c.restore()
+    if (g.crownWindow && (!g.started || (g.crownLeft && g.crownLeft <= g.crownWindow - 20))) {
+      crownSchool(c, this.w, this.h, s, t, g.wind, 0, 0, 0, 0, g.crownLeft / 60)
     }
   }
   render(dt: number) {
@@ -729,10 +777,13 @@ export class CanvasRenderer {
     this.air()
     this.boardArt()
     this.effects()
+    if (g.crownWindow && g.whales) this.sparkLine()
     if (g.whales) this.air(true)
     this.drawGates()
     this.drawForts(true)
-    this.impact.labels(c, w, h, s, this.tutorial)
+    const crown = g.crownWindow ? g.flights.find((f) => f.whale && f.count) : undefined
+    this.impact.labels(c, w, h, s, this.tutorial, crown?.lane ?? -1)
+    if (crown) triple(c, w, h, s, crown.lane, crown.p)
     this.powers()
     c.restore()
     const total = (values: number[]) => values.reduce((a, b) => a + b)

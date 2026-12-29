@@ -2,7 +2,7 @@ import { at, clamp, hand, mix, oval, paint, path, sparkle, surface, TAU, type C,
 import type { GameSimulation } from '../core/simulation'
 
 const lessons = new Map([
-  [1, 'Drag blue to gold to untangle!'],
+  [1, 'Drag blue to gold. Free the whale!'],
   [2, 'Five boosts charge an automatic gust.'],
   [3, 'Drag to gold. Your gust clears raids!'],
   [4, 'HARD! Catch NEXT to block counters.'],
@@ -108,12 +108,25 @@ export class Spotlight {
     this.frame = { step, mask, focus, light: pulse(t), scale: 1 + pulse(t) * 0.1 }
   }
 
-  drag(c: C, w: number, h: number, t: number, s: number, pin: XY, gold: XY, next: boolean, intro: boolean) {
+  drag(
+    c: C,
+    w: number,
+    h: number,
+    t: number,
+    s: number,
+    pin: XY,
+    gold: XY,
+    next: boolean,
+    intro: boolean,
+    crown: boolean,
+  ) {
     const focus = { ...pin, r: 60 * s }
     const socket = { ...gold, r: 62 * s, aspect: 0.64 }
     const light = pulse(t)
     const mask = intro ? 0.59 : next ? 0.27 : 0.4
-    this.shade(c, w, h, mask, [focus, socket])
+    const spots: Spot[] = [focus, socket]
+    if (crown) spots.push({ x: w / 2, y: h * 0.439, r: Math.min(w * 0.33, h * 0.2), aspect: 0.82 })
+    this.shade(c, w, h, mask, spots)
     const dx = gold.x - pin.x
     const arc = 4 * s * Math.min(79, Math.abs(dx) / (4 * s))
     const a = new Path2D()

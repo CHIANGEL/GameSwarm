@@ -33,6 +33,7 @@ export class HapticsController {
   private heavyMs = 0
   private quietUntil = 0
   private priority = 0
+  private winPending = false
   private readonly log: HapticEvent[] = []
 
   setEnabled(enabled: boolean): void {
@@ -52,6 +53,7 @@ export class HapticsController {
   }
 
   private stop(): void {
+    this.winPending = false
     if (this.nextMs) vibrate(0)
     this.nextMs = this.heavyMs = this.quietUntil = 0
   }
@@ -64,14 +66,24 @@ export class HapticsController {
     this.log.length = 0
   }
 
+  // Flush only from the foreground game loop. No timer can fire over a
+  // paused game, after changing stages or on returning from another tab.
+  flushVictory(): void {
+    if (this.winPending) this.trigger('win')
+  }
+
   trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
     if (!this.enabled || this.autoMuted) return
     const { pattern: defaults, priority, gapMs } = feedback[kind]
     const now = typeof performance === 'undefined' ? Date.now() : performance.now()
     if (now < this.nextMs && priority <= this.priority) return
-    // Drop adjacent commands instead of delaying them. A collapse or result
-    // may cut the cooldown short, but never cut off the motor pattern itself.
-    if (now < (priority >= feedback.break.priority ? this.heavyMs : this.quietUntil)) return
+    // The last hit may occupy the motor when the final tower falls.
+    // Only a victory survives the protection window; no ordinary backlog.
+    if (now < (priority >= feedback.break.priority ? this.heavyMs : this.quietUntil)) {
+      if (kind === 'win') this.winPending = true
+      return
+    }
+    if (kind === 'win') this.winPending = false
 
     const pulse = (pattern ?? defaults).slice()
     const length = pulse.reduce((sum, ms) => sum + ms, 0)

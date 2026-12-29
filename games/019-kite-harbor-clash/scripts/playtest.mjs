@@ -68,6 +68,10 @@ try {
       page.evaluate(() => [window.__GAME_DEBUG__.getAudioLog(), window.__GAME_DEBUG__.getHapticsLog()])
     const metrics = () => page.evaluate(() => window.__GAME_DEBUG__.getTelemetry())
     const press = (id) => (touch ? page.locator('#' + id).tap() : page.locator('#' + id).click())
+    assert.equal(
+      await page.evaluate(() => window.__GAME_DEBUG__.version),
+      JSON.parse(await readFile('package.json', 'utf8')).version,
+    )
     const cdp = await context.newCDPSession(page)
     const demo = await page.evaluate(async () => {
       const frames = []
@@ -133,6 +137,19 @@ try {
     await page.locator('#next').waitFor()
     const victory = await state()
     assert.equal(victory.status, 'won')
+    assert.equal(victory.whales, 2)
+    assert.equal(victory.moves, 2)
+    const description = await page.locator('#trophy').getAttribute('aria-label')
+    assert(description.includes('TWIN WHALES') && description.includes(victory.elapsedSec.toFixed(2)))
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 5000 }),
+      press('save-card'),
+    ])
+    assert.equal(download.suggestedFilename(), 'Kite-Harbor-Clash-1-' + victory.ticks + '.png')
+    const png = await readFile(await download.path())
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 540])
+    assert.deepEqual(await state(), victory)
     const [sounds, pulses] = await feedback()
     assert(sounds.some((e) => e.sound === 'win') && sounds.every((e) => e.gain <= 0.85 && !e.muted))
     assert(pulses.some((e) => e.kind === 'win'))

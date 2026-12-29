@@ -1,10 +1,13 @@
 import './style.css'
+import { cacheRuleIcon } from './render/rules'
+import { version } from '../package.json'
+import { drawTrophy } from './render/trophy'
 import { openMap, chapters } from './map'
 import { save, recordWin, type Progress } from './progress'
 import lilita from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url'
 import nunito from '@fontsource/nunito/files/nunito-latin-900-normal.woff2?url'
 
-import { GameSimulation, LEVELS } from './core/simulation'
+import { GameSimulation, LEVELS, HZ } from './core/simulation'
 import { attachDebugBridge } from './debug/debugBridge'
 import { hasLesson, lesson } from './render/guide'
 import { CanvasRenderer } from './render/canvasRenderer'
@@ -36,6 +39,10 @@ async function start() {
   let atlas: HTMLDialogElement | undefined
   const view = new CanvasRenderer(canvas, game)
   void Promise.all([loadFace('Lilita', lilita, '400'), loadFace('Nunito', nunito, '900')])
+    .then(() => {
+      for (const icon of Array.from(document.querySelectorAll<SVGSVGElement>('#rules svg')))
+        void cacheRuleIcon(icon).catch(() => {})
+    })
     .finally(() => view.invalidateLabels())
     .catch(() => {})
   let hidden = document.hidden,
@@ -129,15 +136,22 @@ async function start() {
         // The thumb can cover the slot label during a drag.
         const target = laneName(g.forecast)
         label = 'NEXT · ' + target + ' slot! ' + (g.counterRisk ? 'Block the counter.' : 'Catch ×3 now!')
-      } else if (hintTime > 0) label = previousHint
+      } else if (view.drag && view.pick(view.drag.x, view.drag.y, true) === g.route && g.crossed)
+        label = 'Release to launch!'
+      else if (hintTime > 0) label = previousHint
       else if (!g.started) label = tutorial ? lesson(g) : g.moving ? 'Drag blue to gold. Watch for NEXT!' : ''
+      else if (g.crownLeft)
+        label =
+          g.level === 2 ? 'Drag back fast for a triple gust!' : 'Tower down! Drag back for another whale!'
       else if (g.crossed && !g.hp[g.lane]) label = 'Tower down! Drag blue to gold.'
       else if (g.crossed) label = 'Untangle! Drag blue to gold.'
       else if (g.hurry) label = g.forecast >= 0 ? 'Caught it! Here comes ×3!' : 'Get ready for NEXT!'
       else if (tutorial) {
         if (g.level === 1) {
-          if (g.turn) label = 'One tower left. Keep the line clear!'
-          else if (g.elapsedSec < 1.9) label = 'Untangled! Watch your fish triple.'
+          if (g.turn)
+            label =
+              g.whales === 2 ? 'Twin whales! Sink the last tower!' : 'One tower left. Keep the line clear!'
+          else if (g.elapsedSec < 1.9) label = 'Watch the whale triple!'
           else label = 'Sink red towers. Protect blue HP!'
         } else if (g.level === 2) {
           label = g.gustReady
@@ -239,6 +253,10 @@ async function start() {
         case 'gust':
           if (pulse !== 'break') pulse = 'charge'
           if (game.hurry || (tutorial && game.ticks < 105)) break
+          if (game.rescued && game.gusts === 1) {
+            toast('Triple gust! 24 fish total, 16 extra!', 1.85)
+            break
+          }
           toast(e.n ? 'Gust! ' + e.n + ' birds swept away!' : 'Gust! Eight bonus fish!', 0.95)
           break
         case 'snap':
@@ -305,6 +323,33 @@ async function start() {
   function laneName(i: number) {
     return i === 0 ? 'Left' : i === game.hp.length - 1 ? 'Right' : 'Center'
   }
+  const trophy = byId<HTMLCanvasElement>('trophy')
+  const card = byId<HTMLButtonElement>('save-card')
+  card.onclick = () => {
+    const link = document.createElement('a')
+    link.download = 'Kite-Harbor-Clash-' + game.level + '-' + game.ticks + '.png'
+    link.href = trophy.toDataURL('image/png')
+    link.click()
+  }
+  function challenge() {
+    if (!game.crownWindow)
+      return (
+        game.earlyMoves +
+        (game.earlyMoves === 1 ? ' early swap  ·  ' : ' early swaps  ·  ') +
+        game.whales +
+        (game.whales === 1 ? ' whale' : ' whales')
+      )
+    if (game.whales !== 2) {
+      const last = game.swapTicks < 0 ? '' : 'Swap ' + (game.swapTicks / HZ).toFixed(2) + 's  ·  '
+      return last + 'Release under ' + game.crownWindow / HZ + 's for twins!'
+    }
+    return (
+      'Swap ' +
+      (game.swapTicks / HZ).toFixed(2) +
+      's  ·  ' +
+      (game.level === 1 ? 'Next swap under 1.6s!' : '+16 extra! Three towers next!')
+    )
+  }
   function showOutcome() {
     const won = game.status === 'won',
       lastStage = game.level === LEVELS
@@ -329,12 +374,12 @@ async function start() {
       : ''
     byId('stars').setAttribute('aria-label', game.stars + ' of 3 stars')
     byId('stats').textContent = won
-      ? game.score + ' pts  ·  ' + game.kills + ' birds  ·  ' + game.elapsedSec.toFixed(1) + 's'
+      ? game.score + ' pts  ·  ' + game.kills + ' birds  ·  +' + game.speedBonus + ' speed'
       : lossName + ' lane cost ' + game.leaks[lossLane] + ' HP.'
     const need = Math.ceil(game.maxHull * (game.stars === 1 ? 0.32 : 0.68))
     byId('goal').textContent = won
       ? game.stars === 3
-        ? 'Three stars! ' + game.hull + ' HP' + (game.speedBonus ? ' · +' + game.speedBonus + ' speed' : '')
+        ? challenge()
         : game.stars === 2 && game.counters > 1 && game.hull >= need
           ? game.counters + ' counters! Allow at most one for 3 stars.'
           : game.hull + ' HP left. Keep ' + need + ' for ' + (game.stars + 1) + ' stars.'
@@ -347,6 +392,8 @@ async function start() {
             : game.gustReady
               ? 'Untangle to release the automatic gust.'
               : 'Switch to gold as soon as a tower falls.'
+    card.hidden = !won
+    if (won) drawTrophy(trophy, game)
     byId('again').hidden = !won
     byId('next').textContent = suspended
       ? 'Back to Stage ' + suspended.game.level
@@ -385,7 +432,6 @@ async function start() {
   }
   byId('help').onclick = () => {
     audio.unlock()
-    byId('replay').textContent = game.level > 1 ? 'Replay Tutorial & Return' : 'Replay Tutorial'
     book.showModal()
     sync()
   }
@@ -545,7 +591,7 @@ async function start() {
     }
   }
   attachDebugBridge({
-    version: '3.0.1',
+    version,
     save: {
       meta: () => save.meta(),
       get: () => save.get(),
@@ -604,6 +650,7 @@ async function start() {
       hint()
       view.render(dt)
       audio.sample()
+      haptics.flushVictory()
       if (endDelay > 0 && (endDelay -= dt) <= 0) showOutcome()
     }
     requestAnimationFrame(frame)

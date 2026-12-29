@@ -2,8 +2,8 @@
 // wind duration (tenths), repeating lane order, flanking raid size.
 export type Mission = readonly [number[], number, number, number, number, string, number]
 export const missions: Mission[] = [
-  [[140, 65], 65, 3, 68, 0, '10', 0],
-  [[90, 132], 62, 4, 66, 0, '01', 0],
+  [[100, 65], 65, 3, 68, 0, '10', 0],
+  [[90, 116], 62, 4, 66, 0, '01', 0],
   [[68, 82, 74], 20, 4, 64, 45, '201', 16],
   [[85, 92, 76], 21, 5, 62, 49, '0212', 18],
   [[96, 84, 95], 38, 5, 63, 58, '210', 14],
