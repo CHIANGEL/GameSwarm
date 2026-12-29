@@ -1,5 +1,5 @@
 import { drawAlchemyLabel } from './primitives';
-import { ALCHEMY_PALETTE, CAFE, type AlchemyPalette, type ThemeColorKey } from './theme';
+import { ALCHEMY_PALETTE, CAFE, MAX_VOXELS, THEME_COLORS, type AlchemyPalette, type ThemeColorKey } from './theme';
 
 export const MAX_PARTICLES = 400;
 export const MAX_BEAMS = 24;
@@ -8,9 +8,8 @@ export const MAX_POPUPS = 32;
 const TAU = Math.PI * 2;
 const BEAM_SECONDS = 0.19;
 const POPUP_SECONDS = 0.84;
-const COLORS: readonly ThemeColorKey[] = ['red', 'green', 'blue', 'amber', 'purple'];
 // Even a whole level's payload fits. Never build a string in a burst.
-const AMMO_LABELS = Array.from({ length: 233 }, (_, n) => '+' + n);
+const AMMO_LABELS = Array.from({ length: MAX_VOXELS + 1 }, (_, n) => '+' + n);
 const ICE: AlchemyPalette = {
   ...ALCHEMY_PALETTE.blue, main: '#BEEFFF', light: '#F5FFFF', dark: '#66BCE5', deep: '#377EA7',
 };
@@ -57,6 +56,7 @@ class Beam extends Effect {
 class Popup extends Effect {
   text = '';
   tilt = 0;
+  besideDock = false;
   ammo = 0;
   slotX = 0;
   slotY = 0;
@@ -120,7 +120,8 @@ export class VfxPool {
     }
   }
 
-  emitCannonMerge(x: number, y: number, color: ThemeColorKey, addedAmmo: number): void {
+  emitCannonMerge(x: number, y: number, color: ThemeColorKey, addedAmmo: number,
+                  label: { x: number; y: number; besideDock: boolean }): void {
     const fruit = ALCHEMY_PALETTE[color];
     // Match the cannon origin, since portrait moves the label above NEXT.
     let popup: Popup | undefined;
@@ -137,7 +138,9 @@ export class VfxPool {
       popup.text = AMMO_LABELS[popup.ammo];
       popup.age = 0;
     } else {
-      popup = this.emitPopup(x, y - 43, AMMO_LABELS[addedAmmo], color);
+      popup = this.emitPopup(label.x, label.y, AMMO_LABELS[addedAmmo], color);
+      popup.besideDock = label.besideDock;
+      if (label.besideDock) popup.life = 0.75;
       popup.ammo = addedAmmo;
       popup.slotX = x;
       popup.slotY = y;
@@ -195,7 +198,7 @@ export class VfxPool {
       const angle = side * (Math.random() * 1.1 - 0.19);
       const power = 0.38 + Math.random() * 0.76;
       const p = this.spawn(i % 5 === 0 ? 'star' : 'confetti', cx + side * width * 0.31, cy + height * 0.15,
-        ALCHEMY_PALETTE[COLORS[i % COLORS.length]], 1.05 + Math.random() * 0.85);
+        ALCHEMY_PALETTE[THEME_COLORS[i % THEME_COLORS.length]], 1.05 + Math.random() * 0.85);
       p.age = -(i % 3) * 0.085;
       p.vx = Math.sin(angle) * power * width * 0.87;
       p.vy = -(Math.cos(angle) * power + 0.23) * height;
@@ -218,6 +221,7 @@ export class VfxPool {
     const popup = this.popups[this.nextPopup];
     this.nextPopup = (this.nextPopup + 1) % MAX_POPUPS;
     popup.start(x, y, ALCHEMY_PALETTE[colorKey], POPUP_SECONDS);
+    popup.besideDock = false;
     popup.ammo = 0;
     popup.text = text;
     popup.tilt = Math.random() * 0.25 - 0.125;
@@ -320,7 +324,7 @@ function bubble(ctx: Ctx, x: number, y: number, r: number, color: AlchemyPalette
   ctx.beginPath();
   ctx.arc(x, y, r * 0.72, 0.42, 1.36);
   ctx.lineWidth = r * 0.14;
-  ctx.strokeStyle = '#FFFFFFB8';
+  ctx.strokeStyle = color.rune === 'cocoa' ? '#FFCC80' : '#FFFFFFB8';
   ctx.stroke();
 }
 
@@ -338,6 +342,7 @@ function splash(ctx: Ctx, x: number, y: number, angle: number, r: number, color:
   ctx.strokeStyle = color.dark;
   ctx.lineWidth = 0.18;
   ctx.stroke();
+  if (color.rune === 'cocoa') dot(ctx, 0.32, -0.19, 0.54, color.light);
   dot(ctx, 0.37, -0.39, 0.26, '#FFF7EE');
   ctx.restore();
 }
@@ -473,7 +478,7 @@ function drawParticle(ctx: Ctx, p: Particle, alpha: number): void {
     const spark = p.kind === 'spark';
     const size = r * (spark ? Math.sin(t * Math.PI) * 1.5 : 1.3 + 0.35 * Math.sin(t * 14));
     ctx.rotate(angle * 0.25);
-    star(ctx, size, spark ? color.light : color.main);
+    star(ctx, size, color.rune === 'cocoa' ? '#FFB332' : spark ? color.light : color.main);
     star(ctx, size * 0.72, '#FFFFFF');
   } else {
     ctx.rotate(angle);
@@ -494,13 +499,21 @@ function drawPopup(ctx: Ctx, popup: Popup, alpha: number): void {
   const scale = 1 - 0.64 * Math.exp(-11 * t) * Math.cos(26 * t);
   ctx.save();
   ctx.globalAlpha = alpha * Math.min(1, (1 - t) * 2.5);
-  ctx.translate(popup.x, popup.y - 57 * (2 * t - t * t));
-  ctx.rotate(popup.tilt);
+  const drift = t * (2 - t);
+  if (popup.besideDock) ctx.translate(popup.x + 12 * drift, popup.y - 12 * drift);
+  else {
+    ctx.translate(popup.x, popup.y - 57 * drift);
+    ctx.rotate(popup.tilt);
+  }
   ctx.scale(scale, scale);
   const candy = ctx.createLinearGradient(0, -11, 0, 11);
   candy.addColorStop(0, '#FFFBE8');
-  candy.addColorStop(0.54, popup.color.light);
-  candy.addColorStop(1, popup.color.main);
-  drawAlchemyLabel(ctx, popup.text, 0, 0, 23, candy, CAFE.ink);
+  const cocoa = popup.color.rune === 'cocoa';
+  candy.addColorStop(0.54, cocoa ? '#FFD590' : popup.color.light);
+  candy.addColorStop(1, cocoa ? popup.color.light : popup.color.main);
+  // Grow multi-digit totals to the right, keeping the + fixed at peak scale.
+  const height = popup.besideDock ? 20 : 23;
+  const x = popup.besideDock ? (popup.text.length - 2) * height * 0.4 : 0;
+  drawAlchemyLabel(ctx, popup.text, x, 0, height, candy, cocoa ? popup.color.deep : CAFE.ink);
   ctx.restore();
 }

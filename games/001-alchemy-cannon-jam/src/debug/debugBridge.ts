@@ -1,3 +1,5 @@
+import type { SaveDebug } from '../../../../shared/save-sdk';
+import type { Progress } from '../main';
 import type { HapticsLogEntry } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
 import { slotForColor } from '../core/rules';
@@ -23,6 +25,7 @@ export interface GameTelemetry {
 }
 
 interface Diagnostics {
+  save: SaveDebug<Progress>;
   openRulesModal: () => void;
   closeRulesModal: () => void;
   getTutorialState: () => {

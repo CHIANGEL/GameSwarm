@@ -1,4 +1,4 @@
-export type AlchemyColor = 'red' | 'green' | 'blue' | 'amber' | 'purple';
+export type AlchemyColor = 'red' | 'green' | 'blue' | 'amber' | 'purple' | 'cocoa';
 export type GameStatus = 'playing' | 'won' | 'lost';
 export type GateSide = 'top' | 'bottom' | 'left' | 'right';
 export type AxisLock = 'horizontal' | 'vertical' | null;
@@ -103,12 +103,16 @@ export type SimEvent =
   | { type: 'level_won'; level: number; score: number }
   | { type: 'level_lost'; level: number };
 
-export interface LevelDef {
+interface ChapterInfo {
+  chapter: 1 | 2 | 3 | 4 | 5;
+  chapterName: string;
+  levelTag: 'normal' | 'hard' | 'relief' | 'boss';
+}
+
+export interface LevelDef extends ChapterInfo {
   level: number;
   name: string;
-  sculptureTheme: 'corgi' | 'cupcake' | 'sundae' | 'pineapple' | 'icecream' | 'penguin' | 'mushroom'
-    | 'cake' | 'teapot' | 'duck' | 'owl' | 'boba' | 'fox' | 'cactus' | 'train' | 'carousel'
-    | 'dino' | 'rocket' | 'castle' | 'luckycat';
+  sculptureTheme: typeof import('./sculptures3d').THEMES[number] | 'cake'; // Legacy v5 theme.
   bounds3d: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
   fireInterval: number;
   rows: number;
@@ -122,7 +126,8 @@ export interface LevelDef {
   tools: { undo: number; melt: number; hint: number };
 }
 
-export interface CoreState {
+export interface CoreState extends ChapterInfo {
+  failTip: string | null;
   level: number;
   maxLevels: number;
   levelName: string;

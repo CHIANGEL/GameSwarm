@@ -1,4 +1,4 @@
-import type { BoardBlock, BoardGate, CoreState, DrainPath, Position } from './types';
+import type { BoardBlock, BoardGate, CoreState, DrainPath, HintMove, Position } from './types';
 
 type Board = Pick<CoreState, 'rows' | 'cols' | 'blocks' | 'gates'>;
 export interface Step extends Position {
@@ -84,18 +84,9 @@ export function drainPath(board: Board, block: BoardBlock, gateId?: string): Dra
   return null;
 }
 
-export function drains(board: Board) {
-  const result = [];
-  for (const block of board.blocks) {
-    const path = drainPath(board, block);
-    if (path) result.push({ blockId: block.id, ...path });
-  }
-  return result;
-}
-
 /** Rank short nudges by the new exits they expose, then by room for neighboring pieces. */
 export function smartSlide(state: CoreState, block: BoardBlock): Position | null {
-  const open = new Set(drains(state).map(d => d.blockId));
+  const open = new Set(drainChoices(state).map(d => d.blockId));
   let best = -Infinity, target: Position | null = null;
   for (const step of reachable(state, block)) {
     if (step.distance < 1 || step.distance > 2) continue;
@@ -118,61 +109,226 @@ export function smartSlide(state: CoreState, block: BoardBlock): Position | null
   return target;
 }
 
-/** Removing a piece can only widen the other paths, melt ice or unlock a gate.
- * So if any drain order clears this placement without nudges, greedy removal
- * also does. Check the whole board to avoid filling the last escape two moves
- * down the line. Temporary rail occupancy is independent of this geometry. */
-export function canDrainBoard(board: Board): boolean {
-  const blocks = board.blocks.slice();
-  const test = { ...board, blocks };
-  let removed = 0;
-  while (blocks.length) {
-    const index = blocks.findIndex(b => {
-      if (b.iceCount > removed) return false;
-      const active = b.iceCount ? { ...b, iceCount: 0 } : b;
-      return reachable(test, active).some(p => matchingGate(test, active, p.r, p.c));
-    });
-    if (index < 0) return false;
-    if (blocks[index].hasKey) test.gates = test.gates.map(g => ({ ...g, locked: false }));
-    blocks.splice(index, 1);
-    removed++;
+/** Pack the at-most 8×8 board into two 32-bit halves, four rows each.
+ * A bit can mean an occupied cell or a legal top-left anchor. Precompute
+ * dimensions and gate anchors once, then reuse them across spawn candidates. */
+class Route {
+  lo = 0;
+  hi = 0;
+  anchor = 0;
+  boundsLo = 0;
+  boundsHi = 0;
+  exitLo = 0;
+  exitHi = 0;
+  lockedLo = 0;
+  lockedHi = 0;
+  validLo = 0;
+  validHi = 0;
+  target = 0;
+  distance = 0;
+
+  constructor(board: Board, readonly block: BoardBlock) {
+    const { rows, cols } = board;
+    let h = 1, w = 1;
+    for (const { dr, dc } of block.cells) {
+      h = Math.max(h, dr + 1);
+      w = Math.max(w, dc + 1);
+    }
+    const width = cols - w + 1, height = rows - h + 1;
+    if (width < 1 || height < 1) return;
+    const columns = ((1 << width) - 1) * 0x01010101;
+    this.boundsLo = columns & (-1 >>> (8 * Math.max(4 - height, 0)));
+    this.boundsHi = height <= 4 ? 0 : columns & (-1 >>> (8 * (8 - height)));
+    for (const g of board.gates) {
+      if (g.color !== block.color) continue;
+      const across = g.side === 'top' || g.side === 'bottom';
+      const r = across ? (g.side === 'top' ? 0 : rows - h) : g.start;
+      const c = across ? g.start : (g.side === 'left' ? 0 : cols - w);
+      const room = g.span - (across ? w : h);
+      let k = r * 8 + c;
+      for (let j = 0; j <= room; j++, k += across ? 1 : 8) {
+        if (k < 32) {
+          if (g.locked) this.lockedLo |= 1 << k;
+          else this.exitLo |= 1 << k;
+        } else if (g.locked) this.lockedHi |= 1 << k;
+        else this.exitHi |= 1 << k;
+      }
+    }
+    this.place(block.r * 8 + block.c);
   }
-  return true;
+
+  place(anchor: number) {
+    this.anchor = anchor;
+    this.lo = this.hi = 0;
+    for (const { dr, dc } of this.block.cells) {
+      const k = anchor + dr * 8 + dc;
+      if (k < 32) this.lo |= 1 << k;
+      else this.hi |= 1 << k;
+    }
+  }
+
+  /** Shift every obstacle back by each cell offset. The union forbids
+   * every colliding anchor, regardless of the polyomino's concavities. */
+  fit(lo: number, hi: number) {
+    let a = this.boundsLo, b = this.boundsHi;
+    for (const { dr, dc } of this.block.cells) {
+      const d = dr * 8 + dc;
+      if (d >= 32) a &= ~(hi >>> d);
+      else {
+        a &= ~((lo >>> d) | (d ? hi << (32 - d) : 0));
+        b &= ~(hi >>> d);
+      }
+    }
+    this.validLo = a;
+    this.validHi = b;
+  }
+
+  /** Parallel BFS over anchors. A one-bit horizontal shift must not carry
+   * into the next row. Vertical shifts cross the boundary after row four. */
+  reaches(lo: number, hi: number, unlocked: boolean) {
+    this.fit(lo ^ this.lo, hi ^ this.hi);
+    const goalA = this.validLo & (unlocked ? this.exitLo | this.lockedLo : this.exitLo);
+    const goalB = this.validHi & (unlocked ? this.exitHi | this.lockedHi : this.exitHi);
+    if (!(goalA | goalB)) return false;
+    const vertical = this.block.axisLock !== 'horizontal';
+    const horizontal = this.block.axisLock !== 'vertical';
+    let a = this.anchor < 32 ? 1 << this.anchor : 0;
+    let b = this.anchor < 32 ? 0 : 1 << this.anchor;
+    for (let d = 0; ; d++) {
+      const x = a & goalA, y = b & goalB;
+      if (x | y) {
+        this.distance = d;
+        // A tie requires the path-producing BFS's directional order.
+        const multiple = (x && y) || (x & (x - 1)) || (y & (y - 1));
+        this.target = multiple ? -1 : x ? 31 - Math.clz32(x) : 63 - Math.clz32(y);
+        return true;
+      }
+      let nextA = a, nextB = b;
+      if (horizontal) {
+        nextA |= ((a & 0x7f7f7f7f) << 1) | ((a >>> 1) & 0x7f7f7f7f);
+        nextB |= ((b & 0x7f7f7f7f) << 1) | ((b >>> 1) & 0x7f7f7f7f);
+      }
+      if (vertical) {
+        nextA |= (a << 8) | (a >>> 8) | (b << 24);
+        nextB |= (b << 8) | (b >>> 8) | (a >>> 24);
+      }
+      nextA &= this.validLo;
+      nextB &= this.validHi;
+      if (nextA === a && nextB === b) return false;
+      a = nextA;
+      b = nextB;
+    }
+  }
+}
+
+function prepare(board: Board) {
+  if (board.rows > 8 || board.cols > 8) throw new RangeError('Board exceeds 8×8');
+  const routes = [];
+  let lo = 0, hi = 0;
+  for (const block of board.blocks) {
+    const p = new Route(board, block);
+    routes.push(p);
+    if (!block.draining) { lo |= p.lo; hi |= p.hi; }
+  }
+  return { routes, lo, hi };
+}
+
+function openRoutes(board: Board) {
+  const { routes, lo, hi } = prepare(board);
+  return routes.filter(p => !p.block.draining && !p.block.iceCount && p.reaches(lo, hi, false));
+}
+
+export function drains(board: Board) {
+  return openRoutes(board).map(({ block }) => ({ blockId: block.id, ...drainPath(board, block)! }));
+}
+
+/** Same endpoints as drains(), skipping waypoint allocation in rollouts. */
+export function drainChoices(board: Board) {
+  const result: (HintMove & { distance: number })[] = [];
+  for (const p of openRoutes(board)) {
+    const block = p.block;
+    const targetR = p.target >>> 3, targetC = p.target & 7;
+    const end = p.target < 0 ? drainPath(board, block)!
+      : { targetR, targetC, gateId: matchingGate(board, block, targetR, targetC)!.id };
+    result.push({
+      blockId: block.id, gateId: end.gateId, distance: p.distance,
+      targetR: end.targetR, targetC: end.targetC,
+    });
+  }
+  return result;
+}
+
+/** Greedy removal is exact: every drain only widens paths, melts ice or
+ * opens gates. Check the WHOLE placement without copying or mutating it. */
+function clearable(routes: Route[], lo: number, hi: number) {
+  let unlocked = false, removed = 0, previous = -1;
+  while (removed < routes.length && removed > previous) {
+    previous = removed;
+    for (const p of routes) {
+      if (!((p.lo & lo) | (p.hi & hi)) || p.block.draining || p.block.iceCount > removed) continue;
+      if (!p.reaches(lo, hi, unlocked)) continue;
+      lo ^= p.lo;
+      hi ^= p.hi;
+      if (p.block.hasKey) unlocked = true;
+      removed++;
+    }
+  }
+  return removed === routes.length;
+}
+
+export function canDrainBoard(board: Board): boolean {
+  const { routes, lo, hi } = prepare(board);
+  return clearable(routes, lo, hi);
 }
 
 /** Stable ties use row-major order. An unsafe fit cannot skip a safe one
  * for the same preview piece, even if the latter scores much lower. */
 export function nextSpawn(s: CoreState, exit: BoardGate) {
-  const { rows, cols, blocks, spawnQueue } = s;
-  const stride = cols + 2;
-  const occupied = new Uint8Array((rows + 2) * stride).fill(1);
-  for (let r = 1; r <= rows; r++) occupied.fill(0, r * stride + 1, r * stride + 1 + cols);
-  for (const b of blocks) {
-    for (const { dr, dc } of b.cells) occupied[(b.r + dr + 1) * stride + b.c + dc + 1] = 1;
-  }
+  const { rows, cols, spawnQueue } = s;
+  const { routes, lo, hi } = prepare(s);
+  const occupied = (k: number) => ((k < 32 ? lo : hi) >>> k) & 1;
   for (let i = 0; i < Math.min(spawnQueue.length, 3); i++) {
-    const piece = spawnQueue[i];
-    const height = 1 + Math.max(...piece.cells.map(p => p.dr));
-    const width = 1 + Math.max(...piece.cells.map(p => p.dc));
+    const block = { ...spawnQueue[i], r: 0, c: 0 };
+    const p = new Route(s, block);
+    p.fit(lo, hi);
     const options = [];
-    for (let r = 0; r <= rows - height; r++) {
-      anchor: for (let c = 0; c <= cols - width; c++) {
+    for (let half = 0; half < 2; half++) {
+      // Visit the least significant remaining bit first (row-major order).
+      for (let mask = half ? p.validHi : p.validLo; mask; mask &= mask - 1) {
+        const anchor = half * 32 + 31 - Math.clz32(mask & -mask);
         let score = 0;
-        for (const { dr, dc } of piece.cells) {
-          const y = r + dr, x = c + dc, k = (y + 1) * stride + x + 1;
-          if (occupied[k]) continue anchor;
+        for (const { dr, dc } of block.cells) {
+          const y = (anchor >>> 3) + dr, x = (anchor & 7) + dc, k = y * 8 + x;
           const distance = exit.side === 'top' ? y : exit.side === 'bottom' ? rows - 1 - y
             : exit.side === 'left' ? x : cols - 1 - x;
-          score += distance + occupied[k - 1] + occupied[k + 1] + occupied[k - stride] + occupied[k + stride];
+          score += distance + (x ? occupied(k - 1) : 1) + (x < cols - 1 ? occupied(k + 1) : 1)
+            + (y ? occupied(k - 8) : 1) + (y < rows - 1 ? occupied(k + 8) : 1);
         }
-        options.push({ r, c, score });
+        options.push({ anchor, score });
       }
     }
     options.sort((a, b) => b.score - a.score);
-    for (const { r, c } of options) {
-      const block = { ...piece, r, c };
-      if (canDrainBoard({ ...s, blocks: [...blocks, block] })) return { index: i, block };
+    routes.push(p);
+    // Prefer two or more immediate routes over a forced sequence. Retain the
+    // best single-exit placement if the interlock leaves no such choice.
+    let fallback = -1;
+    for (const { anchor } of options) {
+      p.place(anchor);
+      const a = lo | p.lo, b = hi | p.hi;
+      let open = 0;
+      for (const route of routes) {
+        if (!route.block.iceCount && route.reaches(a, b, false) && ++open === 2) break;
+      }
+      if (!open || (open === 1 && fallback >= 0) || !clearable(routes, a, b)) continue;
+      fallback = anchor;
+      if (open > 1) break;
     }
+    if (fallback >= 0) {
+      block.r = fallback >>> 3;
+      block.c = fallback & 7;
+      return { index: i, block };
+    }
+    routes.pop();
   }
   return null;
 }

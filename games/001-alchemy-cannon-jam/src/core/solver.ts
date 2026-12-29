@@ -1,13 +1,9 @@
-import { canDrainBoard, drains, matchingGate, reachable } from './board';
-import { Engine, slotForColor } from './rules';
+import { canDrainBoard, drainChoices as exits, matchingGate, reachable } from './board';
+import { Engine } from './rules';
 import { getLevel } from './levels';
-import type { AlchemyColor, CoreState, HintMove, LevelDef } from './types';
+import type { CoreState, HintMove, LevelDef } from './types';
 
 interface Choice extends HintMove { distance: number }
-
-function exits(state: CoreState): Choice[] {
-  return drains(state).map(({ path, ...move }) => ({ ...move, distance: path.length - 1 }));
-}
 
 // IDs encode the remaining set. Position, frost and lock state determine all legal paths.
 function boardKey(s: CoreState): string {
@@ -28,9 +24,10 @@ function searchKey(engine: Engine): string {
   return key + '/' + engine.exposureOrderKey();
 }
 
-function slides(s: CoreState): Choice[] {
+function slides(s: CoreState, skipId?: string): Choice[] {
   const choices: Choice[] = [];
   for (const b of s.blocks) {
+    if (b.id === skipId) continue;
     for (const p of reachable(s, b)) {
       if (!p.distance || matchingGate(s, b, p.r, p.c)) continue;
       choices.push({ blockId: b.id, gateId: '', targetR: p.r, targetC: p.c, distance: p.distance });
@@ -97,31 +94,78 @@ export function proveSolvable(levelDef: LevelDef) {
   };
 }
 
-export function computeHintMove(state: Readonly<CoreState>): HintMove | null {
+export type SlideOrigin = { blockId: string; fromR: number; fromC: number };
+
+/** Only anchors change during setup. Expand one slide count at a time, so
+ * drain priority breaks ties without ever preferring a longer detour. */
+function setupHint(state: Readonly<CoreState>, canLoad: (move: Choice) => boolean, last?: SlideOrigin) {
+  const key = (s: CoreState) => s.blocks.map(b => b.r * s.cols + b.c).join(',');
+  const seen = new Set([key(state)]);
+  type Node = { board: CoreState; first?: Choice; moved?: string };
+  let layer: Node[] = [{ board: state }];
+  let fallback: Choice | undefined, mobility = -1;
+  for (let depth = 1; depth <= 3 && layer.length; depth++) {
+    const next: Node[] = [];
+    let best: Choice | undefined, score = -Infinity;
+    for (const { board, first, moved } of layer) {
+      // One slide already reaches every connected anchor for that piece.
+      const options = slides(board, moved);
+      // Beyond the search horizon, favor room for other pieces to move.
+      if (depth === 2 && options.length > mobility) {
+        mobility = options.length;
+        fallback = first;
+      }
+      for (const m of options) {
+        if (!first && last && m.blockId === last.blockId && m.targetR === last.fromR && m.targetC === last.fromC) continue;
+        const blocks = board.blocks.map(b => b.id === m.blockId ? { ...b, r: m.targetR, c: m.targetC } : b);
+        const child = { ...board, blocks };
+        const id = key(child);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        for (const drain of exits(child)) {
+          if (!canLoad(drain)) continue;
+          const rank = priority(child, drain);
+          if (rank > score) { score = rank; best = first ?? m; }
+        }
+        if (seen.size >= 512) return best ?? fallback;
+        if (!best && depth < 3) next.push({ board: child, first: first ?? m, moved: m.blockId });
+      }
+    }
+    if (best) return best;
+    layer = next;
+  }
+  return fallback;
+}
+
+export function computeHintMove(state: Readonly<CoreState>, last?: SlideOrigin): HintMove | null {
   if (state.status !== 'playing') return null;
   const full = !state.cannons.includes(null);
-  const choices = exits(state).filter(move => {
-    if (!full) return true;
-    const piece = state.blocks.find(b => b.id === move.blockId)!;
-    return slotForColor(state, piece.color) >= 0;
-  });
+  const buried = state.cannons.filter(c => c && !state.exposedColorCounts[c.color]).length;
+  const lastSlot = !full && buried === state.maxSlots - 1;
+  // Slides cannot change available slots, exposed targets, locks or frost.
+  const eligible = full || lastSlot ? new Set(state.blocks.filter(b =>
+    !b.iceCount && !b.draining && state.gates.some(g => !g.locked && g.color === b.color)
+    && (state.cannons.some(c => c?.color === b.color) || (lastSlot && state.exposedColorCounts[b.color] >= b.ammo))
+  ).map(b => b.id)) : undefined;
+  if (eligible?.size === 0) return null;
+  const canLoad = (m: Choice) => !eligible || eligible.has(m.blockId);
+  const choices = exits(state).filter(canLoad).sort((a, b) => priority(state, b) - priority(state, a));
   const tutorial = state.tutorialActive && getLevel(state.level).tutorialHint;
   const first = tutorial && choices.find(m => m.blockId === tutorial.blockId && m.gateId === tutorial.gateId);
-  let move = first || choices.sort((a, b) => priority(state, b) - priority(state, a))[0];
-  if (!move && !full) move = openingSlides(state)[0] ?? slides(state)[0];
+  const move = first || choices[0] || setupHint(state, canLoad, last);
   if (!move) return null;
   const { blockId, gateId, targetR, targetC } = move;
   return { blockId, gateId, targetR, targetC };
 }
 
 /** Short setup moves which uncover a new drain without trading it for a dead end. */
-function openingSlides(s: CoreState, open: Choice[] = []) {
+function openingSlides(s: CoreState, open: Choice[] = [], safeOnly = false) {
   const ready = new Set(open.map(m => m.blockId));
   return slides(s).filter(m => {
     if (m.distance > 2) return false;
     const blocks = s.blocks.map(b => b.id === m.blockId ? { ...b, r: m.targetR, c: m.targetC } : b);
     const board = { ...s, blocks };
-    return drains(board).some(d => !ready.has(d.blockId)) && canDrainBoard(board);
+    return exits(board).some(d => !ready.has(d.blockId) && (!safeOnly || safeLoad(board, d))) && canDrainBoard(board);
   });
 }
 
@@ -133,70 +177,93 @@ function randomStream(seed: number) {
   };
 }
 
-/** One policy for all levels. The timing model measures a human-paced clear
- * separately from an eventual win. Always play to completion, including slow
- * clears, so a time budget can never hide a jam or a board with no moves.
- * Paid tools and retries are disabled. */
-export function simulateMonteCarlo(levelDef: LevelDef, runs = 500, seed = 42) {
+function safeLoad(s: CoreState, move: Choice) {
+  const b = s.blocks.find(b => b.id === move.blockId)!;
+  return s.exposedColorCounts[b.color] >= b.ammo || s.cannons.some(c => c?.color === b.color);
+}
+
+// Look for a few more drains without running out of slots. This models
+// checking a short sequence of upcoming exits, not a full solution.
+function survives(game: Engine, move: Choice, depth: number): boolean {
+  const next = successor(game, move);
+  const s = next.state;
+  if (s.status === 'lost') return false;
+  if (!depth || s.status === 'won' || s.cannons.filter(Boolean).length < 2) return true;
+  const options = exits(s).sort((a, b) => priority(s, b) - priority(s, a));
+  return options.some(m => survives(next, m, depth - 1));
+}
+
+type Strategy = 'naive' | 'smart';
+
+// Both players use the same board and unlimited rotation between volleys.
+// A greedy player sees only route length and block size. A planner also
+// checks available targets, key access and slots before committing a color.
+function choose(game: Engine, strategy: Strategy, random: () => number, nudged: boolean) {
+  const s = game.state;
+  let choices = exits(s);
+  const smart = strategy === 'smart';
+  const pressure = smart && s.cannons.filter(Boolean).length >= 2;
+  const trapped = pressure && !choices.some(m => safeLoad(s, m));
+  if (!choices.length || (!nudged && (trapped || random() < (smart ? 0.01 : 0.003)))) {
+    const setup = openingSlides(s, choices, smart);
+    if (setup.length) return setup[Math.floor(random() * setup.length)];
+    if (!choices.length) return slides(s)[0];
+  }
+  if (pressure && choices.length > 1 && random() < 0.94) {
+    const safe = choices.filter(m => survives(game, m, 3));
+    if (safe.length) choices = safe;
+  }
+  if (choices.length === 1) return choices[0];
+  let total = 0;
+  const cutoffs = choices.map(move => {
+    const b = s.blocks.find(b => b.id === move.blockId)!;
+    let weight = b.ammo ** 2 / (1 + move.distance) ** 2;
+    if (smart) {
+      const exposed = s.exposedColorCounts[b.color];
+      const merge = s.cannons.some(c => c?.color === b.color);
+      const access = exposed >= b.ammo ? 16 : merge ? 10 : exposed ? 4 : 1;
+      weight = access * (b.hasKey ? 2 : 1) * (1 + Math.min(15, exposed) / 20) / (1 + 0.12 * move.distance);
+    }
+    total += weight;
+    return total;
+  });
+  const draw = random() * total;
+  return choices[cutoffs.findIndex(cutoff => cutoff > draw)];
+}
+
+export function simulateMonteCarlo(levelDef: LevelDef, runs = 500, seed = 42, strategy: Strategy = 'smart') {
   if (!Number.isSafeInteger(runs) || runs <= 0) throw new RangeError('runs must be a positive integer');
   const start = Engine.start(levelDef, levelDef.level);
   const random = randomStream(seed);
   const pieces = levelDef.blocks.length + levelDef.spawnQueue.length;
-  // A finite play session, scaled to the 35–95 s design envelope. This is
-  // a player model assumption, never a timer in the engine. In particular
-  // with <=4 colors, merging and conservation rule out a four-color jam.
-  const budgetSec = Math.min(95, 15 + 1.25 * pieces);
-  let wins = 0, lateClears = 0, jams = 0, moves = 0, shifts = 0, seconds = 0;
+  let wins = 0, jams = 0, moves = 0, shifts = 0;
   for (let trial = 0; trial < runs; trial++) {
     const game = start.fork();
     const s = game.state;
-    const pace = 0.80 + 0.40 * random();
-    let elapsed = 2, nudged = false;
-    let lastColor: AlchemyColor | undefined, streak = 0;
+    let nudged = false;
     while (s.status === 'playing' && s.moves < pieces * 4) {
-      let choices = exits(s);
-      if (!choices.length || (!nudged && choices.length <= 2 && random() < 0.10)) {
-        const setup = openingSlides(s, choices);
-        if (setup.length) choices = setup;
-        else if (!choices.length) choices = slides(s);
-      }
-      if (!choices.length) break;
-      let total = 0;
-      const cutoffs = choices.map(move => {
-        const b = s.blocks.find(b => b.id === move.blockId)!;
-        const merge = s.cannons.some(c => c?.color === b.color);
-        const interest = (s.exposedColorCounts[b.color] ? 2.3 : 1) * (b.hasKey ? 1.4 : 1) * (merge ? 1.2 : 1);
-        total += interest / (1 + 0.55 * move.distance);
-        return total;
-      });
-      const draw = random() * total;
-      const move = choices[cutoffs.findIndex(cutoff => cutoff > draw)];
+      const move = choose(game, strategy, random, nudged);
+      if (!move) break;
       nudged = !move.gateId;
       if (nudged) shifts++;
-      const block = s.blocks.find(b => b.id === move.blockId)!;
-      // Scan the crowded board, track a route, tap and wait for feedback.
-      // The model recognizes repeated colors and matching slots faster.
-      // A setup drag or a color without visible targets costs additional time.
-      streak = block.color === lastColor && !nudged ? streak + 1 : 1;
-      const merge = s.cannons.some(c => c?.color === block.color);
-      const scan = streak >= 3 || merge ? 0.32 : 1.08 + 0.018 * s.blocks.length;
-      elapsed += pace * (scan + 0.11 * move.distance + 0.25 * random()
-        + (block.axisLock ? 0.3 : 0) + (nudged || !s.exposedColorCounts[block.color] ? 0.3 : 0));
-      lastColor = nudged ? undefined : block.color;
       game.move(move);
       game.settleForSearch();
     }
     if (s.status === 'won') {
-      if (elapsed <= budgetSec) wins++;
-      else lateClears++;
+      if (s.remainingVoxels || s.blocks.length || s.spawnQueue.length || s.cannons.some(Boolean)
+        || s.totalSpawnedCount !== levelDef.spawnQueue.length) throw new Error('Incomplete clear on Lv ' + s.level);
+      wins++;
     }
-    if (s.status === 'lost') jams++;
+    if (s.status === 'lost') {
+      if (!s.failTip || s.cannons.some(c => !c || !c.ammo || s.exposedColorCounts[c.color])) {
+        throw new Error('Non-jam loss on Lv ' + s.level);
+      }
+      jams++;
+    }
     moves += s.moves;
-    seconds += elapsed;
   }
   return {
-    runs, seed, wins, lateClears, jams, stuck: runs - wins - lateClears - jams, winRate: wins / runs,
-    completionRate: (wins + lateClears) / runs, jamRate: jams / runs, budgetSec, avgSeconds: seconds / runs,
-    avgMoves: moves / runs, avgSlides: shifts / runs,
+    strategy, runs, seed, wins, jams, stuck: runs - wins - jams, winRate: wins / runs,
+    jamRate: jams / runs, avgMoves: moves / runs, avgSlides: shifts / runs,
   };
 }

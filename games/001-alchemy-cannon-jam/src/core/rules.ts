@@ -1,4 +1,4 @@
-import { findSlidePath, nextSpawn } from './board';
+import { drainChoices, findSlidePath, nextSpawn } from './board';
 import { OPEN_FACES, viewAt, VoxelGrid } from './voxelGrid';
 import type { AlchemyColor, BoardGate, CannonSlot, CellOffset, CoreState, GateSide, GolemVoxel, LevelDef, MoveRequest, QueuedBlock, SimEvent } from './types';
 
@@ -11,7 +11,7 @@ const EXIT_VECTORS: Record<GateSide, CellOffset> = {
 const EPSILON = 1e-9;
 const COMBO_IDLE_SECONDS = 3.5;
 
-export const COLORS: readonly AlchemyColor[] = ['red', 'green', 'blue', 'amber', 'purple'];
+export const COLORS: readonly AlchemyColor[] = ['red', 'green', 'blue', 'amber', 'purple', 'cocoa'];
 
 /** A same-color slot always takes priority, including on a full rail. */
 export function slotForColor(s: Readonly<CoreState>, color: AlchemyColor) {
@@ -28,7 +28,26 @@ function clonePiece<T extends QueuedBlock>(b: T): T {
 }
 
 export function emptyCounts(): Record<AlchemyColor, number> {
-  return { red: 0, green: 0, blue: 0, amber: 0, purple: 0 };
+  return { red: 0, green: 0, blue: 0, amber: 0, purple: 0, cocoa: 0 };
+}
+
+// At a terminal jam every loaded color is buried. Recommend a visible
+// layer the player can actually reach, distinguishing locks from frost.
+function jamTip(s: CoreState): string {
+  const exposed = COLORS.filter(c => s.exposedColorCounts[c] > 0)
+    .sort((a, b) => s.exposedColorCounts[b] - s.exposedColorCounts[a]);
+  const routes = drainChoices(s);
+  const ready = new Set(routes.map(m => s.blocks.find(b => b.id === m.blockId)!.color));
+  const color = exposed.find(c => ready.has(c)) ?? exposed.find(c => s.blocks.some(b => b.color === c)) ?? exposed[0];
+  const buried = s.cannons.find(c => c && !s.exposedColorCounts[c.color])?.color;
+  if (!color || !buried) return 'CHECK EXPOSED 3D COLORS FIRST!';
+  const name = color.toUpperCase();
+  if (!s.gates.some(g => g.color === color && !g.locked) && s.blocks.some(b => b.hasKey)) {
+    return `USE KEY TO UNLOCK ${name} GATE!`;
+  }
+  const blocks = s.blocks.filter(b => b.color === color);
+  if (blocks.length && blocks.every(b => b.iceCount)) return `THAW ICE FOR ${name} FIRST!`;
+  return `CLEAR ${name} FIRST. ${buried.toUpperCase()} IS BURIED!`;
 }
 
 const TAU = Math.PI * 2;
@@ -76,8 +95,11 @@ export class Engine {
       this.warned = source.warned;
       this.masks = source.masks.slice();
       this.occluded = new Set(source.occluded);
-      const { red, green, blue, amber, purple } = source.exposedIndices;
-      this.exposedIndices = { red: red.slice(), green: green.slice(), blue: blue.slice(), amber: amber.slice(), purple: purple.slice() };
+      const { red, green, blue, amber, purple, cocoa } = source.exposedIndices;
+      this.exposedIndices = {
+        red: red.slice(), green: green.slice(), blue: blue.slice(),
+        amber: amber.slice(), purple: purple.slice(), cocoa: cocoa.slice(),
+      };
       this.facing.set(source.facing);
       return;
     }
@@ -86,7 +108,7 @@ export class Engine {
     this.shattered = voxels.map(v => ({ ...v, alive: false, hp: 0 }));
     this.masks = new Uint8Array(voxels.length);
     this.occluded = new Set();
-    this.exposedIndices = { red: [], blue: [], green: [], amber: [], purple: [] };
+    this.exposedIndices = { red: [], blue: [], green: [], amber: [], purple: [], cocoa: [] };
     state.exposedColorCounts = emptyCounts();
     for (let i = 0; i < voxels.length; i++) {
       if (!voxels[i].alive) continue;
@@ -106,6 +128,7 @@ export class Engine {
       sculptureTheme: def.sculptureTheme, bounds3d: { ...def.bounds3d }, fireInterval: def.fireInterval,
       turntableAngle: 0, autoRotate: true, autoRotateSpeed: Math.PI / 9, autoRotateResumeIn: 0,
       frontFacingColorCounts: emptyCounts(), needsRotate: false,
+      chapter: def.chapter, chapterName: def.chapterName, levelTag: def.levelTag, failTip: null,
       level, maxLevels, levelName: name, status: 'playing',
       score: 0, moves: 0, combo: 0, elapsedSec: 0, rows, cols, maxSlots,
       initialBlockCount: blocks.length, hintsUsed: 0, undosUsed: 0, meltsUsed: 0,
@@ -128,8 +151,7 @@ export class Engine {
   /** Free-turn volleys pop the most recently revealed matching target. Two
    * identical sets of survivors can therefore still have different futures. */
   exposureOrderKey() {
-    const { red, green, blue, amber, purple } = this.exposedIndices;
-    return [red, green, blue, amber, purple, [...this.occluded]].join('/');
+    return [...COLORS.map(color => this.exposedIndices[color]), [...this.occluded]].join('/');
   }
 
   private expose(i: number) {
@@ -166,7 +188,7 @@ export class Engine {
   private refreshFacing() {
     const s = this.state, voxels = s.golemVoxels, view = viewAt(s.turntableAngle);
     const counts = s.frontFacingColorCounts;
-    counts.red = counts.green = counts.blue = counts.amber = counts.purple = 0;
+    counts.red = counts.green = counts.blue = counts.amber = counts.purple = counts.cocoa = 0;
     for (let i = 0; i < voxels.length; i++) {
       const mask = this.masks[i];
       const visible = mask && !this.occluded.has(i) && this.grid.isFrontFacing(voxels[i], mask, view, voxels);
@@ -406,6 +428,7 @@ export class Engine {
       }
       if (buried === s.maxSlots) {
         s.status = 'lost';
+        s.failTip = jamTip(s);
         this.events?.push({ type: 'level_lost', level: s.level });
         break;
       }

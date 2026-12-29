@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T11:36:00Z",
+  "updated_at": "2026-12-29T12:09:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1046,23 +1046,30 @@
   "projects": [
     {
       "slug": "001-alchemy-cannon-jam",
-      "title": "Juicy Critter Jam (v3 True 3D Rotatable Edition)",
+      "title": "Juicy Critter Jam",
       "path": "games/001-alchemy-cannon-jam",
       "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "playtest_certified",
-      "edition": "v5-1to1-waves-challenge",
-      "verdict": "READY_FOR_BOSS",
+      "status": "published",
+      "edition": "v6-50levels-606voxel-savesdk-cover",
+      "version": "v6.0",
+      "levels": 50,
+      "save_sdk": true,
+      "cover": "cover.jpg",
+      "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-28T00:23:47Z",
       "branch": "game/001-alchemy-cannon-jam",
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam",
       "sublead_session_id": "orca_session_id:41262f13-0a4c-4bd6-97b6-4bc94d399647",
       "playtest_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/",
-      "bundle_kb": 688.0,
-      "merged_at": "2026-12-28T17:19:00Z",
-      "internal_playtest_score": 8.77,
+      "live_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/",
+      "bundle_kb": 714.2,
+      "bundle_bytes": 731374,
+      "merged_at": "2026-12-29T12:09:00Z",
+      "internal_playtest_score": 8.75,
+      "playtest_score": 8.75,
       "playtest_rounds": 2,
-      "certified_at": "2026-12-28T17:15:00Z"
+      "certified_at": "2026-12-29T12:07:00Z"
     },
     {
       "slug": "005-firefly-canals",

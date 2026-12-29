@@ -1,35 +1,120 @@
+import { SaveManager } from '../../../shared/save-sdk';
 import { HapticsEngine, type HapticEventName } from './audio/haptics';
 import { ProceduralAudio } from './audio/synth';
+import { getLevel, LEVELS } from './core/levels';
 import { slotForColor } from './core/rules';
 import { GameSimulation, railTemporarilyFull } from './core/simulation';
 import type { BoardBlock, Position, SimEvent } from './core/types';
 import { attachDebugBridge, type GameTelemetry } from './debug/debugBridge';
 import { CanvasRenderer, MECHANIC_TOAST_SEC, type TutorialView } from './render/canvasRenderer';
 
-const sessionStart = performance.now();
-const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
-const sim = new GameSimulation();
-const audio = new ProceduralAudio();
-const haptics = new HapticsEngine();
-let state = sim.getState();
-const tutorialKey = 'juicy-critter-jam:tutorial_v5_done';
-const seen = new Set<string>();
-function flagged(key: string) {
-  try { if (localStorage.getItem(key) === '1') seen.add(key); } catch { /* In-memory fallback. */ }
-  return seen.has(key);
-}
-function flag(key: string, value = true) {
-  if (value) seen.add(key);
-  else seen.delete(key);
-  try {
-    if (value) localStorage.setItem(key, '1');
-    else localStorage.removeItem(key);
-  } catch { /* Session only. */ }
+export interface Progress {
+  currentLevel: number;
+  highestUnlockedLevel: number;
+  bestScore: number;
+  totalStars: number;
+  soundEnabled: boolean;
+  hapticsEnabled: boolean;
+  tutorialCompleted: boolean;
+  seenFlags: string;
+  levelRecordsJson: string;
 }
 
-let completed = flagged(tutorialKey), skipped = false;
+const defaults: Progress = {
+  currentLevel: 1, highestUnlockedLevel: 1, bestScore: 0, totalStars: 0,
+  soundEnabled: true, hapticsEnabled: true, tutorialCompleted: false,
+  seenFlags: '', levelRecordsJson: '{}',
+};
+
+type Records = CanvasRenderer['records'];
+
+function readRecords(raw: string, legacy = false): Records {
+  const records: Records = {};
+  let saved: unknown;
+  try { saved = JSON.parse(raw); } catch { return records; }
+  if (!saved || typeof saved !== 'object' || (!legacy && Array.isArray(saved))) return records;
+  for (const { level } of LEVELS) {
+    // Early saves only recorded completed IDs. Keep one star until the next clear.
+    const entry = Array.isArray(saved) ? (saved.includes(level) ? { stars: 1, bestScore: 0 } : null)
+      : (saved as Record<number, unknown>)[level];
+    if (!entry || typeof entry !== 'object') continue;
+    const { stars, bestScore, bestMoves } = entry as Record<string, unknown>;
+    if (typeof stars !== 'number' || !Number.isInteger(stars) || stars < 1 || stars > 3 ||
+        typeof bestScore !== 'number' || !Number.isSafeInteger(bestScore) || bestScore < 0) continue;
+    records[level] = typeof bestMoves === 'number' && Number.isSafeInteger(bestMoves) && bestMoves > 0
+      ? { stars, bestScore, bestMoves } : { stars, bestScore };
+  }
+  return records;
+}
+
+function recordProgress(records: Records) {
+  const wins = Object.values(records);
+  return {
+    levelRecordsJson: JSON.stringify(records),
+    totalStars: wins.reduce((sum, r) => sum + r.stars, 0),
+    bestScore: Math.max(0, ...wins.map(r => r.bestScore)),
+  };
+}
+
+const save = new SaveManager<Progress>({
+  gameId: '001-alchemy-cannon-jam',
+  schemaVersion: 1,
+  defaults,
+  normalize(d) {
+    d.currentLevel = getLevel(d.currentLevel).level;
+    d.highestUnlockedLevel = Math.max(d.currentLevel, getLevel(d.highestUnlockedLevel).level);
+    d.bestScore = Math.max(0, Math.trunc(d.bestScore));
+    d.totalStars = Math.max(0, Math.min(LEVELS.length * 3, Math.trunc(d.totalStars)));
+    d.levelRecordsJson = JSON.stringify(readRecords(d.levelRecordsJson));
+    return d;
+  },
+  legacyMigrate(readLocal) {
+    const records = readRecords(readLocal('juicy-critter-jam:completed') ?? '{}', true);
+    const tutorialCompleted = readLocal('juicy-critter-jam:tutorial_v5_done') === '1' ||
+      readLocal('juicy-critter-jam:tutorial_v4_done') === '1';
+    const last = Math.max(0, ...Object.keys(records).map(Number));
+    if (!last && !tutorialCompleted) return null;
+    const currentLevel = getLevel(last + 1).level;
+    return { ...recordProgress(records), currentLevel, highestUnlockedLevel: currentLevel, tutorialCompleted };
+  },
+});
+
+const sessionStart = performance.now();
+const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+const audio = new ProceduralAudio();
+const haptics = new HapticsEngine();
+let hapticsEnabled = defaults.hapticsEnabled;
+const hasGesture = () => navigator.userActivation?.hasBeenActive ?? true;
+
+function setHapticsEnabled(enabled: boolean) {
+  hapticsEnabled = enabled;
+  // Disabling a motor also calls vibrate(0), which Chromium blocks before
+  // activation. Keep the preference live and sync the motor on first input.
+  if (hasGesture()) haptics.setEnabled(enabled);
+}
+
+let sim: GameSimulation;
+let state: ReturnType<GameSimulation['getState']>;
+let renderer: CanvasRenderer;
+const seen = new Set<string>();
+let lessonPending = false;
+let completed = false, skipped = false;
 const tutorial: TutorialView = { step: 0, age: 0, slot: 0, mechanicToast: null, celebrate: false };
-const renderer = new CanvasRenderer(canvas, state, tutorial);
+
+function restoreSeen(flags: string) {
+  lessonPending = false;
+  seen.clear();
+  for (const flag of flags.split(',')) if (flag) seen.add(flag);
+}
+
+function restoreProgress(p: Readonly<Progress>) {
+  renderer.records = readRecords(p.levelRecordsJson);
+  completed = p.tutorialCompleted;
+  skipped = false;
+  restoreSeen(p.seenFlags);
+  audio.setUserMuted(!p.soundEnabled);
+  setHapticsEnabled(p.hapticsEnabled);
+}
 
 function getTutorialState() {
   const { step, mechanicToast } = tutorial;
@@ -46,16 +131,30 @@ function tutorialStep(step: TutorialView['step']) {
 
 function startTutorial() {
   tutorialStep(state.level === 1 && !completed ? 1 : 0);
+  if (state.level === 1) return;
+  const { blocks, gates } = state;
   const showOnce = (name: string, message: string) => {
-    const key = 'juicy-critter-jam:v5_seen_' + name;
-    if (flagged(key)) return;
-    flag(key);
+    if (seen.has(name)) return;
+    seen.add(name);
+    lessonPending = true;
     tutorial.mechanicToast = message;
   };
-  // Jumping ahead in level select must not consume the earlier lessons.
-  if (state.blocks.some(b => b.axisLock)) showOnce('rail', 'SLIDE ALONG ARROWS! 5TH COLOR: GRAPE FOX!');
-  else if (state.blocks.some(b => b.hasKey)) showOnce('key', 'SLIDE KEY BLOCK OUT TO UNLOCK GATE!');
-  else if (state.blocks.some(b => b.iceCount)) showOnce('ice', 'CLEAR BLOCKS TO THAW ICE COUNTDOWN!');
+  // One lesson per board. When ice and a lock appear together, teach the key
+  // when it can slide out and hit the shell immediately.
+  const key = blocks.find(b => b.hasKey);
+  const ice = blocks.some(b => b.iceCount > 0);
+  const colors = new Set(gates.map(g => g.color));
+  if (blocks.some(b => b.axisLock !== null) || (colors.size === 6 && colors.has('purple'))) {
+    showOnce('rail', 'SLIDE ALONG ARROWS! ALL 6 COLORS ACTIVE!');
+  } else if (ice && !(key && state.exposedColorCounts[key.color] && sim.findDrainPath(key.id))) {
+    showOnce('ice', 'CLEAR BLOCKS TO THAW ICE COUNTDOWN!');
+  } else if (key || gates.some(g => g.locked)) {
+    showOnce('key', 'SLIDE KEY BLOCK OUT TO UNLOCK GATE!');
+  } else if (colors.has('purple')) {
+    showOnce('purple', 'GRAPE FOX! MATCH PURPLE TO ITS GATE!');
+  } else if (colors.has('cocoa')) {
+    showOnce('cocoa', 'COCOA BEAR! CHECK EXPOSED 3D COLORS FIRST!');
+  }
 }
 
 function finishTutorial(skip: boolean) {
@@ -64,7 +163,8 @@ function finishTutorial(skip: boolean) {
   skipped = skip;
   completed = true;
   tutorial.celebrate = !skip;
-  flag(tutorialKey);
+  // The win event saves completion together with the new star record.
+  if (state.status !== 'won') save.patch({ tutorialCompleted: true });
 }
 
 function updateTutorial(events: SimEvent[], dt: number) {
@@ -83,24 +183,6 @@ function updateTutorial(events: SimEvent[], dt: number) {
   }
   if (tutorial.step === 2 && tutorial.age >= 1.8) tutorialStep(3);
 }
-startTutorial();
-const saveKey = 'juicy-critter-jam:completed';
-try {
-  const saved: unknown = JSON.parse(localStorage.getItem(saveKey) ?? '[]');
-  // Legacy arrays only proved completion. Award one star until the next clear.
-  for (let level = 1; level <= state.maxLevels; level++) {
-    const entry = Array.isArray(saved) ? (saved.includes(level) ? { stars: 1, bestScore: 0 } : null)
-      : saved && typeof saved === 'object' ? (saved as Record<number, unknown>)[level] : null;
-    if (!entry || typeof entry !== 'object') continue;
-    const { stars, bestScore, bestMoves } = entry as Record<string, unknown>;
-    if (typeof stars === 'number' && typeof bestScore === 'number'
-        && Number.isInteger(stars) && stars >= 1 && stars <= 3 && Number.isSafeInteger(bestScore) && bestScore >= 0) {
-      const record = { stars, bestScore };
-      renderer.records[level] = typeof bestMoves === 'number' && Number.isSafeInteger(bestMoves) && bestMoves > 0
-        ? { ...record, bestMoves } : record;
-    }
-  }
-} catch { /* Storage may be disabled in embedded games. Keep stars in memory. */ }
 
 // Session metrics survive retries and level changes. Sort only when QA reads a snapshot.
 const frameSamplesMs: number[] = [];
@@ -121,7 +203,7 @@ function getTelemetry(): GameTelemetry {
     ...actions, firstRewardSec, sampleCount, p50FrameMs: percentile(0.5), p95FrameMs: percentile(0.95),
     fpsEstimate: elapsed ? 1000 * sampleCount / elapsed : 0,
     webglActive: renderer.isWebGLActive(),
-    audioUnlocked: audio.isUnlocked(), hapticsEnabled: haptics.isEnabled(), muted: audio.isMuted(),
+    audioUnlocked: audio.isUnlocked(), hapticsEnabled, muted: audio.isMuted(),
   };
 }
 
@@ -161,7 +243,7 @@ function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnT
       case 'slot_jam_warn': warning = true; break;
       case 'level_won': {
         pulses.push('win');
-        audio.playWin();
+        audio.playWin(state.levelTag === 'boss');
         const old = renderer.records[ev.level];
         renderer.records[ev.level] = {
           stars: Math.max(old?.stars ?? 0, state.starsEarned),
@@ -169,7 +251,16 @@ function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnT
           bestMoves: Math.min(old?.bestMoves ?? state.moves, state.moves),
         };
         renderer.justCompletedAll = !old && Object.keys(renderer.records).length === state.maxLevels;
-        try { localStorage.setItem(saveKey, JSON.stringify(renderer.records)); } catch { /* Session only. */ }
+        // Commit once after the frame has returned. The SDK owns disk scheduling.
+        queueMicrotask(() => {
+          const previous = save.get();
+          const progress = recordProgress(renderer.records);
+          save.patch({
+            ...progress, bestScore: Math.max(previous.bestScore, progress.bestScore),
+            highestUnlockedLevel: Math.max(previous.highestUnlockedLevel, ev.level + 1),
+            tutorialCompleted: completed, seenFlags: [...seen].join(','),
+          });
+        });
         break;
       }
       case 'level_lost': pulses.push('fail'); audio.playLose(); break;
@@ -187,7 +278,7 @@ function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnT
   }
   // Include the release in the action batch so it cannot mask a stronger pulse.
   if (tap) pulses.push('tap');
-  haptics.triggerBatch(pulses);
+  if (hasGesture()) haptics.triggerBatch(pulses);
 }
 
 interface Press {
@@ -241,15 +332,39 @@ function syncSimulation(dt = 0, reset = false, tap = false, viaDrag = false) {
 
 function redraw(reset = false) {
   syncSimulation(0, reset);
-  renderer.render(audio.isMuted(), haptics.isEnabled());
+  renderer.render(audio.isMuted(), hapticsEnabled);
 }
 
 function loadLevel(level: number) {
   release();
   fastForward = false;
+  lastTime = undefined;
   haptics.resetCombo();
-  sim.reset(level);
+  const currentLevel = getLevel(level).level;
+  sim.reset(currentLevel);
   redraw(true);
+  save.patch({
+    currentLevel, highestUnlockedLevel: Math.max(save.get().highestUnlockedLevel, currentLevel),
+    seenFlags: [...seen].join(','),
+  });
+  lessonPending = false;
+}
+
+function patchProgress(changes: Partial<Progress>) {
+  const previous = save.get();
+  if (!save.patch(changes)) return;
+  const next = save.get();
+  audio.setUserMuted(!next.soundEnabled);
+  setHapticsEnabled(next.hapticsEnabled);
+  if (next.seenFlags !== previous.seenFlags) restoreSeen(next.seenFlags);
+  if (next.levelRecordsJson !== previous.levelRecordsJson) renderer.records = readRecords(next.levelRecordsJson);
+  if (next.tutorialCompleted !== completed) {
+    completed = next.tutorialCompleted;
+    skipped = false;
+    if (state.level === 1) tutorialStep(completed || state.moves ? 0 : 1);
+  }
+  if (next.currentLevel !== state.level) loadLevel(next.currentLevel);
+  else redraw();
 }
 
 function setRulesOpen(open: boolean) {
@@ -262,14 +377,15 @@ function setRulesOpen(open: boolean) {
 
 function action(id: string) {
   actions.totalActions++;
-  if (id !== 'ui:haptics' && id !== 'ui:autorotate' && (id.startsWith('ui:') || id.startsWith('level:'))) {
+  if (hasGesture() && id !== 'ui:haptics' && id !== 'ui:autorotate' &&
+      (id.startsWith('ui:') || id.startsWith('level:') || id.startsWith('chapter:'))) {
     haptics.trigger('tap');
   }
   if (id === 'ui:rules') return setRulesOpen(true);
   if (id === 'ui:close_rules' || id === 'ui:rules_x') return setRulesOpen(false);
   if (id === 'ui:replay_tutorial') {
     completed = skipped = false;
-    flag(tutorialKey, false);
+    save.patch({ tutorialCompleted: false });
     return loadLevel(1);
   }
   if (id.startsWith('level:')) return loadLevel(Number(id.slice(6)));
@@ -277,10 +393,15 @@ function action(id: string) {
   if (id === 'ui:retry') return loadLevel(state.level);
   if (id === 'ui:tutorial_skip') finishTutorial(true);
   else if (id === 'ui:skip') renderer.skipReveal();
-  else if (id === 'ui:levels' || id === 'ui:close') renderer.selecting = !renderer.selecting;
-  else if (id === 'ui:mute') audio.toggleMute();
-  else if (id === 'ui:haptics') haptics.toggle();
-  else if (id === 'ui:fast') fastForward = true;
+  else if (id === 'ui:levels' || id === 'ui:close' || id.startsWith('chapter:')) {
+    renderer.selectedChapter = id === 'ui:close' ? 0 : id === 'ui:levels' ? state.chapter : Number(id.slice(8));
+    lastTime = undefined;
+    return redraw();
+  } else if (id === 'ui:mute') save.patch({ soundEnabled: !audio.toggleMute() });
+  else if (id === 'ui:haptics') {
+    setHapticsEnabled(!hapticsEnabled);
+    save.patch({ hapticsEnabled });
+  } else if (id === 'ui:fast') fastForward = true;
   else {
     const result = sim.applyAction(id);
     if (id.startsWith('slide:') || id.startsWith('drain:')) {
@@ -294,6 +415,12 @@ function action(id: string) {
         if (block && sim.findDrainPath(block.id)) warnIfFull(block);
       }
       return;
+    }
+    // A lesson discovered while hydrating an old save stays in memory
+    // until the player acts. Simply restoring a session never changes it.
+    if (lessonPending) {
+      save.patch({ seenFlags: [...seen].join(',') });
+      lessonPending = false;
     }
     if (id.startsWith('tool:')) audio.playToolUse();
     if (id === 'ui:autorotate') spin = 0;
@@ -310,7 +437,7 @@ function action(id: string) {
 function warnIfFull(block: BoardBlock) {
   if (!railTemporarilyFull(state, block.color)) return;
   renderer.waitForSlot(block.color);
-  haptics.trigger('warn');
+  if (hasGesture()) haptics.trigger('warn');
 }
 
 function isOutsideViewport(x: number, y: number, rect: DOMRect): boolean {
@@ -366,8 +493,9 @@ function advanceTurntable(dt: number) {
   }
 }
 
-canvas.addEventListener('pointerdown', e => {
+function pointerDown(e: PointerEvent) {
   if (press || !e.isPrimary || e.button !== 0) return;
+  if (hasGesture()) haptics.setEnabled(hapticsEnabled);
   audio.unlock();
   const { x, y } = pointerPosition(e);
   const button = renderer.controlAt(x, y);
@@ -387,7 +515,7 @@ canvas.addEventListener('pointerdown', e => {
   if (block?.iceCount) {
     renderer.knock(block);
     audio.playIceBlocked();
-    haptics.trigger('warn');
+    if (hasGesture()) haptics.trigger('warn');
     return;
   }
   canvas.setPointerCapture(e.pointerId);
@@ -405,7 +533,7 @@ canvas.addEventListener('pointerdown', e => {
     const reachable = sim.getReachablePositions(block.id);
     renderer.drag = { id: block.id, r: block.r, c: block.c, reachable, gateId: sim.findDrainPath(block.id)?.gateId };
   }
-});
+}
 
 // Consume long pointer jumps one edge at a time. Membership in the flood fill alone
 // cannot prevent crossing a wall when its far side is reachable via a detour.
@@ -468,7 +596,7 @@ function misstep() {
   actions.dragMissteps++;
 }
 
-canvas.addEventListener('pointermove', e => {
+function pointerMove(e: PointerEvent) {
   const pos = pointerPosition(e);
   const { x, y } = pos;
   if (press?.pointer === e.pointerId) {
@@ -481,9 +609,11 @@ canvas.addEventListener('pointermove', e => {
     canvas.style.cursor = control ? (renderer.enabled(control.id) ? 'pointer' : 'default')
       : b?.iceCount ? 'pointer' : b || onStage(x, y) ? 'grab' : 'default';
   }
-});
-canvas.addEventListener('pointerup', e => {
+}
+
+function pointerUp(e: PointerEvent) {
   if (press?.pointer !== e.pointerId) return;
+  if (hasGesture()) haptics.setEnabled(hapticsEnabled);
   // Capture can deliver a release outside the canvas without a final move.
   const pos = pointerPosition(e);
   if (press.turn) {
@@ -513,20 +643,13 @@ canvas.addEventListener('pointerup', e => {
     else if (block.r !== anchor.r || block.c !== anchor.c) action('slide:' + block.id + ':' + anchor.r + ':' + anchor.c);
     else misstep();
   }
-});
-for (const name of ['pointercancel', 'lostpointercapture'] as const) {
-  canvas.addEventListener(name, e => {
-    if (press?.pointer !== e.pointerId) return;
-    if (press.moved) misstep();
-    release();
-  });
 }
-canvas.addEventListener('contextmenu', e => e.preventDefault());
+
 function autoMute() {
   release();
   spin = 0;
   audio.setAutoMuted(true);
-  haptics.setAutoSuspended(true);
+  if (hasGesture()) haptics.setAutoSuspended(true);
 }
 function syncMute() {
   if (document.hidden || !document.hasFocus()) autoMute();
@@ -535,46 +658,8 @@ function syncMute() {
     haptics.setAutoSuspended(false);
   }
 }
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && renderer.rulesOpen) setRulesOpen(false);
-});
-window.addEventListener('pagehide', autoMute);
-window.addEventListener('blur', autoMute);
-window.addEventListener('focus', syncMute);
-window.addEventListener('pageshow', syncMute);
-let lastTime: number | undefined;
-document.addEventListener('visibilitychange', () => {
-  lastTime = undefined;
-  syncMute();
-});
-window.addEventListener('resize', () => {
-  release();
-  spin = 0;
-  renderer.resize();
-  redraw();
-});
-syncMute();
-redraw();
-attachDebugBridge(sim, renderer, canvas, loadLevel, {
-  getHapticsLog: () => haptics.getLog(),
-  getAudioLog: () => audio.getAudioLog(),
-  getTelemetry,
-  getTutorialState,
-  openRulesModal: () => setRulesOpen(true),
-  closeRulesModal: () => setRulesOpen(false),
-  setHapticsEnabled: enabled => haptics.setEnabled(enabled),
-  setTurntableAngle: (rad, pauseAutoSec) => {
-    spin = 0;
-    sim.setTurntableAngle(rad, pauseAutoSec);
-    redraw();
-  },
-  setAutoRotate: enabled => {
-    spin = 0;
-    sim.setAutoRotate(enabled);
-    redraw();
-  },
-});
 
+let lastTime: number | undefined;
 function loop(now: number) {
   const raw = lastTime === undefined ? 0 : now - lastTime;
   if (raw > 0 && !document.hidden) {
@@ -590,8 +675,84 @@ function loop(now: number) {
       sim.tick(fast ? dt * 2 : dt);
     }
     syncSimulation(renderer.selecting ? 0 : dt);
-    renderer.render(audio.isMuted(), haptics.isEnabled());
+    renderer.render(audio.isMuted(), hapticsEnabled);
   }
   requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+
+async function start() {
+  await save.init();
+  const p = save.get();
+  sim = new GameSimulation(p.currentLevel, LEVELS.length);
+  state = sim.getState();
+  renderer = new CanvasRenderer(canvas, state, tutorial);
+  restoreProgress(p);
+  startTutorial();
+
+  canvas.addEventListener('pointerdown', pointerDown);
+  canvas.addEventListener('pointermove', pointerMove);
+  canvas.addEventListener('pointerup', pointerUp);
+  for (const name of ['pointercancel', 'lostpointercapture'] as const) {
+    canvas.addEventListener(name, e => {
+      if (press?.pointer !== e.pointerId) return;
+      if (press.moved) misstep();
+      release();
+    });
+  }
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (renderer.rulesOpen) setRulesOpen(false);
+    else if (renderer.selecting) action('ui:close');
+  });
+  window.addEventListener('pagehide', autoMute);
+  window.addEventListener('blur', autoMute);
+  window.addEventListener('focus', syncMute);
+  window.addEventListener('pageshow', syncMute);
+  document.addEventListener('visibilitychange', () => {
+    lastTime = undefined;
+    syncMute();
+  });
+  window.addEventListener('resize', () => {
+    release();
+    spin = 0;
+    renderer.resize();
+    redraw();
+  });
+  syncMute();
+  redraw();
+  attachDebugBridge(sim, renderer, canvas, loadLevel, {
+    save: {
+      get: () => save.get(),
+      meta: () => save.meta(),
+      flush: () => save.flush(),
+      jumpToLevel: loadLevel,
+      patch: patchProgress,
+      reset: () => {
+        save.reset();
+        restoreProgress(save.get());
+        loadLevel(1);
+      },
+    },
+    getHapticsLog: () => haptics.getLog(),
+    getAudioLog: () => audio.getAudioLog(),
+    getTelemetry,
+    getTutorialState,
+    openRulesModal: () => setRulesOpen(true),
+    closeRulesModal: () => setRulesOpen(false),
+    setHapticsEnabled: enabled => patchProgress({ hapticsEnabled: enabled }),
+    setTurntableAngle: (rad, pauseAutoSec) => {
+      spin = 0;
+      sim.setTurntableAngle(rad, pauseAutoSec);
+      redraw();
+    },
+    setAutoRotate: enabled => {
+      spin = 0;
+      sim.setAutoRotate(enabled);
+      redraw();
+    },
+  });
+  requestAnimationFrame(loop);
+}
+
+void start();

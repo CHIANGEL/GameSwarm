@@ -84,12 +84,17 @@ function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number,
 // The fruit and character silhouettes are fixed. Parse them only on first use,
 // keeping module imports safe on a host without a Canvas implementation.
 const paths = new Map<string, Path2D>();
-function shape(ctx: Ctx, data: string, paint: Paint | null, edge?: Paint, width = 1): void {
+function pathFor(data: string): Path2D {
   let path = paths.get(data);
   if (!path) {
     path = new Path2D(data);
     paths.set(data, path);
   }
+  return path;
+}
+
+function shape(ctx: Ctx, data: string, paint: Paint | null, edge?: Paint, width = 1): void {
+  const path = pathFor(data);
   if (paint) {
     ctx.fillStyle = paint;
     ctx.fill(path);
@@ -155,8 +160,12 @@ const marks: Record<string, number[][]> = {
   Y: [[0,0, 4,6, 8,0], [4,6, 4,12]],
   Z: [[0,0, 8,0, 0,12, 8,12]],
   ' ': [],
-  '-': [[0,6, 8,6]],
+  '-': [[1.5,6, 6.5,6]],
   '—': [[0,6, 8,6]],
+  '(': [[6,0, 3,3, 3,9, 6,12]],
+  ')': [[2,0, 5,3, 5,9, 2,12]],
+  ',': [[4,10, 3,12]],
+  "'": [[4,0, 4,3]],
   '·': [[4,6, 4,6.5]],
   '.': [[4,11, 4,12]],
   ':': [[4,3, 4,4], [4,9, 4,10]],
@@ -206,6 +215,46 @@ export function drawAlchemyLabel(ctx: Ctx, text: string, x: number, y: number, h
   if (edge) stroke(ctx, edge, unit * 5.65);
   stroke(ctx, paint, unit * 2.85);
   ctx.restore();
+}
+
+/** Top-left anchored. The returned width includes the entire rim, even in icon-only mode. */
+export function drawLevelTagBadge(ctx: Ctx, x: number, y: number, h: number,
+                                  tag: 'hard' | 'boss' | 'relief', compact = false): number {
+  if (h <= 0) return 0;
+  const hard = tag === 'hard', boss = tag === 'boss';
+  const w = compact ? 32 : tag === 'relief' ? 108 : 96;
+  const edge = hard ? '#A61D37' : boss ? '#512284' : '#096047';
+  const face = hard ? ramp(ctx, 0, 1, 0, 31, '#FF9341', '#FA402E', '#CD1542')
+    : boss ? ramp(ctx, 0, 1, 0, 31, '#C98AFF', '#8437DE', '#56249D')
+      : ramp(ctx, 0, 1, 0, 31, '#7CF2BF', '#12B787', '#078864');
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(h / 32, h / 32);
+  ctx.lineJoin = ctx.lineCap = 'round';
+  const gold = ramp(ctx, 0, 4, 0, 28, '#FFFFCA', '#FFDB49', '#FF9D17');
+  panel(ctx, 0, 0, w, 32, 16, edge);
+  if (boss) panel(ctx, 0.8, 0.8, w - 1.6, 29.7, 15, gold);
+  const rim = boss ? 2.6 : 1.4;
+  panel(ctx, rim, rim, w - 2 * rim, 31.3 - 2 * rim, 16 - rim, face);
+  shape(ctx, 'M6 10Q9 4 16 4', null, '#FFFFFFA6', 1.8);
+  if (!compact) {
+    drawAlchemyLabel(ctx, hard ? 'HARD' : boss ? 'BOSS' : 'BONUS', (w + 23) / 2, 15.8, 17, white, edge);
+  }
+  ctx.translate(16, 15.7);
+  if (hard) {
+    shape(ctx, 'M-2 -12Q6 -8 5 -2L8 -5C17 14 -13 17 -9 1L-6 -5L-5 -1Q0 -6 -2 -12Z', gold, edge, 1.4);
+    shape(ctx, 'M1 -2C1 2 -5 3 -3 8Q0 12 3 8Q6 4 1 -2Z', white);
+  } else if (boss) {
+    shape(ctx, 'M-11 -7L-5 -2L0 -10L5 -2L11 -7L8 7H-8Z', gold, edge, 1.4);
+    shape(ctx, 'M-7 8H7', null, '#FFF195', 2.4);
+    shape(ctx, 'M0 -3L2.8 1L0 4L-2.8 1Z', '#A136AF');
+    sparkle(ctx, 8, -7, 5);
+  } else {
+    shape(ctx, 'M0 -11L3.4 -4L11 -3L5.5 2.5L7 10L0 6.5L-7 10L-5.5 2.5L-11 -3L-3.4 -4Z', gold, edge, 1.4);
+    sparkle(ctx, -2, -2, 4.5);
+  }
+  ctx.restore();
+  return w * h / 32;
 }
 
 function numberBadge(ctx: Ctx, x: number, y: number, r: number, count: number): void {
@@ -288,6 +337,18 @@ export function drawAlchemyRune(ctx: Ctx, colorKey: ThemeColorKey, cx: number, c
       shape(ctx, 'M-1 -30 Q6 -51 32 -45 Q25 -43 29 -37 Q18 -23 -1 -30Z',
         ramp(ctx, 8, -47, 17, -26, '#DBFF76', '#45B43D'), '#315925', 3.7);
       shape(ctx, 'M1 -31 Q8 -36 19 -39', null, '#F3FFB1', 2.3);
+      break;
+    }
+    case 'cocoa': {
+      // A light rim separates the dark bonbon from both the tile and the barrel.
+      const drop = 'M9 -45C-25 -39 -15 -23 -31 -14C-48 -3 -48 24 -33 36C-22 45 22 45 33 36C49 21 44 -2 29 -14Q2 -28 9 -45Z';
+      shape(ctx, drop, null, '#FFE6AD', 10);
+      shape(ctx, drop, ramp(ctx, -12, -27, 12, 39, '#CE8B63', p.main, p.dark), p.deep, 4);
+      shape(ctx, 'M-31 20C-18 30 34 18 29 3C24 -12 -13 11 -19 1Q-25 -9 11 -18',
+        null, '#FFDB89', 9);
+      shape(ctx, 'M-22 23Q-9 26 7 20 M-18 -5Q-13 -10 -6 -11', null, '#FFFCDF', 4);
+      oval(ctx, -31, 5, 4.5, 7.5, white, undefined, 1, 0.31);
+      sparkle(ctx, 18, -12, 10);
       break;
     }
   }
@@ -716,7 +777,7 @@ export function drawGlassPipe(ctx: Ctx, points: readonly PipePoint[], width: num
 
 function saucer(ctx: Ctx, p: AlchemyPalette): void {
   ctx.save();
-  // The outer rim, including its stroke, spans 52 units on all five bases.
+  // The outer rim, including its stroke, spans 52 units on all six bases.
   ctx.scale(52 / 64, 1);
   oval(ctx, 0, 16, 32, 13.3, '#93471738');
   oval(ctx, 0, 13, 31.2, 14.8, ramp(ctx, -30, 13, 30, 13, p.dark, p.main, p.dark), ink, 1.6);
@@ -745,6 +806,12 @@ function spout(ctx: Ctx, p: AlchemyPalette, charge: number, time: number): void 
     ctx.restore();
   }
   shape(ctx, 'M-6 4 Q-5 10 -7 17', null, '#FFFFFFB8', 2.2);
+  if (p.rune === 'cocoa') {
+    shape(ctx, 'M-10 3H10L9 12Q7 16 5 12V9Q3 7 1 11V15Q-1 19 -3 15V11Q-5 8 -7 12Q-9 13 -9 10Z',
+      ramp(ctx, 0, 4, 0, 14, p.light, p.main, p.dark), p.deep, 1);
+    shape(ctx, 'M-8 7Q0 9 8 7', null, '#FFD891', 1.55);
+    disc(ctx, -1, 12, 1.1, '#FFEDCD');
+  }
 }
 
 function spoutLip(ctx: Ctx, p: AlchemyPalette, flash: number): void {
@@ -777,7 +844,7 @@ function blush(ctx: Ctx, x: number, y: number, puff: number, blushColor = '#FF8D
   }
 }
 
-function ears(ctx: Ctx, key: 'red' | 'amber' | 'purple', aim: number): void {
+function ears(ctx: Ctx, key: 'red' | 'amber' | 'purple' | 'cocoa', aim: number): void {
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side, 1);
@@ -791,6 +858,11 @@ function ears(ctx: Ctx, key: 'red' | 'amber' | 'purple', aim: number): void {
       shape(ctx, 'M13 -26 Q18 -31 22 -32 Q24 -32 23 -22 L20 -25 L18 -23Z', '#4C1D95');
       shape(ctx, 'M10 -16 Q14 -23 20 -25 Q21 -20 19 -11Z', '#FFF0D4', '#713184', 1);
       shape(ctx, 'M14 -16 Q16 -21 19 -22 L17 -15Z', '#FFB49A');
+    } else if (key === 'cocoa') {
+      const p = ALCHEMY_PALETTE.cocoa;
+      disc(ctx, 16.2, -16.6, 9, ramp(ctx, 15, -25, 17, -10, p.light, p.main), p.deep, 1.5);
+      disc(ctx, 16.2, -16.6, 5.5, ramp(ctx, 16, -22, 16, -12, '#F6A15D', '#FFDF9B'), p.dark, 1.2);
+      shape(ctx, 'M13 -23Q16 -24.5 18 -23.5', null, '#FFDFBD', 1.4);
     } else {
       // Fold the near ear away from the spout as it swings overhead.
       const fold = Math.max(0, Math.cos(aim) * side * 0.46 - Math.sin(aim) * 0.888) ** 10;
@@ -812,10 +884,11 @@ const COATS: Record<ThemeColorKey, [string, string, string]> = {
   blue: ['#ADDFFF', '#599FF6', '#3064CE'],
   amber: ['#FFF3AC', '#FFCA52', '#F79023'],
   purple: ['#E7C8FF', '#A66AF0', '#7231C9'],
+  cocoa: ['#D99B72', '#814932', '#482519'],
 };
 
 function critter(ctx: Ctx, key: ThemeColorKey, recoil: number, firing: boolean, aim: number): void {
-  if (key === 'red' || key === 'amber' || key === 'purple') ears(ctx, key, aim);
+  if (key !== 'green' && key !== 'blue') ears(ctx, key, aim);
   const coat = ctx.createRadialGradient(-8, -15, 1.4, -3, -7, 28);
   const [light, mid, shade] = COATS[key];
   coat.addColorStop(0, light);
@@ -824,7 +897,7 @@ function critter(ctx: Ctx, key: ThemeColorKey, recoil: number, firing: boolean, 
   let head = 'M-24 1 C-24 -13 -14 -22 0 -22 C14 -22 24 -13 24 1 C24 23 -24 23 -24 1Z';
   if (key === 'green') head = 'M-22 -9 C-26 -23 -16 -31 -6 -21 Q0 -22 6 -21 C16 -31 26 -23 22 -9 C34 26 -34 26 -22 -9Z';
   if (key === 'purple') head = 'M-21 -5 C-19 -28 19 -28 21 -5 L26 -7 Q26 -2 22 1 L27 2 Q23 8 17 9 Q0 24 -17 9 Q-23 8 -27 2 L-22 1 Q-26 -2 -26 -7Z';
-  shape(ctx, head, coat, ink, 1.55);
+  shape(ctx, head, coat, key === 'cocoa' ? ALCHEMY_PALETTE.cocoa.deep : ink, 1.55);
   shape(ctx, 'M-17 9 Q-4 19 12 12 Q-4 22 -17 9Z', '#FFFFFF31');
 
   switch (key) {
@@ -877,6 +950,16 @@ function critter(ctx: Ctx, key: ThemeColorKey, recoil: number, firing: boolean, 
       shape(ctx, 'M-3.5 1 C-4 -2 4 -2 3.5 1 Q0 7 -3.5 1Z', '#341735');
       oval(ctx, -1.1, 0.4, 1.18, 0.62, white);
       drawAlchemyRune(ctx, 'purple', 0, -17.5, 14);
+      break;
+    case 'cocoa':
+      drawAlchemyRune(ctx, 'cocoa', 0, -19, 15);
+      for (const side of [-1, 1]) oval(ctx, side * 10.3, -4.6, 4.4, 5.1, '#FFEACA');
+      eyes(ctx, 10.3, -4.6, 3.65);
+      blush(ctx, 15.7, 2.3, recoil, '#FF91A0');
+      oval(ctx, 0, 4.7, 9.5, 7.2, ramp(ctx, 0, -3, 0, 12, '#FFF9DA', '#FFDAA0'));
+      shape(ctx, 'M-4.7 5Q-2.8 8.6 0 5Q2.8 8.6 4.7 5 M0 5V2', null, ink, 1.5);
+      shape(ctx, 'M-3.8 1C-4.2 -2.4 4.2 -2.4 3.8 1Q0 7 -3.8 1Z', ALCHEMY_PALETTE.cocoa.deep);
+      oval(ctx, -1.1, 0.1, 1.3, 0.73, white);
       break;
   }
   if (key !== 'green') {
@@ -1056,13 +1139,25 @@ export function drawRulesCardIllustration(ctx: Ctx, i: number): void {
     stroke(ctx, '#DA751E', 7);
     stroke(ctx, '#FFE858', 4);
     for (const side of [-1, 1]) drawIsoVoxel(ctx, side * 56, -19, 25, 'blue', { exposed: false });
-    drawIsoVoxel(ctx, 0, -30, 33, 'red');
-    shape(ctx, 'M0 -4V-24', null, berry.main, 7);
-    shape(ctx, 'M0 -4V-24', null, white, 3);
+    // The two halves of a chocolate shell reveal a different color underneath.
+    const chocolate = ALCHEMY_PALETTE.cocoa;
+    drawIsoVoxel(ctx, 0, -36, 28, 'green');
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(10, -26);
+      ctx.rotate(0.28);
+      ctx.clip(pathFor('M1 -17L-3 -6L3 0L-2 7L1 17H20V-17Z'));
+      drawIsoVoxel(ctx, 0, 0, 33, 'cocoa');
+      shape(ctx, 'M1 -17L-3 -6L3 0L-2 7L1 17', null, '#FFE3A3', 3.5);
+      ctx.restore();
+    }
+    shape(ctx, 'M0 -4V-22', null, chocolate.main, 7);
+    shape(ctx, 'M0 -4V-22', null, '#FFDB89', 3);
     sparkle(ctx, 0, -22, 10);
-    drawAlchemyCannon(ctx, 0, 24, 0.73, aim, 'red', { state: 'firing', ammo: 6, mergePulse: 0.77 });
-    drawAlchemyRune(ctx, 'red', -59, 9, 21);
-    drawAlchemyLabel(ctx, '+3', -57, 29, 14, white, berry.deep);
+    drawAlchemyCannon(ctx, 0, 24, 0.73, aim, 'cocoa', { state: 'firing', ammo: 6, mergePulse: 0.77 });
+    drawAlchemyRune(ctx, 'cocoa', -59, 9, 21);
+    drawAlchemyLabel(ctx, '+3', -57, 29, 14, white, chocolate.deep);
     ruleArrow(ctx, -33, 19);
     drawAlchemyLabel(ctx, '±52°', 49, 16, 15, ink);
   } else if (i === 2) {
@@ -1090,12 +1185,13 @@ export function drawRulesCardIllustration(ctx: Ctx, i: number): void {
       drawIsoVoxel(ctx, -40 + side * 12, -1, 24, 'amber');
     }
     drawIsoVoxel(ctx, -40, -10, 24, 'red');
-    drawIsoVoxel(ctx, -40, 7, 24, 'purple');
+    drawIsoVoxel(ctx, -40, 7, 24, 'cocoa');
     const turn = 'M-72 12Q-40 33 -8 12';
     shape(ctx, turn, null, '#AC5022', 6);
     shape(ctx, turn, null, '#FFE250', 3.3);
     shape(ctx, 'M-64 11L-77 8L-72 21Z M-16 11L-3 8L-8 21Z', '#FFE250', '#AC5022', 1.5);
     drawAlchemyLabel(ctx, '360°', -40, 37, 13, ink);
+    ctx.translate(-1, 0);
     ruleSpecials(ctx);
   }
   ctx.restore();

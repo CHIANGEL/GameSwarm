@@ -373,14 +373,22 @@ export class ProceduralAudio {
     this.bell(1174.66, gain * 0.18, 0.096);
   }
 
-  playWin(): void {
-    const gain = this.level('win', NOTES[0], 0.31);
+  playWin(isBoss = false): void {
+    const fifth = NOTES[3] / 2;
+    const gain = this.level('win', NOTES[0], 0.31, 0, isBoss ? { accentHz: fifth } : undefined);
+    if (!gain) return;
     [0, 2, 3, 4, 5, 7].forEach((index, i) => {
       const delay = i * 0.084 + (i === 5 ? 0.065 : 0);
       this.mallet(NOTES[index], gain * 0.57, delay, i === 5 ? 0.52 : 0.34);
       if (i % 2) this.bell(NOTES[index] * 2, gain * 0.22, delay + 0.012);
     });
-    this.mallet(523.25, gain * 0.34, 0.485, 0.5);
+    const landing = 0.485;
+    this.mallet(NOTES[0], gain * 0.34, landing, 0.5);
+    if (isBoss) {
+      // Let a soft low C and a bell fifth bloom under the final E.
+      this.tone(NOTES[0] / 2, 0.62, gain * 0.24, { delay: landing, attack: 0.019, hold: 0.08 });
+      this.bell(fifth, gain * 0.23, landing + 0.025);
+    }
   }
 
   playLose(): void {

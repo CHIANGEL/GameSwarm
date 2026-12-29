@@ -1,13 +1,13 @@
 import { drainPath } from '../core/board';
-import { slotForColor } from '../core/rules';
+import { emptyCounts, slotForColor } from '../core/rules';
 import { meltTarget, railTemporarilyFull } from '../core/simulation';
 import { getLevel } from '../core/levels';
 import type { BoardBlock, BoardGate, CoreState, InteractiveTarget, Position, SimEvent } from '../core/types';
-import { CAFE, ALCHEMY_PALETTE as palette, type ThemeColorKey } from './theme';
+import { CAFE, ALCHEMY_PALETTE as palette, THEME_COLORS, type ThemeColorKey } from './theme';
 import {
   drawRoundedRect, drawAlchemyLabel, drawAlchemyRune, drawCrystalTile, drawIceOverlay,
   drawKeyBadge, drawPadlockBadge, drawAxisLock, drawBrassFrame, drawGlassPipe, drawAlchemyCannon,
-  drawPolyominoPreview, drawRulesCardIllustration,
+  drawPolyominoPreview, drawRulesCardIllustration, drawLevelTagBadge,
 } from './primitives';
 import { VoxelStage3D } from './voxelStage3d';
 import { VfxPool } from './particles';
@@ -44,7 +44,8 @@ const tau = Math.PI * 2;
 const { ink, inkSoft, card, border } = CAFE;
 const [maple, honey, caramel, bark] = CAFE.wood;
 const cream = '#FFF5DA', white = '#FFFFFF';
-const colors: ThemeColorKey[] = ['red', 'green', 'blue', 'amber', 'purple'];
+const chapters = ['BAKERY', 'HARBOR', 'CARNIVAL', 'EXPRESS', 'KINGDOM'];
+const chapterSize = 10;
 const point = (x: number, y: number) => ({ x, y });
 const ease = (a: number, b: number, dt: number, rate = 22) => a + (b - a) * (1 - Math.exp(-dt * rate));
 
@@ -143,19 +144,6 @@ function label(ctx: Ctx, text: string, x: number, y: number, height: number, pai
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(Math.min(1, maxWidth / (text.length * height * 0.8)), 1);
-  // Parentheses are absent from the shared vector alphabet. Keep the ±52°
-  // lines entirely vector based, including on WebViews with no system font.
-  if (text.includes('(')) {
-    ctx.beginPath();
-    text = text.replace(/[()]/g, (glyph, i: number) => {
-      const cx = (i + 0.5 - text.length / 2) * height * 0.8;
-      const dx = (glyph === '(' ? 1 : -1) * height * 0.125;
-      ctx.moveTo(cx + dx, -height * 0.4);
-      ctx.quadraticCurveTo(cx - dx * 2.5, 0, cx + dx, height * 0.4);
-      return ' ';
-    });
-    stroke(ctx, paint, height * 0.18);
-  }
   drawAlchemyLabel(ctx, text, 0, 0, height, paint, edge);
   ctx.restore();
 }
@@ -164,8 +152,8 @@ type Rect = Point & { w: number; h: number };
 
 function layout(w: number, h: number) {
   const portrait = w / h < 1.05;
-  // On short phones the space beside the sculpture fits a column of
-  // controls. Reclaim the bottom shelf for full-size fruit and gates.
+  // Short phones split tools between the two upper corners, keeping both
+  // lower corners free for exposed colors and the bottom shelf for the board.
   const sideTools = portrait && w / h > 0.515 && h >= 560;
   const sideW = sideTools ? Math.min(72, w * 0.17) : 0;
   const hud = portrait ? Math.min(52, Math.max(46, h * 0.057)) : Math.min(64, h * 0.098);
@@ -197,38 +185,35 @@ function layout(w: number, h: number) {
     : { x: boardRect.x + outer, y: rail.y - step * 2.03, w: rail.x + step * 0.51 - boardRect.x - outer, h: step * 4.12 };
   const nextW = Math.min(outer * 0.95, nextH * 10);
   const nextRect = { x: board.x - nextW / 2, w: nextW, h: nextH,
-    y: portrait ? dockRect.y - nextH : board.y + (field + outer) / 4 - nextH / 2 };
-  const stageH = portrait ? nextRect.y - hud : h - hud - shelf * 0.66;
+    y: portrait ? dockRect.y - nextH : board.y + (field + outer) / 4 - nextH / 2 + 5 };
+  const stageH = portrait ? nextRect.y - hud : h - hud - 6;
   const stageW = portrait ? w - sideW * 2 : span * 0.484;
   const stageRect = { x: portrait ? sideW : left + span * 0.51, y: hud, w: stageW, h: stageH };
-  const toolsRect = sideTools ? { x: w - sideW, y: hud, w: sideW, h: stageH }
+  const toolsRect = sideTools ? { x: w - sideW, y: hud, w: sideW, h: stageH * 0.54 }
     : { x: 0, y: h - shelf, w: portrait ? w : span * 0.4 + left, h: shelf };
-  const chip = Math.min(stageW / 10.6, stageH * 0.091, sideTools ? sideW / 2.7 : portrait ? 29 : 48);
-  const hero = point(stageRect.x + stageW / 2, hud + stageH / 2);
-  const toyScale = Math.min(stageW / 245, stageH / 240);
+  const chip = portrait ? Math.min(stageH * 0.091, sideTools ? sideW / 2.65 : w * 0.072, 29)
+    : Math.min(stageW / (THEME_COLORS.length * 2.52), stageH * 0.09, 48);
+  const stageFooter = portrait ? 0 : chip * 1.65;
+  const hero = point(stageRect.x + stageW / 2, hud + (stageH - stageFooter) / 2);
+  const toyScale = Math.min(stageW / 245, (stageH - stageFooter) / 240);
   const modalScale = Math.min(w / 366, h / 370, 1.23);
   const modal = point(w / 2, h / 2);
   const hudWidth = Math.min(w - Math.min(w * 0.04, hud * 0.8), portrait ? 640 : 1320);
   const hudY = portrait ? Math.max(22, hud * 0.47) : hud / 2;
   const hudHeight = hud * (portrait ? 0.78 : 0.72);
   return { w, h, portrait, sideTools, hud, hudRect, hudWidth, hudY, hudHeight, shelf, toolD, step, size, board, rail, slots,
-    hero, stageW, stageH, stageRect, chip, toyScale, modal, modalScale, nextRect, dockRect, boardRect, toolsRect };
+    hero, stageW, stageH, stageRect, stageFooter, chip, toyScale, modal, modalScale, nextRect, dockRect, boardRect, toolsRect };
 }
 type Layout = ReturnType<typeof layout>;
 
-// The cannon burst stays at the muzzle. On phones its floating +ammo
-// travels above NEXT, in the gap between the two stacks of fruit counts.
-class SceneEffects extends VfxPool {
-  constructor(private readonly layout: () => Layout) { super(); }
-
-  override emitPopup(x: number, y: number, text: string, color: ThemeColorKey) {
-    const l = this.layout();
-    if (l.portrait && text.startsWith('+')) {
-      x = l.hero.x + (x - l.hero.x) * (l.sideTools ? 0.5 : 0.64);
-      y = l.nextRect.y - Math.min(64, l.stageH * 0.23);
-    }
-    return super.emitPopup(x, y, text, color);
-  }
+// The burst stays at the muzzle. Float the number clear of the whole tray,
+// or above NEXT between the fruit counts on phones.
+function mergeLabel(l: Layout, slot: Point) {
+  if (!l.portrait) return { x: l.dockRect.x + l.dockRect.w + 22, y: slot.y, besideDock: true };
+  return {
+    x: l.hero.x + (slot.x - l.hero.x) * (l.sideTools ? 0.5 : 0.64),
+    y: l.nextRect.y - Math.min(64, l.stageH * 0.23), besideDock: false,
+  };
 }
 
 function enabled(s: State, id: string) {
@@ -262,7 +247,18 @@ function bannerLayout(l: Layout, s: State) {
     : { x: l.board.x, y: (l.hud + l.boardRect.y) / 2, w, h: Math.min(40, l.boardRect.y - l.hud - 9) };
 }
 
-function controls(l: Layout, s: State, selecting: boolean, revealing = false, justCompletedAll = false, rulesOpen = false, tutorial = false) {
+function selectorLayout(l: Layout) {
+  const width = l.portrait ? 360 : 740, height = l.portrait ? 568 : 428;
+  const k = Math.min((l.w - 16) / width, (l.h - 18) / height, 1.28);
+  const cols = l.portrait ? 2 : 5, gap = 10;
+  const x = l.modal.x - width * k / 2, y = l.modal.y - height * k / 2;
+  const tileW = (width - 40 - (cols - 1) * gap) / cols;
+  const tileH = (height - 166 - 60 + gap) / (chapterSize / cols) - gap;
+  const tabW = (width - 40 - 4 * 5) / chapters.length;
+  return { width, height, k, cols, gap, x, y, tileW, tileH, tabW };
+}
+
+function controls(l: Layout, s: State, chapter: number, revealing = false, justCompletedAll = false, rulesOpen = false, tutorial = false) {
   const { w, h, hudWidth, hudY, hudHeight, portrait, modal, modalScale: k, shelf, board, toolD } = l;
   const buttons: Control[] = [];
   function add(id: string, name: string, x: number, y: number, w: number, h = w, round = false) {
@@ -281,32 +277,39 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false, ju
     add('ui:close_rules', 'Got It!', modal.x + shift, y, space, 48 * k);
   } else if (revealing) {
     add('ui:skip', 'Show results', w / 2, h / 2, w, h);
-  } else if (selecting) {
-    for (let i = 0; i < s.maxLevels; i++) {
-      add('level:' + (i + 1), String(i + 1), modal.x + ((i % 5) - 2) * 61 * k,
-        modal.y + (Math.floor(i / 5) * 61 - 68) * k, 51 * k, 51 * k);
+  } else if (chapter) {
+    const { width, k, cols, gap, x, y, tileW, tileH, tabW } = selectorLayout(l);
+    for (const [i, name] of chapters.entries()) {
+      add('chapter:' + (i + 1), 'CH' + (i + 1) + ' ' + name,
+        x + (20 + tabW / 2 + i * (tabW + 5)) * k, y + 117 * k, tabW * k, 62 * k);
     }
-    orb('ui:close', 'Close', modal.x + 130 * k, modal.y - 128 * k, 40 * k);
+    for (let i = 0; i < chapterSize; i++) {
+      const n = (chapter - 1) * chapterSize + i + 1;
+      add('level:' + n, String(n), x + (20 + tileW / 2 + i % cols * (tileW + gap)) * k,
+        y + (166 + tileH / 2 + Math.floor(i / cols) * (tileH + gap)) * k, tileW * k, tileH * k);
+    }
+    orb('ui:close', 'Close', x + (width - 39) * k, y + 40 * k, Math.max(44, 44 * k));
   } else if (s.status === 'playing') {
     const pad = hudHeight * 0.18;
-    const levelW = portrait ? Math.min(70, hudWidth * 0.18) : Math.min(hudWidth * 0.265, hudHeight * 5.16);
+    const levelW = portrait ? s.levelTag === 'normal' ? Math.min(70, hudWidth * 0.18) : Math.max(44, hudWidth * 0.126)
+      : Math.min(hudWidth * 0.265, hudHeight * 5.16);
     const d = portrait ? 44 : Math.min(hudWidth * 0.087, Math.max(44, hudHeight * 0.8));
     add('ui:levels', 'Levels', (w - hudWidth + levelW) / 2 + pad, hudY, levelW, d);
     const end = (w + hudWidth - d) / 2 - pad;
-    const gap = d + Math.min(hudWidth * 0.009, d * 0.24);
+    const gap = d + (portrait ? 1 : Math.min(hudWidth * 0.009, d * 0.24));
     orb('ui:rules', 'How to play', end - gap * 3, hudY, d);
     orb('ui:mute', 'Sound', end - gap * 2, hudY, d);
     orb('ui:haptics', 'Haptics', end - gap, hudY, d);
     orb('ui:retry', 'Restart', end, hudY, d);
     const dial = portrait ? 44 : Math.min(58, l.stageH * 0.18);
     const inset = dial / 2 + 3;
-    const column = w - l.toolsRect.w / 2;
+    const column = l.toolsRect.w / 2;
     orb('ui:autorotate', s.autoRotate ? 'Pause rotation' : 'Resume rotation',
-      l.sideTools ? column : l.stageRect.x + l.stageW - (portrait ? inset : dial * 0.8),
-      l.stageRect.y + (l.sideTools ? l.stageH / 8 : portrait ? inset : dial * 0.83), dial);
+      l.sideTools ? w - column : l.stageRect.x + l.stageW - (portrait ? inset : dial * 0.8),
+      l.stageRect.y + (l.sideTools ? l.toolsRect.h / 4 : portrait ? inset : dial * 0.83), dial);
     for (const [i, name] of ['Undo', 'Melt', 'Hint'].entries()) {
-      const x = l.sideTools ? column : board.x + (i - 1) * toolD * 1.47;
-      const y = l.sideTools ? l.hud + (i + 1.5) * l.stageH / 4 : h - shelf * (portrait ? 0.51 : 0.54);
+      const x = l.sideTools ? (i < 2 ? column : w - column) : board.x + (i - 1) * toolD * 1.47;
+      const y = l.sideTools ? l.hud + (i ? 0.75 : 0.25) * l.toolsRect.h : h - shelf * (portrait ? 0.51 : 0.54);
       orb('tool:' + name.toLowerCase(), name, x, y, toolD);
     }
     if (tutorial) {
@@ -315,7 +318,7 @@ function controls(l: Layout, s: State, selecting: boolean, revealing = false, ju
     }
     if (!s.blocks.length && s.remainingVoxels) orb('ui:fast', 'Fast forward', board.x, board.y, Math.min(toolD, l.size * 0.18));
   } else {
-    const y = modal.y + 98 * k;
+    const y = modal.y + 113 * k;
     if (s.status === 'won') {
       const finale = justCompletedAll || s.level === s.maxLevels;
       add(finale ? 'ui:levels' : 'ui:next', finale ? 'Level Select' : 'Next Level', modal.x, modal.y + 59 * k, 245 * k, 49 * k);
@@ -517,17 +520,40 @@ function orb(ctx: Ctx, b: Control, pressed: boolean, disabled = false, count?: n
   ctx.restore();
 }
 
-function progress(ctx: Ctx, s: State, left: number, right: number, y: number, height: number) {
-  const bh = Math.min(height * 0.49, (right - left) * 0.22);
-  const x = left + bh * 0.79, bar = right - x;
+function hudDetails(l: Layout, s: State, buttons: Control[]) {
+  const { hudHeight: h, hudY: y, portrait } = l;
+  const level = buttons.find(b => b.id === 'ui:levels')!;
+  const rules = buttons.find(b => b.id === 'ui:rules')!;
+  let left = level.x + level.w / 2 + h * (portrait ? 0.12 : 0.32);
+  const end = rules.x - rules.radius - h * (portrait ? 0.08 : 0.32);
+  let tagRect: Rect | null = null;
+  let compact = false;
+  if (s.levelTag !== 'normal') {
+    const ratio = s.levelTag === 'relief' ? 3.375 : 3;
+    compact = end - left < 60 + ratio * 16;
+    const size = compact ? h * 0.62 : Math.min(h * 0.62, (end - left - 60) / ratio);
+    tagRect = { x: left, y: y - size / 2, w: size * (compact ? 1 : ratio), h: size };
+    left += tagRect.w + (portrait ? 3 : 14);
+  }
+  const stats = portrait ? 0 : Math.min((end - left) * 0.4, h * 4.6);
+  const progressRect = { x: left, y: y - h / 2, w: end - stats - left, h };
+  return { level, tagRect, compact, progressRect, end, stats };
+}
+
+function progress(ctx: Ctx, s: State, rect: Rect) {
+  const y = rect.y + rect.h / 2, small = rect.w < 78;
+  const bh = Math.min(rect.h * 0.49, rect.w * 0.38);
+  const x = rect.x + (small ? 4 : bh * 0.79), bar = rect.x + rect.w - 4 - x;
   if (bh <= 0) return;
   box(ctx, x - 4, y - bh / 2 - 4, bar + 8, bh + 8, bh, '#FFE7BE', border, 1.5);
   box(ctx, x, y - bh / 2, bar, bh, bh, gradient(ctx, y - bh / 2, bh, '#BD8057', '#EDC18B'), '#B87545', 1.8);
   ctx.save();
   ctx.clip();
   let start = x;
-  for (const c of colors) {
-    const n = s.golemVoxels.filter(v => v.alive && v.color === c).length;
+  const counts = emptyCounts();
+  for (const v of s.golemVoxels) if (v.alive) counts[v.color]++;
+  for (const c of THEME_COLORS) {
+    const n = counts[c];
     if (!n) continue;
     const length = bar * n / s.totalVoxels;
     const p = palette[c];
@@ -545,14 +571,14 @@ function progress(ctx: Ctx, s: State, left: number, right: number, y: number, he
   }
   box(ctx, x, y - bh * 0.45, bar, bh * 0.22, bh, '#FFFFFF65');
   ctx.restore();
-  label(ctx, s.remainingVoxels + '/' + s.totalVoxels, x + bar * 0.54, y, bh * 0.64, white, bar * 0.7, ink);
-  star(ctx, x - bh * 0.05, y, bh * 0.73);
+  label(ctx, s.remainingVoxels + '/' + s.totalVoxels, x + bar * (small ? 0.5 : 0.54), y,
+    bh * (small ? 0.58 : 0.64), white, bar * (small ? 0.94 : 0.74), ink);
+  if (!small) star(ctx, x - bh * 0.05, y, bh * 0.73);
 }
 
 function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: string, muted: boolean, haptics: boolean) {
   const { w, hudWidth: width, hudHeight: height, hudY: y, portrait } = l;
-  const level = buttons.find(b => b.id === 'ui:levels')!;
-  const rules = buttons.find(b => b.id === 'ui:rules')!;
+  const { level, tagRect, compact, progressRect, end, stats } = hudDetails(l, s, buttons);
   const x = (w - width) / 2, top = y - height / 2;
   box(ctx, x, top + 8, width, height, height * 0.39, '#A457312B');
   box(ctx, x, top + 4, width, height, height * 0.39, '#EFC28D', border, 2);
@@ -568,7 +594,7 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
   box(ctx, lx, ly + 2, level.w, lh, lh, '#E99431', '#C0793F', 1.5);
   box(ctx, lx, ly, level.w, lh, lh, gradient(ctx, ly, lh, '#FFEC99', '#FFCD5D'), '#D8943F', 1.5);
   box(ctx, lx + 4, ly + 3, level.w - 8, lh * 0.33, lh, '#FFF8CD80');
-  const title = 'LVL ' + s.level + (portrait ? '' : ' · ' + s.levelName.toUpperCase());
+  const title = (portrait && tagRect ? 'LV ' : 'LVL ') + s.level + (portrait ? '' : ' · ' + s.levelName.toUpperCase());
   label(ctx, title, level.x - lh * 0.189, ly + lh / 2, lh * (portrait ? 0.39 : 0.43), ink, level.w - lh * 0.86);
   ctx.beginPath();
   const tip = lx + level.w - lh * 0.38;
@@ -576,10 +602,8 @@ function hudBar(ctx: Ctx, l: Layout, s: State, buttons: Control[], pressed: stri
   ctx.lineTo(tip, y + lh * 0.07);
   ctx.lineTo(tip + lh * 0.1, y - 1);
   stroke(ctx, ink, lh * 0.077);
-  const left = lx + level.w + height * (portrait ? 0.14 : 0.52);
-  const end = rules.x - rules.radius - height * (portrait ? 0.15 : 0.32);
-  const stats = portrait ? 0 : Math.min((end - left) * 0.4, height * 4.6);
-  progress(ctx, s, left, end - stats, y, height);
+  if (tagRect && s.levelTag !== 'normal') drawLevelTagBadge(ctx, tagRect.x, tagRect.y, tagRect.h, s.levelTag, compact);
+  progress(ctx, s, progressRect);
   if (!portrait) {
     for (const [i, title, value] of [[0, 'SCORE', String(s.score)], [1, 'COMBO', 'x' + s.combo]] as const) {
       const sx = end - stats * (i ? 0.23 : 0.69);
@@ -638,7 +662,7 @@ function pointer(ctx: Ctx, x: number, y: number, scale: number) {
 
 const rules = [
   ['1. 1 CELL = 1 SHOT', 'EACH FRUIT CELL = 1 AMMO', 'TAP TO SLIDE OR DRAG OUT', 'SAME COLOR MERGES AMMO!'],
-  ['2. FRONT BLAST', 'HITS FRONT CUBES ONLY (±52°)', 'MATCH EXPOSED 3D COLORS', 'TRAY JAMMED? UNDO OR RETRY'],
+  ['2. FRONT BLAST', 'HITS FRONT CUBES ONLY (±52°)', 'CLEAR OUTER SHELL TO REVEAL INNER', 'TRAY JAMMED? UNDO OR RETRY'],
   ['3. CONTINUOUS WAVES', 'NEW BLOCKS DROP IN AS YOU CLEAR', 'WATCH NEXT BAR FOR UPCOMING', 'MAKE ROOM FOR BIG BLOCKS'],
   ['4. SPIN 360° & SPECIALS', 'DRAG 3D TOY TO AIM BACK', 'CLEAR TO THAW · KEY UNLOCKS', 'RAIL BLOCKS FOLLOW ARROWS'],
 ];
@@ -704,20 +728,97 @@ function progressLine(ctx: Ctx, text: string, y: number, height: number) {
   star(ctx, width / 2, y, height * 0.64);
 }
 
-function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], selecting: boolean, records: Records, pressed: string, justCompletedAll: boolean) {
+function drawSelector(ctx: Ctx, l: Layout, s: State, buttons: Control[], chapter: number, records: Records, pressed: string) {
+  const { x, y, width, height, k } = selectorLayout(l);
+  const totals = chapters.map(() => 0);
+  for (const [id, entry] of Object.entries(records)) totals[Math.floor((Number(id) - 1) / chapterSize)] += entry.stars;
+  const total = totals.reduce((a, b) => a + b, 0) + '/' + s.maxLevels * 3;
+  ctx.fillStyle = '#47232088';
+  ctx.fillRect(0, 0, l.w, l.h);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  box(ctx, 0, 0, width, height, 26, gradient(ctx, 0, height, '#FFFDF5', '#FFEDCB'));
+  drawBrassFrame(ctx, 0, 0, width, height, 12);
+  ctx.translate(width / 2, 0);
+  label(ctx, 'SELECT LEVEL', 0, 36, 23, ink);
+  progressLine(ctx, total, 64, 16);
+  star(ctx, 41 - width / 2, 41, 17);
+  for (const [i, tag] of (['hard', 'relief', 'boss'] as const).entries()) {
+    const h = l.portrait ? 24 : 29;
+    const cx = (i - 1) * h * 3.95;
+    drawLevelTagBadge(ctx, cx - h * (tag === 'relief' ? 1.6875 : 1.5), height - 31 - h / 2, h, tag);
+  }
+  ctx.restore();
+
+  for (const b of buttons) {
+    if (b.round) { orb(ctx, b, pressed === b.id); continue; }
+    const tab = b.id.startsWith('chapter:');
+    const n = Number(b.id.split(':')[1]);
+    const active = n === (tab ? chapter : s.level);
+    const [light, middle, shade, edge] = active
+      ? tab ? ['#78F2CE', '#24BE99', '#0B977F', '#076652'] : ['#FFF697', '#FFD454', '#FFAF2C', '#B46C19']
+      : tab ? ['#FFF5D9', '#FFE6B3', '#FFD394', '#C78648'] : ['#FFFFFF', '#FFFAE8', '#FFE9BE', '#CF9058'];
+    ctx.save();
+    ctx.translate(b.x, b.y + (pressed === b.id ? 3 * k : 0));
+    ctx.scale(k, k);
+    const w = b.w / k, h = b.h / k, r = tab ? 12 : 15;
+    box(ctx, -w / 2, 3 - h / 2, w, h, r, edge);
+    box(ctx, -w / 2, -h / 2, w, h, r, gradient(ctx, -h / 2, h, light, middle, shade), edge, 1.8);
+    box(ctx, 4 - w / 2, 3 - h / 2, w - 8, h * 0.37, r, '#FFFFFF40');
+    if (tab) {
+      label(ctx, 'CH' + n, 0, -16, 14, active ? white : ink, w - 9, active ? edge : undefined);
+      label(ctx, chapters[n - 1], 0, 1, l.portrait ? 10 : 12, active ? white : inkSoft, w - 6, active ? edge : undefined);
+      label(ctx, totals[n - 1] + '/30', -7, 18, 10, active ? white : ink, w - 23, active ? edge : undefined);
+      star(ctx, l.portrait ? 19 : 23, 18, 6.3);
+    } else {
+      const { levelTag } = getLevel(n);
+      const record = records[n];
+      const cx = l.portrait ? 5 : 0;
+      const cy = (l.portrait ? 0 : 19) - (record?.bestMoves ? 8 : 0);
+      label(ctx, b.label, l.portrait ? -50 : 0, l.portrait ? 0 : -20, l.portrait ? 21 : 23, ink);
+      for (let i = 0; i < 3; i++) star(ctx, cx + (i - 1) * 22, cy, 9.5, i < (record?.stars ?? 0));
+      if (record?.bestMoves) label(ctx, record.bestMoves + ' MOVES', cx, cy + 21, 9, inkSoft, 62);
+      if (levelTag !== 'normal') {
+        drawLevelTagBadge(ctx, w / 2 - 36, l.portrait ? -13 : 7 - h / 2, 26, levelTag, true);
+      }
+    }
+    ctx.restore();
+  }
+  return 'SELECT LEVEL · ' + total + ' ★ · ' + buttons.filter(b => b.id.startsWith('chapter:'))
+    .map((b, i) => b.label + ' ' + totals[i] + '/30 ★').join(' · ') + ' · HARD · BONUS · BOSS';
+}
+
+function drawLoss(ctx: Ctx, s: State) {
+  label(ctx, 'TRAY FULL!', 0, -126, 26, ink);
+  label(ctx, 'NO MATCHING FRUIT!', 0, -98, 14, inkSoft);
+  const row = (name: string, y: number, fruit: ThemeColorKey[]) => {
+    box(ctx, -140, y - 21, 280, 42, 16, name === 'TRAY' ? '#FFE2CB' : '#DDF6C7');
+    label(ctx, name, -92, y, 15, ink);
+    const step = Math.min(44, 180 / fruit.length);
+    fruit.forEach((c, i) => {
+      const x = -26 + i * step;
+      circle(ctx, x, y, 17, cream, palette[c].dark, 2);
+      drawAlchemyRune(ctx, c, x, y, 29);
+    });
+  };
+  row('TRAY', -59, s.cannons.flatMap(c => c ? [c.color] : []));
+  row('NEED', -10, THEME_COLORS.filter(c => s.exposedColorCounts[c]));
+  const tip = s.failTip ?? 'CHECK EXPOSED 3D COLORS FIRST!';
+  const pillWidth = 306;
+  box(ctx, -pillWidth / 2, 24, pillWidth, 44, 22, '#FFF2C7', '#E9AF59', 1.8);
+  label(ctx, tip, 0, 46, 13.5, ink, pillWidth - 24);
+}
+
+function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], records: Records, pressed: string, justCompletedAll: boolean) {
   const { w, h, modal, modalScale: k } = l;
   const won = s.status === 'won';
   const finale = won && (justCompletedAll || s.level === s.maxLevels);
-  // Save loading validates level IDs and stars. Replays update the same key.
   const wins = Object.values(records);
-  const clearedCount = wins.length;
   const totalStars = wins.reduce((n, entry) => n + entry.stars, 0);
-  let heading = won ? 'SWEET VICTORY!' : 'TRAY FULL!';
-  if (selecting) heading = 'SELECT LEVEL';
-  else if (finale) heading = (clearedCount === s.maxLevels ? 'ALL ' : 'LEVEL ') + s.maxLevels + ' CLEAR!';
-  const progress = selecting || finale
-    ? clearedCount + '/' + s.maxLevels + (selecting ? '' : ' LEVELS') + ' · ' + totalStars + '/' + s.maxLevels * 3
-    : '';
+  const heading = finale ? (wins.length === s.maxLevels ? 'ALL ' : 'LEVEL ') + s.maxLevels + ' CLEAR!'
+    : won ? 'SWEET VICTORY!' : 'TRAY FULL!';
+  const progress = wins.length + '/' + s.maxLevels + ' LEVELS · ' + totalStars + '/' + s.maxLevels * 3;
   ctx.fillStyle = 'rgba(74, 44, 42, 0.36)';
   ctx.fillRect(0, 0, w, h);
   ctx.save();
@@ -725,75 +826,40 @@ function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], selecting:
   ctx.scale(k, k);
   box(ctx, -170, -166, 340, 332, 26, card);
   drawBrassFrame(ctx, -172, -168, 344, 336, 12);
-  if (selecting) {
-    label(ctx, heading, 0, -136, 19, ink);
-    progressLine(ctx, progress, -111, 14);
-  } else {
-    if (won) {
-      label(ctx, heading, 0, -125, 25, ink, 280);
-      for (const i of [-1, 1, 0]) star(ctx, i * 57, i ? -74 : -78, i ? 22 : 28, i + 1 < s.starsEarned);
-      sparkle(ctx, -92, -83, 9, '#FFAC25');
-      sparkle(ctx, 91, -63, 8, '#FFAC25');
-      box(ctx, -137, -40, 274, 64, 15, '#FFECCE');
-      label(ctx, 'SCORE ' + s.score, -65, finale ? -28 : -24, 15, ink, 130);
-      label(ctx, '+' + s.efficiencyBonus + ' BONUS', 68, finale ? -28 : -24, 13, inkSoft, 120);
-      label(ctx, 'MOVES ' + s.moves, finale ? -65 : -97, finale ? -9 : 5, 11, inkSoft, 65);
-      label(ctx, 'BEST ' + records[s.level].bestScore, finale ? 68 : -2, finale ? -9 : 5, 12, inkSoft, 91);
-      if (finale) progressLine(ctx, progress, 11, 14);
-      else label(ctx, 'MIN ' + records[s.level].bestMoves + ' MOVES', 91, 5, 11, inkSoft, 77);
-    } else {
-      label(ctx, heading, 0, -124, 26, ink);
-      label(ctx, 'ALL 4 SLOTS FULL', 0, -90, 14, inkSoft);
-      label(ctx, 'NO MATCHING FRUIT!', 0, -68, 16, ink);
-      const row = (name: string, y: number, fruit: ThemeColorKey[]) => {
-        box(ctx, -136, y - 22, 272, 44, 16, name === 'TRAY' ? '#FFE2CB' : '#DDF6C7');
-        label(ctx, name, -88, y, 15, ink);
-        fruit.forEach((c, i) => {
-          const x = -21 + i * 43;
-          circle(ctx, x, y, 18, cream, palette[c].dark, 2);
-          drawAlchemyRune(ctx, c, x, y, 30);
-        });
-      };
-      row('TRAY', -25, s.cannons.flatMap(c => c ? [c.color] : []));
-      row('NEED', 26, colors.filter(c => s.exposedColorCounts[c]));
-    }
-  }
+  if (won) {
+    label(ctx, heading, 0, -125, 25, ink, 280);
+    for (const i of [-1, 1, 0]) star(ctx, i * 57, i ? -74 : -78, i ? 22 : 28, i + 1 < s.starsEarned);
+    sparkle(ctx, -92, -83, 9, '#FFAC25');
+    sparkle(ctx, 91, -63, 8, '#FFAC25');
+    box(ctx, -137, -40, 274, 64, 15, '#FFECCE');
+    label(ctx, 'SCORE ' + s.score, -65, finale ? -28 : -24, 15, ink, 130);
+    label(ctx, '+' + s.efficiencyBonus + ' BONUS', 68, finale ? -28 : -24, 13, inkSoft, 120);
+    label(ctx, 'MOVES ' + s.moves, finale ? -65 : -97, finale ? -9 : 5, 11, inkSoft, 65);
+    label(ctx, 'BEST ' + (records[s.level]?.bestScore ?? s.score), finale ? 68 : -2, finale ? -9 : 5, 12, inkSoft, 91);
+    if (finale) progressLine(ctx, progress, 11, 14);
+    else label(ctx, 'MIN ' + (records[s.level]?.bestMoves ?? s.moves) + ' MOVES', 91, 5, 11, inkSoft, 77);
+  } else drawLoss(ctx, s);
   ctx.restore();
   for (const b of buttons) {
-    if (b.round) {
-      orb(ctx, b, b.id === pressed);
-      continue;
-    }
-    const active = selecting && b.id === 'level:' + s.level;
-    const primary = !selecting && b === buttons[0];
+    const primary = b === buttons[0];
     const top = b.y - b.h / 2 + (pressed === b.id ? 3 : 0);
     const [light, middle, shade, edge] = primary
       ? won ? ['#A7F7A7', '#28CF78', '#16A563', '#19613D'] : ['#FFA891', '#FF645F', '#EF4544', '#A72B34']
-      : !won && !selecting ? ['#98E6FF', '#38BDF8', '#0284C7', '#155883']
-      : active ? ['#FFF59F', '#FFCE54', '#FFA020', '#A96722']
-      : selecting ? ['#FFFCDF', '#FFEAC6', '#FFDBA7', '#CB8950']
-      : ['#F9CE89', '#D88A46', '#B96932', '#7D421D'];
-    const x = b.x - b.w / 2, radius = selecting ? k * 14 : b.h / 2;
+      : !won ? ['#98E6FF', '#38BDF8', '#0284C7', '#155883'] : ['#F9CE89', '#D88A46', '#B96932', '#7D421D'];
+    const x = b.x - b.w / 2, radius = b.h / 2;
     box(ctx, x, top + 3 * k, b.w, b.h, radius, edge);
     box(ctx, x, top, b.w, b.h, radius, gradient(ctx, top, b.h, light, middle, shade), edge, 1.8 * k);
     box(ctx, x + 5 * k, top + 3 * k, b.w - 10 * k, b.h * 0.39, radius, '#FFFFFF3A');
-    const record = selecting ? records[Number(b.label)] : undefined;
-    const center = top + b.h / 2;
-    const cy = center - (record?.bestMoves ? 12 : record ? 6 : 0) * k;
-    label(ctx, b.label.toUpperCase(), b.x, cy, k * (primary ? 20 : 16.5), selecting ? ink : white, b.w * 0.88,
-      selecting ? undefined : edge);
-    if (record) {
-      const starY = center + (record.bestMoves ? 4 : 12) * k;
-      for (let i = 0; i < 3; i++) star(ctx, b.x + (i - 1) * 14 * k, starY, k * 6.5, i < record.stars);
-      if (record.bestMoves) label(ctx, record.bestMoves + ' MOVES', b.x, center + 17 * k, k * 8, inkSoft, k * 42);
-    }
+    label(ctx, b.label.toUpperCase(), b.x, top + b.h / 2, k * (primary ? 20 : 16.5), white, b.w * 0.88, edge);
   }
-  return progress ? heading + ' ' + progress + ' ★' : heading;
+  if (!won) return heading + ' ' + s.failTip;
+  return finale ? heading + ' · ' + progress + ' ★' : heading;
 }
 
 function gatePosition(l: Layout, s: State, gate: BoardGate) {
   const { size, board } = l;
-  const along = size * ((gate.start + gate.span / 2) / s.cols - 0.5);
+  const cells = gate.side === 'top' || gate.side === 'bottom' ? s.cols : s.rows;
+  const along = size * ((gate.start + gate.span / 2) / cells - 0.5);
   const edge = (l.boardRect.w + size) / 4;
   switch (gate.side) {
     case 'top': return point(board.x + along, board.y - edge);
@@ -806,7 +872,8 @@ function gatePosition(l: Layout, s: State, gate: BoardGate) {
 function mouth(ctx: Ctx, l: Layout, s: State, gate: BoardGate, highlight: number) {
   const pos = gatePosition(l, s, gate);
   const p = palette[gate.color], u = l.size / 100;
-  const span = gate.span * 100 / (gate.side === 'top' || gate.side === 'bottom' ? s.cols : s.rows);
+  const split = s.gates.some(g => g.side === gate.side && g.id !== gate.id);
+  const span = gate.span * 100 / (gate.side === 'top' || gate.side === 'bottom' ? s.cols : s.rows) - (split ? 2 : 0);
   ctx.save();
   ctx.translate(pos.x, pos.y);
   ctx.scale(u, u);
@@ -814,7 +881,8 @@ function mouth(ctx: Ctx, l: Layout, s: State, gate: BoardGate, highlight: number
   ctx.rotate(angle);
   if (highlight) {
     const r = 0.9 + highlight * 0.85;
-    box(ctx, -span / 2 - r, -2.6 - r, span + r * 2, 5.2 + r * 2, 2.4, '#FFBB37BC', '#F46938', 0.52);
+    const along = split ? 0.6 : r;
+    box(ctx, -span / 2 - along, -2.6 - r, span + along * 2, 5.2 + r * 2, 2.4, '#FFBB37BC', '#F46938', 0.52);
     circle(ctx, 0, 0, 4.2 + r, '#FFF478', '#F46938', 0.55);
   }
   box(ctx, -span / 2, -2.5, span, 5.2, 1, gradient(ctx, -2.5, 5.2, p.light, p.main, p.dark),
@@ -849,7 +917,7 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
   const width = Math.min(step * 0.183, size * 0.054);
   const distance = portrait ? board.y - rail.y : rail.x - board.x;
   const rim = l.boardRect.w / 2;
-  const split = s.gates.some(g => g.side === 'right' && g.start === 0);
+  const split = s.gates.filter(g => g.side === (portrait ? 'top' : 'right')).length > 1;
   const start = !portrait && split ? -rim - width * 0.36 : -rim + 1;
   const end = portrait ? start - 13 : -distance + step * 0.51;
   ctx.save();
@@ -862,19 +930,25 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
     const x = portrait ? mouth.x - board.x : mouth.y - board.y;
     const y = portrait ? mouth.y - board.y : board.x - mouth.x;
     if (y < -0.5 * size) continue;
-    // The far gate wraps around the left, the lower right gate around
-    // the upper one. Keep both outer runs clear of the nearer fruit badge.
+    // Give each side its own nested routes. A far-edge gate wraps around
+    // the nearest corner, outside both side gates, in rail-local coordinates.
     const far = y > size * 0.5;
-    const outer = far || (portrait && split && gate.side === 'right' && gate.start > 0);
-    const side = far ? -1 : Math.sign(x);
-    const tube = Math.min(width * 0.42, (l.w / 2 - rim) / 3.1, portrait ? 6.6 : 4.6);
-    const lane = side * (rim + tube * (outer ? 2.45 : 0.82));
-    const bend = -rim - tube * (outer ? (portrait ? 1.85 : 3) : 0.72);
-    const port = side * step * (outer ? 1.92 : 1.77);
+    const side = Math.sign(x) || -1;
+    const edge = portrait ? (side < 0 ? 'left' : 'right') : (side < 0 ? 'top' : 'bottom');
+    const order = s.gates.filter(g => g.side === edge &&
+      (far || (portrait ? g.start < gate.start : g.start > gate.start))).length;
+    const tube = Math.min(width * 0.42, portrait ? (l.w / 2 - rim) / 5 : 3.8, 5.6);
+    const lane = side * (rim + tube * (1.65 + order * 1.28));
+    const bend = -rim - tube * (0.8 + order * 1.25);
+    // Terminate inside the tray's rounded corners. On tall phones the
+    // bottom return hugs the frame above the Undo and Melt buttons.
+    const port = side * step * (1.75 + order * 0.12);
+    const portY = portrait ? -rim - 14 - order * 4 : -distance + step * 0.45;
+    const returnY = portrait && !l.sideTools ? rim - tube * 0.12 : rim + tube * 0.8;
     const path = [point(x, y)];
-    if (far) path.push(point(x, rim - tube * 0.55), point(lane, rim - tube * 0.55));
+    if (far) path.push(point(x, returnY), point(lane, returnY));
     else path.push(point(lane, y));
-    path.push(point(lane, bend), point(port, bend), point(port, end));
+    path.push(point(lane, bend), point(port, bend), point(port, portY));
     drawGlassPipe(ctx, path, tube, c.color, Math.min(1, c.chargeProgress * 2), false, t, false);
   }
   // The four outlets take their colors in loading order. Keep them separate
@@ -889,7 +963,7 @@ function conduits(ctx: Ctx, l: Layout, s: State, t: number, staticOnly = false) 
     const offset = (end - start) * 0.31;
     const path = [[inlet, start], [inlet, start + offset], [x, end - offset], [x, end]] as const;
     ctx.globalAlpha = !staticOnly && c?.state === 'waiting' ? 0.5 : 1;
-    drawGlassPipe(ctx, path, width, c?.color ?? 'blue', staticOnly ? 0 : c!.chargeProgress, false, t, false);
+    drawGlassPipe(ctx, path, width, c?.color ?? THEME_COLORS[i], staticOnly ? 0 : c!.chargeProgress, false, t, false);
   }
   ctx.restore();
   if (staticOnly) return;
@@ -1050,19 +1124,25 @@ function socket(ctx: Ctx, p: Point, step: number) {
   ctx.restore();
 }
 
+function chipLayout(l: Layout, s: State) {
+  const exposed = THEME_COLORS.filter(c => s.exposedColorCounts[c]);
+  const { chip, portrait, hero, stageRect } = l;
+  const inset = l.sideTools ? stageRect.x / 2 : chip * 1.39;
+  // Bounds include the full front-facing outline and the pulsing danger rim.
+  const w = chip * 2.34, h = chip * 1.34;
+  return exposed.map((color, i) => {
+    const x = portrait ? (i % 2 ? l.w - inset : inset) : hero.x + (i - (exposed.length - 1) / 2) * 2.49 * chip;
+    const y = stageRect.y + stageRect.h - (portrait ? chip * (0.85 + 1.44 * Math.floor(i / 2)) : l.stageFooter / 2);
+    return { color, x: x - w / 2, y: y - h / 2, w, h };
+  });
+}
+
 function colorChips(ctx: Ctx, l: Layout, s: State, danger: number) {
-  const exposed = colors.filter(c => s.exposedColorCounts[c]);
-  const unit = l.chip;
-  for (const [i, c] of exposed.entries()) {
+  for (const { color: c, x, y, w, h } of chipLayout(l, s)) {
     const p = palette[c];
-    const offset = i - (exposed.length - 1) / 2;
-    const x = l.sideTools ? l.stageRect.x / 2
-      : l.portrait ? (i % 2 ? l.w - unit * 1.48 : unit * 1.48) : l.hero.x + offset * 2.45 * unit;
-    const y = l.sideTools ? l.hero.y + offset * 1.68 * unit
-      : l.hud + l.stageH + (l.portrait ? -unit * (0.81 + 1.4 * Math.floor(i / 2)) : l.shelf * 0.29);
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(unit / 40, unit / 40);
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.scale(l.chip / 40, l.chip / 40);
     if (s.frontFacingColorCounts[c]) {
       box(ctx, -45, -25, 90, 50, 25, '#FFE941', '#E68D0A', 2.5);
       box(ctx, -43, -23, 86, 46, 23, '#FFF8B7', '#FFF976', 2);
@@ -1149,7 +1229,7 @@ export class CanvasRenderer {
   private frost?: { id: string; time: number };
   justCompletedAll = false;
   private readonly stage = new VoxelStage3D();
-  private readonly vfx = new SceneEffects(() => this.l);
+  private readonly vfx = new VfxPool();
   private readonly slides = new Map<string, SlideAnim>();
   private readonly spawns = new Map<string, SpawnAnim>();
   private lastSlide?: SlideAnim;
@@ -1162,9 +1242,10 @@ export class CanvasRenderer {
   private buttons: Control[] = [];
   drag?: DragView;
   pressed = '';
-  selecting = false;
+  selectedChapter = 0;
+  get selecting() { return this.selectedChapter !== 0; }
   rulesOpen = false;
-  readonly records: Records = {};
+  records: Records = {};
 
   constructor(private canvas: HTMLCanvasElement, private state: State, private readonly tutorial: TutorialView) {
     const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
@@ -1222,7 +1303,8 @@ export class CanvasRenderer {
     this.vfx.clear();
     this.drag = undefined;
     this.pressed = '';
-    this.selecting = this.rulesOpen = false;
+    this.selectedChapter = 0;
+    this.rulesOpen = false;
     this.stage.reset(s, this.l.portrait && !this.l.sideTools);
     this.barrels.forEach((v, i) => {
       v.kick = v.mergePulse = 0;
@@ -1299,9 +1381,21 @@ export class CanvasRenderer {
       });
       return pairs;
     }
-    const buttonOverlaps = collisions(this.buttons.map(({ id, x, y, w, h }) => [id, { x: x - w / 2, y: y - h / 2, w, h }]));
+    const detail: [string, Rect][] = this.buttons.map(({ id, x, y, w, h }) => [id, { x: x - w / 2, y: y - h / 2, w, h }]);
+    const chipRects = chipLayout(this.l, this.state);
+    const playing = !this.rulesOpen && !this.selecting && this.state.status === 'playing';
+    const { tagRect, progressRect } = hudDetails(this.l, this.state, playing ? this.buttons :
+      controls(this.l, { ...this.state, status: 'playing' }, 0));
+    // Children deliberately sit inside HUD/stage. Check them against sibling
+    // controls and NEXT, separately from the non-overlapping main regions.
+    if (playing) {
+      if (tagRect) detail.push(['levelTag', tagRect]);
+      detail.push(['progress', progressRect], ['next', nextRect]);
+      for (const chip of chipRects) detail.push(['chip:' + chip.color, chip]);
+    }
+    const buttonOverlaps = collisions(detail);
     return {
-      viewportW: w, viewportH: h, portrait, ...structuredClone(regions),
+      viewportW: w, viewportH: h, portrait, ...structuredClone(regions), tagRect, progressRect, chipRects,
       boardWidthRatio: boardRect.w / w, stageHeightRatio: stageRect.h / h, boardHeightRatio: boardRect.h / h,
       overlapCount: collisions(Object.entries(regions)).length + buttonOverlaps.length, buttonOverlaps,
     };
@@ -1346,8 +1440,8 @@ export class CanvasRenderer {
   }
 
   outsideModal(x: number, y: number) {
-    const { modal, modalScale } = this.l;
-    return Math.abs(x - modal.x) > 172 * modalScale || Math.abs(y - modal.y) > 168 * modalScale;
+    const panel = selectorLayout(this.l);
+    return x < panel.x || y < panel.y || x > panel.x + panel.width * panel.k || y > panel.y + panel.height * panel.k;
   }
 
   private aim(i: number, target: Point) {
@@ -1373,7 +1467,7 @@ export class CanvasRenderer {
           this.barrels[drain.slotIndex].mergePulse = drain.merged ? 1 : 0;
           if (drain.merged) {
             const slot = slots[drain.slotIndex];
-            this.vfx.emitCannonMerge(slot.x, slot.y, drain.color, drain.ammo);
+            this.vfx.emitCannonMerge(slot.x, slot.y, drain.color, drain.ammo, mergeLabel(this.l, slot));
           }
         }
         if (!drain && !ev.slideSec) break;
@@ -1424,7 +1518,7 @@ export class CanvasRenderer {
     const { ctx, l, time } = this;
     const scale = Math.min(l.stageW / 300, l.stageH / 350, 1.3);
     ctx.save();
-    ctx.translate(l.hero.x, l.hud + l.stageH - scale * (31 + 3 * Math.sin(time * 5)));
+    ctx.translate(l.hero.x, l.hud + l.stageH - l.stageFooter - scale * (31 + 3 * Math.sin(time * 5)));
     ctx.scale(scale, scale);
     box(ctx, -94, -15, 188, 32, 16, '#AE581D');
     box(ctx, -94, -17, 188, 31, 16, gradient(ctx, -17, 31, '#FFF9BA', '#FFD23D'), '#C57026', 1.7);
@@ -1641,7 +1735,7 @@ export class CanvasRenderer {
       ['', ''],
       ['1 CELL = 1 SHOT · SAME COLOR STACKS!', 'TAP OR DRAG TO MATCHING GATE'],
       ['NEW BLOCKS FLOW IN!', 'BLAST FRONT CUBES (±52°)'],
-      ['DRAG 3D TOY TO BRING', 'HIDDEN COLORS FORWARD!'],
+      ['SPIN 360° TO AIM', 'DRAG HIDDEN COLORS FORWARD!'],
     ][step];
     const { stageRect: stage, hero } = l;
     ctx.save();
@@ -1686,7 +1780,7 @@ export class CanvasRenderer {
         oval(ctx, p.x, p.y - 2, r, ry, '#FFFFFF00', '#FFFDE0', 2);
       }
       const span = Math.min(stage.w * 0.31, stage.h * 0.31);
-      const bottom = stage.y + stage.h * 0.907;
+      const bottom = stage.y + (stage.h - l.stageFooter) * 0.907;
       ctx.beginPath();
       ctx.moveTo(hero.x - span, bottom - span * 0.31);
       ctx.quadraticCurveTo(hero.x, bottom + span * 0.3, hero.x + span, bottom - span * 0.31);
@@ -1698,7 +1792,7 @@ export class CanvasRenderer {
       label(ctx, '±52°', hero.x, bottom, 14, ink);
     } else if (step === 3) {
       const scale = Math.min(stage.h / 240, stage.w / 280, 2.1);
-      const cy = stage.y + stage.h * 0.79;
+      const cy = stage.y + (stage.h - l.stageFooter) * 0.79;
       const u = Math.sin(age * 3.2);
       ctx.shadowColor = '#FFA500';
       ctx.shadowBlur = 10 + 8 * wave;
@@ -1753,7 +1847,7 @@ export class CanvasRenderer {
     const width = l.portrait ? Math.min(l.w * 0.185, 76) : 104;
     // Keep long score popups on the right rim, away from the face.
     const x = Math.min(l.stageRect.x + l.stageW - width / 2 - 5, l.hero.x + 91 * l.toyScale + width * 0.35);
-    const y = l.hero.y + l.toyScale * (36 - 58 * age);
+    const y = l.hero.y + l.toyScale * ((l.portrait ? 8 : 36) - 58 * age);
     const height = width * (0.4 + Math.exp(-age * 26) * 0.05);
     ctx.save();
     ctx.globalAlpha = Math.min(1, (0.64 - age) * 4);
@@ -1771,7 +1865,7 @@ export class CanvasRenderer {
     this.time += dt;
     if (this.waitColor && !railTemporarilyFull(s, this.waitColor)) this.waitStart = -Infinity;
     this.winRevealTimer = Math.min(REVEAL_SEC, this.winRevealTimer + dt);
-    this.stage.update(s, dt, events, l.stageRect, 0, this.time);
+    this.stage.update(s, dt, events, l.stageRect, l.stageFooter, this.time);
     this.vfx.update(dt);
     if (this.frost && this.time - this.frost.time > 0.24) this.frost = undefined;
     let pours = 0;
@@ -1824,7 +1918,7 @@ export class CanvasRenderer {
       if (anim.elapsed >= SPAWN_SEC) this.spawns.delete(id);
     }
     const revealing = s.status === 'won' && this.winRevealTimer < REVEAL_SEC;
-    this.buttons = controls(l, s, this.selecting, revealing, this.justCompletedAll, this.rulesOpen, !!this.tutorial.step);
+    this.buttons = controls(l, s, this.selectedChapter, revealing, this.justCompletedAll, this.rulesOpen, !!this.tutorial.step);
     return { pours, spawns };
   }
 
@@ -1853,10 +1947,11 @@ export class CanvasRenderer {
     colorChips(ctx, l, s, danger);
     if (s.needsRotate && !this.tutorial.step && this.time - this.waitStart >= SLOT_WAIT_SEC) this.drawTurnHint();
     this.drawScore();
-    const hudButtons = this.rulesOpen || this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, false) : this.buttons;
+    const hudButtons = this.rulesOpen || this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, 0) : this.buttons;
     hudBar(ctx, l, s, hudButtons, this.pressed, muted, haptics);
     const description = this.rulesOpen ? drawRules(ctx, l, this.buttons, this.pressed)
-      : modal ? modalCard(ctx, l, s, this.buttons, this.selecting, this.records, this.pressed, this.justCompletedAll)
+      : this.selecting ? drawSelector(ctx, l, s, this.buttons, this.selectedChapter, this.records, this.pressed)
+      : modal ? modalCard(ctx, l, s, this.buttons, this.records, this.pressed, this.justCompletedAll)
       : this.time - this.waitStart < SLOT_WAIT_SEC ? this.drawSlotWait() : this.drawTutorial() ?? this.playLabel;
     if (this.canvas.ariaLabel !== description) this.canvas.ariaLabel = description;
   }

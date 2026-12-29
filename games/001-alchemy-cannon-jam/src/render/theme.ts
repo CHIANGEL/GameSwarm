@@ -1,4 +1,7 @@
-export type ThemeColorKey = 'red' | 'green' | 'blue' | 'amber' | 'purple';
+export type ThemeColorKey = 'red' | 'green' | 'blue' | 'amber' | 'purple' | 'cocoa';
+
+// Shared by the stage buffers and the per-level ammo label cache.
+export const MAX_VOXELS = 720;
 
 export interface AlchemyPalette {
   main: string;
@@ -6,7 +9,7 @@ export interface AlchemyPalette {
   dark: string;
   deep: string;
   glow: string;
-  rune: 'diamond' | 'leaf' | 'droplet' | 'star' | 'grape';
+  rune: 'diamond' | 'leaf' | 'droplet' | 'star' | 'grape' | 'cocoa';
 }
 
 export const WOOD = ['#F3D3A6', '#E0B078', '#C48A52', '#8E5A31'] as const;
@@ -49,4 +52,10 @@ export const ALCHEMY_PALETTE: Record<ThemeColorKey, AlchemyPalette> = {
     main: '#9B5DE5', light: '#D8B4FE', dark: '#7C3AED', deep: '#4C1D95',
     glow: 'rgba(155, 93, 229, 0.58)', rune: 'grape',
   },
+  cocoa: {
+    main: '#5E3828', light: '#B07D62', dark: '#3D2217', deep: '#23110B',
+    glow: 'rgba(138, 86, 58, 0.56)', rune: 'cocoa',
+  },
 };
+
+export const THEME_COLORS = Object.keys(ALCHEMY_PALETTE) as readonly ThemeColorKey[];

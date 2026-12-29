@@ -1,7 +1,7 @@
 import { drainPath, findSlidePath, matchingGate, reachable, smartSlide } from './board';
 import { getLevel, LEVELS } from './levels';
 import { cellCount, COLORS, copyState, emptyCounts, Engine, slotForColor } from './rules';
-import { computeHintMove } from './solver';
+import { computeHintMove, type SlideOrigin } from './solver';
 import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, MoveRequest, Position, SimEvent, Voxel3DStats, WaveQueueState } from './types';
 
 export function railTemporarilyFull(s: Readonly<CoreState>, color?: AlchemyColor): boolean {
@@ -19,9 +19,38 @@ export function meltTarget(s: Readonly<CoreState>): { gateId: string } | { block
   return frozen ? { blockId: frozen.id } : null;
 }
 
+// Advance a silent fork with the restored view. Instant solver volleys could
+// shoot through the back even when the player has disabled auto-rotation.
+function wouldAutoLose(snapshot: Engine): boolean {
+  if (snapshot.state.cannons.includes(null)) return false;
+  const probe = snapshot.fork(), s = probe.state;
+  const turn = s.autoRotate ? s.autoRotateResumeIn + 2 * Math.PI / s.autoRotateSpeed : 0;
+  let idle = 0;
+  while (s.status === 'playing' && !s.cannons.includes(null)) {
+    const before = s.remainingVoxels;
+    // Half a second covers any pending charge or cooldown. A whole quiet
+    // revolution after that cannot reveal another target without input.
+    probe.advance(0.5);
+    idle = s.remainingVoxels === before ? idle + 0.5 : 0;
+    if (idle >= turn + 0.5) break;
+  }
+  return s.status === 'lost';
+}
+
+// With no intervening shots or loads, equal timers mean the same outcome
+// at the restored angle. Board-only slides cannot change a cannon's aim.
+function sameVolley(a: CoreState, b: CoreState) {
+  return a.remainingVoxels === b.remainingVoxels && a.cannons.every((c, i) => {
+    const other = b.cannons[i];
+    return c && other && c.ammo === other.ammo && c.fireCooldown === other.fireCooldown
+      && c.chargeProgress === other.chargeProgress;
+  });
+}
+
 export class GameSimulation {
   private engine: Engine;
-  private readonly history: { engine: Engine; action: 'move' | 'melt' }[] = [];
+  private lastSlide?: SlideOrigin;
+  private readonly history: { engine: Engine; lastSlide?: SlideOrigin }[] = [];
   private readonly events: SimEvent[] = [];
 
   constructor(level = 1, maxLevels = LEVELS.length) {
@@ -36,6 +65,7 @@ export class GameSimulation {
   reset(level = this.engine.state.level): void {
     const { maxLevels } = this.engine.state;
     this.history.length = this.events.length = 0;
+    this.lastSlide = undefined;
     this.engine = Engine.start(getLevel(Math.min(level, maxLevels)), maxLevels, this.events);
   }
 
@@ -129,31 +159,39 @@ export class GameSimulation {
     return block ? drainPath(s, block, gateId) : null;
   }
 
-  private snapshot(action: 'move' | 'melt') {
+  private snapshot() {
     const s = this.engine.state;
     if (!s.tools.undo) return;
-    this.history.push({ engine: this.engine.fork(this.events), action });
-    if (this.history.length > s.tools.undo) this.history.shift();
+    this.history.push({ engine: this.engine.fork(this.events), lastSlide: this.lastSlide });
+    // Retain the full-tray sequence back to an open slot, even on the last
+    // charge. Keep every step reachable through ordinary single-step Undos.
+    const excess = this.history.length - s.tools.undo;
+    if (excess > 0) {
+      if (this.history[excess].engine.state.cannons.includes(null)) this.history.splice(0, excess);
+      else if (sameVolley(this.history[excess - 1].engine.state, s)) this.history.splice(excess - 1, 1);
+    }
     s.canUndo = true;
   }
 
   private undo(): boolean {
-    const { tools, hintsUsed, undosUsed, autoRotate, turntableAngle, autoRotateResumeIn } = this.engine.state;
+    const { status, tools, hintsUsed, undosUsed, autoRotate, turntableAngle, autoRotateResumeIn } = this.engine.state;
     if (!tools.undo || !this.history.length) return false;
-    const { engine, action } = this.history.pop()!;
-    const previous = engine.state;
-    // Hints and Undos remain spent. A reverted Melt restores its charge and usage.
-    previous.tools = { ...tools, undo: tools.undo - 1, melt: tools.melt + (action === 'melt' ? 1 : 0) };
+    do {
+      const { engine, lastSlide } = this.history.pop()!;
+      this.engine = engine;
+      this.lastSlide = lastSlide;
+      engine.state.autoRotate = autoRotate;
+      engine.state.autoRotateResumeIn = autoRotateResumeIn;
+      engine.setTurntableAngle(turntableAngle);
+    } while (status === 'lost' && this.history.length && wouldAutoLose(this.engine));
+    const previous = this.engine.state;
+    // Only Melt rolls back with the board. Charge once for the whole recovery.
+    previous.tools = { ...tools, undo: tools.undo - 1, melt: previous.tools.melt };
     previous.hintsUsed = hintsUsed;
     previous.undosUsed = undosUsed + 1;
     previous.canUndo = previous.tools.undo > 0 && this.history.length > 0;
-    // Preserve the player's latest turntable preference and viewing angle across undo.
-    previous.autoRotate = autoRotate;
-    previous.autoRotateResumeIn = autoRotateResumeIn;
     // This exact board may already have a paid hint. Its snapshot is still valid.
     this.events.length = 0;
-    this.engine = engine;
-    this.engine.setTurntableAngle(turntableAngle);
     return true;
   }
 
@@ -161,7 +199,7 @@ export class GameSimulation {
     const s = this.engine.state;
     const target = meltTarget(s);
     if (!target) return false;
-    this.snapshot('melt');
+    this.snapshot();
     if ('gateId' in target) {
       const gate = s.gates.find(g => g.id === target.gateId)!;
       gate.locked = false;
@@ -232,7 +270,7 @@ export class GameSimulation {
     if (actionId === 'tool:hint') {
       if (before.hintMove) return result(true);
       if (!before.tools.hint) return result(false);
-      const hint = computeHintMove(before);
+      const hint = computeHintMove(before, this.lastSlide);
       if (!hint) return result(false);
       before.hintMove = hint;
       before.tools.hint--;
@@ -241,7 +279,12 @@ export class GameSimulation {
     }
     const move = this.resolveMove(actionId);
     if (!move) return result(false);
-    this.snapshot('move');
+    this.snapshot();
+    this.lastSlide = undefined;
+    if (!move.gateId) {
+      const block = before.blocks.find(b => b.id === move.blockId)!;
+      this.lastSlide = { blockId: block.id, fromR: block.r, fromC: block.c };
+    }
     this.engine.move(move);
     return result(true);
   }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T16:55:30.461Z",
+  "generatedAt": "2026-12-29T11:39:45.030Z",
   "distDir": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/dist",
   "allPassed": true,
   "results": [
@@ -24,27 +24,32 @@
           "minZ": -2,
           "maxZ": 2
         },
-        "fireInterval": 0.048,
-        "turntableAngle": 0.26758271080855783,
+        "fireInterval": 0.044,
+        "turntableAngle": 0.2559350815124484,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 13,
+          "red": 12,
           "green": 0,
-          "blue": 7,
-          "amber": 7,
-          "purple": 0
+          "blue": 8,
+          "amber": 9,
+          "purple": 0,
+          "cocoa": 0
         },
         "needsRotate": false,
+        "chapter": 1,
+        "chapterName": "Sunny Bakery",
+        "levelTag": "normal",
+        "failTip": null,
         "level": 1,
-        "maxLevels": 20,
+        "maxLevels": 50,
         "levelName": "Berry Cream Cupcake",
         "status": "playing",
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 0.7665680000000004,
+        "elapsedSec": 0.7331999999999999,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -53,7 +58,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 0.7665680000000004,
+        "idleSinceHitSec": 0.7331999999999999,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -280,15 +285,7 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
                 "dc": 1
-              },
-              {
-                "dr": 0,
-                "dc": 2
               },
               {
                 "dr": 1,
@@ -300,7 +297,7 @@
               }
             ],
             "id": "q0",
-            "ammo": 5,
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -316,17 +313,25 @@
               {
                 "dr": 1,
                 "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 1
               }
             ],
             "id": "q1",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1
           },
           {
-            "color": "amber",
+            "color": "red",
             "cells": [
               {
                 "dr": 0,
@@ -353,31 +358,35 @@
             "waveIndex": 1
           },
           {
-            "color": "red",
+            "color": "amber",
             "cells": [
               {
                 "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
                 "dc": 0
               },
               {
-                "dr": 0,
+                "dr": 1,
                 "dc": 1
+              },
+              {
+                "dr": 2,
+                "dc": 0
               }
             ],
             "id": "q3",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1
           },
           {
-            "color": "amber",
+            "color": "blue",
             "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
               {
                 "dr": 0,
                 "dc": 1
@@ -396,7 +405,30 @@
               }
             ],
             "id": "q4",
-            "ammo": 5,
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 1
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              }
+            ],
+            "id": "q5",
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -414,27 +446,8 @@
                 "dc": 1
               },
               {
-                "dr": 1,
-                "dc": 1
-              }
-            ],
-            "id": "q5",
-            "ammo": 3,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "amber",
-            "cells": [
-              {
                 "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 0
+                "dc": 2
               },
               {
                 "dr": 1,
@@ -442,57 +455,7 @@
               }
             ],
             "id": "q6",
-            "ammo": 3,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "blue",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 1
-              },
-              {
-                "dr": 2,
-                "dc": 0
-              }
-            ],
-            "id": "q7",
-            "ammo": 5,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "amber",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              }
-            ],
-            "id": "q8",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -518,12 +481,12 @@
                 "dc": 2
               }
             ],
-            "id": "q9",
+            "id": "q7",
             "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
-            "waveIndex": 3
+            "waveIndex": 2
           },
           {
             "color": "amber",
@@ -539,9 +502,136 @@
               {
                 "dr": 0,
                 "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 2
+              }
+            ],
+            "id": "q8",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q9",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
               }
             ],
             "id": "q10",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q11",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q12",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "red",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q13",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -556,15 +646,15 @@
                 "dc": 0
               },
               {
-                "dr": 1,
-                "dc": 0
+                "dr": 0,
+                "dc": 1
               },
               {
-                "dr": 2,
-                "dc": 0
+                "dr": 1,
+                "dc": 1
               }
             ],
-            "id": "q11",
+            "id": "q14",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -576,30 +666,26 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
                 "dc": 0
               },
               {
-                "dr": 1,
+                "dr": 0,
                 "dc": 1
               },
               {
-                "dr": 2,
+                "dr": 1,
                 "dc": 0
               }
             ],
-            "id": "q12",
-            "ammo": 4,
+            "id": "q15",
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 3
           }
         ],
-        "initialTotalCells": 72,
+        "initialTotalCells": 84,
         "totalSpawnedCount": 0,
         "gates": [
           {
@@ -646,7 +732,7 @@
             "gx": -1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v0",
             "depthFromSurface": 0,
@@ -658,8 +744,8 @@
             "gx": 0,
             "gy": 0,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v1",
             "depthFromSurface": 0,
             "layer": 2,
@@ -670,7 +756,7 @@
             "gx": 1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v2",
             "depthFromSurface": 0,
@@ -682,7 +768,7 @@
             "gx": -1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v3",
             "depthFromSurface": 0,
@@ -694,8 +780,8 @@
             "gx": 0,
             "gy": 0,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v4",
             "depthFromSurface": 1,
             "layer": 1,
@@ -706,7 +792,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v5",
             "depthFromSurface": 0,
@@ -718,8 +804,8 @@
             "gx": -1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v6",
             "depthFromSurface": 0,
             "layer": 2,
@@ -730,7 +816,7 @@
             "gx": 0,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v7",
             "depthFromSurface": 0,
@@ -742,7 +828,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v8",
             "depthFromSurface": 0,
@@ -754,7 +840,7 @@
             "gx": 0,
             "gy": 1,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v9",
             "depthFromSurface": 0,
@@ -766,8 +852,8 @@
             "gx": -1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v10",
             "depthFromSurface": 0,
             "layer": 2,
@@ -778,7 +864,7 @@
             "gx": 0,
             "gy": 1,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v11",
             "depthFromSurface": 1,
@@ -790,8 +876,8 @@
             "gx": 1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v12",
             "depthFromSurface": 0,
             "layer": 2,
@@ -802,8 +888,8 @@
             "gx": -2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v13",
             "depthFromSurface": 0,
@@ -815,8 +901,8 @@
             "gx": -1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v14",
             "depthFromSurface": 1,
             "layer": 1,
@@ -827,7 +913,7 @@
             "gx": 0,
             "gy": 1,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v15",
             "depthFromSurface": 2,
@@ -839,8 +925,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v16",
             "depthFromSurface": 1,
             "layer": 1,
@@ -851,8 +937,8 @@
             "gx": 2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v17",
             "depthFromSurface": 0,
@@ -864,8 +950,8 @@
             "gx": -1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v18",
             "depthFromSurface": 0,
             "layer": 2,
@@ -876,8 +962,8 @@
             "gx": 0,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "red",
             "id": "v19",
             "depthFromSurface": 1,
             "layer": 1,
@@ -888,8 +974,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v20",
             "depthFromSurface": 0,
             "layer": 2,
@@ -900,9 +986,21 @@
             "gx": 0,
             "gy": 1,
             "gz": 2,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v21",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 2,
+            "gz": -2,
+            "part": "torso",
+            "color": "blue",
+            "id": "v22",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -912,9 +1010,21 @@
             "gx": 0,
             "gy": 2,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v22",
+            "id": "v23",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 2,
+            "gz": -2,
+            "part": "torso",
+            "color": "blue",
+            "id": "v24",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -924,9 +1034,9 @@
             "gx": -2,
             "gy": 2,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v23",
+            "part": "torso",
+            "color": "blue",
+            "id": "v25",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -936,11 +1046,11 @@
             "gx": -1,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v24",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v26",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -948,9 +1058,9 @@
             "gx": 0,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v25",
+            "id": "v27",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -960,11 +1070,11 @@
             "gx": 1,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v26",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v28",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -972,9 +1082,9 @@
             "gx": 2,
             "gy": 2,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v27",
+            "part": "torso",
+            "color": "blue",
+            "id": "v29",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -984,9 +1094,9 @@
             "gx": -2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v28",
+            "id": "v30",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -996,9 +1106,9 @@
             "gx": -1,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v29",
+            "id": "v31",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -1008,9 +1118,9 @@
             "gx": 0,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v30",
+            "id": "v32",
             "depthFromSurface": 2,
             "layer": 0,
             "alive": true,
@@ -1020,9 +1130,9 @@
             "gx": 1,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v31",
+            "id": "v33",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -1032,9 +1142,9 @@
             "gx": 2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v32",
+            "id": "v34",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1044,9 +1154,9 @@
             "gx": -2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v33",
+            "part": "torso",
+            "color": "blue",
+            "id": "v35",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1056,12 +1166,11 @@
             "gx": -1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v34",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v36",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -1069,9 +1178,9 @@
             "gx": 0,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "blue",
-            "id": "v35",
+            "part": "torso",
+            "color": "red",
+            "id": "v37",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -1081,12 +1190,11 @@
             "gx": 1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v36",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v38",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -1094,9 +1202,22 @@
             "gx": 2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v37",
+            "part": "torso",
+            "color": "blue",
+            "id": "v39",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 2,
+            "gz": 2,
+            "part": "torso",
+            "color": "blue",
+            "accent": "eye",
+            "id": "v40",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1106,44 +1227,8 @@
             "gx": 0,
             "gy": 2,
             "gz": 2,
-            "part": "base",
+            "part": "torso",
             "color": "red",
-            "id": "v38",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 3,
-            "gz": -2,
-            "part": "torso",
-            "color": "amber",
-            "id": "v39",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 3,
-            "gz": -2,
-            "part": "torso",
-            "color": "blue",
-            "id": "v40",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 3,
-            "gz": -2,
-            "part": "torso",
-            "color": "amber",
             "id": "v41",
             "depthFromSurface": 0,
             "layer": 2,
@@ -1151,11 +1236,12 @@
             "hp": 1
           },
           {
-            "gx": -2,
-            "gy": 3,
-            "gz": -1,
+            "gx": 1,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
-            "color": "amber",
+            "color": "blue",
+            "accent": "eye",
             "id": "v42",
             "depthFromSurface": 0,
             "layer": 2,
@@ -1165,41 +1251,41 @@
           {
             "gx": -1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v43",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 0,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
-            "color": "blue",
+            "color": "amber",
             "id": "v44",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v45",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -2,
             "gy": 3,
             "gz": -1,
             "part": "torso",
@@ -1211,33 +1297,33 @@
             "hp": 1
           },
           {
-            "gx": -3,
+            "gx": -1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v47",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 0,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v48",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": -1,
+            "gx": 1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v49",
@@ -1247,19 +1333,19 @@
             "hp": 1
           },
           {
-            "gx": 0,
+            "gx": 2,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v50",
-            "depthFromSurface": 2,
-            "layer": 0,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 1,
+            "gx": -2,
             "gy": 3,
             "gz": 0,
             "part": "torso",
@@ -1271,26 +1357,50 @@
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -1,
             "gy": 3,
             "gz": 0,
             "part": "torso",
             "color": "amber",
             "id": "v52",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 2,
+            "layer": 0,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 3,
+            "gx": 0,
             "gy": 3,
             "gz": 0,
             "part": "torso",
             "color": "amber",
             "id": "v53",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v54",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v55",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -1300,7 +1410,7 @@
             "gz": 1,
             "part": "torso",
             "color": "red",
-            "id": "v54",
+            "id": "v56",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1311,10 +1421,10 @@
             "gy": 3,
             "gz": 1,
             "part": "torso",
-            "color": "amber",
-            "id": "v55",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "color": "red",
+            "id": "v57",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -1323,8 +1433,8 @@
             "gy": 3,
             "gz": 1,
             "part": "torso",
-            "color": "amber",
-            "id": "v56",
+            "color": "red",
+            "id": "v58",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -1335,10 +1445,10 @@
             "gy": 3,
             "gz": 1,
             "part": "torso",
-            "color": "amber",
-            "id": "v57",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "color": "red",
+            "id": "v59",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -1348,7 +1458,19 @@
             "gz": 1,
             "part": "torso",
             "color": "red",
-            "id": "v58",
+            "id": "v60",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v61",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1360,42 +1482,6 @@
             "gz": 2,
             "part": "torso",
             "color": "red",
-            "id": "v59",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
-            "id": "v60",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "blue",
-            "id": "v61",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
             "id": "v62",
             "depthFromSurface": 0,
             "layer": 2,
@@ -1403,11 +1489,11 @@
             "hp": 1
           },
           {
-            "gx": -1,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
+            "gx": 1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
             "id": "v63",
             "depthFromSurface": 0,
             "layer": 2,
@@ -1417,10 +1503,82 @@
           {
             "gx": 0,
             "gy": 4,
-            "gz": 0,
-            "part": "head",
+            "gz": -2,
+            "part": "torso",
             "color": "amber",
             "id": "v64",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v65",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v66",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v67",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v68",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v69",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v70",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -1430,9 +1588,21 @@
             "gx": 1,
             "gy": 4,
             "gz": 0,
-            "part": "head",
+            "part": "torso",
             "color": "amber",
-            "id": "v65",
+            "id": "v71",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v72",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1442,10 +1612,10 @@
             "gx": -1,
             "gy": 4,
             "gz": 1,
-            "part": "head",
-            "color": "blue",
+            "part": "torso",
+            "color": "red",
             "accent": "sprinkle",
-            "id": "v66",
+            "id": "v73",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1455,11 +1625,11 @@
             "gx": 0,
             "gy": 4,
             "gz": 1,
-            "part": "head",
+            "part": "torso",
             "color": "red",
-            "id": "v67",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v74",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -1467,10 +1637,22 @@
             "gx": 1,
             "gy": 4,
             "gz": 1,
-            "part": "head",
-            "color": "blue",
+            "part": "torso",
+            "color": "red",
             "accent": "sprinkle",
-            "id": "v68",
+            "id": "v75",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v76",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1480,9 +1662,21 @@
             "gx": 0,
             "gy": 5,
             "gz": -1,
-            "part": "accent",
+            "part": "torso",
             "color": "amber",
-            "id": "v69",
+            "id": "v77",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v78",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1492,9 +1686,21 @@
             "gx": 0,
             "gy": 5,
             "gz": 0,
-            "part": "accent",
+            "part": "torso",
             "color": "amber",
-            "id": "v70",
+            "id": "v79",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v80",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -1504,24 +1710,49 @@
             "gx": 0,
             "gy": 5,
             "gz": 1,
-            "part": "accent",
+            "part": "torso",
             "color": "red",
             "accent": "cherry",
-            "id": "v71",
+            "id": "v81",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -3,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v82",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 3,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v83",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
             "hp": 1
           }
         ],
-        "totalVoxels": 72,
-        "remainingVoxels": 72,
+        "totalVoxels": 84,
+        "remainingVoxels": 84,
         "exposedColorCounts": {
-          "red": 13,
+          "red": 12,
           "green": 0,
-          "blue": 19,
-          "amber": 21,
-          "purple": 0
+          "blue": 23,
+          "amber": 18,
+          "purple": 0,
+          "cocoa": 0
         },
         "tools": {
           "undo": 3,
@@ -1542,27 +1773,32 @@
           "minZ": -2,
           "maxZ": 2
         },
-        "fireInterval": 0.048,
-        "turntableAngle": 1.4891037476943472,
+        "fireInterval": 0.044,
+        "turntableAngle": 1.5181921031397885,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 6,
+          "red": 9,
           "green": 0,
-          "blue": 2,
-          "amber": 11,
-          "purple": 0
+          "blue": 7,
+          "amber": 10,
+          "purple": 0,
+          "cocoa": 0
         },
         "needsRotate": false,
+        "chapter": 1,
+        "chapterName": "Sunny Bakery",
+        "levelTag": "normal",
+        "failTip": null,
         "level": 1,
-        "maxLevels": 20,
+        "maxLevels": 50,
         "levelName": "Berry Cream Cupcake",
         "status": "playing",
-        "score": 470,
+        "score": 270,
         "moves": 8,
-        "combo": 22,
-        "elapsedSec": 4.265967999999996,
+        "combo": 15,
+        "elapsedSec": 4.349299999999997,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -1570,15 +1806,15 @@
         "hintsUsed": 0,
         "undosUsed": 0,
         "meltsUsed": 0,
-        "maxCombo": 22,
-        "idleSinceHitSec": 0.30049999999999993,
+        "maxCombo": 15,
+        "idleSinceHitSec": 0.5766000000000004,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
           {
-            "id": "4",
-            "color": "blue",
-            "r": 3,
+            "id": "3",
+            "color": "amber",
+            "r": 5,
             "c": 2,
             "cells": [
               {
@@ -1588,13 +1824,9 @@
               {
                 "dr": 0,
                 "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 1
               }
             ],
-            "ammo": 3,
+            "ammo": 2,
             "iceCount": 0,
             "hasKey": false,
             "axisLock": null
@@ -1602,7 +1834,7 @@
           {
             "id": "5",
             "color": "amber",
-            "r": 0,
+            "r": 1,
             "c": 4,
             "cells": [
               {
@@ -1623,6 +1855,26 @@
               }
             ],
             "ammo": 4,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "7",
+            "color": "blue",
+            "r": 5,
+            "c": 4,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              }
+            ],
+            "ammo": 2,
             "iceCount": 0,
             "hasKey": false,
             "axisLock": null
@@ -1660,15 +1912,7 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
                 "dc": 1
-              },
-              {
-                "dr": 0,
-                "dc": 2
               },
               {
                 "dr": 1,
@@ -1680,13 +1924,13 @@
               }
             ],
             "id": "q0",
-            "ammo": 5,
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1,
             "r": 0,
-            "c": 1
+            "c": 2
           },
           {
             "color": "blue",
@@ -1698,19 +1942,83 @@
               {
                 "dr": 1,
                 "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 1
               }
             ],
             "id": "q1",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1,
-            "r": 4,
+            "r": 3,
             "c": 0
           },
           {
             "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              },
+              {
+                "dr": 2,
+                "dc": 0
+              }
+            ],
+            "id": "q3",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 1,
+            "r": 2,
+            "c": 2
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              }
+            ],
+            "id": "q5",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 1,
+            "r": 0,
+            "c": 0
+          }
+        ],
+        "spawnQueue": [
+          {
+            "color": "red",
             "cells": [
               {
                 "dr": 0,
@@ -1734,73 +2042,11 @@
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
-            "waveIndex": 1,
-            "r": 3,
-            "c": 0
-          },
-          {
-            "color": "red",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
-              }
-            ],
-            "id": "q3",
-            "ammo": 2,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 1,
-            "r": 5,
-            "c": 4
+            "waveIndex": 1
           },
           {
             "color": "blue",
             "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 1
-              },
-              {
-                "dr": 2,
-                "dc": 0
-              }
-            ],
-            "id": "q7",
-            "ammo": 5,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2,
-            "r": 2,
-            "c": 4
-          }
-        ],
-        "spawnQueue": [
-          {
-            "color": "amber",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
               {
                 "dr": 0,
                 "dc": 1
@@ -1819,26 +2065,34 @@
               }
             ],
             "id": "q4",
-            "ammo": 5,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1
           },
           {
-            "color": "amber",
+            "color": "blue",
             "cells": [
               {
                 "dr": 0,
                 "dc": 0
               },
               {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              },
+              {
                 "dr": 1,
-                "dc": 0
+                "dc": 1
               }
             ],
-            "id": "q8",
-            "ammo": 2,
+            "id": "q6",
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -1864,12 +2118,12 @@
                 "dc": 2
               }
             ],
-            "id": "q9",
+            "id": "q7",
             "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
-            "waveIndex": 3
+            "waveIndex": 2
           },
           {
             "color": "amber",
@@ -1885,9 +2139,136 @@
               {
                 "dr": 0,
                 "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 2
+              }
+            ],
+            "id": "q8",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q9",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
               }
             ],
             "id": "q10",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q11",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q12",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "red",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q13",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -1902,15 +2283,15 @@
                 "dc": 0
               },
               {
-                "dr": 1,
-                "dc": 0
+                "dr": 0,
+                "dc": 1
               },
               {
-                "dr": 2,
-                "dc": 0
+                "dr": 1,
+                "dc": 1
               }
             ],
-            "id": "q11",
+            "id": "q14",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -1922,31 +2303,27 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
                 "dc": 0
               },
               {
-                "dr": 1,
+                "dr": 0,
                 "dc": 1
               },
               {
-                "dr": 2,
+                "dr": 1,
                 "dc": 0
               }
             ],
-            "id": "q12",
-            "ammo": 4,
+            "id": "q15",
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 3
           }
         ],
-        "initialTotalCells": 72,
-        "totalSpawnedCount": 7,
+        "initialTotalCells": 84,
+        "totalSpawnedCount": 4,
         "gates": [
           {
             "id": "top",
@@ -1992,7 +2369,7 @@
             "gx": -1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v0",
             "depthFromSurface": 0,
@@ -2004,8 +2381,8 @@
             "gx": 0,
             "gy": 0,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v1",
             "depthFromSurface": 0,
             "layer": 2,
@@ -2016,7 +2393,7 @@
             "gx": 1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v2",
             "depthFromSurface": 0,
@@ -2028,7 +2405,7 @@
             "gx": -1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v3",
             "depthFromSurface": 0,
@@ -2040,8 +2417,8 @@
             "gx": 0,
             "gy": 0,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v4",
             "depthFromSurface": 1,
             "layer": 1,
@@ -2052,7 +2429,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v5",
             "depthFromSurface": 0,
@@ -2064,19 +2441,19 @@
             "gx": -1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v6",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 0,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v7",
             "depthFromSurface": 0,
@@ -2088,7 +2465,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v8",
             "depthFromSurface": 0,
@@ -2100,31 +2477,31 @@
             "gx": 0,
             "gy": 1,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v9",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": -1,
-            "gy": 1,
-            "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v10",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
+            "gx": -1,
+            "gy": 1,
+            "gz": -1,
+            "part": "torso",
+            "color": "blue",
+            "id": "v10",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
             "gx": 0,
             "gy": 1,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v11",
             "depthFromSurface": 1,
@@ -2136,8 +2513,8 @@
             "gx": 1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v12",
             "depthFromSurface": 0,
             "layer": 2,
@@ -2148,21 +2525,21 @@
             "gx": -2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v13",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v14",
             "depthFromSurface": 1,
             "layer": 1,
@@ -2173,7 +2550,7 @@
             "gx": 0,
             "gy": 1,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v15",
             "depthFromSurface": 2,
@@ -2185,8 +2562,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v16",
             "depthFromSurface": 1,
             "layer": 1,
@@ -2197,8 +2574,8 @@
             "gx": 2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v17",
             "depthFromSurface": 0,
@@ -2210,20 +2587,20 @@
             "gx": -1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v18",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 0,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "red",
             "id": "v19",
             "depthFromSurface": 1,
             "layer": 1,
@@ -2234,8 +2611,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v20",
             "depthFromSurface": 0,
             "layer": 2,
@@ -2246,47 +2623,71 @@
             "gx": 0,
             "gy": 1,
             "gz": 2,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v21",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": 0,
+            "gx": -1,
             "gy": 2,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v22",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 0,
             "gy": 2,
-            "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "gz": -2,
+            "part": "torso",
+            "color": "blue",
             "id": "v23",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": -1,
+            "gx": 1,
             "gy": 2,
-            "gz": -1,
-            "part": "base",
+            "gz": -2,
+            "part": "torso",
             "color": "blue",
             "id": "v24",
             "depthFromSurface": 0,
             "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 2,
+            "gz": -1,
+            "part": "torso",
+            "color": "blue",
+            "id": "v25",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": -1,
+            "gy": 2,
+            "gz": -1,
+            "part": "torso",
+            "color": "blue",
+            "id": "v26",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": false,
             "hp": 0
           },
@@ -2294,9 +2695,9 @@
             "gx": 0,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v25",
+            "id": "v27",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -2306,11 +2707,11 @@
             "gx": 1,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v26",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v28",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -2318,9 +2719,9 @@
             "gx": 2,
             "gy": 2,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v27",
+            "part": "torso",
+            "color": "blue",
+            "id": "v29",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -2330,9 +2731,9 @@
             "gx": -2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v28",
+            "id": "v30",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": false,
@@ -2342,35 +2743,35 @@
             "gx": -1,
             "gy": 2,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
-            "id": "v29",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 0,
-            "gy": 2,
-            "gz": 0,
-            "part": "base",
-            "color": "blue",
-            "id": "v30",
-            "depthFromSurface": 2,
-            "layer": 0,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 1,
-            "gy": 2,
-            "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v31",
             "depthFromSurface": 1,
             "layer": 1,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 0,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "id": "v32",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "id": "v33",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -2378,9 +2779,9 @@
             "gx": 2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v32",
+            "id": "v34",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -2390,82 +2791,56 @@
             "gx": -2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v33",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 2,
-            "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v34",
+            "id": "v35",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": false,
             "hp": 0
           },
           {
-            "gx": 0,
+            "gx": -1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v35",
+            "id": "v36",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": false,
             "hp": 0
           },
           {
+            "gx": 0,
+            "gy": 2,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v37",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
             "gx": 1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v36",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
+            "id": "v38",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": 2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v37",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 2,
-            "gz": 2,
-            "part": "base",
-            "color": "red",
-            "id": "v38",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": -1,
-            "gy": 3,
-            "gz": -2,
             "part": "torso",
-            "color": "amber",
+            "color": "blue",
             "id": "v39",
             "depthFromSurface": 0,
             "layer": 2,
@@ -2473,23 +2848,24 @@
             "hp": 1
           },
           {
-            "gx": 0,
-            "gy": 3,
-            "gz": -2,
+            "gx": -1,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
             "color": "blue",
+            "accent": "eye",
             "id": "v40",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
-            "gx": 1,
-            "gy": 3,
-            "gz": -2,
+            "gx": 0,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
-            "color": "amber",
+            "color": "red",
             "id": "v41",
             "depthFromSurface": 0,
             "layer": 2,
@@ -2497,55 +2873,56 @@
             "hp": 1
           },
           {
-            "gx": -2,
-            "gy": 3,
-            "gz": -1,
+            "gx": 1,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
-            "color": "amber",
+            "color": "blue",
+            "accent": "eye",
             "id": "v42",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v43",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 0,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
-            "color": "blue",
+            "color": "amber",
             "id": "v44",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v45",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -2,
             "gy": 3,
             "gz": -1,
             "part": "torso",
@@ -2557,33 +2934,33 @@
             "hp": 1
           },
           {
-            "gx": -3,
+            "gx": -1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v47",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 0,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v48",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": -1,
+            "gx": 1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v49",
@@ -2593,19 +2970,19 @@
             "hp": 1
           },
           {
-            "gx": 0,
+            "gx": 2,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v50",
-            "depthFromSurface": 2,
-            "layer": 0,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 1,
+            "gx": -2,
             "gy": 3,
             "gz": 0,
             "part": "torso",
@@ -2617,12 +2994,375 @@
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -1,
             "gy": 3,
             "gz": 0,
             "part": "torso",
             "color": "amber",
             "id": "v52",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v53",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v54",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v55",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v56",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v57",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v58",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v59",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v60",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v61",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 0,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v62",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v63",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": -2,
+            "part": "torso",
+            "color": "amber",
+            "id": "v64",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v65",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v66",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v67",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v68",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v69",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v70",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v71",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v72",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "accent": "sprinkle",
+            "id": "v73",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v74",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "accent": "sprinkle",
+            "id": "v75",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v76",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 0,
+            "gy": 5,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v77",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v78",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v79",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v80",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 5,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "accent": "cherry",
+            "id": "v81",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -3,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v82",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -2634,240 +3374,22 @@
             "gz": 0,
             "part": "torso",
             "color": "amber",
-            "id": "v53",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -2,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "red",
-            "id": "v54",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v55",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 0,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v56",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v57",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 2,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "red",
-            "id": "v58",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 3,
-            "gz": 2,
-            "part": "torso",
-            "color": "red",
-            "id": "v59",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
-            "id": "v60",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "blue",
-            "id": "v61",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
-            "id": "v62",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
-            "id": "v63",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
-            "id": "v64",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
-            "id": "v65",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": 1,
-            "part": "head",
-            "color": "blue",
-            "accent": "sprinkle",
-            "id": "v66",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": 1,
-            "part": "head",
-            "color": "red",
-            "id": "v67",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": 1,
-            "part": "head",
-            "color": "blue",
-            "accent": "sprinkle",
-            "id": "v68",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 0,
-            "gy": 5,
-            "gz": -1,
-            "part": "accent",
-            "color": "amber",
-            "id": "v69",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 5,
-            "gz": 0,
-            "part": "accent",
-            "color": "amber",
-            "id": "v70",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 5,
-            "gz": 1,
-            "part": "accent",
-            "color": "red",
-            "accent": "cherry",
-            "id": "v71",
+            "id": "v83",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
             "hp": 1
           }
         ],
-        "totalVoxels": 72,
-        "remainingVoxels": 50,
+        "totalVoxels": 84,
+        "remainingVoxels": 69,
         "exposedColorCounts": {
-          "red": 10,
+          "red": 14,
           "green": 0,
-          "blue": 11,
-          "amber": 22,
-          "purple": 0
+          "blue": 19,
+          "amber": 18,
+          "purple": 0,
+          "cocoa": 0
         },
         "tools": {
           "undo": 3,
@@ -2901,27 +3423,32 @@
           "minZ": -2,
           "maxZ": 2
         },
-        "fireInterval": 0.048,
-        "turntableAngle": 0.2966710662539962,
+        "fireInterval": 0.044,
+        "turntableAngle": 0.2675938809157707,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 13,
+          "red": 12,
           "green": 0,
-          "blue": 7,
-          "amber": 7,
-          "purple": 0
+          "blue": 8,
+          "amber": 9,
+          "purple": 0,
+          "cocoa": 0
         },
         "needsRotate": false,
+        "chapter": 1,
+        "chapterName": "Sunny Bakery",
+        "levelTag": "normal",
+        "failTip": null,
         "level": 1,
-        "maxLevels": 20,
+        "maxLevels": 50,
         "levelName": "Berry Cream Cupcake",
         "status": "playing",
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 0.8499000000000002,
+        "elapsedSec": 0.7666000000000003,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -2930,7 +3457,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 0.8499000000000002,
+        "idleSinceHitSec": 0.7666000000000003,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -3157,15 +3684,7 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
                 "dc": 1
-              },
-              {
-                "dr": 0,
-                "dc": 2
               },
               {
                 "dr": 1,
@@ -3177,7 +3696,7 @@
               }
             ],
             "id": "q0",
-            "ammo": 5,
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -3193,17 +3712,25 @@
               {
                 "dr": 1,
                 "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 1
               }
             ],
             "id": "q1",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1
           },
           {
-            "color": "amber",
+            "color": "red",
             "cells": [
               {
                 "dr": 0,
@@ -3230,31 +3757,35 @@
             "waveIndex": 1
           },
           {
-            "color": "red",
+            "color": "amber",
             "cells": [
               {
                 "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
                 "dc": 0
               },
               {
-                "dr": 0,
+                "dr": 1,
                 "dc": 1
+              },
+              {
+                "dr": 2,
+                "dc": 0
               }
             ],
             "id": "q3",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1
           },
           {
-            "color": "amber",
+            "color": "blue",
             "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
               {
                 "dr": 0,
                 "dc": 1
@@ -3273,7 +3804,30 @@
               }
             ],
             "id": "q4",
-            "ammo": 5,
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 1
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              }
+            ],
+            "id": "q5",
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -3291,27 +3845,8 @@
                 "dc": 1
               },
               {
-                "dr": 1,
-                "dc": 1
-              }
-            ],
-            "id": "q5",
-            "ammo": 3,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "amber",
-            "cells": [
-              {
                 "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 0
+                "dc": 2
               },
               {
                 "dr": 1,
@@ -3319,57 +3854,7 @@
               }
             ],
             "id": "q6",
-            "ammo": 3,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "blue",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 1
-              },
-              {
-                "dr": 2,
-                "dc": 0
-              }
-            ],
-            "id": "q7",
-            "ammo": 5,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "amber",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              }
-            ],
-            "id": "q8",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -3395,12 +3880,12 @@
                 "dc": 2
               }
             ],
-            "id": "q9",
+            "id": "q7",
             "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
-            "waveIndex": 3
+            "waveIndex": 2
           },
           {
             "color": "amber",
@@ -3416,9 +3901,136 @@
               {
                 "dr": 0,
                 "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 2
+              }
+            ],
+            "id": "q8",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q9",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
               }
             ],
             "id": "q10",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q11",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q12",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "red",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q13",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -3433,15 +4045,15 @@
                 "dc": 0
               },
               {
-                "dr": 1,
-                "dc": 0
+                "dr": 0,
+                "dc": 1
               },
               {
-                "dr": 2,
-                "dc": 0
+                "dr": 1,
+                "dc": 1
               }
             ],
-            "id": "q11",
+            "id": "q14",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -3453,30 +4065,26 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
                 "dc": 0
               },
               {
-                "dr": 1,
+                "dr": 0,
                 "dc": 1
               },
               {
-                "dr": 2,
+                "dr": 1,
                 "dc": 0
               }
             ],
-            "id": "q12",
-            "ammo": 4,
+            "id": "q15",
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 3
           }
         ],
-        "initialTotalCells": 72,
+        "initialTotalCells": 84,
         "totalSpawnedCount": 0,
         "gates": [
           {
@@ -3523,7 +4131,7 @@
             "gx": -1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v0",
             "depthFromSurface": 0,
@@ -3535,8 +4143,8 @@
             "gx": 0,
             "gy": 0,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v1",
             "depthFromSurface": 0,
             "layer": 2,
@@ -3547,7 +4155,7 @@
             "gx": 1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v2",
             "depthFromSurface": 0,
@@ -3559,7 +4167,7 @@
             "gx": -1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v3",
             "depthFromSurface": 0,
@@ -3571,8 +4179,8 @@
             "gx": 0,
             "gy": 0,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v4",
             "depthFromSurface": 1,
             "layer": 1,
@@ -3583,7 +4191,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v5",
             "depthFromSurface": 0,
@@ -3595,8 +4203,8 @@
             "gx": -1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v6",
             "depthFromSurface": 0,
             "layer": 2,
@@ -3607,7 +4215,7 @@
             "gx": 0,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v7",
             "depthFromSurface": 0,
@@ -3619,7 +4227,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v8",
             "depthFromSurface": 0,
@@ -3631,7 +4239,7 @@
             "gx": 0,
             "gy": 1,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v9",
             "depthFromSurface": 0,
@@ -3643,8 +4251,8 @@
             "gx": -1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v10",
             "depthFromSurface": 0,
             "layer": 2,
@@ -3655,7 +4263,7 @@
             "gx": 0,
             "gy": 1,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v11",
             "depthFromSurface": 1,
@@ -3667,8 +4275,8 @@
             "gx": 1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v12",
             "depthFromSurface": 0,
             "layer": 2,
@@ -3679,8 +4287,8 @@
             "gx": -2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v13",
             "depthFromSurface": 0,
@@ -3692,8 +4300,8 @@
             "gx": -1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v14",
             "depthFromSurface": 1,
             "layer": 1,
@@ -3704,7 +4312,7 @@
             "gx": 0,
             "gy": 1,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v15",
             "depthFromSurface": 2,
@@ -3716,8 +4324,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v16",
             "depthFromSurface": 1,
             "layer": 1,
@@ -3728,8 +4336,8 @@
             "gx": 2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v17",
             "depthFromSurface": 0,
@@ -3741,8 +4349,8 @@
             "gx": -1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v18",
             "depthFromSurface": 0,
             "layer": 2,
@@ -3753,8 +4361,8 @@
             "gx": 0,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "red",
             "id": "v19",
             "depthFromSurface": 1,
             "layer": 1,
@@ -3765,8 +4373,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v20",
             "depthFromSurface": 0,
             "layer": 2,
@@ -3777,9 +4385,21 @@
             "gx": 0,
             "gy": 1,
             "gz": 2,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v21",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 2,
+            "gz": -2,
+            "part": "torso",
+            "color": "blue",
+            "id": "v22",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3789,9 +4409,21 @@
             "gx": 0,
             "gy": 2,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v22",
+            "id": "v23",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 2,
+            "gz": -2,
+            "part": "torso",
+            "color": "blue",
+            "id": "v24",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3801,9 +4433,9 @@
             "gx": -2,
             "gy": 2,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v23",
+            "part": "torso",
+            "color": "blue",
+            "id": "v25",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3813,11 +4445,11 @@
             "gx": -1,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v24",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v26",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -3825,9 +4457,9 @@
             "gx": 0,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v25",
+            "id": "v27",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -3837,11 +4469,11 @@
             "gx": 1,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v26",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v28",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -3849,9 +4481,9 @@
             "gx": 2,
             "gy": 2,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v27",
+            "part": "torso",
+            "color": "blue",
+            "id": "v29",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3861,9 +4493,9 @@
             "gx": -2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v28",
+            "id": "v30",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3873,9 +4505,9 @@
             "gx": -1,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v29",
+            "id": "v31",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -3885,9 +4517,9 @@
             "gx": 0,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v30",
+            "id": "v32",
             "depthFromSurface": 2,
             "layer": 0,
             "alive": true,
@@ -3897,9 +4529,9 @@
             "gx": 1,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v31",
+            "id": "v33",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -3909,9 +4541,9 @@
             "gx": 2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v32",
+            "id": "v34",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3921,9 +4553,9 @@
             "gx": -2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v33",
+            "part": "torso",
+            "color": "blue",
+            "id": "v35",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3933,12 +4565,11 @@
             "gx": -1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v34",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v36",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -3946,9 +4577,9 @@
             "gx": 0,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "blue",
-            "id": "v35",
+            "part": "torso",
+            "color": "red",
+            "id": "v37",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -3958,12 +4589,11 @@
             "gx": 1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v36",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v38",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -3971,9 +4601,22 @@
             "gx": 2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v37",
+            "part": "torso",
+            "color": "blue",
+            "id": "v39",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 2,
+            "gz": 2,
+            "part": "torso",
+            "color": "blue",
+            "accent": "eye",
+            "id": "v40",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -3983,44 +4626,8 @@
             "gx": 0,
             "gy": 2,
             "gz": 2,
-            "part": "base",
+            "part": "torso",
             "color": "red",
-            "id": "v38",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 3,
-            "gz": -2,
-            "part": "torso",
-            "color": "amber",
-            "id": "v39",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 3,
-            "gz": -2,
-            "part": "torso",
-            "color": "blue",
-            "id": "v40",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 3,
-            "gz": -2,
-            "part": "torso",
-            "color": "amber",
             "id": "v41",
             "depthFromSurface": 0,
             "layer": 2,
@@ -4028,11 +4635,12 @@
             "hp": 1
           },
           {
-            "gx": -2,
-            "gy": 3,
-            "gz": -1,
+            "gx": 1,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
-            "color": "amber",
+            "color": "blue",
+            "accent": "eye",
             "id": "v42",
             "depthFromSurface": 0,
             "layer": 2,
@@ -4042,41 +4650,41 @@
           {
             "gx": -1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v43",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 0,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
-            "color": "blue",
+            "color": "amber",
             "id": "v44",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v45",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -2,
             "gy": 3,
             "gz": -1,
             "part": "torso",
@@ -4088,33 +4696,33 @@
             "hp": 1
           },
           {
-            "gx": -3,
+            "gx": -1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v47",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 0,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v48",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": -1,
+            "gx": 1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v49",
@@ -4124,19 +4732,19 @@
             "hp": 1
           },
           {
-            "gx": 0,
+            "gx": 2,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v50",
-            "depthFromSurface": 2,
-            "layer": 0,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 1,
+            "gx": -2,
             "gy": 3,
             "gz": 0,
             "part": "torso",
@@ -4148,26 +4756,50 @@
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -1,
             "gy": 3,
             "gz": 0,
             "part": "torso",
             "color": "amber",
             "id": "v52",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 2,
+            "layer": 0,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 3,
+            "gx": 0,
             "gy": 3,
             "gz": 0,
             "part": "torso",
             "color": "amber",
             "id": "v53",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v54",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v55",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -4177,7 +4809,7 @@
             "gz": 1,
             "part": "torso",
             "color": "red",
-            "id": "v54",
+            "id": "v56",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4188,10 +4820,10 @@
             "gy": 3,
             "gz": 1,
             "part": "torso",
-            "color": "amber",
-            "id": "v55",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "color": "red",
+            "id": "v57",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -4200,8 +4832,8 @@
             "gy": 3,
             "gz": 1,
             "part": "torso",
-            "color": "amber",
-            "id": "v56",
+            "color": "red",
+            "id": "v58",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -4212,10 +4844,10 @@
             "gy": 3,
             "gz": 1,
             "part": "torso",
-            "color": "amber",
-            "id": "v57",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "color": "red",
+            "id": "v59",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -4225,7 +4857,19 @@
             "gz": 1,
             "part": "torso",
             "color": "red",
-            "id": "v58",
+            "id": "v60",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v61",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4237,42 +4881,6 @@
             "gz": 2,
             "part": "torso",
             "color": "red",
-            "id": "v59",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
-            "id": "v60",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "blue",
-            "id": "v61",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
             "id": "v62",
             "depthFromSurface": 0,
             "layer": 2,
@@ -4280,11 +4888,11 @@
             "hp": 1
           },
           {
-            "gx": -1,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
+            "gx": 1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
             "id": "v63",
             "depthFromSurface": 0,
             "layer": 2,
@@ -4294,10 +4902,82 @@
           {
             "gx": 0,
             "gy": 4,
-            "gz": 0,
-            "part": "head",
+            "gz": -2,
+            "part": "torso",
             "color": "amber",
             "id": "v64",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v65",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v66",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v67",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v68",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v69",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v70",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -4307,9 +4987,21 @@
             "gx": 1,
             "gy": 4,
             "gz": 0,
-            "part": "head",
+            "part": "torso",
             "color": "amber",
-            "id": "v65",
+            "id": "v71",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v72",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4319,10 +5011,10 @@
             "gx": -1,
             "gy": 4,
             "gz": 1,
-            "part": "head",
-            "color": "blue",
+            "part": "torso",
+            "color": "red",
             "accent": "sprinkle",
-            "id": "v66",
+            "id": "v73",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4332,11 +5024,11 @@
             "gx": 0,
             "gy": 4,
             "gz": 1,
-            "part": "head",
+            "part": "torso",
             "color": "red",
-            "id": "v67",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v74",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -4344,10 +5036,22 @@
             "gx": 1,
             "gy": 4,
             "gz": 1,
-            "part": "head",
-            "color": "blue",
+            "part": "torso",
+            "color": "red",
             "accent": "sprinkle",
-            "id": "v68",
+            "id": "v75",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v76",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4357,9 +5061,21 @@
             "gx": 0,
             "gy": 5,
             "gz": -1,
-            "part": "accent",
+            "part": "torso",
             "color": "amber",
-            "id": "v69",
+            "id": "v77",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v78",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4369,9 +5085,21 @@
             "gx": 0,
             "gy": 5,
             "gz": 0,
-            "part": "accent",
+            "part": "torso",
             "color": "amber",
-            "id": "v70",
+            "id": "v79",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v80",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -4381,24 +5109,49 @@
             "gx": 0,
             "gy": 5,
             "gz": 1,
-            "part": "accent",
+            "part": "torso",
             "color": "red",
             "accent": "cherry",
-            "id": "v71",
+            "id": "v81",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -3,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v82",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 3,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v83",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
             "hp": 1
           }
         ],
-        "totalVoxels": 72,
-        "remainingVoxels": 72,
+        "totalVoxels": 84,
+        "remainingVoxels": 84,
         "exposedColorCounts": {
-          "red": 13,
+          "red": 12,
           "green": 0,
-          "blue": 19,
-          "amber": 21,
-          "purple": 0
+          "blue": 23,
+          "amber": 18,
+          "purple": 0,
+          "cocoa": 0
         },
         "tools": {
           "undo": 3,
@@ -4419,27 +5172,32 @@
           "minZ": -2,
           "maxZ": 2
         },
-        "fireInterval": 0.048,
-        "turntableAngle": 1.3322098180472723,
+        "fireInterval": 0.044,
+        "turntableAngle": 1.3089620324107076,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 7,
+          "red": 9,
           "green": 0,
-          "blue": 3,
-          "amber": 13,
-          "purple": 0
+          "blue": 6,
+          "amber": 10,
+          "purple": 0,
+          "cocoa": 0
         },
         "needsRotate": false,
+        "chapter": 1,
+        "chapterName": "Sunny Bakery",
+        "levelTag": "normal",
+        "failTip": null,
         "level": 1,
-        "maxLevels": 20,
+        "maxLevels": 50,
         "levelName": "Berry Cream Cupcake",
         "status": "playing",
-        "score": 296,
+        "score": 270,
         "moves": 8,
-        "combo": 16,
-        "elapsedSec": 3.8164999999999956,
+        "combo": 15,
+        "elapsedSec": 3.7498999999999936,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -4447,15 +5205,15 @@
         "hintsUsed": 0,
         "undosUsed": 0,
         "meltsUsed": 0,
-        "maxCombo": 16,
-        "idleSinceHitSec": 0.4653000000000002,
+        "maxCombo": 15,
+        "idleSinceHitSec": 0.3266000000000004,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
           {
-            "id": "4",
-            "color": "blue",
-            "r": 3,
+            "id": "3",
+            "color": "amber",
+            "r": 5,
             "c": 2,
             "cells": [
               {
@@ -4465,13 +5223,9 @@
               {
                 "dr": 0,
                 "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 1
               }
             ],
-            "ammo": 3,
+            "ammo": 2,
             "iceCount": 0,
             "hasKey": false,
             "axisLock": null
@@ -4479,7 +5233,7 @@
           {
             "id": "5",
             "color": "amber",
-            "r": 0,
+            "r": 1,
             "c": 4,
             "cells": [
               {
@@ -4500,6 +5254,26 @@
               }
             ],
             "ammo": 4,
+            "iceCount": 0,
+            "hasKey": false,
+            "axisLock": null
+          },
+          {
+            "id": "7",
+            "color": "blue",
+            "r": 5,
+            "c": 4,
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              }
+            ],
+            "ammo": 2,
             "iceCount": 0,
             "hasKey": false,
             "axisLock": null
@@ -4537,15 +5311,7 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
                 "dc": 1
-              },
-              {
-                "dr": 0,
-                "dc": 2
               },
               {
                 "dr": 1,
@@ -4557,13 +5323,13 @@
               }
             ],
             "id": "q0",
-            "ammo": 5,
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1,
             "r": 0,
-            "c": 1
+            "c": 2
           },
           {
             "color": "blue",
@@ -4575,19 +5341,83 @@
               {
                 "dr": 1,
                 "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 1
               }
             ],
             "id": "q1",
-            "ammo": 2,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1,
-            "r": 4,
+            "r": 3,
             "c": 0
           },
           {
             "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              },
+              {
+                "dr": 2,
+                "dc": 0
+              }
+            ],
+            "id": "q3",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 1,
+            "r": 2,
+            "c": 2
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              }
+            ],
+            "id": "q5",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 1,
+            "r": 0,
+            "c": 0
+          }
+        ],
+        "spawnQueue": [
+          {
+            "color": "red",
             "cells": [
               {
                 "dr": 0,
@@ -4611,65 +5441,11 @@
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
-            "waveIndex": 1,
-            "r": 3,
-            "c": 0
+            "waveIndex": 1
           },
           {
             "color": "blue",
             "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 1
-              }
-            ],
-            "id": "q5",
-            "ammo": 3,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2,
-            "r": 2,
-            "c": 3
-          },
-          {
-            "color": "red",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 0,
-                "dc": 1
-              }
-            ],
-            "id": "q3",
-            "ammo": 2,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 1,
-            "r": 5,
-            "c": 4
-          }
-        ],
-        "spawnQueue": [
-          {
-            "color": "amber",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
               {
                 "dr": 0,
                 "dc": 1
@@ -4688,34 +5464,11 @@
               }
             ],
             "id": "q4",
-            "ammo": 5,
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 1
-          },
-          {
-            "color": "amber",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 1
-              }
-            ],
-            "id": "q6",
-            "ammo": 3,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
           },
           {
             "color": "blue",
@@ -4729,39 +5482,16 @@
                 "dc": 1
               },
               {
-                "dr": 1,
-                "dc": 0
+                "dr": 0,
+                "dc": 2
               },
               {
                 "dr": 1,
                 "dc": 1
-              },
-              {
-                "dr": 2,
-                "dc": 0
               }
             ],
-            "id": "q7",
-            "ammo": 5,
-            "iceCount": 0,
-            "axisLock": null,
-            "hasKey": false,
-            "waveIndex": 2
-          },
-          {
-            "color": "amber",
-            "cells": [
-              {
-                "dr": 0,
-                "dc": 0
-              },
-              {
-                "dr": 1,
-                "dc": 0
-              }
-            ],
-            "id": "q8",
-            "ammo": 2,
+            "id": "q6",
+            "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
@@ -4787,12 +5517,12 @@
                 "dc": 2
               }
             ],
-            "id": "q9",
+            "id": "q7",
             "ammo": 4,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
-            "waveIndex": 3
+            "waveIndex": 2
           },
           {
             "color": "amber",
@@ -4808,9 +5538,136 @@
               {
                 "dr": 0,
                 "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 2
+              }
+            ],
+            "id": "q8",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q9",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 2,
+                "dc": 0
               }
             ],
             "id": "q10",
+            "ammo": 3,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 2
+          },
+          {
+            "color": "blue",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 0,
+                "dc": 2
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q11",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "amber",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 0
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q12",
+            "ammo": 4,
+            "iceCount": 0,
+            "axisLock": null,
+            "hasKey": false,
+            "waveIndex": 3
+          },
+          {
+            "color": "red",
+            "cells": [
+              {
+                "dr": 0,
+                "dc": 0
+              },
+              {
+                "dr": 0,
+                "dc": 1
+              },
+              {
+                "dr": 1,
+                "dc": 1
+              }
+            ],
+            "id": "q13",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -4825,15 +5682,15 @@
                 "dc": 0
               },
               {
-                "dr": 1,
-                "dc": 0
+                "dr": 0,
+                "dc": 1
               },
               {
-                "dr": 2,
-                "dc": 0
+                "dr": 1,
+                "dc": 1
               }
             ],
-            "id": "q11",
+            "id": "q14",
             "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
@@ -4845,31 +5702,27 @@
             "cells": [
               {
                 "dr": 0,
-                "dc": 1
-              },
-              {
-                "dr": 1,
                 "dc": 0
               },
               {
-                "dr": 1,
+                "dr": 0,
                 "dc": 1
               },
               {
-                "dr": 2,
+                "dr": 1,
                 "dc": 0
               }
             ],
-            "id": "q12",
-            "ammo": 4,
+            "id": "q15",
+            "ammo": 3,
             "iceCount": 0,
             "axisLock": null,
             "hasKey": false,
             "waveIndex": 3
           }
         ],
-        "initialTotalCells": 72,
-        "totalSpawnedCount": 5,
+        "initialTotalCells": 84,
+        "totalSpawnedCount": 4,
         "gates": [
           {
             "id": "top",
@@ -4915,20 +5768,20 @@
             "gx": -1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v0",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": 0,
             "gy": 0,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v1",
             "depthFromSurface": 0,
             "layer": 2,
@@ -4939,7 +5792,7 @@
             "gx": 1,
             "gy": 0,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v2",
             "depthFromSurface": 0,
@@ -4951,7 +5804,7 @@
             "gx": -1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v3",
             "depthFromSurface": 0,
@@ -4963,8 +5816,8 @@
             "gx": 0,
             "gy": 0,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v4",
             "depthFromSurface": 1,
             "layer": 1,
@@ -4975,7 +5828,7 @@
             "gx": 1,
             "gy": 0,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v5",
             "depthFromSurface": 0,
@@ -4987,19 +5840,19 @@
             "gx": -1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v6",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 0,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v7",
             "depthFromSurface": 0,
@@ -5011,19 +5864,19 @@
             "gx": 1,
             "gy": 0,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v8",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": 0,
             "gy": 1,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v9",
             "depthFromSurface": 0,
@@ -5035,19 +5888,19 @@
             "gx": -1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v10",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 0,
             "gy": 1,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v11",
             "depthFromSurface": 1,
@@ -5059,8 +5912,8 @@
             "gx": 1,
             "gy": 1,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v12",
             "depthFromSurface": 0,
             "layer": 2,
@@ -5071,21 +5924,21 @@
             "gx": -2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v13",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v14",
             "depthFromSurface": 1,
             "layer": 1,
@@ -5096,7 +5949,7 @@
             "gx": 0,
             "gy": 1,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v15",
             "depthFromSurface": 2,
@@ -5108,8 +5961,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "blue",
             "id": "v16",
             "depthFromSurface": 1,
             "layer": 1,
@@ -5120,8 +5973,8 @@
             "gx": 2,
             "gy": 1,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
+            "part": "torso",
+            "color": "amber",
             "accent": "cheek",
             "id": "v17",
             "depthFromSurface": 0,
@@ -5133,20 +5986,20 @@
             "gx": -1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v18",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 0,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "amber",
+            "part": "torso",
+            "color": "red",
             "id": "v19",
             "depthFromSurface": 1,
             "layer": 1,
@@ -5157,8 +6010,8 @@
             "gx": 1,
             "gy": 1,
             "gz": 1,
-            "part": "base",
-            "color": "red",
+            "part": "torso",
+            "color": "blue",
             "id": "v20",
             "depthFromSurface": 0,
             "layer": 2,
@@ -5169,19 +6022,19 @@
             "gx": 0,
             "gy": 1,
             "gz": 2,
-            "part": "base",
+            "part": "torso",
             "color": "red",
             "id": "v21",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": 0,
+            "gx": -1,
             "gy": 2,
             "gz": -2,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v22",
             "depthFromSurface": 0,
@@ -5190,11 +6043,11 @@
             "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 0,
             "gy": 2,
-            "gz": -1,
-            "part": "base",
-            "color": "amber",
+            "gz": -2,
+            "part": "torso",
+            "color": "blue",
             "id": "v23",
             "depthFromSurface": 0,
             "layer": 2,
@@ -5202,10 +6055,10 @@
             "hp": 1
           },
           {
-            "gx": -1,
+            "gx": 1,
             "gy": 2,
-            "gz": -1,
-            "part": "base",
+            "gz": -2,
+            "part": "torso",
             "color": "blue",
             "id": "v24",
             "depthFromSurface": 0,
@@ -5214,12 +6067,36 @@
             "hp": 1
           },
           {
+            "gx": -2,
+            "gy": 2,
+            "gz": -1,
+            "part": "torso",
+            "color": "blue",
+            "id": "v25",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": -1,
+            "gy": 2,
+            "gz": -1,
+            "part": "torso",
+            "color": "blue",
+            "id": "v26",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": false,
+            "hp": 0
+          },
+          {
             "gx": 0,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v25",
+            "id": "v27",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": true,
@@ -5229,11 +6106,11 @@
             "gx": 1,
             "gy": 2,
             "gz": -1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v26",
-            "depthFromSurface": 0,
-            "layer": 2,
+            "id": "v28",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -5241,9 +6118,9 @@
             "gx": 2,
             "gy": 2,
             "gz": -1,
-            "part": "base",
-            "color": "amber",
-            "id": "v27",
+            "part": "torso",
+            "color": "blue",
+            "id": "v29",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -5253,9 +6130,9 @@
             "gx": -2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v28",
+            "id": "v30",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": false,
@@ -5265,35 +6142,35 @@
             "gx": -1,
             "gy": 2,
             "gz": 0,
-            "part": "base",
-            "color": "blue",
-            "id": "v29",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 2,
-            "gz": 0,
-            "part": "base",
-            "color": "blue",
-            "id": "v30",
-            "depthFromSurface": 2,
-            "layer": 0,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 1,
-            "gy": 2,
-            "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
             "id": "v31",
             "depthFromSurface": 1,
             "layer": 1,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 0,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "id": "v32",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 2,
+            "gz": 0,
+            "part": "torso",
+            "color": "blue",
+            "id": "v33",
+            "depthFromSurface": 1,
+            "layer": 1,
             "alive": true,
             "hp": 1
           },
@@ -5301,9 +6178,9 @@
             "gx": 2,
             "gy": 2,
             "gz": 0,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v32",
+            "id": "v34",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -5313,82 +6190,56 @@
             "gx": -2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v33",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 2,
-            "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v34",
+            "id": "v35",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": false,
             "hp": 0
           },
           {
-            "gx": 0,
+            "gx": -1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "id": "v35",
+            "id": "v36",
             "depthFromSurface": 1,
             "layer": 1,
             "alive": false,
             "hp": 0
           },
           {
+            "gx": 0,
+            "gy": 2,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v37",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
             "gx": 1,
             "gy": 2,
             "gz": 1,
-            "part": "base",
+            "part": "torso",
             "color": "blue",
-            "accent": "eye",
-            "id": "v36",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
+            "id": "v38",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": 2,
             "gy": 2,
             "gz": 1,
-            "part": "base",
-            "color": "red",
-            "id": "v37",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 2,
-            "gz": 2,
-            "part": "base",
-            "color": "red",
-            "id": "v38",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": -1,
-            "gy": 3,
-            "gz": -2,
             "part": "torso",
-            "color": "amber",
+            "color": "blue",
             "id": "v39",
             "depthFromSurface": 0,
             "layer": 2,
@@ -5396,23 +6247,24 @@
             "hp": 1
           },
           {
-            "gx": 0,
-            "gy": 3,
-            "gz": -2,
+            "gx": -1,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
             "color": "blue",
+            "accent": "eye",
             "id": "v40",
             "depthFromSurface": 0,
             "layer": 2,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
-            "gx": 1,
-            "gy": 3,
-            "gz": -2,
+            "gx": 0,
+            "gy": 2,
+            "gz": 2,
             "part": "torso",
-            "color": "amber",
+            "color": "red",
             "id": "v41",
             "depthFromSurface": 0,
             "layer": 2,
@@ -5420,55 +6272,56 @@
             "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 1,
+            "gy": 2,
+            "gz": 2,
+            "part": "torso",
+            "color": "blue",
+            "accent": "eye",
+            "id": "v42",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": -1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
-            "id": "v42",
+            "id": "v43",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": -1,
-            "gy": 3,
-            "gz": -1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v43",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": true,
-            "hp": 1
-          },
-          {
             "gx": 0,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
-            "color": "blue",
+            "color": "amber",
             "id": "v44",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
             "gx": 1,
             "gy": 3,
-            "gz": -1,
+            "gz": -2,
             "part": "torso",
             "color": "amber",
             "id": "v45",
-            "depthFromSurface": 1,
-            "layer": 1,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -2,
             "gy": 3,
             "gz": -1,
             "part": "torso",
@@ -5480,33 +6333,33 @@
             "hp": 1
           },
           {
-            "gx": -3,
+            "gx": -1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v47",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": -2,
+            "gx": 0,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v48",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
           },
           {
-            "gx": -1,
+            "gx": 1,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v49",
@@ -5516,19 +6369,19 @@
             "hp": 1
           },
           {
-            "gx": 0,
+            "gx": 2,
             "gy": 3,
-            "gz": 0,
+            "gz": -1,
             "part": "torso",
             "color": "amber",
             "id": "v50",
-            "depthFromSurface": 2,
-            "layer": 0,
+            "depthFromSurface": 0,
+            "layer": 2,
             "alive": true,
             "hp": 1
           },
           {
-            "gx": 1,
+            "gx": -2,
             "gy": 3,
             "gz": 0,
             "part": "torso",
@@ -5540,12 +6393,375 @@
             "hp": 1
           },
           {
-            "gx": 2,
+            "gx": -1,
             "gy": 3,
             "gz": 0,
             "part": "torso",
             "color": "amber",
             "id": "v52",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v53",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v54",
+            "depthFromSurface": 2,
+            "layer": 0,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v55",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v56",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v57",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v58",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v59",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 3,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v60",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v61",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 0,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v62",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 1,
+            "gy": 3,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v63",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": -2,
+            "part": "torso",
+            "color": "amber",
+            "id": "v64",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v65",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v66",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v67",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v68",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v69",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v70",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v71",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 2,
+            "gy": 4,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v72",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 4,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "accent": "sprinkle",
+            "id": "v73",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "id": "v74",
+            "depthFromSurface": 1,
+            "layer": 1,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 4,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "accent": "sprinkle",
+            "id": "v75",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 4,
+            "gz": 2,
+            "part": "torso",
+            "color": "red",
+            "id": "v76",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": false,
+            "hp": 0
+          },
+          {
+            "gx": 0,
+            "gy": 5,
+            "gz": -1,
+            "part": "torso",
+            "color": "amber",
+            "id": "v77",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v78",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v79",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 1,
+            "gy": 5,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v80",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": 0,
+            "gy": 5,
+            "gz": 1,
+            "part": "torso",
+            "color": "red",
+            "accent": "cherry",
+            "id": "v81",
+            "depthFromSurface": 0,
+            "layer": 2,
+            "alive": true,
+            "hp": 1
+          },
+          {
+            "gx": -3,
+            "gy": 3,
+            "gz": 0,
+            "part": "torso",
+            "color": "amber",
+            "id": "v82",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
@@ -5557,240 +6773,22 @@
             "gz": 0,
             "part": "torso",
             "color": "amber",
-            "id": "v53",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -2,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "red",
-            "id": "v54",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v55",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v56",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "amber",
-            "id": "v57",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 2,
-            "gy": 3,
-            "gz": 1,
-            "part": "torso",
-            "color": "red",
-            "id": "v58",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 3,
-            "gz": 2,
-            "part": "torso",
-            "color": "red",
-            "id": "v59",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
-            "id": "v60",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "blue",
-            "id": "v61",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": -1,
-            "part": "head",
-            "color": "amber",
-            "id": "v62",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
-            "id": "v63",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
-            "id": "v64",
-            "depthFromSurface": 1,
-            "layer": 1,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": 0,
-            "part": "head",
-            "color": "amber",
-            "id": "v65",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": -1,
-            "gy": 4,
-            "gz": 1,
-            "part": "head",
-            "color": "blue",
-            "accent": "sprinkle",
-            "id": "v66",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 0,
-            "gy": 4,
-            "gz": 1,
-            "part": "head",
-            "color": "red",
-            "id": "v67",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 1,
-            "gy": 4,
-            "gz": 1,
-            "part": "head",
-            "color": "blue",
-            "accent": "sprinkle",
-            "id": "v68",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": false,
-            "hp": 0
-          },
-          {
-            "gx": 0,
-            "gy": 5,
-            "gz": -1,
-            "part": "accent",
-            "color": "amber",
-            "id": "v69",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 5,
-            "gz": 0,
-            "part": "accent",
-            "color": "amber",
-            "id": "v70",
-            "depthFromSurface": 0,
-            "layer": 2,
-            "alive": true,
-            "hp": 1
-          },
-          {
-            "gx": 0,
-            "gy": 5,
-            "gz": 1,
-            "part": "accent",
-            "color": "red",
-            "accent": "cherry",
-            "id": "v71",
+            "id": "v83",
             "depthFromSurface": 0,
             "layer": 2,
             "alive": true,
             "hp": 1
           }
         ],
-        "totalVoxels": 72,
-        "remainingVoxels": 56,
+        "totalVoxels": 84,
+        "remainingVoxels": 69,
         "exposedColorCounts": {
-          "red": 10,
+          "red": 14,
           "green": 0,
-          "blue": 13,
-          "amber": 24,
-          "purple": 0
+          "blue": 20,
+          "amber": 18,
+          "purple": 0,
+          "cocoa": 0
         },
         "tools": {
           "undo": 3,

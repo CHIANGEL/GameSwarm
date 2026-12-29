@@ -33,6 +33,7 @@ const PRIORITY: Record<HapticEventName, number> = {
 const MIN_INTERVAL_MS = 70;
 const HIT_INTERVAL_MS = 95;
 const COMBO_GAP_MS = 1200;
+const COMBO_PERIOD = 4; // One accent and three light hits, independent of charges and merges.
 const LOG_CAPACITY = 200;
 
 export class HapticsEngine {
@@ -76,8 +77,8 @@ export class HapticsEngine {
         if (timeMs - this.lastComboImpactMs > COMBO_GAP_MS) this.comboAccentTick = 0;
         this.lastComboImpactMs = timeMs;
         if (!reason) {
-          if (this.comboAccentTick % 4 !== 0) event = 'hit';
-          this.comboAccentTick++;
+          if (this.comboAccentTick !== 0) event = 'hit';
+          this.comboAccentTick = (this.comboAccentTick + 1) % COMBO_PERIOD;
         }
       }
       const pattern = PATTERNS[event];
