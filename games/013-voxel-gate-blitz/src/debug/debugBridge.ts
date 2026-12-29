@@ -1,8 +1,9 @@
 import type { SaveDebug } from '../../../../shared/save-sdk';
 import type { HapticEvent } from '../audio/haptics';
-import type { AudioLogEntry } from '../audio/synth';
+import type { AudioLogEntry, AudioPoolStats } from '../audio/synth';
 import type { CoreState, InteractiveTarget } from '../core/types';
 import type { Progress } from '../main';
+import type { OnboardingTelemetry } from '../ui/onboarding';
 
 export interface GameDebugBridge {
   version: '1.0';
@@ -38,6 +39,19 @@ export interface GameDebugBridge {
     autoMuted: boolean;
     userMuted: boolean;
     hapticsEnabled: boolean;
+    combatActionButtons: 0;
+    autoFireEnabled: true;
+    onboarding: OnboardingTelemetry;
+    juice: {
+      activeDebris: number;
+      peakDebris: number;
+      debrisCapacity: number;
+      activeShots: number;
+      shotCapacity: number;
+      hitFlashes: number;
+      shakeMagnitude: number;
+    };
+    audioPool: AudioPoolStats;
   };
 }
 

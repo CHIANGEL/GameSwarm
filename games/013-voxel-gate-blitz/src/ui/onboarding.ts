@@ -1,17 +1,29 @@
 import type { CoreState } from '../core/types';
 import type { ThreeRenderer } from '../render/threeRenderer';
 
+export interface OnboardingTelemetry {
+  active: boolean;
+  step: CoreState['onboardingStep'];
+  cue: CoreState['onboardingCue'];
+  spotlightActive: boolean;
+  pulseVisible: boolean;
+  handVisible: boolean;
+  trailVisible: boolean;
+}
+
 const gate = `<svg viewBox="0 0 36 30" aria-hidden="true">
   <path fill="#ff6067" stroke="#b82a41" stroke-width="2" d="M2 5h14v20H2z"/>
   <path fill="#30bdff" stroke="#1359b3" stroke-width="2" d="M19 5h15v20H19z"/>
   <path stroke="white" stroke-width="3" d="M5 15h8m9 0h9m-4.5-4.5v9"/>
 </svg>`;
-const barrel = `<svg viewBox="0 0 36 30" aria-hidden="true">
-  <g transform="rotate(-16 18 15)" fill="#ffcd32" stroke="#985008" stroke-width="1.8">
-    <rect x="2" y="4" width="31" height="22" rx="6"/><ellipse cx="28" cy="15" rx="5.5" ry="11" fill="#ff9924"/>
-    <path stroke="#474869" stroke-width="3" fill="none" d="M9 4q-6 11 0 22M24 4q-6 11 0 22"/>
-    <path d="M16 7l-6 9h4l-1 6 6-9h-4z" fill="white" stroke="none"/>
-  </g>
+// Flat facets avoid a cold rotated ellipse/rounded-rect raster pass on the
+// same frame as the first gate flip on software WebGL.
+const barrel = `<svg viewBox="0 0 36 30" aria-hidden="true" stroke-linejoin="round">
+  <path d="M2 12 6 7 25 2 31 5 35 17 31 23 11 28 6 25z" fill="#ffcd32" stroke="#985008" stroke-width="2"/>
+  <path d="M3 12 6 8 25 3 28 6z" fill="#fff692"/>
+  <path d="M26 3 31 6 34 17 31 22 26 18 23 8z" fill="#ff9924" stroke="#985008" stroke-width="1.5"/>
+  <path d="M8 7 6 12 10 24 13 27M21 4 19 9 23 21 26 24" fill="none" stroke="#474869" stroke-width="2.8"/>
+  <path d="M16 8l-5 10 4-1v6l5-11-4 1z" fill="white"/>
 </svg>`;
 const sweepIcon = (path: string) => `<svg viewBox="0 0 36 30" aria-hidden="true">
   <path fill="#2196ff" stroke="#113e87" stroke-width="1.8" stroke-linejoin="round"
@@ -21,12 +33,12 @@ const singleArrow = sweepIcon('M2 11h18V4l14 11-14 11v-7H2z');
 const steps = [
   {
     symbol: gate,
-    text: 'Slide left/right — shoot the <b>RED</b> gate to flip <strong>BLUE!</strong>',
+    text: 'Slide LEFT — auto-fire flips the <b>RED</b> gate <strong>BLUE!</strong>',
     retry: 'Missed! Slide over — flip the NEXT <b>RED</b> gate <strong>BLUE!</strong>',
   },
   {
     symbol: barrel,
-    text: 'Blast the <em>GOLD</em> barrel to evolve your weapon!',
+    text: 'Slide RIGHT — blast the <em>GOLD</em> barrel to upgrade!',
     retry: 'Missed! Slide &amp; smash the rescue <em>GOLD</em> barrel!',
   },
   {
@@ -56,42 +68,54 @@ export class Onboarding {
 
   constructor(private root: HTMLElement, private renderer: ThreeRenderer) {
     root.innerHTML = `
-      <style>
-        #guide[data-cue^="boss_sweep"] { transition: none; }
-        #hud:has(+ #guide[data-cue="boss_sweep"]) .rail svg,
-        #hud:has(+ #guide[data-cue="boss_sweep_left"]) .rail svg:first-of-type,
-        #hud:has(+ #guide[data-cue="boss_sweep_right"]) .rail svg:last-of-type {
-          color: #fff18c;
-          animation: sweep-pulse .65s ease-in-out infinite alternate;
-        }
-        @keyframes sweep-pulse { to { scale: 1.2; color: #ffca31; } }
-        /* Draw the arrows even in WebViews missing the arrow glyphs. */
-        .cue .sweep-arrow {
-          display: inline-block;
-          width: 1.1em;
-          height: .85em;
-          vertical-align: -.07em;
-          overflow: hidden;
-          text-indent: -2em;
-          background: currentColor;
-          clip-path: polygon(0 37%, 55% 37%, 55% 0, 100% 50%, 55% 100%, 55% 63%, 0 63%);
-        }
-        [data-cue="boss_sweep_left"] .cue :is(svg, .sweep-arrow) { scale: -1 1; }
-      </style>
+      <div class="focus" aria-hidden="true">
+        <div class="spotlight"><i></i><i></i><i></i><i></i></div>
+        <div class="focus-ring"></div>
+      </div>
+      <div class="gesture" aria-hidden="true">
+        <svg class="trail" viewBox="0 0 160 24" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M150 12H11" stroke="#103a79" stroke-width="10"/>
+          <path d="M150 12H11" stroke="currentColor" stroke-width="7"/>
+          <path class="dashes" d="M150 12H11" stroke="#fff" stroke-width="4" stroke-dasharray="6 10"/>
+          <path class="arrow" d="M14 4 4 12l10 8"/>
+          <path class="arrow return" d="m146 4 10 8-10 8"/>
+        </svg>
+        <svg class="hand" viewBox="0 0 48 48">
+          <circle cx="15" cy="10" r="9" fill="#ffdc44" stroke="#103a79" stroke-width="2"/>
+          <path fill="white" stroke="#103a79" stroke-width="2.6" stroke-linejoin="round"
+            d="M12 26V10a3.5 3.5 0 0 1 7 0v10q3-5 7 0 4-3 7 2 7-1 7 6v3q0 6-6 12H17L5 30q-4-7 2-7z"/>
+          <path fill="#77ceff" d="M15 38h21l-3 4H18z"/>
+        </svg>
+      </div>
       <div class="hint">
         <span class="cue" aria-live="polite"></span>
         <button data-ui-id="skip" disabled>SKIP</button>
-      </div>
-      <div class="focus" aria-hidden="true"></div>
-      <svg class="hand" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="15" cy="10" r="9" fill="#ffdc44" stroke="white" stroke-width="2"/>
-        <path fill="white" stroke="#103a79" stroke-width="2.6" stroke-linejoin="round"
-          d="M12 26V10a3.5 3.5 0 0 1 7 0v10q3-5 7 0 4-3 7 2 7-1 7 6v3q0 6-6 12H17L5 30q-4-7 2-7z"/>
-        <path fill="#77ceff" d="M15 38h21l-3 4H18z"/>
-      </svg>`;
+      </div>`;
     this.focus = root.querySelector('.focus')!;
     this.cue = root.querySelector('.cue')!;
     this.skip = root.querySelector('button')!;
+    // Render the other cue shapes in the title's existing HUD pre-paint.
+    // This keeps their first rasterization off the flip and upgrade frames.
+    const app = root.parentElement;
+    if (app?.classList.contains('software')) {
+      const icons = document.createElement('span');
+      icons.className = 'cue cue-warmup';
+      icons.setAttribute('aria-hidden', 'true');
+      icons.innerHTML = barrel + steps[2].symbol + singleArrow;
+      root.appendChild(icons);
+      app.addEventListener('play-ready', () => icons.remove(), { once: true });
+    }
+  }
+
+  getTelemetry(s: Readonly<CoreState>): OnboardingTelemetry {
+    // Menus and Help can suspend painting without a guide update.
+    const active = s.status === 'playing' && !s.rulesModalOpen && !s.onboardingSkipped &&
+      this.root.classList.contains('active');
+    const spotlightActive = active && !this.focus.hidden;
+    return {
+      active, step: s.onboardingStep, cue: s.onboardingCue,
+      spotlightActive, pulseVisible: spotlightActive, handVisible: active, trailVisible: active,
+    };
   }
 
   update(s: Readonly<CoreState>): void {
@@ -120,17 +144,26 @@ export class Onboarding {
       tip = tips[s.level];
     }
     const active = s.mode === 'campaign' && !s.onboardingSkipped && (first || !!tip);
-    const key = active ? `${s.level}-${target}-${s.onboardingCue}` : '';
+    if (!active && !this.previous) return;
+    const panel = red ?? row?.panels.find(p => p.isPositive) ?? row?.panels[0];
+    const b = upgrade ?? s.barrels.find(barrel => !barrel.destroyed && !barrel.passed);
+    const x = target === 1 ? b?.x ?? 0 : panel ? (panel.minX + panel.maxX) / 2 : 0;
+    const tone = target === 1 ? 'gold' : target === 0 && !panel?.isPositive ? 'red' : 'blue';
+    const direction = target !== 2 ? (x < 0 ? 'left' : 'right') :
+      s.onboardingCue === 'boss_sweep_left' ? 'left' : s.onboardingCue === 'boss_sweep_right' ? 'right' : 'sweep';
+    const key = active ? `${s.level}-${target}-${s.onboardingCue}-${tone}-${direction}` : '';
     if (key !== this.previous) {
       const retry = first && s.onboardingCue === (step === 0 ? 'missed_gate_retry' : 'missed_barrel_retry');
       this.root.dataset.cue = active ? s.onboardingCue : 'default';
       this.previous = key;
       this.root.classList.toggle('active', !!key);
-      this.root.classList.toggle('slide', active && (!first || step === 0));
       this.root.classList.toggle('retry', retry);
       this.skip.disabled = !key;
       this.root.inert = !key;
       if (active) {
+        this.root.dataset.tone = tone;
+        this.root.dataset.direction = direction;
+        this.root.classList.toggle('tip', !first);
         let symbol = steps[target].symbol;
         let text = first ? steps[step][retry ? 'retry' : 'text'] : tip;
         if (s.onboardingCue === 'boss_sweep_left' || s.onboardingCue === 'boss_sweep_right') {
@@ -143,23 +176,26 @@ export class Onboarding {
       }
     }
     if (!active) return;
-    const panel = red ?? row?.panels.find(p => p.isPositive) ?? row?.panels[0];
-    const b = upgrade ?? s.barrels.find(barrel => !barrel.destroyed && !barrel.passed);
-    const structure = s.walls.find(w => !w.passed && w.aliveCount) ?? s.boss;
-    if (target === 0 && row && panel) this.highlight(s, (panel.minX + panel.maxX) / 2, 1, row.z, panel.maxX - panel.minX, 2.3);
-    else if (target === 1 && b) this.highlight(s, b.x, .8, b.z, 1.9, 1.7);
-    else if (target === 2 && structure) this.highlight(s, structure.centerX, structure.height / 2, structure.z, structure.width, structure.height);
-    else this.focus.hidden = true;
+    if (target === 0 && row && panel) {
+      this.highlight(s, x, row.z, panel.maxX - panel.minX, 2.3);
+    } else if (target === 1 && b) {
+      // Include the floating HP and reward badge at its actual camera scale.
+      const scale = this.renderer.barrelBadgeScale(b.z - s.playerZ);
+      this.highlight(s, b.x, b.z, Math.max(1.9, 1.5 * scale), b.radius * 2 + .1 + scale);
+    } else if (target === 2 && s.boss) {
+      const structure = s.walls.find(w => !w.passed && w.aliveCount && w.z > s.playerZ + 2) ?? s.boss;
+      this.highlight(s, structure.centerX, structure.z, structure.width, structure.height);
+    } else this.focus.hidden = true;
   }
 
-  private highlight(s: Readonly<CoreState>, x: number, y: number, z: number, w: number, h: number): void {
-    // Bracket the projected outline, leaving the number and shots unobstructed.
-    this.focus.hidden = z < s.playerZ + 2;
-    if (this.focus.hidden) return;
-    const a = this.renderer.worldToScreen(x - w / 2, y + h / 2, z, s.playerZ);
-    const b = this.renderer.worldToScreen(x + w / 2, y - h / 2, z, s.playerZ);
-    this.focus.style.transform = `translate(${a.x - 8}px,${a.y - 8}px)`;
-    this.focus.style.width = `${b.x - a.x + 16}px`;
-    this.focus.style.height = `${b.y - a.y + 16}px`;
+  private highlight(s: Readonly<CoreState>, x: number, z: number, w: number, h: number): void {
+    const a = this.renderer.worldToScreen(x - w / 2, h, z, s.playerZ);
+    const b = this.renderer.worldToScreen(x + w / 2, 0, z, s.playerZ);
+    this.focus.hidden = !a.visible && !b.visible;
+    if (this.focus.hidden || this.focus.hasAttribute('data-outer')) return;
+    // Pixel-aligned edges keep the four backdrop tiles touching as the camera moves.
+    this.focus.style.transform = `translate(${Math.round(a.x) - 10}px,${Math.round(a.y) - 10}px)`;
+    this.focus.style.width = `${Math.round(b.x - a.x) + 20}px`;
+    this.focus.style.height = `${Math.round(b.y - a.y) + 20}px`;
   }
 }

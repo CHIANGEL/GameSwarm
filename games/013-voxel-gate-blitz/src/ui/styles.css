@@ -287,10 +287,30 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
   text-shadow: 0 3px #12335a;
 }
 .toast svg { width: 1.5em; }
-#guide { opacity: 0; transition: opacity .24s; }
+#guide { opacity: 0; overflow: hidden; transition: opacity .24s; }
+#guide[data-cue^="boss_sweep"] { transition: none; }
+#hud:has(+ #guide[data-cue="boss_sweep"]) .rail svg,
+#hud:has(+ #guide[data-cue="boss_sweep_left"]) .rail svg:first-of-type,
+#hud:has(+ #guide[data-cue="boss_sweep_right"]) .rail svg:last-of-type {
+  color: #fff18c;
+  animation: sweep-pulse .65s ease-in-out infinite alternate;
+}
+@keyframes sweep-pulse { to { scale: 1.2; color: #ffca31; } }
+/* Draw the arrows even in WebViews missing the arrow glyphs. */
+.cue .sweep-arrow {
+  display: inline-block;
+  width: 1.1em;
+  height: .85em;
+  vertical-align: -.07em;
+  overflow: hidden;
+  text-indent: -2em;
+  background: currentColor;
+  clip-path: polygon(0 37%, 55% 37%, 55% 0, 100% 50%, 55% 100%, 55% 63%, 0 63%);
+}
+[data-cue="boss_sweep_left"] .cue :is(svg, .sweep-arrow) { scale: -1 1; }
 #guide.active { opacity: 1; }
 #guide.finishing { transition: opacity 1.15s cubic-bezier(.75,0,1,.4); }
-#guide:not(.active) .focus { display: none; }
+#guide:not(.active) :is(.focus, .gesture) { display: none; }
 .cue { display: flex; align-items: center; gap: 8px; line-height: 1.22; }
 .cue small { background: #236ce8; color: white; padding: 6px 9px; border-radius: 24px; }
 .cue svg { width: 34px; animation: pop .24s; }
@@ -315,38 +335,111 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
   font-weight: 950;
 }
 .hint button:active { background: #adcdf5; }
-.focus, .focus::after {
+/* The cutout tracks projected bounds. Only the two rings breathe, so the
+   surrounding mask never changes opacity or scales with the pulse. */
+#guide { --dim: .38; --glow: #39faff; --rim: #206fe3; }
+#guide.tip { --dim: .22; }
+#guide[data-tone=red] { --glow: #ff8061; --rim: #ed3152; }
+#guide[data-tone=gold] { --glow: #ffe444; --rim: #ff890b; }
+.focus, .gesture { pointer-events: none; position: absolute; }
+.focus { top: 0; left: 0; will-change: transform; }
+.spotlight i {
   position: absolute;
-  --bar: linear-gradient(var(--axis, 0deg), #9c5e0a 1px, #fff69c 1px 4px, #9c5e0a 4px);
+  background: rgba(7, 20, 52, var(--dim));
+  will-change: transform;
+}
+.spotlight i:nth-child(-n+2) { left: -100vw; width: 200vw; height: 100vh; }
+.spotlight i:first-child { bottom: 100%; }
+.spotlight i:nth-child(2) { top: 100%; }
+.spotlight i:nth-child(n+3) { top: 0; height: 100%; width: 100vw; }
+.spotlight i:nth-child(3) { right: 100%; }
+.spotlight i:last-child { left: 100%; }
+.focus::before, .focus-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--rim), 0 0 11px 3px var(--glow), inset 0 0 0 2px var(--glow);
+}
+.focus::before {
+  z-index: 1;
+  content: "";
+  inset: -7px;
+  border: 2px solid var(--glow);
+  box-shadow: 0 0 0 1px #fff9;
+  animation: ripple .84s ease-out infinite;
+}
+.focus-ring { animation: pulse .42s ease-in-out infinite alternate; }
+.focus-ring::before, .focus-ring::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  --bar: linear-gradient(var(--axis, 0deg), #945300 1px, #fff68d 1px 5px, #945300 5px);
   background-image: var(--bar), var(--bar), var(--bar), var(--bar);
   background-position: left top, right top, left bottom, right bottom;
-  background-size: 15px 5px;
+  background-size: 18px 6px;
   background-repeat: no-repeat;
 }
-.focus {
-  top: 0;
-  left: 0;
-  animation: pulse .77s infinite alternate;
+.focus-ring::after { --axis: 90deg; background-size: 6px 18px; }
+@keyframes pulse {
+  from { transform: scale(.96); opacity: .5; }
+  to { transform: scale(1.08); opacity: 1; }
 }
-.focus::after { content: ""; inset: 0; --axis: 90deg; background-size: 5px 15px; }
-.hand {
-  display: none;
-  position: absolute;
-  bottom: calc(var(--bottom) - 20px);
-  width: 44px;
+@keyframes ripple {
+  from { transform: scale(.98); opacity: 1; }
+  to { transform: scale(1.24); opacity: .08; }
+}
+
+/* The demo follows the steering rail. Mirror the whole gesture for a right
+   swipe so the finger, flow and arrowhead always agree. */
+.gesture {
+  --travel: min(36vw, 168px);
+  --wide: min(55vw, 280px);
+  --tilt: -32deg;
   left: 50%;
-  animation: slide 1.55s ease-in-out infinite alternate;
+  bottom: calc(var(--bottom) + 13px);
+  width: var(--travel);
+  transform: translateX(-73%);
+  color: var(--glow);
 }
-.hand circle { stroke: #103a79; }
-.slide .hand { display: block; }
-@keyframes slide { from { transform: translateX(-29vw); } to { transform: translateX(22vw); } }
-@media (min-width: 650px) {
-  @keyframes slide { from { transform: translateX(-140px); } to { transform: translateX(118px); } }
+[data-direction=right] .gesture { transform: translateX(-27%) scaleX(-1); }
+[data-direction=sweep] .gesture { --travel: var(--wide); transform: translateX(-50%); }
+.trail {
+  position: absolute;
+  width: 100%;
+  height: 24px;
+  top: -12px;
+  filter: drop-shadow(0 0 4px currentColor);
 }
-@keyframes pulse { to { opacity: .58; } }
+.trail .arrow { stroke: #103a79; stroke-width: 3px; fill: #fff076; }
+.trail .dashes { animation: flow .45s linear infinite; }
+[data-direction=sweep] .dashes { animation: sweep-flow .9s linear infinite alternate; }
+#guide:not([data-direction=sweep]) .return { display: none; }
+@keyframes flow { to { stroke-dashoffset: -32; } }
+@keyframes sweep-flow { to { stroke-dashoffset: -64; } }
+.hand {
+  position: absolute;
+  width: 48px;
+  /* Pivot at the fingertip and keep it on the dashed line. */
+  translate: -31.25% -20.83%;
+  transform-origin: 31.25% 20.83%;
+  transform: translateX(calc(.35 * var(--travel))) rotate(var(--tilt));
+  animation: swipe 1.14s ease-in-out infinite;
+}
+[data-direction=sweep] .hand { animation: sweep .9s ease-in-out infinite alternate; }
+@keyframes swipe {
+  0%, 100% { transform: translateX(calc(.94 * var(--travel))) rotate(var(--tilt)) scale(.86); opacity: .65; }
+  12% { transform: translateX(calc(.94 * var(--travel))) rotate(var(--tilt)); opacity: 1; }
+  72%, 87% { transform: translateX(calc(.11 * var(--travel))) rotate(var(--tilt)); opacity: 1; }
+}
+@keyframes sweep {
+  from { transform: translateX(calc(.93 * var(--travel))) rotate(var(--tilt)); }
+  to { transform: translateX(calc(.07 * var(--travel))) rotate(var(--tilt)); }
+}
 @keyframes pop { from { transform: scale(.7); opacity: .4; } 70% { transform: scale(1.08); } }
-.frozen :is(.focus, .hand, .cue svg, .rail svg, .stars svg),
-#app.software:not([data-status=playing]) :is(.focus, .hand, .rail svg) {
+.frozen .stars svg,
+#app:is(.frozen, :not([data-status=playing])) :is(.focus-ring, .hand, .dashes, .cue svg, .rail svg),
+#app:is(.frozen, :not([data-status=playing])) .focus::before {
   animation-play-state: paused !important;
 }
 
@@ -366,7 +459,10 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
 }
 #app.software:not([data-status=playing]) #guide button { visibility: hidden; pointer-events: none; }
 #app.software[data-status=title] .focus { display: block; width: 90px; height: 70px; }
-#app.software[data-status=title] .hand { display: block; }
+#app.software[data-status=title] .gesture { display: block; }
+#app:not([data-status=title]) .cue-warmup { display: none; }
+#app.software .focus-ring { box-shadow: 0 0 0 3px var(--rim), inset 0 0 0 2px var(--glow); }
+#app.software .trail { filter: none; will-change: transform; }
 .launch [role=status] { cursor: progress; }
 
 /* Keep the raised edges on the CPU raster path without per-layer blur passes. */
@@ -689,6 +785,8 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
   .launch .toy:not(.primary) { height: clamp(40px, 5.7vh, 58px); min-height: 40px; }
   .launch .pair .toy { height: 43px; }
   .rail { bottom: max(18px, env(safe-area-inset-bottom)); width: min(77vw, 375px); }
+  .gesture { bottom: calc(var(--bottom) + clamp(90px, 14vh, 155px)); --tilt: -18deg; }
+  .hand { width: 56px; }
 }
 @media (min-width: 841px) and (max-width: 1020px) {
   .hint { font-size: 12px; gap: 4px; }
@@ -772,8 +870,8 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
   .toast { top: auto; bottom: var(--bottom); left: 19%; max-width: 35%; font-size: clamp(11px, 2vw, 16px); }
   .cue svg { display: none; }
   .rail { bottom: 6px; right: 4%; left: auto; transform: none; width: 30%; }
-  .hand { left: 79%; width: 34px; animation-name: sideways; }
-  @keyframes sideways { from { transform: translateX(-9vw); } to { transform: translateX(7vw); } }
+  .gesture { left: 81%; bottom: 19px; --travel: 15vw; --wide: 21vw; --tilt: -55deg; }
+  .hand { width: 36px; }
   .rail strong { font-size: 12px; top: 6px; }
   .brand { width: min(100%, 67vh); }
   .launch { width: 94%; }
@@ -820,7 +918,8 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
   .rail strong { font-size: 13px; top: 0; }
   .rail-groove { bottom: 3px; height: 8px; }
   .rail-groove i::before { height: 13px; }
-  .hand { bottom: 0; width: 26px; }
+  .gesture { bottom: calc(max(11px, env(safe-area-inset-bottom)) + 9px); --tilt: -54deg; }
+  .hand { width: 41px; }
 }
 
 /*! Local system DejaVu Sans Bold, Latin subset for WebViews without installed fonts.

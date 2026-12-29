@@ -137,7 +137,10 @@ async function boot(): Promise<void> {
   let lastTime = performance.now();
   const held = new Set<string>();
   const span = PLAYER_MAX_X - PLAYER_MIN_X;
-  let drag: { id: number; startClientX: number; startPlayerX: number; lastX: number; moved: boolean; rail: boolean } | null = null;
+  let drag: {
+    id: number; startClientX: number; startPlayerX: number; unitsPerPixel: number;
+    lastX: number; moved: boolean; rail: boolean;
+  } | null = null;
   let previousDirection = 0;
   let gestures = emptyGestures();
 
@@ -284,7 +287,10 @@ async function boot(): Promise<void> {
     'close-rules': closeRules,
     'rules-play': playFromRules,
     'replay-tutorial': replayTutorial,
-    skip: () => sim.skipOnboarding(),
+    skip: () => {
+      sim.skipOnboarding();
+      guide.update(sim.getState());
+    },
     sound: () => patchProgress({ soundEnabled: audio.isUserMuted() }),
     haptics: () => patchProgress({ hapticsEnabled: !haptics.isEnabled() }),
   };
@@ -314,19 +320,27 @@ async function boot(): Promise<void> {
 
   document.addEventListener('pointerdown', event => {
     audio.unlock();
-    if (event.button !== 0 || !(event.target instanceof Element)) return;
-    const rail = event.target.closest('.rail');
-    // The pause screen and dialog backdrop intercept attempts to drag the track.
-    if (!rail && event.target !== canvas && event.target !== screen && event.target !== rules) return;
-    if (!playing() || drag) {
+    const target = event.target;
+    if (event.button !== 0 || !(target instanceof Element) || target.closest('button')) return;
+    // The dialog backdrop targets the dialog itself. Keep blocked track
+    // attempts distinct from interactions with controls inside a menu.
+    const rail = !!target.closest('.rail');
+    if (!playing() || rules.open) {
+      if (target === rules || target === screen || target === canvas || rail) gestures.dragCancels++;
+      return;
+    }
+    if (!app.contains(target)) return;
+    if (drag) {
       gestures.dragCancels++;
       return;
     }
     gestures.dragStarts++;
     const startPlayerX = sim.getState().playerX;
+    const unitsPerPixel = span / (innerWidth * (innerWidth < innerHeight ? .48 : .52));
     drag = { id: event.pointerId, startClientX: event.clientX, startPlayerX,
-      lastX: startPlayerX, rail: !!rail, moved: false };
-    if (event.isTrusted) event.target.setPointerCapture(event.pointerId);
+      unitsPerPixel, lastX: startPlayerX, rail, moved: false };
+    // The cue, HUD labels and badges can change underneath a held finger.
+    if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
   });
 
   document.addEventListener('pointermove', event => {
@@ -335,7 +349,7 @@ async function boot(): Promise<void> {
     if (!drag.moved && Math.abs(delta) < 2) return;
     drag.moved = true;
     gestures.dragMoves++;
-    const rawX = drag.startPlayerX + delta * span / (innerWidth * .55);
+    const rawX = drag.startPlayerX + delta * drag.unitsPerPixel;
     recordSteering(rawX, rawX - drag.lastX);
     drag.lastX = rawX;
     sim.setTargetX(rawX);
@@ -455,6 +469,10 @@ async function boot(): Promise<void> {
         ...gestures, telemetryResetBoundary: 'level_start_or_reset',
         pixelRatio, isSoftwareWebGL,
         userMuted: audio.isUserMuted(), hapticsEnabled: haptics.isEnabled(),
+        combatActionButtons: 0, autoFireEnabled: true,
+        onboarding: guide.getTelemetry(sim.getState()),
+        juice: renderer.getJuiceStats(),
+        audioPool: audio.getPoolStats?.() ?? { activeVoices: 0, peakConcurrentVoices: 0, maxVoices: 16 },
       };
     },
   });

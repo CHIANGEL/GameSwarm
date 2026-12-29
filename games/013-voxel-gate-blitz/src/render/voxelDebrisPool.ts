@@ -2,7 +2,7 @@ import {
   BoxGeometry, BufferGeometry, Color, DynamicDrawUsage, InstancedMesh, Material, MeshLambertMaterial, Object3D,
 } from 'three';
 
-const CAPACITY = 300;
+const CAPACITY = 520;
 
 /** Fixed storage for colored parts. Only the live prefix changes per frame. */
 export class InstanceBatch extends InstancedMesh {
@@ -37,35 +37,41 @@ export class InstanceBatch extends InstancedMesh {
 /** World-space particles stay attached to the track while the camera moves past. */
 export class VoxelDebrisPool {
   readonly mesh: InstanceBatch;
+  get activeCount() { return this.mesh.count; }
+  get capacity() { return CAPACITY; }
+  peakCount = 0;
   private readonly transform = new Object3D();
-  private readonly color = new Color();
   private next = 0;
   private readonly slots = Array.from({ length: CAPACITY }, () => ({
     x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, angle: 0,
-    size: 0, life: 0, tint: 0, spark: false,
+    size: 0, life: 0, color: new Color(), spark: false,
   }));
 
   constructor(box: BoxGeometry, material: MeshLambertMaterial) {
     this.mesh = new InstanceBatch(box, material, CAPACITY, true);
   }
 
-  burst(x: number, y: number, z: number, tint: number, count: number, size: number, spark = false) {
+  burst(x: number, y: number, z: number, tint: number, count: number, size: number, spark = false, spread = 0) {
     for (let i = 0; i < count; ++i) {
       const p = this.slots[this.next];
       this.next = (this.next + 1) % CAPACITY;
       const a = Math.random() * Math.PI * 2;
       const speed = (spark ? 4 : 1.5) + Math.random() * 4;
-      p.x = x;
-      p.y = y;
-      p.z = z;
-      p.vx = Math.cos(a) * speed;
-      p.vy = spark ? Math.sin(a) * speed + 1 : 2 + Math.random() * 6;
-      p.vz = spark ? -Math.random() * 2 : Math.sin(a) * speed - 1;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const radius = spread ? spread * Math.sqrt(Math.random()) : 0;
+      p.x = x + dx * radius;
+      p.y = y + dy * radius;
+      p.z = z - radius;
+      p.vx = dx * speed;
+      p.vy = spark ? dy * speed + 1 : 2 + Math.random() * 6;
+      p.vz = spark ? -Math.random() * 2 : dy * speed - 1;
       p.angle = a;
-      p.spin = Math.random() * 19 - 9.5;
+      if (!spark) p.spin = (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 8);
       p.size = size * (.55 + Math.random() * .65);
       p.life = spark ? .14 + Math.random() * .18 : .65 + Math.random() * .68;
-      p.tint = tint;
+      // The linear tint stays constant for this particle's whole flight.
+      p.color.setHex(tint);
+      if (spark) p.color.multiplyScalar(1.8);
       p.spark = spark;
     }
   }
@@ -104,13 +110,14 @@ export class VoxelDebrisPool {
       transform.position.set(p.x, p.y, playerZ - p.z);
       transform.updateMatrix();
       mesh.setMatrixAt(mesh.count, transform.matrix);
-      mesh.setColorAt(mesh.count++, this.color.setHex(p.tint));
+      mesh.setColorAt(mesh.count++, p.color);
     }
+    this.peakCount = Math.max(this.peakCount, mesh.count);
     mesh.upload();
   }
 
   clear() {
     for (const p of this.slots) p.life = 0;
-    this.mesh.count = this.next = 0;
+    this.peakCount = this.mesh.count = this.next = 0;
   }
 }

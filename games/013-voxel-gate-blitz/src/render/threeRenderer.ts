@@ -36,6 +36,11 @@ function approach(dz: number, range: number) {
   return t * t * (3 - 2 * t);
 }
 
+// Start at full compression, overshoot once, then settle at rest.
+function spring(remaining: number) {
+  return remaining > 0 ? remaining * Math.cos((1 - remaining) * Math.PI) : 0;
+}
+
 function chapterSkies() {
   const skies = SKY_THEMES.map(skyMap);
   // Bake the chapter light into the existing textures before GPU warmup.
@@ -288,6 +293,7 @@ class Captain extends Group {
   private bank = 0;
   private previousX = 0;
   private morph = 0;
+  private kick = 0;
   private rotor = 0;
   readonly muzzle = new Vector3();
 
@@ -361,10 +367,13 @@ class Captain extends Group {
     const weapon = this.weapons[s.weaponTier - 1];
     for (let i = 0; i < this.weapons.length; i++) this.weapons[i].root.visible = this.weapons[i] === weapon;
     this.morph = Math.max(0, this.morph - dt);
-    const recoil = s.muzzleFlashTimer / .065;
-    weapon.root.position.set(.241, -.038 + .08 * recoil, -.256);
-    weapon.root.rotation.set(-this.arms[1].rotation.x + .066 + .045 * recoil, -.115, 0);
-    weapon.root.scale.setScalar(1 + .38 * Math.sin(Math.PI * this.morph / .31));
+    const recoil = spring(this.kick);
+    this.kick = Math.max(0, this.kick - dt * 12);
+    const size = 1 + .38 * Math.sin(Math.PI * this.morph / .31);
+    const width = size * (1 + .12 * recoil);
+    weapon.root.position.set(.241, -.038 + .1 * recoil, -.256 + .06 * recoil);
+    weapon.root.rotation.set(-this.arms[1].rotation.x + .066 + .1 * recoil, -.115, 0);
+    weapon.root.scale.set(width, width, size * (1 - .14 * recoil));
     if (s.weaponTier === 3) {
       if (s.status === 'playing') this.rotor = (this.rotor + dt * 19) % (Math.PI * 2);
       weapon.tubes.rotation.z = this.rotor;
@@ -374,7 +383,8 @@ class Captain extends Group {
   }
 
   evolve() { this.morph = .31; }
-  reset() { this.morph = this.rotor = this.bank = this.previousX = 0; }
+  fire() { this.kick = 1; }
+  reset() { this.kick = this.morph = this.rotor = this.bank = this.previousX = 0; }
 }
 
 function makeDrone(toy: BoxGeometry, lit: Material) {
@@ -450,11 +460,12 @@ class GateView extends Group {
     this.position.set((left + right) / 2, 0, z);
     this.rotation.y = pop * .78 * (1 - setback);
     this.scale.setScalar(1 + pop * .14);
+    this.scale.y *= 1 + .07 * spring(flash);
     this.frame.count = 0;
     for (let side = -1; side <= 1; side += 2) {
       const x = side * (width / 2 - .128);
       this.frame.put(style.body, x, height / 2, 0, .256, height, .31);
-      this.frame.put(style.edge, x - side * .077, height / 2, .16, .052, height, .05);
+      this.frame.put(flash > .5 ? white : style.edge, x - side * .077, height / 2, .16, .052, height, .05);
       this.frame.put(style.body, x, .125, 0, .34, .25, .42);
       this.frame.put(style.body, x, height, 0, .34, .32, .41);
       this.frame.put(style.edge, x - side * .08, height + .13, 0, .205, .085, .27);
@@ -463,7 +474,8 @@ class GateView extends Group {
     this.frame.upload();
     this.pane.material.map = this.glass[kind];
     this.sign.text(valueOf(p), style.ink);
-    this.pane.material.color.setRGB(1 + flash, 1 + flash, 1 + flash);
+    // Lift the cyan channels of the red glass while preserving the panel ink.
+    this.pane.material.color.setRGB(1 + 3 * flash, 1 + 12 * flash, 1 + 9 * flash);
     this.pane.position.set(0, height / 2, 0);
     this.pane.scale.set(width - .35, height - .1, 1);
     this.digits.material.opacity = clamp((z + 42) / 10, 0, 1);
@@ -478,6 +490,7 @@ class GateView extends Group {
 }
 
 class BarrelView extends Group {
+  private readonly bounce = new Group();
   private readonly roll = new Group();
   private readonly shell: Mesh<CylinderGeometry, MeshLambertMaterial>;
   private readonly sign = new Sign('barrel');
@@ -498,15 +511,21 @@ class BarrelView extends Group {
     }
     this.roll.add(this.shell, bands);
     this.badge = signPlane(plane, this.sign.map);
-    this.add(this.roll, this.badge);
+    this.bounce.add(this.roll);
+    this.add(this.bounce, this.badge);
   }
 
   show(b: WeaponBarrel, z: number, scale: number, camera: PerspectiveCamera) {
     this.visible = true;
     this.position.set(b.x, b.radius, z);
     this.roll.rotation.set(b.rollAngle, -.17, 0, 'YXZ');
-    this.roll.scale.setScalar((b.radius / .6) * (1 + b.hitFlashTimer));
-    this.shell.material.emissive.setScalar(5 * b.hitFlashTimer);
+    // Squash in world axes so the rotating drum stays planted on the deck.
+    const flash = b.hitFlashTimer / .08;
+    const pop = spring(flash);
+    this.bounce.scale.set(1 + .16 * pop, 1 - .14 * pop, 1 + .16 * pop);
+    this.bounce.position.y = -.14 * b.radius * pop;
+    this.roll.scale.setScalar(b.radius / .6);
+    this.shell.material.emissive.setScalar(1.6 * flash * flash);
     this.sign.badge(b.label, b.hp, b.maxHp);
     this.badge.scale.set(1.5 * scale, scale, 1);
     this.badge.position.set(0, b.radius + .1 + scale / 2, .1);
@@ -602,7 +621,9 @@ export class ThreeRenderer {
   private rollingMs = 0;
   private ratioLimit = 1.75;
   private time = 0;
+  private hitFlashes = 0;
   private shake = 0;
+  private impulse = 0;
   private shakeX = 0;
   private shakeY = 0;
   private cameraX = 0;
@@ -626,10 +647,10 @@ export class ThreeRenderer {
   private readonly drum = drumMap();
 
   private readonly voxels = new Parts(this.box, this.enamel, WALL_BATCH_CAPACITY + BOSS_CAPACITY, true);
-  private readonly shots = new Parts(this.box, this.unlit, 150, true);
+  private readonly shots = new Parts(this.box, this.unlit, 240, true);
   private readonly rays = new Parts(this.box, this.unlit, 10, true);
-  private readonly glows = lightSprites(this.plane, false, 192);
-  private readonly stars = lightSprites(this.plane, true, 48);
+  private readonly glows = lightSprites(this.plane, false, 280);
+  private readonly stars = lightSprites(this.plane, true, 72);
   private readonly shadows = new Parts(this.plane, new MeshBasicMaterial({
     map: shadowMap(), transparent: true, depthWrite: false,
   }), 48, true);
@@ -646,7 +667,7 @@ export class ThreeRenderer {
   private readonly callouts: Callout[] = [];
   private nextCallout = TICK_SLOTS;
   private nextTick = 0;
-  private readonly impacts = Array.from({ length: 24 }, () => ({ x: 0, y: 0, z: 0, life: 0 }));
+  private readonly impacts = Array.from({ length: 40 }, () => ({ x: 0, y: 0, z: 0, life: 0, size: 0, tint: 0 }));
   private nextImpact = 0;
   private droneFlash = 0;
   private laserLife = 0;
@@ -916,6 +937,10 @@ export class ThreeRenderer {
     }
   }
 
+  barrelBadgeScale(distance: number) {
+    return clamp((this.camera.position.z + distance) * (this.portrait * .023 + .066), 1.34, 3.35);
+  }
+
   private obstacles(s: Readonly<CoreState>) {
     // Keep each sign in its own slot for the level. Packing only visible
     // signs would repaint the following row on the exact frame of a crossing.
@@ -932,8 +957,9 @@ export class ThreeRenderer {
         this.gates[2 * i + j].show(panel, left, right, z);
         this.shade((left + right) / 2, z, right - left + .4, .8);
         if (panel.hitFlashTimer > 0) {
-          this.glows.put(panel.isPositive ? cyan : coral, (left + right) / 2, 1, z + .11,
-            right - left, GATE_HEIGHT, 1);
+          const pulse = .6 + 6 * panel.hitFlashTimer;
+          this.glows.put(ice, (left + right) / 2, 1, z + .11,
+            (right - left) * pulse, GATE_HEIGHT * pulse, 1);
         }
       }
     }
@@ -941,7 +967,7 @@ export class ThreeRenderer {
       const b = s.barrels[i];
       const z = s.playerZ - b.z;
       if (b.passed || b.destroyed || z < -46 || z > 0) continue;
-      const scale = clamp((this.camera.position.z - z) * (this.portrait * .023 + .066), 1.34, 3.35);
+      const scale = this.barrelBadgeScale(-z);
       this.barrels[i].show(b, z, scale, this.camera);
       this.shade(b.x - .17, z, 2.3, 1.55);
       this.glows.put(gold, b.x, b.radius + .33, z, 2.66, 2.42, 1);
@@ -1069,14 +1095,17 @@ export class ThreeRenderer {
       const color = b.fromDrone ? cyan : b.tier === 1 ? lemon : b.tier === 2 ? 0xff9842
         : b.tier === 3 ? 0x69f4ff : PRISM[b.id % PRISM.length];
       const width = b.fromDrone ? .072 : b.tier === 4 ? .19 : .117;
-      const length = b.tier === 4 ? 1.25 : b.fromDrone ? .44 : .74;
+      const length = b.fromDrone ? .68 : b.tier === 4 ? 1.68 : 1.08;
       // Blend from the off-centre weapon to the simulated lane over the first few metres.
       const near = b.fromDrone ? 0 : clamp((6 + z) / 5, 0, 1);
       const x = b.x + near * (muzzle.x - s.playerX);
       const y = b.y + near * (muzzle.y - b.y);
       const depth = b.fromDrone ? z : Math.min(z, muzzle.z);
       this.shots.put(color, x, y, depth, width, width, length, 0, -Math.atan2(b.vx, b.vz));
-      this.glows.put(color, x, y, depth + length * .5, width * 5.8, length * 1.16, 1);
+      const tail = depth + length * .5;
+      const tailX = x - (b.vx / b.vz) * length * .5;
+      this.glows.put(color, tailX, y, tail, width * 6.6, length * 1.12, 1);
+      this.glows.put(white, tailX, y, tail + .04, width * 3.6, width * 3.6, 1);
     }
     if (s.weaponTier === 4 && this.laserLife > 0) this.laser(s);
   }
@@ -1092,45 +1121,57 @@ export class ThreeRenderer {
     }
   }
 
-  private impact(x: number, y: number, z: number) {
+  private impact(x: number, y: number, z: number, size: number, tint = ice) {
     const flash = this.impacts[this.nextImpact];
     this.nextImpact = (this.nextImpact + 1) % this.impacts.length;
     flash.x = x;
     flash.y = y;
     flash.z = z;
-    flash.life = .13;
+    flash.size = size;
+    flash.tint = tint;
+    flash.life = .14;
+    this.hitFlashes++;
   }
 
-  handleEvents(events: GameEvent[], _state: Readonly<CoreState>): void {
+  handleEvents(events: GameEvent[], state: Readonly<CoreState>): void {
+    let voxelHits = 0;
     for (let i = 0; i < events.length; ++i) {
       const e = events[i];
       switch (e.type) {
         case 'shot_fired':
           if (e.fromDrone) this.droneFlash = .095;
-          else if (e.tier === 4) this.laserLife = .17;
+          else {
+            this.captain.fire();
+            if (e.tier === 4) this.laserLife = .17;
+          }
           break;
         case 'gate_tick': {
           const offset = this.nextTick % 2 ? .75 : -.75;
           this.popup(this.popups.tick, clamp(e.x, -2.8, 2.8) + offset, 3.65, e.z, true);
-          this.impact(e.x, PLAYER_FIRE_Y, e.z);
-          this.debris.burst(e.x, PLAYER_FIRE_Y, e.z, white, 4, .047, true);
+          this.impact(e.x, PLAYER_FIRE_Y, e.z, 1.68);
+          this.debris.burst(e.x, PLAYER_FIRE_Y, e.z, white, 4, .064, true);
+          this.debris.burst(e.x, PLAYER_FIRE_Y, e.z, cyan, 3, .082, true);
           break;
         }
         case 'gate_flipped':
-          this.shake = Math.max(this.shake, .14);
+          this.impulse = Math.max(this.impulse, .16);
           this.popup(this.popups.flip, clamp(e.x, -2.4, 2.4), 4.4, e.z);
-          this.debris.burst(e.x, 1.18, e.z, cyan, 22, .09, true);
-          this.debris.burst(e.x, 1.18, e.z, ice, 14, .062, true);
+          this.impact(e.x, 1.18, e.z, 3.4);
+          this.debris.burst(e.x, 1.18, e.z, cyan, 20, .11, true);
+          this.debris.burst(e.x, 1.18, e.z, gold, 14, .088, true);
+          this.debris.burst(e.x, 1.18, e.z, white, 14, .07, true);
           break;
         case 'barrel_hit':
-          this.impact(e.x, .73, e.z - .44);
-          this.debris.burst(e.x, .8, e.z - .52, lemon, 4, .07, true);
+          this.impact(e.x, .73, e.z - .44, 1.95, 0xffefaf);
+          this.debris.burst(e.x, .8, e.z - .52, gold, 7, .085, true);
+          this.debris.burst(e.x, .8, e.z - .52, white, 3, .052, true);
           break;
         case 'barrel_destroyed':
-          this.shake = Math.max(this.shake, .16);
-          this.debris.burst(e.x, .62, e.z, gold, 22, .24);
-          this.debris.burst(e.x, .9, e.z, blue, 9, .2);
-          this.debris.burst(e.x, .75, e.z, white, 14, .095, true);
+          this.impulse = Math.max(this.impulse, .20);
+          this.impact(e.x, .86, e.z, 3.8, 0xffde78);
+          this.debris.burst(e.x, .62, e.z, gold, 22, .27);
+          this.debris.burst(e.x, .9, e.z, blue, 9, .22);
+          this.debris.burst(e.x, .75, e.z, white, 14, .105, true);
           if (e.reward === 'drones_3' || e.reward === 'power_10') this.popup(this.popups[e.reward], e.x, 3.85, e.z, false, true);
           break;
         case 'weapon_evolved': {
@@ -1141,22 +1182,36 @@ export class ThreeRenderer {
           break;
         }
         case 'voxel_hit':
-        case 'voxel_destroyed':
-          this.impact(e.x, e.y, e.z);
+        case 'voxel_destroyed': {
+          const y = e.y + (e.isBoss ? .18 + .14 * Math.sin(this.time * 3.9) : 0);
+          this.impulse = Math.max(this.impulse, .045 + .015 * Math.min(3, voxelHits++));
+          this.impact(e.x, y, e.z, e.type === 'voxel_destroyed' ? 1.85 : 1.3, white);
           if (e.type === 'voxel_destroyed') {
-            this.debris.burst(e.x, e.y, e.z, VOXEL_COLORS[e.colorId], 1 + (Math.random() < .6 ? 1 : 0), .28);
+            this.debris.burst(e.x, y, e.z, VOXEL_COLORS[e.colorId], this.software ? 2 : 3, .29);
+            this.debris.burst(e.x, y, e.z - .16, e.isBoss ? lemon : ice, this.software ? 2 : 3, .055, true);
           }
           break;
+        }
         case 'wall_impact':
-          this.shake = Math.max(this.shake, .21);
+          this.impulse = Math.max(this.impulse, .24);
+          this.impact(e.x, 1.1, e.z, 2.8, 0xffceb1);
           break;
-        case 'boss_defeated':
-          this.shake = .33;
-          for (const tint of VOXEL_COLORS) {
-            this.debris.burst(e.x, 2 + Math.random() * 2, e.z, tint, 19, .36);
-            this.debris.burst(e.x, 3, e.z, tint, 6, .125, true);
+        case 'boss_defeated': {
+          this.impulse = .38;
+          // In Endless the core has already switched to the next wave.
+          const z = state.mode === 'endless' ? state.playerZ + 9 : e.z;
+          const width = state.boss?.width ?? 6;
+          // Spread the blast across the silhouette even on a static result screen.
+          for (let j = 0; j < VOXEL_COLORS.length; ++j) {
+            const x = e.x + width * (j / (VOXEL_COLORS.length - 1) - .5);
+            const y = 1.9 + Math.random() * 3;
+            const tint = VOXEL_COLORS[j];
+            this.impact(x, y, z, 3.2, tint);
+            this.debris.burst(x, y, z, tint, this.software ? 30 : 42, .37, false, 1.65);
+            this.debris.burst(x, y, z, tint, this.software ? 10 : 14, .13, true, 1.9);
           }
           break;
+        }
       }
     }
   }
@@ -1180,7 +1235,9 @@ export class ThreeRenderer {
       this.fog.color.set(SKY_THEMES[sky].horizon);
     }
     this.time += dt;
-    this.shake *= Math.exp(-11 * dt);
+    // Apply new impulses at full strength, independent of the preceding frame length.
+    this.shake = Math.max(this.impulse, this.shake * Math.exp(-11 * dt));
+    this.impulse = 0;
     this.shakeX = Math.sin(this.time * 119) * this.shake;
     this.shakeY = Math.cos(this.time * 97) * this.shake * .71;
     this.poseCamera(state.playerX);
@@ -1200,9 +1257,11 @@ export class ThreeRenderer {
     for (let i = 0; i < this.impacts.length; ++i) {
       const flash = this.impacts[i];
       if (flash.life <= 0) continue;
+      const size = flash.size * flash.life / .14;
+      const z = state.playerZ - flash.z + .34;
+      this.stars.put(white, flash.x, flash.y, z, size, size, 1);
+      this.glows.put(flash.tint, flash.x, flash.y, z, size * 1.3, size, 1);
       flash.life -= dt;
-      const size = Math.max(.18, 11 * flash.life);
-      this.stars.put(0xffedce, flash.x, flash.y, state.playerZ - flash.z + .34, size, size, 1);
     }
     this.glows.upload();
     this.stars.upload();
@@ -1270,13 +1329,26 @@ export class ThreeRenderer {
     return targets.sort((a, b) => b.y - a.y);
   }
 
+  getJuiceStats() {
+    return {
+      activeDebris: this.debris.activeCount, peakDebris: this.debris.peakCount,
+      debrisCapacity: this.debris.capacity, activeShots: this.shots.count,
+      shotCapacity: this.shots.instanceMatrix.count, hitFlashes: this.hitFlashes,
+      shakeMagnitude: this.shake,
+    };
+  }
+
   clearEffects(): void {
     this.hitHold = 0;
     this.focus?.removeAttribute('data-outer');
     this.debris.clear();
     this.captain.reset();
     this.time = 0;
-    this.shake = this.shakeX = this.shakeY = this.laserLife = this.droneFlash = 0;
+    this.hitFlashes = this.shots.count = 0;
+    this.impulse = this.shake = this.shakeX = this.shakeY = this.laserLife = this.droneFlash = 0;
+    // The first guide projection runs before the first playing render.
+    if (this.camera.view?.enabled) this.camera.clearViewOffset();
+    this.poseCamera(0);
     this.nextCallout = TICK_SLOTS;
     this.nextTick = this.nextImpact = 0;
     for (const flash of this.impacts) flash.life = 0;

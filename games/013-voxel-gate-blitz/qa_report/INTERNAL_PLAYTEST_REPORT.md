@@ -1,283 +1,301 @@
-# Voxel Gate Blitz · V2 Round 2 independent certification
+# Voxel Gate Blitz · Independent v3.0 playtest
 
-**PLAYTEST_CERTIFIED** · 29 December 2026 · **28/28 cells ≥ 8.5** · minimum 8.5 · mean 8.7143 · **0 P0 / 0 P1 / 0 P2 open**
+**PLAYTEST_CERTIFIED** · 29 December 2026 · **28/28 cells ≥ 8.5** · minimum 8.5 · mean 8.7607 · **0 P0 / 0 P1 / 3 P2 open**
 
-None of the four previously open P2 defects recurred. The slowest qualifying Help return took **69.2 ms**, the slowest Retry took **61.8 ms**, and the slowest ready-event steer reached the display in **33.685 ms**. All 25 rapid Levels taps opened the selector. Both input methods earned three stars on every campaign level across separate sessions.
+One finger cleared every sampled encounter. The three-step guide stayed visible through the final outer-arm sweep. On both screens the L40 Laser reached eight simultaneous voices during a two-second burst. The largest measured master peak across all audio tests was 0.3839 against a 0.92 ceiling.
 
-[Measurements and all level attempts](internal_playtest_v2_r2.json) · [Previous V2 evidence](internal_playtest_v2.json) · [Solver report](solver_report.json) · [Playtest protocol](../../../docs/INTERNAL_PLAYTEST_PROTOCOL.md) · [Difficulty targets](../../../ops/specs/studio_wide_difficulty_and_content_upgrade.md) · [Save guide](../../../docs/SAVE_SYSTEM_GUIDE.md)
+The six first Help closes in the V2 rapid band all resumed below 150 ms. **Two of 42 wider-interval controls exceeded that limit.** I applied the prior 30–50 ms release spacing to R7-01 and retained the wider-interval delays as an open P2. The two other P2 findings cover near-miss advice and label overlap. This verdict applies to the pinned builds in the browser conditions below.
+
+[Structured evidence](internal_playtest_v3.json) · [V2 certified baseline](internal_playtest_v2_r2.json) · [Playtest protocol](../../../docs/INTERNAL_PLAYTEST_PROTOCOL.md) · [Difficulty targets](../../../ops/specs/studio_wide_difficulty_and_content_upgrade.md) · [Save guide](../../../docs/SAVE_SYSTEM_GUIDE.md)
 
 ## Scorecard
 
-Each cell must reach 8.5 and no P0 or P1 may remain open. Scores are independent judgments for simulated personas.
+Each cell must reach 8.5/10. Any open P0 or P1 blocks certification. Audio and haptic scores reflect output measurements and cue timing. The other judgments combine direct input, observed outcomes and frame review.
 
-| Persona | Visual fit | 3s clarity | Controls | Juice | Audio | Haptics | Replay | Mean |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| P1 · Impatient newcomer | 8.8 | 9.0 | 8.9 | 8.8 | 8.6 | 8.5 | 8.7 | 8.76 |
-| P2 · One-thumb commuter | 8.6 | 8.6 | 8.8 | 8.8 | 8.7 | 9.0 | 8.6 | 8.73 |
-| P3 · Audio/visual veteran | 8.7 | 8.5 | 8.7 | 9.1 | 8.9 | 8.7 | 8.6 | 8.74 |
-| P4 · Adversarial QA | 8.5 | 8.6 | 8.7 | 8.6 | 8.7 | 8.8 | 8.5 | 8.63 |
+| Persona | Visual fit | 3s clarity | Controls | Juice | Audio | Haptics | Replay |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Impatient newcomer | 8.9 | 9.1 | 8.8 | 8.9 | 8.7 | 8.6 | 8.6 |
+| One-thumb commuter | 8.6 | 8.8 | 8.7 | 9.0 | 8.8 | 9.0 | 8.7 |
+| Audiovisual veteran | 8.7 | 8.7 | 8.8 | 9.2 | 8.9 | 8.8 | 8.6 |
+| Adversarial QA | 8.6 | 8.5 | 8.5 | 8.7 | 8.7 | 8.9 | 8.5 |
 
-- **Newcomer.** The title previews a real gate choice. The sliding hand, moving brackets and first reward at 0.53 s made the first shot easy to understand. Repeating that move on L3 lost power, so the barrel-first cue mattered. The desktop haptics score rests on telemetry.
-- **Commuter.** All 64 drags on the guided L1–6 run registered below the captain. The 43 px menu button stayed stable. Charge and upgrade pulses were distinct. Distant barrel labels can crowd the next gate near the horizon, especially on L4. They separated on approach.
-- **Veteran.** L1, 6, 12 and 18 showed the progression from a narrow shot to a fan and rapid minigun volleys. The laser on L40 cut through armor with a bright beam and a spray of individual cubes. Dense fire stayed rhythmically varied. The repeated factory props, shared crown silhouettes and generic SODA-BOT label make later encounters less distinctive.
-- **Adversarial QA.** Rail clamps, capture loss, blocked storage, rapid resets, menu transitions and background recovery held up. The L40 loss at 1% explained where to aim. Nine out of ten late levels gave the weak strategy no wins, narrowing the appeal for casual replays.
+**Impatient newcomer** — The hand showed which way to steer before the first upgrade. The first prompt-only run left 4% and the retry won 3★ with 4,080 points. Paired L1 wins paid the first reward at 0.535 and 0.542 simulation seconds. L2 gave poor advice on a close loss. L3 still had 79 cubes after I upgraded and flipped once but stopped sweeping.
 
-| Title and controls | Chapter 4 with level roles |
+**One-thumb commuter** — One continuous drag per level below the captain carried L1–6. The crossing reward briefly crowded the next target. Steering from the lower rail left the action visible. Combo and upgrade pulses had distinct rhythms. L10 gave me a reason to try again.
+
+**Audiovisual veteran** — L1, 6, 12 and 18 changed the firing pattern from a narrow stream through spread and minigun volleys. At L40 a moving Laser cut individual columns out of the crown. The rising break notes and vibration accents marked the hits. Familiar factory props, repeated crowns and the generic SODA-BOT label cost some replay appeal.
+
+**Adversarial QA** — I could recover from repeated out-of-bounds input, blocked storage and deliberately bad routes. L15–20 rewarded taking the barrel at the right time. Fast retries and clean background suppression helped. Two wider-interval Help returns exceeded 150 ms. The overlaid label and generic near-miss tip also lowered the score.
+
+## Build identity and scope
+
+I tested the compiled output at revision `4b64f5bac0d2a2b6c5bd3467db9dfa5cdb6985b7`. Both copies of `assets/index-BMKWvQWf.js` were 679,200 bytes and matched SHA-256 `5895a842be4191992621ec19e8925f7351cca711b85865b480cc76d9d5a81601` before and after testing. No rebuilds or changes to source, packaging, artwork, metadata or solver output.
+
+| Target | Bytes | Files | HTML / CSS bytes | Preflight errors / warnings | Save SDK |
+|---|---:|---:|---:|---:|---:|
+| Offline | 724,849 | 3 | 847 / 44,802 | 0 / 0 | 6/6 |
+| CrazyGames | 724,926 | 3 | 924 / 44,802 | 0 / 0 | 6/6 |
+
+Both entry points use relative assets. Only the platform entry requests the official SDK v3. The 128,329-byte [cover](../cover.jpg) is a separate 1280×720 JPEG. [GAME_META.json](../GAME_META.json) points to it and lists 40 levels. Its certification field predates this audit. I compared the cover, asset sheet, key art and gameplay mockup with the live game. The portal image accurately previews the tiled skyway, blue captain, bright arithmetic gates and crowned robot. The actual game favors chunkier silhouettes and fewer surface details.
+
+I used the specified shared Playwright with Chromium 131.0.6778.33, ANGLE SwiftShader and ephemeral loopback HTTP servers under `/blitz/`. Desktop used 1280×720 mouse and keyboard. Portrait used 390×844 touch emulation and trusted CDP touch input. Both ran at DPR 1. Gameplay was on the offline build. Both packages received preflight, SDK and live reload checks. The CrazyGames route used a sessionStorage-backed data mock. No physical display, speaker, vibration motor or live cloud account was tested.
+
+I scored the four personas from simulated play and adapted the V2 browser probes to collect fresh results on this pin. I read the required brief and previous results before play. Prompt-only runs used visible prompts and HUD progress. The reproducible campaign series used solver directions, manual route adjustments and aiming at surviving boss columns. I used the bridge to enter levels between groups. I sent steering through browser input. First campaign batches, an Endless attempt and one audio batch were interrupted by SIGTERM. I kept completed checkpoints, reran unfinished work and excluded unsaved intervals from counts. Functional tests could overlap. I ran the timing series serially in fresh single-page processes on a shared host.
+
+## One-finger controls
+
+The only visible L1 buttons were Help, sound, vibration, Pause, Restart and Skip. The bridge returned `combatActionButtons=0` and `autoFireEnabled=true`. Live projectiles and impact events appeared before any steering. An untouched L1 fired through the wall and left only six boss cubes.
+
+| Test | Mouse | Touch |
+|---|---:|---:|
+| Accepted starts on canvas, rail, open HUD and guide text | 4/4 | 4/4 |
+| Absolute target displacement from a centered player for ~11.5% width | 1.480 units | 1.611 units |
+| Starts from sound control, paused backdrop and rules backdrop | 0 | 0 |
+| Exact counter checkpoints | 16/16 | 16/16 |
+| Rapid taps / pause cycles / restarts | 16 / 5 / 25 | 16 / 5 / 25 |
+| Blocked storage fallback | memory | memory |
+
+The center → 86% → 14% → center gesture produced one start, three moves, two clamps and two reversals. Lost capture or touch cancellation, blur and both obstructed drags brought cancellations to four. Out-of-bounds steering clamped at both edges. Restart, load, reset, campaign start, Endless and replay cleared counters. A → Right → Left → D produced three reversals. Four desktop clicks on the track and rail aimed to the correct side. No HUD buttons clipped at 1920×810 or after returning to 1280×720. Tab reached the six visible title controls. Repeated starts did not show a stuck pointer or accumulating WebGL allocations. I did not perform a long-duration heap profile.
+
+## Spotlight, pulse and gesture
+
+| L1 desktop | L1 portrait |
 |---|---|
-| ![Voxel Gate Blitz, Play and a +14 or −2 gate](v2_desktop_title.png) | ![Berry Overdrive, levels 31–40, chapter and campaign stars](v2_desktop_levels_40.png) |
+| ![Red gate inside the double ring and animated lower rail](v3_desktop_spotlight.png) | ![A thumb can slide below the captain while the target stays visible](v3_mobile_spotlight.png) |
 
-## Build and test conditions
+I sampled the computed styles and bounding boxes of both rings, mask, SVG hand and dashed path on live animation frames. All **631 desktop and 668 portrait** active samples had visible geometry and all five active/visibility flags. The bridge also reported the live step and cue. The JSON records extrema and screenshot intervals. Capture IDs identify temporary observations. Only the six linked PNGs are archived. The fixed backdrop opacity was 0.38 for L1 and 0.22 for later tips. The inner ring cycled between 0.50 and 1.00 opacity and 0.96× and 1.08× scale. The outer ripple reached about 1.24×. Across the 11 groups per viewport, the smallest observed hand travel was 138 px desktop and 116 px phone. Dash offset changed by at least 26 px in every group.
 
-Both `dist/` and `dist-crazygames/` contained the specified **`assets/index-BN215Vrm.js`**, 673,810 bytes, SHA-256 `8da910057c9315ef26952587d81b2cdefa7e00a31fb76468407ee6e5ae029734`. The other files were the 41,533-byte CSS bundle and the 847 / 924-byte HTML entry points. Both used relative assets. Only the platform HTML requested the official v3 SDK. Neither bundle contained the cover. No source edits or rebuilds.
+| Live prompt | Focus and gesture | Desktop / phone frames |
+|---|---|---:|
+| L1 step 1 | Red gate, left | 17 / 22 |
+| L1 step 2 | Gold barrel, right, then rescue if missed | 119 / 125 |
+| L1 step 3 | Blue sweep, then surviving outer arm | 148 / 162 |
+| L2 | Positive gate | 29 / 29 |
+| L3 | Gold first | 29 / 30 |
+| L4 HARD | Gold, then red once upgraded | 29 / 33 |
+| L5 BLITZ | Widen blue | 28 / 28 |
+| L10 BOSS | Charge blue | 27 / 28 |
+| L11 | Add before ×2 and dodge ÷2 | 92 / 96 |
+| L12 | Moving divider | 27 / 27 |
+| L21 | Blue, then gold Laser upgrade | 86 / 88 |
 
-Tested revision `7745a2a0351be393ccf31c4687860fe838a0897b` with the specified shared Playwright, Chromium 131.0.6778.33 and ANGLE SwiftShader on ephemeral loopback HTTP ports under `/blitz/`. Desktop used mouse and keyboard at 1280×720. Portrait used touch at 390×844. Both ran at DPR 1. I adapted the previous temporary probes, collected fresh observations and reviewed the screenshots against all three concept images.
+The L4 frame count covers the initial gold cue. A separate sequence captured the switch to red. The red, gold and blue glows measured `#ff8061`, `#ffe444` and `#39faff`. The hand reverses with the target. The dark mask leaves the selected object legible. On desktop the finger runs close to the lower edge. On phone it sits above the thumb rail.
 
-Two shell interruptions during overlapping functional runs stopped the desktop campaign after 23 and 25 completed levels. I retained those checkpoints, repeated unfinished tests in new sessions and excluded unsaved intervals from runtime counts. All isolated timing series completed uninterrupted. Timing results describe this browser and shared host. Physical display latency, speaker output, motor feel and live cloud sync remain unmeasured.
+| L1 route | Desktop | Portrait | Opaque 3/3 boss frames |
+|---|---|---|---:|
+| Idle | Lost, 6 left | Lost, 6 left | 167/167 and 173/173 |
+| Two late drags | Won 3★ | Won 3★ | 98/98 and 112/112 |
+| Miss both rescues | Lost, 126 left | Lost, 126 left | 167/167 and 167/167 |
+| Recover both and aim | Won at 12.76 s | Won at 13.30 s | 69/69 and 81/81 |
 
-## Retesting the four open defects
+The extra −2 gate appeared at z=35 and the seven-hit barrel at z=56. Idle never earned `bossSwept`. Moving left with six cubes left removed three and switched the hint to the right. The return drag cleared the other three and earned credit. All 1,034 sampled active boss frames kept the 3/3 label at opacity 1.
 
-Timing columns use milliseconds unless labeled otherwise. Each steering trace, Help trial, retry and pacing run used its own fresh Chromium process with one page. These ran serially on a shared host. Separate functional runs could overlap.
+The four SVG cards show steering, power loss, arithmetic and moving dividers, equipment, boss sweeps and the arrival deadline. All fit without overflow. The serialized simulation state, elapsed time and frame count stayed identical for 2,374.4 ms desktop and 1,923.0 ms portrait. Resume advanced in 14.8 and 18.6 ms. One deliberate Skip dismissed the guide on each viewport. Replay restored L1 step 1 from Skip and L6. After a completed L1 and reload into L2, Help → Replay restored the full spotlight even with the tutorial already marked complete.
 
-### R1-06 · Steering at first Play
+| Chapter selector | Portrait rules |
+|---|---|
+| ![Four chapter tabs and the final ten levels with badges](v3_desktop_levels_40.png) | ![Four rules diagrams with replay and resume controls](v3_mobile_rules.png) |
 
-All **6/6 immediate and 6/6 held** ready-event traces met the strict 100 ms display limit. Both locator controls also passed. The previous round missed three of six isolated ready-event starts.
+## Sustained fire, impact and haptics
 
-I listened for `stage-ready`, pressed Play with no intentional delay or after 3,200 ms, then dragged (640,480) → (510,480) in four steps at the first playing observation. Ready to down measures the actual delivery of Play. All other columns start at the first trusted pressed move. The independent locator can find Play before the stage signal, which explains its negative offset.
+| L4 HARD | L40 Solar Sovereign |
+|---|---|
+| ![Barrel fragments on the left and a live red gate target on the right](v3_desktop_hard_lv4.png) | ![Laser beam, all eight drones and a disintegrating armored boss](v3_desktop_boss_lv40.png) |
 
-| Start | Ready to down | Animation ID / pipeline | Changed X | Submitted | Displayed |
+The L4 screencast yielded 99 frames alongside 107 animation samples. The captain hit the 29 HP barrel, switched to Triple Spread and moved across to the −7 gate. The barrel flashed white and compressed, then scattered blue and gold chunks. The gate flashed on successive hits, tilted, widened and settled after flipping. Its value reached +16. Both hit timers reached 80 ms and the flip timer reset to 550 ms. Independent L40 captures showed falling fragments, bright impact points and a moving laser as the HUD fell through 297, 240, 199 and 111 cubes. The gallery preserves one original frame per scene.
+
+| Winning run | Debris peak / 520 | Maximum sampled shots / 240 | Hit flashes | Shake on flip / barrel / finish |
+|---|---:|---:|---:|---|
+| Desktop L5 | 414 | 63 | 484 | 0.16 / 0.20 / 0.38 |
+| Portrait L5 | 419 | 60 | 487 | 0.16 / 0.20 / 0.38 |
+| Desktop L40 Laser | 396 | 107 | 1,482 | 0.16 / 0.20 / 0.38 |
+| Portrait L40 Laser | 390 | 113 | 1,480 | 0.16 / 0.20 / 0.38 |
+
+The hurt reaction during sustained boss fire reached 0.09. Both Laser wins ended with eight drones and 160 power. Shots are active render instances. The isolated L5 pacing pass reached 421 debris. Across all 37 campaign attempts, the largest debris count was 426/520 on phone L39 and the most sampled live shots were 120/240 on phone L19. Damage numbers remain readable up close. On the small screen the FLIPPED! reward briefly overlays the next barrel’s distant label.
+
+### Web Audio and vibration
+
+The first Play unlocked a native context in 43.8 ms desktop and 103.5 ms phone in the feedback suite. An analyser branched from the master in parallel with the destination. At 44.1 kHz each 32,768-sample window covered 743 ms. Maximum polling gap was 158.9 ms including the loss controls. **7,024 guided windows plus 254 loss windows** peaked at **0.3839**, with zero samples reaching full scale. Maximum logged cue gain was 0.22. The native graph included a compressor, a 2,049-point waveshaper and a 0.68 master.
+
+The eight guided runs covered L1, 6, 18 and 40 on both screens. Their 3,863 cues included 1,616 minigun, 266 laser, 136 barrel hits and 16 gate flips. In an L18 desktop two-second interval the log recorded 24 minigun shots including drones, 12 boss breaks and a phase cue. In an L40 desktop boss interval it recorded 18 laser-family shots and 12 breaks. The short voice lifetimes make delivery cadence important. During overlapping functional work, the L40 desktop run took 81.7 real seconds for 25.1 simulation seconds. This series peaked at 5/16 desktop and 7/16 phone. The following serial measurements show how the pool behaved with a single browser active.
+
+| Family | Events | Adjacent pairs | Rises | Register / fresh streak / wrap | Repeats / unexplained drops |
 |---|---:|---:|---:|---:|---:|
-| Now 1 | 8.1 | `344dfb05fd13c13d / 0x14a` | 5.830 | 16.635 | 33.470 |
-| Now 2 | 8.5 | `a7b872549dafcfb0 / 0x13e` | 2.903 | 15.424 | 32.238 |
-| Now 3 | 9.1 | `07fd91e92e8c0684 / 0x149` | 4.038 | 16.380 | 33.258 |
-| Now 4 | 6.0 | `31679000f811be03 / 0x140` | 3.313 | 6.093 | 21.025 |
-| Now 5 | 8.0 | `347717ac4e0ef1ad / 0x146` | 2.672 | 8.326 | 25.229 |
-| Now 6 | 8.3 | `a1e6fa020c377977 / 0x152` | 4.617 | 16.559 | 33.506 |
-| Hold 1 | 3209.7 | `1e46ade5c6d799db / 0x20e` | 3.458 | 16.724 | 17.707 |
-| Hold 2 | 3209.5 | `4b38d990bc45a2a5 / 0x20a` | 2.579 | 16.718 | 33.685 |
-| Hold 3 | 3210.3 | `80e1623608a198bf / 0x20b` | 2.649 | 16.734 | 33.534 |
-| Hold 4 | 3211.2 | `5073dd8e6db1c1df / 0x215` | 3.721 | 16.744 | 17.633 |
-| Hold 5 | 3208.9 | `dfb49bec7fe221ee / 0x202` | 3.484 | 8.190 | 24.794 |
-| Hold 6 | 3209.9 | `a1bfa5ca0928064a / 0x206` | 2.568 | 13.815 | 30.599 |
-| Locator | -155.7 | `641a577df1ef8516 / 0x143` | 2.815 | 16.749 | 33.787 |
-| Locator hold | 3091.5 | `f63ba713b139ab72 / 0x209` | 4.244 | 16.824 | 34.138 |
+| Gate ticks | 231 | 223 | 204 | 3 / 12 / 4 | 0 / 0 |
+| Wall and boss breaks | 758 | 750 | 624 | 13 / 6 / 107 | 0 / 0 |
 
-I recorded the first negative player X in an observer immediately after the game’s animation callback. I matched its renderer animation ID, animation flow end, commit and compositor submission. In every row the submission ended at the same microsecond as `AnimationFrame::Presentation` and `Display::FrameDisplayed`, with `STATE_PRESENTED_ALL`. Earlier displays of previous submissions never counted. This measures Chromium presentation on SwiftShader.
+All **54/54** suppression windows held native audio time, produced no unmuted cues and recovered with fresh cues. The probes sampled 3,598 observations plus 453 during six queued L14 losses. Simulated blur, hidden and pagehide produced **zero background vibrations**. All six pending fail timers cleared. Fourteen foreground vibrations occurred with only sound disabled. Disabling both settings suppressed both outputs.
 
-### R5-04 · L3 and L4 first-loss Retry
+| Cut | Windows | Clock advances | Live cues | Recovered |
+|---|---:|---:|---:|---:|
+| Background while firing | 6 | 0 | 0 | 6 |
+| Synchronous user mute | 12 | 0 | 0 | 12 |
+| Synchronous background | 6 | 0 | 0 | 6 |
+| Microtask user mute | 12 | 0 | 0 | 12 |
+| Microtask background | 12 | 0 | 0 | 12 |
+| Queued loss | 6 | 0 | 0 | 6 |
 
-The previous 314.5 ms desktop L3 miss did not recur. **6/6** met the 300 ms ceiling on all three measures. Every row started from Play, loaded the specified level and lost without steering. Both levels suggested blasting the gold barrel first. The last two rows repeated the first L3 loss in new browsers.
+All 599 mobile vibration calls matched the bridge in the dedicated suite. All 595 adjacent pairs left at least 40 ms after the previous pattern, including rests. Minimum quiet gap was 40.8 ms. An additional 2,013 mobile campaign intervals had a 40.3 ms minimum. Eighty trusted rapid sound taps per viewport peaked at six UI pulses per rolling second. The seven patterns in milliseconds were tap [10], hit [15], charge [12,24,14], combo [18,22,26], evolve [20,28,34], win [25,45,55] and fail [40,30,40].
 
-| Fresh launch | Idle cubes left | Playing DOM | Simulation | Second callback | Drag moves | X after drag |
+### Two-second bursts under isolated load
+
+Both additional L40 runs won 3★ with a Laser and eight drones. I retained each log entry once, searched two-second real-time windows by highest simultaneous voice count and then cue count, and checked against the bridge high-water mark. The strongest overlap happened just as the stream hit a wall while gate and barrel effects were still playing.
+
+| L40 | Burst start in page clock | Laser / breaks / barrel / gate | Voices / capacity | Master peak | Windows over full run | Full-scale samples |
 |---|---:|---:|---:|---:|---:|---:|
-| Desktop L3 | 94 | 1.7 | 9.3 | 61.8 | 3 | -1.44 |
-| Phone L3 | 93 | 2.2 | 17.8 | 34.0 | 3 | -1.80 |
-| Desktop L4 | 110 | 2.1 | 43.0 | 47.3 | 3 | -1.62 |
-| Phone L4 | 110 | 3.6 | 17.3 | 33.4 | 3 | -1.91 |
-| Desktop L3 repeat | 94 | 1.7 | 4.9 | 57.0 | 3 | -1.44 |
-| Phone L3 repeat | 93 | 9.2 | 13.9 | 23.6 | 3 | -1.87 |
+| Desktop | 18,857 ms | 39 / 30 / 5 / 2 | 8 / 16 | 0.3717 | 612 | 0 |
+| Portrait | 19,283 ms | 35 / 25 / 4 / 2 | 8 / 16 | 0.3664 | 605 | 0 |
 
-The origin was the trusted Retry pointerdown. A mutation observer detected the playing DOM. The first positive elapsed time established simulation readiness. The second animation callback after the click retained the earlier visual proxy. Each immediate follow-up drag produced three moves and negative X.
+Each burst included one gate tick and one flip. The independent 48 ms polls saw up to seven active voices in those windows. Both the per-cue log and the pool telemetry captured the eighth. A separate unmetered L40 pacing run reached nine. The cap is reported by the pool. No run saturated all 16 slots. The busiest boss intervals reached seven voices, 61 cues desktop and 64 portrait. Both full runs together yielded 1,468 cues with zero adjacent pitch repeats in another 93 tick and 277 break comparisons. The largest gap between master taps was 78 ms.
 
-### R7-01 · First return from Help on phone
+On the serial phone run, all 124 additional API patterns matched the bridge. All 123 intervals passed with a 45.7 ms minimum. Including the dedicated suite, campaign, L5 pacing and this L40 run, **2,798/2,798** measured phone intervals left at least 40 ms of quiet.
 
-On fresh L1 after 0.2 simulation seconds, I tapped ? then × at (348,171). Gap measures delivered release to release. First advance starts at × release and requires **both** elapsed time and frame count to increase. The previous build stalled for 788–884 ms. Here **6/6** in the requested 30–50 ms band resumed in 17.7–69.2 ms, below 150 ms.
+## V2 campaign, solver and saves
 
-| Process | Gap | Elapsed seconds | Frame count | First advance | Close / unwanted Skip / manual Skip |
-|---|---:|---:|---:|---:|---:|
-| quick2 | 46.3 | 0.2691 → 0.2841 | 17 → 18 | 24.7 | yes / no / yes |
-| quick5 | 49.2 | 0.2774 → 0.3087 | 17 → 18 | 44.4 | yes / no / yes |
-| quick9 | 46.4 | 0.2647 → 0.2800 | 16 → 17 | 17.7 | yes / no / yes |
-| quick12 | 47.5 | 0.2970 → 0.3287 | 17 → 18 | 49.7 | yes / no / yes |
-| quick14 | 40.7 | 0.2636 → 0.3136 | 16 → 17 | 69.2 | yes / no / yes |
-| quick15 | 38.5 | 0.2600 → 0.2957 | 16 → 17 | 47.4 | yes / no / yes |
-| swipe1 | 177.9 | 0.2732 → 0.2871 | 17 → 18 | 16.2 | yes / no / yes |
-| swipe5 | 262.4 | 0.2994 → 0.3144 | 17 → 18 | 17.7 | yes / no / yes |
+**80/80** selector launches matched. Each viewport showed four chapters of ten, eight HARD, four BLITZ and four BOSS tags with matching HUD labels. All 216 inspected text ranges fit. On the phone, 8, 8 and 7 small offsets at the L2, L5 and L6 seams respectively still crossed on blue. The L5 divider went from −1.10 to +2.282 and awarded +12. The L6 gate reached −6 / +12.
 
-Swipe rows inserted a one- or five-move touch on the backdrop before ×. All 17 trials closed on the first attempt, kept Skip false, accepted another drag and honored a deliberate Skip. The JSON includes 9 extra out-of-range trials with delivered gaps of 18.4–146.6 ms. They do not count toward the six required trials. A synthesized click could still target Skip under the closed dialog. The game canceled it before it affected guidance.
+The 37 guided attempts produced 32 three-star wins and five losses. These cover 18 distinct desktop wins and 13 distinct phone wins, plus a second phone L40 win. The phone completed L1–6 in order at y=762. Desktop also completed the veteran sequence L1 → 6 → 12 → 18 and every level from 15 to 20 across sessions. The table shows paired wins. Shattered counts include corridor blocks. All attempts remain in the JSON.
+
+| Level | Encounter | Initial boss cubes | Tier | Power desktop / phone | Shattered desktop / phone |
+|---|---|---:|---:|---:|---:|
+| 1 | First Fizz | 128 | 2 | 15 / 15 | 204 / 206 |
+| 2 | Cherry Fork | 128 | 2 | 32 / 32 | 208 / 211 |
+| 3 | Gold Rush | 128 | 2 | 14 / 14 | 201 / 204 |
+| 4 HARD | Lemon Lock | 128 | 2 | 38 / 38 | 237 / 244 |
+| 5 BLITZ | Rainbow Rush | 190 | 2 | 47 / 47 | 417 / 420 |
+| 6 | Sunset Squeeze | 190 | 3 | 35 / 35 | 388 / 390 |
+| 10 BOSS | Citrus Crusher | 190 | 3 | 62 / 62 | 455 / 454 |
+| 14 HARD | Half and Half | 250 | 3 | 135 / 135 | 595 / 612 |
+| 19 HARD | Overpressure | 250 | 3 | 117 / 111 | 532 / 526 |
+| 20 BOSS | Foundry Enforcer | 250 | 3 | 156 / 153 | 537 / 544 |
+| 30 BOSS | Reactor Goliath | 320 | 4 | 190 / 190 | 623 / 627 |
+| 39 HARD | Eclipse Engine | 360 | 4 | 147 / 145 | 580 / 589 |
+| 40 BOSS | Solar Sovereign | 360 | 4 | 160 / 160 | 668 / 669 |
+
+The phone lost power once at L10 and three times at L20 with tier 1. Shifting toward the first L20 barrel earlier and holding it longer led to the tier 3 win. The screenshot-heavy L40 desktop pass left 47 cubes, triggered the 13% sweep hint and won on retry. Phone L40 also won at tier 3 before a longer hold on the Laser upgrade produced the paired tier 4 result.
+
+### Independent solver rerun
+
+The unmodified solver and core ran in a temporary directory. The 76,193-byte [solver report](solver_report.json) matched byte for byte, SHA-256 `4f9660638f52f3959bf62279ed79d2785608e31942bc97c94e4c37ec3fa4355d`. A separate decoder replayed 15 Hz steering changes. At each of 30, 60 and 120 Hz, all 40 routes won three stars with matching margins, all 40 idle and all 40 bad routes lost. L3 failed with either the barrel or gate alone. The tightest margin was 14.75% at L19 and 120 Hz.
+
+The seeded run used 250 trials per strategy per level, **20,000 total, zero errors, zero softlocks**. All four aggregate targets and per-level limits passed. These are bot rates. They do not predict human retention.
+
+| Band | Trials per strategy | Weak | Smart | HQ bands |
+|---|---:|---:|---:|---|
+| L1–2 | 500 | 98.20% | 100% | Pass |
+| L3–10 | 2,000 | 33.85% | 98.40% | Pass |
+| L11–30 | 5,000 | 13.68% | 93.26% | Pass |
+| L31–40 | 2,500 | 6.84% | 84.92% | Pass |
+
+### Save SDK
+
+Both `check_bundle.py` modes and both shared `test_persistence.mjs --dir` suites ran on the pinned directories. The six cases covered reload, origin isolation and reset, malformed data, sandboxed storage, delayed cloud hydration and write, and disabled-module fallback.
+
+| Adapter | L1 3★ score desktop / phone | Reloaded chapter / campaign | Back → Play |
+|---|---:|---|---|
+| Local | 4,045 / 4,040 | 3/30 and 3/120 | L2 on both |
+| Mocked CrazyGames | 4,045 / 4,035 | 3/30 and 3/120 | L2 on both |
+
+All four reloads retained a leading 3 followed by 39 zeros, tutorial completion and current/highest level 2. Mocked platform data matched local backup. Endless entered Wave 2 with 4,680 points and reloaded with that best and no campaign stars.
+
+## Timing and runtime regressions
+
+### R1-06 · First desktop steering
+
+Each fresh process took Play coordinates at the ready event. Six clicked immediately and six waited 3.2 s. After entry, I pressed at (640,480) and moved to (510,480) over four steps. Chrome traces link the first trusted pressed move, the first negative player X after the game update, animation ID and flow, compositor submission, presentation and the exact matching `Display::FrameDisplayed`. Earlier frames still showing the old position were excluded. All 12 matched `STATE_PRESENTED_ALL`.
+
+| Play delay | Six matched display times in ms | Under 100 ms |
+|---|---|---:|
+| 5.4–9.9 ms | 24.736, 21.197, 50.441, 26.415, 30.714, 31.266 | 6/6 |
+| 3,208.2–3,210.8 ms | 26.505, 54.294, 31.905, 23.898, 25.336, 33.115 | 6/6 |
 
 ### V2-01 · Rapid Pause → Levels
 
-I opened L9 through the selector, tapped Pause, then tapped the measured center of Levels with one finger. I checked its geometry from panel entry through touch release, the trusted click recipient and the ten-button grid. The rapid group requires both Pause click → Levels down and paused DOM → Levels down to fall within 55–70 ms. The former 30.1 px entry height and lost tap did not recur.
+From L9 I tapped Pause and the measured center of Levels. **25/25** rapid trials met both timing criteria of 55–70 ms. Pause click to Levels down ranged from 58.1 to 69.8 ms, paused DOM to down from 55.9 to 66.8 ms. All 25, five settled taps and 44 timing controls kept the button at 43 px through release and opened the ten-level grid.
 
-| Qualified taps | All gaps from DOM, ms | Range from click | Height, px | Opened |
-|---|---:|---:|---:|---:|
-| 1–5 | 58.9, 59.3, 58.4, 58.6, 58.8 | 60.8–61.5 | 43 | 5/5 |
-| 6–10 | 57.2, 58.9, 59.8, 58.3, 58.0 | 59.8–61.9 | 43 | 5/5 |
-| 11–15 | 59.1, 59.0, 59.4, 59.4, 58.6 | 61.1–61.9 | 43 | 5/5 |
-| 16–20 | 56.8, 60.9, 57.5, 56.5, 60.8 | 59.6–63.3 | 43 | 5/5 |
-| 21–25 | 58.1, 58.4, 59.2, 59.2, 58.7 | 60.8–61.7 | 43 | 5/5 |
-| Settled | 342.4, 342.3, 341.1, 341.5, 343.5 | 343.7–345.4 | 43 | 5/5 |
+### R5-04 · Fresh Retry
 
-The five settled controls used a 335 ms delay. All 37 attempts kept the 43 px height and opened the grid, including 7 additional timing samples outside the band. The JSON preserves per-tap event targets and measured intervals.
+After an untouched L3 or L4 defeat, I timed from trusted Retry down through the playing state, the first positive simulation time and the second animation callback. All six runs were below 300 ms. A leftward drag worked immediately after each restart.
 
-## First visit and tutorial recovery
-
-I knew the audit goals. For the initial desktop pass I used the visible prompts without steering data. Left, right and repeated sweeps gave **2★ on L1 and 3★ on L2**. L1 saved 3,610 points and resumed L2 via Play. On L3 this pattern missed gold and ended with zero power. On the planned route the first right barrel broke at 1.56 s, the left gate flipped by 3.79 s and power rose from 6 to 14. Returning right breached the 180-voxel wall.
-
-| L1 test | Desktop result | Phone result | Opaque boss frames, desktop / phone |
+| Fresh process | Playing DOM, ms | Positive elapsed, ms | Second frame, ms |
 |---|---:|---:|---:|
-| No movement | lost · 6 left | lost · 6 left | 167 / 167 |
-| Two late drags | won · 0 left | won · 0 left | 98 / 103 |
-| Miss both rescues | lost · 126 left | lost · 126 left | 167 / 167 |
-| Take both, stay at rail | lost · 110 left | lost · 112 left | 167 / 169 |
-| Take both, aim at boss | won · 0 left | won · 0 left | 69 / 83 |
+| Desktop L3 | 3.1 | 91.2 | 95.4 |
+| Desktop L4 | 2.6 | 7.2 | 57.2 |
+| Desktop L3 repeat | 1.8 | 11.8 | 60.0 |
+| Phone L3 | 4.6 | 63.0 | 67.1 |
+| Phone L4 | 3.0 | 64.4 | 67.9 |
+| Phone L3 repeat | 2.3 | 42.5 | 49.8 |
 
-All **1,357/1,357** sampled active L1 boss frames showed a visible 3/3 at opacity 1. No idle frame earned `bossSwept`. With six outer cubes remaining, the first drag to −2.4 broke three and earned no sweep credit. Dragging right to +2.4 finished in 14.18 s desktop and 14.46 s phone. Missing the first gate and barrel offered a −2 gate at z=35 and a seven-hit barrel at z=56. Taking both restored the upgrade. Resuming aim then won in 12.75 and 13.15 s.
+### SwiftShader pacing
 
-| Rulebook check | Desktop | Phone |
-|---|---:|---:|
-| Fitting SVG cards / overflow | 4 / 0 | 4 / 0 |
-| Identical serialized state, ms | 1,880.0 | 1,858.2 |
-| Frozen elapsed seconds / frame | 0.3797 / 16 | 0.4461 / 18 |
-| Resume to advance, ms | 14.4 | 18.1 |
-| Replay from skipped tutorial and L6 | L1 step 1 | L1 step 1 |
+Each run used a fresh Chromium process with one page, no screenshots and no trace. The interval covers browser animation timestamps after simulation second 1 until 50 ms before the result. All three won 3★. No layout shifts occurred within 500 ms either side of the observed weapon upgrades, including the phone L5 transition at 3.73 s.
 
-The cards illustrate aiming and zero-power loss, changing dividers and arithmetic, weapon upgrades, and clearing all cubes before the boss arrives. Replay cleared Skip. The L5 split moved from −1.10 to +2.282 and awarded +12. Eight offsets up to ±0.08 near each of the L2, L5 and L6 seams kept the blue side. The near gate values stayed readable at either rail. The L6 minigun upgrade kept +5 and −6 visible.
+| Run | Samples | Median / p95, ms | Worst gap, ms | At simulation second | ≥200 ms |
+|---|---:|---:|---:|---:|---:|
+| Phone L5 | 346 | 33.4 / 83.3 | 133.4 | 3.167 | 0 |
+| Desktop L1 | 259 | 49.9 / 66.8 | 133.3 | 3.923 | 0 |
+| Desktop L40 | 685 | 33.3 / 66.7 | 100.0 | 2.434 | 0 |
 
-| Portrait rulebook | BLITZ crossing |
-|---|---|
-| ![Four SVG rules cards with both loss conditions and Replay Tutorial](v2_mobile_rules.png) | ![Blue +12 expanded across the track, with values above the player](v2_mobile_crossing.png) |
+The 15 steering and pacing processes reached stage-ready in 4.14–5.00 s. Shared load mattered. Two of seven overlapping campaign pages took longer than ten seconds to become ready (10.59 s desktop, 10.53 s portrait). During the first prompt-only run, the bridge reported a 166.7 ms p95. The serial runs pass the 200 ms limit with visible frame variation on software rendering.
 
-## Campaign and difficulty
+The WebGL2 probes recorded 6,754 monitored calls across 22 pages. There were zero `readPixels` or `getBufferSubData` calls, and zero monitored creations, shader compilations or program links from the first Play pointerdown onward. Across 122 completed page logs and 384 counted package responses there were zero console errors or warnings, uncaught page errors or HTTP responses ≥400. This tally excludes the separate persistence suites and intercepted SDK URL.
 
-The selector launched **80/80** requested levels. Each viewport showed four chapters of ten with eight HARD, four BLITZ and four BOSS badges, matching HUD tags, and counters out of 30 and 120. All 216 checked text ranges fit. The title Tab cycle reached only sound, haptics, Play, Endless, Levels and How to Play.
+### R7-01 · First Help close on portrait
 
-The main desktop series used nine sessions and trusted mouse movement following the solver's 15 Hz target changes. I used the debug bridge for level entry between groups, Next for sequential wins, a sustained left hold through L19's last moving multiplier and live aiming at remaining boss columns. The phone campaign used reactive touch at y=739 or 780 on L1–6, then route-guided drags at y=762. All 40 levels earned 3★ on both viewports. These results combine multiple saves.
+On fresh L1 after 0.2 s I tapped Help, then × at (348,171). The gap measures delivered pointerup to pointerup. Resume starts at × release and requires both simulation time and frame count to advance. The first six rows below are the qualifying 30–50 ms trials. The last two show every miss from the controls.
 
-**45 recorded phone attempts** include repeats of L4 and L6. Phone losses occurred on L10, L20 and L31. The first L10 and L20 approaches reached zero power with a tier-1 gun. Both retries reached tier 3 and won. L31 recovered from a tier-1 loss with a tier-4 win. Separate veteran play on L40 finished with 118 power and five cubes remaining at tier 3. The 0.9774% remaining health rounded to a useful 1% hint. Tier 4 cleared all 360 on desktop and phone, with 155 and 163 power in the campaign series.
+| Process | Gap, ms | Elapsed seconds | Frame | Resume, ms |
+| --- | --- | --- | --- | --- |
+| quick35 | 46.3 | 0.3328 → 0.3602 | 14 → 15 | 31.3 |
+| quick36 | 46.4 | 0.2940 → 0.3021 | 14 → 15 | 20.3 |
+| quick40 | 37.0 | 0.2606 → 0.2690 | 13 → 14 | 18.1 |
+| quick44 | 37.6 | 0.3282 → 0.3718 | 14 → 15 | 56.3 |
+| quick47 | 35.7 | 0.3449 → 0.3708 | 14 → 15 | 37.3 |
+| quick48 | 33.4 | 0.3355 → 0.3577 | 13 → 14 | 27.1 |
+| quick8 | 162.3 | 0.3499 → 0.3999 | 13 → 14 | 150.7 |
+| quick18 | 255.6 | 0.2976 → 0.3476 | 10 → 11 | 180.4 |
 
-| Chapter | Encounter | Voxels | Size in game units | Stars |
-|---|---:|---:|---:|---:|
-| Citrus Skyway | L10 · Citrus Crusher | 190 | 6.24 × 6.72 × 1.44 | 3★ |
-| Sunset Foundry | L20 · Foundry Enforcer | 250 | 6.90 × 7.36 × 1.38 | 3★ |
-| Tangerine Reactor | L30 · Reactor Goliath | 320 | 7.05 × 8.46 × 1.41 | 3★ |
-| Berry Overdrive | L40 · Solar Sovereign | 360 | 7.14 × 8.40 × 1.26 | 3★ |
+**6/6 qualifying, 46/48 overall below 150 ms.** All 48 actual closes worked on the first try, including one- and five-move backdrop swipes. In the two slow cases the dialog was gone at the zero-delay check. The next animation callback arrived at 149.7 and 179.9 ms. CPU pressure was elevated on the shared host, but these observations cannot isolate the cause. Ten follow-ups at gaps of 108.6–263.0 ms resumed in 14.4–49.9 ms.
 
-The next table shows selected desktop wins. Broken counts include corridor targets. All levels and phone attempts are in the JSON.
+There were 60 fresh sequences in all. In 12 calibration attempts the second contact began on the underlying Skip control before the dialog opened. There was no × release to time. Those rows have null timings in the JSON. Across the full 60, the guide survived with **zero unintended Skips**, another drag steered left, and one intentional Skip worked. Timer calibration changed the input spacing only. The game clock ran normally.
 
-| Level | Role | Barrels / flips | Tier | Power | Broken | Stars |
-|---|---:|---:|---:|---:|---:|---:|
-| L1 · First Fizz | NORMAL | 1 / 1 | 2 | 15 | 205 | 3 |
-| L2 · Cherry Fork | NORMAL | 1 / 0 | 2 | 32 | 208 | 3 |
-| L3 · Gold Rush | NORMAL | 1 / 1 | 2 | 14 | 202 | 3 |
-| L4 · Lemon Lock | HARD | 2 / 2 | 2 | 45 | 241 | 3 |
-| L5 · Rainbow Rush | BLITZ | 2 / 2 | 2 | 47 | 418 | 3 |
-| L6 · Sunset Squeeze | NORMAL | 1 / 1 | 3 | 35 | 388 | 3 |
-| L10 · Citrus Citadel | BOSS | 2 / 2 | 3 | 62 | 456 | 3 |
-| L12 · Swing Shift | NORMAL | 2 / 1 | 2 | 66 | 475 | 3 |
-| L14 · Half and Half | HARD | 2 / 3 | 3 | 135 | 594 | 3 |
-| L15 · Furnace Party | BLITZ | 2 / 2 | 3 | 93 | 469 | 3 |
-| L16 · Hammer Time | NORMAL | 2 / 2 | 3 | 114 | 592 | 3 |
-| L17 · Twin Rivets | NORMAL | 1 / 1 | 3 | 63 | 489 | 3 |
-| L18 · Skyline Shuffle | NORMAL | 3 / 2 | 3 | 101 | 548 | 3 |
-| L19 · Overpressure | HARD | 3 / 2 | 3 | 117 | 531 | 3 |
-| L20 · Iron Works | BOSS | 3 / 3 | 3 | 156 | 538 | 3 |
-| L24 · Beam Splitter | HARD | 2 / 2 | 4 | 118 | 546 | 3 |
-| L29 · Critical Mass | HARD | 3 / 2 | 4 | 105 | 542 | 3 |
-| L30 · Reactor Core | BOSS | 4 / 1 | 4 | 190 | 619 | 3 |
-| L34 · Violet Vise | HARD | 3 / 3 | 4 | 105 | 578 | 3 |
-| L39 · Eclipse Engine | HARD | 3 / 4 | 4 | 150 | 589 | 3 |
-| L40 · Throne of the Sun | BOSS | 3 / 4 | 4 | 155 | 683 | 3 |
+## V2 regression register
 
-| L4 · Lemon Lock | L40 · Solar Sovereign |
-|---|---|
-| ![Gold first, then a +2 and −7 gate](v2_desktop_hard_lv4.png) | ![Crowned boss, laser, drones and breaking blocks under a violet sky](v2_desktop_boss_lv40.png) |
+All 14 entries were closed in the [second V2 audit](internal_playtest_v2_r2.json). The [first V2 audit](internal_playtest_v2.json) records the prior failures. The entries below describe the observed behavior on this build.
 
-### Independent solver audit
+| ID | Prior severity | V3 | Retest |
+| --- | --- | --- | --- |
+| R1-01 | P1 | Pass | Both rescue objects, all 1,034 opaque boss samples, two six-cube idle losses and two late wins. |
+| R1-02 | P1 | Pass | Four SVG cards, both loss rules, exact pause, resume and replay on both sizes. |
+| R1-03 | P2 | Pass | Zero adjacent repeats in 316 tick and 1,027 break comparisons including serial L40. |
+| R1-04 | P2 | Pass | All 2,798 sampled phone gaps passed across the four stated groups. |
+| R1-05 | P2 | Pass | Gate values clear at both rails and during the L6 upgrade. See V3-03 for the separate barrel label. |
+| R1-06 | P2 | Pass | 12/12 trace matches below 100 ms and all three untraced pacing runs below 200 ms. |
+| R1-07 | P2 | Pass | 32/32 gesture checkpoints including cancellation and reset boundaries. |
+| R5-01 | P2 | Pass | 54/54 clock holds and clean recoveries including six queued failures. |
+| R5-02 | P2 | Pass | Only the six visible title controls took focus. |
+| R5-03 | P2 | Pass | 48/48 actual first closes worked, including one- and five-move backdrop swipes. |
+| R5-04 | P2 | Pass | 6/6 fresh Retry trials below 300 ms with immediate steering. |
+| R6-01 | P1 | Pass | Zero accidental Skips, all 60 deliberate Skips worked. |
+| R7-01 | P2 | Pass in V2 band | 6/6 in the V2 rapid band under 150 ms. Wider-interval misses remain open as V3-01. |
+| V2-01 | P2 | Pass | 25 rapid, five settled and 44 extra touches opened the selector at 43 px. |
 
-An unchanged copy of `scripts/solve_levels.mjs` and `src/core/` ran outside the repository. The 76,193-byte report matched the checked-in file byte for byte, SHA-256 `4f9660638f52f3959bf62279ed79d2785608e31942bc97c94e4c37ec3fa4355d`. A separate decoder replayed the target changes in fresh simulations. All 120 solutions won 3★ and matched the reported margins. The smallest was 14.75% on L19.
+## Open findings and retest plan
 
-| Hz | Replay wins | Idle losses | Authored bad-path losses | L3 barrel-only / gate-only |
-|---|---:|---:|---:|---|
-| 30 | 40/40 | 40/40 | 40/40 | lost / lost |
-| 60 | 40/40 | 40/40 | 40/40 | lost / lost |
-| 120 | 40/40 | 40/40 | 40/40 | lost / lost |
+### V3-01 · P2 · Fresh Help return under load
 
-**20,000 simulations**, 250 per strategy per level, seed 83984403, **zero errors and zero softlocks**. These rates describe bots with different planning, steering noise and reaction times. Human completion rates remain unknown.
+On portrait L1 tap Help then ×. At gaps of 162.3 and 255.6 ms, the first advancing frames took 150.7 and 180.4 ms. Both dialogs had already closed. These two cases fell outside the V2 rapid band.
 
-| Band | Runs per strategy | Weak / target | Smart / target | Result |
-|---|---:|---:|---:|---|
-| L1–2 | 500 | 98.20% / ≥70% | 100% / 100% | Pass |
-| L3–10 | 2,000 | 33.85% / 25–55% | 98.40% / 85–100% | Pass |
-| L11–30 | 5,000 | 13.68% / 10–35% | 93.26% / 75–95% | Pass |
-| L31–40 | 2,500 | 6.84% / <20% | 84.92% / 65–90% | Pass |
+Profile the first resumed frame under CPU contention. Repeat both the 30–50 ms case and the wider intervals with frame and input traces. Keep the advancing frame below 150 ms without releasing a click onto Skip.
 
-L3 split at 34.4% versus 100%. L4 HARD dropped to 0% versus 94.8% and L5 BLITZ gave both strategies 100%. All 171 late weak wins came on L35. Smart play bottomed out at 67.2% on L39. Outside warmups and BLITZ, the highest weak rate was 55.2% on L6.
+### V3-02 · P2 · L2 near-miss advice
 
-## Saves and portal packaging
+Reach the L2 boss with one barrel, no flips and seven cubes left. The result recommends flipping gates. The three-star blue route also had zero flips.
 
-| Bundle | Raw bytes / files | Errors / warnings | SDK | Live adapter | L1 score, desktop / phone | Reload → Play |
-|---|---:|---:|---:|---:|---:|---:|
-| `dist/` | 716,190 / 3 | 0 / 0 | 6/6 | local | 4045 / 4040 | L2 / L2 |
-| `dist-crazygames/` | 716,267 / 3 | 0 / 0 | 6/6 | crazygames | 4045 / 4040 | L2 / L2 |
+Prefer an outer-arm sweep hint on a near-clear. Retest the seven-cube loss and a low-power gate loss separately.
 
-I ran `python3 qa/check_bundle.py` in offline and CrazyGames modes and the shared `qa/test_persistence.mjs --dir` on each bundle. The six checks covered level and preference reload, origin isolation and reset, malformed JSON, sandboxed storage failure, delayed cloud hydration and write, and disabled data fallback.
+### V3-03 · P2 · Portrait label overlap
 
-Each three-star save test wrote a leading 3 and 39 zeros to `starsCompact`, set both current and highest unlocked level to 2 and marked the tutorial complete. All four reloads kept the same save, Chapter 1 at 3/30, the other chapters at 0/30 and campaign at 3/120. Back → Play entered L2. A Playwright route supplied the v3 SDK with a sessionStorage-backed data mock. Platform data matched the local backup. Endless separately carried 4,670 points into Wave 2. Reload retained `endlessBest=4670` with zero campaign stars.
+Watch the first L1 flip on a 390×844 screen. FLIPPED! briefly overlaps the next distant barrel label. The HP separates before the player needs to aim.
 
-[GAME_META.json](../GAME_META.json) names 40 levels and the correct [cover](../cover.jpg). The 1280×720 JPEG weighs 128,329 bytes. The cover and actual opening screen share the voxel captain, gold barrel, luminous boss and +14/−2 choice. The title hugs the left edge of the cover, so a tight portal crop could trim it. The metadata retains its pre-audit pending status under the QA-only scope.
-
-## Audio and haptics
-
-First Play unlocked the native context in 44.7 ms on desktop and 28.6 ms on phone. Twelve guided runs produced 2,712 cues across all four weapons. The output tap sampled overlapping 32,768-sample windows at 44.1 kHz. Peak amplitude was **0.3803** across 5,287 guided windows and 0.3655 across another 195 windows for three L14 losses. Longest poll gaps of 227.2 and 304.6 ms stayed below the 743 ms window. No full-scale samples were detected. Peak cue gain was 0.22 and maximum logged root was 1,046.5 Hz.
-
-| Family | Events | Pairs | Rises | Register changes | Fresh streaks | Wraps | Repeats / unexplained drops |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Gate ticks | 221 | 209 | 191 | 3 | 12 | 3 | 0 / 0 |
-| Wall and boss breaks | 781 | 769 | 669 | 18 | 4 | 78 | 0 / 0 |
-
-**54/54 suppression windows passed.** I checked the native audio clock and unmuted log entries during active fire, synchronous and microtask mute sequences, and injected blur, hidden and pagehide events. The probes sampled 3,613 observations plus 453 during the six queued L14 losses. All six pending timers cleared. All windows recovered with fresh cues. The only vibrations during cuts were 14 foreground pulses with sound alone muted.
-
-| Suppression | Windows | Shortest, ms | Clock changes | Live cues | Pulses | Recovered |
-|---|---:|---:|---:|---:|---:|---:|
-| Background during fire | 6 | 912.2 | 0 | 0 | 0 | 6 |
-| Sync user mute | 12 | 360.1 | 0 | 0 | 4 | 12 |
-| Sync background | 6 | 360.3 | 0 | 0 | 0 | 6 |
-| Microtask user mute | 12 | 360.3 | 0 | 0 | 10 | 12 |
-| Microtask background | 12 | 360.3 | 0 | 0 | 0 | 12 |
-| Queued L14 loss | 6 | 727.6 | 0 | 0 | 0 | 6 |
-
-| Vibration sample | API calls matched | Pairs ≥40 ms | Minimum quiet gap | Peak UI pulses in 1 s |
-|---|---:|---:|---:|---:|
-| Phone, feedback suite | 436/436 | 432/432 | 50.0 ms | 7 |
-| All seven feedback pages, including phone | 966/966 | 959/959 | 40.9 ms | 7 |
-| Additional phone campaign and pacing probes | API only | 2,638/2,638 | 40.8 ms | — |
-
-The gap starts after the entire previous pattern including rests. Recorded patterns in ms were tap [10], charge [12,24,14], hit [15], combo [18,22,26], evolve [20,28,34], win [25,45,55] and fail [40,30,40]. Each viewport received 80 trusted rapid sound taps. With both settings disabled, there were no cues or pulses. Both resumed when enabled.
-
-## Controls and frame pacing
-
-Blocked local storage fell back to memory on both screens. All 32 checkpoints matched. A drag from center to 86%, then 14% and back to center counted one drag, three moves, two clamps and two reversals. Lost capture or touch cancellation, blur and two blocked drags counted four cancellations. Restart, load, reset, campaign, Endless and tutorial replay cleared the counters. A → Right → Left → D produced three reversals. Each viewport handled 16 rapid taps, five pause cycles and 25 restarts. A desktop resize to 1920×810 and back left the HUD intact. In the separate feedback suite, one extra L6 desktop drag landed on the result screen 8.4 ms after the win cue. All 19 prior drags registered.
-
-| Run | Frames | p50 / p95 | Worst gap | At sim second | Tier changes | Nearby shifts | Stars |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Phone L5 | 489 | 33.3 / 50.0 | 116.7 | 3.07 | 1 | 0 | 3 |
-| Desktop L1 | 381 | 33.3 / 33.4 | 83.3 | 1.13 | 1 | 0 | 3 |
-| Desktop L40 | 879 | 16.7 / 50.0 | 83.4 | 12.30 | 2 | 0 | 3 |
-
-No screenshot or tracing work ran in these three pacing tests. Worst gaps use browser animation timestamps from simulation second 1 until 50 ms before the finish. The bridge supplied trailing p50/p95 values. Layout shifts were checked within ±500 ms of tier changes. All three worst gaps stayed below 200 ms.
-
-The 32 monitored WebGL pages recorded **zero** `readPixels` or `getBufferSubData` calls and **zero** monitored creations, shader compiles or links after Play. This covers calls at the WebGL interface. Across 85 recorded page sessions and 273 counted HTTP responses there were **zero** console errors, warnings, page errors or HTTP responses ≥400. Counts exclude the shared persistence suite and the intercepted SDK URL.
-
-## Regression register
-
-The [previous V2 audit](internal_playtest_v2.json) rejected the earlier build with 25/28 passing cells and four P2 findings. Controls now clear the floor for all four personas. This round used the supplied compiled output without changing the game.
-
-| ID | Severity | V2 R1 → R2 | Retest |
-|---|---:|---:|---:|
-| R1-01 | P1 | Closed → Closed | Missed targets recovered. Fully opaque 3/3, no free idle credit, two late wins. |
-| R1-02 | P1 | Closed → Closed | Both losses illustrated. Four SVG cards, full freeze, resume and replay. |
-| R1-03 | P2 | Closed → Closed | Zero adjacent repeats in 209 tick and 769 break comparisons. |
-| R1-04 | P2 | Closed → Closed | 432/432 phone intervals passed in the dedicated feedback suite. |
-| R1-05 | P2 | Closed → Closed | Near gate values cleared both rails and the L6 minigun upgrade. |
-| R1-06 | P2 | Open → Closed | 12/12 event displays and 2/2 locator controls below 100 ms. Three pacing runs passed. |
-| R1-07 | P2 | Closed → Closed | 32/32 gesture checkpoints and reset boundaries matched. |
-| R5-01 | P2 | Closed → Closed | 54/54 native clock holds and recoveries, including six queued losses. |
-| R5-02 | P2 | Closed → Closed | Only the six visible title buttons took focus. |
-| R5-03 | P2 | Closed → Closed | 17/17 first closes, including both backdrop swipes. |
-| R5-04 | P2 | Open → Closed | 6/6 isolated retries under 300 ms. All six follow-up drags steered. |
-| R6-01 | P1 | Closed → Closed | Zero accidental Skips and 17 intentional Skips. |
-| R7-01 | P2 | Open → Closed | 6/6 qualifying first closes resumed under 150 ms. |
-| V2-01 | P2 | Open → Closed | 25/25 rapid and 5/5 settled. Stable 43 px height. |
-
-The original findings and intermediate retests remain in the archived V1 records for [round 1](internal_playtest_r1.json), [2](internal_playtest_r2.json), [3](internal_playtest_r3.json), [4](internal_playtest_r4.json), [5](internal_playtest_r5.json), [6](internal_playtest_r6.json) and [7](internal_playtest_r7.json).
+Move the reward off the projected HP label during overlap. Verify both text boxes during the flip and the approach to gold.

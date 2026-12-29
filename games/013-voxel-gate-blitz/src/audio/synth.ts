@@ -8,19 +8,28 @@ export interface AudioLogEntry {
   combo?: number;
   gain?: number;
   muted: boolean;
+  voices?: number;
 }
 
-const LOG_CAPACITY = 200;
-const MASTER_GAIN = 0.64;
-const SHOT_PITCH = [1, 1.04, 0.98, 1.07, 1.02];
+export interface AudioPoolStats {
+  activeVoices: number;
+  peakConcurrentVoices: number;
+  maxVoices: number;
+}
+
+const MAX_VOICES = 16;
+const LOG_CAPACITY = 400;
+const MASTER_GAIN = 0.68;
+const SHOT_PITCH = [1, 1.018, 0.989, 1.025, 0.981, 1.009, 0.975];
 const SHOTS: Record<WeaponTier, { hz: number; gain: number; gapMs: number }> = {
-  1: { hz: 340, gain: 0.105, gapMs: 82 },
-  2: { hz: 290, gain: 0.105, gapMs: 80 },
-  3: { hz: 220, gain: 0.102, gapMs: 55 },
-  4: { hz: 520, gain: 0.085, gapMs: 70 },
+  1: { hz: 340, gain: 0.105, gapMs: 58 },
+  2: { hz: 290, gain: 0.105, gapMs: 52 },
+  3: { hz: 220, gain: 0.102, gapMs: 34 },
+  4: { hz: 520, gain: 0.085, gapMs: 48 },
 };
-const PENTATONIC = [392, 440, 493.88, 523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5];
+const MARIMBA = [293.66, 329.63, 369.99, 392, 440, 493.88, 523.25, 587.33];
 const BOSS_PITCH = 2 ** (-3 / 12);
+enum Priority { Shot, Impact, Reward }
 
 // Climb once from the bottom, then repeat steps 3..top. A new streak can
 // start on the same note that ended the previous one, so skip that note.
@@ -32,21 +41,29 @@ function pitchStep(combo: number, previous: number, top: number): number {
 
 function createMixer(ctx: AudioContext) {
   const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -15;
-  compressor.knee.value = 9;
+  compressor.threshold.value = -14;
+  compressor.knee.value = 8;
   compressor.ratio.value = 12;
   compressor.attack.value = 0.002;
   compressor.release.value = 0.12;
+  // Bound even transients that slip through the compressor's attack.
+  const limiter = ctx.createWaveShaper();
+  const curve = new Float32Array(2049);
+  for (let i = 0; i < curve.length; i++) curve[i] = Math.tanh(2 * i / (curve.length - 1) - 1);
+  limiter.curve = curve;
+  limiter.oversample = 'none';
   const masterGain = ctx.createGain();
   masterGain.gain.value = MASTER_GAIN;
-  compressor.connect(masterGain);
+  compressor.connect(limiter);
+  limiter.connect(masterGain);
   masterGain.connect(ctx.destination);
 
   // Reuse one short noise buffer for fizz, whooshes, plastic snaps and crunches.
   const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.2), ctx.sampleRate);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
-  return { ctx, compressor, masterGain, noise, sources: new Set<AudioScheduledSourceNode>() };
+  const voices = Array.from({ length: MAX_VOICES }, () => new Cue(ctx, compressor, noise));
+  return { ctx, masterGain, voices };
 }
 
 type Mixer = ReturnType<typeof createMixer>;
@@ -59,20 +76,55 @@ interface Layer {
   level?: number;
 }
 
-/** Layers of one sound share an audio clock, a fundamental and a peak gain. */
+/** One reusable voice. All layers, including delayed notes, share its release bus. */
 class Cue {
-  private readonly start: number;
+  private readonly output: GainNode;
+  private readonly sources = new Set<AudioScheduledSourceNode>();
+  private start = 0;
+  private releaseUntil = 0;
+  private gain = 0;
+  hz = 0;
+  endsAt = 0;
+  priority = Priority.Shot;
 
   constructor(
-    private readonly mixer: Mixer,
-    readonly hz: number,
-    private readonly gain: number,
+    private readonly ctx: AudioContext,
+    compressor: DynamicsCompressorNode,
+    private readonly noise: AudioBuffer,
   ) {
-    this.start = mixer.ctx.currentTime;
+    this.output = ctx.createGain();
+    this.output.connect(compressor);
+  }
+
+  begin(now: number, hz: number, gain: number, priority: Priority, delay: number): void {
+    if (this.endsAt > now) {
+      // Repeated steals in one quantum share the same 4 ms release deadline.
+      if (now >= this.releaseUntil) {
+        this.releaseUntil = now + 0.004;
+        const volume = this.output.gain;
+        volume.setValueAtTime(1, now);
+        volume.linearRampToValueAtTime(0, this.releaseUntil);
+        volume.setValueAtTime(1, this.releaseUntil + 1 / this.ctx.sampleRate);
+      }
+      for (const source of this.sources) source.stop(this.releaseUntil);
+    }
+    this.start = Math.max(now + delay, this.releaseUntil);
+    this.endsAt = this.start;
+    this.hz = hz;
+    this.gain = gain;
+    this.priority = priority;
+  }
+
+  silence(now: number): void {
+    for (const source of this.sources) source.stop(now);
+    this.sources.clear();
+    this.output.gain.cancelScheduledValues(now);
+    this.output.gain.setValueAtTime(1, now);
+    this.endsAt = this.releaseUntil = 0;
   }
 
   layer(wave: OscillatorType | 'noise', duration: number, options: Layer = {}): void {
-    const { ctx, compressor, noise, sources } = this.mixer;
+    const { ctx, noise, sources } = this;
     const { hz = this.hz, to, delay = 0, attack = 0.003, level = 1 } = options;
     const start = this.start + delay;
     const end = start + duration;
@@ -103,7 +155,8 @@ class Cue {
     envelope.gain.linearRampToValueAtTime(peak, start + attack);
     envelope.gain.exponentialRampToValueAtTime(peak * 0.01, end - 0.002);
     envelope.gain.linearRampToValueAtTime(0, end);
-    envelope.connect(compressor);
+    envelope.connect(this.output);
+    this.endsAt = Math.max(this.endsAt, end);
     sources.add(source);
     source.onended = () => sources.delete(source);
     source.start(start);
@@ -129,20 +182,33 @@ export class ProceduralAudio {
   private muteEpoch = 0;
   private readonly log: AudioLogEntry[] = [];
   private logCursor = 0;
+  private peakConcurrentVoices = 0;
   private shotIndex = 0;
   private lastShotMs = -Infinity;
+  private lastDroneMs = -Infinity;
   private gateTickStreak = 0;
-  private lastGateTickAtMs = 0;
+  private lastGateTickAtMs = -Infinity;
+  private barrelStreak = 0;
+  private lastBarrelMs = -Infinity;
   private voxelBreakStreak = 0;
-  private lastVoxelBreakAtMs = 0;
+  private lastVoxelBreakAtMs = -Infinity;
   // Keep the last audible notes across combo resets, including isolated hits.
   private lastGateStep = 0;
   private lastWallStep = 0;
   private lastBossStep = 0;
+  private lastBreakHz = 0;
 
   resetStreaks(): void {
-    this.gateTickStreak = this.lastGateTickAtMs = 0;
-    this.voxelBreakStreak = this.lastVoxelBreakAtMs = 0;
+    this.peakConcurrentVoices = 0;
+    this.gateTickStreak = this.voxelBreakStreak = this.barrelStreak = 0;
+    this.lastGateTickAtMs = this.lastVoxelBreakAtMs = this.lastBarrelMs = -Infinity;
+    this.lastShotMs = this.lastDroneMs = -Infinity;
+  }
+
+  getPoolStats(): AudioPoolStats {
+    const now = this.mixer?.ctx.currentTime ?? 0;
+    const activeVoices = this.mixer?.voices.filter(v => v.endsAt > now).length ?? 0;
+    return { activeVoices, peakConcurrentVoices: this.peakConcurrentVoices, maxVoices: MAX_VOICES };
   }
 
   unlock(): void {
@@ -198,7 +264,7 @@ export class ProceduralAudio {
       if (this.gestureReceived && !this.isMuted()) this.unlock();
       return;
     }
-    const { ctx, masterGain, sources } = this.mixer;
+    const { ctx, masterGain, voices } = this.mixer;
     const now = ctx.currentTime;
     const muted = this.isMuted();
     const gain = masterGain.gain;
@@ -208,8 +274,7 @@ export class ProceduralAudio {
     const epoch = ++this.muteEpoch;
     if (muted) {
       // Suspension freezes the audio clock. Cancel future notes before they can replay on focus.
-      for (const source of sources) source.stop(now);
-      sources.clear();
+      for (const voice of voices) voice.silence(now);
       void ctx.suspend().then(() => {
         if (!this.isMuted()) return;
         // The clock can stop before the fade finishes. Pin the suspended output to zero.
@@ -232,24 +297,45 @@ export class ProceduralAudio {
     return this.log.slice(this.logCursor).concat(this.log.slice(0, this.logCursor));
   }
 
-  private cue(sound: string, freqHz: number, gain: number, combo?: number): Cue | undefined {
+  private cue(
+    sound: string, freqHz: number, gain: number, priority = Priority.Impact, combo?: number, delay = 0,
+  ): Cue | undefined {
     if (this.isMuted() || !this.mixer || this.mixer.ctx.state === 'closed') return;
+    const { ctx, voices } = this.mixer;
+    const now = ctx.currentTime;
+    // Ordered oldest first. Use an idle slot, otherwise the first lowest-priority voice.
+    let index = 0;
+    let active = 0;
+    for (let i = 0; i < voices.length; i++) {
+      if (voices[i].endsAt <= now) index = i;
+      else {
+        active++;
+        if (voices[index].endsAt > now && voices[i].priority < voices[index].priority) index = i;
+      }
+    }
+    const voice = voices[index];
+    voices.splice(index, 1);
+    voices.push(voice);
+    voice.begin(now, freqHz, gain, priority, delay);
+    const count = Math.min(active + 1, MAX_VOICES);
+    this.peakConcurrentVoices = Math.max(this.peakConcurrentVoices, count);
     this.log[this.logCursor] = {
-      timeMs: Math.round(performance.now()), sound, freqHz, combo, gain, muted: false,
+      timeMs: Math.round(performance.now()), sound, freqHz, combo, gain, muted: false, voices: count,
     };
     this.logCursor = (this.logCursor + 1) % LOG_CAPACITY;
-    return new Cue(this.mixer, freqHz, gain);
+    return voice;
   }
 
   playWeaponShot(tier: WeaponTier, fromDrone = false): void {
     const now = performance.now();
     const shot = SHOTS[tier];
-    if (now - this.lastShotMs < (fromDrone ? 125 : shot.gapMs)) return;
+    if (fromDrone ? now - this.lastDroneMs < 78 : now - this.lastShotMs < shot.gapMs) return;
     const pitch = SHOT_PITCH[this.shotIndex];
     const gain = shot.gain * (fromDrone ? 0.5 : 1);
-    const cue = this.cue(WEAPON_SPECS[tier].id, shot.hz * pitch, gain);
+    const cue = this.cue(WEAPON_SPECS[tier].id, shot.hz * pitch, gain, Priority.Shot, undefined, fromDrone ? 0.012 : 0);
     if (!cue) return;
-    this.lastShotMs = now;
+    if (fromDrone) this.lastDroneMs = now;
+    else this.lastShotMs = now;
     this.shotIndex = (this.shotIndex + 1) % SHOT_PITCH.length;
     const brightness = 0.8 + 2.5 * (pitch - 1);
 
@@ -277,28 +363,31 @@ export class ProceduralAudio {
     }
   }
 
-  playGateTick(combo: number, isPositive: boolean): void {
+  playGateTick(combo: number, isPositive: boolean, delay = 0): void {
     const now = performance.now();
-    const streak = now - this.lastGateTickAtMs > 950 ? 1 : this.gateTickStreak + 1;
+    const gap = now - this.lastGateTickAtMs;
+    if (gap < 26) return;
+    const streak = gap > 950 ? 1 : this.gateTickStreak + 1;
     const effectiveCombo = Math.max(combo, streak);
     const step = pitchStep(effectiveCombo, this.lastGateStep, isPositive ? 13 : 11);
-    const hz = isPositive ? 380 * 1.058 ** (step - 1) : 250 * 1.055 ** (step - 1);
-    const cue = this.cue('gate_tick', hz, 0.13, effectiveCombo);
+    const hz = (isPositive ? 380 : 250) * 2 ** ((step - 1) / 12);
+    const cue = this.cue('gate_tick', hz, 0.13, Priority.Impact, effectiveCombo, delay);
     if (!cue) return;
     this.gateTickStreak = effectiveCombo;
     this.lastGateStep = step;
     this.lastGateTickAtMs = now;
     if (isPositive) {
-      cue.chime(hz, 0, 0.115);
+      cue.chime(hz, 0, 0.135);
+      cue.layer('sine', 0.072, { hz: hz * 3, delay: 0.008, level: 0.1 });
     } else {
-      cue.layer('triangle', 0.075, { to: hz * 1.38 });
+      cue.layer('triangle', 0.075, { to: hz * 1.38, attack: 0.0015 });
       cue.layer('sine', 0.04, { hz: hz * 3, to: hz * 4.14, level: 0.18 });
     }
   }
 
   playGateFlip(): void {
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    const cue = this.cue('gate_flip', notes[0], 0.16);
+    const cue = this.cue('gate_flip', notes[0], 0.16, Priority.Reward);
     if (!cue) return;
     notes.forEach((hz, i) => cue.chime(hz, i * 0.044, 0.19));
     cue.layer('sine', 0.28, { hz: 2093, to: 2110, delay: 0.14, level: 0.24 });
@@ -319,38 +408,55 @@ export class ProceduralAudio {
     });
   }
 
-  playBarrelHit(): void {
-    const cue = this.cue('barrel_hit', 190, 0.16);
-    cue?.layer('triangle', 0.105, { to: 145 });
-    cue?.layer('sine', 0.08, { hz: 840, to: 770, level: 0.24 });
+  playBarrelHit(delay = 0): void {
+    const now = performance.now();
+    const gap = now - this.lastBarrelMs;
+    if (gap < 36) return;
+    const step = gap > 650 ? 1 : pitchStep(this.barrelStreak + 1, this.barrelStreak, 12);
+    const hz = 190 * 2 ** ((step - 1) / 12);
+    const cue = this.cue('barrel_hit', hz, 0.16, Priority.Impact, step, delay);
+    if (!cue) return;
+    this.barrelStreak = step;
+    this.lastBarrelMs = now;
+    cue.layer('triangle', 0.105, { to: hz * 0.56, attack: 0.002 });
+    cue.layer('sine', 0.115, { hz: hz * 4.41, to: hz * 4.2, attack: 0.001, level: 0.34 });
+    cue.layer('sine', 0.042, { hz: hz * 7.2, attack: 0.001, level: 0.15 });
   }
 
   playWeaponEvolve(tier: WeaponTier): void {
     const root = 329.63 * 2 ** ((tier - 1) / 6);
-    const cue = this.cue('weapon_evolve', root, 0.17);
+    const cue = this.cue('weapon_evolve', root, 0.17, Priority.Reward);
     if (!cue) return;
     [1, 1.25, 1.5, 2].forEach((ratio, i) => cue.horn(root * ratio, i * 0.066, i === 3 ? 0.31 : 0.14));
+    cue.chime(root * 3, 0.216, 0.24);
   }
 
-  playVoxelBreak(_combo: number, isBoss: boolean): void {
+  playVoxelBreak(_combo: number, isBoss: boolean, delay = 0): void {
     const now = performance.now();
     const gap = now - this.lastVoxelBreakAtMs;
-    if (this.voxelBreakStreak && gap < 72) return;
+    if (gap < 32) return;
     // Advance once per audible pop, even if a volley destroyed a whole column.
     const previous = gap > 750 ? 0 : this.voxelBreakStreak;
-    const streak = pitchStep(previous + 1, isBoss ? this.lastBossStep : this.lastWallStep, PENTATONIC.length);
-    const hz = PENTATONIC[streak - 1] * (isBoss ? BOSS_PITCH : 1);
-    const cue = this.cue(isBoss ? 'boss_voxel_break' : 'voxel_break', hz, isBoss ? 0.14 : 0.12, streak);
+    const last = isBoss ? this.lastBossStep : this.lastWallStep;
+    const scale = isBoss ? BOSS_PITCH : 1;
+    let streak = pitchStep(previous + 1, last, MARIMBA.length);
+    // A transposed boss note can coincide with the preceding wall note.
+    if (Math.round(MARIMBA[streak - 1] * scale) === this.lastBreakHz) {
+      streak = pitchStep(streak + 1, last, MARIMBA.length);
+    }
+    const hz = MARIMBA[streak - 1] * scale;
+    const cue = this.cue(isBoss ? 'boss_voxel_break' : 'voxel_break', hz, isBoss ? 0.14 : 0.12,
+      Priority.Impact, streak, delay);
     if (!cue) return;
     this.voxelBreakStreak = streak;
+    this.lastBreakHz = Math.round(hz);
     if (isBoss) this.lastBossStep = streak;
     else this.lastWallStep = streak;
     this.lastVoxelBreakAtMs = now;
-    if (isBoss) cue.layer('sine', 0.075, { hz: 155, to: 82, level: 0.52 });
-    cue.layer('noise', 0.025, { hz: isBoss ? 2750 : 2050, to: 1100, attack: 0.001, level: 0.95 });
-    // Keep both pitched layers in the warm register, with a short octave below.
-    cue.layer('sine', 0.105, { delay: 0.004 });
-    cue.layer('sine', 0.045, { hz: hz * 0.5, delay: 0.004, level: 0.16 });
+    if (isBoss) cue.layer('sine', 0.085, { hz: 155, to: 68, level: 0.58 });
+    cue.layer('noise', 0.03, { hz: isBoss ? 2750 : 2050, to: 1100, attack: 0.001, level: 0.95 });
+    cue.layer('sine', 0.13, { delay: 0.004, attack: 0.002 });
+    cue.layer('sine', 0.055, { hz: hz * 2, delay: 0.008, level: 0.27 });
   }
 
   playWallImpact(): void {
@@ -360,13 +466,13 @@ export class ProceduralAudio {
   }
 
   playBossPhase(): void {
-    const cue = this.cue('boss_phase', 392, 0.17);
+    const cue = this.cue('boss_phase', 392, 0.17, Priority.Reward);
     if (!cue) return;
     [392, 493.88, 587.33].forEach((hz, i) => cue.horn(hz, i * 0.105, 0.24));
   }
 
   playWin(): void {
-    const cue = this.cue('win', 523.25, 0.17);
+    const cue = this.cue('win', 523.25, 0.17, Priority.Reward);
     if (!cue) return;
     [523.25, 783.99, 659.25, 880, 1046.5].forEach((hz, i) => {
       cue.horn(hz, i * 0.09, i === 4 ? 0.45 : 0.19);
@@ -375,7 +481,7 @@ export class ProceduralAudio {
   }
 
   playFail(): void {
-    const cue = this.cue('fail', 392, 0.135);
+    const cue = this.cue('fail', 392, 0.135, Priority.Reward);
     if (!cue) return;
     [392, 329.63, 261.63].forEach((hz, i) => {
       cue.layer('sine', 0.28, { hz, to: hz * 0.98, delay: i * 0.105, attack: 0.015 });
@@ -397,32 +503,39 @@ export class ProceduralAudio {
     const first = events[0];
     if (first.type === 'shot_fired' && !first.fromDrone && first.z === 0) this.resetStreaks();
     if (this.isMuted() || !this.mixer) return;
-    // A spread volley can generate many identical collision events on the same frame.
-    const captainFired = events.some(e => e.type === 'shot_fired' && !e.fromDrone);
+    // Stagger up to three distinct impacts. A volley can hit dozens of cubes.
+    let impacts = 0;
     let ticked = false;
     let hitBarrel = false;
+    let brokeVoxel = false;
+    let droneFired = false;
     let won = false;
     for (const event of events) {
       switch (event.type) {
         case 'shot_fired':
-          if (!event.fromDrone || !captainFired) this.playWeaponShot(event.tier, event.fromDrone);
+          if (event.fromDrone && droneFired) break;
+          this.playWeaponShot(event.tier, event.fromDrone);
+          if (event.fromDrone) droneFired = true;
           break;
         case 'gate_tick':
           // Count the whole volley as one audible tick. The run-wide combo
           // includes every wall cube and would skip notes on later gates.
-          if (!ticked) this.playGateTick(1, event.isPositive);
+          if (!ticked) this.playGateTick(1, event.isPositive, impacts++ * 0.008);
           ticked = true;
           break;
         case 'gate_flipped': this.playGateFlip(); break;
         case 'gate_passed': this.playGatePass(event.isPositive); break;
         case 'barrel_hit':
         case 'barrel_destroyed':
-          if (!hitBarrel) this.playBarrelHit();
+          if (!hitBarrel) this.playBarrelHit(impacts++ * 0.008);
           hitBarrel = true;
           break;
         case 'weapon_evolved': this.playWeaponEvolve(event.tier); break;
         case 'voxel_hit': break; // Reserve the clack for actual breaks.
-        case 'voxel_destroyed': this.playVoxelBreak(combo, event.isBoss); break;
+        case 'voxel_destroyed':
+          if (!brokeVoxel) this.playVoxelBreak(combo, event.isBoss, impacts++ * 0.008);
+          brokeVoxel = true;
+          break;
         case 'wall_impact': this.playWallImpact(); break;
         case 'boss_phase_started': this.playBossPhase(); break;
         case 'boss_defeated':

@@ -20,10 +20,10 @@ const PATTERNS: Record<Kind, number[]> = {
 };
 
 const COOLDOWN_MS: Record<Kind, number> = {
-  tap: 150, charge: 140, hit: 150, combo: 180, evolve: 60, fail: 60, win: 60,
+  tap: 150, charge: 115, hit: 110, combo: 180, evolve: 60, fail: 60, win: 60,
 };
 const PRIORITY: Record<Kind, number> = {
-  tap: 1, charge: 2, hit: 2, combo: 3, evolve: 4, fail: 5, win: 5,
+  tap: 1, charge: 2, hit: 1, combo: 3, evolve: 4, fail: 5, win: 5,
 };
 const QUIET_MS = 40;
 
@@ -36,6 +36,7 @@ function feedbackFor(event: GameEvent): Kind | undefined {
     case 'gate_tick': return 'charge';
     case 'gate_flipped': return 'combo';
     case 'gate_passed': return event.isPositive ? 'combo' : 'hit';
+    case 'barrel_hit':
     case 'barrel_destroyed':
     case 'voxel_destroyed': return 'hit';
     case 'weapon_evolved': return 'evolve';
