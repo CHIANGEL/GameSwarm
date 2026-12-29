@@ -1,4 +1,6 @@
 import type { SaveDebug } from '../../../../shared/save-sdk'
+import type { ProceduralAudio } from '../audio/synth'
+import type { CanvasRenderer } from '../render/canvasRenderer'
 import type { Progress } from '../progress'
 import type { HapticEvent } from '../audio/haptics'
 import type { CoreState, InteractiveTarget, Point } from '../core/types'
@@ -7,6 +9,10 @@ export interface AudioLogEntry {
   timeMs: number
   sound: string
   freqHz: number
+  pitch: number
+  voices: number
+  layers: number
+  durationMs: number
   combo: number
   gain: number
   muted: boolean
@@ -21,6 +27,7 @@ interface FeedbackState {
 export interface DebugState extends CoreState, FeedbackState {
   modal: 'rules' | 'waves' | null
   guide?: string
+  fastForward: boolean
   dragging: boolean
   angle: number
   // Board entities use game coordinates. These three fields use CSS pixels.
@@ -37,6 +44,8 @@ export interface Telemetry extends FeedbackState {
   dragCancels: number
   misTaps: number
   shots: number
+  launches: number
+  accelerations: number
 }
 
 export interface GameDebugBridge {
@@ -46,6 +55,8 @@ export interface GameDebugBridge {
   getInteractiveTargets: () => InteractiveTarget[]
   loadLevel: (level: number) => void
   resetLevel: () => void
+  getAudioStats: () => ReturnType<ProceduralAudio['getStats']>
+  getEffects: () => ReturnType<CanvasRenderer['getEffects']>
   getAudioLog: () => ReadonlyArray<AudioLogEntry>
   getHapticsLog: () => ReadonlyArray<HapticEvent>
   getTelemetry: () => Telemetry

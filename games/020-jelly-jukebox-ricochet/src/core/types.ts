@@ -73,6 +73,7 @@ export interface CoreState {
 }
 export type Effect =
   | 'fire'
+  | 'launch'
   | 'hit'
   | 'break'
   | 'star'

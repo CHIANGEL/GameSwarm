@@ -208,10 +208,8 @@ async function run(width, height, mobile) {
   if (!mobile) {
     const fireFast = async (point) => {
       await tap(...point)
-      await input.move(...world(345, 1080))
-      await input.down()
+      await tap(...world(345, 1080))
       await settled()
-      await input.up()
     }
     for (let i = 0; i < 5 && (await get()).status === 'playing'; i++) await fireFast(world(378, 440))
     assert.equal((await get()).status, 'lost')
@@ -318,10 +316,8 @@ async function campaign() {
     const state = await get()
     assert.equal(state.moves, before.moves + 1)
     assert(Math.abs(state.angle - target) < (state.shots ? 0.26 : 0.08))
-    await page.mouse.move(640, 340)
-    await page.mouse.down()
+    await page.mouse.click(640, 340)
     await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().firing, null, { timeout: 12000 })
-    await page.mouse.up()
     return await get()
   }
   let wins = 0,
@@ -466,9 +462,8 @@ async function touchCampaign() {
       await touch('touchEnd')
       assert((await state()).firing)
       volleys++
-      await touch('touchStart', x, y)
+      await page.touchscreen.tap(x, y)
       await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().firing, null, { timeout: 12000 })
-      await touch('touchEnd')
     }
     const won = await state()
     assert.equal(won.status, 'won')

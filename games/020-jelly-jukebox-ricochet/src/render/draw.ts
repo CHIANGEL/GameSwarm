@@ -99,11 +99,18 @@ export function label(
   c.fillStyle = fill
   c.fillText(String(text), x, y, width)
 }
+// Keep the sprite cache and the destination on the same raster path. With
+// SwiftShader, emulating hundreds of 2D gradients and clips via GPU commands
+// can stall the first frame for seconds. Chromium uses a CPU canvas for this hint.
+export function rasterContext(canvas: HTMLCanvasElement, alpha = true) {
+  return canvas.getContext('2d', { alpha, willReadFrequently: true })!
+}
+
 export function sprite(w: number, h: number, scale: number, draw: (c: Ctx) => void) {
   const img = document.createElement('canvas')
   img.width = Math.ceil(w * scale)
   img.height = Math.ceil(h * scale)
-  const c = img.getContext('2d')!
+  const c = rasterContext(img)
   c.scale(img.width / w, img.height / h)
   c.lineCap = c.lineJoin = 'round'
   draw(c)

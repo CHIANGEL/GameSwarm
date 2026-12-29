@@ -2,10 +2,24 @@ import type { CoreState, Impact, Point } from '../core/types'
 import { LINE, CHAPTERS, isObjective } from '../core/levels'
 import { preview } from '../core/physics'
 import { forecast, GOLD_THRESHOLD, remaining, turnsLeft } from '../core/simulation'
-import { type Ctx, brown, cream, disc, glint, gold, grad, label, navy, path, rect, sprite } from './draw'
+import {
+  type Ctx,
+  brown,
+  cream,
+  disc,
+  glint,
+  gold,
+  grad,
+  label,
+  navy,
+  path,
+  rasterContext,
+  rect,
+  sprite,
+} from './draw'
 import { backdrop, cabinet, cannon } from './cabinet'
 import { clearSprites, drawBall, drawBrick, drawPeg } from './pieces'
-import { type Guide, spotlight } from './guide'
+import { type Guide, guideMotion, spotlight } from './guide'
 import { Juice } from './juice'
 
 interface Options {
@@ -15,12 +29,13 @@ interface Options {
   muted: boolean
   best: number
   fast: boolean
+  pull?: { start: Point; current: Point }
 }
 export const controls: Record<string, Point> = {
   help: { x: 640, y: 106 },
   sound: { x: 563, y: 106 },
   wave: { x: 131, y: 118 },
-  skip: { x: 612, y: 1038 },
+  skip: { x: 414, y: 106 },
   menu: { x: 141, y: 1143 },
   retry: { x: 615, y: 1143 },
 }
@@ -37,9 +52,23 @@ export class CanvasRenderer {
   private chapter = 0
   private prediction?: { moves: number; angle: number; after: CoreState }
   private juice = new Juice()
+  private guideAge = 0
+  private lastGuide?: string
+  private guideFrame?: ReturnType<typeof guideMotion>
+  private focus?: Point
+  private burst = 0
+  private streak = 0
+  getEffects() {
+    return structuredClone({
+      guide: this.guideFrame ? { ...this.guideFrame, focus: this.focus } : null,
+      juice: this.juice.getStats(),
+      burst: this.burst,
+      comboPulse: this.streak,
+    })
+  }
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.c = canvas.getContext('2d', { alpha: false })!
+    this.c = rasterContext(canvas, false)
     this.resize()
   }
 
@@ -72,9 +101,13 @@ export class CanvasRenderer {
   reset() {
     this.juice = new Juice()
     this.prediction = undefined
+    this.lastGuide = undefined
+    this.burst = this.streak = 0
   }
   impact(e: Impact) {
     this.juice.impact(e)
+    if (e.type === 'launch' || e.type === 'fire') this.burst = 1
+    if (e.type === 'break' || (e.type === 'hit' && e.combo % 8 === 0)) this.streak = 1
   }
 
   render(s: CoreState, dt: number, options: Options) {
@@ -87,6 +120,14 @@ export class CanvasRenderer {
     const j = this.juice
     this.time += dt
     const t = this.time
+    const prompt = dragging ? undefined : guide
+    if (this.lastGuide !== prompt?.text) this.guideAge = 0
+    this.guideAge += dt
+    this.lastGuide = prompt?.text
+    this.focus = prompt?.target
+    const motion = (this.guideFrame = prompt ? guideMotion(prompt, this.guideAge, s.level === 1) : undefined)
+    this.burst = Math.max(0, this.burst - dt * 15)
+    this.streak = Math.max(0, this.streak - dt * 5)
     j.update(dt, s.balls.at(-1)?.id ?? -1)
     c.drawImage(this.field, 0, 0, this.w, this.h)
     const goal = { clear: 'CLEAR JELLIES', core: 'BREAK NOTES', boss: 'BREAK RECORDS' }[s.goal]
@@ -148,17 +189,22 @@ export class CanvasRenderer {
     c.scale(this.scale, this.scale)
     label(c, s.level, 131, 137, 61, cream, brown, 6, 82)
     label(c, '×' + s.ammo, 280, 108, 37, '#fff', navy, 3, 66)
-    label(
-      c,
-      s.score.toLocaleString('en-US'),
-      414,
-      108,
-      43,
-      grad(c, 85, 44, '#fff7ad', '#ffce5c'),
-      navy,
-      3,
-      164,
-    )
+    if (prompt) {
+      rect(c, 342, 79, 144, 55, 21, grad(c, 79, 55, '#fff89f', '#ffd447', '#ff9923'), cream, 3)
+      label(c, 'SKIP', 399, 108, 33, brown, cream, 2)
+      path(c, 'M446 96L457 107L446 118 M459 96L470 107L459 118', null, brown, 5)
+    } else
+      label(
+        c,
+        s.score.toLocaleString('en-US'),
+        414,
+        108,
+        43,
+        grad(c, 85, 44, '#fff7ad', '#ffce5c'),
+        navy,
+        3,
+        164,
+      )
     path(c, 'M545 100H551L561 92V120L551 112H545Z', brown, brown, 2)
     path(
       c,
@@ -207,7 +253,19 @@ export class CanvasRenderer {
       rect(c, 177, 718, 402 * Math.min(1, s.charge / GOLD_THRESHOLD), 12, 6, gold)
       label(c, 'GOLD', 378, 725, 22, cream, brown, 4)
     }
-    for (const p of s.pegs) drawPeg(c, p, t, j.stars[p.id] || 0)
+    const grow = (p: Point) => {
+      if (!motion || p !== this.focus) return false
+      c.save()
+      c.translate(p.x, p.y)
+      c.scale(motion.scale, motion.scale)
+      c.translate(-p.x, -p.y)
+      return true
+    }
+    for (const p of s.pegs) {
+      const focused = grow(p)
+      drawPeg(c, p, t, j.stars[p.id] || 0)
+      if (focused) c.restore()
+    }
     c.save()
     c.translate(0, -j.drop * j.drop * s.drop)
     if (dragging && s.shots && (this.prediction?.angle !== angle || this.prediction.moves !== s.moves)) {
@@ -218,17 +276,35 @@ export class CanvasRenderer {
     s.bricks.forEach((k, i) => {
       if (!k.hp) return
       const goal = isObjective(s, k)
+      const focused = grow(k)
       drawBrick(c, k, j.keys[k.id] || 0, goal && s.locked)
+      if (focused) c.restore()
       if (after && goal && after.bricks[i].hp < k.hp) {
         damage += k.hp - after.bricks[i].hp
         rect(c, k.x - 37, k.y - 37, 74, 74, 12, null, '#52ff9b', 6)
         rect(c, k.x - 34, k.y - 34, 68, 68, 10, null, cream, 2)
+        if (!after.bricks[i].hp) {
+          disc(c, k.x + 23, k.y - 22, 15, '#0bb96b', cream, 3)
+          c.save()
+          c.translate(k.x + 23, k.y - 22)
+          path(c, 'M-8 0 L-2 6 9 -6', null, cream, 4)
+          c.restore()
+        }
       }
     })
     c.restore()
-    if (!s.firing && s.status === 'playing' && (dragging || !!guide || !s.moves))
-      this.trajectory(s, angle, dragging, t)
+    if (!s.firing && s.status === 'playing' && !prompt) this.trajectory(s, angle, dragging, t)
     cannon(c, angle, j.kick)
+    if (s.firing && this.burst > 0) {
+      c.save()
+      c.translate(378, 1212)
+      c.rotate((angle * Math.PI) / 180)
+      c.translate(0, -124 + j.kick)
+      c.globalAlpha = this.burst
+      glint(c, 0, 0, 34, cream)
+      for (const sign of [-1, 1]) path(c, 'M' + sign * 24 + ' -6l' + sign * 11 + ' -20', null, gold, 5)
+      c.restore()
+    }
     if (!s.firing && s.status === 'playing') {
       const a = (angle * Math.PI) / 180
       drawBall(c, 378 + Math.sin(a) * 132, 1212 - Math.cos(a) * 132, false)
@@ -267,14 +343,8 @@ export class CanvasRenderer {
         410,
       )
     }
-    if (s.firing) {
-      label(c, s.combo > 1 ? s.combo + ' HIT COMBO' : 'ON AIR', 378, 1038, 38, cream, navy, 8, 299)
-      if (s.damage > 1) label(c, '×' + s.damage, 175, 1038, 43, gold, brown, 6)
-      if (s.speed > 1 || options.fast)
-        label(c, (options.fast ? 3 : s.speed) + '×', 585, 1038, 34, cream, navy, 6)
-    }
     for (const b of s.balls) {
-      const tail = s.damage > 1 ? 64 : 49
+      const tail = s.damage > 1 ? 84 : 55
       const x = b.x - b.dx * tail,
         y = b.y - b.dy * tail
       const trail = c.createLinearGradient(x, y, b.x, b.y)
@@ -287,6 +357,7 @@ export class CanvasRenderer {
       c.strokeStyle = trail
       c.stroke()
       c.lineWidth = 6
+      c.strokeStyle = s.damage > 1 ? '#fff9b985' : '#c5ffff88'
       c.stroke()
       drawBall(c, b.x, b.y, s.damage > 1)
     }
@@ -298,8 +369,40 @@ export class CanvasRenderer {
     }
     j.paint(c)
     c.restore()
+    if (s.firing) {
+      const hot = s.combo >= 16
+      const color = hot ? '#ffdc56' : '#7effff'
+      const w = hot ? 318 : 298
+      rect(c, 378 - w / 2, 1007, w, 61, 28, '#0a1650e6', color, 2 + this.streak * 2)
+      label(
+        c,
+        s.combo > 1 ? s.combo + ' HIT COMBO' : 'ON AIR',
+        378,
+        1039,
+        35 + this.streak * 6,
+        hot ? gold : cream,
+        navy,
+        5,
+        w - 22,
+      )
+      if (s.damage > 1) label(c, '×' + s.damage, 165, 1038, 40, gold, brown, 6)
+      const fast = options.fast || s.speed > 1
+      rect(c, 548, 1010, 113, 55, 23, fast ? '#146e97' : '#132664d9', cream, 2)
+      label(c, fast ? (options.fast ? 3 : s.speed) + '× »' : 'TAP »', 605, 1039, 30, cream, navy, 3, 95)
+    }
     this.bottomButtons()
-    if (guide && !dragging) spotlight(c, guide, t)
+    if (prompt && motion) spotlight(c, prompt, motion)
+    if (options.pull) {
+      const { start, current } = options.pull
+      const line = 'M' + start.x + ' ' + start.y + 'L' + current.x + ' ' + current.y
+      c.save()
+      c.globalAlpha = 0.84
+      path(c, line, null, navy, 10)
+      path(c, line, null, '#55fff6', 5)
+      disc(c, start.x, start.y, 12, navy, cream, 3)
+      disc(c, current.x, current.y, 23, '#ffcb3166', gold, 4)
+      c.restore()
+    }
     c.restore()
   }
 

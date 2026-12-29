@@ -3,6 +3,10 @@ const patterns = {
   charge: [12, 24, 14],
   hit: [16],
   combo: [22],
+  armor: [17, 17, 8],
+  burst: [11, 24, 20],
+  boss: [29, 36, 32],
+  refresh: [9, 25, 13, 25, 21],
   win: [25, 45, 55],
   fail: [40, 30, 40],
 }
@@ -24,6 +28,10 @@ const gapMs: Record<HapticKind, number> = {
   charge: 175,
   hit: 135,
   combo: 190,
+  armor: 205,
+  burst: 245,
+  boss: 330,
+  refresh: 320,
   win: 420,
   fail: 420,
 }
@@ -45,13 +53,15 @@ export class HapticsController {
   private enabled = true
   private paused = false
   private started = false
+  private streak = 0
+  private readonly log: HapticEvent[] = []
 
   private stop() {
     // Even a zero-length cancellation requires user activation in Chromium.
     if (this.started) vibrate(0)
     this.started = false
+    this.streak = 0
   }
-  private readonly log: HapticEvent[] = []
 
   setEnabled(enabled: boolean): void {
     if (enabled === this.enabled) return
@@ -75,22 +85,36 @@ export class HapticsController {
 
   trigger(kind: HapticKind): void {
     if (!this.enabled || this.paused) return
+    if (typeof document !== 'undefined' && (document.hidden || !document.hasFocus())) return
     if (typeof navigator !== 'undefined' && navigator.userActivation?.hasBeenActive === false) return
     const timeMs = performance.now()
     const last = this.log.at(-1)
+    const result = kind === 'win' || kind === 'fail'
     if (last) {
-      // A result can replace a collision immediately. Protect the full double pulse.
-      const result = kind === 'win' || kind === 'fail'
+      const elapsed = timeMs - last.timeMs
       const wasResult = last.kind === 'win' || last.kind === 'fail'
-      const accent = (last.kind === 'hit' && kind === 'combo') || (last.kind === 'tap' && kind === 'charge')
-      const gap = result && !wasResult ? 0 : accent ? 50 : gapMs[last.kind]
-      if (timeMs - last.timeMs < gap) return
+      // Rare milestones can replace a routine pulse even in the same physics tick.
+      const milestone = kind === 'boss' || kind === 'refresh'
+      const wasMilestone = last.kind === 'boss' || last.kind === 'refresh'
+      const accent =
+        (last.kind === 'tap' && kind === 'charge') ||
+        (last.kind === 'hit' && kind === 'combo') ||
+        ((last.kind === 'hit' || last.kind === 'combo') && (kind === 'armor' || kind === 'burst')) ||
+        (last.kind === 'armor' && kind === 'burst')
+      let gap = gapMs[last.kind]
+      if (!wasResult && (result || (milestone && !wasMilestone))) gap = 0
+      else if (accent) gap = 65
+      // Ease off after a sustained volley, including alternating hits and accents.
+      if (gap && this.streak >= 5) gap += 85
+      if (elapsed < gap) return
+      if (elapsed > 500) this.streak = 0
     }
 
-    const pattern = [...patterns[kind]]
-    const result = vibrate(pattern)
-    if (result.accepted) this.started = true
-    this.log.push({ timeMs, kind, pattern, ...result })
+    this.streak = result ? 0 : this.streak + 1
+    const pattern = kind === 'combo' && this.streak % 3 === 0 ? [8, 26, 11] : [...patterns[kind]]
+    const feedback = vibrate(pattern)
+    if (feedback.accepted) this.started = true
+    this.log.push({ timeMs, kind, pattern, ...feedback })
     if (this.log.length > 256) this.log.shift()
   }
 }

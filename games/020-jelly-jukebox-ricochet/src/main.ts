@@ -2,7 +2,7 @@ import './style.css'
 import { HapticsController } from './audio/haptics'
 import { ProceduralAudio } from './audio/synth'
 import { GameSimulation, remaining } from './core/simulation'
-import { aimAt, clampAngle, preview, snap } from './core/physics'
+import { aimAt, preview, snap } from './core/physics'
 import { GUN, LIMIT } from './core/levels'
 import type { Impact, InteractiveTarget, Point } from './core/types'
 import { attachDebugBridge } from './debug/debugBridge'
@@ -36,8 +36,20 @@ async function start() {
     paused = false
   let blurred = !document.hasFocus(),
     hidden = false,
-    fastPointer = -1
-  let drag: { id: number; start: Point; moved: boolean; previous: number; cancelled: boolean } | undefined
+    fast = false
+  let drag:
+    | {
+        id: number
+        start: Point
+        current: Point
+        moved: boolean
+        previous: number
+        cancelled: boolean
+        pull: boolean
+      }
+    | undefined
+  let launches = 0,
+    accelerations = 0
   let lastTime = performance.now(),
     sessionStart = lastTime,
     firstRewardSec: number | null = null
@@ -57,11 +69,16 @@ async function start() {
     view.impact(e)
     const { type, combo } = e
     if (type === 'drop' || type === 'bounce') return
-    if (type !== 'fire' && firstRewardSec === null) firstRewardSec = (performance.now() - sessionStart) / 1000
+    if (type === 'launch' || type === 'fire') launches++
+    if (type !== 'fire' && type !== 'launch' && firstRewardSec === null)
+      firstRewardSec = (performance.now() - sessionStart) / 1000
     audio.play(type === 'gold' ? 'boss' : type, combo)
-    if (type === 'win' || type === 'fail') haptics.trigger(type)
+    if (type === 'launch') return
+    if (type === 'win' || type === 'fail' || type === 'refresh' || type === 'armor' || type === 'boss')
+      haptics.trigger(type)
     else if (type === 'fire') haptics.trigger('charge')
-    else if (['bolt', 'boss', 'refresh', 'gold'].includes(type) || combo > 4) haptics.trigger('combo')
+    else if (type === 'gold' || type === 'bolt' || (combo >= 16 && type === 'break')) haptics.trigger('burst')
+    else if (combo > 4) haptics.trigger('combo')
     else haptics.trigger('hit')
   }
 
@@ -78,7 +95,13 @@ async function start() {
         target = el(id)
       const side = Math.min(Math.max(view.scale * 80, 40), view.scale * 109)
       const width =
-        id === 'wave' || id === 'skip' ? side * 1.3 : id === 'sound' ? Math.min(side, 75 * view.scale) : side
+        id === 'skip'
+          ? 150 * view.scale
+          : id === 'wave'
+            ? side * 1.3
+            : id === 'sound'
+              ? Math.min(side, 75 * view.scale)
+              : side
       Object.assign(target.style, {
         left: screen.x + 'px',
         top: screen.y + 'px',
@@ -94,7 +117,6 @@ async function start() {
       cancels++
     }
     drag = undefined
-    fastPointer = -1
     syncControls()
   }
   function syncPause() {
@@ -134,6 +156,25 @@ async function start() {
   document.addEventListener(
     'pointerdown',
     (e) => {
+      // A portal can start with focus on its parent page. Touching the canvas
+      // generates no compatibility click, so focus it before checking paused.
+      if (
+        e.target === canvas &&
+        e.isTrusted &&
+        e.isPrimary &&
+        e.button === 0 &&
+        blurred &&
+        !hidden &&
+        !document.hidden &&
+        !rules.open &&
+        !waves.open
+      ) {
+        canvas.focus({ preventScroll: true })
+        if (blurred && document.hasFocus()) {
+          blurred = false
+          syncPause()
+        }
+      }
       if (e.pointerType === 'mouse' || navigator.userActivation?.hasBeenActive) audio.unlock()
     },
     true,
@@ -256,6 +297,7 @@ async function start() {
     cancel()
     closeDialogs()
     view.reset()
+    fast = false
     sim = new GameSimulation(level, endless, score, effect)
     if (!endless) save.patch({ currentLevel: sim.state.level })
     skip = false
@@ -299,7 +341,9 @@ async function start() {
   el('retry').onclick = reset
   el('skip').onclick = () => {
     skip = true
+    learned.add(sim.state.level)
     syncControls()
+    draw(0)
     audio.play('tap')
     haptics.trigger('tap')
   }
@@ -340,22 +384,33 @@ async function start() {
       angle = drag.previous
       return
     }
-    if (drag.moved && dy > 0 && (drag.start.y > 890 || dy > Math.abs(dx) * 0.45))
-      angle = clampAngle((Math.atan2(-dx, dy) * 180) / Math.PI)
-    else if (drag.moved && drag.start.y > 1060) angle = clampAngle((Math.atan2(dx, -dy) * 180) / Math.PI)
-    else if (p.y < GUN.y) angle = aimAt(p)
+    drag.current = p
+    if (drag.moved) {
+      // The same displacement aims identically at every origin. Use a dead
+      // band near horizontal so a slight wobble cannot flip across the board.
+      if (Math.abs(dy) > 0.16 * d) drag.pull = dy > 0
+      angle = (Math.atan2(drag.pull ? -dx : dx, Math.abs(dy)) * 180) / Math.PI
+    } else if (p.y < GUN.y) angle = aimAt(p)
     angle = snap(sim.state, angle)
   }
   canvas.onpointerdown = (e) => {
     if (paused || drag || e.button !== 0 || !e.isPrimary || sim.state.status !== 'playing') return
     const p = view.world(e.clientX, e.clientY)
-    if (p.y < 176 || p.y > 1300 || p.x < 45 || p.x > 711) return
     canvas.setPointerCapture(e.pointerId)
     if (sim.state.firing) {
-      fastPointer = e.pointerId
+      if (!fast) accelerations++
+      fast = true
       return
     }
-    drag = { id: e.pointerId, start: p, moved: false, previous: angle, cancelled: false }
+    drag = {
+      id: e.pointerId,
+      start: p,
+      current: p,
+      moved: false,
+      previous: angle,
+      cancelled: false,
+      pull: true,
+    }
     audio.play('tap')
     haptics.trigger('tap')
     syncControls()
@@ -363,7 +418,6 @@ async function start() {
   }
   canvas.onpointermove = updateAim
   canvas.onpointerup = (e) => {
-    if (e.pointerId === fastPointer) fastPointer = -1
     if (e.pointerId !== drag?.id) return
     updateAim(e)
     if (
@@ -385,7 +439,7 @@ async function start() {
     fire()
   }
   canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
-    if (e.pointerId === drag?.id || e.pointerId === fastPointer) cancel()
+    if (e.pointerId === drag?.id) cancel()
   }
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !paused) {
@@ -397,8 +451,10 @@ async function start() {
     if (e.key === '?') showRules()
     if (e.key === 'm') sound()
     if (!mayFire()) return
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
-      angle = snap(sim.state, angle + (e.key === 'ArrowLeft' ? -0.5 : 0.5))
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(e.key)) {
+      e.preventDefault()
+      angle = snap(sim.state, angle + (e.key === 'ArrowLeft' || e.key === 'a' ? -0.5 : 0.5))
+    }
     if (e.code === 'Space' && !(document.activeElement instanceof HTMLButtonElement)) {
       e.preventDefault()
       audio.unlock()
@@ -433,13 +489,15 @@ async function start() {
       dragging: !!drag,
       muted: memory.mute,
       best: memory.scores[0] || 0,
-      fast: fastPointer >= 0,
+      fast,
+      pull: drag?.moved && !drag.cancelled ? drag : undefined,
     })
   }
   function frame(now: number) {
     const ms = now - lastTime
     lastTime = now
     const dt = Math.min(Math.max(ms / 1000, 0), 0.05)
+    if (!paused) audio.sample()
     if (!paused && !shown) {
       if (ms > 0) {
         frameTimes.push(ms)
@@ -447,12 +505,10 @@ async function start() {
       }
       const flying = sim.state.firing
       sim.tick(dt)
-      if (fastPointer >= 0 && sim.state.firing) {
-        sim.tick(dt)
-        sim.tick(dt)
-      }
+      if (fast && sim.state.firing) sim.tick(dt)
+      if (fast && sim.state.firing) sim.tick(dt)
       if (flying && !sim.state.firing) {
-        fastPointer = -1
+        fast = false
         syncControls()
         const prompt = guide()
         if (prompt) angle = snap(sim.state, aimAt(prompt.target))
@@ -492,7 +548,7 @@ async function start() {
     draw(0)
   }
   attachDebugBridge({
-    version: '2.0',
+    version: '3.0',
     save: {
       get: () => save.get(),
       meta: () => save.meta(),
@@ -510,6 +566,8 @@ async function start() {
     resetLevel: reset,
     getInteractiveTargets: targets,
     getAudioLog: () => audio.getLog(),
+    getAudioStats: () => audio.getStats(),
+    getEffects: () => view.getEffects(),
     getHapticsLog: () => haptics.getLog(),
     getState: () =>
       structuredClone({
@@ -518,7 +576,8 @@ async function start() {
         muted: audio.isMuted(),
         hapticsEnabled: haptics.isEnabled(),
         modal: rules.open ? 'rules' : waves.open ? 'waves' : null,
-        guide: guide()?.text,
+        guide: drag ? undefined : guide()?.text,
+        fastForward: fast,
         angle,
         dragging: !!drag,
         gun: view.screen(GUN),
@@ -535,6 +594,8 @@ async function start() {
         firstRewardSec,
         dragCancels: cancels,
         misTaps: misses,
+        launches,
+        accelerations,
         shots,
         paused,
         muted: audio.isMuted(),

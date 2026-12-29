@@ -226,12 +226,22 @@ if (isMainThread) {
     parentPort.postMessage({ level, weak, smart, witness: [] })
   } else {
     assert(witness, 'unsolved level ' + level)
-    let reference, last
+    let reference, last, firstVolley
     for (const rate of [30, 60, 120]) {
       const trace = []
-      const sim = new GameSimulation(level, false, 0, (e) => trace.push(e))
+      let launched = 0
+      const sim = new GameSimulation(level, false, 0, (e) => {
+        if (e.type === 'fire' || e.type === 'launch') launched++
+        trace.push(e)
+      })
       for (const angle of witness) {
+        const ammo = sim.state.ammo
+        launched = 0
         shoot(sim, angle, rate)
+        if (sim.state.moves === 1) firstVolley = launched
+        // Early wins end the stream immediately. Every other volley must fully discharge.
+        if (sim.state.status !== 'won') assert.equal(launched, ammo)
+        assert(launched > 0 && launched <= ammo)
         const { elapsedSec, ...settled } = sim.state
         trace.push(structuredClone(settled))
       }
@@ -261,6 +271,7 @@ if (isMainThread) {
     parentPort.postMessage({
       level,
       previewChecks,
+      firstVolley,
       repeatedStraight: straight.state.status,
       badge: last.badge,
       shots: charts[level - 1][0] || 'line',

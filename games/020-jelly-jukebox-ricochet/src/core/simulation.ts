@@ -5,6 +5,8 @@ import type { Ball, Brick, CoreState, Effect, Impact, Peg, Point } from './types
 const HZ = 120,
   STEP = 1 / HZ,
   SPEED = 1140
+// Run the existing 120 Hz physics clock faster without changing contacts or launch spacing.
+export const PLAYBACK = 1.25
 export const GOLD_THRESHOLD = 16
 export const remaining = (s: CoreState) => s.bricks.filter((k) => k.hp && isObjective(s, k))
 export const turnsLeft = (s: CoreState) =>
@@ -51,7 +53,7 @@ export class GameSimulation {
     dt = Math.min(0.05, Math.max(0, dt))
     s.elapsedSec += dt
     if (!s.firing) return
-    this.accumulator += dt * HZ
+    this.accumulator += dt * HZ * PLAYBACK
     while (this.accumulator >= 1 - 1e-9 && s.firing) {
       this.accumulator--
       // Change gears at a fixed clock boundary, independent of render cadence.
@@ -61,7 +63,9 @@ export class GameSimulation {
   }
 
   private spawn() {
-    this.state.balls.push({ ...launch(this.angle), id: this.launched++, life: 0, next: null })
+    const ball = { ...launch(this.angle), id: this.launched++, life: 0, next: null }
+    this.state.balls.push(ball)
+    if (ball.id) this.emit('launch', ball)
     this.state.pending--
   }
 

@@ -4,6 +4,7 @@ import {
   brown,
   cream,
   disc,
+  glint,
   gold,
   grad,
   halo,
@@ -32,7 +33,7 @@ const cache = new Map<string, HTMLCanvasElement>()
 export function clearSprites() {
   cache.clear()
 }
-function stamp(c: Ctx, key: string, w: number, paint: (src: Ctx) => void) {
+function cached(key: string, w: number, paint: (src: Ctx) => void) {
   if (!cache.has(key)) {
     cache.set(
       key,
@@ -42,7 +43,44 @@ function stamp(c: Ctx, key: string, w: number, paint: (src: Ctx) => void) {
       }),
     )
   }
-  c.drawImage(cache.get(key)!, -w / 2, -w / 2, w, w)
+  return cache.get(key)!
+}
+function stamp(c: Ctx, key: string, w: number, paint: (src: Ctx) => void) {
+  c.drawImage(cached(key, w, paint), -w / 2, -w / 2, w, w)
+}
+
+// Share the same small set of painted sprites across every ball in a volley.
+export type Fleck = 'chip' | 'drop' | 'spark' | 'note'
+export function effectSprite(kind: Fleck | 'bloom', tint: string) {
+  const key = kind + tint
+  const img = cache.get(key)
+  if (img) return img
+  const size = kind === 'bloom' ? 128 : 28
+  return cached(key, size, (c) => {
+    if (kind === 'bloom') {
+      disc(c, 0, 0, 64, halo(c, 0, 0, 64, '#fff', cream, tint + '99', tint + '00'))
+      glint(c, 0, 0, 62, '#ffffffec')
+      c.rotate(Math.PI / 4)
+      glint(c, 0, 0, 49, '#ffffffac')
+    } else if (kind === 'note') note(c, 0, 0, 21, tint)
+    else if (kind === 'spark') {
+      glint(c, 0, 0, 14, tint)
+      glint(c, 0, 0, 10, '#fff')
+    } else if (kind === 'chip') {
+      path(
+        c,
+        'M-10 -5Q-9 -11 -4 -11L7 -8Q12 -7 10 -1L6 8Q4 12 -2 10L-9 6Q-12 4 -10 -5Z',
+        grad(c, -11, 22, cream, tint, tint),
+        '#fffadacc',
+        1.5,
+      )
+      path(c, 'M-10 0L-3 5 9 0 5 9 -2 10 -9 6Z', '#55104d44')
+      path(c, 'M-7 -4Q-7 -9 -2 -8', null, cream, 2.4)
+    } else {
+      path(c, 'M-12 0Q-3 -7 4 -7A7 7 0 1 1 4 7Q-3 7 -12 0Z', tint, '#fffadacc', 1.5)
+      disc(c, 5, -3, 2, '#fff')
+    }
+  })
 }
 
 function keycap(c: Ctx, color: number, triangle: boolean, flip: boolean) {
@@ -73,20 +111,60 @@ function keycap(c: Ctx, color: number, triangle: boolean, flip: boolean) {
 export function keyColor(k: Brick) {
   return k.shield ? 4 : k.kind === 'core' || k.kind === 'boss' ? 5 : k.color
 }
+export function hitFlash(hit: number) {
+  return Math.max(0, Math.min(1, (hit - 0.65) / 0.29))
+}
+const hpX = (k: Brick) => (k.kind === 'ramp' ? (k.flip ? 14 : -14) : 0)
+const hpY = (k: Brick) => (k.kind === 'ramp' ? -14 : k.kind === 'core' ? 9 : 2)
+
+// The renderer can paint effects above the balls. Collect only the keys actually
+// drawn on this canvas so a single clip protects all HP, including ramp labels.
+const drawnKeys = new WeakMap<Ctx, Brick[]>()
+export function protectCounters(c: Ctx, drop: number, active: boolean) {
+  const keys = drawnKeys.get(c)
+  if (!keys?.length) return
+  if (!active) {
+    keys.length = 0
+    return
+  }
+  // The two descending boards move at most twelve units per turn.
+  const slide = Math.ceil(12 * drop * drop)
+  c.beginPath()
+  c.rect(0, 244, 756, 760)
+  for (const k of keys) {
+    if (!k?.hp) continue
+    const tri = k.kind === 'ramp'
+    const x = k.x + hpX(k),
+      y = k.y + hpY(k)
+    const w = tri ? 19 : k.hp > 99 ? 31 : k.hp > 9 ? 27 : 16
+    const h = tri ? 15 : 21
+    c.rect(x - w, y - h - slide, w * 2, 2 * h + slide)
+  }
+  c.clip('evenodd')
+  keys.length = 0
+}
+
 export function drawBrick(c: Ctx, k: Brick, hit: number, locked = false) {
+  let keys = drawnKeys.get(c)
+  if (!keys) drawnKeys.set(c, (keys = []))
+  keys[k.id] = k
   const color = keyColor(k),
     tri = k.kind === 'ramp'
   c.save()
   c.translate(k.x, k.y)
-  const pulse = Math.sin(hit * 6) * hit
-  c.scale(1 - pulse * 0.16, 1 + pulse * 0.22)
+  if (hit > 0) {
+    c.save()
+    const phase = (1 - hit) * 11.5
+    const squash = hit * (Math.cos(phase) + 0.26 * Math.sin(phase))
+    c.scale(1 + squash * 0.15, 1 - squash * 0.21)
+  }
   stamp(c, 'k' + color + (tri ? String(k.flip) : ''), 92, (src) => keycap(src, color, tri, k.flip))
   if (k.kind === 'boss' || k.kind === 'core') {
     if (k.kind === 'boss') {
-      record(c, 0, 0, 32)
+      stamp(c, 'record', 72, (src) => record(src, 0, 0, 32))
       for (let j = 0; j < Math.ceil((3 * k.hp) / k.max); j++) rect(c, -22 + 16 * j, -25, 13, 5, 2, gold)
     } else {
-      note(c, -3, -21, 21, cream, true)
+      stamp(c, 'core', 72, (src) => note(src, -3, -21, 21, cream, true))
       rect(c, -34, -34, 68, 68, 12, null, cream, 3)
     }
   } else if (k.shield) {
@@ -100,24 +178,37 @@ export function drawBrick(c: Ctx, k: Brick, hit: number, locked = false) {
     path(c, 'M34 7L24 15 28 20 13 35 M24 15L16 14', null, jelly[color][0], 2.6)
     if (k.hp <= k.max * 0.25) path(c, 'M-32 -16L-20 -17 -19 -24 -7 -34', null, jelly[color][0], 2.6)
   }
-  if (hit > 0.75) rect(c, -35, -35, 70, 70, 15, '#fff7')
-  const x = tri ? (k.flip ? 14 : -14) : 0,
-    y = tri ? -14 : k.kind === 'core' ? 9 : 2
+  if (k.plate) {
+    stamp(c, 'plate', 86, (src) => {
+      path(
+        src,
+        'M-36 20L-25 26H25L36 20V33L0 40L-36 33Z',
+        grad(src, 21, 18, '#effaff', '#99abcd', '#46649a'),
+        navy,
+        3,
+      )
+      path(src, 'M-33 25L-24 29H24L33 25', null, cream, 2)
+      for (const x of [-28, 28]) disc(src, x, 32, 2.4, navy)
+    })
+  }
+  if (hit > 0) {
+    const white = hitFlash(hit)
+    if (white > 0) {
+      c.globalAlpha *= white
+      if (tri) {
+        if (k.flip) c.scale(-1, 1)
+        path(c, 'M-35 34V-35H34Z', '#ffffffad', '#fff', 4)
+      } else rect(c, -36, -36, 72, 72, 14, '#ffffffad', '#fff', 4)
+    }
+    // Keep HP and locks upright, at full contrast, outside the squash and flash.
+    c.restore()
+  }
+  const x = hpX(k),
+    y = hpY(k)
   const size = tri ? 24 : k.hp > 99 ? 29 : k.kind === 'boss' || k.kind === 'core' ? 32 : 37
   const edge = color === 2 ? '#a06410' : k.kind === 'boss' ? navy : jelly[color][0]
-  label(c, k.hp, x, y + 1, size * (1 + 0.15 * hit), edge, edge, 5, tri ? 32 : 56)
-  label(c, k.hp, x, y - 1, size * (1 + 0.15 * hit), '#fffef6', edge, 3, tri ? 32 : 56)
-  if (k.plate) {
-    path(
-      c,
-      'M-36 20L-25 26H25L36 20V33L0 40L-36 33Z',
-      grad(c, 21, 18, '#effaff', '#99abcd', '#46649a'),
-      navy,
-      3,
-    )
-    path(c, 'M-33 25L-24 29H24L33 25', null, cream, 2)
-    for (const x of [-28, 28]) disc(c, x, 32, 2.4, navy)
-  }
+  label(c, k.hp, x, y + 1, size, edge, edge, 5, tri ? 32 : 56)
+  label(c, k.hp, x, y - 1, size, '#fffef6', edge, 3, tri ? 32 : 56)
   if (locked) {
     c.translate(24, -23)
     path(c, 'M-7 -1V-7A7 7 0 0 1 7 -7V-1', null, navy, 8)
@@ -175,7 +266,7 @@ export function drawPeg(c: Ctx, p: Peg, t: number, pulse: number) {
   const rainbow = p.kind === 'refresh'
   c.save()
   c.translate(p.x, p.y)
-  const q = 1 + 0.23 * pulse + (rainbow ? 0.07 * Math.sin(4 * t) : 0)
+  const q = 1 + pulse * (0.14 + 0.12 * Math.cos((1 - pulse) * tau)) + (rainbow ? 0.07 * Math.sin(4 * t) : 0)
   c.scale(q, q)
   if (p.kind === 'note') {
     c.translate(0, 3 * Math.sin(3 * t + p.id))
@@ -190,8 +281,19 @@ export function drawPeg(c: Ctx, p: Peg, t: number, pulse: number) {
       star(src, p.active, rainbow)
       if (p.kind === 'bolt') path(src, 'M4 -26L-15 5H-3L-6 25 15 -5H4Z', '#69f9ff', navy, 3)
     })
+    if (pulse > 0 && p.active && !rainbow) {
+      // Only the restored gold/bolt pins flare when the rainbow refills the bank.
+      c.save()
+      c.globalAlpha *= pulse
+      disc(c, 0, 0, 34 + (1 - pulse) * 22, null, '#9cffff', 1 + pulse * 3)
+      starPath(c, 32)
+      c.fillStyle = '#ffffffe0'
+      c.fill()
+      glint(c, 22, -19, 16 * pulse)
+      c.restore()
+    }
     if (rainbow) {
-      label(c, 'REFRESH', 0, 52, 20, cream, brown, 5)
+      if (p.active || pulse <= 0) label(c, 'REFRESH', 0, (p.y < 850 ? -52 : 52) / q, 20, cream, brown, 5)
       if (p.active) {
         c.rotate(t * 1.9)
         for (let i = 0; i < 6; i++) {
