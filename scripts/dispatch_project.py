@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from typing import Dict, List, Optional
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -58,6 +59,64 @@ def copy_starter(slug: str, target_dir: str) -> None:
     )
     with open(os.path.join(target_dir, entry), "w", encoding="utf-8") as f:
         f.write(source)
+
+
+def pitch_cover(assets_dir: Path, pitch: Dict) -> Optional[Path]:
+    """Only select local pitch assets, including custom names declared in pitch.json."""
+    if not assets_dir.is_dir():
+        return None
+    images = sorted(p for p in assets_dir.iterdir() if not p.is_symlink() and p.is_file()
+                    and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+    assets = pitch.get("assets") or {}
+    for role in ("key_art", "mockup_gameplay"):
+        declared = assets.get(role) if isinstance(assets, dict) else None
+        if isinstance(declared, str):
+            for image in images:
+                if image.name == Path(declared).name:
+                    return image
+        for image in images:
+            if image.stem.lower() == role:
+                return image
+    return images[0] if images else None
+
+
+def cover_jpeg(art: Path) -> bytes:
+    data = art.read_bytes()
+    if art.suffix.lower() in (".jpg", ".jpeg"):
+        return data
+
+    # Non-JPEG pitches reuse the local QA Chromium. No external requests or build assets.
+    convert = """
+    (async () => {
+      const browser = await require('playwright').chromium.launch();
+      try {
+        const page = await browser.newPage();
+        const data = require('node:fs').readFileSync(0, 'base64');
+        await page.setContent('<img src="data:image/' + process.argv[1] + ';base64,' + data + '">');
+        const img = page.locator('img');
+        await img.evaluate(el => el.decode());
+        process.stdout.write(await img.screenshot({ type: 'jpeg', quality: 94 }));
+      } finally { await browser.close(); }
+    })();
+    """
+    setup = ('source scripts/env.sh && '
+             'export npm_config_cache="/NAS2020/Workspaces/DMGroup/chiangel/.gameswarm-toolchain/npm-cache-hq" && '
+             'exec node -e "$1" "$2"')
+    return subprocess.run(
+        ["bash", "-c", setup, "cover", convert, art.suffix.lower()[1:]],
+        cwd=ROOT_DIR, input=data, stdout=subprocess.PIPE, check=True, timeout=45,
+    ).stdout
+
+
+def portal_fields(pitch: Dict) -> Dict:
+    working_title = pitch.get("working_title") or ""
+    cn = re.search(r"[(（]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]", working_title)
+    return {
+        "cover": "cover.jpg",
+        "cn_title": pitch.get("cn_title") or (cn.group(1).strip() if cn else ""),
+        "tagline": pitch.get("tagline") or pitch.get("one_line_pitch") or "",
+        "genre": pitch.get("genre") or "Arcade",
+    }
 
 
 def detect_orca_repo_kind() -> Optional[Dict]:
@@ -169,8 +228,8 @@ def main() -> int:
         if not os.path.isfile(os.path.join(pitch_dir, "pitch.html")):
             print("ERROR: Greenlight Gate blocked! Missing visual pitch.html.", file=sys.stderr)
             return 3
-        assets_dir = os.path.join(pitch_dir, "assets")
-        if not os.path.isdir(assets_dir) or not any(fn.endswith((".png", ".jpg", ".webp")) for fn in os.listdir(assets_dir)):
+        cover = pitch_cover(Path(pitch_dir) / "assets", pitch_meta)
+        if cover is None:
             print("ERROR: Greenlight Gate blocked! Missing generated concept art in pitch assets/.", file=sys.stderr)
             return 3
 
@@ -254,10 +313,12 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    # 1. Copy starter template with its own save namespace
+    # 1. Prepare the cover before creating a project so a conversion failure is retryable.
     try:
+        jpeg = cover_jpeg(cover)
         copy_starter(args.slug, target_dir)
-    except (ValueError, OSError) as exc:
+        (Path(target_dir) / "cover.jpg").write_bytes(jpeg)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
         print(f"ERROR: Cannot scaffold starter: {exc}", file=sys.stderr)
         return 1
 
@@ -286,6 +347,7 @@ def main() -> int:
     meta = {
         "slug": args.slug,
         "title": args.title,
+        **portal_fields(pitch_meta),
         "status": "dispatched",
         "created_at": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
         "brief": os.path.relpath(brief_path, ROOT_DIR),

@@ -1,0 +1,58 @@
+{
+  "001-alchemy-cannon-jam": {
+    "display_title": "Juicy Critter Jam",
+    "cn_title": "鲜果萌宠炮",
+    "tagline": "滑出同色果冻，给萌宠装弹，轰碎彩色雕像！",
+    "genre": "Puzzle",
+    "level_count": 20
+  },
+  "005-firefly-canals": {
+    "display_title": "Firefly Canals",
+    "cn_title": "萤河灯船",
+    "tagline": "一笔划遍运河，换个过桥顺序能多拿几分？",
+    "genre": "Puzzle",
+    "level_count": 20
+  },
+  "012-dead-track-reload": {
+    "cn_title": "三道突围",
+    "tagline": "驾车闪过尸群，瞄准金晶柱，一枪横扫三车道！",
+    "genre": "Action",
+    "level_count": 20
+  },
+  "015-pinwheel-pack-jam": {
+    "cn_title": "翻堆彩扣箱",
+    "tagline": "拨开玩具堆，凑齐六枚同款，连锁打包出货！",
+    "genre": "Puzzle",
+    "level_count": 20
+  },
+  "016-amber-sand-gulp": {
+    "cn_title": "晴湾挖沙大嘴龙",
+    "tagline": "挖条沙道喂小翼龙，等它张大嘴再放巨蛋！",
+    "genre": "Puzzle",
+    "level_count": 20
+  },
+  "017-windup-camp-defense": {
+    "cn_title": "发条露营",
+    "tagline": "背包里拼炮台，摆好骰子，守住八波夜袭！",
+    "genre": "Defense",
+    "level_count": 20
+  },
+  "018-sky-tether-survivors": {
+    "cn_title": "追日滑翔",
+    "tagline": "抓住星锚，松手弹射，冲出泡泡怪的包围圈！",
+    "genre": "Action",
+    "level_count": 20
+  },
+  "019-kite-harbor-clash": {
+    "cn_title": "风筝港",
+    "tagline": "解开风筝线，借风门让鱼群翻倍，攻破红塔！",
+    "genre": "Strategy",
+    "level_count": 20
+  },
+  "020-jelly-jukebox-ricochet": {
+    "cn_title": "果冻唱机",
+    "tagline": "瞄准星钉打出双倍伤害，一串弹珠震碎果冻！",
+    "genre": "Arcade",
+    "level_count": 20
+  }
+}

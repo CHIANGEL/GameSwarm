@@ -1,130 +1,196 @@
 #!/usr/bin/env python3
-"""
-GameSwarm Playtest Portal Generator (`scripts/build_portal_index.py`)
-
-Scans built game folders inside an output directory (e.g. `_site/`) and generates
-a sleek, mobile-friendly, zero-CDN `index.html` arcade dashboard for GitHub Pages.
-"""
+"""Build a self-contained, responsive arcade from staged game folders."""
 
 import argparse
-import datetime
 import html
 import json
-import os
-import sys
+from pathlib import Path
 from typing import Dict, List
 
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-GAMES_DIR = os.path.join(ROOT_DIR, "games")
+if __package__:
+    from .portal_assets import EXTENSIONS, image_size, published_games
+else:
+    from portal_assets import EXTENSIONS, image_size, published_games
+
+SCRIPTS = Path(__file__).resolve().parent
+GAMES_DIR = SCRIPTS.parent / "games"
+
+
+def read_meta(path: Path) -> Dict:
+    if path.is_file() and not path.is_symlink():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    return {}
 
 
 def collect_games(site_dir: str) -> List[Dict]:
-    items: List[Dict] = []
-    if not os.path.isdir(site_dir):
+    catalog = read_meta(SCRIPTS / "portal_catalog.json")
+    site = Path(site_dir)
+    items = []
+    if not site.is_dir():
         return items
-    for name in sorted(os.listdir(site_dir)):
-        sub = os.path.join(site_dir, name)
-        if not os.path.isdir(sub) or not os.path.isfile(os.path.join(sub, "index.html")):
-            continue
-        meta_path = os.path.join(GAMES_DIR, name, "GAME_META.json")
-        meta = {}
-        if os.path.isfile(meta_path):
-            with open(meta_path, "r", encoding="utf-8") as f:
-                meta = json.load(f)
-        items.append(
-            {
-                "slug": name,
-                "title": meta.get("title", name),
-                "status": meta.get("status", "playable"),
-                "verdict": meta.get("verdict", "PENDING"),
-                "created_at": meta.get("created_at", ""),
-            }
-        )
+    for folder in published_games(site):
+        slug = folder.name
+        meta = read_meta(folder / "GAME_META.json") or read_meta(Path(GAMES_DIR) / slug / "GAME_META.json")
+        # Existing releases predate the bilingual fields. New team metadata wins.
+        fallback = catalog.get(slug, {})
+        title = meta.get("title") or slug.replace("-", " ").title()
+        short = fallback.get("display_title")
+        if short and title.startswith(short + " (v"):
+            title = short
+        item = {
+            "slug": slug, "title": title,
+            "cn_title": meta.get("cn_title") or fallback.get("cn_title"),
+            "tagline": meta.get("tagline") or fallback.get("tagline"),
+            "genre": meta.get("genre") or fallback.get("genre") or "Arcade",
+            "level_count": (meta.get("level_count") or meta.get("levels") or meta.get("max_levels")
+                            or fallback.get("level_count")),
+            "score": 0,
+        }
+        for field in ("playtest_score", "internal_playtest_score", "rating", "score"):
+            try:
+                score = float(meta.get(field, 0))
+            except (ValueError, TypeError):
+                continue
+            if 0 < score <= 10:
+                item["score"] = score
+                break
+        for ext in EXTENSIONS:
+            art = folder / ("cover" + ext)
+            size = image_size(art)
+            if size:
+                item.update(cover=art.name, wide=abs(size[0] / size[1] - 16 / 9) < .01)
+                break
+        items.append(item)
     return items
 
 
+# Local vector marks, with a shared symbol for each genre used by the filters and cards.
+ICONS = {
+    "All": '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+    "Puzzle": '<path d="M4 4h5a3 3 0 1 1 6 0h5v5a3 3 0 1 0 0 6v5h-5a3 3 0 1 0-6 0H4v-5a3 3 0 1 1 0-6z"/>',
+    "Action": '<path d="M12 2C14 8 3 9 5 17a8 8 0 0 0 15-5l-2-4c0 3-2 4-3 4 1-5-1-8-3-10Z"/><path d="m12 15-1 4 3-1"/>',
+    "Defense": '<path d="m12 2 8 3v6q0 6-8 11-8-5-8-11V5Z"/><path d="M12 7v9m-3-6h6"/>',
+    "Strategy": '<path d="M5 20h14l-2-4H7Zm2-4 2-7H6V4h3v2h3V4h1v2h3V4h2v5h-3l2 7M9 9h6"/>',
+    "Arcade": '<path d="M4 14h16l2 4v3H2v-3l2-4Z M12 14V8m4 3h2"/><circle cx="12" cy="5" r="3"/>',
+    "gamepad": '<path d="M7 5h10c3 0 4 5 5 12 .3 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.3 1-4-2C3 10 4 5 7 5Z"/><path d="M6 11h4M8 9v4m7-2h.1M18 9h.1"/>',
+    "levels": '<path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
+    "star": '<path fill="currentColor" d="m12 2 3 6.4 7 1-5 5 .9 7-5.9-3.3-6 3.3 1-7-5-5 7-1Z"/>',
+    "play": '<path fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z"/>',
+}
+
+BEE = """<svg class="bee" viewBox="0 0 54 42" aria-hidden="true" fill="currentColor">
+<path fill="#9aaaff" d="M8 12V6h4V3h10v3h4v8h-4v3H12v-5Zm22 0V5h4V2h9v4h3v6h-5v3h-8v-3Z"/>
+<path fill="#e2ecff" d="M12 6h9v3h-6v4h-3ZM34 5h7v3h-5v4h-2Z"/>
+<path fill="#ffc228" d="M13 16h5v-3h24v3h5v4h4v13h-5v4h-5v3H19v-3h-5v-5h-4v-5H3v-3h7v-4h3Z"/>
+<path fill="#ffe564" d="M16 17h4v-2h20v3h6v4H13v-2h3Z"/>
+<path fill="#1a1432" d="M17 13h6v6h-3v14h3v6h-6v-5h-3V19h3Zm13 9h4v6h-4Zm13 0h4v6h-4Zm-8 8h7v3h-7Z"/>
+<path fill="#ff8f51" d="M26 29h6v3h-6Zm19 0h5v3h-5Z"/>
+<path fill="#ffe564" d="M2 15h5v3H2Zm2 18h5v3H4Z"/></svg>"""
+
+
+def icon(name: str) -> str:
+    key = name if name in ICONS else "gamepad"
+    return f'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-{key}"/></svg>'
+
+
+def text(value) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def card(game: Dict, genre_id: int, rank: int) -> str:
+    slug, title = text(game["slug"]), text(game["title"])
+    genre = str(game.get("genre") or "Arcade")
+    score = game.get("score")
+    levels = game.get("level_count")
+    if isinstance(levels, list):
+        levels = len(levels)
+    badges = ""
+    if score:
+        badges += f'<span class="rating" title="Playtest score">{icon("star")}{score:.2f}</span>'
+    if str(levels).isdecimal() and int(levels) > 0:
+        badges += f'<span class="levels">{icon("levels")}{int(levels)} {"level" if int(levels) == 1 else "levels"}</span>'
+    if game.get("cover"):
+        src = f'./{slug}/{text(game["cover"])}'
+        media = f'<img alt="" src="{src}" loading="lazy" decoding="async">'
+        if not game.get("wide"):
+            media = (f'<img class="backdrop" aria-hidden="true" alt="" src="{src}" loading="lazy">'
+                     f'<span class="inset">{media}</span>')
+    else:
+        media = f'<span class="placeholder">{icon(genre)}</span>'
+    cn = f'<span class="cn-title" lang="zh-CN">{text(game["cn_title"])}</span>' if game.get("cn_title") else ""
+    tagline = f'<p class="tagline" lang="zh-CN">{text(game["tagline"])}</p>' if game.get("tagline") else ""
+    return f"""
+    <a class="card g{genre_id}" href="./{slug}/" style="--rank:{rank}">
+      <div class="cover">{media}{badges}</div>
+      <div class="details">
+        <div class="titles"><h2>{title}</h2>{cn}</div>
+        {tagline}
+        <div class="actions">
+          <span class="genre">{icon(genre)}{text(genre)}</span>
+          <span class="play">{icon("play")}Play</span>
+        </div>
+      </div>
+    </a>"""
+
+
 def render_html(games: List[Dict]) -> str:
-    updated = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-    cards = []
-    for g in games:
-        slug = html.escape(g["slug"])
-        title = html.escape(g["title"])
-        status = html.escape(g["status"])
-        verdict = html.escape(g["verdict"])
-        created = html.escape(g["created_at"])
-        cards.append(
-            f"""
-        <a class="card" href="./{slug}/">
-          <div class="card-top">
-            <span class="badge">{status}</span>
-            <span class="verdict">{verdict}</span>
-          </div>
-          <h2>{title}</h2>
-          <p class="meta">{slug}{(' · ' + created) if created else ''}</p>
-          <span class="cta">Play Now →</span>
-        </a>"""
-        )
-
-    body_content = (
-        "\n".join(cards)
-        if cards
-        else '<div class="empty">No built games yet. Dispatch your first prototype from GameSwarm HQ!</div>'
-    )
-
+    genres = list(dict.fromkeys(str(g.get("genre") or "Arcade") for g in games))
+    ranked = sorted(range(len(games)), key=lambda i: -games[i].get("score", 0))
+    ranks = {i: pos for pos, i in enumerate(ranked)}
+    colors = {"Puzzle": "#b199ff", "Action": "#ff8287", "Defense": "#52e3b1",
+              "Strategy": "#76baff", "Arcade": "#ffa95e"}
+    filters, rules, cards = [], [], []
+    for i, genre in enumerate(["All"] + genres):
+        label = "All games" if not i else text(genre)
+        filters.append(f'<label class="chip g{i}"><input type="radio" name="genre" value="{i}"'
+                       f'{" checked" if not i else ""}>{icon(genre)}{label}</label>')
+        if i:
+            rules.append(f'.g{i}{{--tone:{colors.get(genre, "#96dcff")}}}'
+                         f'body:has(.g{i} input:checked) .card:not(.g{i}){{display:none}}')
+    for i, game in enumerate(games):
+        cards.append(card(game, 1 + genres.index(str(game.get("genre") or "Arcade")), ranks[i]))
+    symbols = "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items())
+    style = (SCRIPTS / "portal.css").read_text(encoding="utf-8")
+    count = f'{len(games)} {"games" if len(games) != 1 else "game"}'
+    empty = '<p class="empty">New games are on the way.</p>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GameSwarm Playtest Arcade</title>
-  <style>
-    :root {{ --bg: #0b1120; --card: #162033; --border: #26344d; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }}
-    * {{ box-sizing: border-box; }}
-    body {{ margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px 16px 48px; }}
-    .wrap {{ max-width: 960px; margin: 0 auto; }}
-    header {{ margin-bottom: 24px; }}
-    h1 {{ margin: 0 0 6px; font-size: 1.75rem; }}
-    .sub {{ color: var(--muted); font-size: 0.9rem; margin: 0; }}
-    .grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }}
-    .card {{ display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; transition: transform 0.15s ease, border-color 0.15s ease; }}
-    .card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
-    .card-top {{ display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }}
-    .badge {{ background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 3px 8px; border-radius: 999px; }}
-    .verdict {{ color: var(--muted); }}
-    h2 {{ margin: 0 0 6px; font-size: 1.15rem; }}
-    .meta {{ margin: 0 0 16px; color: var(--muted); font-size: 0.85rem; }}
-    .cta {{ margin-top: auto; color: var(--accent); font-weight: 600; font-size: 0.9rem; }}
-    .empty {{ grid-column: 1 / -1; background: var(--card); border: 1px dashed var(--border); border-radius: 14px; padding: 32px; text-align: center; color: var(--muted); }}
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GameSwarm Arcade</title>
+  <style>{style}
+  {"".join(rules)}</style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>GameSwarm Playtest Arcade</h1>
-      <p class="sub">AI Combinatorial H5 Game Factory · Updated {updated}</p>
-    </header>
-    <main class="grid">
-      {body_content}
-    </main>
-  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">{symbols}</svg>
+  <header><div class="wrap bar">
+    <h1>{BEE}<span>Game<b>Swarm</b></span></h1>
+    <div class="library">{icon("gamepad")}{count}</div>
+    <label class="sort"><input type="checkbox" id="rated">{icon("star")}Top rated</label>
+  </div></header>
+  <main class="wrap">
+    <div class="filters" role="radiogroup" aria-label="Game category">{"".join(filters)}</div>
+    <div class="grid">{"".join(cards) or empty}</div>
+  </main>
 </body>
 </html>
 """
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build GitHub Pages portal index.html")
+    parser = argparse.ArgumentParser(description="Build an offline arcade index.html")
     parser.add_argument("--site-dir", required=True, help="Output directory containing built game folders")
     args = parser.parse_args()
-
-    os.makedirs(args.site_dir, exist_ok=True)
+    site = Path(args.site_dir)
+    site.mkdir(parents=True, exist_ok=True)
     games = collect_games(args.site_dir)
-    out_file = os.path.join(args.site_dir, "index.html")
-    with open(out_file, "w", encoding="utf-8") as f:
-        f.write(render_html(games))
-    print(f"Generated {out_file} with {len(games)} game(s).")
+    (site / "index.html").write_text(render_html(games), encoding="utf-8")
+    print(f"Generated {site / 'index.html'} with {len(games)} game(s).")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
