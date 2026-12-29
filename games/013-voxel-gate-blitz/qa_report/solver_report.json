@@ -1,0 +1,2219 @@
+{
+  "seed": 83984403,
+  "samplesPerLevel": 500,
+  "requiredMarginPct": 12,
+  "steeringFormat": "tick:targetX changes at 15 Hz, starting at tick 0",
+  "totals": {
+    "levels": 40,
+    "optimalWins": 40,
+    "optimalPassed": 40,
+    "minMarginPct": 15.09,
+    "winsByHz": {
+      "30": 40,
+      "60": 40,
+      "120": 40
+    },
+    "minReplayMarginPct": 14.75,
+    "afkLosses": 40,
+    "badPathLosses": 40,
+    "monteCarloRuns": 20000,
+    "errors": 0,
+    "softlocks": 0,
+    "bandsPassed": 4
+  },
+  "bands": [
+    {
+      "name": "Warmup",
+      "from": 1,
+      "to": 2,
+      "runsPerStrategy": 500,
+      "weakWinRatePct": 98.2,
+      "smartWinRatePct": 100,
+      "targetsPct": {
+        "weakMin": 70,
+        "weakMax": 100,
+        "exclusiveMax": false,
+        "smartMin": 100,
+        "smartMax": 100
+      },
+      "passed": true
+    },
+    {
+      "name": "Early Hook",
+      "from": 3,
+      "to": 10,
+      "runsPerStrategy": 2000,
+      "weakWinRatePct": 33.85,
+      "smartWinRatePct": 98.4,
+      "targetsPct": {
+        "weakMin": 25,
+        "weakMax": 55,
+        "exclusiveMax": false,
+        "smartMin": 85,
+        "smartMax": 100
+      },
+      "passed": true
+    },
+    {
+      "name": "Mid Progression",
+      "from": 11,
+      "to": 30,
+      "runsPerStrategy": 5000,
+      "weakWinRatePct": 13.68,
+      "smartWinRatePct": 93.26,
+      "targetsPct": {
+        "weakMin": 10,
+        "weakMax": 35,
+        "exclusiveMax": false,
+        "smartMin": 75,
+        "smartMax": 95
+      },
+      "passed": true
+    },
+    {
+      "name": "Late",
+      "from": 31,
+      "to": 40,
+      "runsPerStrategy": 2500,
+      "weakWinRatePct": 6.84,
+      "smartWinRatePct": 84.92,
+      "targetsPct": {
+        "weakMin": 0,
+        "weakMax": 20,
+        "exclusiveMax": true,
+        "smartMin": 65,
+        "smartMax": 90
+      },
+      "passed": true
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "name": "First Fizz",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "normal",
+      "bossName": "Pop Jr.",
+      "bossVoxels": 128,
+      "optimal": "won",
+      "marginPct": 73.77,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 73.97,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 73.77,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 75.37,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 15,
+      "weaponTier": 2,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 1,
+      "steering": "0:-1.3 44:1.6 58:0.48 67:0 126:0.48 151:-0.48 155:-0.96 157:-0.48 162:0.48 172:1.05 173:1.63 174:2.2 175:2.78 176:3.35 177:2.68 178:2.01 179:1.34 180:0.67 181:0 182:-0.67 183:-1.34 184:-2.01 185:-2.68 186:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 241,
+        "smartWins": 250,
+        "weakWinRatePct": 96.4,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 2,
+      "name": "Cherry Fork",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "normal",
+      "bossName": "Cherry Chomper",
+      "bossVoxels": 128,
+      "optimal": "won",
+      "marginPct": 74.42,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 74.42,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 74.42,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 76.51,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 32,
+      "weaponTier": 2,
+      "gatesFlipped": 0,
+      "barrelsDestroyed": 1,
+      "steering": "0:2.23 42:-2.2 55:0 58:-1.67 118:0 182:0.48 189:0 198:-0.48 200:-1.05 201:-1.63 202:-2.2 203:-2.78 204:-3.35 205:-2.68 206:-2.01 207:-1.34 208:-0.67 209:0 210:0.67 211:1.34 212:2.01 213:2.68 214:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 250,
+        "smartWins": 250,
+        "weakWinRatePct": 100,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 3,
+      "name": "Gold Rush",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "normal",
+      "bossName": "Pith Pilot",
+      "bossVoxels": 128,
+      "optimal": "won",
+      "marginPct": 50.48,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 50.71,
+          "afk": "lost",
+          "badPath": "lost",
+          "gateOnly": "lost",
+          "gunOnly": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 50.48,
+          "afk": "lost",
+          "badPath": "lost",
+          "gateOnly": "lost",
+          "gunOnly": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 52.29,
+          "afk": "lost",
+          "badPath": "lost",
+          "gateOnly": "lost",
+          "gunOnly": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 14,
+      "weaponTier": 2,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 1,
+      "steering": "0:2.1 23:0.96 26:-2 86:2.24 129:0.48 130:-0.48 151:0 154:-0.48 156:0 158:0.48 169:0 174:0.48 178:0 183:-0.96 187:0 189:0.48 191:0.96 196:-0.96 200:-1.44 202:-2.4 204:-2.87 205:-3.35 206:-2.68 207:-2.01 208:-1.34 209:-0.67 210:0 211:0.67 212:1.34 213:2.01 214:2.68 215:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 86,
+        "smartWins": 250,
+        "weakWinRatePct": 34.4,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 4,
+      "name": "Lemon Lock",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "hard",
+      "bossName": "Zest Spinner",
+      "bossVoxels": 128,
+      "optimal": "won",
+      "marginPct": 34.61,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 34.95,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 34.61,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 34.43,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 45,
+      "weaponTier": 2,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.35 32:2.33 63:2.5 79:-1.4 133:-2.24 169:0 212:-0.48 229:0.48 231:1.05 232:1.63 233:2.2 234:2.78 235:3.35 236:2.68 237:2.01 238:1.34 239:0.67 240:0 241:-0.67 242:-1.34 243:-2.01 244:-2.68 245:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 237,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 94.8,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 5,
+      "name": "Rainbow Rush",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "relief",
+      "bossName": "Soda Sentinel",
+      "bossVoxels": 190,
+      "optimal": "won",
+      "marginPct": 83.67,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 83.88,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 83.67,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 83.67,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 47,
+      "weaponTier": 2,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:1.45 9:1.3 11:1.16 13:1.01 15:0.86 16:0.83 43:-1.8 54:-1.77 113:1.9 124:0 184:-0.96 196:0.96 202:2.88 214:-2.4 223:-2.87 224:-3.35 225:-2.68 226:-2.01 227:-1.34 228:-0.67 229:0 230:0.67 231:1.34 232:2.01 233:2.68 234:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 250,
+        "smartWins": 250,
+        "weakWinRatePct": 100,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 6,
+      "name": "Sunset Squeeze",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "normal",
+      "bossName": "Mandarin Max",
+      "bossVoxels": 190,
+      "optimal": "won",
+      "marginPct": 68.12,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 68.42,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 68.12,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 67.97,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 35,
+      "weaponTier": 3,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 1,
+      "steering": "0:2.63 8:2.71 10:2.63 12:2.54 14:2.45 16:2.36 17:2.27 19:2.18 21:2.09 23:2 25:1.92 27:1.83 29:1.74 30:1.65 32:1.56 34:1.47 36:1.38 38:2.3 62:1.21 63:1.17 65:1.13 67:1.05 68:0.92 70:0.83 95:0 133:-0.96 142:0.96 155:2.4 156:-2.4 166:-2.88 168:2.4 178:2.88 179:3.35 180:2.68 181:2.01 182:1.34 183:0.67 184:0 185:-0.67 186:-1.34 187:-2.01 188:-2.68 189:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 138,
+        "smartWins": 250,
+        "weakWinRatePct": 55.2,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 7,
+      "name": "Double Seal",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "normal",
+      "bossName": "Seal Breaker",
+      "bossVoxels": 190,
+      "optimal": "won",
+      "marginPct": 60.92,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 47.67,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 60.92,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 48.8,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 40,
+      "weaponTier": 3,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.2 17:-1.6 24:-1.58 26:-1.51 27:-1.39 29:-1.26 31:-1.14 32:-1.01 34:-0.89 36:-0.82 67:-2.24 100:2.45 113:-0.82 115:-0.84 117:-0.87 118:-0.82 135:0 170:0.96 178:-0.96 191:0.96 196:2.4 202:-2.4 211:-2.88 215:-3.35 216:-2.68 217:-2.01 218:-1.34 219:-0.67 220:0 221:0.67 222:1.34 223:2.01 224:2.68 225:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 117,
+        "smartWins": 250,
+        "weakWinRatePct": 46.8,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 8,
+      "name": "Tangerine Tangle",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "normal",
+      "bossName": "Orange Crush",
+      "bossVoxels": 190,
+      "optimal": "won",
+      "marginPct": 58.53,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 58.53,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 58.53,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 58.88,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 45,
+      "weaponTier": 3,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.67 8:-2.77 10:-2.67 12:-2.58 14:-2.48 16:-2.38 17:-2.29 19:-2.19 21:-2.09 23:-2 25:-1.9 26:-1.8 28:-1.7 30:-1.61 32:-1.51 34:-1.41 36:-2.35 65:-1.04 66:-0.99 67:-0.88 69:-0.82 80:2.4 91:-2.24 148:0.96 188:0.48 190:0 191:-0.48 192:-1.05 193:-1.63 194:-2.2 195:-2.78 196:-3.35 197:-2.68 198:-2.01 199:-1.34 200:-0.67 201:0 202:0.67 203:1.34 204:2.01 205:2.68 206:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 86,
+        "smartWins": 250,
+        "weakWinRatePct": 34.4,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 9,
+      "name": "Can Relay",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "hard",
+      "bossName": "Tin Twister",
+      "bossVoxels": 190,
+      "optimal": "won",
+      "marginPct": 26.93,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 26.93,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 26.93,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 26.74,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 41,
+      "weaponTier": 3,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 3,
+      "steering": "0:2.35 26:-2.52 32:-2.54 34:-2.66 36:-2.71 38:-2.66 39:-2.54 41:-2.42 43:-2.3 45:-2.18 46:-2.07 48:-1.95 50:-1.83 52:-1.71 54:-1.59 55:-1.47 57:-1.36 59:-1.24 61:-1.12 62:-2.4 74:2.24 118:-2.21 119:-2.37 120:-2.52 121:-2.83 122:-3.01 123:-3.17 128:-3.08 129:-2.81 130:-2.64 131:-2.42 132:-2.2 133:-1.98 134:-1.77 135:-1.55 136:-1.33 137:-0.9 138:-0.82 147:-2.24 180:-0.96 183:0.96 199:-0.96 210:0.96 220:-0.96 229:2.4 236:2.88 237:-2.4 242:-2.88 246:-3.35 247:-2.68 248:-2.01 249:-1.34 250:-0.67 251:0 252:0.67 253:1.34 254:2.01 255:2.68 256:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 243,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 97.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 10,
+      "name": "Citrus Citadel",
+      "chapter": 1,
+      "chapterName": "Citrus Skyway",
+      "tag": "boss",
+      "bossName": "Citrus Crusher",
+      "bossVoxels": 190,
+      "optimal": "won",
+      "marginPct": 25.81,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 25.81,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 25.81,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 25.81,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 62,
+      "weaponTier": 3,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:2.68 8:2.78 9:2.68 11:2.57 13:2.46 15:2.35 16:2.24 18:2.14 20:2.03 22:1.92 24:1.81 25:1.71 27:1.6 29:1.49 31:-2.2 56:2.33 89:2.24 118:2.35 120:-1.77 152:-2.24 182:0.96 203:-0.96 214:0.96 224:-0.96 229:-2.4 232:2.4 237:2.88 240:2.4 241:-2.4 245:-2.88 247:-3.35 248:-2.68 249:-2.01 250:-1.34 251:-0.67 252:0 253:0.67 254:1.34 255:2.01 256:2.68 257:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 238,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 95.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 11,
+      "name": "Double Dose",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "normal",
+      "bossName": "Mega Mix",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 57.4,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 57.67,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 57.4,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 57.13,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 57,
+      "weaponTier": 3,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 1,
+      "steering": "0:-2.2 34:-2.3 48:2.38 98:-2.24 134:0.46 152:1.38 160:0.46 161:-0.46 171:-1.38 173:1.38 178:2.3 182:-2.3 188:-2.76 189:-2.3 191:-2.82 192:-3.35 193:-2.68 194:-2.01 195:-1.34 196:-0.67 197:0 198:0.67 199:1.34 200:2.01 201:2.68 202:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 52,
+        "smartWins": 250,
+        "weakWinRatePct": 20.8,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 12,
+      "name": "Swing Shift",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "normal",
+      "bossName": "Swing King",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 60.48,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 60.72,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 60.48,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 60.36,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 66,
+      "weaponTier": 2,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 2,
+      "steering": "0:2 1:2.09 2:2.18 3:2.26 4:2.34 5:2.41 6:2.48 7:2.54 8:2.59 9:2.64 10:2.67 11:2.69 12:2.7 14:2.69 15:2.66 16:2.63 17:2.58 18:2.53 19:2.47 20:2.4 21:2.32 22:2.24 23:2.16 24:2.07 25:1.98 26:1.89 27:1.81 28:1.72 29:1.65 30:1.57 31:1.51 32:1.45 33:1.4 34:1.36 35:1.33 36:2.45 50:-1.85 51:-1.78 52:-1.73 53:-1.69 54:-1.65 55:-1.68 56:-1.67 57:-1.71 58:-1.73 59:-1.85 60:-2.02 61:-2.08 62:-2.27 63:-2.46 64:-2.54 65:-2.55 66:-2.64 67:-2.69 68:-2.78 69:-2.84 70:-2.93 71:-2.97 72:-3.02 73:-3.08 74:-3.11 75:-3.16 77:-3.17 79:-3.13 80:-3.12 81:-3.05 82:-3.02 83:-2.82 84:-2.76 85:-2.5 86:-2.24 87:-2.16 88:-1.89 89:-1.8 90:-1.52 91:-1.43 92:-1.16 93:-0.95 94:-0.82 103:-0.84 104:-2.55 114:0 164:-0.46 165:0.46 172:1.38 179:-1.38 191:1.38 202:-2.3 213:1.38 219:2.04 220:2.69 221:3.35 222:2.68 223:2.01 224:1.34 225:0.67 226:0 227:-0.67 228:-1.34 229:-2.01 230:-2.68 231:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 78,
+        "smartWins": 250,
+        "weakWinRatePct": 31.2,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 13,
+      "name": "Early Bird",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "normal",
+      "bossName": "Brass Beak",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 36.54,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 38.06,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 36.54,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 37.91,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 51,
+      "weaponTier": 3,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 1,
+      "steering": "0:2.5 9:2.59 10:2.5 12:2.41 14:2.32 16:2.23 18:2.14 19:2.05 21:1.96 23:1.87 25:1.78 27:1.69 28:1.6 30:1.51 32:1.41 34:1.32 36:-2.45 53:2.93 54:2.92 56:2.9 57:2.85 58:2.81 59:2.73 60:2.7 61:2.6 62:2.61 63:2.51 64:2.62 65:2.6 66:2.41 67:2.22 68:2.04 69:1.87 70:1.71 71:1.57 72:1.44 73:1.32 74:1.11 75:1.03 76:0.95 77:0.89 78:0.85 79:0.84 80:0.87 82:0.83 84:0.85 86:0.87 89:0.86 90:0.83 102:-2.24 135:-0.46 141:0.46 157:-0.46 162:-1.38 166:1.38 176:-1.38 181:-2.3 187:2.3 197:-2.3 204:-2.82 205:-3.35 206:-2.68 207:-2.01 208:-1.34 209:-0.67 210:0 211:0.67 212:1.34 213:2.01 214:2.68 215:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 12,
+        "smartWins": 250,
+        "weakWinRatePct": 4.8,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 14,
+      "name": "Half and Half",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "hard",
+      "bossName": "Split Sprite",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 28.93,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 29.3,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 28.93,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 28.75,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 135,
+      "weaponTier": 3,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 2,
+      "steering": "0:-1.72 33:2.3 60:1.29 61:1.19 62:1.07 63:0.95 64:0.89 65:0.83 72:0.84 73:0.85 74:0.87 76:0.9 77:0.83 79:0.85 80:0.87 82:0.88 83:0.83 92:0.9 119:-2.45 130:-3.04 131:-3.05 132:-3.04 133:-3.01 134:-2.96 135:-2.89 136:-2.81 137:-2.72 138:-2.62 139:-2.52 140:-2.41 141:-2.3 142:-2.2 143:-2.11 144:-2.02 145:-1.96 146:-1.9 147:-1.87 148:-1.85 150:2.24 181:0.46 184:-0.46 206:0.46 211:-1.38 217:1.38 225:2.3 228:-3.22 236:-2.3 238:2.3 244:2.83 245:3.35 246:2.68 247:2.01 248:1.34 249:0.67 250:0 251:-0.67 252:-1.34 253:-2.01 254:-2.68 255:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 17,
+        "smartWins": 205,
+        "weakWinRatePct": 6.8,
+        "smartWinRatePct": 82,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 15,
+      "name": "Furnace Party",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "relief",
+      "bossName": "Molten Marvin",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 83.31,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 83.31,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 83.31,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 83.06,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 93,
+      "weaponTier": 3,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:-1.9 14:-1.03 15:-1.06 16:-1.1 17:-1.15 18:-1.21 19:-1.28 20:-1.35 21:-1.41 22:-1.49 23:-1.48 24:-1.57 25:-1.55 26:-1.64 27:-1.47 28:-1.3 29:-1.37 30:-1.18 31:-1.24 32:-1.03 33:-1.06 34:-0.84 35:-0.85 36:-0.82 60:-0.83 61:-0.84 62:-0.86 64:-0.91 65:-0.87 66:-0.82 67:-0.9 68:2.15 81:2.55 133:0 165:-0.46 170:-1.38 178:1.38 182:2.3 194:-2.3 201:-2.82 202:-3.35 203:-2.68 204:-2.01 205:-1.34 206:-0.67 207:0 208:0.67 209:1.34 210:2.01 211:2.68 212:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 230,
+        "smartWins": 250,
+        "weakWinRatePct": 92,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 16,
+      "name": "Hammer Time",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "normal",
+      "bossName": "Forge Hammer",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 47.78,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 48.99,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 47.78,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 49.14,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 114,
+      "weaponTier": 3,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.6 8:-2.71 10:-2.6 12:-2.49 14:-2.38 15:-2.28 17:-2.17 19:-2.06 21:-1.95 23:-1.85 24:-1.74 26:-1.63 28:-1.52 30:-1.42 31:-1.31 33:-2.35 46:2.47 47:2.54 48:2.59 49:2.64 50:2.66 51:2.67 53:2.65 54:2.61 55:2.56 56:2.5 57:2.43 58:2.34 59:2.25 60:2.15 61:2.05 62:1.94 63:1.84 64:1.74 65:1.65 66:1.57 67:1.49 68:1.43 69:1.38 70:1.35 71:1.33 73:1.34 74:1.37 75:1.41 76:1.47 77:1.54 78:1.62 79:1.7 80:1.8 81:1.9 82:2 83:2.11 84:2.21 85:2.3 86:2.39 87:2.47 88:2.54 89:2.6 90:2.64 91:2.66 92:2.67 94:0 125:2.45 135:-3.17 138:-3.16 139:-3.14 140:-3.17 142:-3.15 144:-2.94 145:-2.65 146:-2.32 147:-1.99 148:-1.44 149:-1.13 150:-0.82 156:-0.83 157:-0.84 159:-0.87 161:2.24 194:-0.46 215:-1.38 222:0.46 226:1.38 234:-1.38 240:-2.3 245:2.3 254:2.83 255:3.35 256:2.68 257:2.01 258:1.34 259:0.67 260:0 261:-0.67 262:-1.34 263:-2.01 264:-2.68 265:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 83,
+        "smartWins": 250,
+        "weakWinRatePct": 33.2,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 17,
+      "name": "Twin Rivets",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "normal",
+      "bossName": "Rivet Rex",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 51.68,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 51.68,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 51.68,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 51.4,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 63,
+      "weaponTier": 3,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 1,
+      "steering": "0:-2.3 28:2.33 63:-2.24 96:-2.32 97:-2.31 98:-2.29 99:-2.17 100:-2.12 101:-2.05 102:-1.96 103:-1.84 104:-1.71 105:-1.45 106:-1.28 107:-1.09 108:-0.9 109:-0.82 121:-0.83 123:-0.85 124:-0.86 125:-0.88 126:-0.82 127:2.24 159:-0.46 179:-1.38 180:-0.46 181:-1.38 186:0.46 191:1.38 197:-1.38 205:-2.3 207:2.3 217:2.83 218:3.35 219:2.68 220:2.01 221:1.34 222:0.67 223:0 224:-0.67 225:-1.34 226:-2.01 227:-2.68 228:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 243,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 97.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 18,
+      "name": "Skyline Shuffle",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "normal",
+      "bossName": "Highrise Hero",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 42.64,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 42.95,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 42.64,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 42.79,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 100,
+      "weaponTier": 3,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 3,
+      "steering": "0:2.3 17:-1.98 18:-2.08 19:-2.18 20:-2.29 21:-2.39 22:-2.49 23:-2.58 24:-2.67 25:-2.78 26:-2.84 27:-2.96 28:-3.06 29:-3.08 30:-3.17 31:-3.16 32:-3.12 33:-3.07 34:-3.01 35:-2.9 36:-2.82 37:-2.69 38:-2.5 39:-2.4 40:-2.2 41:-2.1 42:-1.92 43:-1.71 44:-1.63 45:-1.44 46:-1.39 47:-1.23 48:-1.2 49:-1.08 50:-0.97 51:-0.99 52:-0.92 53:-0.97 54:-0.92 55:-1 56:-0.97 57:-0.96 58:-1.06 59:-1.04 60:-1.15 61:-1.13 62:-1.11 63:-2.35 82:2.7 83:2.78 84:2.86 86:2.93 88:2.99 90:3.12 91:3.18 96:3.12 98:3.1 100:3.07 102:3.01 103:2.94 105:2.87 107:2.66 108:2.51 109:2.44 110:2.18 112:1.92 114:1.66 115:1.4 117:1.14 119:0.87 121:0.83 125:0 154:2.45 164:-2.35 165:-2.44 166:-2.51 167:-2.56 168:-2.59 169:-2.6 170:-2.59 171:-2.55 172:-2.5 173:-2.43 174:-2.34 175:-2.24 176:-2.12 177:-2 178:-1.88 179:-1.76 180:-1.64 181:-1.53 182:-1.43 183:-1.35 184:-1.28 185:-1.23 186:-1.21 187:-2.24 219:0.46 241:1.38 246:-0.46 248:-1.38 256:1.38 266:-2.3 275:2.3 281:2.83 282:3.35 283:2.68 284:2.01 285:1.34 286:0.67 287:0 288:-0.67 289:-1.34 290:-2.01 291:-2.68 292:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 42,
+        "smartWins": 250,
+        "weakWinRatePct": 16.8,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 19,
+      "name": "Overpressure",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "hard",
+      "bossName": "Pressure Prince",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 15.09,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 15.09,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 15.09,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 14.75,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 117,
+      "weaponTier": 3,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 3,
+      "steering": "0:-2.45 31:-2.4 58:1.92 59:1.86 60:1.82 61:1.79 62:1.78 64:1.8 65:1.84 66:1.89 67:1.96 68:2.04 69:2.12 70:2.22 71:2.31 72:2.41 73:2.5 74:2.59 75:2.67 76:2.74 77:2.8 78:2.84 79:2.87 82:2.84 83:2.8 84:2.74 85:2.68 86:2.6 87:2.51 88:2.41 89:2.32 90:2.22 91:-2.24 119:2.55 137:-2 138:-1.97 139:-1.99 140:-2.08 141:-2.18 142:-2.65 143:-2.83 144:-3 145:-3.03 146:-3.08 147:-3.05 148:-2.98 149:-2.78 150:-2.69 151:-2.61 152:-2.53 153:-2.44 154:-2.36 155:-2.01 156:-1.85 157:-1.67 158:-1.47 159:-2.45 168:2.24 221:-0.46 236:-1.38 242:-0.46 256:0.46 261:-1.38 268:1.38 277:-1.38 281:-2.3 285:2.3 294:-2.3 299:-2.82 300:-3.35 301:-2.68 302:-2.01 303:-1.34 304:-0.67 305:0 306:0.67 307:1.34 308:2.01 309:2.68 310:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 246,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 98.4,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 20,
+      "name": "Iron Works",
+      "chapter": 2,
+      "chapterName": "Sunset Foundry",
+      "tag": "boss",
+      "bossName": "Foundry Enforcer",
+      "bossVoxels": 250,
+      "optimal": "won",
+      "marginPct": 34.83,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 34.16,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 34.83,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 33.66,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 156,
+      "weaponTier": 3,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 3,
+      "steering": "0:2.35 1:2.45 2:2.55 3:2.65 4:2.74 5:2.82 6:2.88 7:2.94 8:2.97 9:3.08 10:3.05 11:3.04 12:2.93 13:2.88 14:2.74 15:2.67 16:2.5 17:2.32 18:2.23 19:2.04 20:1.93 21:1.74 22:1.64 23:1.47 24:1.29 25:1.22 26:1.07 27:1.03 28:0.91 29:0.83 32:-2.45 62:1.58 63:1.61 65:1.64 67:1.67 68:1.7 70:1.75 72:1.65 73:1.45 74:1.35 75:1.25 76:1.15 77:1.05 78:0.95 79:0.83 95:2.4 107:2.24 154:-2.55 168:1.19 169:1.35 170:1.51 171:1.71 172:2 173:2.47 174:2.77 175:3.04 176:3.16 177:3.15 178:3.08 179:2.94 180:2.55 181:2.25 182:1.92 183:1.59 184:1.24 185:0.89 186:0.83 192:-2.24 223:-0.46 225:0.46 246:-0.46 252:1.38 259:-1.38 268:-2.3 270:3.22 279:2.3 281:-2.3 286:-2.82 287:-3.35 288:-2.68 289:-2.01 290:-1.34 291:-0.67 292:0 293:0.67 294:1.34 295:2.01 296:2.68 297:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 1,
+        "smartWins": 212,
+        "weakWinRatePct": 0.4,
+        "smartWinRatePct": 84.8,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 21,
+      "name": "Prism Punch",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "normal",
+      "bossName": "Prism Puncher",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 39.61,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 38.55,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 39.61,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 38.16,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 60,
+      "weaponTier": 4,
+      "gatesFlipped": 0,
+      "barrelsDestroyed": 1,
+      "steering": "0:2.5 8:2.59 10:2.5 12:2.41 14:2.32 15:2.23 17:2.14 19:2.05 21:1.96 23:1.87 24:1.78 26:1.69 28:1.6 29:1.51 31:1.42 33:-2.4 48:2.24 96:0.86 97:0.83 101:0.84 102:0.85 104:0.86 105:0.85 106:0.83 107:0.93 108:0.91 109:0.88 110:0.85 111:0.83 113:0.91 114:0.88 115:0.85 116:0.83 127:0 161:-0.47 164:-0.94 169:0.94 181:-0.94 189:0.94 190:1.41 196:-1.41 204:1.41 212:-1.41 214:-2.35 217:-2.82 219:2.82 229:-2.82 236:-3.35 237:-2.68 238:-2.01 239:-1.34 240:-0.67 241:0 242:0.67 243:1.34 244:2.01 245:2.68 246:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 250,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 22,
+      "name": "Circuit Fork",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "normal",
+      "bossName": "Copper Coil",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 40.28,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 40,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 40.28,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 40.28,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 90,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:2.3 28:1.03 29:1.1 30:1.19 31:1.29 32:1.4 33:1.52 34:1.53 35:1.65 36:1.63 37:1.62 38:1.59 39:1.55 40:1.61 41:1.53 42:1.43 43:1.3 44:1.16 45:0.99 46:0.83 60:0.84 61:0.85 62:0.86 63:0.85 64:0.83 65:-2.4 75:2.55 86:2.77 87:2.88 88:2.69 89:2.51 91:2.28 92:2.02 93:1.75 94:1.49 95:1.22 97:0.96 98:0.83 131:-2.24 163:0.47 167:0.94 176:0.47 185:0.94 194:-0.47 195:-0.94 202:0.94 204:1.41 210:-1.41 215:2.35 217:2.82 222:-2.82 231:-3.35 232:-2.68 233:-2.01 234:-1.34 235:-0.67 236:0 237:0.67 238:1.34 239:2.01 240:2.68 241:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 243,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 97.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 23,
+      "name": "Flux Ladder",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "normal",
+      "bossName": "Flux Capacitor",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 31.94,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 31.67,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 31.94,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 31.67,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 90,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:2.5 19:-2.33 64:1.88 65:1.93 66:1.99 67:2.07 68:2.16 69:2.26 70:2.37 71:2.49 72:2.6 73:2.84 74:2.94 75:3.11 76:3.15 77:3.18 78:3.14 79:3.17 80:3.1 81:3.09 82:3.01 83:2.84 84:2.77 85:2.57 86:2.47 87:2.25 88:2.01 89:1.9 90:1.66 91:1.55 92:1.32 93:1.1 94:1.02 95:0.84 96:0.83 99:-2.45 131:-2.11 132:-1.97 133:-1.84 134:-1.73 135:-1.63 136:-1.56 137:-1.52 138:-1.5 139:-1.51 140:-1.55 141:-1.61 142:-1.7 143:-1.81 144:-1.93 145:-2.07 146:-2.21 147:-2.36 148:-2.5 149:-2.63 150:-2.75 151:-2.85 152:-2.92 153:-2.97 154:-3 155:-2.99 156:-2.96 157:-2.91 158:-2.82 159:-2.72 160:-2.6 161:-2.46 162:-2.32 163:2.24 195:0.47 199:-0.47 201:-0.94 207:-0.47 211:0.94 218:-0.94 227:0.94 233:-1.41 240:1.41 247:-1.41 249:-2.35 251:-2.82 254:2.82 263:-2.82 269:-3.35 270:-2.68 271:-2.01 272:-1.34 273:-0.67 274:0 275:0.67 276:1.34 277:2.01 278:2.68 279:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 223,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 89.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 24,
+      "name": "Beam Splitter",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "hard",
+      "bossName": "Beam Bandit",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 19.33,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 19.33,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 19.33,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 19.18,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 120,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.5 1:-2.37 2:-2.25 3:-2.14 4:-2.04 5:-1.96 6:-1.9 7:-1.86 8:-1.85 9:-1.79 10:-1.75 11:-1.81 12:-1.82 13:-1.91 14:-1.95 15:-2.07 16:-2.13 17:-2.18 18:-2.3 19:-2.34 20:-2.43 21:-2.44 22:-2.5 23:-2.46 24:-2.39 25:-2.38 26:-2.27 27:-2.21 28:-2.05 29:-1.87 30:-1.76 31:-1.56 32:2.5 57:-2.33 95:2.24 123:-2.5 134:3.02 135:2.94 136:2.87 137:2.9 138:2.77 139:2.88 140:2.92 141:2.74 142:2.46 143:2.18 144:1.92 145:1.93 146:1.73 147:1.55 148:1.4 149:1.27 150:1.15 151:1.28 152:1.18 153:1.09 154:0.98 155:-2.24 183:-0.47 188:0.47 189:0.94 197:0.47 198:-0.94 206:0.94 215:-0.94 222:0.94 224:1.41 229:-1.41 236:1.41 237:2.35 240:2.82 243:-2.82 253:2.82 259:3.35 260:2.68 261:2.01 262:1.34 263:0.67 264:0 265:-0.67 266:-1.34 267:-2.01 268:-2.68 269:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 198,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 79.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 25,
+      "name": "Spectrum Sprint",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "relief",
+      "bossName": "Sparkler",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 71.8,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 72.27,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 71.8,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 70.48,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 108,
+      "weaponTier": 4,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 2,
+      "steering": "0:1.9 14:-1.7 22:-1.87 23:-2.1 25:-2.03 26:-1.86 27:-1.69 28:-1.51 30:-1.34 31:-1.17 32:-1 33:-0.83 34:-0.82 65:-2 72:-2.85 73:-2.81 74:-2.76 75:-2.7 76:-2.62 77:-2.54 78:-2.25 79:-1.92 80:-1.58 81:-1.12 82:-0.82 91:-0.83 92:-0.84 94:-0.82 95:-0.89 96:-0.88 97:-0.89 98:-0.85 99:-0.82 101:-0.93 102:-0.9 103:-0.87 104:-0.85 105:-0.84 106:-0.82 107:-0.88 108:-0.86 109:-0.84 110:-0.83 111:-0.82 125:0 183:-0.47 184:-0.94 191:0.94 204:-0.94 205:-1.41 212:1.41 216:1.88 218:2.35 219:2.82 221:-2.82 230:-3.35 231:-2.68 232:-2.01 233:-1.34 234:-0.67 235:0 236:0.67 237:1.34 238:2.01 239:2.68 240:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 169,
+        "smartWins": 250,
+        "weakWinRatePct": 67.6,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 26,
+      "name": "Polarity Shift",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "normal",
+      "bossName": "Magnetron",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 34.72,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 35,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 34.72,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 34.58,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 87,
+      "weaponTier": 4,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.3 1:-2.18 2:-2.06 3:-1.95 4:-1.86 5:-1.78 6:-1.71 7:-1.67 8:-1.65 9:-1.58 10:-1.53 11:-1.58 12:-1.57 13:-1.66 14:-1.69 15:-1.8 16:-1.84 17:-1.89 18:-2.01 19:-2.05 20:-2.16 21:-2.18 22:-2.26 23:-2.25 24:-2.21 25:-2.23 26:-2.15 27:-2.13 28:-2 29:-1.94 30:-1.78 31:-1.6 32:-1.49 33:2.4 61:-2.07 62:-2 63:-1.89 64:-1.8 65:-1.68 66:-1.59 67:-1.5 68:-1.39 69:-1.36 70:-1.39 71:-1.18 72:-1.03 73:-0.9 74:-0.83 75:-0.84 76:-0.87 77:-0.82 79:-0.85 80:-0.86 81:-0.89 82:-0.92 83:-0.82 84:-0.83 85:-0.85 86:-0.84 87:-0.86 88:-0.84 89:-0.82 99:-2.24 129:-2.5 140:3.18 148:3.07 149:2.93 151:2.79 152:2.61 153:2.44 154:2.26 155:2.05 157:1.84 158:1.63 159:1.43 160:1.22 161:1.01 162:2.24 195:0.47 196:-0.47 201:-0.94 210:-0.47 216:0.94 222:-0.94 226:-1.41 227:-0.94 232:0.94 233:1.41 238:-1.41 247:1.41 251:2.82 252:-2.82 261:2.82 269:3.35 270:2.68 271:2.01 272:1.34 273:0.67 274:0 275:-0.67 276:-1.34 277:-2.01 278:-2.68 279:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 245,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 98,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 27,
+      "name": "Flash Furnace",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "normal",
+      "bossName": "Sunspot",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 32.4,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 33.02,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 32.4,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 32.4,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 117,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 3,
+      "steering": "0:-2.45 24:1.82 25:1.79 26:1.78 28:1.8 29:1.84 30:1.9 31:1.97 32:2.05 33:2.14 34:2.24 35:2.33 36:2.43 37:2.53 38:2.62 39:2.69 40:2.76 41:2.81 42:2.85 43:2.87 45:2.86 46:2.83 47:2.78 48:2.71 49:2.64 50:2.55 51:2.46 52:2.36 53:2.26 54:2.16 55:2.07 56:1.99 57:1.92 58:1.86 59:1.81 60:1.79 61:1.78 63:1.81 64:2.24 93:2.4 102:-2.4 108:-2.25 109:-2.38 110:-2.51 111:-2.63 112:-2.98 113:-3.17 118:-3.16 119:-3.12 120:-3.05 121:-2.98 122:-2.74 123:-2.38 124:-2.01 125:-1.63 126:-1.25 127:-0.87 128:-0.82 134:-0.83 135:-0.85 136:-0.86 138:-0.85 139:-0.82 141:-0.95 142:-0.92 143:-0.89 144:-0.88 145:-0.85 146:-0.82 147:-0.89 148:-0.86 149:-0.84 150:-0.82 155:-2.24 186:0.47 190:0.94 197:0.47 205:0.94 218:-0.94 226:0.94 229:1.41 234:-1.41 239:2.82 247:-2.82 255:-3.35 256:-2.68 257:-2.01 258:-1.34 259:-0.67 260:0 261:0.67 262:1.34 263:2.01 264:2.68 265:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 226,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 90.4,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 28,
+      "name": "Cascade",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "normal",
+      "bossName": "Chain Charger",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 28.49,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 28.49,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 28.49,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 28.34,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 120,
+      "weaponTier": 4,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.5 9:-2.58 11:-2.5 12:-2.42 14:-2.34 16:-2.25 18:-2.17 19:-2.09 21:-2.01 23:-1.92 25:-1.84 26:-1.76 28:-1.68 30:-1.6 31:-1.51 33:2.45 60:1.77 61:1.85 62:1.92 63:2.04 64:2.13 65:2.26 66:2.36 67:2.45 68:2.57 69:2.63 70:2.62 71:2.63 72:2.61 73:2.55 74:2.46 75:2.27 76:2.14 77:1.98 78:1.81 79:1.62 80:1.43 81:1.14 82:0.94 83:0.83 91:0.84 92:0.85 93:0.88 94:0.83 95:0.85 96:0.89 97:0 128:-2.5 141:-3.14 142:-3.1 143:-3.02 144:-2.86 145:-2.52 146:-2.19 147:-1.86 148:-1.53 149:-1.4 150:-1.08 151:-0.82 155:-0.83 156:-0.85 157:-0.87 159:-0.85 160:-0.82 161:-0.96 162:-0.93 163:2.24 192:0.47 197:-0.47 199:-0.94 207:-0.47 208:0.94 215:-0.94 224:0.94 228:1.41 230:0.94 231:-1.41 238:1.41 244:-1.41 247:-2.35 248:-2.82 251:2.82 260:-2.82 267:-3.35 268:-2.68 269:-2.01 270:-1.34 271:-0.67 272:0 273:0.67 274:1.34 275:2.01 276:2.68 277:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 227,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 90.8,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 29,
+      "name": "Critical Mass",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "hard",
+      "bossName": "Meltdown",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 27.91,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 27.91,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 27.91,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 28.05,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 102,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 3,
+      "steering": "0:-2.5 23:1.85 25:1.88 26:1.93 27:2 28:2.09 29:2.2 30:2.32 31:2.46 32:2.63 33:2.8 34:3.02 35:3.17 36:3.18 40:3.1 41:3.02 42:2.92 43:2.8 44:2.65 45:2.45 46:2.28 47:2.1 48:1.93 49:1.76 50:1.6 51:1.4 52:1.27 53:1.17 54:1.08 55:1.02 56:0.99 57:0.94 58:0.95 59:0.99 60:1.05 61:1.12 62:2.45 77:-2.68 78:-2.82 79:-2.94 80:-3.04 81:-3.1 82:-3.12 84:-3.07 85:-3 86:-2.89 87:-2.76 88:-2.61 89:-2.45 90:-2.28 91:-2.12 92:-1.96 93:-1.82 94:-1.7 95:-1.61 96:-1.55 97:-1.53 98:-1.54 99:-1.58 100:-1.66 101:-1.76 102:-1.89 103:-2.04 104:-2.2 105:-2.37 106:-2.54 107:-2.69 108:-2.83 109:-2.95 110:-3.04 111:-3.1 112:-3.12 113:-3.11 114:-3.07 115:-2.99 116:-2.88 117:-2.75 118:-2.6 119:-2.44 120:-2.27 121:-2.11 122:-1.95 123:2.24 153:-2.5 173:2.63 174:2.78 175:2.9 176:3.16 178:3.13 179:3.12 180:2.89 181:2.62 182:2.32 183:2.17 184:1.86 185:1.55 186:1.26 187:0.99 188:0.83 189:-2.24 219:-0.47 223:0.47 225:0.94 233:0.47 235:-0.94 241:0.94 248:-0.94 254:0.94 257:1.41 261:-1.41 268:1.41 275:2.82 277:-2.35 280:-2.82 286:2.82 294:3.35 295:2.68 296:2.01 297:1.34 298:0.67 299:0 300:-0.67 301:-1.34 302:-2.01 303:-2.68 304:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 205,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 82,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 30,
+      "name": "Reactor Core",
+      "chapter": 3,
+      "chapterName": "Tangerine Reactor",
+      "tag": "boss",
+      "bossName": "Reactor Goliath",
+      "bossVoxels": 320,
+      "optimal": "won",
+      "marginPct": 19.65,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 16.83,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 19.65,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 24.65,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 190,
+      "weaponTier": 4,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 4,
+      "steering": "0:2.4 1:2.53 2:2.65 3:2.76 4:2.86 5:2.94 6:3 7:3.04 8:3.05 9:3.15 10:3.11 11:2.94 12:2.75 13:2.65 14:2.43 15:2.31 16:2.07 17:1.83 18:1.71 19:1.49 20:1.39 21:1.2 22:1.14 23:1 24:0.88 25:0.89 26:0.84 27:0.9 28:0.87 29:0.86 30:0.97 31:0.99 32:-2.45 50:-2.65 53:-2.6 55:-2.55 56:-2.5 58:-2.41 60:-2.29 62:-2.04 63:-1.91 64:-1.66 65:-1.53 66:-1.4 67:-1.28 68:-1.15 69:-1.02 70:-0.82 94:2.4 106:2.24 151:-2.55 172:1.77 173:2.05 174:2.84 175:2.95 176:3.18 178:3.16 179:2.93 180:2.62 181:2.28 182:2.19 183:1.75 184:1.29 185:0.83 186:2.55 194:-2.24 246:0.94 258:0.47 268:0.94 281:0.47 287:0.94 290:-1.41 297:2.82 305:-1.41 310:-2.35 312:2.82 320:-0.94 323:-1.54 324:-2.14 325:-2.75 326:-3.35 327:-2.68 328:-2.01 329:-1.34 330:-0.67 331:0 332:0.67 333:1.34 334:2.01 335:2.68 336:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 190,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 76,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 31,
+      "name": "Violet Vault",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "normal",
+      "bossName": "Crown Guard",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 27.75,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 26.82,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 27.75,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 27.75,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 135,
+      "weaponTier": 4,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.35 1:-2.22 2:-2.1 3:-1.98 4:-1.88 5:-1.8 6:-1.74 7:-1.71 8:-1.7 9:-1.65 10:-1.69 11:-1.68 12:-1.7 13:-1.8 14:-1.85 15:-1.97 16:-2.03 17:-2.16 18:-2.21 19:-2.25 20:-2.34 22:-2.39 23:-2.35 25:-2.26 26:-2.13 27:-2.06 28:-1.9 29:-1.79 30:-1.6 31:-1.4 32:-1.27 33:2.45 62:1.8 63:1.88 64:1.9 65:1.92 66:1.88 67:1.81 68:1.74 69:1.61 70:1.35 71:0.99 72:0.83 83:0.9 85:0.89 86:0.86 88:0.84 89:0.98 90:0.94 91:0.9 92:0.86 93:0.84 94:0.83 97:2.24 128:-2.45 139:1.95 140:2.02 141:2.14 142:2.35 143:2.6 145:2.86 146:3 147:2.86 148:2.68 149:2.46 151:2.21 152:1.96 153:1.7 154:1.45 155:1.2 156:0.94 158:0.83 163:-2.24 195:0 199:0.42 202:0.84 207:0.42 208:0.84 209:0.42 210:0 212:0.42 213:0 214:0.84 220:0 227:1.26 228:0.84 229:1.26 232:0 235:-0.84 238:-1.26 241:1.68 247:1.26 249:-1.26 254:2.52 260:-2.52 264:-2.94 267:-3.35 268:-2.68 269:-2.01 270:-1.34 271:-0.67 272:0 273:0.67 274:1.34 275:2.01 276:2.68 277:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 221,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 88.4,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 32,
+      "name": "Cross Current",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "normal",
+      "bossName": "Current King",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 19.64,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 19.64,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 19.64,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 19.51,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 78,
+      "weaponTier": 4,
+      "gatesFlipped": 1,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.5 28:2.14 29:2.27 30:2.39 31:2.52 32:2.64 33:2.74 34:2.82 35:2.88 36:2.92 38:2.91 39:2.86 40:2.79 41:2.7 42:2.59 43:2.47 44:2.35 45:2.22 46:2.1 47:1.99 48:1.89 49:1.81 50:1.76 51:1.73 53:1.75 54:1.81 55:1.88 56:1.98 57:2.09 58:2.21 59:2.34 60:2.46 61:2.58 62:-2.25 75:-3.15 76:-3.17 78:-3.12 79:-3.05 80:-2.95 81:-2.83 82:-2.69 83:-2.44 84:-2.11 85:-1.78 86:-1.65 87:-1.36 88:-1.09 89:-0.86 90:-0.82 92:-0.87 93:-0.88 94:-0.9 95:-0.89 96:-0.86 98:-0.82 99:-0.96 100:-0.92 101:-0.87 102:-0.86 103:-0.83 104:-0.82 119:-0.85 120:-0.87 122:-0.88 123:-0.86 124:-0.82 125:-2.24 155:2.24 183:0 205:-0.84 210:0.84 212:1.26 217:-1.68 223:-1.26 225:1.26 233:-1.26 234:-1.68 241:1.26 242:1.68 248:2.52 249:-2.52 257:2.94 264:-2.52 268:-2.93 269:-3.35 270:-2.68 271:-2.01 272:-1.34 273:-0.67 274:0 275:0.67 276:1.34 277:2.01 278:2.68 279:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 234,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 93.6,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 33,
+      "name": "Royal Mint",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "normal",
+      "bossName": "Coin Collector",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 23.07,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 23.36,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 23.07,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 22.93,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 117,
+      "weaponTier": 4,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 3,
+      "steering": "0:2.35 1:2.48 2:2.61 3:2.73 4:2.83 5:2.91 6:2.96 7:2.99 8:3 9:3.04 10:2.99 11:2.85 12:2.68 13:2.57 14:2.38 15:2.24 16:2.04 17:1.84 18:1.73 19:1.55 20:1.47 21:1.34 22:1.31 23:1.23 24:1.18 25:1.23 27:1.32 28:1.37 29:1.42 30:1.56 31:1.62 32:-2.5 56:-2.23 57:-2.07 58:-1.93 59:-1.8 60:-1.7 61:-1.63 62:-1.6 63:-1.61 64:-1.65 65:-1.73 66:-1.83 67:-1.96 68:-2.11 69:-2.28 70:-2.44 71:-2.6 72:-2.74 73:-2.86 74:-2.96 75:-3.02 76:-3.05 77:-3.04 78:-2.99 79:-2.91 80:-2.8 81:-2.67 82:-2.51 83:-2.35 84:-2.19 85:-2.03 86:-1.89 87:-1.77 88:-1.68 89:-1.62 90:-1.6 91:-1.62 92:-1.67 93:-1.75 94:2.45 109:2.24 154:-2.5 166:1.42 167:1.48 168:1.51 169:1.64 170:1.7 171:1.63 172:1.39 173:1.08 174:0.83 184:0.88 185:0.9 186:-2.24 216:0 229:0.84 235:0 242:-0.84 247:1.26 251:1.68 254:-1.26 261:1.26 268:-1.26 271:-1.68 274:1.68 276:2.52 282:-2.52 290:2.52 294:2.94 296:3.35 297:2.68 298:2.01 299:1.34 300:0.67 301:0 302:-0.67 303:-1.34 304:-2.01 305:-2.68 306:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 199,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 79.6,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 34,
+      "name": "Violet Vise",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "hard",
+      "bossName": "Half Crown",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 20.84,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 20.84,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 20.84,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 20.55,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 103,
+      "weaponTier": 4,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 3,
+      "steering": "0:2.5 23:-3.04 24:-2.95 25:-2.83 26:-2.69 27:-2.55 28:-2.4 29:-2.25 30:-2.12 31:-2.02 32:-1.97 33:-1.96 34:-1.92 35:-1.86 36:-1.87 37:-1.91 38:-1.97 39:-2.06 40:-2.12 41:-2.23 42:-2.34 43:-2.44 44:-2.53 45:-2.59 47:-2.6 48:-2.57 49:-2.51 50:-2.41 51:-2.25 52:-2.1 53:-1.93 54:-1.74 55:-1.56 56:-1.37 57:-1.16 58:-1 59:-0.87 60:-0.82 61:-2.45 76:-1.85 77:-1.71 78:-1.56 79:-1.4 80:-1.25 81:-1.09 82:-0.95 83:-0.84 84:-0.82 87:-0.84 88:-0.85 89:-0.89 90:-0.93 91:-0.82 92:-0.86 93:-0.88 94:-0.89 95:-0.91 96:-0.82 97:-0.84 98:-0.83 99:-0.82 114:-0.85 115:-0.88 116:-0.89 117:-0.82 118:-0.85 119:-0.86 120:-0.89 121:-0.88 122:-2.24 151:2.55 167:-2.63 168:-2.8 169:-2.95 170:-3.06 171:-3.13 172:-3.15 173:-3.12 174:-3.05 175:-2.93 176:-2.78 177:-2.6 178:-2.41 179:-2.21 180:-2.03 181:-1.86 182:-1.72 183:2.24 211:0 231:-0.84 235:0 237:0.84 239:1.26 243:-1.26 244:-1.68 250:-1.26 251:-1.68 253:1.26 262:-1.26 265:-1.68 269:1.26 271:2.1 272:1.68 274:2.1 275:2.52 276:-2.52 282:-2.94 284:2.52 290:2.94 291:3.35 292:2.68 293:2.01 294:1.34 295:0.67 296:0 297:-0.67 298:-1.34 299:-2.01 300:-2.68 301:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 190,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 76,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 35,
+      "name": "Berry Bonanza",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "relief",
+      "bossName": "Berry Burst",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 74.88,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 73.49,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 74.88,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 75,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 84,
+      "weaponTier": 4,
+      "gatesFlipped": 0,
+      "barrelsDestroyed": 2,
+      "steering": "0:-2.5 9:-2.65 10:-2.5 12:-2.35 14:-2.19 16:-2.04 17:-1.88 19:-1.73 21:-1.57 23:-1.42 24:-1.26 26:-1.11 28:-0.95 30:-0.82 33:-2.05 47:2.15 60:0 72:2.88 73:2.83 74:2.76 75:2.67 76:2.57 77:2.45 78:2.32 79:2.19 80:2.06 81:1.94 82:1.84 83:1.74 84:1.67 85:1.63 86:1.6 88:1.41 89:1.25 90:1.1 91:0.97 92:0.86 93:0.83 94:0.95 95:0.92 96:0.89 97:0.88 98:0.85 99:0.83 100:0.89 101:0.85 102:0.83 119:0.84 120:0.86 122:0.85 123:0.83 124:0.94 125:0.92 126:0.89 128:0.85 129:0.83 131:0.9 132:0 164:2.24 197:0 198:-0.42 200:-0.84 214:-0.42 221:0 222:-0.42 223:-0.84 228:-0.42 229:0.84 233:1.26 235:-1.68 236:-3.36 242:-3.35 243:-2.68 244:-2.01 245:-1.34 246:-0.67 247:0 248:0.67 249:1.34 250:2.01 251:2.68 252:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 171,
+        "smartWins": 250,
+        "weakWinRatePct": 68.4,
+        "smartWinRatePct": 100,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 36,
+      "name": "Cobalt Climb",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "normal",
+      "bossName": "Cobalt Knight",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 16.34,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 16.34,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 16.34,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 16.34,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 130,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:2.65 9:2.74 11:2.65 12:2.56 14:2.48 16:2.39 17:2.3 19:2.21 21:2.13 23:2.04 24:1.95 26:1.86 28:1.78 29:1.69 31:1.6 32:-2.5 60:2.15 61:2.21 62:2.26 64:2.25 65:2.21 66:2.12 67:2.16 68:2.02 69:1.83 70:1.55 71:1.28 72:1.02 73:0.83 78:0.85 81:0.84 82:0.98 83:0.99 84:1.01 85:1.02 87:0.99 88:0.94 89:1 90:0.89 91:0.83 95:2.5 106:2.72 107:2.86 108:2.99 109:3.08 110:3.15 111:3.17 112:3.16 113:3.12 114:3.04 115:2.93 116:2.8 117:2.46 118:2.3 119:1.92 120:1.55 121:1.2 122:0.88 123:0.83 126:0.86 127:0.87 128:0.88 129:0.86 130:0.83 132:0.98 133:0.93 134:0.89 135:0.85 136:0.84 137:0.83 152:0.86 153:0.88 155:0.89 156:0.86 158:-2.24 188:2.24 216:0 235:-0.84 242:0 243:0.84 244:1.26 250:-1.26 253:-1.68 257:-1.26 258:0.84 261:1.26 264:1.68 265:-1.68 273:1.26 275:1.68 279:-2.52 286:2.52 292:2.94 294:-2.94 300:-3.35 301:-2.68 302:-2.01 303:-1.34 304:-0.67 305:0 306:0.67 307:1.34 308:2.01 309:2.68 310:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 216,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 86.4,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 37,
+      "name": "Counterspin",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "normal",
+      "bossName": "Reverse Regent",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 18.7,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 20.47,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 18.7,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 22.23,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 101,
+      "weaponTier": 4,
+      "gatesFlipped": 3,
+      "barrelsDestroyed": 3,
+      "steering": "0:-2.5 1:-2.36 2:-2.23 3:-2.11 4:-2.01 5:-1.93 6:-1.88 7:-1.85 8:-1.86 9:-1.81 10:-1.87 11:-1.88 12:-1.91 13:-2.04 14:-2.09 15:-2.23 16:-2.29 17:-2.34 18:-2.46 19:-2.48 20:-2.55 21:-2.52 22:-2.53 23:-2.45 24:-2.33 25:-2.26 26:-2.09 27:-1.98 28:-1.78 29:-1.56 30:-1.42 31:-1.21 32:2.55 50:-2.01 51:-1.93 52:-1.8 53:-1.69 54:-1.57 55:-1.42 56:-1.31 57:-1.19 58:-1.12 59:-1.11 60:-1.07 61:-1.14 62:-0.97 63:-0.93 65:-0.95 66:-0.89 67:-0.94 68:-0.99 69:-1.04 70:-1.07 71:-1.08 72:-1.07 73:-0.92 74:-0.84 75:-0.82 88:-0.83 89:-0.82 90:-0.84 91:-0.85 92:2.24 123:-2.55 142:-3.17 144:-3.11 145:-3 146:-2.96 147:-2.77 148:-2.52 149:-2.24 150:-1.95 151:-1.65 152:-1.49 153:-1.21 154:-0.94 155:-0.82 156:2.45 166:-1.4 174:-1.58 175:-1.8 176:-1.92 177:-1.71 178:-1.42 180:-1.13 181:-0.84 182:-0.82 214:-2.24 244:0 259:0.84 265:0 270:0.84 274:0 275:-1.26 281:1.26 282:1.68 289:1.26 290:-1.26 298:1.26 300:1.68 304:2.52 305:-2.1 310:-2.52 312:2.52 320:-2.52 325:-2.93 326:-3.35 327:-2.68 328:-2.01 329:-1.34 330:-0.67 331:0 332:0.67 333:1.34 334:2.01 335:2.68 336:3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 210,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 84,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 38,
+      "name": "Gilded Trap",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "normal",
+      "bossName": "Golden Gambit",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 24.4,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 24.1,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 24.4,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 24.25,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 180,
+      "weaponTier": 4,
+      "gatesFlipped": 2,
+      "barrelsDestroyed": 2,
+      "steering": "0:2.5 26:-2.33 62:2.24 91:-2.5 100:1.79 101:1.87 102:1.98 103:2.22 104:2.37 105:2.69 106:3.01 107:3.18 108:3.13 109:3.1 110:3.05 111:3.08 112:2.94 113:2.76 114:2.51 115:2.23 116:1.94 117:1.79 118:1.47 119:1.15 120:0.84 121:0.83 124:-2.24 154:-1.69 155:-1.67 156:-1.66 157:-1.68 158:-1.56 159:-1.47 160:-1.31 161:-1.47 162:-1.33 163:-1.18 164:-1 165:-0.85 166:-0.84 167:-0.83 168:-0.82 180:-0.83 181:-0.82 183:-0.93 185:2.24 215:0 221:-0.42 223:-0.84 228:0 235:-0.84 241:0 248:-0.84 250:-1.26 253:1.26 260:-1.68 267:-1.26 268:0.84 269:1.26 274:-1.26 275:-2.52 279:-2.94 281:2.1 285:2.52 289:2.94 290:3.35 291:2.68 292:2.01 293:1.34 294:0.67 295:0 296:-0.67 297:-1.34 298:-2.01 299:-2.68 300:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 218,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 87.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 39,
+      "name": "Eclipse Engine",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "hard",
+      "bossName": "Eclipse Emperor",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 21.39,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 21.66,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 21.39,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 21.25,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 148,
+      "weaponTier": 4,
+      "gatesFlipped": 4,
+      "barrelsDestroyed": 3,
+      "steering": "0:-2.55 1:-2.4 2:-2.26 3:-2.13 4:-2.03 5:-1.95 6:-1.91 7:-1.9 8:-1.93 9:-1.92 10:-2.01 11:-2.05 12:-2.19 13:-2.26 14:-2.34 15:-2.49 16:-2.55 17:-2.67 18:-2.69 19:-2.67 20:-2.7 21:-2.61 22:-2.57 23:-2.42 24:-2.24 25:-2.11 26:-1.9 27:-1.75 28:-1.53 29:-1.31 30:-1.19 31:-1.02 32:2.5 50:2.41 51:2.6 52:2.78 53:2.93 54:3.04 55:3.11 56:3.12 57:3.09 58:3 59:2.88 60:2.71 61:2.53 62:2.33 63:2.13 64:1.94 65:1.77 66:1.65 67:1.56 68:1.53 69:1.54 70:1.61 71:1.72 72:1.87 73:2.05 74:2.24 75:2.44 76:2.64 77:2.81 78:2.96 79:3.06 80:3.12 82:3.08 83:2.98 84:2.85 85:2.68 86:2.49 87:2.29 88:2.09 89:1.9 90:1.75 91:1.63 92:1.55 93:-2.55 109:-0.92 110:-1.02 111:-1.15 112:-1.3 113:-1.37 114:-1.45 115:-1.43 117:-1.38 118:-1.31 119:-1.19 120:-0.85 121:-0.82 133:-0.83 134:-0.86 135:-0.9 136:-0.82 137:-0.86 138:-0.91 140:-0.94 141:-0.82 142:-0.85 143:-0.84 145:-0.82 153:-2.24 183:2.55 200:-1.49 201:-1.63 202:-1.77 203:-2.23 204:-2.52 205:-2.68 206:-2.77 207:-2.8 209:-2.78 210:-2.73 211:-2.63 212:-2.46 213:-2.42 214:2.24 242:0 260:-0.84 266:0 268:0.84 273:1.26 274:0.84 275:-1.26 281:-1.68 283:1.26 291:-1.68 299:1.26 302:1.68 304:2.1 306:2.52 307:-2.52 317:2.94 324:3.35 325:2.68 326:2.01 327:1.34 328:0.67 329:0 330:-0.67 331:-1.34 332:-2.01 333:-2.68 334:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 168,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 67.2,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    },
+    {
+      "level": 40,
+      "name": "Throne of the Sun",
+      "chapter": 4,
+      "chapterName": "Berry Overdrive",
+      "tag": "boss",
+      "bossName": "Solar Sovereign",
+      "bossVoxels": 360,
+      "optimal": "won",
+      "marginPct": 18.4,
+      "afk": "lost",
+      "badPath": "lost",
+      "parity": [
+        {
+          "hz": 30,
+          "status": "won",
+          "marginPct": 18.62,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 60,
+          "status": "won",
+          "marginPct": 18.4,
+          "afk": "lost",
+          "badPath": "lost"
+        },
+        {
+          "hz": 120,
+          "status": "won",
+          "marginPct": 18.4,
+          "afk": "lost",
+          "badPath": "lost"
+        }
+      ],
+      "passed": true,
+      "power": 163,
+      "weaponTier": 4,
+      "gatesFlipped": 4,
+      "barrelsDestroyed": 4,
+      "steering": "0:2.5 1:2.65 2:2.78 3:2.91 4:3.01 5:3.09 6:3.14 7:3.15 8:3.13 9:3.17 10:3.09 11:2.89 12:2.77 13:2.54 14:2.31 15:2.16 16:1.94 17:1.82 18:1.63 19:1.47 20:1.43 21:1.33 22:1.35 23:1.32 25:1.43 26:1.47 27:1.61 28:1.67 29:1.73 30:1.87 31:1.9 32:-2.55 50:-2.73 51:-2.57 52:-2.39 53:-2.21 54:-2.04 55:-1.88 56:-1.75 57:-1.65 58:-1.59 59:-1.58 60:-1.6 61:-1.67 62:-1.77 63:-1.91 64:-2.07 65:-2.24 66:-2.42 67:-2.6 68:-2.76 69:-2.89 70:-2.99 71:-3.05 72:-3.07 73:-3.05 74:-2.99 75:-2.89 76:-2.75 77:-2.6 78:-2.42 79:-2.24 80:-2.07 81:-1.91 82:-1.77 83:-1.67 84:-1.6 85:-1.58 86:-1.59 87:-1.65 88:-1.75 89:-1.88 90:-2.04 91:-2.21 92:-2.39 93:2.55 110:2.78 111:2.62 112:2.46 113:2.3 114:2.15 115:1.93 116:1.74 117:1.49 118:1.26 119:1.12 120:1.01 121:0.94 122:0.93 123:0.83 125:0.87 126:0.9 127:0.83 129:0.84 130:0.83 144:0.84 145:0.85 146:0.88 147:0.83 149:0.87 150:0.9 152:0.92 153:0.83 154:-2.55 184:2.24 214:-2.52 215:-2.46 216:-2.42 217:-2.68 218:-2.66 219:-3 220:-3.17 223:-2.91 224:-2.75 225:-2.92 226:-2.67 227:-2.32 228:-1.94 229:-1.52 230:-1.05 231:-0.82 242:-0.83 243:-0.84 244:-2.24 274:0 291:0.84 299:0 304:-0.84 310:1.68 316:1.26 317:-1.26 324:1.68 331:-1.26 338:1.68 345:-2.1 351:-2.52 352:2.52 361:-2.94 369:2.52 376:2.94 377:3.35 378:2.68 379:2.01 380:1.34 381:0.67 382:0 383:-0.67 384:-1.34 385:-2.01 386:-2.68 387:-3.35",
+      "monteCarlo": {
+        "runs": 500,
+        "runsPerStrategy": 250,
+        "weakWins": 0,
+        "smartWins": 217,
+        "weakWinRatePct": 0,
+        "smartWinRatePct": 86.8,
+        "softlocks": 0,
+        "errors": 0,
+        "passed": true
+      }
+    }
+  ],
+  "errors": []
+}

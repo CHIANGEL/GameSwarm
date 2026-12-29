@@ -1,0 +1,2960 @@
+{
+  "project": "013-voxel-gate-blitz",
+  "round": 1,
+  "date": "2026-12-28",
+  "verdict": "REJECTED_NEEDS_FIX",
+  "merge_ready": false,
+  "dimensions": [
+    "Visual & Market Fit",
+    "3s Clarity",
+    "Tactile Controls",
+    "Juice & Animations",
+    "Audio Design & Telemetry",
+    "Haptics Design & Telemetry",
+    "Fun & Replay Hook"
+  ],
+  "scores": {
+    "P1": {
+      "Visual & Market Fit": 8.7,
+      "3s Clarity": 6.6,
+      "Tactile Controls": 8.2,
+      "Juice & Animations": 8.5,
+      "Audio Design & Telemetry": 7.8,
+      "Haptics Design & Telemetry": 8.3,
+      "Fun & Replay Hook": 7.5
+    },
+    "P2": {
+      "Visual & Market Fit": 8.3,
+      "3s Clarity": 7.2,
+      "Tactile Controls": 8.7,
+      "Juice & Animations": 8.5,
+      "Audio Design & Telemetry": 8.0,
+      "Haptics Design & Telemetry": 8.1,
+      "Fun & Replay Hook": 8.3
+    },
+    "P3": {
+      "Visual & Market Fit": 8.5,
+      "3s Clarity": 7.9,
+      "Tactile Controls": 8.2,
+      "Juice & Animations": 8.8,
+      "Audio Design & Telemetry": 7.6,
+      "Haptics Design & Telemetry": 8.2,
+      "Fun & Replay Hook": 8.2
+    },
+    "P4": {
+      "Visual & Market Fit": 8.4,
+      "3s Clarity": 7.2,
+      "Tactile Controls": 8.6,
+      "Juice & Animations": 7.9,
+      "Audio Design & Telemetry": 8.5,
+      "Haptics Design & Telemetry": 7.7,
+      "Fun & Replay Hook": 8.0
+    }
+  },
+  "summary": {
+    "min": 6.6,
+    "avg": 8.0857,
+    "passed": 8,
+    "cells": 28,
+    "threshold": 8.5,
+    "byPersona": {
+      "P1": {
+        "mean": 7.9429,
+        "passed": 2
+      },
+      "P2": {
+        "mean": 8.1571,
+        "passed": 2
+      },
+      "P3": {
+        "mean": 8.2,
+        "passed": 2
+      },
+      "P4": {
+        "mean": 8.0429,
+        "passed": 2
+      }
+    }
+  },
+  "defectCounts": {
+    "P0": 0,
+    "P1": 2,
+    "P2": 5
+  },
+  "defects": [
+    {
+      "id": "R1-01",
+      "severity": "P1",
+      "title": "Misses silently complete onboarding",
+      "repro": "L1 replay. Hold left near x −1 and miss the barrel, or stay centered on mobile. At z 44 step index jumps from 1 to 3. Bypassing the gate on the far right also advances with zero flips.",
+      "evidence": "index-CJqCznvd.js · onboardingStep, #guide. See onboarding.missed and onboarding.bypass.",
+      "fix": "Separate pass from success. After a miss show a brief correction and another practice opportunity. Present 3/3 for a readable interval even if eight voxels already broke. Teach the final sweep. Retest success, both misses, idle, skip and replay.",
+      "status": "open"
+    },
+    {
+      "id": "R1-02",
+      "severity": "P1",
+      "title": "Rules omit both loss conditions",
+      "repro": "Open ? at either size. Four diagrams explain upgrades and winning but omit the cost of a negative crossing, defeat at zero power and the boss reaching the player.",
+      "evidence": "#rules .cards · r1_mobile_rules.png and stress retries",
+      "fix": "Add power loss and 0 = defeat to the gate card. Show the closing boss gap and a sweep cue on the boss card. Keep four cards, no clipping and exact pause.",
+      "status": "open"
+    },
+    {
+      "id": "R1-03",
+      "severity": "P2",
+      "title": "Gate ticks stay flat and destruction pitch can stall",
+      "repro": "Shoot a gate continuously. All 64 P3 gate ticks report combo 0 and only polarity changes pitch. L6 first ten sampled wall breaks repeat 523.25 Hz.",
+      "evidence": "index-CJqCznvd.js · playGateTick, playVoxelBreak, audio",
+      "fix": "Count consecutive gate increments separately. Advance the audible break note per emitted cue with a bounded rise and reset. Check rising sequences at low and high frame rates.",
+      "status": "open"
+    },
+    {
+      "id": "R1-04",
+      "severity": "P2",
+      "title": "Rapid input can interrupt vibration patterns",
+      "repro": "Play L4 by touch. A combo follows charge by 13 ms inside its 50 ms pattern. Spam pause and restart for 16 phone requests in a rolling second.",
+      "evidence": "getHapticsLog and navigator.vibrate · haptics, stress",
+      "fix": "Coalesce near-simultaneous events by priority. Space or debounce taps, preserve decisive evolve, win and fail signals. Retest dense breaks and UI spam.",
+      "status": "open"
+    },
+    {
+      "id": "R1-05",
+      "severity": "P2",
+      "title": "Feedback can obscure gate numerals",
+      "repro": "On L6 trigger a minigun upgrade while flipping. At the L5 crossing the captain overlaps +12. Portrait guardrails exit the lower frame below the captain.",
+      "evidence": "r1_desktop_upgrade.png and r1_mobile_crossing.png · #game-canvas",
+      "fix": "Move popups away from active values, lift the near-gate digits and leave a little more portrait side clearance. Check the last two meters at both extremes.",
+      "status": "open"
+    },
+    {
+      "id": "R1-06",
+      "severity": "P2",
+      "title": "Uneven frame pacing on the required software renderer",
+      "repro": "Isolate desktop L1 and L20. Each reports p95 200 ms and wall time near double the simulation interval. No crash or softlock.",
+      "evidence": "getTelemetry and solo · SwiftShader CPU rendering",
+      "fix": "Profile long frames on integrated graphics and mobile. Reduce transparent effect overdraw or render scale under load, warm first-use shaders and repeat isolated timing. Preserve dt clamp.",
+      "status": "open"
+    },
+    {
+      "id": "R1-07",
+      "severity": "P2",
+      "title": "Telemetry omits input corrections",
+      "repro": "Drag off both edges, change direction and inspect getTelemetry. Only dragMoves covers gestures.",
+      "evidence": "index-CJqCznvd.js · getTelemetry, stress.bounds",
+      "fix": "Add counters for canceled and rejected drags, boundary clamps and direction reversals. Define reset scope and test exact counts without inferring human intent.",
+      "status": "open"
+    }
+  ],
+  "environment": {
+    "build": {
+      "index.html": {
+        "bytes": 847,
+        "sha256": "79b24f3cc0579d8dd26ef66509981863d4b95e9bb779a9ed5aeb1159c02d29bb"
+      },
+      "assets/index-2qd9Kfat.css": {
+        "bytes": 34584,
+        "sha256": "b005ddedbddfeabcef16b5fc0ddb9c65cbefb5e990b28c0d60e247dfd859de28"
+      },
+      "assets/index-CJqCznvd.js": {
+        "bytes": 634171,
+        "sha256": "b80a989cea84b45592c3184b36c74446124c5f6bdc237c5a66016f6e8c45a69b"
+      }
+    },
+    "totalBytes": 669602,
+    "source": "existing dist files, served from a memory snapshot at http://127.0.0.1:0/blitz/ with an OS-assigned port",
+    "browser": "131.0.6778.33",
+    "flags": [
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "playwright": "/NAS2020/Workspaces/DMGroup/chiangel/GameSwarm/qa/node_modules/playwright/index.mjs",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "deviceScaleFactor": 1,
+    "viewports": [
+      [
+        1280,
+        720
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "sessionCount": 15,
+    "requests": 45,
+    "http400plus": 0,
+    "external": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "failedRequests": 0,
+    "warnings": [],
+    "sessions": [
+      {
+        "name": "P1-blind",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "p2",
+        "width": 390,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "p3",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "p3",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "p4",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "rules_desktop",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "rules_mobile",
+        "width": 390,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "desktop_stress",
+        "width": 1280,
+        "blockedStorage": true,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "mobile_stress",
+        "width": 390,
+        "blockedStorage": true,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "solo",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "seam",
+        "width": 390,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "edges",
+        "width": 390,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "immediate",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "skipDesktop",
+        "width": 1280,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      },
+      {
+        "name": "skipMobile",
+        "width": 390,
+        "blockedStorage": false,
+        "requests": 3,
+        "errors": []
+      }
+    ],
+    "limitations": [
+      "Synthetic players and CDP touch on Chromium. No hardware speaker, physical vibrator, mobile GPU or human retention trial.",
+      "Some primary runs overlap. Solo L1/20 were sequential with audio and voxel probes. No universal hardware FPS inferred.",
+      "Endless wave 1 cleared. The harness then waited for a title-only Play button on wave 2. Campaign was rerun from a fresh context. No page exception."
+    ]
+  },
+  "checklist": {
+    "base": "./",
+    "maxDtSec": 0.05,
+    "vaultValidation": "22 mechanics, 22 hits, 21 skins verified",
+    "dedup": {
+      "title": "Voxel Gate Blitz",
+      "mechanics": [
+        "M019",
+        "M003",
+        "M020"
+      ],
+      "topScore": 0.213,
+      "verdict": "ACCEPT_NEW"
+    },
+    "solverSource": "solver_report.json, separately cross-checked against compiled core",
+    "solver": {
+      "levels": 20,
+      "optimalWins": 20,
+      "optimalPassed": 20,
+      "minMarginPct": 25.41,
+      "afkLosses": 20,
+      "badPathLosses": 20,
+      "monteCarloRuns": 10000,
+      "errors": 0
+    },
+    "resize": [
+      {
+        "size": [
+          390,
+          844
+        ],
+        "scroll": [
+          390,
+          844
+        ],
+        "outside": [],
+        "z": 12.369
+      },
+      {
+        "size": [
+          1920,
+          810
+        ],
+        "scroll": [
+          1920,
+          810
+        ],
+        "outside": [],
+        "z": 20.3975
+      },
+      {
+        "size": [
+          390,
+          844
+        ],
+        "scroll": [
+          390,
+          844
+        ],
+        "outside": [],
+        "z": 26.9894
+      }
+    ]
+  },
+  "entry": {
+    "definition": "performance.now from navigation. rAF following status with bridge available. Includes any tester delay before pointerdown.",
+    "immediateDesktop": {
+      "titleMs": 807,
+      "playDownMs": 842.7,
+      "playingFrameMs": 3134.5,
+      "downToPlayingMs": 2291.8,
+      "context": [
+        [
+          868.3,
+          "running"
+        ],
+        [
+          3133.7,
+          "running"
+        ]
+      ]
+    },
+    "blindDesktop": {
+      "titleMs": 821.4,
+      "playDownMs": 19650.7,
+      "playingFrameMs": 19832.3,
+      "downToPlayingMs": 181.6,
+      "context": [
+        [
+          19676.7,
+          "running"
+        ],
+        [
+          19831.6,
+          "running"
+        ]
+      ]
+    },
+    "mobile": {
+      "titleMs": 850.8,
+      "playDownMs": 2935.6,
+      "playingFrameMs": 3031.7,
+      "downToPlayingMs": 96.1,
+      "context": [
+        [
+          2963.9,
+          "running"
+        ],
+        [
+          2973.8,
+          "running"
+        ]
+      ]
+    }
+  },
+  "newcomer": {
+    "method": "Fixed mouse gestures without state-guided aiming. L2/3 opened with loadLevel. Entry is a separate timed sweep probe.",
+    "trials": [
+      {
+        "trial": "first",
+        "level": 1,
+        "mode": "campaign",
+        "status": "lost",
+        "lossReason": "boss_survived",
+        "score": 2420,
+        "power": 15,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 196,
+        "bossRemainingPct": 7.0312,
+        "elapsedSec": 17.6472,
+        "bossAlive": 9,
+        "bossTotal": 128,
+        "telemetry": {
+          "p50FrameMs": 50.1,
+          "p95FrameMs": 66.7,
+          "fpsEstimate": 19.9601,
+          "frameCount": 1220,
+          "firstRewardSec": 0.5333,
+          "dragMoves": 18,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "resultText": "LEVEL 1\nGO AGAIN!\n\nSoda-Bot survived with 8% left! Blast gold barrels, then sweep across the boss.\n\nSCORE · 2420\nRETRY\nLEVELS\nHOW TO PLAY\nMAIN MENU"
+      },
+      {
+        "trial": "p1retry",
+        "level": 1,
+        "mode": "campaign",
+        "status": "lost",
+        "lossReason": "boss_survived",
+        "score": 2395,
+        "power": 7,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 199,
+        "bossRemainingPct": 10.1562,
+        "elapsedSec": 17.625,
+        "bossAlive": 13,
+        "bossTotal": 128,
+        "telemetry": {
+          "p50FrameMs": 16.8,
+          "p95FrameMs": 283.4,
+          "fpsEstimate": 59.5238,
+          "frameCount": 1874,
+          "firstRewardSec": 0.5264,
+          "dragMoves": 86,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "resultText": "LEVEL 1\nGO AGAIN!\n\nSoda-Bot survived with 11% left! Blast gold barrels, then sweep across the boss.\n\nSCORE · 2395\nRETRY\nLEVELS\nHOW TO PLAY\nMAIN MENU"
+      },
+      {
+        "trial": "p1L2",
+        "level": 2,
+        "mode": "campaign",
+        "status": "lost",
+        "lossReason": "boss_survived",
+        "score": 640,
+        "power": 1,
+        "weaponTier": 1,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 0,
+        "voxelsShattered": 62,
+        "bossRemainingPct": 81.1678,
+        "elapsedSec": 17.3386,
+        "bossAlive": 105,
+        "bossTotal": 128,
+        "telemetry": {
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 266.6,
+          "fpsEstimate": 59.8802,
+          "frameCount": 2690,
+          "firstRewardSec": 0.5231,
+          "dragMoves": 235,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "resultText": "LEVEL 2\nGO AGAIN!\n\nSoda-Bot survived with 82% left! Blast gold barrels, then sweep across the boss.\n\nSCORE · 640\nRETRY\nLEVELS\nHOW TO PLAY\nMAIN MENU"
+      },
+      {
+        "trial": "p1L3",
+        "level": 3,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4540,
+        "power": 21,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 2,
+        "voxelsShattered": 272,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.4599,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "telemetry": {
+          "p50FrameMs": 83.2,
+          "p95FrameMs": 216.6,
+          "fpsEstimate": 12.0192,
+          "frameCount": 3038,
+          "firstRewardSec": 1.0103,
+          "dragMoves": 144,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "resultText": "LEVEL 3\nVICTORY!\nVoxels Shattered\n272\nGates Flipped\n1\nScore\n4540\nNEXT LEVEL\nREPLAY\nLEVELS\nMAIN MENU"
+      },
+      {
+        "trial": "entry",
+        "level": 1,
+        "mode": "campaign",
+        "status": "lost",
+        "lossReason": "boss_survived",
+        "score": 2545,
+        "power": 15,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 205,
+        "bossRemainingPct": 0.048,
+        "elapsedSec": 17.649,
+        "bossAlive": 1,
+        "bossTotal": 128,
+        "telemetry": {
+          "p50FrameMs": 16.7,
+          "p95FrameMs": 249.9,
+          "fpsEstimate": 59.8802,
+          "frameCount": 490,
+          "firstRewardSec": 0.5666,
+          "dragMoves": 61,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "resultText": "LEVEL 1\nGO AGAIN!\n\nSoda-Bot survived with 1% left! Blast gold barrels, then sweep across the boss.\n\nSCORE · 2545\nRETRY\nLEVELS\nHOW TO PLAY\nMAIN MENU"
+      }
+    ]
+  },
+  "rules": {
+    "desktop": {
+      "dialog": [
+        290,
+        88,
+        990,
+        632
+      ],
+      "cards": 4,
+      "svgInCards": 4,
+      "overflow": [],
+      "holdMs": 658.5,
+      "elapsedDeltaSec": 0.0,
+      "zDelta": 0.0,
+      "projectiles": 6,
+      "projectilesExactlyEqual": true,
+      "afterCloseDeltaSec": 0.2766,
+      "afterCloseDeltaZ": 2.1022,
+      "skip": true,
+      "postSkipChecks": [
+        {
+          "skipped": true,
+          "step": 3,
+          "t": 0.2499,
+          "parent": [
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "none"
+            ],
+            [
+              "",
+              "hint",
+              "1",
+              "flex",
+              "none"
+            ],
+            [
+              "guide",
+              "",
+              "0.14755",
+              "block",
+              "none"
+            ],
+            [
+              "app",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ]
+          ],
+          "hittable": false
+        },
+        {
+          "skipped": true,
+          "step": 3,
+          "t": 1.1665,
+          "parent": [
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "none"
+            ],
+            [
+              "",
+              "hint",
+              "1",
+              "flex",
+              "none"
+            ],
+            [
+              "guide",
+              "",
+              "0",
+              "block",
+              "none"
+            ],
+            [
+              "app",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ]
+          ],
+          "hittable": false
+        }
+      ],
+      "replayFrom6": {
+        "t": 0,
+        "z": 0,
+        "level": 1,
+        "step": 0,
+        "open": false,
+        "skip": false,
+        "status": "playing"
+      }
+    },
+    "mobile": {
+      "dialog": [
+        10,
+        155,
+        380,
+        689
+      ],
+      "cards": 4,
+      "svgInCards": 4,
+      "overflow": [],
+      "holdMs": 655.1,
+      "elapsedDeltaSec": 0.0,
+      "zDelta": 0.0,
+      "projectiles": 6,
+      "projectilesExactlyEqual": true,
+      "afterCloseDeltaSec": 0.4625,
+      "afterCloseDeltaZ": 3.515,
+      "skip": true,
+      "postSkipChecks": [
+        {
+          "skipped": true,
+          "step": 3,
+          "t": 0.5334,
+          "parent": [
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "none"
+            ],
+            [
+              "",
+              "hint",
+              "1",
+              "flex",
+              "none"
+            ],
+            [
+              "guide",
+              "",
+              "0",
+              "block",
+              "none"
+            ],
+            [
+              "app",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ]
+          ],
+          "hittable": false
+        },
+        {
+          "skipped": true,
+          "step": 3,
+          "t": 1.6001,
+          "parent": [
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "none"
+            ],
+            [
+              "",
+              "hint",
+              "1",
+              "flex",
+              "none"
+            ],
+            [
+              "guide",
+              "",
+              "0",
+              "block",
+              "none"
+            ],
+            [
+              "app",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ],
+            [
+              "",
+              "",
+              "1",
+              "block",
+              "auto"
+            ]
+          ],
+          "hittable": false
+        }
+      ],
+      "replayFrom6": {
+        "t": 0,
+        "z": 0,
+        "level": 1,
+        "step": 0,
+        "open": false,
+        "skip": false,
+        "status": "playing"
+      }
+    }
+  },
+  "onboarding": {
+    "wordCounts": [
+      9,
+      8,
+      8
+    ],
+    "wordCountMethod": "Whitespace items excluding the em dash, including ampersand, left/right as one.",
+    "success": [
+      {
+        "t": 0,
+        "ms": 2957,
+        "step": 0,
+        "label": "1/3\nSlide left/right — shoot the RED gate to flip BLUE!\nSKIP",
+        "shown": true,
+        "barrels": 0,
+        "flips": 0,
+        "wall": 88
+      },
+      {
+        "t": 0.8833,
+        "ms": 5590.3,
+        "step": 1,
+        "label": "2/3\nBlast the GOLD barrel to evolve your weapon!\nSKIP",
+        "shown": true,
+        "barrels": 0,
+        "flips": 1,
+        "wall": 88
+      },
+      {
+        "t": 3.8334,
+        "ms": 11390,
+        "step": 2,
+        "label": "3/3\nShatter the 3D voxel wall & Soda-Bot Boss!\nSKIP",
+        "shown": true,
+        "barrels": 1,
+        "flips": 1,
+        "wall": 88
+      },
+      {
+        "t": 4.5834,
+        "ms": 12773.3,
+        "step": 3,
+        "label": "3/3\nShatter the 3D voxel wall & Soda-Bot Boss!\nSKIP",
+        "shown": true,
+        "barrels": 1,
+        "flips": 1,
+        "wall": 77
+      }
+    ],
+    "missed": {
+      "desktop": [
+        {
+          "t": 0,
+          "z": 0,
+          "step": 0,
+          "g": "1/3\nSlide left/right — shoot the RED gate to flip BLUE!\nSKIP",
+          "skip": false,
+          "open": false,
+          "status": "playing",
+          "barrels": 0,
+          "flips": 0,
+          "voxels": 0
+        },
+        {
+          "t": 0.9168,
+          "z": 6.9677,
+          "step": 1,
+          "g": "2/3\nBlast the GOLD barrel to evolve your weapon!\nSKIP",
+          "skip": false,
+          "open": false,
+          "status": "playing",
+          "barrels": 0,
+          "flips": 1,
+          "voxels": 0
+        },
+        {
+          "t": 5.8167,
+          "z": 44.2069,
+          "step": 3,
+          "g": "2/3\nBlast the GOLD barrel to evolve your weapon!\nSKIP",
+          "skip": false,
+          "open": false,
+          "status": "playing",
+          "barrels": 0,
+          "flips": 1,
+          "voxels": 47
+        }
+      ],
+      "mobile": [
+        {
+          "t": 0.8999,
+          "z": 6.8392,
+          "step": 1,
+          "g": "2/3\nBlast the GOLD barrel to evolve your weapon!\nSKIP",
+          "skip": false,
+          "open": false,
+          "status": "playing",
+          "barrels": 0,
+          "flips": 1,
+          "voxels": 0
+        },
+        {
+          "t": 5.7997,
+          "z": 44.0777,
+          "step": 3,
+          "g": "2/3\nBlast the GOLD barrel to evolve your weapon!\nSKIP",
+          "skip": false,
+          "open": false,
+          "status": "playing",
+          "barrels": 0,
+          "flips": 1,
+          "voxels": 48
+        }
+      ]
+    },
+    "bypass": [
+      {
+        "x": 3.35,
+        "z": 12.369,
+        "step": 0,
+        "flips": 0,
+        "text": "LVL 1\n7\nSODA BLASTER\nLV.1\n17%\nSLIDE TO MOVE\n1/3\nSlide left/right — shoot the RED gate to flip BLUE!\nSKIP"
+      },
+      {
+        "x": 3.35,
+        "z": 22.5006,
+        "step": 1,
+        "flips": 0,
+        "text": "LVL 1\n7\nSODA BLASTER\nLV.1\n31%\nSLIDE TO MOVE\n2/3\nBlast the GOLD barrel to evolve your weapon!\nSKIP"
+      }
+    ]
+  },
+  "guided": {
+    "method": "Observe gate lanes, barrel positions and surviving boss columns through getState. Actuate with mouse or single CDP touch only. P2 uses Play and Next. Level jumps select test cases. No setPlayerX or state writes.",
+    "wallSec": "First to last observation. End of Endless sample reflects wave 2.",
+    "P2": [
+      {
+        "level": 1,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4035,
+        "power": 15,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 201,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.2152,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "wallSec": 18.1415,
+        "telemetry": {
+          "p50FrameMs": 50,
+          "p95FrameMs": 100,
+          "fpsEstimate": 20,
+          "frameCount": 317,
+          "firstRewardSec": 0.5333,
+          "dragMoves": 21,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 128,
+        "endlessWave": 0,
+        "dragCount": 7,
+        "pointerTypes": [
+          "touch"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          739,
+          780
+        ],
+        "walls": [
+          [
+            88,
+            15
+          ]
+        ]
+      },
+      {
+        "level": 2,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4090,
+        "power": 31,
+        "weaponTier": 2,
+        "gatesFlipped": 0,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 232,
+        "bossRemainingPct": 0,
+        "elapsedSec": 13.4266,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "wallSec": 17.9915,
+        "telemetry": {
+          "p50FrameMs": 33.4,
+          "p95FrameMs": 100,
+          "fpsEstimate": 29.9401,
+          "frameCount": 702,
+          "firstRewardSec": 0.544,
+          "dragMoves": 24,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 128,
+        "endlessWave": 0,
+        "dragCount": 8,
+        "pointerTypes": [
+          "touch"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          739,
+          780
+        ],
+        "walls": [
+          [
+            130,
+            26
+          ]
+        ]
+      },
+      {
+        "level": 3,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4600,
+        "power": 24,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 2,
+        "voxelsShattered": 284,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.4053,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "wallSec": 15.7226,
+        "telemetry": {
+          "p50FrameMs": 50,
+          "p95FrameMs": 100,
+          "fpsEstimate": 20,
+          "frameCount": 1013,
+          "firstRewardSec": 0.9904,
+          "dragMoves": 24,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 128,
+        "endlessWave": 0,
+        "dragCount": 8,
+        "pointerTypes": [
+          "touch"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          739,
+          780
+        ],
+        "walls": [
+          [
+            168,
+            12
+          ]
+        ]
+      },
+      {
+        "level": 4,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4835,
+        "power": 35,
+        "weaponTier": 3,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 361,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.9591,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "wallSec": 16.8104,
+        "telemetry": {
+          "p50FrameMs": 50,
+          "p95FrameMs": 100.1,
+          "fpsEstimate": 20,
+          "frameCount": 1344,
+          "firstRewardSec": 0.4773,
+          "dragMoves": 27,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3
+        ],
+        "startBoss": 128,
+        "endlessWave": 0,
+        "dragCount": 9,
+        "pointerTypes": [
+          "touch"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          739,
+          780
+        ],
+        "walls": [
+          [
+            120,
+            29
+          ],
+          [
+            180,
+            38
+          ]
+        ]
+      },
+      {
+        "level": 5,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 5325,
+        "power": 31,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 335,
+        "bossRemainingPct": 0,
+        "elapsedSec": 13.8674,
+        "bossAlive": 0,
+        "bossTotal": 190,
+        "wallSec": 20.4523,
+        "telemetry": {
+          "p50FrameMs": 50,
+          "p95FrameMs": 116.7,
+          "fpsEstimate": 20,
+          "frameCount": 1695,
+          "firstRewardSec": 0.6514,
+          "dragMoves": 27,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 190,
+        "endlessWave": 0,
+        "dragCount": 9,
+        "pointerTypes": [
+          "touch"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          739,
+          780
+        ],
+        "walls": [
+          [
+            225,
+            80
+          ]
+        ]
+      },
+      {
+        "level": 6,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 5925,
+        "power": 40,
+        "weaponTier": 3,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 2,
+        "voxelsShattered": 425,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.3159,
+        "bossAlive": 0,
+        "bossTotal": 190,
+        "wallSec": 21.0542,
+        "telemetry": {
+          "p50FrameMs": 66.6,
+          "p95FrameMs": 133.4,
+          "fpsEstimate": 15.015,
+          "frameCount": 2017,
+          "firstRewardSec": 0.4831,
+          "dragMoves": 42,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3
+        ],
+        "startBoss": 190,
+        "endlessWave": 0,
+        "dragCount": 14,
+        "pointerTypes": [
+          "touch"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          739,
+          780
+        ],
+        "walls": [
+          [
+            315,
+            80
+          ]
+        ]
+      }
+    ],
+    "P3": [
+      {
+        "level": 1,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4055,
+        "power": 15,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 205,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.0668,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "wallSec": 25.1305,
+        "telemetry": {
+          "p50FrameMs": 66.7,
+          "p95FrameMs": 216.6,
+          "fpsEstimate": 14.9925,
+          "frameCount": 315,
+          "firstRewardSec": 0.5667,
+          "dragMoves": 28,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 128,
+        "endlessWave": 0,
+        "dragCount": 7,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            88,
+            11
+          ]
+        ]
+      },
+      {
+        "level": 6,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 5910,
+        "power": 40,
+        "weaponTier": 3,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 2,
+        "voxelsShattered": 422,
+        "bossRemainingPct": 0,
+        "elapsedSec": 11.8281,
+        "bossAlive": 0,
+        "bossTotal": 190,
+        "wallSec": 28.5227,
+        "telemetry": {
+          "p50FrameMs": 100,
+          "p95FrameMs": 216.7,
+          "fpsEstimate": 10,
+          "frameCount": 615,
+          "firstRewardSec": 0.4945,
+          "dragMoves": 68,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3
+        ],
+        "startBoss": 190,
+        "endlessWave": 0,
+        "dragCount": 17,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            315,
+            83
+          ]
+        ]
+      },
+      {
+        "level": 12,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 6885,
+        "power": 66,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 2,
+        "voxelsShattered": 497,
+        "bossRemainingPct": 0,
+        "elapsedSec": 14.9163,
+        "bossAlive": 0,
+        "bossTotal": 250,
+        "wallSec": 31.2626,
+        "telemetry": {
+          "p50FrameMs": 66.6,
+          "p95FrameMs": 216.8,
+          "fpsEstimate": 15.015,
+          "frameCount": 1017,
+          "firstRewardSec": 0.55,
+          "dragMoves": 92,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 250,
+        "endlessWave": 0,
+        "dragCount": 23,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            336,
+            89
+          ]
+        ]
+      },
+      {
+        "level": 18,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 9615,
+        "power": 80,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 3,
+        "voxelsShattered": 873,
+        "bossRemainingPct": 0,
+        "elapsedSec": 19.6832,
+        "bossAlive": 0,
+        "bossTotal": 320,
+        "wallSec": 44.6745,
+        "telemetry": {
+          "p50FrameMs": 66.7,
+          "p95FrameMs": 216.7,
+          "fpsEstimate": 14.9925,
+          "frameCount": 1503,
+          "firstRewardSec": 0.9667,
+          "dragMoves": 128,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 320,
+        "endlessWave": 0,
+        "dragCount": 32,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            480,
+            198
+          ],
+          [
+            512,
+            241
+          ]
+        ]
+      },
+      {
+        "level": 2,
+        "mode": "endless",
+        "status": "playing",
+        "lossReason": "none",
+        "score": 4670,
+        "power": 8,
+        "weaponTier": 1,
+        "gatesFlipped": 0,
+        "barrelsDestroyed": 0,
+        "voxelsShattered": 0,
+        "bossRemainingPct": 100,
+        "elapsedSec": 17.1168,
+        "bossAlive": 128,
+        "bossTotal": 128,
+        "wallSec": 31.856,
+        "telemetry": {
+          "p50FrameMs": 83.3,
+          "p95FrameMs": 150,
+          "fpsEstimate": 12.0048,
+          "frameCount": 402,
+          "firstRewardSec": 0.6166,
+          "dragMoves": 80,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 128,
+        "endlessWave": 2,
+        "dragCount": 20,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            224,
+            224
+          ]
+        ]
+      }
+    ],
+    "P4": [
+      {
+        "level": 15,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 8920,
+        "power": 78,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 3,
+        "voxelsShattered": 874,
+        "bossRemainingPct": 0,
+        "elapsedSec": 17.6156,
+        "bossAlive": 0,
+        "bossTotal": 250,
+        "wallSec": 43.2187,
+        "telemetry": {
+          "p50FrameMs": 116.6,
+          "p95FrameMs": 216.7,
+          "fpsEstimate": 8.5763,
+          "frameCount": 405,
+          "firstRewardSec": 1.2333,
+          "dragMoves": 84,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 250,
+        "endlessWave": 0,
+        "dragCount": 21,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            336,
+            97
+          ],
+          [
+            480,
+            95
+          ]
+        ]
+      },
+      {
+        "level": 16,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 8250,
+        "power": 86,
+        "weaponTier": 4,
+        "gatesFlipped": 2,
+        "barrelsDestroyed": 2,
+        "voxelsShattered": 750,
+        "bossRemainingPct": 0,
+        "elapsedSec": 16.8003,
+        "bossAlive": 0,
+        "bossTotal": 250,
+        "wallSec": 34.0382,
+        "telemetry": {
+          "p50FrameMs": 83.3,
+          "p95FrameMs": 166.7,
+          "fpsEstimate": 12.0048,
+          "frameCount": 822,
+          "firstRewardSec": 0.5339,
+          "dragMoves": 140,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 250,
+        "endlessWave": 0,
+        "dragCount": 35,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            384,
+            153
+          ],
+          [
+            512,
+            243
+          ]
+        ]
+      },
+      {
+        "level": 17,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 10175,
+        "power": 66,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 3,
+        "voxelsShattered": 985,
+        "bossRemainingPct": 0,
+        "elapsedSec": 18.7605,
+        "bossAlive": 0,
+        "bossTotal": 320,
+        "wallSec": 39.8612,
+        "telemetry": {
+          "p50FrameMs": 99.9,
+          "p95FrameMs": 200,
+          "fpsEstimate": 10.01,
+          "frameCount": 1279,
+          "firstRewardSec": 0.5441,
+          "dragMoves": 112,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 320,
+        "endlessWave": 0,
+        "dragCount": 28,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            336,
+            52
+          ],
+          [
+            512,
+            131
+          ]
+        ]
+      },
+      {
+        "level": 18,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 9570,
+        "power": 79,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 3,
+        "voxelsShattered": 864,
+        "bossRemainingPct": 0,
+        "elapsedSec": 19.6176,
+        "bossAlive": 0,
+        "bossTotal": 320,
+        "wallSec": 45.7923,
+        "telemetry": {
+          "p50FrameMs": 50,
+          "p95FrameMs": 216.6,
+          "fpsEstimate": 20,
+          "frameCount": 1774,
+          "firstRewardSec": 1.1351,
+          "dragMoves": 132,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 320,
+        "endlessWave": 0,
+        "dragCount": 33,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            480,
+            198
+          ],
+          [
+            512,
+            250
+          ]
+        ]
+      },
+      {
+        "level": 19,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 9790,
+        "power": 102,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 3,
+        "voxelsShattered": 908,
+        "bossRemainingPct": 0,
+        "elapsedSec": 19.09,
+        "bossAlive": 0,
+        "bossTotal": 320,
+        "wallSec": 42.0906,
+        "telemetry": {
+          "p50FrameMs": 83.3,
+          "p95FrameMs": 216.7,
+          "fpsEstimate": 12.0048,
+          "frameCount": 2272,
+          "firstRewardSec": 0.7402,
+          "dragMoves": 104,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 320,
+        "endlessWave": 0,
+        "dragCount": 26,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            336,
+            132
+          ],
+          [
+            512,
+            128
+          ]
+        ]
+      },
+      {
+        "level": 20,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 11065,
+        "power": 190,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 4,
+        "voxelsShattered": 1133,
+        "bossRemainingPct": 0,
+        "elapsedSec": 21.6575,
+        "bossAlive": 0,
+        "bossTotal": 320,
+        "wallSec": 50.1729,
+        "telemetry": {
+          "p50FrameMs": 100,
+          "p95FrameMs": 233.4,
+          "fpsEstimate": 10,
+          "frameCount": 2792,
+          "firstRewardSec": 0.5581,
+          "dragMoves": 114,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 320,
+        "endlessWave": 0,
+        "dragCount": 29,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            512,
+            104
+          ],
+          [
+            576,
+            171
+          ]
+        ]
+      }
+    ],
+    "solo": [
+      {
+        "level": 1,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 4060,
+        "power": 15,
+        "weaponTier": 2,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 1,
+        "voxelsShattered": 206,
+        "bossRemainingPct": 0,
+        "elapsedSec": 12.0664,
+        "bossAlive": 0,
+        "bossTotal": 128,
+        "wallSec": 24.1421,
+        "telemetry": {
+          "p50FrameMs": 83.2,
+          "p95FrameMs": 200,
+          "fpsEstimate": 12.0192,
+          "frameCount": 303,
+          "firstRewardSec": 0.5333,
+          "dragMoves": 28,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          2
+        ],
+        "startBoss": 128,
+        "endlessWave": 0,
+        "dragCount": 7,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            88,
+            10
+          ]
+        ]
+      },
+      {
+        "level": 20,
+        "mode": "campaign",
+        "status": "won",
+        "lossReason": "none",
+        "score": 11020,
+        "power": 190,
+        "weaponTier": 4,
+        "gatesFlipped": 1,
+        "barrelsDestroyed": 4,
+        "voxelsShattered": 1124,
+        "bossRemainingPct": 0,
+        "elapsedSec": 21.5581,
+        "bossAlive": 0,
+        "bossTotal": 320,
+        "wallSec": 47.0934,
+        "telemetry": {
+          "p50FrameMs": 66.6,
+          "p95FrameMs": 200,
+          "fpsEstimate": 15.015,
+          "frameCount": 850,
+          "firstRewardSec": 0.5909,
+          "dragMoves": 111,
+          "autoMuted": false,
+          "userMuted": false,
+          "hapticsEnabled": true
+        },
+        "shotsByTier": [
+          1,
+          3,
+          4
+        ],
+        "startBoss": 320,
+        "endlessWave": 0,
+        "dragCount": 28,
+        "pointerTypes": [
+          "mouse"
+        ],
+        "allTrusted": true,
+        "dragYs": [
+          490,
+          696
+        ],
+        "walls": [
+          [
+            512,
+            104
+          ],
+          [
+            576,
+            180
+          ]
+        ]
+      }
+    ]
+  },
+  "mobile": {
+    "guidedDrags": 55,
+    "startingY": [
+      739,
+      780
+    ],
+    "thresholdY": 548.6,
+    "seam": {
+      "2": {
+        "preCrossing": [
+          {
+            "z": 14.5312,
+            "target": 0.59,
+            "split": 0.45,
+            "requestedX": 0.375
+          },
+          {
+            "z": 15.7312,
+            "target": 0.59,
+            "split": 0.45,
+            "requestedX": 0.522
+          },
+          {
+            "z": 16.6648,
+            "target": 0.59,
+            "split": 0.45,
+            "requestedX": 0.37
+          },
+          {
+            "z": 17.8648,
+            "target": 0.59,
+            "split": 0.45,
+            "requestedX": 0.525
+          },
+          {
+            "z": 19.0648,
+            "target": 0.59,
+            "split": 0.45,
+            "requestedX": 0.395
+          },
+          {
+            "z": 20.2648,
+            "target": 0.59,
+            "split": 0.45,
+            "requestedX": 0.502
+          }
+        ],
+        "result": {
+          "power": 19,
+          "consumed": "gate-0-right",
+          "split": 0.45,
+          "values": [
+            -3,
+            12
+          ]
+        }
+      },
+      "5": {
+        "preCrossing": [
+          {
+            "z": 14.6183,
+            "target": -0.4387,
+            "split": -0.1864,
+            "requestedX": -0.4387
+          },
+          {
+            "z": 15.9083,
+            "target": -0.1492,
+            "split": -0.0092,
+            "requestedX": -0.1144
+          },
+          {
+            "z": 17.1983,
+            "target": -0.0892,
+            "split": 0.3453,
+            "requestedX": -0.0892
+          },
+          {
+            "z": 18.4883,
+            "target": 0.2053,
+            "split": 0.5226,
+            "requestedX": 0.4203
+          },
+          {
+            "z": 19.6347,
+            "target": 0.3826,
+            "split": 0.6999,
+            "requestedX": 0.4676
+          },
+          {
+            "z": 20.9247,
+            "target": 0.7371,
+            "split": 0.8771,
+            "requestedX": 0.7519
+          },
+          {
+            "z": 21.9283,
+            "target": 0.7371,
+            "split": 1.0544,
+            "requestedX": 0.8171
+          }
+        ],
+        "result": {
+          "power": 19,
+          "consumed": "gate-0-left",
+          "split": 1.0544,
+          "values": [
+            12,
+            -7
+          ]
+        }
+      },
+      "6": {
+        "preCrossing": [
+          {
+            "z": 14.1588,
+            "target": 0.1858,
+            "split": 0.0458,
+            "requestedX": 0.1631
+          },
+          {
+            "z": 15.5088,
+            "target": 0.1858,
+            "split": -0.1466,
+            "requestedX": 0.1178
+          },
+          {
+            "z": 16.8588,
+            "target": -0.0836,
+            "split": -0.2236,
+            "requestedX": -0.2266
+          },
+          {
+            "z": 17.9082,
+            "target": -0.1486,
+            "split": -0.3005,
+            "requestedX": -0.1486
+          },
+          {
+            "z": 18.9576,
+            "target": -0.2375,
+            "split": -0.3775,
+            "requestedX": -0.3555
+          }
+        ],
+        "result": {
+          "power": 18,
+          "consumed": "gate-0-right",
+          "split": -0.3775,
+          "values": [
+            -4,
+            12
+          ]
+        }
+      }
+    },
+    "dynamic": {
+      "5": {
+        "z": 22,
+        "initialSplit": -1.25,
+        "finalSplit": 0.4517,
+        "entered": "gate-0-left",
+        "values": [
+          12,
+          -5
+        ]
+      },
+      "6": {
+        "z": 19,
+        "initialSplit": 1.2,
+        "finalSplit": -0.339,
+        "entered": "gate-0-right",
+        "values": [
+          -4,
+          12
+        ]
+      }
+    }
+  },
+  "audio": {
+    "scope": "P3 retained records, per-run timestamp filters. Bridge caps at 200. Counts are samples, not lifetime totals. Peak across retained logs includes other personas.",
+    "samples": 938,
+    "distinct": 15,
+    "events": {
+      "barrel_hit": {
+        "n": 37,
+        "frequenciesHz": [
+          190
+        ],
+        "maxGain": 0.16,
+        "comboMax": 0
+      },
+      "boss_phase": {
+        "n": 5,
+        "frequenciesHz": [
+          392
+        ],
+        "maxGain": 0.17,
+        "comboMax": 0
+      },
+      "boss_voxel_break": {
+        "n": 182,
+        "frequenciesHz": [
+          523.25,
+          587.33,
+          659.25,
+          783.99,
+          880
+        ],
+        "maxGain": 0.14,
+        "comboMax": 497
+      },
+      "gate_flip": {
+        "n": 3,
+        "frequenciesHz": [
+          523.25
+        ],
+        "maxGain": 0.16,
+        "comboMax": 0
+      },
+      "gate_pass_positive": {
+        "n": 8,
+        "frequenciesHz": [
+          392
+        ],
+        "maxGain": 0.13,
+        "comboMax": 0
+      },
+      "gate_tick": {
+        "n": 64,
+        "frequenciesHz": [
+          260,
+          380
+        ],
+        "maxGain": 0.13,
+        "comboMax": 0
+      },
+      "rainbow_laser": {
+        "n": 93,
+        "frequenciesHz": [
+          509.6,
+          520,
+          530.4,
+          540.8,
+          556.4
+        ],
+        "maxGain": 0.085,
+        "comboMax": 0
+      },
+      "rotary_minigun": {
+        "n": 107,
+        "frequenciesHz": [
+          215.6,
+          220,
+          224.4,
+          228.8,
+          235.4
+        ],
+        "maxGain": 0.102,
+        "comboMax": 0
+      },
+      "soda_blaster": {
+        "n": 88,
+        "frequenciesHz": [
+          333.2,
+          340,
+          346.8,
+          353.6,
+          363.8
+        ],
+        "maxGain": 0.105,
+        "comboMax": 0
+      },
+      "triple_spread": {
+        "n": 219,
+        "frequenciesHz": [
+          284.2,
+          290,
+          295.8,
+          301.6,
+          310.3
+        ],
+        "maxGain": 0.105,
+        "comboMax": 0
+      },
+      "ui_tap": {
+        "n": 2,
+        "frequenciesHz": [
+          640
+        ],
+        "maxGain": 0.1,
+        "comboMax": 0
+      },
+      "voxel_break": {
+        "n": 118,
+        "frequenciesHz": [
+          261.63,
+          392,
+          523.25,
+          587.33,
+          659.25,
+          783.99,
+          880
+        ],
+        "maxGain": 0.12,
+        "comboMax": 250
+      },
+      "wall_impact": {
+        "n": 2,
+        "frequenciesHz": [
+          130
+        ],
+        "maxGain": 0.22,
+        "comboMax": 0
+      },
+      "weapon_evolve": {
+        "n": 5,
+        "frequenciesHz": [
+          369.9972,
+          415.3078,
+          466.1672
+        ],
+        "maxGain": 0.17,
+        "comboMax": 0
+      },
+      "win": {
+        "n": 5,
+        "frequenciesHz": [
+          523.25
+        ],
+        "maxGain": 0.17,
+        "comboMax": 0
+      }
+    },
+    "L1GateComboHz": [
+      [
+        0,
+        260
+      ],
+      [
+        0,
+        260
+      ],
+      [
+        0,
+        260
+      ],
+      [
+        0,
+        380
+      ],
+      [
+        0,
+        380
+      ],
+      [
+        0,
+        380
+      ],
+      [
+        0,
+        380
+      ],
+      [
+        0,
+        380
+      ],
+      [
+        0,
+        380
+      ],
+      [
+        0,
+        380
+      ]
+    ],
+    "L6WallComboHz": [
+      [
+        10,
+        523.25
+      ],
+      [
+        20,
+        523.25
+      ],
+      [
+        40,
+        523.25
+      ],
+      [
+        50,
+        523.25
+      ],
+      [
+        60,
+        523.25
+      ],
+      [
+        75,
+        523.25
+      ],
+      [
+        90,
+        523.25
+      ],
+      [
+        110,
+        523.25
+      ],
+      [
+        120,
+        523.25
+      ],
+      [
+        130,
+        523.25
+      ],
+      [
+        147,
+        659.25
+      ],
+      [
+        150,
+        523.25
+      ]
+    ],
+    "L18WallComboHz": [
+      [
+        250,
+        523.25
+      ],
+      [
+        0,
+        261.63
+      ],
+      [
+        11,
+        587.33
+      ],
+      [
+        22,
+        659.25
+      ],
+      [
+        33,
+        783.99
+      ],
+      [
+        44,
+        880
+      ],
+      [
+        55,
+        523.25
+      ],
+      [
+        66,
+        587.33
+      ],
+      [
+        77,
+        659.25
+      ],
+      [
+        88,
+        783.99
+      ],
+      [
+        99,
+        880
+      ],
+      [
+        110,
+        523.25
+      ]
+    ],
+    "maxGainP3": 0.22,
+    "maxGainAllSampled": 0.22,
+    "gainOver085": 0,
+    "masterProbe": "Solo L1 and L20. Parallel AnalyserNode at master gain, 8192 samples per buffer, nominal 48 ms polling. Overlapping windows, no claim of continuous coverage.",
+    "soloMix": {
+      "peak": 0.4064,
+      "buffers": 1523,
+      "fullScale": 0
+    }
+  },
+  "voxelProbe": {
+    "instancing": "Observed drawElementsInstanced, including counts 88, 216 and 300 on L1. No engine state writes.",
+    "L1FirstBreaks": [
+      {
+        "l": 1,
+        "t": 4.3334,
+        "id": "wall-0",
+        "x": 0,
+        "count": 3,
+        "remaining": 85,
+        "example": [
+          [
+            29,
+            0.96,
+            1.2,
+            63.76
+          ],
+          [
+            31,
+            1.92,
+            1.2,
+            63.76
+          ]
+        ]
+      },
+      {
+        "l": 1,
+        "t": 4.4334,
+        "id": "wall-0",
+        "x": 0,
+        "count": 4,
+        "remaining": 81,
+        "example": [
+          [
+            28,
+            0.48,
+            1.2,
+            63.76
+          ],
+          [
+            30,
+            1.44,
+            1.2,
+            63.76
+          ]
+        ]
+      }
+    ],
+    "L20LateBreaks": [
+      {
+        "l": 20,
+        "t": 21.3914,
+        "id": "boss",
+        "x": 2.1082,
+        "count": 1,
+        "remaining": 5,
+        "example": [
+          [
+            286,
+            2.82,
+            4.935,
+            213.47
+          ]
+        ]
+      },
+      {
+        "l": 20,
+        "t": 21.4914,
+        "id": "boss",
+        "x": 3.1155,
+        "count": 4,
+        "remaining": 1,
+        "example": [
+          [
+            287,
+            3.29,
+            4.935,
+            213.47
+          ],
+          [
+            297,
+            2.82,
+            5.405,
+            213.47
+          ]
+        ]
+      }
+    ]
+  },
+  "haptics": {
+    "mobileCount": 368,
+    "counts": {
+      "tap": 6,
+      "charge": 99,
+      "combo": 21,
+      "evolve": 6,
+      "hit": 230,
+      "win": 6
+    },
+    "patterns": {
+      "tap": [
+        10
+      ],
+      "charge": [
+        12,
+        24,
+        14
+      ],
+      "combo": [
+        18,
+        22,
+        26
+      ],
+      "evolve": [
+        20,
+        28,
+        34
+      ],
+      "hit": [
+        15
+      ],
+      "win": [
+        25,
+        45,
+        55
+      ],
+      "fail": [
+        40,
+        30,
+        40
+      ]
+    },
+    "perRun": {
+      "p2_1": {
+        "n": 57,
+        "minGapMs": 131,
+        "medianGapMs": 216.0,
+        "rolling1sMax": 7,
+        "shorterThanPriorPattern": [],
+        "vibrateCalls": 57,
+        "accepted": 57,
+        "perWallSec": 2.8013
+      },
+      "p2_2": {
+        "n": 57,
+        "minGapMs": 45,
+        "medianGapMs": 192.0,
+        "rolling1sMax": 7,
+        "shorterThanPriorPattern": [],
+        "vibrateCalls": 57,
+        "accepted": 57,
+        "perWallSec": 3.1445
+      },
+      "p2_3": {
+        "n": 56,
+        "minGapMs": 89,
+        "medianGapMs": 190,
+        "rolling1sMax": 7,
+        "shorterThanPriorPattern": [],
+        "vibrateCalls": 56,
+        "accepted": 56,
+        "perWallSec": 3.4741
+      },
+      "p2_4": {
+        "n": 71,
+        "minGapMs": 13,
+        "medianGapMs": 175.0,
+        "rolling1sMax": 7,
+        "shorterThanPriorPattern": [
+          [
+            "charge",
+            "combo",
+            13
+          ]
+        ],
+        "vibrateCalls": 71,
+        "accepted": 71,
+        "perWallSec": 4.1456
+      },
+      "p2_5": {
+        "n": 61,
+        "minGapMs": 106,
+        "medianGapMs": 234.5,
+        "rolling1sMax": 6,
+        "shorterThanPriorPattern": [],
+        "vibrateCalls": 61,
+        "accepted": 61,
+        "perWallSec": 2.9189
+      },
+      "p2_6": {
+        "n": 66,
+        "minGapMs": 104,
+        "medianGapMs": 201,
+        "rolling1sMax": 7,
+        "shorterThanPriorPattern": [],
+        "vibrateCalls": 66,
+        "accepted": 66,
+        "perWallSec": 3.0614
+      }
+    },
+    "failFrom": "mobile_stress loss cases",
+    "rateDenominator": "Wall time from before Play or Next to terminal observation including UI dispatch and capture overhead. Not sim seconds."
+  },
+  "stress": {
+    "desktop": {
+      "storage": "SecurityError",
+      "bounds": [
+        -3.35,
+        3.35
+      ],
+      "taps": 24,
+      "pausePairs": 8,
+      "pausedResumed": true,
+      "restarts": 10,
+      "toggledOff": true,
+      "disabledVibrations": 0,
+      "enabledAgain": true,
+      "background": [
+        {
+          "event": "blur",
+          "windowMs": 852.5,
+          "autoMute": true,
+          "simDelta": 0.15,
+          "unmuted": 0,
+          "haptics": 0,
+          "vibrateCalls": 0,
+          "ac": [
+            "suspended",
+            "suspended",
+            "running"
+          ],
+          "restored": true,
+          "recoveryAudibleEvents": 3
+        },
+        {
+          "event": "hidden",
+          "windowMs": 853.5,
+          "autoMute": true,
+          "simDelta": 0.0,
+          "unmuted": 0,
+          "haptics": 0,
+          "vibrateCalls": 0,
+          "ac": [
+            "suspended",
+            "suspended",
+            "running"
+          ],
+          "restored": true,
+          "recoveryAudibleEvents": 7
+        },
+        {
+          "event": "pagehide",
+          "windowMs": 852.5,
+          "autoMute": true,
+          "simDelta": 0.45,
+          "unmuted": 0,
+          "haptics": 0,
+          "vibrateCalls": 0,
+          "ac": [
+            "suspended",
+            "suspended",
+            "running"
+          ],
+          "restored": true,
+          "recoveryAudibleEvents": 4
+        }
+      ],
+      "retry": {
+        "power_depleted": {
+          "level": 14,
+          "reason": "power_depleted",
+          "statusAfter": "playing",
+          "hint": "Squad power hit 0! Flip red gates blue before passing!",
+          "downToDomMs": 3.9,
+          "downToSecondRafMs": 49.6
+        },
+        "boss_survived": {
+          "level": 1,
+          "reason": "boss_survived",
+          "statusAfter": "playing",
+          "hint": "Soda-Bot survived with 90% left! Blast gold barrels, then sweep across the boss.",
+          "downToDomMs": 3.2,
+          "downToSecondRafMs": 31.4
+        }
+      },
+      "lossGate": {
+        "turnZ": 17.5093,
+        "turnX": -2.75,
+        "powerBefore": 7,
+        "entered": "gate-0-right",
+        "value": -10
+      },
+      "haptics": {
+        "n": 78,
+        "minGapMs": 8,
+        "medianGapMs": 235,
+        "rolling1sMax": 27,
+        "shorterThanPriorPattern": [
+          [
+            "tap",
+            "tap",
+            9
+          ],
+          [
+            "tap",
+            "tap",
+            9
+          ],
+          [
+            "tap",
+            "tap",
+            8
+          ],
+          [
+            "tap",
+            "tap",
+            8
+          ],
+          [
+            "tap",
+            "tap",
+            9
+          ],
+          [
+            "tap",
+            "tap",
+            8
+          ]
+        ]
+      },
+      "telemetry": {
+        "p50FrameMs": 50.1,
+        "p95FrameMs": 100,
+        "fpsEstimate": 19.9601,
+        "frameCount": 554,
+        "firstRewardSec": null,
+        "dragMoves": 0,
+        "autoMuted": false,
+        "userMuted": false,
+        "hapticsEnabled": true
+      },
+      "keys": [
+        1.85,
+        3.35
+      ]
+    },
+    "mobile": {
+      "storage": "SecurityError",
+      "bounds": [
+        -3.35,
+        3.35
+      ],
+      "taps": 24,
+      "pausePairs": 8,
+      "pausedResumed": true,
+      "restarts": 10,
+      "toggledOff": true,
+      "disabledVibrations": 0,
+      "enabledAgain": true,
+      "background": [
+        {
+          "event": "blur",
+          "windowMs": 852.9,
+          "autoMute": true,
+          "simDelta": 0.6086,
+          "unmuted": 0,
+          "haptics": 0,
+          "vibrateCalls": 0,
+          "ac": [
+            "suspended",
+            "suspended",
+            "running"
+          ],
+          "restored": true,
+          "recoveryAudibleEvents": 10
+        },
+        {
+          "event": "hidden",
+          "windowMs": 853.2,
+          "autoMute": true,
+          "simDelta": 0.0,
+          "unmuted": 0,
+          "haptics": 0,
+          "vibrateCalls": 0,
+          "ac": [
+            "suspended",
+            "suspended",
+            "running"
+          ],
+          "restored": true,
+          "recoveryAudibleEvents": 7
+        },
+        {
+          "event": "pagehide",
+          "windowMs": 852.7,
+          "autoMute": true,
+          "simDelta": 0.6833,
+          "unmuted": 0,
+          "haptics": 0,
+          "vibrateCalls": 0,
+          "ac": [
+            "suspended",
+            "suspended",
+            "running"
+          ],
+          "restored": true,
+          "recoveryAudibleEvents": 5
+        }
+      ],
+      "retry": {
+        "power_depleted": {
+          "level": 14,
+          "reason": "power_depleted",
+          "statusAfter": "playing",
+          "hint": "Squad power hit 0! Flip red gates blue before passing!",
+          "downToDomMs": 5.2,
+          "downToSecondRafMs": 33.0
+        },
+        "boss_survived": {
+          "level": 1,
+          "reason": "boss_survived",
+          "statusAfter": "playing",
+          "hint": "Soda-Bot survived with 90% left! Blast gold barrels, then sweep across the boss.",
+          "downToDomMs": 3.3,
+          "downToSecondRafMs": 33.3
+        }
+      },
+      "lossGate": {
+        "turnZ": 17.5114,
+        "turnX": -2.75,
+        "powerBefore": 7,
+        "entered": "gate-0-right",
+        "value": -10
+      },
+      "haptics": {
+        "n": 83,
+        "minGapMs": 6,
+        "medianGapMs": 180.0,
+        "rolling1sMax": 16,
+        "shorterThanPriorPattern": [
+          [
+            "hit",
+            "tap",
+            6
+          ],
+          [
+            "hit",
+            "tap",
+            7
+          ],
+          [
+            "hit",
+            "tap",
+            9
+          ]
+        ]
+      },
+      "telemetry": {
+        "p50FrameMs": 33.3,
+        "p95FrameMs": 50.1,
+        "fpsEstimate": 30.03,
+        "frameCount": 785,
+        "firstRewardSec": 0.5292,
+        "dragMoves": 0,
+        "autoMuted": false,
+        "userMuted": false,
+        "hapticsEnabled": true
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "file": "r1_desktop_title.png",
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "c4d342ec57c7a7182983c2694adec4f4afc4f8dc7fac1297898aba377d374f10"
+    },
+    {
+      "file": "r1_desktop_upgrade.png",
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "284ce662d40348f63337ed5434ec6b87b88ef63e0851884442208deef8e0059a"
+    },
+    {
+      "file": "r1_desktop_boss_shatter.png",
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "d130eca7bfe9e2a036421ec16418a86cd16db74d592e8ce9aa8809d06529a9f6"
+    },
+    {
+      "file": "r1_mobile_rules.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "88c461c762f1a8f2c5a0fb382dee44f3350c1035f416eb19b71215e0aa2698a8"
+    },
+    {
+      "file": "r1_mobile_bypass.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "8d581f5abe2f4e2b7901682cf44da97a7a5c1bf903fb7a6dcd29f7a83cd23023"
+    },
+    {
+      "file": "r1_mobile_crossing.png",
+      "size": [
+        390,
+        844
+      ],
+      "sha256": "1e3f523123e625a299e6260203b747a9c713563702d38b074206083de1f6d2d5"
+    }
+  ]
+}
