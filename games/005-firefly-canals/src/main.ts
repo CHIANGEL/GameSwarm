@@ -38,6 +38,10 @@ function getTelemetry(): GameTelemetry {
   const round = (ms: number) => Math.round(ms * 100) / 100;
   const percentile = (p: number) => round(sorted[Math.ceil(sorted.length * p) - 1] ?? 0);
   return {
+    coreActionButtons: 0,
+    oneFingerCompleteLoop: true,
+    onboardingSpotlight: renderer.getOnboardingSpotlight(),
+    impactJuice: { ...renderer.getImpactTelemetry(), ...audio.getImpactTelemetry() },
     rulesOpen: renderer.rulesOpen,
     levelsOpen: renderer.levelsOpen,
     tutorialActive: renderer.tutorialActive,
@@ -197,15 +201,17 @@ function applyAction(id: string, glideDuration?: number): CoreActionResult {
     const { bridge } = sim.getCurrentLevel().edges.find(e => e.id === edgeId)!;
     const payouts = s.steps.at(-1)!.triggeredCharms.length;
     const bridgeStart = bridge.op === 'add' ? audio.playMarimbaAdd(result.combo)
-      : bridge.op === 'div' ? audio.playWhirlpoolDiv()
-      : bridge.op === 'sub' ? audio.playFogSub() : audio.playWindChimeMul(bridge.value, result.combo);
+      : bridge.op === 'div' ? audio.playWhirlpoolDiv(result.combo)
+      : bridge.op === 'sub' ? audio.playFogSub(result.combo) : audio.playWindChimeMul(bridge.value, result.combo);
     if (payouts) audio.playCharmProc(payouts, bridgeStart);
-    if (before.score < s.targetScore && s.score >= s.targetScore) audio.playThresholdUnlock();
+    const unlocked = before.score < s.targetScore && s.score >= s.targetScore;
+    if (unlocked) audio.playThresholdUnlock();
 
     // A finishing bridge still sounds, but the outcome owns the vibration.
     if (type === 'move') {
       const kind = bridge.op === 'add' ? 'charge' : bridge.op === 'mul' ? 'combo' : 'hit';
-      if (bridge.op === 'div') haptics.triggerDiv(edgeId);
+      if (unlocked) haptics.triggerThresholdUnlock(edgeId);
+      else if (bridge.op === 'div') haptics.triggerDiv(edgeId);
       else if (payouts) haptics.triggerCharmProc(kind);
       else if (kind === 'combo') haptics.triggerCombo(bridge.value >= 3, edgeId);
       else haptics.trigger(kind, undefined, edgeId);
@@ -234,7 +240,8 @@ interface Gesture {
   blocked?: string;
 }
 let gesture: Gesture | undefined;
-const tracking: DragTrackingTelemetry = {
+const tracking: DragTrackingTelemetry & { minCommitT: number | null } = {
+  minCommitT: null,
   samplesCount: 0, maxLagT: 0, maxJumpDeltaT: 0, commitProgressT: null, lastCommitProgressT: null,
   activeEdgeId: null, activePointerT: null, activeBoatT: null,
 };
@@ -403,7 +410,7 @@ function dragTo(p: Point, now: number) {
     if (distance(p, g.downPos) < 10) return;
     g.hasDragged = true;
     tracking.samplesCount = tracking.maxLagT = tracking.maxJumpDeltaT = 0;
-    tracking.commitProgressT = null;
+    tracking.minCommitT = tracking.commitProgressT = null;
     renderer.setPointer(undefined, undefined, true);
     haptics.trigger('tap', undefined, 'drag_start');
   }
@@ -413,9 +420,12 @@ function dragTo(p: Point, now: number) {
   const nearest = options[0];
   if (!nearest) return;
   const active = options.find(q => q.edgeId === tracking.activeEdgeId);
-  // Near a fork a pixel of noise should not flip between two tangents.
-  const branch = active && active.dist <= nearest.dist + 2 ? active : nearest;
-  if (!active && branch.dist > 48) return;
+  // Widen only an established stroke. A fresh fork selection and a deliberate
+  // turn back toward the dock retain the original, tighter acquisition radius.
+  const locked = active && (tracking.activePointerT ?? 0) >= 0.22;
+  const branch = active && active.dist <= nearest.dist + (locked ? 9 : 2) ? active : nearest;
+  const reach = locked && branch === active ? 58 : 48;
+  if (!active && branch.dist > reach) return;
   const { edgeId, reverse, progress: pointerT } = branch;
   if (g.arrival) {
     // Samples still approaching the dock on the incoming canal aren't an undo.
@@ -451,10 +461,11 @@ function dragTo(p: Point, now: number) {
   if (previous !== null) {
     tracking.maxJumpDeltaT = Math.max(tracking.maxJumpDeltaT, Math.abs(boatT - previous));
   }
-  if (branch.dist > 48 || pointerT < (branch.snap ? 0.85 : 0.90)) return;
+  if (branch.dist > reach || pointerT < (branch.snap ? 0.85 : 0.90)) return;
   if (!applyAction(reverse ? 'ui_undo' : 'edge:' + edgeId, 0).accepted) return;
   if (reverse) dragBackUndoCount++;
   tracking.lastCommitProgressT = tracking.commitProgressT = pointerT;
+  tracking.minCommitT = Math.min(tracking.minCommitT ?? 1, pointerT);
   g.arrival = { edgeId, nearest: distance(p, renderer.geometry.nodes[branch.dest]) };
   endSegment();
   renderer.approachDock(pointerT, edgeId, speed);

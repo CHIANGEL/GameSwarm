@@ -8,11 +8,13 @@ export interface AudioLogEvent {
 }
 
 const LOG_CAPACITY = 200;
-const OUTPUT_GAIN = 0.8;
+const OUTPUT_GAIN = 0.82;
+const MAX_POLYPHONY = 16;
+const STEAL_FADE_SEC = 0.004;
 const CUE_TTL_MS = 2500;
 const CUE_PRIORITY: Record<string, number> = {
   win: 3, win_crown: 3, dizzy: 3, charm_pick: 3,
-  marimba_add: 2, wind_chime_mul: 2, fog_sub: 2, whirlpool_div: 2,
+  marimba_add: 2, wind_chime_mul: 2, fog_sub: 2, whirlpool_div: 2, threshold_unlock: 2,
 };
 
 function nowMs(): number {
@@ -22,26 +24,70 @@ function nowMs(): number {
 // Night 1 starts in C. Rotate through D, E and F in semitones.
 const KEY_OFFSETS = [0, 2, 4, 5];
 // One note per bridge, through the longest 12-bridge routes.
-const PENTATONIC = [
-  523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32,
-];
+const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+
+interface Voice {
+  source: AudioScheduledSourceNode;
+  envelope: GainNode;
+  start: number;
+  end: number;
+  priority: number;
+  release: () => void;
+}
 
 /** All voices are scheduled on the audio clock, including the delayed ones. */
 class Instruments {
   private readonly output: GainNode;
+  private readonly limiter: WaveShaperNode;
+  private compressor: DynamicsCompressorNode;
   private noise?: AudioBuffer;
-  private readonly playing = new Set<AudioScheduledSourceNode>();
+  private readonly playing = new Set<Voice>();
+  peakPolyphony = 0;
+  priority = 1;
   peakGain = 0;
 
   constructor(readonly ctx: AudioContext) {
     this.output = ctx.createGain();
     this.output.gain.value = OUTPUT_GAIN;
     this.output.connect(ctx.destination);
+    // Bound even a coherent transient inside the compressor's attack window.
+    // The cubic reaches +/-1 with zero slope at both ends.
+    this.limiter = ctx.createWaveShaper();
+    this.limiter.curve = Float32Array.from({ length: 1025 }, (_, i) => {
+      const x = i / 512 - 1;
+      return x * (1.5 - 0.5 * x * x);
+    });
+    this.limiter.connect(this.output);
+    this.compressor = this.createBus();
+  }
+
+  private createBus(): DynamicsCompressorNode {
+    const bus = this.ctx.createDynamicsCompressor();
+    bus.threshold.value = -12;
+    bus.knee.value = 12;
+    bus.ratio.value = 6;
+    bus.attack.value = 0.003;
+    bus.release.value = 0.12;
+    bus.connect(this.limiter);
+    return bus;
+  }
+
+  get activeVoices(): number {
+    const now = this.ctx.currentTime;
+    let active = 0;
+    for (const v of this.playing) if (v.start <= now && now < v.end) active++;
+    return active;
   }
 
   stopAll(): void {
-    for (const source of this.playing) source.stop();
-    this.playing.clear();
+    if (!this.playing.size) return;
+    for (const v of this.playing) {
+      v.source.stop();
+      v.release();
+    }
+    // Discard any look-ahead samples still queued inside the compressor.
+    this.compressor.disconnect();
+    this.compressor = this.createBus();
   }
 
   mute(muted: boolean): void {
@@ -52,28 +98,74 @@ class Instruments {
     }
   }
 
+  // Overlap can increase only at a note onset. Reserve on the audio timeline
+  // so later fanfare notes never crowd out an earlier bridge just by queuing.
+  private reserve(start: number, end: number): boolean {
+    const onsets = new Set([start]);
+    for (const v of this.playing) if (v.start > start && v.start < end) onsets.add(v.start);
+    const steals = new Map<Voice, number>();
+    let peak = 0;
+    for (const time of [...onsets].sort((a, b) => a - b)) {
+      let oldest: Voice | undefined;
+      let count = 0;
+      for (const v of this.playing) {
+        if (v.start > time || v.end <= time || steals.has(v)) continue;
+        count++;
+        if (!oldest || v.priority < oldest.priority ||
+            (v.priority === oldest.priority && v.start < oldest.start)) oldest = v;
+      }
+      if (count >= MAX_POLYPHONY && oldest) {
+        if (oldest.priority > this.priority) return false;
+        steals.set(oldest, time);
+        count--;
+      }
+      peak = Math.max(peak, count + 1);
+    }
+    for (const [v, until] of steals) {
+      if (v.start >= until) {
+        v.source.stop();
+        v.release();
+      } else {
+        const gain = v.envelope.gain;
+        if (gain.cancelAndHoldAtTime) {
+          gain.cancelAndHoldAtTime(Math.max(v.start, until - STEAL_FADE_SEC));
+          gain.linearRampToValueAtTime(0, until);
+        }
+        v.end = until;
+        v.source.stop(until);
+      }
+    }
+    this.peakPolyphony = Math.max(this.peakPolyphony, peak);
+    return true;
+  }
+
   private strike(source: AudioScheduledSourceNode, at: number, volume: number,
                  length: number, attack: number, filter?: BiquadFilterNode): void {
+    const end = at + length;
+    const stop = end + 0.006;
+    if (!this.reserve(at, stop)) return;
     // Track the loudest scheduled voice in this cue, including delayed notes.
     this.peakGain = Math.max(this.peakGain, volume * OUTPUT_GAIN);
     const envelope = this.ctx.createGain();
-    const end = at + length;
     envelope.gain.setValueAtTime(0, at);
     envelope.gain.linearRampToValueAtTime(volume, at + attack);
     envelope.gain.exponentialRampToValueAtTime(0.0001, end);
     envelope.gain.linearRampToValueAtTime(0, end + 0.005);
     if (filter) source.connect(filter).connect(envelope);
     else source.connect(envelope);
-    envelope.connect(this.output);
-    this.playing.add(source);
-    source.onended = () => {
-      this.playing.delete(source);
+    envelope.connect(this.compressor);
+    const release = () => {
+      this.playing.delete(voice);
+      source.onended = null;
       source.disconnect();
       filter?.disconnect();
       envelope.disconnect();
     };
+    const voice: Voice = { source, envelope, start: at, end: stop, priority: this.priority, release };
+    this.playing.add(voice);
+    source.onended = release;
     source.start(at);
-    source.stop(end + 0.006);
+    source.stop(stop);
   }
 
   tone(at: number, hz: number, volume: number, length: number,
@@ -112,8 +204,7 @@ class Instruments {
   }
 
   rush(at: number, from: number, to: number, volume: number, length: number): void {
-    // A bridge tap has no splash. Keep noise allocation and generation
-    // off the first interaction until a water or fog cue actually needs it.
+    // Reuse the same noise buffer for all short water and mist sweeps.
     if (!this.noise) {
       this.noise = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * 0.5), this.ctx.sampleRate);
       const samples = this.noise.getChannelData(0);
@@ -151,7 +242,12 @@ export class ProceduralAudio {
 
   private pitch(combo: number): number {
     const index = Math.min(PENTATONIC.length - 1, Math.max(0, Math.floor(combo) - 1));
-    return PENTATONIC[index] * this.transposition;
+    return 523.25 * this.transposition * 2 ** (PENTATONIC[index] / 12);
+  }
+
+  private bridgePitch(combo: number): number {
+    // Detune the entire chord together to keep its internal intervals clean.
+    return this.pitch(combo) * (1 + (Math.random() - 0.5) * 0.007);
   }
 
   private createContext(): AudioContext | undefined {
@@ -249,6 +345,14 @@ export class ProceduralAudio {
     return this.autoMuted;
   }
 
+  getImpactTelemetry() {
+    return {
+      audioActiveVoices: this.instruments?.activeVoices ?? 0,
+      audioPeakPolyphony: this.instruments?.peakPolyphony ?? 0,
+      audioCompressorEnabled: !!this.instruments,
+    };
+  }
+
   setAutoMuted(muted: boolean): void {
     if (this.autoMuted === muted) return;
     this.autoMuted = muted;
@@ -280,9 +384,11 @@ export class ProceduralAudio {
       }
       return;
     }
+    s.priority = CUE_PRIORITY[sound] ?? 1;
     s.peakGain = 0;
-    const start = s.ctx.currentTime;
+    const start = s.ctx.currentTime + STEAL_FADE_SEC;
     schedule(s, start);
+    if (!s.peakGain) return;
     this.log[this.nextLogIndex] = {
       timeMs: Math.round(timeMs), sound, freqHz: Math.round(freqHz), combo, gain: s.peakGain, muted: false,
     };
@@ -291,8 +397,12 @@ export class ProceduralAudio {
   }
 
   playMarimbaAdd(combo = 1) {
-    const root = this.pitch(combo);
-    return this.playCue('marimba_add', root, combo, (s, now) => s.bridgeStrike(now, root, 0.23, combo));
+    const root = this.bridgePitch(combo);
+    return this.playCue('marimba_add', root, combo, (s, now) => {
+      s.bridgeStrike(now, root, 0.22, combo);
+      s.tone(now + 0.014, root * 2.008, 0.052, 0.49, 'sine', 0.008);
+      s.rush(now, 3650, 970, 0.093, 0.074);
+    });
   }
 
   playPop(combo = 1): void {
@@ -300,44 +410,55 @@ export class ProceduralAudio {
   }
 
   playWindChimeMul(multiplier: number, combo: number) {
-    const root = this.pitch(combo);
+    const root = this.bridgePitch(combo);
     return this.playCue('wind_chime_mul', root, combo, (s, now) => {
-      s.bridgeStrike(now, root, 0.15, combo);
-      s.chime(now + 0.012, root * 1.5, 0.095);
+      s.bridgeStrike(now, root, 0.17, combo);
+      s.tone(now, root * 1.25, 0.063, 0.34);
+      s.tone(now, root * 1.5, 0.069, 0.41);
+      s.chime(now + 0.024, root * 1.5, 0.095);
       if (multiplier >= 3) {
-        s.tone(now + 0.045, root * 0.75, 0.078, 0.78);
-        s.chime(now + 0.095, root * 2, 0.092);
-        s.tone(now + 0.17, root * 3.01, 0.042, 0.48);
-        s.tone(now + 0.22, root * 4, 0.024, 0.31);
+        const bass = root / (combo >= 6 ? 16 : 8);
+        s.tone(now, bass * 2.4, 0.18, 0.2, 'sine', 0.002)
+          .exponentialRampToValueAtTime(bass, now + 0.076);
+        s.chime(now + 0.13, root * 2, 0.085);
       }
     });
   }
 
-  playFogSub() {
-    return this.playCue('fog_sub', 196, 0, (s, now) => {
-      s.wood(now, 196, 0.18, 0.23);
-      s.tone(now, 137, 0.08, 0.16).exponentialRampToValueAtTime(98, now + 0.11);
-      s.rush(now, 1150, 330, 0.19, 0.46);
+  playFogSub(combo = 0) {
+    const root = combo ? this.bridgePitch(combo) : 196;
+    const bass = combo ? root / (combo >= 6 ? 8 : 4) : root;
+    return this.playCue('fog_sub', root, combo, (s, now) => {
+      s.wood(now, bass, 0.19, 0.24);
+      s.tone(now, root, 0.065, 0.11, 'triangle', 0.002);
+      s.tone(now, bass * 0.7, 0.094, 0.16).exponentialRampToValueAtTime(bass / 2, now + 0.11);
+      s.rush(now, 1320, 280, 0.19, 0.46);
     });
   }
 
-  playWhirlpoolDiv() {
-    return this.playCue('whirlpool_div', 620, 0, (s, now) => {
+  playWhirlpoolDiv(combo = 0) {
+    const root = combo ? this.bridgePitch(combo) : 620;
+    return this.playCue('whirlpool_div', root, combo, (s, now) => {
       // Each drop chirps upward briefly as the whole cascade descends.
-      [620, 392, 294].forEach((hz, i) => {
+      [root, root * 2 / 3, root / 2].forEach((hz, i) => {
         const at = now + i * 0.068;
-        s.tone(at, hz, 0.145 - i * 0.012, 0.19, 'sine', 0.006)
+        s.tone(at, hz, 0.145 - i * 0.012, 0.29, 'sine', 0.006)
           .exponentialRampToValueAtTime(hz * 1.12, at + 0.04);
+        s.tone(at, hz * 2.013, 0.041, 0.16);
       });
-      s.rush(now, 1750, 340, 0.12, 0.32);
+      s.rush(now, 2150, 310, 0.16, 0.38);
+      s.tone(now + 0.146, root / 4, 0.114, 0.144, 'sine', 0.002)
+        .exponentialRampToValueAtTime(root * 0.56, now + 0.198);
     });
   }
 
   playThresholdUnlock(): void {
     const root = this.pitch(6);
     this.playCue('threshold_unlock', root, 0, (s, now) => {
-      s.tone(now + 0.024, root, 0.062, 0.22);
-      s.tone(now + 0.088, root * 1.5, 0.052, 0.35);
+      s.tone(now, root / 3, 0.106, 0.086, 'triangle', 0.002)
+        .exponentialRampToValueAtTime(root, now + 0.032);
+      s.crownBell(now + 0.024, root);
+      s.crownBell(now + 0.098, root * 1.5);
     });
   }
 

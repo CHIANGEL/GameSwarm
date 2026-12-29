@@ -36,7 +36,7 @@ function vibrate(pattern: number[]): boolean {
 export class HapticsController {
   private enabled = true;
   private nextPulseMs = 0;
-  private pendingPulse?: ReturnType<typeof setTimeout>;
+  private pendingPulse?: { timer: ReturnType<typeof setTimeout>; priority: number };
   private pendingActivation?: Omit<HapticEvent, 'supported'> & { priority: number };
   private readonly log: HapticEvent[] = [];
 
@@ -58,7 +58,7 @@ export class HapticsController {
   clearPending(): void {
     // Even vibrate(0) would interrupt the active waveform and break the gap.
     this.pendingActivation = undefined;
-    clearTimeout(this.pendingPulse);
+    clearTimeout(this.pendingPulse?.timer);
     this.pendingPulse = undefined;
   }
 
@@ -79,6 +79,10 @@ export class HapticsController {
     this.trigger('hit', [14, 18, 12], 'div_whirlpool', edgeId);
   }
 
+  triggerThresholdUnlock(edgeId?: string): void {
+    this.trigger('combo', [16, 18, 28], 'threshold_unlock', edgeId);
+  }
+
   triggerCharmPick(): void {
     this.trigger('combo', [18, 28, 36], 'charm_pick');
   }
@@ -95,7 +99,8 @@ export class HapticsController {
     if (!this.enabled || this.isAutoMuted()) return this.stop();
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     const now = nowMs();
-    const priority = kind === 'win' || kind === 'fail' || reason === 'charm_pick' ? 3 : kind === 'tap' ? 1 : 2;
+    const priority = kind === 'win' || kind === 'fail' || reason === 'charm_pick' ? 4
+      : reason === 'threshold_unlock' ? 3 : kind === 'tap' ? 1 : 2;
     if (navigator.userActivation?.hasBeenActive === false) {
       const old = this.pendingActivation;
       if (!old || now - old.timeMs > ACTIVATION_TTL_MS || priority >= old.priority) {
@@ -103,16 +108,17 @@ export class HapticsController {
       }
       return;
     }
-    // A fast drag can reach the dock during the launch tap's quiet period.
-    // Keep at most one deferred crossing. Outcomes and charm picks supersede it.
-    if (priority === 3) this.stop();
-    else if (this.pendingPulse !== undefined) return;
+    // Keep one pulse through the quiet period. An unlock supersedes a
+    // crossing, and reaching the dock supersedes both without cutting the gap.
+    if (this.pendingPulse && this.pendingPulse.priority > priority) return;
+    this.clearPending();
     if (now < this.nextPulseMs) {
       if (kind !== 'tap') {
-        this.pendingPulse = setTimeout(() => {
+        const timer = setTimeout(() => {
           this.pendingPulse = undefined;
           this.trigger(kind, pattern, reason, edgeId);
         }, Math.ceil(this.nextPulseMs - now) + 5);
+        this.pendingPulse = { timer, priority };
       }
       return;
     }

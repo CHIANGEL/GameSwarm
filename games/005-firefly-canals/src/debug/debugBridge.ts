@@ -2,9 +2,25 @@ import type { SaveDebug } from '../../../../shared/save-sdk';
 import type { Progress } from '../progress';
 import type { HapticEvent } from '../audio/haptics';
 import type { AudioLogEvent } from '../audio/synth';
+import type { OnboardingSpotlight } from '../tutorial';
 import type { CoreActionResult, CoreState, DragTrackingTelemetry, InteractiveTarget, Point2D } from '../core/types';
 
 export interface GameTelemetry {
+  coreActionButtons: 0;
+  oneFingerCompleteLoop: true;
+  onboardingSpotlight: OnboardingSpotlight;
+  impactJuice: {
+    activeParticles: number;
+    activeShockwaves: number;
+    shakeIntensity: number;
+    hudPop: number;
+    recentBridgeBounces: number;
+    bridgeImpacts: { edgeId: string; popScale: number; flashAlpha: number }[];
+    totalImpactBursts: number;
+    audioActiveVoices: number;
+    audioPeakPolyphony: number;
+    audioCompressorEnabled: boolean;
+  };
   rulesOpen: boolean;
   levelsOpen: boolean;
   tutorialActive: boolean;
@@ -46,7 +62,7 @@ export interface GameDebugBridge {
   getHapticsLog(): ReadonlyArray<HapticEvent>;
   getAudioLog(): ReadonlyArray<AudioLogEvent>;
   getTelemetry(): GameTelemetry;
-  getDragTrackingTelemetry(): DragTrackingTelemetry;
+  getDragTrackingTelemetry(): DragTrackingTelemetry & { minCommitT: number | null };
   setHapticsEnabled(enabled: boolean): void;
 }
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T17:49:00Z",
+  "updated_at": "2026-12-29T18:08:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1078,8 +1078,8 @@
       "brief": "ideation/pitches/005-firefly-canals/PITCH.md",
       "workspace_mode": "worktree",
       "status": "published",
-      "edition": "v3-40nights-flow-savesdk-cover",
-      "version": "v3.0",
+      "edition": "v3-rule11-spotlight-16voice",
+      "version": "v3.1",
       "levels": 40,
       "save_sdk": true,
       "cover": "cover.jpg",
@@ -1090,13 +1090,13 @@
       "sublead_session_id": "orca_session_id:ee8338a3-6cfc-4c17-bff6-0e8688dfc3f7",
       "playtest_url": "https://linjianghao.com/games/005-firefly-canals/",
       "live_url": "https://linjianghao.com/games/005-firefly-canals/",
-      "bundle_kb": 171.1,
-      "bundle_bytes": 175201,
-      "merged_at": "2026-12-29T11:00:00Z",
-      "internal_playtest_score": 8.80,
-      "playtest_score": 8.80,
+      "bundle_kb": 182.4,
+      "bundle_bytes": 186768,
+      "merged_at": "2026-12-29T18:08:00Z",
+      "internal_playtest_score": 8.82,
+      "playtest_score": 8.82,
       "playtest_rounds": 2,
-      "certified_at": "2026-12-29T10:55:00Z"
+      "certified_at": "2026-12-29T18:06:00Z"
     },
     {
       "slug": "006-pinwheel-harvest",

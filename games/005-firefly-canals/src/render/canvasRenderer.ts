@@ -6,11 +6,12 @@ import type {
   BridgeDef, CanalEdge, CharmId, CoreState, InteractiveTarget, JunctionPreview, LevelDef, LevelTag, Point2D as Point,
 } from '../core/types';
 import type { OptimalRoute } from '../debug/debugBridge';
-import type { Tutorial } from '../tutorial';
+import { tutorialPath, type OnboardingSpotlight, type Tutorial } from '../tutorial';
+import { Spotlight } from './spotlight';
 import {
   BRIDGES, drawBridgeDeck, drawBridgeBadge, drawCartoonTree, drawCharmMedallion, drawComicButton, drawFirefly,
   drawDockAnchor, drawHudLanternPill, drawOtterCaptain, drawVillageCottage, drawChimneySmoke, drawWildflower,
-  drawRuleIllustration, drawTutorialHand,
+  drawRuleIllustration,
 } from './cartoonSprites';
 import { PALETTE as P } from './palette';
 import { drawVectorText, vectorTextWidth } from './vectorText';
@@ -37,6 +38,22 @@ const boxDistance = (b: Box, p: Point) => Math.hypot(
   Math.max(0, Math.abs(p.x - b.x) - b.w / 2), Math.max(0, Math.abs(p.y - b.y) - b.h / 2));
 const pulse = (t: number) => (1 + Math.sin(t)) / 2;
 const tint = [P.fireflyGold, P.coralBridge, P.berryLight, P.meadowLight, P.cream];
+const IMPACT_SEC = 0.48;
+const MAX_PARTICLES = 240;
+
+// Four eased legs, sampled from the crossing timestamp even on a slow frame.
+function jellyScale(age: number) {
+  if (age >= IMPACT_SEC) return 1;
+  const ease = (t: number) => t * t * (3 - 2 * t);
+  if (age < 0.08) return 1 + 0.38 * ease(age / 0.08);
+  if (age < 0.2) return 1.38 - 0.50 * ease((age - 0.08) / 0.12);
+  if (age < 0.32) return 0.88 + 0.24 * ease((age - 0.2) / 0.12);
+  return 1.12 - 0.12 * ease((age - 0.32) / 0.16);
+}
+
+function hitFlash(age: number) {
+  return clamp((0.12 - age) / 0.09);
+}
 
 export function isAlternateDock(s: State, id: string, level: LevelDef) {
   if (s.status !== 'playing' || s.moves || id === s.startNodeId || !s.validStartNodeIds.includes(id)) {
@@ -482,10 +499,15 @@ function launchTag(b: Board, dock: Point): Box {
   return tag;
 }
 
-function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level: LevelDef): Bubble[] {
+function placeBubbles(b: Board, state: State, previews: JunctionPreview[], level: LevelDef, coach?: Coach): Bubble[] {
   const { bridge, boat, nodes, curves } = b;
   const origin = nodes[state.currentNodeId];
   const obstacles: Box[] = [{ x: origin.x, y: origin.y - b.lift[state.currentNodeId], w: boat * 106, h: boat * 89 }];
+  // Keep the approach to the last two bridges clear of the formula.
+  if (coach?.step === 3 && state.moves === 2 && !coach.back && previews.length === 1 && !b.compact) {
+    const curve = curves[previews[0].edgeId];
+    obstacles.push({ ...curve.at(0.22), w: 110 * bridge, h: 123 * bridge });
+  }
   // Reserve the preview before hover so the clickable formulas stay still.
   for (const id of state.validStartNodeIds) {
     if (!isAlternateDock(state, id, level)) continue;
@@ -807,73 +829,7 @@ function drawCoach(c: Ctx, b: Board, coach: Coach, hover?: string) {
   drawVectorText(c, 'SKIP', skip.x, y, 15 * u, P.ink, 46 * u, false);
 }
 
-function spotlight(c: Ctx, b: Board, step: number, time: number) {
-  const { curves, unit: u } = b;
-  const sweep = step === 2;
-  const focus = step === 1 ? curves.e1 : curves.e4;
-  const center = sweep ? { x: b.width / 2, y: b.height / 2 } : focus.mid;
-  const r = sweep ? Math.max(b.boardRect.w, b.boardRect.h) * 0.56 : distance(focus.a, focus.b) * 0.86;
-  const shade = c.createRadialGradient(center.x, center.y, r * 0.68, center.x, center.y, r);
-  shade.addColorStop(0, 'rgba(12,18,46,0)');
-  shade.addColorStop(1, 'rgba(12,18,46,0.22)');
-  c.fillStyle = shade;
-  c.fillRect(0, 0, b.width, b.height);
-  const path = sweep ? [curves.e2, curves.e3, curves.e4] : [focus];
-  const progress = (time / (sweep ? 2.7 : 2)) % 1;
-  const t = clamp(progress * 1.18);
-  const head = (sweep ? t : t * t * (3 - 2 * t)) * path.length;
-  for (const curve of path) {
-    paint(c, curve.path, null, b.canal * 1.12, '#FFDF6124');
-    paint(c, curve.path, null, 13 * u, '#FFD06157');
-    halo(c, curve.deck.x, curve.deck.y, 100 * u, '#FFE567D9');
-  }
-  if (step === 1) halo(c, focus.a.x, focus.a.y, 112 * u, '#FFE58ECA');
-  if (step === 3) {
-    halo(c, focus.mid.x, focus.mid.y - 36 * u, (92 + pulse(6 * time) * 26) * u, '#FFFF84F9');
-    return;
-  }
-  // Sample the very same quadratics used for sailing. The wake runs
-  // continuously through both junctions during the click-ahead demo.
-  const at = (f: number) => {
-    const i = Math.min(Math.floor(f), path.length - 1);
-    return path[i].at(f - i);
-  };
-  const p = at(head);
-  c.save();
-  c.globalAlpha = clamp((1 - progress) * 9);
-  for (let i = 1; i <= 12; i++) {
-    const f = head - i * 0.022;
-    if (f <= 0) break;
-    const q = at(f), radius = u * (8 - i * 0.52);
-    oval(c, q.x, q.y, radius, radius, '#FFF6A4', 1.8 * u, P.fireflyAmber);
-  }
-  halo(c, p.x, p.y, 42 * u, '#FFEF53FD');
-  const radius = (14 + pulse(time * 11) * 11) * u;
-  oval(c, p.x, p.y, radius, radius, null, 4 * u, '#FFF6AE');
-  twinkle(c, p.x, p.y, 14 * u, '#FFFFFF');
-  c.restore();
-  if (step === 1) return { ...p, alpha: clamp((1 - progress) * 9) };
-}
-
-function gestureHand(c: Ctx, b: Board, p: Point & { alpha: number }, bubbles: Bubble[]) {
-  const preview = bubbles.find(q => q.preview.edgeId === 'e1');
-  const size = b.unit * 0.92;
-  // Approach from the outside of the bend. Keep the glove above the
-  // calculation on launch and to the left of the +3 sign on arrival.
-  const top = preview ? preview.y - preview.h * 0.56 - 12 * b.unit : p.y;
-  const y = Math.min(p.y, top - 45 * size);
-  const deck = b.curves.e1.deck;
-  const aroundSign = clamp(1 - Math.abs((y - deck.y) / b.unit + 24) / 60);
-  c.save();
-  c.translate(p.x - 32 * aroundSign * b.unit, y);
-  c.scale(-1, 1);
-  c.rotate(-0.32);
-  c.globalAlpha = p.alpha;
-  drawTutorialHand(c, 0, 0, size);
-  c.restore();
-}
-
-function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
+function controls(b: Board, sim: GameSimulation, tutorial: Tutorial, debutDismissed: boolean) {
   const state = sim.getState();
   const charms = sim.getEquippedCharmDefs(), choices = sim.getCharmChoiceDefs();
   const { width: w, height: h, ui, top, bottom, compact } = b;
@@ -896,7 +852,7 @@ function controls(b: Board, sim: GameSimulation, tutorial: Tutorial) {
   const target = crownGoal(state) ?? state.targetScore;
   const scoreW = (compact ? (target >= 100 ? 143 : 125) : 174) * ui;
   const stacked = underNight && bridgesLeft(state) > 0 && overdrive(state);
-  const cue = tutorial.cue(state);
+  const cue = !debutDismissed ? tutorial.cue(state) : undefined;
   const coach = cue && coachLayout(b, cue);
   const raised = !compact && coach;
   const gap = help.x - topR - (9 * ui + scoreW);
@@ -1531,6 +1487,11 @@ class SpriteCache {
     for (let pose = 0; pose < 8; pose++) {
       add('fly' + pose, 23 * b.unit, ctx => drawFirefly(ctx, 0, 0, b.unit, pose * TAU / 40, 0));
     }
+    add('ember', 15 * b.unit, ctx => {
+      halo(ctx, 0, 0, 15 * b.unit, '#FFAB20F0');
+      oval(ctx, 0, 0, 4 * b.unit, 4 * b.unit, '#FFDF3F');
+      oval(ctx, 0, 0, 2.7 * b.unit, 2.7 * b.unit, '#FFFFE5');
+    });
     const roofs = new Set(b.level.cottages.map(house => house.roofVariant));
     for (const lit of [false, true]) {
       for (const roofVariant of roofs) {
@@ -1539,10 +1500,10 @@ class SpriteCache {
         }));
       }
       for (const { edge, angle } of b.bridges) {
-        if (edge.bridge.op !== 'add') continue;
+        if (edge.bridge.op === 'div') continue;
         add(edge.id + lit, 100 * b.bridge, ctx => drawBridgeDeck(ctx, 0, 0, angle, {
           kind: edge.bridge.kind, label: edge.bridge.label, scale: b.bridge, visited: lit, time: 0, popScale: 1,
-        }));
+        }, 'timber'));
       }
     }
     const r = b.canal * 0.49;
@@ -1621,8 +1582,13 @@ interface Particle extends Point {
   life: number;
   color: string;
   size: number;
-  firework: boolean;
-  droplet?: boolean;
+  kind: 'firework' | 'spark' | 'droplet' | 'star';
+}
+
+interface Shockwave extends Point {
+  start: number;
+  radius: number;
+  color: string;
 }
 
 interface TrackingPose {
@@ -1720,13 +1686,18 @@ export class CanvasRenderer {
   private route?: ReturnType<typeof solveFromCurrentState>;
   private time = 0;
   private coachStart = 0;
+  private debutDismissed = false;
+  private spotlight?: Spotlight;
   private winRevealElapsed = 0;
   private winFrameMs?: number;
   private lights: number[] = [];
   private crossed = new Map<string, number>();
   private particles: Particle[] = [];
   private popups: Popup[] = [];
-  private shake = 0;
+  private shockwaves: Shockwave[] = [];
+  private shake = { start: -Infinity, duration: 0.095, amplitude: 0 };
+  private hudHitAt = -Infinity;
+  private totalImpactBursts = 0;
   private nextBurst = 0;
   private facing = 1;
   private glide?: { edgeId: string; start: number; end: number; age: number; duration: number };
@@ -1789,14 +1760,45 @@ export class CanvasRenderer {
     carveCanals(c, this.board);
     c.restore();
     this.popups = [];
-    this.particles = [];
+    this.clearImpacts();
+  }
+
+  private clearImpacts() {
+    this.particles.length = this.shockwaves.length = 0;
+    this.nextBurst = 0;
+    this.shake.start = this.hudHitAt = this.unlockedAt = -Infinity;
+    this.crossed.clear();
+  }
+
+  private get shakeIntensity() {
+    const { start, duration, amplitude } = this.shake;
+    return amplitude * clamp(1 - (this.time - start) / duration) * (this.dragging ? 0.45 : 1);
+  }
+
+  private get hudPop() {
+    const boost = this.unlockedAt === this.hudHitAt ? 0.44 : 0.28;
+    return 1 + boost * (jellyScale(this.time - this.hudHitAt) - 1);
+  }
+
+  getImpactTelemetry() {
+    const bridgeImpacts = [];
+    for (const [edgeId, start] of this.crossed) {
+      const age = this.time - start;
+      if (age < IMPACT_SEC) bridgeImpacts.push({ edgeId, popScale: jellyScale(age), flashAlpha: hitFlash(age) });
+    }
+    return {
+      activeParticles: this.particles.length, activeShockwaves: this.shockwaves.length,
+      shakeIntensity: this.shakeIntensity, hudPop: this.hudPop,
+      recentBridgeBounces: bridgeImpacts.length, bridgeImpacts, totalImpactBursts: this.totalImpactBursts,
+    };
   }
 
   private updateControls() {
     const s = this.sim.getState();
-    this.buttons = controls(this.board, this.sim, this.tutorial);
+    this.buttons = controls(this.board, this.sim, this.tutorial, this.debutDismissed);
+    this.spotlight = undefined;
     this.coachStart = this.time;
-    this.bubbles = placeBubbles(this.board, s, this.sim.getJunctionPreviews(), this.sim.getCurrentLevel());
+    this.bubbles = placeBubbles(this.board, s, this.sim.getJunctionPreviews(), this.sim.getCurrentLevel(), this.buttons.coach);
     const b = this.board;
     this.popupObstacles = [...b.signs, ...this.bubbles.map(q => previewBounds(q, b.unit))];
     if (this.buttons.coach) this.popupObstacles.push(this.buttons.coach);
@@ -1862,6 +1864,31 @@ export class CanvasRenderer {
   get rulesOpen() { return this.rulesVisible; }
   get tutorialStep() { return this.buttons.coach?.step ?? 0; }
   get tutorialActive() { return !!this.buttons.coach; }
+
+  private visibleSpotlight() {
+    const coach = this.buttons.coach;
+    if (!coach || this.dragging || this.paused) return;
+    // A continuous drag can cross several bridges before the next frame.
+    // Only prepare the hand path for the step the player actually sees.
+    if (!this.spotlight) {
+      const s = this.sim.getState(), b = this.board;
+      const path = tutorialPath(s, b.level, this.optimal()?.edgeIds ?? []);
+      if (!path.stroke.length) return;
+      const signs = b.signs.map(q => ({ ...q, y: q.y - 5 * b.bridge, w: 74 * b.bridge, h: 56 * b.bridge }));
+      const previews = this.bubbles.map(q => ({ x: q.x, y: q.y, w: q.w * 1.12 + 6 * b.unit, h: q.h * 1.12 + 6 * b.unit }));
+      const p = b.nodes[s.currentNodeId];
+      const face = { x: p.x, y: p.y - b.lift[s.currentNodeId] - 14 * b.boat, w: 39 * b.boat, h: 32 * b.boat };
+      this.spotlight = new Spotlight(b, coach.step, path, [...signs, ...previews, { ...coach, h: coach.h + 8 * b.ui }], face);
+    }
+    return this.spotlight;
+  }
+
+  getOnboardingSpotlight(): OnboardingSpotlight {
+    return this.visibleSpotlight()?.frame(this.time - this.coachStart) ?? {
+      active: false, level: this.sim.getState().level, step: 0, mode: 'none',
+      focusEdgeIds: [], pulsePhase: 0, pulseScale: 1, dimAlpha: 0, handPos: null,
+    };
+  }
 
   setRulesOpen(open: boolean) {
     this.rulesVisible = open;
@@ -2012,6 +2039,11 @@ export class CanvasRenderer {
     this.pressed = pressed;
     this.dockHold = undefined;
     this.dragging = dragging;
+    if (dragging && this.buttons.coach?.step === 0) {
+      this.debutDismissed = true;
+      this.buttons.coach = undefined;
+      this.spotlight = undefined;
+    }
     this.canvas.style.cursor = dragging ? 'grabbing' : hover ? 'pointer' : 'default';
     if (!dragging) this.setDragPreview();
   }
@@ -2055,7 +2087,9 @@ export class CanvasRenderer {
     if (s.level !== before.level) this.resetLaunchIntro();
     if (event.type === 'move' || event.type === 'start_change' || event.type === 'undo') this.dismissLaunchIntro();
     this.route = undefined;
+    if (s.level !== 1 && s.moves) this.debutDismissed = true;
     if (event.type === 'reset' || event.type === 'charm' || s.level !== before.level) {
+      this.debutDismissed = false;
       this.welcome = undefined;
       if (before.status === 'charm_select' && event.type === 'charm') {
         // Capture the old picker before the new Night replaces its controls.
@@ -2079,9 +2113,7 @@ export class CanvasRenderer {
       this.flashes.clear();
       this.glide = undefined;
       this.facing = 1;
-      this.shake = this.nextBurst = 0;
-      this.crossed.clear();
-      this.particles = [];
+      this.clearImpacts();
       this.popups = [];
       if (s.status !== 'charm_select' && event.type !== 'hint') this.lights = [];
     } else if (event.edgeId) {
@@ -2092,20 +2124,19 @@ export class CanvasRenderer {
       this.facing = (curve.b.x - curve.a.x) * (end ? 1 : -1);
       if (event.type === 'undo') {
         this.flashes.clear();
-        this.crossed.delete(edgeId);
         this.popups = [];
-        this.particles = [];
-        this.nextBurst = this.shake = 0;
+        this.clearImpacts();
       } else {
         this.crossed.set(edgeId, this.time);
         const mul = event.bridgeOp === 'mul';
-        if (mul && !this.dragging) this.shake = 0.16;
         const color = mul ? '#DEACFF' : event.bridgeOp === 'sub' ? '#BDE4FF'
           : event.bridgeOp === 'div' ? BRIDGES.div_whirlpool.top : P.fireflyGold;
-        this.burst(curve.deck, false, color, event.bridgeOp === 'div');
         const step = s.steps.at(-1)!;
         const beats = step.breakdown;
         const special = step.triggeredCharms.length > 0;
+        const unlocked = before.score < s.targetScore && s.score >= s.targetScore;
+        if (s.score > before.score) this.hudHitAt = this.time;
+        this.impact(curve, color, s.combo, special, unlocked);
         const echo = step.triggeredCharms.includes('echo_bell');
         const beatTime = echo ? 0.22 : BEAT;
         const labels = beats.map(({ label, scoreAfter }, i) =>
@@ -2149,24 +2180,65 @@ export class CanvasRenderer {
     for (let i = 0; i < count; i++) {
       const spread = (i - (count - 1) / 2) * tag.radius;
       this.particles.push({ x: tag.x, y: tag.y - tag.radius * (arrival ? 1 : 0.55), vx: arrival ? spread * 0.6 : spread,
-        vy: -tag.radius * (6 + Math.random() * 4), firework: false, size: tag.radius * 0.24,
+        vy: -tag.radius * (6 + Math.random() * 4), kind: 'star', size: tag.radius * 0.24,
         age: 0, life: 0.45, color: i % 2 ? P.fireflyGold : P.cream });
     }
+    this.trimParticles();
   }
 
-  private burst(p: Point, firework: boolean, color: string, droplet = false) {
-    const n = firework ? 25 : 14;
+  private trimParticles() {
+    if (this.particles.length > MAX_PARTICLES) this.particles.splice(0, this.particles.length - MAX_PARTICLES);
+  }
+
+  private impact(curve: CanalCurve, color: string, combo: number, special: boolean, unlocked: boolean) {
+    const { deck, edge: { bridge } } = curve;
+    const mul = bridge.op === 'mul', big = unlocked || (mul && bridge.value >= 3);
+    const start = this.time;
+    this.shake = { start, amplitude: big ? 9.5 : mul ? 7 : 3.5, duration: big ? 0.21 : mul ? 0.16 : 0.095 };
+    this.shockwaves.push({ ...deck, start, radius: big ? 150 : mul ? 128 : 95, color: big ? '#FFE85C' : color });
+    if (mul || unlocked) {
+      this.shockwaves.push({ ...deck, start, radius: big ? 116 : 98, color: unlocked ? '#52FAFF' : '#FFF7A0' });
+    }
+    this.totalImpactBursts++;
+    const extra = (big ? 12 : mul ? 8 : 0) + (special ? 4 : 0);
+    this.burst(deck, color, { count: Math.min(44, 25 + combo + extra), stars: mul || special || unlocked });
+  }
+
+  private burst(p: Point, color: string, impact?: { count: number; stars: boolean }) {
+    const count = impact?.count ?? 25;
     const u = this.board.unit;
-    for (let i = 0; i < n; i++) {
-      const a = i * TAU / n;
-      const speed = (firework ? 150 : 100) * (0.6 + Math.random()) * u;
+    for (let i = 0; i < count; i++) {
+      const kind = !impact ? 'firework' : i % 3 === 0 ? 'droplet' : impact.stars && i % 2 ? 'star' : 'spark';
+      const a = i * TAU / count + Math.random() * 0.14;
+      const speed = (impact ? 235 : 150) * (0.65 + Math.random() * 0.85) * u;
+      const drop = kind === 'droplet';
       this.particles.push({
-        ...p, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 38 * u,
-        age: 0, life: (firework ? 0.86 : 0.48) + Math.random() * 0.26, firework,
-        size: (3 + Math.random() * 6) * u,
-        droplet, color: droplet ? (i % 2 ? '#67E8F9' : '#22D3EE') : i % 3 ? color : i % 2 ? P.cream : P.fireflyGold,
+        ...p, kind, vx: Math.cos(a) * speed,
+        vy: drop ? -(0.55 + Math.abs(Math.sin(a))) * speed : Math.sin(a) * speed - 38 * u,
+        age: 0, life: (impact ? 0.48 : 0.86) + Math.random() * 0.26,
+        size: ((drop ? 4 : 7) + Math.random() * 5) * u,
+        color: drop ? (i % 2 ? '#67E8F9' : '#22D3EE') : i % 4 ? color : P.cream,
       });
     }
+    this.trimParticles();
+  }
+
+  private drawShockwaves() {
+    if (!this.shockwaves.length) return;
+    const c = this.ctx, u = this.board.unit;
+    c.save();
+    this.shockwaves = this.shockwaves.filter(({ start, x, y, radius, color }) => {
+      const f = (this.time - start) / IMPACT_SEC;
+      if (f >= 1) return false;
+      const r = (18 + (radius - 18) * f * (2 - f)) * u;
+      c.globalAlpha = (1 - f) * 0.32;
+      oval(c, x, y, r, r, null, 17 * u, color);
+      c.globalAlpha = 1 - f * f;
+      oval(c, x, y, r, r, null, (6 - 4 * f) * u, color);
+      oval(c, x, y, r, r, null, 1.8 * u, '#FFFFFF');
+      return true;
+    });
+    c.restore();
   }
 
 
@@ -2315,7 +2387,6 @@ export class CanvasRenderer {
 
   private drawVillage(s: State, dt: number) {
     const c = this.ctx, b = this.board, time = this.time;
-    const beacon = bridgesLeft(s) > 0;
     const level = this.sim.getCurrentLevel();
     level.trees.forEach((tree, i) => {
       const p = b.project(tree);
@@ -2338,20 +2409,29 @@ export class CanvasRenderer {
         c.restore();
       }
     });
+  }
+
+  private drawBridges(s: State, spotlight?: OnboardingSpotlight, foreground = false) {
+    const c = this.ctx, b = this.board, time = this.time;
+    const beacon = bridgesLeft(s) > 0;
     for (const curve of b.bridges) {
       const { edge, deck } = curve;
+      const focus = spotlight?.focusEdgeIds.includes(edge.id) ? spotlight : undefined;
+      if (!!focus !== foreground) continue;
       const age = time - (this.crossed.get(edge.id) ?? -Infinity);
-      const popScale = age > 0.5 ? 1 : 1 + 0.43 * Math.exp(-6 * age) * Math.sin(21 * age);
+      const popScale = jellyScale(age);
       const visited = s.visitedEdgeIds.includes(edge.id);
       const label = visited ? edge.bridge.label : bridgeLabel(this.sim, edge.bridge);
       const opts = {
-        kind: edge.bridge.kind, label, boosted: label !== edge.bridge.label, scale: b.bridge, time, popScale,
-        visited, hovered: this.focused(edge.id), beacon: beacon && !visited,
+        kind: edge.bridge.kind, label, boosted: label !== edge.bridge.label, time, popScale,
+        scale: b.bridge * (focus?.pulseScale ?? 1), guidePulse: focus?.pulsePhase,
+        visited, hovered: this.focused(edge.id), beacon: beacon && !visited, flashAlpha: hitFlash(age),
       };
-      // Cache just the timber and rails on additive bridges. The other decks
-      // carry moving sails, mist or a beacon, and all labels remain live.
-      if (edge.bridge.op === 'add' && !opts.beacon) {
+      // The eddy passes behind the deck. Other bridges can reuse the timber
+      // between hits while sails, fog, beams and labels stay live.
+      if (edge.bridge.op !== 'div' && !opts.beacon && !focus && age >= IMPACT_SEC) {
         this.cache.draw(c, edge.id + visited, deck.x, deck.y);
+        if (visited || edge.bridge.op !== 'add') drawBridgeDeck(c, deck.x, deck.y, curve.angle, opts, 'animated');
       } else drawBridgeDeck(c, deck.x, deck.y, curve.angle, opts);
       drawBridgeBadge(c, deck.x, deck.y, opts);
       if (edge.directed) flowBadge(c, curve, b.unit, this.blocked?.id === edge.id && this.blocked.until > time, time);
@@ -2427,20 +2507,32 @@ export class CanvasRenderer {
       const first = this.winRevealElapsed < 0.2;
       const y = height * (0.53 + 0.11 * Math.random());
       const side = Math.random() < 0.5 ? 0.26 : 0.74;
-      this.burst({ x: width * side, y }, true, first ? P.fireflyGold : tint[Math.floor(Math.random() * 4)]);
-      if (first) this.burst({ x: width * (1 - side), y: y - 24 * u }, true, P.fireflyGold);
+      this.burst({ x: width * side, y }, first ? P.fireflyGold : tint[Math.floor(Math.random() * tint.length)]);
+      if (first) this.burst({ x: width * (1 - side), y: y - 24 * u }, P.fireflyGold);
       this.nextBurst = 0.29;
     }
     c.save();
     this.particles = this.particles.filter(p => {
       const f = (p.age += dt) / p.life;
       if (f >= 1) return false;
-      p.x += dt * p.vx;
-      p.y += dt * p.vy;
-      p.vy += dt * 198 * u;
+      if (p.kind === 'spark') {
+        // Integrate a turning velocity so each firefly curls out of the splash.
+        const angle = dt * 3.6, x = p.vx, y = p.vy;
+        p.vx = Math.cos(angle) * x - Math.sin(angle) * y;
+        p.vy = Math.sin(angle) * x + Math.cos(angle) * y;
+        p.x += (x + p.vx) * dt / 2;
+        p.y += (y + p.vy) * dt / 2;
+      } else {
+        const accel = (p.kind === 'droplet' ? 1090 : 198) * u;
+        p.x += dt * p.vx;
+        p.y += dt * (p.vy + 0.5 * dt * accel);
+        p.vy += dt * accel;
+      }
       c.globalAlpha = clamp((1 - f) * 2);
-      if (s.status === 'won') c.globalAlpha *= clamp((boxDistance(captain, p) - 20 * u) / (14 * u));
-      if (p.firework) {
+      const faceGap = s.status === 'won' ? 20 : 4;
+      c.globalAlpha *= clamp((boxDistance(captain, p) - faceGap * u) / (14 * u));
+      if (!c.globalAlpha) return true;
+      if (p.kind === 'firework') {
         const gap = Math.min(p.x, p.y, width - p.x, height - p.y);
         if (gap < 12 * u) return false;
         c.globalAlpha *= clamp((gap / u - 12) / 22);
@@ -2450,11 +2542,18 @@ export class CanvasRenderer {
         c.strokeStyle = p.color;
         c.lineWidth = 3 * u;
         c.stroke();
-      }
+      } else if (this.board.signs.some(sign => contains(sign, p))) return true;
       const r = p.size * (1 - f * 0.6);
-      if (p.droplet) {
-        oval(c, p.x, p.y, r * 0.75, r, p.color, 1.5 * u, '#0E7490');
-        oval(c, p.x - 0.2 * r, p.y - 0.35 * r, r * 0.23, r * 0.3, P.cream);
+      if (p.kind === 'spark') {
+        c.globalAlpha *= 0.72 + 0.28 * Math.cos(19 * p.age + p.size);
+        this.cache.draw(c, 'ember', p.x, p.y);
+      } else if (p.kind === 'droplet') {
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(Math.atan2(-p.vx, p.vy));
+        oval(c, 0, 0, r * 0.64, r, p.color, 1.5 * u, '#0E7490');
+        oval(c, -0.2 * r, -0.35 * r, r * 0.23, r * 0.3, P.cream);
+        c.restore();
       } else twinkle(c, p.x, p.y, r, p.color);
       return true;
     });
@@ -2523,11 +2622,27 @@ export class CanvasRenderer {
       box(c, x, 46 * ui, w + 6 * ui, 79 * ui, 30 * ui,
         '#FFD76969', (2 + f * 3) * ui, '#FFF599');
     }
-    drawHudLanternPill(c, w / 2 + (compact ? 9 : 20) * ui, 47 * ui, w, 77 * ui, {
+    const pillX = w / 2 + (compact ? 9 : 20) * ui, pillY = 47 * ui;
+    const pop = this.hudPop, surge = clamp((time - this.hudHitAt) / IMPACT_SEC);
+    c.save();
+    c.translate(pillX, pillY);
+    c.scale(1 + (pop - 1) * 0.56, pop);
+    if (surge < 1) {
+      c.globalAlpha = 1 - surge;
+      halo(c, 0, -12 * ui, w * 0.8, '#FFCF47FF');
+      for (let i = 0; i < 12; i++) {
+        const a = i * TAU / 12;
+        twinkle(c, w * (0.46 + 0.12 * surge) * Math.cos(a),
+          (30 + 22 * surge) * ui * Math.sin(a) - 8 * ui, 10 * ui, '#FFEF73');
+      }
+      c.globalAlpha = 1;
+    }
+    drawHudLanternPill(c, 0, 0, w, 77 * ui, {
       score: s.score, target: goal ?? s.targetScore, mastery: goal !== null,
-      unlockFlash: Math.sin(Math.PI * clamp(1 - (time - this.unlockedAt) / 0.65)),
+      unlockProgress: clamp((time - this.unlockedAt) / 0.65),
       star2Score: s.star2Score, star3Score: s.star3Score, time, lanternGlow,
     });
+    c.restore();
     box(c, center, badgeY + 5 * ui, badgeW, badgeH, badgeH, '#16184680');
     box(c, center, badgeY, badgeW, badgeH, badgeH, '#3B3B98', 4 * ui,
       this.hover === 'ui_levels' ? P.fireflyGold : P.ink);
@@ -2679,7 +2794,7 @@ export class CanvasRenderer {
       }
     } else {
       const headline = s.lossReason === 'score_short'
-        ? score + ' · NEED +' + (s.targetScore - s.score) + ' TO UNLOCK!' : 'STUCK! NO BRIDGES LEFT';
+        ? score + ' · NEED +' + (s.targetScore - s.score) + ' TO UNLOCK!' : 'STUCK! NO WAY OUT HERE';
       const top = y - h / 2;
       drawVectorText(c, headline, x, top + 32 * ui, 26 * ui, '#FFAD73', w - 42 * ui);
       this.buttons.tipLines.forEach((line, i) => {
@@ -2708,21 +2823,32 @@ export class CanvasRenderer {
       this.winRevealElapsed += Math.min(0.05, (now - (this.winFrameMs ?? now)) / 1000);
       this.winFrameMs = now;
     }
-    this.shake = Math.max(0, this.shake - dt);
     const lanternGlow = 0.4 + clamp(s.score / s.targetScore);
     c.save();
-    if (this.shake && !this.dragging) {
-      const amount = this.shake * 20 * b.unit;
+    const amount = this.shakeIntensity;
+    if (amount) {
+      const phase = (this.time - this.shake.start) * 112;
       c.fillStyle = P.canalDeep;
       c.fillRect(0, 0, b.width, b.height);
-      c.translate(amount * Math.cos(this.time * 117), amount * Math.sin(this.time * 90));
+      // Move whole device pixels so cached scenery stays sharp.
+      const dpr = this.canvas.width / b.width;
+      c.translate(Math.round(amount * dpr * Math.cos(phase)) / dpr, Math.round(amount * dpr * Math.sin(phase)) / dpr);
     }
     c.drawImage(this.scenery, 0, 0, this.canvas.width, this.canvas.height, 0, 0, b.width, b.height);
     ambient(c, b, this.time);
     const launchPreview = this.drawNetwork(s);
+    this.drawShockwaves();
     const coach = !this.dragging && !this.paused ? this.buttons.coach : undefined;
-    const finger = coach?.step && !coach.back ? spotlight(c, b, coach.step, this.time - this.coachStart) : undefined;
+    const spotlight = this.visibleSpotlight(), age = this.time - this.coachStart;
+    const frame = spotlight?.frame(age);
     this.drawVillage(s, dt);
+    this.drawBridges(s, frame);
+    if (spotlight && frame) {
+      // Keep every target at full brightness, including multi-bridge cues.
+      spotlight.shade(c);
+      spotlight.drawTrail(c, frame, age);
+      this.drawBridges(s, frame, true);
+    }
     if (launchPreview) this.drawLaunchPreview(launchPreview.p, launchPreview.alpha);
     if (this.undoDock) {
       const { x, y } = this.undoDock, u = b.unit;
@@ -2730,7 +2856,7 @@ export class CanvasRenderer {
       drawVectorText(c, 'UNDO', x, y, 15 * u, P.cream);
     }
     const captain = this.drawBoat(s, dt, lanternGlow);
-    if (finger) gestureHand(c, b, finger, this.bubbles);
+    if (spotlight && frame) spotlight.drawHand(c, frame, age);
     this.effects(s, dt, captain);
     c.restore();
     if (this.welcome?.from && s.status === 'playing') {

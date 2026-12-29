@@ -30,8 +30,10 @@ export interface BridgeOptions {
   visited: boolean;
   beacon?: boolean;
   boosted?: boolean;
-  /** Badge animation multiplier, resting at 1. */
+  /** Badge and bridge impact multiplier, resting at 1. */
   popScale: number;
+  flashAlpha?: number;
+  guidePulse?: number;
   time: number;
   hovered?: boolean;
 }
@@ -72,7 +74,7 @@ export interface HudOptions {
   star3Score: number;
   time?: number;
   lanternGlow?: number;
-  unlockFlash?: number;
+  unlockProgress?: number;
 }
 
 // Sprite space is local to the caller's transform, including its pixel ratio.
@@ -605,7 +607,8 @@ function bridgePost(c: Ctx, x: number, y: number, kind: BridgeOptions['kind'], l
 
 // Project the deck in the canal plane, lifting the arch along screen Y. This
 // keeps the posts and miniature buildings vertical even on a steep crossing.
-function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
+type DeckPass = 'full' | 'timber' | 'animated';
+function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions, pass: DeckPass): void {
   const { kind, time: t, visited } = opts;
   const b = BRIDGES[kind];
   const heading = Math.cos(angle) < 0 ? angle + Math.PI : angle;
@@ -621,6 +624,29 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
     else p.moveTo(...project(-end, v, z - 10));
     p.quadraticCurveTo(...project(0, v, z + 30), ...project(end, v, z - 10));
   };
+
+  // Fog sits in front of both rails. Towers sit behind the near rail,
+  // so leave that rail in the animated pass to preserve the depth order.
+  const tower = kind === 'mul_windmill' || kind === 'mul_lighthouse';
+  function drawDetails() {
+    const [tx, ty] = project(side * 54, -7, height(54));
+    if (kind === 'mul_windmill') windmill(c, tx, ty, 0.96, t * (visited ? 3.2 : 0.94) + 0.55);
+    if (kind === 'mul_lighthouse') lighthouse(c, tx, ty, t);
+    if (tower) rail(26);
+    if (kind === 'div_whirlpool') waterwheel(c, ...project(side * 29 - 19 * sin, 34, 7), t);
+    if (visited) {
+      glint(c, ...project(-40, 26, height(-40) + 13), 5 + Math.sin(t * 5));
+      glint(c, ...project(50, -26, height(50) + 14), 6 - Math.sin(t * 5));
+    }
+    if (kind === 'sub_fog') {
+      for (let i = 0; i < 4; i++) {
+        const s = phase(t * 0.09 + i * 0.25);
+        const [px, py] = project(176 * (s - 0.5), i % 2 ? 18 : -14, 5);
+        puff(c, px, py + 5 * Math.sin(t * 1.6 + i), 1.15, Math.sin(s * Math.PI) * 0.75);
+      }
+    }
+  }
+  if (pass === 'animated') return drawDetails();
 
   begin(c, 0, 20);
   c.rotate(heading);
@@ -648,6 +674,7 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
     const lip = new Path2D();
     arch(lip, v, 14);
     if (opts.beacon) paint(c, lip, null, 16 + 3 * Math.sin(t * 5), GOLD);
+    if (opts.guidePulse !== undefined) paint(c, lip, null, 13 + 6 * opts.guidePulse, '#FFE85C');
     paint(c, lip, null, 9);
     paint(c, lip, null, 4.8, visited ? GOLD : b.top);
     c.save();
@@ -707,23 +734,18 @@ function bridgeDeck(c: Ctx, angle: number, opts: BridgeOptions): void {
   const edge = new Path2D();
   arch(edge, 26, 0);
   paint(c, edge, null, 3, visited ? GOLD : b.top);
+  // Reuse the projected timber outlines, keeping the sign and moving
+  // machinery readable even on the first frame of the impact.
+  if (opts.flashAlpha) {
+    c.save();
+    c.globalAlpha *= opts.flashAlpha;
+    paint(c, wall, '#FFE399', 4, '#FFFADE');
+    paint(c, deck, '#FFFFF6', 6, '#FFF194');
+    c.restore();
+  }
 
-  const [tx, ty] = project(side * 54, -7, height(54));
-  if (kind === 'mul_windmill') windmill(c, tx, ty, 0.96, t * (visited ? 3.2 : 0.94) + 0.55);
-  if (kind === 'mul_lighthouse') lighthouse(c, tx, ty, t);
-  rail(26);
-  if (kind === 'div_whirlpool') waterwheel(c, ...project(side * 29 - 19 * sin, 34, 7), t);
-  if (visited) {
-    glint(c, ...project(-40, 26, height(-40) + 13), 5 + Math.sin(t * 5));
-    glint(c, ...project(50, -26, height(50) + 14), 6 - Math.sin(t * 5));
-  }
-  if (kind === 'sub_fog') {
-    for (let i = 0; i < 4; i++) {
-      const s = phase(t * 0.09 + i * 0.25);
-      const [px, py] = project(176 * (s - 0.5), i % 2 ? 18 : -14, 5);
-      puff(c, px, py + 5 * Math.sin(t * 1.6 + i), 1.15, Math.sin(s * Math.PI) * 0.75);
-    }
-  }
+  if (!tower) rail(26);
+  if (pass === 'full') drawDetails();
 }
 
 function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
@@ -765,9 +787,12 @@ function bridgeBadge(c: Ctx, opts: BridgeOptions): void {
   c.restore();
 }
 
-export function drawBridgeDeck(c: Ctx, x: number, y: number, angle: number, opts: BridgeOptions): void {
+export function drawBridgeDeck(c: Ctx, x: number, y: number, angle: number,
+                               opts: BridgeOptions, pass: DeckPass = 'full'): void {
   begin(c, x, y, opts.scale * 0.72);
-  bridgeDeck(c, angle, opts);
+  // Rulebook illustrations use popScale only for their enlarged labels.
+  if (opts.visited) c.scale(1 - (opts.popScale - 1) * 0.35, opts.popScale);
+  bridgeDeck(c, angle, opts, pass);
   c.restore();
 }
 
@@ -1085,11 +1110,15 @@ export function drawCharmMedallion(c: Ctx, x: number, y: number, radius: number,
 export function drawTutorialHand(c: Ctx, x: number, y: number, scale: number): void {
   begin(c, x, y, scale);
   c.rotate(-0.48);
-  shape(c, 'M-6 25V6C-6 -2 6 -2 6 6V18Q13 12 17 20Q24 16 27 24Q37 21 36 32L34 43Q33 48 28 55H1L-18 34C-24 26 -14 20 -6 30Z', P.cream, 3.8);
-  shape(c, 'M-13 35Q15 54 33 32Q31 48 26 53H2Z', '#FFCB8C');
+  const glove = 'M-6 25V6C-6 -2 6 -2 6 6V18Q13 12 17 20Q24 16 27 24Q37 21 36 32L34 43Q33 48 28 55H1L-18 34C-24 26 -14 20 -6 30Z';
+  line(c, glove, '#FFF0A4', 8);
+  shape(c, glove, '#FFFEF7', 4);
+  shape(c, 'M-13 35Q15 54 33 32Q31 48 26 53H2Z', '#BCE5FC');
+  line(c, 'M-2 6V19', '#C0E8FF', 2.2);
   line(c, 'M6 18V25M17 20V27M27 24V30', INK, 3);
-  box(c, -1, 51, 33, 12, 5, '#3FAEEB', 3.8);
-  line(c, 'M5 55H20', '#A8F9FF', 2.8);
+  box(c, -1, 51, 33, 12, 5, '#289AEB', 4);
+  line(c, 'M5 55H17', '#A8F9FF', 2.8);
+  oval(c, 25, 57, 3.4, 3.4, GOLD, 1.5);
   c.restore();
 }
 
@@ -1244,7 +1273,8 @@ export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: n
   if (w <= 0 || h <= 0) return;
   const { score, target, mastery, star2Score, star3Score, time = 0 } = opts;
   const open = !mastery && score >= target;
-  const flash = open ? opts.unlockFlash ?? 0 : 0;
+  const progressUnlock = opts.unlockProgress ?? 1;
+  const flash = open && progressUnlock < 1 ? Math.sin(Math.PI * progressUnlock) : 0;
   // Give each stretch goal room even when thresholds are only a few points apart.
   const stretch = 0.22;
   const progress = mastery ? clamp(score / target) : (1 - 2 * stretch) * clamp(score / target)
@@ -1301,6 +1331,12 @@ export function drawHudLanternPill(c: Ctx, x: number, y: number, w: number, h: n
     if (flash) {
       glint(c, right - 50, -45, 13 * flash, WHITE);
       glint(c, right - 17, -3, 10 * flash, '#FFFFA8');
+      const radius = 21 + 51 * progressUnlock;
+      for (let i = 0; i < 7; i++) {
+        const a = TAU * i / 7;
+        glint(c, right - 33 + Math.cos(a) * radius, -21 + Math.sin(a) * radius,
+          (i % 2 ? 8 : 12) * flash, i % 2 ? WHITE : GOLD);
+      }
     }
   }
   c.restore();
