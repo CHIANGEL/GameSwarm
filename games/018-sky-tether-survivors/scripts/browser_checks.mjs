@@ -164,21 +164,106 @@ try {
       assert.equal((await state()).panel, 'pause')
     }
     await click('[data-action=stages]')
-    assert.equal(await p.locator('.stage-grid button').count(), 20)
+    for (let i = 0; i < 4; i++) {
+      await click('[data-action=chapter][data-index="' + i + '"]')
+      assert.equal(await p.locator('.stage-grid button').count(), 10)
+      assert.equal(await p.locator('.stage-grid .HARD').count(), 2)
+      assert.equal(await p.locator('.stage-grid .BOSS').count(), 1)
+      assert(await fits(), 'Chapter ' + i + ' clips a button')
+      assert.deepEqual(
+        await p
+          .locator('.stage-grid button')
+          .evaluateAll((btns) => btns.map((b) => Number(b.dataset.index))),
+        Array.from({ length: 10 }, (_, j) => 10 * i + 1 + j),
+      )
+    }
+    await click('[data-action=level][data-index="39"]')
+    assert.equal((await state()).level, 39)
+    assert.match(await p.locator('#flight').textContent(), /HARD/)
+    await click('#pause')
+    await click('[data-action=stages]')
     await click('[data-action=level][data-index="0"]')
     assert.equal((await state()).level, 0)
     await p.reload({ waitUntil: 'networkidle' })
     assert.equal((await state()).haptics, mobile)
+    assert.equal((await state()).level, mobile ? 1 : 0)
+    if (!mobile) await p.evaluate(() => window.__GAME_DEBUG__.save.jumpToLevel(1))
     await click('#skip')
     assert.equal((await state()).tutorialStep, -1)
     if (!mobile) {
-      // Layout fixture for a returning pilot who bought all three armor tiers.
-      await p.evaluate(() => {
-        const save = window.__GAME_DEBUG__.getState().save
-        save.talents[0] = 3
-        localStorage.setItem('daystar-flights-v1', JSON.stringify(save))
+      // Load a genuine pre-SDK profile and check every field, then reset.
+      const legacy = {
+        medals: Array.from({ length: 20 }, (_, i) => i + 1),
+        talents: [3, 2, 1, 0, 1, 2],
+        gold: 235,
+        muted: true,
+        haptics: false,
+        tutorial: true,
+        high: [926, 818, 501],
+      }
+      await p.evaluate((legacy) => {
+        const api = window.__GAME_DEBUG__.save
+        api.flush()
+        localStorage.removeItem(api.meta().key)
+        localStorage.setItem('daystar-flights-v1', JSON.stringify(legacy))
+      }, legacy)
+      await p.reload({ waitUntil: 'networkidle' })
+      const migrated = await state()
+      assert.equal(migrated.level, 21)
+      assert.deepEqual(migrated.save, {
+        ...legacy,
+        ratings: [0, ...Array(20).fill(1), ...Array(20).fill(0)],
       })
       await p.reload({ waitUntil: 'networkidle' })
+      assert.deepEqual((await state()).save, migrated.save)
+      await p.evaluate(() => window.__GAME_DEBUG__.save.reset())
+      await p.reload({ waitUntil: 'networkidle' })
+      assert.equal((await state()).level, 1)
+      assert.equal((await state()).save.gold, 0)
+      assert.equal((await state()).tutorialStep, 0)
+      // Let the actual result screen pay the reward, buy armor, then navigate.
+      // A pagehide flush must carry all three events across an immediate reload.
+      await p.evaluate(() => {
+        const debug = window.__GAME_DEBUG__
+        const original = Storage.prototype.setItem
+        window.profileWrites = 0
+        Storage.prototype.setItem = function (key, value) {
+          if (key === debug.save.meta().key) window.profileWrites++
+          return original.call(this, key, value)
+        }
+        debug.loadLevel(1, 18)
+        debug.setTimeScale(8)
+      })
+      await click('#skip')
+      await p.waitForTimeout(500)
+      for (let i = 0; i < 30; i++) {
+        await p.waitForSelector('.choice, .result')
+        if ((await state()).panel === 'result') break
+        await p.keyboard.press('1')
+      }
+      const victory = await state()
+      assert.equal(victory.status, 'won')
+      assert(victory.rating >= 1 && victory.save.gold >= 40)
+      await click('[data-action=shop]')
+      await click('[data-action=buy][data-index="0"]')
+      await click('button.full')
+      await click('[data-action=next]')
+      assert.equal((await state()).level, 2)
+      assert((await p.evaluate(() => window.profileWrites)) <= 4)
+      await p.reload({ waitUntil: 'networkidle' })
+      const after = await state()
+      assert.equal(after.level, 2)
+      assert.equal(after.maxHp, 7)
+      assert.equal(after.save.gold, victory.save.gold - 40)
+      assert.equal(after.save.ratings[1], victory.rating)
+      await click('#pause')
+      await click('[data-action=stages]')
+      assert.match(
+        await p.locator('.chapters button').first().getAttribute('aria-label'),
+        new RegExp(victory.rating + ' of 30 stars'),
+      )
+      await p.evaluate(() => window.__GAME_DEBUG__.save.reset())
+      await p.evaluate(() => window.__GAME_DEBUG__.save.patch({ talents: '300000' }))
       assert.equal(await p.locator('#hearts svg').count(), 9)
       for (const [width, height] of [
         [1280, 720],

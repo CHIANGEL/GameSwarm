@@ -1,10 +1,10 @@
 :root {
-  --ink:#122e57;
-  --light:#e8f6ff;
-  --pop:'Lilita One',sans-serif;
-  --round:'Nunito',sans-serif;
-  --top:max(12px,env(safe-area-inset-top));
-  --bottom:max(22px,env(safe-area-inset-bottom));
+  --ink: #122e57;
+  --light: #e8f6ff;
+  --pop: 'Lilita One', sans-serif;
+  --round: 'Nunito', sans-serif;
+  --top: max(12px, env(safe-area-inset-top));
+  --bottom: max(22px, env(safe-area-inset-bottom));
 }
 * {
   box-sizing: border-box;
@@ -57,7 +57,7 @@ button:focus-visible {
   }
 }
 header {
-  --hud-side:clamp(180px,18vw,280px);
+  --hud-side: clamp(180px, 18vw, 280px);
   position: absolute;
   inset: var(--top) max(20px, env(safe-area-inset-right)) auto max(20px, env(safe-area-inset-left));
   pointer-events: none;
@@ -431,7 +431,7 @@ article p {
     0 4px #357dc5,
     0 7px #0e2a60;
   color: var(--ink);
-  --hue:#3189eb;
+  --hue: #3189eb;
 }
 .card.super {
   background: linear-gradient(#fffdbd, #ffb72c);
@@ -439,19 +439,19 @@ article p {
 }
 .tone1,
 .tone7 {
-  --hue:#f88014;
+  --hue: #f88014;
 }
 .tone2,
 .tone3 {
-  --hue:#9558ec;
+  --hue: #9558ec;
 }
 .tone4,
 .tone6 {
-  --hue:#ed4581;
+  --hue: #ed4581;
 }
 .tone5,
 .tone8 {
-  --hue:#00b8be;
+  --hue: #00b8be;
 }
 .card b {
   display: block;
@@ -461,7 +461,7 @@ article p {
 em {
   font: 400 16px var(--pop);
   color: white;
-  background: var(--hue,#2159b4);
+  background: var(--hue, #2159b4);
   border-radius: 12px;
   padding: 3px 11px;
   display: inline-block;
@@ -499,21 +499,6 @@ em {
 .stage-grid button {
   position: relative;
 }
-.stage-grid .sky1 {
-  background: #ef7c67;
-}
-.stage-grid .sky2 {
-  background: #13a5a6;
-}
-.stage-grid .sky3 {
-  background: #9267c6;
-}
-.stage-grid .ico {
-  position: absolute;
-  top: -3px;
-  right: -2px;
-  font-size: 17px;
-}
 .full {
   width: 100%;
   margin: 18px 0;
@@ -539,7 +524,6 @@ em {
   margin: 16px 0;
 }
 @media (max-width: 900px) {
-
   nav {
     gap: 5px;
   }
@@ -550,7 +534,7 @@ em {
 }
 @media (max-width: 730px) {
   :root {
-    --top:max(8px,env(safe-area-inset-top));
+    --top: max(8px, env(safe-area-inset-top));
   }
   header {
     left: 13px;
@@ -755,5 +739,76 @@ em {
 @media (max-height: 430px) {
   .panel {
     zoom: 0.6;
+  }
+}
+#mission {
+  position: absolute;
+  top: 82px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  font-size: 17px;
+  text-shadow: 0 1px 2px #081541aa;
+}
+#mission span,
+#gate {
+  color: white;
+  border: 2px solid #e6faff;
+  background: linear-gradient(#2766ab, #183770);
+  border-radius: 20px;
+  padding: 3px 11px;
+  box-shadow:
+    0 3px 0 #14234b90,
+    inset 0 2px #fff3;
+}
+#mission .hard,
+#gate {
+  background: linear-gradient(#e6364b, #a91043);
+  border-color: #fff3a6;
+}
+#mission .bonus,
+#mission #link {
+  background: linear-gradient(#733ed1, #3d2488);
+  color: #ffec61;
+}
+#gate {
+  position: absolute;
+  top: max(155px, 22%);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(18px, 3vw, 28px);
+  text-shadow: 0 2px #771144;
+  pointer-events: none;
+}
+@media (max-width: 730px) {
+  #mission {
+    top: 107px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #mission span {
+    padding: 2px 7px;
+  }
+  #boss {
+    top: 142px;
+  }
+  #mission:has(~ #boss:not([hidden])) #link {
+    display: none;
+  }
+  #notice,
+  #gate {
+    top: max(180px, 23%);
+  }
+}
+@media (max-height: 560px) {
+  #notice,
+  #gate {
+    top: auto;
+    bottom: 10%;
+    font-size: 18px;
+  }
+  body:has(#coach:not([hidden])) #gate {
+    bottom: 23%;
   }
 }

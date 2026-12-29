@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import { GameSimulation, TAU, RING, dist } from '../core/simulation'
-import type { GameEvent, Point, Anchor } from '../core/types'
+import type { GameEvent, Point, Anchor, Mob } from '../core/types'
 import { paintSky } from './sky'
+import { king, prepareRegalia } from './regalia'
 
 type Brush = CanvasRenderingContext2D
 interface Particle extends Point {
@@ -65,6 +66,7 @@ export async function prepare() {
   await Promise.all(
     Object.entries(urls).map(async ([key, url]) => {
       const img = new Image()
+      img.crossOrigin = 'anonymous'
       img.src = url
       await img.decode()
       const name = key.slice(2, -4)
@@ -73,6 +75,7 @@ export async function prepare() {
       )
     }),
   )
+  prepareRegalia(stamp, mip, path, circle)
   stamp('halo', 180, (c) => shine(c, 50, '#fff3a8db'))
   stamp('glint', 64, (c) => {
     shine(c, 48, '#ffe673')
@@ -193,6 +196,7 @@ export class CanvasRenderer {
   private theme = -1
   private c: Brush
   private particles: Particle[] = []
+  private guards: Mob[] = []
   private trail: (Point & { time: number })[] = []
   private dpr = 1
   private shake = 0
@@ -420,6 +424,14 @@ export class CanvasRenderer {
       sprite(c, 'blade', 0, -r, n === 8 ? 82 : 119)
     }
     c.restore()
+    // Keep the closing formation above blade trails, below the pilot's face.
+    if (this.guards.length) {
+      const chord = 2 * Math.sin(Math.PI / Math.max(2, this.guards.length))
+      for (const m of this.guards) {
+        const gap = chord * Math.sqrt(dist(m, s))
+        sprite(c, 'elite4', m.x - s.x, m.y - s.y, Math.min(m.radius * 2.38, gap))
+      }
+    }
     c.translate(0, bob)
     c.scale(this.facing, 1)
     c.rotate(hooked ? 0 : Math.max(-0.27, Math.min(0.29, s.vy / 800)))
@@ -608,49 +620,93 @@ export class CanvasRenderer {
       const size = (d.value > 1 ? 48 : 28) + 3 * Math.sin(t * 4 + i++)
       sprite(c, 'star', d.x, d.y + Math.sin(t * 3 + i) * 3, size)
     }
-    for (const m of s.mobs) {
-      if (m.hp <= 0 || !visible(m, m.radius * 1.33)) continue
-      if (s.status === 'ready' && this.screen(s, m).y < 121) continue
-      c.save()
-      c.translate(m.x, m.y)
-      const elite = m.kind === 'elite',
-        name = elite ? 'slime2' : m.kind === 'pink' ? 'slime' : m.kind === 'small' ? 'slime2' : m.kind
-      const size = m.radius * (m.hit > 0 ? 2.05 : 2.38)
-      if (elite) {
-        sprite(c, 'halo', 0, 0, size * 1.43)
-        path(c, 'M-25 -48L-19 -68 -5 -54 3 -73 15 -54 29 -66 22 -42Z', '#ffdf2c', '#743735', 3)
+    this.guards.length = 0
+    // Draw the whale and escorts over the swarm.
+    for (let layer = 0; layer <= 1; layer++) {
+      for (const m of s.mobs) {
+        const elite = m.kind === 'elite',
+          boss = m.kind === 'king'
+        if (m.hp <= 0 || (elite || boss) !== (layer === 1)) continue
+        if (!visible(m, m.radius * (layer ? 2.2 : 1.33))) continue
+        if (s.status === 'ready' && this.screen(s, m).y < 121) continue
+        const size = m.radius * (m.hit > 0 ? 2.05 : 2.38)
+        if (elite && m.variant === 4) {
+          this.guards.push(m)
+          continue
+        }
+        c.save()
+        c.translate(m.x, m.y)
+        const charging = (m.kind === 'bee' || (elite && m.variant === 1)) && m.cd < 0.58
+        if (elite) sprite(c, 'halo', 0, 0, size * 1.43)
+        if (charging && elite) {
+          c.strokeStyle = '#b50940'
+          c.lineWidth = 7
+          circle(c, 0, 0, 55, '#ff214c48')
+          circle(c, 0, 0, 55)
+          c.strokeStyle = '#fff48c'
+          c.lineWidth = 3
+          circle(c, 0, 0, 55)
+        }
+        const wobble = Math.sin(t * 4 + m.id)
+        if (s.freeze > 0 && !boss) c.globalAlpha = 0.73
+        c.scale(m.x < s.x ? -1 : 1, 1)
+        c.rotate(wobble * 0.078)
+        c.translate(0, 3 * wobble)
+        const width = size * (1 + wobble * 0.046),
+          height = size * (1 - wobble * 0.046)
+        if (boss) {
+          c.scale(width / 240, height / 240)
+          king(c, sprite, s.theme, s.phase, s.plan.crown || s.endless, t)
+        } else if (elite) {
+          sprite(c, 'elite' + m.variant, 0, 0, width * 1.44, height * 1.44)
+        } else {
+          const name = m.kind === 'pink' ? 'slime' : m.kind === 'small' ? 'slime2' : m.kind
+          sprite(c, name, 0, 0, width, height)
+        }
+        c.restore()
+        if (charging) {
+          if (elite) sprite(c, 'alert', m.x, m.y - 76, 43 + 5 * Math.sin(t * 23))
+          else label(c, '!', m.x, m.y - 36, 28, '#fff539', '#c22539')
+        }
       }
-      if (m.kind === 'bee' && m.cd < 0.58) label(c, '!', 0, -36, 28, '#fff539', '#c22539')
-      const wobble = Math.sin(t * 4 + m.id)
-      if (s.freeze > 0 && m.kind !== 'king') c.globalAlpha = 0.73
-      c.scale(m.x < s.x ? -1 : 1, 1)
-      c.rotate(wobble * 0.078)
-      sprite(c, name, 0, 3 * wobble, size * (1 + wobble * 0.046), size * (1 - wobble * 0.046))
-      c.restore()
     }
     for (const b of s.bullets) {
-      if (!visible(b, 36)) continue
+      if (b.type < 0 || !visible(b, 36)) continue
       c.save()
       c.translate(b.x, b.y)
       c.rotate(Math.atan2(b.vy, b.vx))
-      if (b.type < 0) {
-        circle(c, 0, 0, 13, '#8e1758')
-        circle(c, 0, 0, 10, '#ff4859')
-        circle(c, -2, -2, 6, 'white')
-      } else {
-        const g = c.createLinearGradient(-79, 0, 5, 0)
-        g.addColorStop(0, '#fffede00')
-        g.addColorStop(1, b.type === 4 ? '#a2ffff' : '#fff5b2')
-        path(c, 'M-79 -1 L0 -10 7 0 0 10Z', g)
-        if (b.type === 2 || b.type === 0) {
-          c.rotate(1.57 + t * (b.type === 2 ? 12 : 0))
-          sprite(c, 'blade', 0, 0, b.type === 0 ? 65 : 87)
-        } else sprite(c, 'star', 0, 0, 32)
-      }
+      const g = c.createLinearGradient(-79, 0, 5, 0)
+      g.addColorStop(0, '#fffede00')
+      g.addColorStop(1, b.type === 4 ? '#a2ffff' : '#fff5b2')
+      path(c, 'M-79 -1 L0 -10 7 0 0 10Z', g)
+      if (b.type === 2 || b.type === 0) {
+        c.rotate(1.57 + t * (b.type === 2 ? 12 : 0))
+        sprite(c, 'blade', 0, 0, b.type === 0 ? 65 : 87)
+      } else sprite(c, 'star', 0, 0, 32)
       c.restore()
     }
     this.effects(dt)
     this.pilot(s, t)
+    // Keep incoming shots readable through blade arcs, stars and pop effects.
+    for (const b of s.bullets) {
+      if (b.type >= 0 || !visible(b, 44)) continue
+      c.save()
+      c.translate(b.x, b.y)
+      if (b.type === -4) sprite(c, 'thunder', 0, 0, 41)
+      else if (b.type === -3) {
+        c.rotate(t * (b.turn < 0 ? -5 : 5))
+        sprite(c, 'frost', 0, 0, 36)
+      } else {
+        c.rotate(Math.atan2(b.vy, b.vx))
+        if (b.type === -2) sprite(c, 'flame', -13, 0, 59)
+        else {
+          circle(c, 0, 0, 13, '#8e1758')
+          circle(c, 0, 0, 10, '#ff4859')
+          circle(c, -2, -2, 6, 'white')
+        }
+      }
+      c.restore()
+    }
     c.restore()
     if (this.flash > 0) {
       c.fillStyle = 'rgba(255,248,195,' + this.flash + ')'

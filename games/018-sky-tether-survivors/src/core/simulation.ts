@@ -15,9 +15,10 @@ import type {
 export const STEP = 1 / 60
 export const TAU = Math.PI * 2
 export const RING = 106
-export const MAX_STAGE = 20
+import { MAX_STAGE, themeFor, flightPlan } from './flights'
+export { MAX_STAGE, themeFor }
 export const skies = ['Daybreak', 'Sunset Vale', 'Aurora Sea', 'Thunder Isles']
-export const themeFor = (n: number) => (n < 3 ? 0 : 1 + ((n - 3) % 3))
+
 export const weapons = [
   ['Wind blades', 'Solar cyclone', 'Faster blades orbit you', 'Wide, blazing blade halo'],
   ['Star darts', 'Nova barrage', 'Extra auto-aiming shots', 'Pierce with twin comets'],
@@ -36,7 +37,7 @@ const GRID = 32,
   CELL = 100
 const key = (x: number, y: number) => (x & 31) + ((y & 31) << 5)
 const difficultyFan = (stage: number) => (stage <= 6 ? 2 : 3)
-const threshold = (rank: number) => (rank === 1 ? 68 : Math.min(300, 32 + rank * 12))
+const threshold = (rank: number) => (rank === 1 ? 34 : Math.min(300, 17 + rank * 7))
 const remove = <T>(array: T[], i: number, pool: T[]) => {
   const item = array[i]
   array[i] = array[array.length - 1]
@@ -45,8 +46,32 @@ const remove = <T>(array: T[], i: number, pool: T[]) => {
 }
 
 export class GameSimulation {
+  readonly plan: ReturnType<typeof flightPlan>
   readonly stage: number
-  readonly theme: number
+  phase = 1
+  breaks = 0
+  maxChain = 0
+  tip = ''
+  private healAt = 0
+  private gateAt = 4
+  gateEnd = 0
+  chainGate = false
+  private gateNo = 0
+  private escort = 0
+  private phaseAt = 0
+  private volley = 0
+  get rating() {
+    return this.status !== 'won' ? 0 : this.maxChain < 2 ? 1 : this.firstEvo < 0 ? 2 : 3
+  }
+  get bossAge() {
+    return this.time - this.bossAt
+  }
+  get bossName() {
+    return this.plan.crown || this.endless
+      ? ['Sun King', 'Ember King', 'Frost King', 'Storm King'][this.theme]
+      : 'Bubble King'
+  }
+  theme: number
   readonly endless: boolean
   readonly difficulty: number
   readonly talents: number[]
@@ -99,18 +124,18 @@ export class GameSimulation {
   private id = 0
   private spawnAt = 1
   private lastKill = -1
-  private nextElite = 21
+  private nextElite: number
   private lastWave = 0
   private col = NaN
   private row = NaN
   storm: Point | null = null
   strikeAt = 0
-  private nextStorm = 13
+  private nextStorm: number
   private swingRadius = RING
   private doubleStars = 0
   private lastAim = 0
   private shotCD = 0
-  private bossAt = 180
+  private bossAt: number
   private targetCount = 0
   get cap() {
     return this.stage >= 3 || this.endless ? 6 : 4
@@ -134,7 +159,7 @@ export class GameSimulation {
   }
   get coins() {
     return Math.floor(
-      (this.stars / 10 + this.kills / 15 + (this.status === 'won' ? 60 : 0)) *
+      (this.stars / 10 + this.kills / 15 + (this.status === 'won' ? (this.plan.reward ? 120 : 60) : 0)) *
         (1 + 0.15 * this.talents[5]),
     )
   }
@@ -142,7 +167,12 @@ export class GameSimulation {
     this.stage = Math.max(0, Math.min(MAX_STAGE, Math.floor(stage) || 0))
     this.endless = this.stage === 0
     this.theme = themeFor(this.stage)
-    this.difficulty = this.endless ? 3 : this.stage
+    this.plan = flightPlan(this.stage)
+    this.difficulty = this.plan.pressure
+    if (this.plan.warmup) this.goal = 51
+    this.bossAt = this.plan.bossAt
+    this.nextElite = this.plan.warmup ? 14 : 8.5
+    this.nextStorm = this.plan.warmup ? 16 : 10
     this.talents = Array.from({ length: 6 }, (_, i) => talents[i] || 0)
     this.maxHp = this.hp = 6 + this.talents[0]
     this.seed = seed >>> 0 || 1
@@ -200,16 +230,25 @@ export class GameSimulation {
         })
       }
   }
-  private spawn(kind: MobKind, x: number, y: number) {
+  private spawn(kind: MobKind, x: number, y: number, variant = 0) {
     const d = this.difficulty,
-      progress = Math.min(1.5, this.time / 180)
+      progress = Math.min(1.5, this.time / this.plan.bossAt)
     const n = this.random()
     const boss = kind === 'king',
       elite = kind === 'elite'
-    const radius = boss ? 76 : elite ? 47 : kind === 'small' ? 19 + n * 5 : 25 + n * 10
+    const radius = boss
+      ? 76
+      : variant === 4
+        ? 25
+        : elite
+          ? 45
+          : kind === 'small'
+            ? 19 + n * 5
+            : 25 + n * 10
     const strength = 1 + 0.12 * Math.min(5, d - 1) + 0.037 * Math.max(0, d - 6)
     const hp = boss
-      ? (475 + d * 29) * (1 + Math.max(0, this.time - 185) / 180)
+      ? (this.plan.warmup ? 75 + d * 16 : (195 + d * 21) * (this.plan.crown ? 1.45 : 1)) *
+        (this.endless ? 1 + this.time / 240 : 1)
       : (elite ? 16 : kind === 'jelly' ? 3.2 : kind === 'small' ? 0.7 : 1) *
         (1 + progress * 4.4) *
         strength
@@ -218,6 +257,7 @@ export class GameSimulation {
     m.id = ++this.id
     m.hp = m.max = hp
     m.kind = kind
+    m.variant = variant
     m.radius = radius
     m.x = x
     m.y = y
@@ -229,12 +269,26 @@ export class GameSimulation {
     this.mobs.push(m)
     if (boss) {
       this.boss = m
+      this.phase = 1
+      this.phaseAt = this.time
+      this.volley = 0
+      this.bossAt = this.time
+      m.cd = 0.85
       this.emit('boss', m)
     }
   }
   private wave() {
     const t = this.time,
       d = this.difficulty
+    if (this.endless && t > 0 && this.ticks % 3600 === 0) {
+      this.theme = (this.theme + 1) % 4
+      this.col = NaN
+      this.refreshAnchors()
+      for (let i = 0; i < 4; i++) {
+        const a = (i * TAU) / 4
+        this.spawn('elite', this.x + Math.cos(a) * 415, this.y + Math.sin(a) * 415, i)
+      }
+    }
     if (t >= this.nextStorm) {
       this.storm = { x: this.x, y: this.y }
       this.strikeAt = t + 1.48 - this.difficulty * 0.015
@@ -242,36 +296,52 @@ export class GameSimulation {
       this.emit('warning', this.storm)
     }
     if (this.storm && t >= this.strikeAt) {
-      if (dist(this.storm, this) < 112 ** 2) this.hurt(this.storm)
+      if (dist(this.storm, this) < 112 ** 2)
+        this.hurt(this.storm, 'Leave the red circle before lightning strikes.')
       this.emit('pulse', this.storm, -112)
       this.storm = null
     }
-    if (t >= this.bossAt && !this.boss) {
-      this.spawn('king', this.x + 120, this.y - 300)
-      this.bossAt += 60
-    }
-    if (t >= this.nextElite) {
-      for (let i = 0; i < (t >= 149 ? 5 : 1); i++) {
-        const a = (i * TAU) / 5 + 0.61
-        this.spawn('elite', this.x + Math.cos(a) * 330, this.y + Math.sin(a) * 330)
+    if (!this.plan.warmup) this.pincer()
+    if (t >= this.bossAt && !this.boss) this.spawn('king', this.x + 120, this.y - 300)
+    if (t >= this.nextElite && !this.boss) {
+      const escorts = this.plan.elites
+      const count = this.plan.hard || (d > 12 && this.escort % 2) ? 2 : 1
+      for (let i = 0; i < count; i++) {
+        const a = i * Math.PI + this.escort * 1.1
+        this.spawn(
+          'elite',
+          this.x + Math.cos(a) * 338,
+          this.y + Math.sin(a) * 338,
+          +escorts[this.escort++ % escorts.length],
+        )
       }
-      this.nextElite += t < 149 ? (t > 139 ? 9 : 30) : 60
+      this.nextElite = t + 19 - 0.29 * d
     }
-    const wave = Math.floor(t / 15)
+    const wave = Math.floor(t / (this.plan.warmup ? 10 : 8 - d * 0.12))
     if (wave !== this.lastWave) {
       this.lastWave = wave
-      const count = this.endless && wave % 4 === 0 ? 9 : wave % 5 === 0 ? 50 : 12 + wave
-      if (this.endless) {
-        this.col = NaN
-        this.refreshAnchors()
-      }
-      for (let i = 0; i < count && this.mobs.length < 250; i++) {
-        const a = (i * TAU) / count + wave * 0.5
-        this.spawn(
-          this.endless && wave % 4 === 0 ? 'elite' : d >= 3 && wave % 3 === 0 ? 'bee' : 'pink',
-          this.x + Math.cos(a) * 490,
-          this.y + Math.sin(a) * 490,
-        )
+      const wings = this.plan.wings
+      const shape = +wings[(wave - 1) % wings.length]
+      const count = shape === 4 ? 35 : 10 + Math.floor(d * 0.65)
+
+      for (let i = 0; i < count && this.mobs.length < 245; i++) {
+        const a =
+          wave * 0.73 +
+          (shape === 1
+            ? Math.PI * (i % 2) + (i * 0.85) / count
+            : shape === 2
+              ? ((i % 4) * TAU) / 4 + (i * 0.45) / count
+              : (i * TAU) / count)
+        const r = shape === 3 ? 296 + i * 9 : shape === 4 ? 332 : 405
+        const kind =
+          shape === 4
+            ? 'small'
+            : shape === 2 && i % 4 === 0
+              ? 'jelly'
+              : shape === 1 && i % 3 === 0
+                ? 'bee'
+                : 'pink'
+        this.spawn(kind, this.x + Math.cos(a) * r, this.y + Math.sin(a) * r)
       }
     }
     if (t < this.spawnAt) return
@@ -284,7 +354,7 @@ export class GameSimulation {
     const kind =
       d >= 3 && t > 8 && n < 0.09
         ? 'bee'
-        : d >= 3 && t > 28 && n < 0.135 + 0.0001 * Math.min(15, d - 3)
+        : d >= 3 && t > 6 && n < 0.16 + 0.003 * Math.min(16, d - 3)
           ? 'jelly'
           : n < 0.43
             ? 'small'
@@ -294,6 +364,60 @@ export class GameSimulation {
       this.x + r * Math.cos(a) + this.vx * 0.35,
       this.y + r * Math.sin(a) + this.vy * 0.35,
     )
+  }
+  // The shield ring follows the pilot. Momentum, not projectile damage,
+  // opens it. A successful break vacuums XP and cuts through hostile fire.
+  private pincer() {
+    const t = this.time
+    if (!this.gateEnd && t >= this.gateAt) {
+      this.gateNo++
+      this.chainGate = this.plan.chainGate && (this.plan.hard || this.gateNo % 2 === 0)
+      this.gateEnd = t + (this.chainGate ? 5 : 4)
+      const count = 8 + this.theme * 2
+      for (let i = 0; i < count; i++) {
+        this.spawn('elite', this.x, this.y, 4)
+        this.mobs[this.mobs.length - 1].vx = (TAU * i) / count
+      }
+      this.emit('warning')
+    }
+    if (!this.gateEnd) return
+    const opened = this.dash > 0 && (!this.chainGate || this.chain > 1)
+    const left = this.gateEnd - t
+    for (const m of this.mobs) {
+      if (m.variant !== 4) continue
+      const a = m.vx + t * 0.66
+      const r = 75 + Math.min(1, left / 3.8) * 212
+      m.x = this.x + Math.cos(a) * r
+      m.y = this.y + Math.sin(a) * r
+      if (opened || left <= 0) {
+        m.hp = 0
+        if (opened) {
+          this.emit('pop', m, m.radius)
+          this.star(m.x, m.y, 2)
+        } else this.fire(-1 - this.theme, a + Math.PI, 175, 1, m, 1.8)
+      }
+    }
+    if (opened) {
+      this.breaks++
+      if (!this.endless && this.theme < 3 && this.hp < this.maxHp && this.breaks === 1) {
+        this.hp++
+        this.emit('cache', this, 1)
+      }
+      for (const star of this.drops) star.pull = true
+      for (const b of this.bullets) if (b.type < 0) b.life = 0
+      for (const m of this.mobs)
+        if (m.kind !== 'king' && dist(this, m) < 380 ** 2) this.damageMob(m, 500)
+      this.emit('pulse', this, 380)
+    } else if (left <= 0)
+      this.hurt(
+        this,
+        this.chainGate
+          ? 'Link two dashes in 4s to break shields.'
+          : 'Dash from a gold ring to shatter shields.',
+      )
+    else return
+    this.gateEnd = 0
+    this.gateAt = t + this.plan.gateInterval - 4
   }
   private star(x: number, y: number, value: number) {
     if (this.drops.length >= 360) remove(this.drops, 0, this.dropPool)
@@ -318,7 +442,7 @@ export class GameSimulation {
         if (r2 > RING * RING) continue
         this.hook = a
         this.held = 0
-        this.invincible = Math.max(this.invincible, 0.65)
+        this.invincible = Math.max(this.invincible, Math.max(0.25, 0.72 - this.difficulty * 0.025))
         this.angle = Math.atan2(this.y - a.y, this.x - a.x)
         this.swingRadius = Math.sqrt(r2)
         this.spin = (this.x - a.x) * input.y - (this.y - a.y) * input.x > 0.001 ? 1 : -1
@@ -343,11 +467,15 @@ export class GameSimulation {
         this.chain = this.time - this.lastDash < 4 ? this.chain + 1 : 1
         this.hook = null
         this.slings++
+        this.maxChain = Math.max(this.maxChain, this.chain)
         this.lastDash = this.time
         if (a.fast) this.doubleStars = this.time + 1.8
         this.dash = 0.41 + 0.024 * this.talents[4]
         this.buff = 1.8
-        this.invincible = this.dash + 0.7
+        this.invincible = Math.max(
+          this.invincible,
+          this.dash + (this.plan.warmup ? 0.75 : Math.max(0.14, 0.73 - this.difficulty * 0.036)),
+        )
         this.emit('dash', this, this.chain)
       }
     } else {
@@ -361,19 +489,39 @@ export class GameSimulation {
     }
     this.refreshAnchors()
   }
-  private hurt(m: Point) {
+  private hurt(m: Point, tip: string) {
     if (this.invincible > 0 || this.status !== 'playing') return
     this.hp--
-    this.invincible = 1.55
-    this.emit('hit', m)
-    if (this.hp <= 0) {
+    this.invincible = this.plan.warmup
+      ? 7.2
+      : this.plan.reward
+        ? 2.88
+        : this.stage <= 10 && !this.endless
+          ? 2.18
+          : this.theme < 3
+            ? 2.07
+            : 1.76
+    if (this.hp > 0) this.emit('hit', m)
+    else {
+      this.tip = tip
       this.status = 'lost'
       this.emit('lost')
     }
   }
   private damageMob(m: Mob, hit: number) {
-    if (m.hp <= 0 || this.status === 'lost') return
-    m.hp -= hit * (m.kind === 'king' && !this.endless && this.time > 196 ? 8 : 1)
+    if (m.hp <= 0 || m.variant === 4 || this.status === 'lost') return
+    if (m.kind === 'king') {
+      if (this.phase > 1 && this.time - this.phaseAt < (this.plan.crown ? 2.8 : 1.35)) return
+      m.hp -= hit * (this.bossAge > 19 ? 4 : 1)
+      const floor = (m.max * (3 - this.phase)) / 3
+      if (!this.plan.warmup && this.phase < 3 && m.hp <= floor) {
+        m.hp = floor
+        this.phase++
+        this.phaseAt = this.time
+        m.cd = 0.3
+        this.emit('pulse', m, -175)
+      }
+    } else m.hp -= hit * (m.variant === 3 && this.buff <= 0 && this.firstEvo < 0 ? 0.18 : 1)
     m.hit = 0.105
     if (m.hp > 0) return
     const boss = m.kind === 'king',
@@ -386,13 +534,18 @@ export class GameSimulation {
     this.emit('pop', m, m.radius)
     this.star(m.x, m.y, boss ? 60 : elite ? 16 : 1)
     if (elite || boss) {
-      this.emit('cache', m)
-      this.hp = Math.min(this.maxHp, this.hp + 1)
+      const heal = this.time >= this.healAt && this.hp < this.maxHp
+      this.emit('cache', m, +heal)
+      if (heal) {
+        this.healAt = this.time + (this.plan.hard ? (this.theme ? 22 : 14) : this.theme > 1 ? 17 : 4)
+        this.hp = Math.min(this.maxHp, this.hp + 1)
+      }
       for (const s of this.drops) s.pull = true
     }
     if (boss) {
       this.boss = null
-      if (!this.endless) {
+      if (this.endless) this.bossAt = this.time + 50
+      else {
         this.status = 'won'
         this.emit('won')
       }
@@ -416,8 +569,22 @@ export class GameSimulation {
     b.damage = damage
     b.life = life
     b.target = -1
-    b.turn = 0
+    b.turn = type === -3 ? (at.x > this.x ? 0.012 : -0.012) : 0
     this.bullets.push(b)
+  }
+  private barrage(m: Mob, a: number) {
+    const p = this.phase,
+      crown = this.plan.crown || this.endless
+    const n = this.plan.warmup ? 6 : 6 + p * 2 + this.theme * 2
+    const type = -1 - this.theme
+    const offset = this.volley++ * 0.42
+    for (let k = 0; k < n; k++) {
+      const aim = a + (k * TAU) / n
+      this.fire(type, aim + (p === 1 ? 0 : offset), this.theme === 1 ? 248 : 158 + 14 * p, 1, m, 3)
+      if (crown && p > 1 && k % 3 === 0) this.fire(-1, aim - offset, 212, 1, m, 2.6)
+    }
+    if (p === 3) for (let k = -2; k <= 2; k++) this.fire(-2, a + k * 0.18, 280, 1, m, 1.9)
+    m.cd = this.plan.warmup ? 2.2 : 1.95 - p * 0.25 - (crown ? 0.23 : 0)
   }
   private enemies() {
     this.grid.fill(-1)
@@ -429,7 +596,7 @@ export class GameSimulation {
     for (let i = this.mobs.length - 1; i >= 0; i--) {
       const m = this.mobs[i]
       // Keep indices stable for the grid until all projectile contacts are resolved.
-      if (m.hp <= 0) continue
+      if (m.hp <= 0 || m.variant === 4) continue
       let dx = this.x - m.x,
         dy = this.y - m.y,
         r = Math.sqrt(dx * dx + dy * dy) || 0.001
@@ -447,14 +614,14 @@ export class GameSimulation {
       m.cd -= STEP
       let speed = m.speed * (this.freeze > 0 && !boss ? 0.32 : 1)
       // A trailing boss must close the gap even against continuous circling.
-      if (boss && !this.endless && this.time > 190) {
-        speed += Math.min(475, (this.time - 190) * 24)
+      if (boss && !this.endless && this.bossAge > 10) {
+        speed += Math.min(475, (this.bossAge - 10) * 24)
         if (r > 285) speed += 170
       }
-      if (m.kind === 'bee') {
+      if (m.kind === 'bee' || m.variant === 1) {
         if (m.cd <= 0) {
-          m.vx = (dx / r) * 395
-          m.vy = (dy / r) * 395
+          m.vx = (dx / r) * (m.variant === 1 ? 540 : 395)
+          m.vy = (dy / r) * (m.variant === 1 ? 540 : 395)
           m.cd = 3.5
         }
         if (m.cd < 0.58) speed = 0
@@ -464,21 +631,24 @@ export class GameSimulation {
           speed = 0
         }
       }
-      if (m.kind === 'jelly' || boss) {
-        if (r < 210) speed *= boss && !this.endless && this.time > 196 ? 1 : 0.17
+      if (m.kind === 'jelly' || m.variant === 2 || boss) {
+        if (r < 210 && !(boss && this.bossAge > 14)) speed *= 0.17
         if (m.cd <= 0 && r < 520) {
-          const a = Math.atan2(dy, dx),
-            count = boss ? 12 : difficultyFan(this.difficulty)
-          for (let k = 0; k < count; k++)
-            this.fire(
-              -1,
-              a + (boss ? (k * TAU) / count : (k - (count - 1) * 0.5) * 0.34),
-              boss ? 175 : 143,
-              1,
-              m,
-              3.1,
-            )
-          m.cd = boss ? 1.55 : 4.5
+          const a = Math.atan2(dy, dx)
+          if (boss) this.barrage(m, a)
+          else {
+            const count = m.variant === 2 ? 7 : difficultyFan(this.difficulty)
+            for (let k = 0; k < count; k++)
+              this.fire(
+                m.variant === 2 ? -3 : -1 - this.theme,
+                a + (k - (count - 1) * 0.5) * 0.34,
+                this.theme === 1 ? 220 : 153,
+                1,
+                m,
+                3.1,
+              )
+            m.cd = m.variant === 2 ? 2.2 : 4.5
+          }
         }
       }
       m.x += (dx / r) * speed * STEP
@@ -493,7 +663,16 @@ export class GameSimulation {
         else if (m.hit <= 0 && Math.abs(r - reach) < m.radius + 15)
           this.damageMob(m, power * (0.4 + blades * 0.26))
         if (m.hp > 0 && r < m.radius + 23) {
-          this.hurt(m)
+          this.hurt(
+            m,
+            boss
+              ? 'Dash across the King, then turn away.'
+              : m.kind === 'bee' || m.variant === 1
+                ? 'Sidestep when the bee flashes.'
+                : m.variant === 3
+                  ? 'Dash to crack armor or evolve a weapon.'
+                  : 'Hold into a gold ring, then launch through crowds.',
+          )
           if (!heavy) this.damageMob(m, 200)
           else if (!boss) {
             m.x -= (dx / r) * 80
@@ -514,7 +693,7 @@ export class GameSimulation {
       w = this.weapons
     if (this.timers[0] <= 0) {
       this.timers[0] =
-        this.boss && !this.endless && this.time > 196 ? 0.1 : 0.39 / (1 + 0.025 * this.rank)
+        this.boss && !this.endless && this.bossAge > 19 ? 0.1 : 0.39 / (1 + 0.025 * this.rank)
       this.fire(this.boss ? 4 : 0, a, 675, 1.65 * p)
       if (this.time > this.shotCD) {
         this.emit('shot')
@@ -555,11 +734,23 @@ export class GameSimulation {
         b.vy = (dy / d) * 620
         if (d < 28) b.life = 0
       }
+      if (b.turn) {
+        const x = b.vx
+        b.vx -= b.vy * b.turn
+        b.vy += x * b.turn
+      }
       b.x += b.vx * STEP
       b.y += b.vy * STEP
       if (b.type < 0) {
-        if (dist(b, this) < 36 ** 2) {
-          this.hurt(b)
+        if (b.life > 0 && dist(b, this) < (b.type === -4 ? 41 : 34) ** 2) {
+          this.hurt(
+            b,
+            this.boss
+              ? 'Dash through the volley between waves.'
+              : b.type === -3
+                ? 'Turn inside the curved ice shots.'
+                : 'Glide sideways across the jelly shots.',
+          )
           b.life = 0
         }
       } else {
@@ -619,7 +810,8 @@ export class GameSimulation {
     this.goal = threshold(this.rank)
     const options: number[] = []
     for (let i = 0; i < this.cap; i++)
-      if (this.weapons[i] < 3 || (this.time >= 72 && this.weapons[i] === 3)) options.push(i)
+      if (this.weapons[i] < 3 || (this.time >= this.plan.evolveAt && this.weapons[i] === 3))
+        options.push(i)
     if (this.rank > 2 || options.length < 3) {
       if (this.hp < this.maxHp || options.length < 3) options.push(6)
       if (this.weapons[7] < 12 || options.length < 3) options.push(7)
@@ -630,10 +822,12 @@ export class GameSimulation {
     this.choices = []
     const add = (id: number) => this.choices.push({ id, tier: this.weapons[id] + 1 })
     if (ready !== undefined) add(ready)
+    else if (options.includes(0) && this.weapons[0] < 3) add(options.splice(options.indexOf(0), 1)[0])
     while (this.choices.length < 3) {
       const idx = Math.floor(this.random() * options.length)
       add(options.splice(idx, 1)[0])
     }
+    this.carry = 0
     this.status = 'choice'
     this.emit('rank')
   }
@@ -647,7 +841,10 @@ export class GameSimulation {
     else this.weapons[id] = tier
     const evo = id < 6 && tier === 4
     if (evo) {
-      if (this.firstEvo < 0) this.firstEvo = this.time
+      if (this.firstEvo < 0) {
+        this.firstEvo = this.time
+        this.hp = Math.min(this.maxHp, this.hp + 1)
+      }
       for (const m of this.mobs)
         if (m.kind !== 'king' && dist(m, this) < 510 ** 2) this.damageMob(m, 500)
     }

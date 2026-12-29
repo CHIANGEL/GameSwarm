@@ -11,6 +11,7 @@ export type Status = 'ready' | 'playing' | 'choice' | 'won' | 'lost'
 export type MobKind = 'pink' | 'small' | 'bee' | 'jelly' | 'elite' | 'king'
 export interface Mob extends Point {
   kind: MobKind
+  variant: number
   id: number
   hp: number
   max: number

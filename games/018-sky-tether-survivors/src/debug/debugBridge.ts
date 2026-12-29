@@ -3,6 +3,7 @@ import type { HapticEvent } from '../audio/haptics'
 import type { ProceduralAudio } from '../audio/synth'
 
 interface GameDebugBridge {
+  save: ReturnType<typeof import('../profile').saveBridge>
   version: string
   getState(): Record<string, unknown>
   getInteractiveTargets(): InteractiveTarget[]

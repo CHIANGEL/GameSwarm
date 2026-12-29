@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T06:35:30Z",
+  "updated_at": "2026-12-29T09:38:27Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1217,10 +1217,14 @@
       "lead_session_id": "orca_session_id:ae46fb79-9e9b-4573-a3bf-823a69668df1",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.82,
-      "bundle_bytes": 177933,
+      "playtest_score": 8.76,
+      "bundle_bytes": 202808,
       "live_url": "https://linjianghao.com/games/018-sky-tether-survivors/",
-      "certified_at": "2026-12-29T05:58:11Z"
+      "certified_at": "2026-12-29T09:38:27Z",
+      "version": "v2.0",
+      "levels": 40,
+      "save_sdk": true,
+      "cover": "cover.jpg"
     },
     {
       "slug": "019-kite-harbor-clash",
