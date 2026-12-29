@@ -270,6 +270,55 @@ function verifyRoute(route, sims) {
 }
 
 const round = n => +n.toFixed(3);
+
+// Use the replay stream so a lost streak cannot hide behind a later personal best.
+function checkOpening(s, events) {
+  const first = type => {
+    const event = events.find(e => e.type === type);
+    assert(event, `L${s.level} missed ${type}`);
+    return event;
+  };
+  const killsAt = event => events.filter(e => e.type === 'kill_zombie' && e.time === event.time);
+  const barrel = first('barrel_explode');
+  const shotgun = first('weapon_evolve');
+  const prism = first('overdrive_start');
+  const zap = killsAt(prism);
+  const contact = first('hit_boss');
+  const shatter = first('kill_boss');
+  assert(barrel.time < shotgun.time && shotgun.time < prism.time && prism.time < contact.time);
+  assert.equal(shotgun.tier, 2);
+  assert.equal(first('crystal_ricochet').time, prism.time);
+  if (s.level === 1) {
+    assert.equal(first('lane_switch').lane, 0);
+    assert(barrel.lane === 0 && barrel.combo === 8 && barrel.time <= 3.5);
+    assert.equal(killsAt(barrel).length, 8);
+    assert.deepEqual(events.filter(e => e.type === 'gate_charge').map(e => e.gateValue), [2, 3, 4]);
+    assert(shotgun.lane === 0 && s.firepower === 5);
+    assert(prism.lane === 2 && prism.time <= 7.5 && zap.length >= 16);
+    assert.equal(new Set(zap.map(e => e.lane)).size, 3);
+  } else {
+    assert(first('gate_flip').time < barrel.time);
+    const crate = first('crate_break');
+    assert(barrel.time < crate.time && crate.time < prism.time);
+  }
+  let combo = 0, lastReward = 0, maxGap = 0;
+  for (const e of events) {
+    assert(e.combo >= combo, `L${s.level} combo dropped at ${round(e.time)}s`);
+    if (e.combo === combo) continue;
+    if (combo) maxGap = Math.max(maxGap, e.time - lastReward);
+    combo = e.combo;
+    lastReward = e.time;
+  }
+  assert(contact.combo >= 40 && shatter.combo === s.maxCombo && s.combo === s.maxCombo);
+  return {
+    barrelSeconds: round(barrel.time), barrelKills: killsAt(barrel).length,
+    shotgunSeconds: round(shotgun.time), prismSeconds: round(prism.time), prismKills: zap.length,
+    bossFirstHitSeconds: round(contact.time), bossShatterSeconds: round(shatter.time),
+    comboAtFirstHit: contact.combo, comboAtShatter: shatter.combo, maxCombo: s.maxCombo,
+    maxRewardGapSeconds: round(maxGap),
+  };
+}
+
 function exact(def) {
   validateMap(def);
   const route = search(start(def.level));
@@ -321,6 +370,7 @@ function exact(def) {
     barrels: s.barrelsDetonated, flips: s.gatesFlipped, maxFireGap: round(maxGap),
     clearSeconds: round(s.elapsedTime), bossHits, weakHits, shifts, bossSeconds: round(kill - firstHit),
     secondsToFinish: round(s.elapsedTime - kill), inputs: route.inputs,
+    opening: def.level <= 2 ? checkOpening(s, events) : undefined,
   };
 }
 
@@ -362,12 +412,7 @@ function checkTutorial() {
   const sim = new DeadTrackSimulation();
   assert.equal(sim.getState().phase, 'title');
   sim.startCampaign(1, true);
-  const first = sim.getState();
-  assert(first.tutorial.active && first.tutorial.stepId === 'dodge');
-  assert.deepEqual(first.tutorial.dangerLanes, [1]);
-  assert.equal(first.tutorial.highlightLane, 0);
-  assert.equal(first.tutorial.dragDirection, 'left');
-  assert(first.tutorial.slowMoFactor >= 0.32 && first.tutorial.slowMoFactor <= 0.38);
+  assert(!sim.getState().tutorial.active);
   sim.step(1 / 90);
   const fork = sim.fork();
   fork.step(1 / 90);
@@ -383,36 +428,57 @@ function checkTutorial() {
   const steps = [];
   let s = sim.getState();
   const events = [];
+  const reactionTicks = Math.round(1 / DT);
+  let cueTick = 0;
   for (let i = 0; i < 1200 && s.phase === 'playing'; i++) {
     assert(s.autoFireActive && s.fireRate >= 8.5 && s.fireRate <= 36);
     assert.equal(s.ammo, Math.round(s.overdriveCharge));
     const t = s.tutorial;
+    const steering = (t.stepId === 'dodge' || t.stepId === 'overdrive') && s.lane !== t.highlightLane;
+    assert.equal(t.blocking, steering);
+    assert.equal(t.slowMoFactor, steering ? 0.35 : 1);
     if (t.active) {
-      assert(t.blocking && t.spotlightActive && !t.highlightFire);
+      assert(t.spotlightActive && !t.highlightFire);
       assert(s.entities.some(e => e.id === t.targetEntityId && e.alive));
       assert.equal(t.dragDirection, s.lane === t.highlightLane ? 'hold' : s.lane > t.highlightLane ? 'left' : 'right');
-      if (steps.at(-1) !== t.stepId) steps.push(t.stepId);
-      if (t.stepId === 'boss_melt') assert.equal(t.slowMoFactor, 1);
-      if (t.highlightLane !== s.lane) {
+      if (steps.at(-1) !== t.stepId) {
+        steps.push(t.stepId);
+        cueTick = i;
+        if (t.stepId === 'dodge') {
+          assert.deepEqual(t.dangerLanes, [1]);
+          assert.equal(t.highlightLane, 0);
+          assert(s.kills === 3 && s.z >= 12 && s.z <= 15);
+        }
+      }
+      // Allow one second to react. The rightward drag crosses center briefly.
+      if (t.stepId === 'overdrive' && i - cueTick === reactionTicks - 2) sim.setLane(1);
+      if (t.highlightLane !== s.lane && i - cueTick === reactionTicks) {
         sim.setLane(t.highlightLane);
-        const after = sim.getState().tutorial;
-        if (t.stepId === 'dodge') assert.notEqual(after.stepId, t.stepId);
-        else assert.equal(after.dragDirection, 'hold');
+        const after = sim.getState();
+        assert(!after.tutorial.blocking && after.tutorial.slowMoFactor === 1);
+        assert.equal(after.speed, s.baseSpeed);
+        if (t.stepId === 'dodge') assert.notEqual(after.tutorial.stepId, t.stepId);
+        else assert.equal(after.tutorial.dragDirection, 'hold');
       }
     }
     sim.step(DT);
-    events.push(...sim.drainEvents());
+    const frame = sim.drainEvents();
+    events.push(...frame);
     s = sim.getState();
+    if (frame.some(e => ['barrel_explode', 'gate_charge', 'weapon_evolve', 'overdrive_start'].includes(e.type))) {
+      assert(!s.tutorial.blocking && s.tutorial.slowMoFactor === 1);
+    }
   }
   assert.deepEqual(steps, ['dodge', 'shoot_gate', 'overdrive', 'boss_melt']);
   assert(s.tutorial.completed && s.starsEarned === 3 && s.shotsFired >= 120);
   assert.equal(events.filter(e => e.type === 'tutorial_advance').length, 4);
+  const opening = checkOpening(s, events);
   const startTime = events.find(e => e.type === 'overdrive_start').time;
   assert.equal(round(events.find(e => e.type === 'overdrive_end').time - startTime), 3.5);
   sim.resetLevel();
   assert(sim.getState().tutorial.completed);
   sim.replayTutorial();
-  assert(sim.getState().tutorial.active);
+  assert.equal(advance(sim, 21).tutorial.stepId, 'dodge');
   sim.skipTutorial();
   const skipped = sim.getState();
   assert(skipped.tutorial.skipped && !skipped.tutorial.active && skipped.speed === skipped.baseSpeed);
@@ -448,7 +514,21 @@ function checkTutorial() {
       assert(burst.some(e => e.type === 'gate_claim_blue' && e.gateValue > 0));
     }
   }
-  return { steps, shots: s.shotsFired, hints };
+  return { steps, shots: s.shotsFired, hints, reactionSeconds: reactionTicks * DT, opening };
+}
+
+// R2-04: miss Crown Guard's right LV.4 gate after evolving twice.
+function checkBossCoaching() {
+  const sim = start(21);
+  let previous = 0;
+  for (const [tick, lane] of [[48, 0], [80, 2], [88, 0], [128, 1], [176, 2], [224, 0], [240, 1]]) {
+    advance(sim, tick - previous);
+    assert(sim.setLane(lane).moved);
+    previous = tick;
+  }
+  const loss = advance(sim, 350);
+  assert.equal(loss.failReason, 'boss_ram');
+  assert.equal(loss.failTip, 'Boss armor held at HYPER MINIGUN (PWR ×6)! Pump the right LV.4 gate for PWR and shatter prisms for 2× Overdrive!');
 }
 
 function checkCrateRefill() {
@@ -512,6 +592,7 @@ async function main() {
   assert.equal(TOTAL_LEVELS, 40);
   assert.equal(LEVELS.length, TOTAL_LEVELS);
   const tutorial = checkTutorial();
+  checkBossCoaching();
   checkPenalty();
   checkCrateRefill();
   const waves = checkEndless();
@@ -571,6 +652,7 @@ async function main() {
       range: b.range, runs: 2 * b.runsPerPolicy, weak: percent(b.weakWinRate),
       smart: percent(b.smartWinRate), gap: percent(b.separation), pass: b.pass,
     })));
+    console.table({ guided: tutorial.opening, level1: routes[0].opening, level2: routes[1].opening });
     console.log(`Exact zero-collision ${report.exactZeroCollision}, three-star ${report.exactThreeStar}, ${totalRuns} seeded trials, ${summary.bandsPassed}/4 bands`);
     console.log(`${summary.clearReplaysPassed} clears at 30/60/120 Hz, ${summary.replaysPassed} campaign replays at ${REPLAY_HZ.join('/')} Hz`);
     console.log(`Shots min/avg/L1: ${summary.minShots}/${summary.avgShots}/${summary.level1Shots}, max gap ${summary.maxFireGap}s`);

@@ -99,7 +99,7 @@ let renderer: CanvasRenderer;
 const seen = new Set<string>();
 let lessonPending = false;
 let completed = false, skipped = false;
-const tutorial: TutorialView = { step: 0, age: 0, slot: 0, mechanicToast: null, celebrate: false };
+const tutorial: TutorialView = { step: 0, age: 0, mechanicToast: null, celebrate: false };
 
 function restoreSeen(flags: string) {
   lessonPending = false;
@@ -126,6 +126,7 @@ function tutorialStep(step: TutorialView['step']) {
   tutorial.step = step;
   tutorial.age = 0;
   tutorial.celebrate = false;
+  tutorial.target = undefined;
   tutorial.mechanicToast = null;
   tutorial.mechanicBlockId = tutorial.mechanicGateId = undefined;
 }
@@ -178,14 +179,22 @@ function updateTutorial(events: SimEvent[], dt: number) {
   if (tutorial.age >= 1.4) tutorial.celebrate = false;
   if (!tutorial.step) return;
   if (state.status === 'won') return finishTutorial(false);
-  for (const ev of events) {
-    if (ev.type !== 'sand_drain') continue;
-    if (tutorial.step === 1) {
-      tutorial.slot = ev.slotIndex;
-      tutorialStep(2);
-    } else if (tutorial.step === 2) tutorialStep(3);
+  // Only real loads advance the lesson. Recompute after undo as well.
+  const loads = state.initialBlockCount + state.totalSpawnedCount - state.blocks.length;
+  const step = loads === 0 ? 1 : loads === 1 ? 2 : 3;
+  if (step !== tutorial.step) tutorialStep(step);
+  if (step === 3 || (tutorial.target && !events.some(e => e.type === 'block_moved'))) return;
+  const red = getLevel(1).tutorialHint!.blockId;
+  const preferred = step === 1 ? [red] : ['6', red, '8', '2'];
+  for (const id of [...preferred, ...state.blocks.map(b => b.id)]) {
+    const block = state.blocks.find(b => b.id === id);
+    if (!block || block.iceCount || slotForColor(state, block.color) < 0) continue;
+    const path = sim.findDrainPath(id);
+    if (!path) continue;
+    tutorial.target = { blockId: id, gateId: path.gateId, color: block.color };
+    return;
   }
-  if (tutorial.step === 2 && tutorial.age >= 1.8) tutorialStep(3);
+  tutorial.target = undefined;
 }
 
 // Session metrics survive retries and level changes. Sort only when QA reads a snapshot.
@@ -287,6 +296,8 @@ function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnT
 
 interface Press {
   pointer: number;
+  downMs: number;
+  lowerSwipe: boolean;
   x: number;
   y: number;
   button?: string;
@@ -325,10 +336,10 @@ function syncSimulation(dt = 0, reset = false, tap = false, viaDrag = false) {
   if (reset) {
     renderer.reset(state);
     if (!tap) startTutorial();
-    else if (tutorial.step && state.remainingVoxels === state.totalVoxels && state.cannons.every(c => !c)) tutorialStep(1);
+    else tutorial.target = undefined;
   }
   if (reset || state.status !== 'playing' || renderer.selecting) spin = 0;
-  if (state.status !== 'playing' && (renderer.drag || press?.turn)) release();
+  if (state.status !== 'playing' && (renderer.drag || press?.turn || press?.lowerSwipe)) release();
   updateTutorial(events, dt);
   const effects = renderer.update(state, dt, events);
   playEvents(events, tap, effects);
@@ -394,6 +405,7 @@ function action(id: string) {
   }
   if (id.startsWith('level:')) return loadLevel(Number(id.slice(6)));
   if (id === 'ui:next') return loadLevel(state.level === state.maxLevels ? 1 : state.level + 1);
+  if (id === 'ui:save_card') return renderer.saveCard();
   if (id === 'ui:retry') return loadLevel(state.level);
   if (id === 'ui:tutorial_skip') finishTutorial(true);
   else if (id === 'ui:skip') renderer.skipReveal();
@@ -460,13 +472,18 @@ function onStage(x: number, y: number) {
 }
 
 function turnTo(p: Press, x: number, y: number, timeMs: number) {
-  if (!p.turn) return;
+  if (!p.turn) {
+    // Empty portrait space is inert until the thumb actually swipes.
+    if (!p.lowerSwipe || Math.abs(x - p.x) < 10) return;
+    spin = 0;
+    p.turn = { timeMs: p.downMs, speed: 0, interval: 0, radians: 0 };
+  }
+  if (p.lowerSwipe) y = p.y;
   const angle = (x - p.x) * 0.011;
   if (angle) {
     sim.rotateTurntableBy(angle);
     p.turn.radians += angle;
-    if (tutorial.step === 2) tutorialStep(3);
-    if (tutorial.step === 3 && Math.abs(p.turn.radians) >= 0.175) finishTutorial(false);
+    if (tutorial.step >= 2 && Math.abs(p.turn.radians) >= 10 * 0.011) finishTutorial(false);
   }
   if (y !== p.y) renderer.adjustPitch((y - p.y) * 0.8 / renderer.stageRect.h);
   // Smooth movement over 40 ms. Allow one input interval for a release
@@ -513,9 +530,10 @@ function pointerDown(e: PointerEvent) {
   }
   const block = button ? undefined : renderer.blockAt(x, y);
   const turning = !button && !block && onStage(x, y);
+  const lowerSwipe = !button && !block && !turning && state.status === 'playing' && renderer.canSwipeBelow(y);
   if (button && !renderer.enabled(button.id)) return;
   // Only bind a press to what was visible on down. A later spawn cannot claim its release.
-  if (!button && !turning && (!block || block.draining)) return;
+  if (!button && !turning && !lowerSwipe && (!block || block.draining)) return;
   if (block?.iceCount) {
     renderer.knock(block);
     audio.playIceBlocked();
@@ -524,7 +542,7 @@ function pointerDown(e: PointerEvent) {
   }
   canvas.setPointerCapture(e.pointerId);
   press = {
-    x, y, pointer: e.pointerId, block, button: button?.id, moved: false,
+    x, y, downMs: e.timeStamp, lowerSwipe, pointer: e.pointerId, block, button: button?.id, moved: false,
     anchor: { r: block?.r ?? 0, c: block?.c ?? 0 },
   };
   if (button) renderer.pressed = button.id;
@@ -605,7 +623,7 @@ function pointerMove(e: PointerEvent) {
   const { x, y } = pos;
   if (press?.pointer === e.pointerId) {
     if (press.button) renderer.pressed = renderer.controlAt(x, y)?.id === press.button ? press.button : '';
-    else if (press.turn) turnTo(press, x, y, e.timeStamp);
+    else if (press.turn || press.lowerSwipe) turnTo(press, x, y, e.timeStamp);
     else dragTo(press, pos);
   } else if (!press && e.pointerType === 'mouse') {
     const b = renderer.blockAt(x, y);
@@ -620,10 +638,12 @@ function pointerUp(e: PointerEvent) {
   if (hasGesture()) haptics.setEnabled(hapticsEnabled);
   // Capture can deliver a release outside the canvas without a final move.
   const pos = pointerPosition(e);
-  if (press.turn) {
+  if (press.turn || press.lowerSwipe) {
     turnTo(press, pos.x, pos.y, e.timeStamp);
-    const speed = press.turn.speed;
-    spin = Math.abs(speed) < 0.05 ? 0 : Math.max(-8, Math.min(8, speed));
+    if (press.turn) {
+      const speed = press.turn.speed;
+      spin = Math.abs(speed) < 0.05 ? 0 : Math.max(-8, Math.min(8, speed));
+    }
     release();
     return;
   }
@@ -685,7 +705,11 @@ function loop(now: number) {
 }
 
 async function start() {
+  // Give the inline artwork a paint before synchronous WebGL setup, even
+  // when the local adapter hydrates in the same task.
+  const painted = new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
   await save.init();
+  await painted;
   const p = save.get();
   sim = new GameSimulation(p.currentLevel, LEVELS.length);
   state = sim.getState();
@@ -725,6 +749,7 @@ async function start() {
   });
   syncMute();
   redraw();
+  document.getElementById('boot-shell')?.remove();
   attachDebugBridge(sim, renderer, canvas, loadLevel, {
     save: {
       get: () => save.get(),

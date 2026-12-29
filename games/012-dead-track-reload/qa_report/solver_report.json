@@ -12,11 +12,11 @@
       "band": "intro",
       "range": "Lv 1-2",
       "runsPerPolicy": 500,
-      "weakWins": 453,
+      "weakWins": 458,
       "smartWins": 500,
-      "weakWinRate": 0.906,
+      "weakWinRate": 0.916,
       "smartWinRate": 1,
-      "separation": 0.094,
+      "separation": 0.084,
       "targets": {
         "weak": [
           0.8,
@@ -107,17 +107,17 @@
     "endlessWaves": 12,
     "totalRuns": 20000,
     "bandsPassed": 4,
-    "minShots": 315,
-    "avgShots": 689.65,
-    "level1Shots": 315,
+    "minShots": 324,
+    "avgShots": 689.875,
+    "level1Shots": 324,
     "maxFireGap": 0.133,
     "minBossSeconds": 2,
     "maxBossSeconds": 2.633,
-    "maxSecondsToFinish": 0.767,
+    "maxSecondsToFinish": 0.75,
     "barricadeWalls": 0,
     "runtimeErrors": 0
   },
-  "tutorialShots": 317,
+  "tutorialShots": 348,
   "tutorial": {
     "steps": [
       "dodge",
@@ -125,7 +125,7 @@
       "overdrive",
       "boss_melt"
     ],
-    "shots": 317,
+    "shots": 348,
     "hints": {
       "2": [
         "flip_gate",
@@ -140,6 +140,20 @@
       "21": [
         "brute"
       ]
+    },
+    "reactionSeconds": 1,
+    "opening": {
+      "barrelSeconds": 3.383,
+      "barrelKills": 8,
+      "shotgunSeconds": 5.283,
+      "prismSeconds": 7.167,
+      "prismKills": 20,
+      "bossFirstHitSeconds": 15.5,
+      "bossShatterSeconds": 18.133,
+      "comboAtFirstHit": 71,
+      "comboAtShatter": 77,
+      "maxCombo": 77,
+      "maxRewardGapSeconds": 2.467
     }
   },
   "levels": [
@@ -155,74 +169,91 @@
       "bossPhases": 1,
       "exactZeroCollision": true,
       "exactThreeStar": true,
-      "weakWinRate": 0.812,
+      "weakWinRate": 0.832,
       "smartWinRate": 1,
-      "separation": 0.188,
+      "separation": 0.168,
       "pass": true,
       "weak": {
         "runs": 250,
-        "wins": 203,
-        "threeStars": 0,
-        "noHit": 180,
-        "winRate": 0.812,
-        "avgShots": 226.52,
+        "wins": 208,
+        "threeStars": 38,
+        "noHit": 183,
+        "winRate": 0.832,
+        "avgShots": 232.36,
         "failures": {
-          "boss_ram": 47
+          "boss_ram": 42
         }
       },
       "smart": {
         "runs": 250,
         "wins": 250,
-        "threeStars": 248,
-        "noHit": 249,
+        "threeStars": 250,
+        "noHit": 250,
         "winRate": 1,
-        "avgShots": 316.128,
+        "avgShots": 325.476,
         "failures": {}
       },
       "route": {
-        "shots": 315,
+        "shots": 324,
         "hits": 0,
         "stars": 3,
-        "score": 34450,
+        "score": 65750,
         "tier": 2,
         "firepower": 5,
-        "kills": 43,
+        "kills": 77,
         "crystals": 1,
-        "barrels": 0,
+        "barrels": 1,
         "flips": 0,
         "maxFireGap": 0.133,
-        "clearSeconds": 17.017,
+        "clearSeconds": 17.067,
         "bossHits": 44,
         "weakHits": 0,
         "shifts": 0,
-        "bossSeconds": 2.117,
-        "secondsToFinish": 0.767,
+        "bossSeconds": 2.133,
+        "secondsToFinish": 0.75,
         "inputs": [
           [
             16,
             0
           ],
           [
-            96,
+            128,
             2
           ],
           [
-            112,
-            0
-          ],
-          [
-            128,
+            152,
             1
           ],
           [
-            176,
+            184,
             2
           ],
           [
-            192,
+            200,
+            1
+          ],
+          [
+            256,
+            2
+          ],
+          [
+            336,
             0
           ]
-        ]
+        ],
+        "opening": {
+          "barrelSeconds": 2.15,
+          "barrelKills": 8,
+          "shotgunSeconds": 4.633,
+          "prismSeconds": 6.65,
+          "prismKills": 16,
+          "bossFirstHitSeconds": 14.183,
+          "bossShatterSeconds": 16.317,
+          "comboAtFirstHit": 82,
+          "comboAtShatter": 83,
+          "maxCombo": 83,
+          "maxRewardGapSeconds": 2.55
+        }
       }
     },
     {
@@ -247,7 +278,7 @@
         "threeStars": 0,
         "noHit": 250,
         "winRate": 1,
-        "avgShots": 311,
+        "avgShots": 313,
         "failures": {}
       },
       "smart": {
@@ -256,17 +287,17 @@
         "threeStars": 250,
         "noHit": 250,
         "winRate": 1,
-        "avgShots": 351.312,
+        "avgShots": 352.244,
         "failures": {}
       },
       "route": {
         "shots": 339,
         "hits": 0,
         "stars": 3,
-        "score": 36775,
+        "score": 54675,
         "tier": 2,
         "firepower": 8,
-        "kills": 42,
+        "kills": 60,
         "crystals": 1,
         "barrels": 1,
         "flips": 1,
@@ -311,10 +342,35 @@
             2
           ],
           [
+            224,
+            1
+          ],
+          [
+            272,
+            2
+          ],
+          [
+            280,
+            1
+          ],
+          [
             360,
             0
           ]
-        ]
+        ],
+        "opening": {
+          "barrelSeconds": 4.317,
+          "barrelKills": 9,
+          "shotgunSeconds": 9.4,
+          "prismSeconds": 10.317,
+          "prismKills": 11,
+          "bossFirstHitSeconds": 15.383,
+          "bossShatterSeconds": 17.4,
+          "comboAtFirstHit": 70,
+          "comboAtShatter": 71,
+          "maxCombo": 71,
+          "maxRewardGapSeconds": 2.8
+        }
       }
     },
     {

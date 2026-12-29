@@ -1,0 +1,1274 @@
+{
+  "gameSlug": "001-alchemy-cannon-jam",
+  "title": "Juicy Critter Jam",
+  "version": "v7.1",
+  "round": 4,
+  "reviewPhase": "final_binary_sync",
+  "reviewedCommit": "89b8996089d95145c2f1148afbd739348d83d03c",
+  "codeCommit": "89b8996089d95145c2f1148afbd739348d83d03c",
+  "baselineCommit": "01a9262e53ee5a1d818fe9ae4baf3339233a8569",
+  "recordedAt": "2026-12-29T20:14:49.656Z",
+  "sourceTelemetryRound": 2,
+  "verdict": "OPEN_BETA_CERTIFIED",
+  "scores": {
+    "first3sHook": 8.6,
+    "tenSecondDopamineHit": 9.2,
+    "zeroFrictionFlow": 8.8,
+    "oneMoreTryPull": 8.9,
+    "ctrPromiseDelivery": 9.4,
+    "viralUaClipability": 9.0
+  },
+  "avgScore": 9.0,
+  "scoring": "四个模拟角色分项等权平均，四舍五入到 0.1。avgScore 为六项公测分均值，不能抵消单项或 P1。",
+  "gate": {
+    "scoreThreshold": 8.5,
+    "dimensionsPassed": 6,
+    "dimensionsRequired": 6,
+    "failedDimensions": [],
+    "maxTimeToFirstDopamineHitMs": 10000,
+    "bothPlatformsWithinTimeLimit": true,
+    "openDefectCounts": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 1
+    },
+    "allP1MarketingUpgradesDelivered": true,
+    "p1UpgradesDelivered": 3,
+    "p1UpgradesRequired": 3,
+    "scope": "沿用 Round 3 按平台核验同版实录，逐片保留例外。桌面短片首屏单独未通过。仅签模拟公测。",
+    "certified": true
+  },
+  "buildBinding": {
+    "codeCommit": "89b8996089d95145c2f1148afbd739348d83d03c",
+    "sourceTree": "69ee5645fd77febecd1d3961136ef4ee7e611aa4",
+    "baselineCommit": "01a9262e53ee5a1d818fe9ae4baf3339233a8569",
+    "sheetCommit": "9dbf5be93e334bcc4b0f39984605f51ee95d8bd2",
+    "gameRoot": "games/001-alchemy-cannon-jam",
+    "sha256": {
+      "src": "81228fad34a9688af9a85f59c0e9a803a251eee703d79c59e2f22853d4d64af9",
+      "dist": "1ae4d37fc5baa0fff70f256c53a10bff2d7c2024b42e7e94c7c909231be654f1",
+      "dist-crazygames": "b10a4e68ed43ecb2beb79b7cd5c3b546b171e630faca07a928007943fbc55ce3",
+      "index.html": "cbd840b29a8246c727a1e9186a74a0d9e06135e62b08fb87cc9b427706a0e945",
+      "cover.jpg": "36652b5a43fb42905d6a0eeb0e71772c412e5ee7c4206743e5fe0553fcdc0a44",
+      "GAME_META.json": "0e1c4578596b547ef667027985a2141c495b741cb11af6adca0cb86e7f4db07f"
+    },
+    "directoryHashMethod": "游戏根目录下按 LC_ALL=C 排序各文件相对路径，对 sha256sum 清单整体再取 SHA-256。",
+    "sharedJavaScript": {
+      "path": "assets/index-BABEFqy5.js",
+      "sha256": "85448356bec1e79427d79bdee295c97059ae88b8b0d404fabac28b9a612d90bf",
+      "bytes": 747341
+    },
+    "bundleBytes": {
+      "dist": 750865,
+      "dist-crazygames": 750942
+    },
+    "matchesInternalAudit": true,
+    "internalAudit": {
+      "path": "qa_report/playtest_v7_ob_regression_audit.md",
+      "commit": "01a9262e53ee5a1d818fe9ae4baf3339233a8569",
+      "sha256": "5fe1e529872798d9d9ca7fe0913feb1999a6b2a8dfc098285356754b9697fb3c",
+      "testedBaseline": "9dbf5be93e334bcc4b0f39984605f51ee95d8bd2",
+      "verdict": "PLAYTEST_CERTIFIED",
+      "score": 8.89,
+      "passed": 28,
+      "minimum": 8.6,
+      "P0": 0,
+      "P1": 0,
+      "P2": 1,
+      "results": [
+        "1331 个 rAF 间隔，无 >150 ms 或 >500 ms。",
+        "8/8 可下载组取得 720×720 文件，12/12 拒绝或抛错组显示截图提示，无假成功。",
+        "P2-03 为约 255 KB 的导出文件大小。"
+      ]
+    },
+    "metadataPlaytestScore": 8.87,
+    "note": "版本和封面引用吻合。元数据仍记 8.87，内测分取已提交的独立报告。原始遥测未内嵌包哈希，绑定依据为现场双包、内测签名、入库拼图与录制批次。"
+  },
+  "round1": {
+    "commit": "3e48ae0",
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": {
+      "first3sHook": 5.9,
+      "tenSecondDopamineHit": 7.6,
+      "zeroFrictionFlow": 7.5,
+      "oneMoreTryPull": 7.6,
+      "ctrPromiseDelivery": 4.9,
+      "viralUaClipability": 5.5
+    },
+    "avgScore": 6.5,
+    "dimensionsPassed": 0,
+    "openDefectCounts": {
+      "P0": 0,
+      "P1": 3,
+      "P2": 0
+    }
+  },
+  "round2": {
+    "commit": "72b9377",
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": {
+      "first3sHook": 8.1,
+      "tenSecondDopamineHit": 8.8,
+      "zeroFrictionFlow": 8.8,
+      "oneMoreTryPull": 8.2,
+      "ctrPromiseDelivery": 9.4,
+      "viralUaClipability": 8.7
+    },
+    "avgScore": 8.7,
+    "dimensionsPassed": 4,
+    "openDefectCounts": {
+      "P0": 0,
+      "P1": 2,
+      "P2": 0
+    }
+  },
+  "round3": {
+    "commit": "f3364c5",
+    "reviewedCommit": "b6ad8e846ad69aa371108b8b6f58b1d35af34db9",
+    "verdict": "OPEN_BETA_CERTIFIED",
+    "scores": {
+      "first3sHook": 8.7,
+      "tenSecondDopamineHit": 9.2,
+      "zeroFrictionFlow": 8.8,
+      "oneMoreTryPull": 8.5,
+      "ctrPromiseDelivery": 9.4,
+      "viralUaClipability": 8.9
+    },
+    "avgScore": 8.9,
+    "dimensionsPassed": 6,
+    "openDefectCounts": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0
+    }
+  },
+  "personas": [
+    {
+      "id": "A",
+      "role": "零耐心短视频路人",
+      "scores": {
+        "first3sHook": 8.2,
+        "tenSecondDopamineHit": 9.2,
+        "zeroFrictionFlow": 8.7,
+        "oneMoreTryPull": 8.9,
+        "ctrPromiseDelivery": 9.3,
+        "viralUaClipability": 9.0
+      },
+      "round2Scores": {
+        "first3sHook": 7.6,
+        "tenSecondDopamineHit": 8.6,
+        "zeroFrictionFlow": 8.7,
+        "oneMoreTryPull": 8.0,
+        "ctrPromiseDelivery": 9.3,
+        "viralUaClipability": 8.6
+      },
+      "round1Scores": {
+        "first3sHook": 5.4,
+        "tenSecondDopamineHit": 7.3,
+        "zeroFrictionFlow": 7.2,
+        "oneMoreTryPull": 7.4,
+        "ctrPromiseDelivery": 4.7,
+        "viralUaClipability": 5.3
+      },
+      "critique": "桌面短片前半秒仍白，见立体蛋糕要等 1.28 秒。粉蓝追射后第 6 秒还在碎，第 10 秒前能等到彩环。",
+      "round3Scores": {
+        "first3sHook": 8.5,
+        "tenSecondDopamineHit": 9.2,
+        "zeroFrictionFlow": 8.7,
+        "oneMoreTryPull": 8.6,
+        "ctrPromiseDelivery": 9.3,
+        "viralUaClipability": 8.9
+      }
+    },
+    {
+      "id": "B",
+      "role": "手机单手通勤玩家",
+      "scores": {
+        "first3sHook": 9.0,
+        "tenSecondDopamineHit": 9.3,
+        "zeroFrictionFlow": 8.8,
+        "oneMoreTryPull": 9.0,
+        "ctrPromiseDelivery": 9.2,
+        "viralUaClipability": 9.0
+      },
+      "round2Scores": {
+        "first3sHook": 8.7,
+        "tenSecondDopamineHit": 9.1,
+        "zeroFrictionFlow": 8.8,
+        "oneMoreTryPull": 8.5,
+        "ctrPromiseDelivery": 9.2,
+        "viralUaClipability": 8.8
+      },
+      "round1Scores": {
+        "first3sHook": 6.2,
+        "tenSecondDopamineHit": 7.9,
+        "zeroFrictionFlow": 7.5,
+        "oneMoreTryPull": 7.6,
+        "ctrPromiseDelivery": 5.0,
+        "viralUaClipability": 5.7
+      },
+      "critique": "手机两手都在下方。小弧箭头容易忽略。2.24 秒读完首卡后能看到柯基真掉 11 块。",
+      "round3Scores": {
+        "first3sHook": 9.0,
+        "tenSecondDopamineHit": 9.3,
+        "zeroFrictionFlow": 8.8,
+        "oneMoreTryPull": 8.7,
+        "ctrPromiseDelivery": 9.2,
+        "viralUaClipability": 8.9
+      }
+    },
+    {
+      "id": "C",
+      "role": "品类核心玩家",
+      "scores": {
+        "first3sHook": 8.7,
+        "tenSecondDopamineHit": 9.1,
+        "zeroFrictionFlow": 9.0,
+        "oneMoreTryPull": 8.7,
+        "ctrPromiseDelivery": 9.4,
+        "viralUaClipability": 8.7
+      },
+      "round2Scores": {
+        "first3sHook": 8.3,
+        "tenSecondDopamineHit": 8.9,
+        "zeroFrictionFlow": 9.0,
+        "oneMoreTryPull": 8.2,
+        "ctrPromiseDelivery": 9.4,
+        "viralUaClipability": 8.5
+      },
+      "round1Scores": {
+        "first3sHook": 6.8,
+        "tenSecondDopamineHit": 8.2,
+        "zeroFrictionFlow": 8.1,
+        "oneMoreTryPull": 8.2,
+        "ctrPromiseDelivery": 5.8,
+        "viralUaClipability": 6.3
+      },
+      "critique": "第二关连射快，剩一只眼的侧脸让我想转回来。两张满连三星卡给我的重打理由少于下一关。",
+      "round3Scores": {
+        "first3sHook": 8.7,
+        "tenSecondDopamineHit": 9.1,
+        "zeroFrictionFlow": 9.0,
+        "oneMoreTryPull": 8.3,
+        "ctrPromiseDelivery": 9.4,
+        "viralUaClipability": 8.6
+      }
+    },
+    {
+      "id": "D",
+      "role": "海外短视频买量与病毒营销总监",
+      "scores": {
+        "first3sHook": 8.5,
+        "tenSecondDopamineHit": 9.2,
+        "zeroFrictionFlow": 8.7,
+        "oneMoreTryPull": 9.0,
+        "ctrPromiseDelivery": 9.7,
+        "viralUaClipability": 9.3
+      },
+      "round2Scores": {
+        "first3sHook": 7.8,
+        "tenSecondDopamineHit": 8.6,
+        "zeroFrictionFlow": 8.7,
+        "oneMoreTryPull": 8.1,
+        "ctrPromiseDelivery": 9.7,
+        "viralUaClipability": 8.9
+      },
+      "round1Scores": {
+        "first3sHook": 5.2,
+        "tenSecondDopamineHit": 7.0,
+        "zeroFrictionFlow": 7.2,
+        "oneMoreTryPull": 7.2,
+        "ctrPromiseDelivery": 4.1,
+        "viralUaClipability": 4.7
+      },
+      "critique": "静音能辨认猫开洞、鸭追蓝层。3 秒起剪会丢掉指定双宠。桌面短片露卡仅 0.88 秒，挑战素材选手机。",
+      "round3Scores": {
+        "first3sHook": 8.6,
+        "tenSecondDopamineHit": 9.2,
+        "zeroFrictionFlow": 8.7,
+        "oneMoreTryPull": 8.4,
+        "ctrPromiseDelivery": 9.7,
+        "viralUaClipability": 9.2
+      }
+    }
+  ],
+  "evidence": {
+    "telemetry": "/tmp/open_beta_001-alchemy-cannon-jam/rhythm_telemetry.json",
+    "cover": "cover.jpg",
+    "metadata": "GAME_META.json",
+    "metadataVersion": "v7.1",
+    "metadataStatus": "playtest_certified",
+    "contactSheets": [
+      "qa_report/open_beta_10s_desktop.jpg",
+      "qa_report/open_beta_10s_mobile.jpg",
+      "/tmp/open_beta_001-alchemy-cannon-jam/full_round_climax_sheet.jpg"
+    ],
+    "sheets": {
+      "desktop": {
+        "path": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/qa_report/open_beta_10s_desktop.jpg",
+        "bytes": 269695,
+        "width": 1310,
+        "height": 750
+      },
+      "mobile": {
+        "path": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/qa_report/open_beta_10s_mobile.jpg",
+        "bytes": 288679,
+        "width": 750,
+        "height": 1590
+      },
+      "climax": {
+        "path": "/tmp/open_beta_001-alchemy-cannon-jam/full_round_climax_sheet.jpg",
+        "bytes": 235705,
+        "width": 1310,
+        "height": 750
+      }
+    },
+    "victoryFrames": {
+      "mobile": "/tmp/open_beta_001-alchemy-cannon-jam/mobile_victory_card.png",
+      "desktopLv1": "/tmp/open_beta_001-alchemy-cannon-jam/desktop_victory_lv1.png",
+      "desktopLv2": "/tmp/open_beta_001-alchemy-cannon-jam/desktop_victory_lv2.png"
+    },
+    "sha256": {
+      "first_15s_desktop.webm": "0ac2b7d821286fb77e23859270f2b7ffe37ce667a169743c9855dfb8d6681321",
+      "first_15s_mobile.webm": "64d6bd0102541b135622702d72858cd0c79c0fab50c251c356fbbe38db9dc556",
+      "full_round_climax.webm": "26e0a361c513b266e90c95d115d1d501ec3f5cb14f0eb9d61675f2fe65b55d5e",
+      "rhythm_telemetry.json": "85026cac8c4478948cee3df31dfe59c665962fcd4da08d27a13b1cdc32ea2fa9",
+      "full_round_climax_sheet.jpg": "7e6fac857a0d39f77e094e99b5473dba8805a921534cd3d8c746987e786fa5d5",
+      "mobile_victory_card.png": "b794a27bd53fe734c1518ffb121eddc1caa7071ca064208d1691ec9d1e932732",
+      "desktop_victory_lv1.png": "ef7c497542174f63abddadcb585bdf8f431c576098fb4163b51ef8b2212d366e",
+      "desktop_victory_lv2.png": "aaa88b878e0e2b051d3bc18c5fac5172819e7bde1052cc613d4877f18e6e8437",
+      "cover.jpg": "36652b5a43fb42905d6a0eeb0e71772c412e5ee7c4206743e5fe0553fcdc0a44",
+      "GAME_META.json": "0e1c4578596b547ef667027985a2141c495b741cb11af6adca0cb86e7f4db07f",
+      "open_beta_10s_desktop.jpg": "f19521b91ae1fce44d0b6bddcff044a54dd51a71232f0be34be5b4f3ccefcc5c",
+      "open_beta_10s_mobile.jpg": "dd2845044c2d1239f5766a865b0011da120a1900e256036f402d7f05574192a2"
+    },
+    "videoFps": 25,
+    "videoCodec": "VP8",
+    "audioTracks": 0,
+    "decodedFrames": 1545,
+    "reviewMethod": "本地 FFmpeg 保留原始 PTS 全量解码。核对双端 00–15 秒拼图、整局拼图、三张原图、封面与遥测。零起帧号，时间段左闭右开。仅两宠同时在槽且各自弹道可辨才计同射。",
+    "timeBases": "三段均由 PTS 0 起，每帧 40 ms。各自计时。遥测按原值另存，包括 0–15 共 16 个一秒桶。",
+    "limits": [
+      "原始 round 仍为 2，以时间、字节、摘要与入库拼图标记本批。",
+      "D/M 提供了预导航裁量，未给出对应的建窗和导航时间戳对。没有二次裁切。F 无独立 FCP 字段。",
+      "WebM 无音轨和触点坐标。音频峰值取自遥测，手势起点与真实下载另参同包内测。",
+      "F 仅能观察至 27.20 秒。模拟角色分数不代表真人留存或买量结果。"
+    ]
+  },
+  "desktop": {
+    "name": "first_15s_desktop",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "webmPath": "/tmp/open_beta_001-alchemy-cannon-jam/first_15s_desktop.webm",
+    "webmBytes": 2870760,
+    "preNavTrimSec": 0.059,
+    "fcpMs": 342,
+    "timeToInteractiveMs": 1369,
+    "timeToFirstInputMs": 1731.5,
+    "timeToFirstDopamineHitMs": 2306.5,
+    "dualCrossfireStartMs": 2437.5,
+    "dualCrossfireOverlapMs": 2125,
+    "remAt5s": 120,
+    "maxGapFirst10sMs": 192,
+    "mobileVictoryCaptured": false,
+    "eventsPerSecond": [
+      0,
+      2,
+      48,
+      47,
+      38,
+      32,
+      41,
+      46,
+      43,
+      36,
+      5,
+      0,
+      2,
+      31,
+      30,
+      0
+    ],
+    "shattersPerSecond": [
+      0,
+      0,
+      27,
+      31,
+      32,
+      18,
+      21,
+      24,
+      35,
+      22,
+      2,
+      0,
+      0,
+      13,
+      15,
+      0
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.2165,
+      0.2108,
+      0.0984,
+      0.1368,
+      0.1187,
+      0.1481,
+      0.1903,
+      0.1393,
+      0.0842,
+      0.1176,
+      0.0002,
+      0,
+      0.1294,
+      0.1315,
+      0.0013
+    ],
+    "finalState": {
+      "level": 2,
+      "status": "playing",
+      "moves": 2,
+      "score": 650,
+      "maxCombo": 28,
+      "remainingVoxels": 220,
+      "totalVoxels": 248
+    },
+    "telemetry": {
+      "dragAttempts": 0,
+      "dragSuccesses": 0,
+      "dragMissteps": 0,
+      "undoCount": 0,
+      "totalActions": 19,
+      "firstRewardSec": 1.669800003051758,
+      "sampleCount": 120,
+      "p50FrameMs": 50,
+      "p95FrameMs": 66.69999999999891,
+      "fpsEstimate": 20.750116719406552,
+      "webglActive": true,
+      "shakePx": 0,
+      "audioUnlocked": true,
+      "hapticsEnabled": true,
+      "muted": false
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "video": {
+      "frameCount": 431,
+      "durationMs": 17240,
+      "firstPtsMs": 0,
+      "lastFrameMs": 17200,
+      "frameDurationMs": 40,
+      "firstBrightCupcakeMs": 560,
+      "firstBoardMs": 1280,
+      "noBlackoutFirst5s": true,
+      "firstCounterDropMs": 2040,
+      "dualCritterFramesInclusive": [
+        58,
+        66
+      ],
+      "crossfireStartMs": 2320,
+      "crossfireEndExclusiveMs": 2680,
+      "visibleDualCritterMs": 360,
+      "visibleOverlapPass": true,
+      "pinkToBluePeel": true,
+      "remaining188OrLessMs": 2800,
+      "remainingAt5s": 117,
+      "remainingAt10s": 0,
+      "totalVoxels": 212,
+      "clearedMs": 9440,
+      "firstVictoryModalMs": 10080,
+      "level2VisibleMs": 10960,
+      "firstCardDwellMs": 880,
+      "lastFrame": "Lv2 220/248",
+      "blueHintMs": 1800,
+      "rotationHintMs": 2040,
+      "tutorialSuccessMs": 4280,
+      "level2FirstCounterDropMs": 12320,
+      "sheetSeconds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "timingThresholdPassed": true,
+    "inputToHitMs": 575.0,
+    "checks": {
+      "fcpWithin500ms": true,
+      "cupcakeVisibleWithin500ms": false,
+      "firstInputWithin2500ms": true,
+      "crossfireAtLeast300ms": true,
+      "remainingAtMost188At5s": true,
+      "maxGapWithin1500ms": true,
+      "recorded15to20s": true
+    },
+    "telemetryWindows": [
+      {
+        "startSec": 0,
+        "endSecExclusive": 3,
+        "events": 50,
+        "shatters": 27,
+        "audioPeak": 0.2165
+      },
+      {
+        "startSec": 3,
+        "endSecExclusive": 6,
+        "events": 117,
+        "shatters": 81,
+        "audioPeak": 0.1368
+      },
+      {
+        "startSec": 6,
+        "endSecExclusive": 10,
+        "events": 166,
+        "shatters": 102,
+        "audioPeak": 0.1903
+      },
+      {
+        "startSec": 0,
+        "endSecExclusive": 5,
+        "events": 135,
+        "shatters": 90,
+        "audioPeak": 0.2165
+      },
+      {
+        "startSec": 0,
+        "endSecExclusive": 10,
+        "events": 333,
+        "shatters": 210,
+        "audioPeak": 0.2165
+      },
+      {
+        "startSec": 10,
+        "endSecExclusive": 16,
+        "events": 68,
+        "shatters": 30,
+        "audioPeak": 0.1315
+      }
+    ],
+    "remainingFromFirstFiveBuckets": 122
+  },
+  "mobile": {
+    "name": "first_15s_mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "webmPath": "/tmp/open_beta_001-alchemy-cannon-jam/first_15s_mobile.webm",
+    "webmBytes": 2028543,
+    "preNavTrimSec": 0.06,
+    "fcpMs": 33,
+    "timeToInteractiveMs": 788,
+    "timeToFirstInputMs": 1110.699951171875,
+    "timeToFirstDopamineHitMs": 1802.699951171875,
+    "dualCrossfireStartMs": 1876.699951171875,
+    "dualCrossfireOverlapMs": 2347,
+    "remAt5s": 112,
+    "maxGapFirst10sMs": 459,
+    "mobileVictoryCaptured": true,
+    "eventsPerSecond": [
+      0,
+      26,
+      57,
+      49,
+      48,
+      39,
+      49,
+      52,
+      40,
+      19,
+      0,
+      0,
+      0,
+      0,
+      26,
+      0
+    ],
+    "shattersPerSecond": [
+      0,
+      10,
+      32,
+      27,
+      29,
+      17,
+      25,
+      33,
+      29,
+      10,
+      0,
+      0,
+      0,
+      0,
+      10,
+      0
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.1697,
+      0.1496,
+      0.1211,
+      0.1193,
+      0.1228,
+      0.1556,
+      0.1509,
+      0.1376,
+      0.1357,
+      0.128,
+      0,
+      0,
+      0,
+      0.2429,
+      0
+    ],
+    "finalState": {
+      "level": 2,
+      "status": "playing",
+      "moves": 1,
+      "score": 176,
+      "maxCombo": 11,
+      "remainingVoxels": 237,
+      "totalVoxels": 248
+    },
+    "telemetry": {
+      "dragAttempts": 0,
+      "dragSuccesses": 0,
+      "dragMissteps": 0,
+      "undoCount": 0,
+      "totalActions": 18,
+      "firstRewardSec": 1.1233999977111817,
+      "sampleCount": 120,
+      "p50FrameMs": 33.29999999999927,
+      "p95FrameMs": 33.400000000001455,
+      "fpsEstimate": 35.468329737238776,
+      "webglActive": true,
+      "shakePx": 0,
+      "audioUnlocked": true,
+      "hapticsEnabled": true,
+      "muted": false
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "video": {
+      "frameCount": 434,
+      "durationMs": 17360,
+      "firstPtsMs": 0,
+      "lastFrameMs": 17320,
+      "frameDurationMs": 40,
+      "firstBrightCupcakeMs": 40,
+      "firstBoardMs": 560,
+      "noBlackoutFirst5s": true,
+      "firstCounterDropMs": 1680,
+      "dualCritterFramesInclusive": [
+        53,
+        60
+      ],
+      "crossfireStartMs": 2120,
+      "crossfireEndExclusiveMs": 2440,
+      "visibleDualCritterMs": 320,
+      "visibleOverlapPass": true,
+      "pinkToBluePeel": true,
+      "remaining188OrLessMs": 2600,
+      "remainingAt5s": 130,
+      "remainingAt10s": 14,
+      "totalVoxels": 212,
+      "clearedMs": 10920,
+      "firstVictoryModalMs": 11720,
+      "level2VisibleMs": 13960,
+      "firstCardDwellMs": 2240,
+      "lastFrame": "Lv2 237/248，+176",
+      "blueHintMs": 1320,
+      "rotationHintMs": 1680,
+      "tutorialSuccessMs": 4480,
+      "level2FirstCounterDropMs": 16560,
+      "sheetSeconds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "timingThresholdPassed": true,
+    "inputToHitMs": 692.0,
+    "checks": {
+      "fcpWithin500ms": true,
+      "cupcakeVisibleWithin500ms": true,
+      "firstInputWithin2500ms": true,
+      "crossfireAtLeast300ms": true,
+      "remainingAtMost188At5s": true,
+      "maxGapWithin1500ms": true,
+      "recorded15to20s": true
+    },
+    "telemetryWindows": [
+      {
+        "startSec": 0,
+        "endSecExclusive": 3,
+        "events": 83,
+        "shatters": 42,
+        "audioPeak": 0.1697
+      },
+      {
+        "startSec": 3,
+        "endSecExclusive": 6,
+        "events": 136,
+        "shatters": 73,
+        "audioPeak": 0.1228
+      },
+      {
+        "startSec": 6,
+        "endSecExclusive": 10,
+        "events": 160,
+        "shatters": 97,
+        "audioPeak": 0.1556
+      },
+      {
+        "startSec": 0,
+        "endSecExclusive": 5,
+        "events": 180,
+        "shatters": 98,
+        "audioPeak": 0.1697
+      },
+      {
+        "startSec": 0,
+        "endSecExclusive": 10,
+        "events": 379,
+        "shatters": 212,
+        "audioPeak": 0.1697
+      },
+      {
+        "startSec": 10,
+        "endSecExclusive": 16,
+        "events": 26,
+        "shatters": 10,
+        "audioPeak": 0.2429
+      }
+    ],
+    "remainingFromFirstFiveBuckets": 114
+  },
+  "climax": {
+    "name": "full_round_climax",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "webmPath": "/tmp/open_beta_001-alchemy-cannon-jam/full_round_climax.webm",
+    "webmBytes": 4414709,
+    "totalDurationMs": 29333.300048828125,
+    "levelsWon": 2,
+    "saveCardTested": true,
+    "milestones": [
+      {
+        "tMs": 11028.300048828125,
+        "event": "level_1_won",
+        "score": 6520,
+        "maxCombo": 212,
+        "moves": 16
+      },
+      {
+        "tMs": 12648.300048828125,
+        "event": "clicked_save_card"
+      },
+      {
+        "tMs": 14119.300048828125,
+        "event": "clicked_next_level"
+      },
+      {
+        "tMs": 26968.300048828125,
+        "event": "level_2_won",
+        "score": 7600,
+        "maxCombo": 248,
+        "moves": 19
+      }
+    ],
+    "finalState": {
+      "level": 2,
+      "status": "won",
+      "score": 7600,
+      "maxCombo": 248,
+      "moves": 19,
+      "remainingVoxels": 0
+    },
+    "consoleErrors": [],
+    "pageErrors": [],
+    "video": {
+      "frameCount": 680,
+      "durationMs": 27200,
+      "firstPtsMs": 0,
+      "lastFrameMs": 27160,
+      "frameDurationMs": 40,
+      "firstBrightCupcakeMs": 40,
+      "firstBoardMs": 720,
+      "noBlackoutFirst5s": true,
+      "firstCounterDropMs": 1840,
+      "dualCritterFramesInclusive": [
+        52,
+        60
+      ],
+      "crossfireStartMs": 2080,
+      "crossfireEndExclusiveMs": 2440,
+      "visibleDualCritterMs": 360,
+      "visibleOverlapPass": true,
+      "pinkToBluePeel": true,
+      "remaining188OrLessMs": 2760,
+      "remainingAt5s": 118,
+      "remainingAt10s": 8,
+      "totalVoxels": 212,
+      "clearedMs": 10440,
+      "firstVictoryModalMs": 11040,
+      "level2VisibleMs": 13360,
+      "firstCardDwellMs": 2320,
+      "lastFrame": "Lv2 248× 胜利卡",
+      "savedLabelMs": 12080,
+      "secondClearMs": 24320,
+      "secondVictoryModalMs": 24960,
+      "telemetryMinusVideoMs": 2133.3,
+      "maxCounterGapMs": 1040,
+      "longestHold": {
+        "startMs": 6920,
+        "endExclusiveMs": 7960,
+        "remaining": 60,
+        "nextRemaining": 59
+      },
+      "observations": [
+        {
+          "tMs": 2200,
+          "detail": "猫鸭同射。"
+        },
+        {
+          "tMs": 5000,
+          "detail": "118/212。"
+        },
+        {
+          "tMs": 10440,
+          "detail": "212× 彩环。"
+        },
+        {
+          "tMs": 12080,
+          "detail": "SAVED! 与继续同时可见。"
+        },
+        {
+          "tMs": 13360,
+          "detail": "柯基出现。"
+        },
+        {
+          "tMs": 15000,
+          "detail": "230/248，黄弹剥脸。"
+        },
+        {
+          "tMs": 16000,
+          "detail": "200/248，蓝黄贯穿。"
+        },
+        {
+          "tMs": 17000,
+          "detail": "157/248，粉蓝交叉。"
+        },
+        {
+          "tMs": 18000,
+          "detail": "123/248，绿色追击。"
+        },
+        {
+          "tMs": 19000,
+          "detail": "97/248，转向提示。"
+        },
+        {
+          "tMs": 22000,
+          "detail": "60/248，残脸转出。"
+        },
+        {
+          "tMs": 24000,
+          "detail": "7/248。"
+        },
+        {
+          "tMs": 24320,
+          "detail": "248× 彩环。"
+        },
+        {
+          "tMs": 24960,
+          "detail": "19 步卡。"
+        }
+      ]
+    }
+  },
+  "desktopStartupChecks": {
+    "recordChecks": [
+      {
+        "attempt": 1,
+        "fcpMs": 307,
+        "firstCakeWebmPtsMs": 560,
+        "contextToNavMs": 2526.8,
+        "videoSha256": "62f043ad70b8797aa7ff52e05e3146bdac05844c86f06531e2fbe05951f77e78",
+        "pageErrors": []
+      },
+      {
+        "attempt": 2,
+        "fcpMs": 330.4,
+        "firstCakeWebmPtsMs": 160,
+        "contextToNavMs": 2511.7,
+        "videoSha256": "688fe042e9d4410eec8125b28e5d496c13844e0b3a873bf3682ea1b4d213afea",
+        "pageErrors": []
+      },
+      {
+        "attempt": 3,
+        "fcpMs": 303.6,
+        "firstCakeWebmPtsMs": 560,
+        "contextToNavMs": 2483.6,
+        "videoSha256": "95b9e259a33e6945afa3ca7ed7db099b2cb7835010c8317c6b1b7b5360d8a60e",
+        "pageErrors": []
+      }
+    ],
+    "traceChecks": [
+      {
+        "attempt": 1,
+        "fcpMs": 341.2,
+        "firstCakeWebmPtsMs": 640,
+        "contextToNavMs": 2429.8,
+        "videoSha256": "5f4e1a3d450a1c39104d6321bf8fa47cbfaba96cc8fcc6dda9f341e9bd022c74",
+        "pageErrors": [],
+        "cakeTraceScreenshotMs": 51.1,
+        "traceFcpMs": 341.3
+      },
+      {
+        "attempt": 2,
+        "fcpMs": 437.5,
+        "firstCakeWebmPtsMs": 720,
+        "contextToNavMs": 2331,
+        "videoSha256": "4e0f99e7e5f442b5fc02fc90123a2b209ecf71c661740997414938d87ad2e8ef",
+        "pageErrors": [],
+        "cakeTraceScreenshotMs": 160.1,
+        "traceFcpMs": 437.5
+      },
+      {
+        "attempt": 3,
+        "fcpMs": 364.2,
+        "firstCakeWebmPtsMs": 640,
+        "contextToNavMs": 2199.4,
+        "videoSha256": "4053e0a585379aa1ab3c294593a85e5b1826f545551b8177b2e198f2f3dbcd67",
+        "pageErrors": [],
+        "cakeTraceScreenshotMs": 70.8,
+        "traceFcpMs": 364.3
+      }
+    ],
+    "oneBrowser": [
+      {
+        "attempt": 1,
+        "fcpMs": 337,
+        "firstCakeWebmPtsMs": 1240,
+        "contextToNavMs": 2553.8,
+        "videoSha256": "a6957aec0f6ce6927c8c49477232125ed30519698a453313f439b6c10ed727cb",
+        "pageErrors": []
+      },
+      {
+        "attempt": 2,
+        "fcpMs": 30.6,
+        "firstCakeWebmPtsMs": 40,
+        "contextToNavMs": 50.1,
+        "videoSha256": "de1de21cf9089a9296b2f2c44deb3dd821f0aad9a65ea3926633800f776502d8",
+        "pageErrors": []
+      },
+      {
+        "attempt": 3,
+        "fcpMs": 25.9,
+        "firstCakeWebmPtsMs": 40,
+        "contextToNavMs": 63.3,
+        "videoSha256": "133d4eae18d32eab81ce46b43b6bdb87887e0e8d6fe27d2ee95d3a3dee61f1a3",
+        "pageErrors": []
+      }
+    ],
+    "cdpScreens": [
+      {
+        "attempt": 1,
+        "fcpMs": 343.3,
+        "firstCakeScreencastMs": 629.4,
+        "pageErrors": []
+      },
+      {
+        "attempt": 2,
+        "fcpMs": 352.3,
+        "firstCakeScreencastMs": 656.1,
+        "pageErrors": []
+      },
+      {
+        "attempt": 3,
+        "fcpMs": 313.1,
+        "firstCakeScreencastMs": 602.1,
+        "pageErrors": []
+      }
+    ],
+    "scope": "仅补测 1280×720 首屏。原 dist，无输入或跳关。每次独立空上下文。所有样本均列出。",
+    "methods": {
+      "cdpScreens": "三次新进程，经 Playwright 本地路由直接读文件。CDP PNG 帧时间戳减 performance.timeOrigin。",
+      "recordChecks": "三次新进程。回环 HTTP，Cache-Control no-store，Playwright recordVideo，原片首蛋糕 PTS。第二次起始画布尺寸变化，不能以 160 ms 推断导航耗时。",
+      "traceChecks": "三次新进程，同次采集 WebM 和 Chromium Tracing，Screenshot 事件相对 NavigationStart。该值为绘制序列标记，不能作为展示时间。",
+      "oneBrowser": "一个 Chromium 依次新建三个无缓存上下文，沿用同一 HTTP 与录制方式。第 2、3 次为新页面冷启，浏览器进程已启动。"
+    },
+    "limits": "contextToNavMs 是 newContext 返回至导航的间隔，未当作可裁白场。各 WebM 以自身 PTS 为准。三类时间戳分开处理。"
+  },
+  "replayComparison": {
+    "previousTotalMs": 47447,
+    "currentTotalMs": 29333.300048828125,
+    "previousNextToSecondWinMs": 25176,
+    "currentNextToSecondWinMs": 12849,
+    "previousFrameP95Ms": {
+      "desktop": 300.93,
+      "mobile": 150.835
+    },
+    "note": "遥测全程约 1.62 倍，点下一关到次胜约 1.96 倍。观察窗口与输入节奏各异，未作单因归因。"
+  },
+  "victoryCards": {
+    "hudIndependent": true,
+    "brand": "JUICY CRITTER JAM",
+    "heading": "SWEET VICTORY!",
+    "actions": [
+      "NEXT LEVEL",
+      "REPLAY",
+      "SAVE CARD"
+    ],
+    "confetti": "实录的清场彩环、卡后彩纸可见。手机两侧较窄，桌面 Lv2 静图拍摄时彩纸已散去。",
+    "cards": [
+      {
+        "file": "desktop_victory_lv1.png",
+        "level": 1,
+        "levelName": "Berry Cream Cupcake",
+        "thumbnailIntact": true,
+        "stars": 3,
+        "maxCombo": 212,
+        "moves": 16,
+        "score": 6520,
+        "bonus": 350,
+        "challenge": "CAN YOU MATCH IT IN 16 MOVES?"
+      },
+      {
+        "file": "desktop_victory_lv2.png",
+        "level": 2,
+        "levelName": "Crowned Corgi",
+        "thumbnailIntact": true,
+        "stars": 3,
+        "maxCombo": 248,
+        "moves": 19,
+        "score": 7600,
+        "bonus": 350,
+        "challenge": "CAN YOU MATCH IT IN 19 MOVES?"
+      },
+      {
+        "file": "mobile_victory_card.png",
+        "level": 1,
+        "levelName": "Berry Cream Cupcake",
+        "thumbnailIntact": true,
+        "stars": 3,
+        "maxCombo": 212,
+        "moves": 16,
+        "score": 6520,
+        "bonus": 350,
+        "challenge": "CAN YOU MATCH IT IN 16 MOVES?"
+      }
+    ]
+  },
+  "coverComparison": {
+    "level": "Berry Cream Cupcake",
+    "critters": [
+      "Strawberry Cat",
+      "Blueberry Duck"
+    ],
+    "sameHero": true,
+    "samePair": true,
+    "samePeel": true,
+    "desktopReferenceMs": 2480,
+    "climaxReferenceMs": 2200,
+    "mobileReferenceMs": 2200,
+    "detail": "粉壳破开，蓝弹向下层追击。M 2.20 秒同见 +155。横竖版构图方向不同。"
+  },
+  "round1P1Review": [
+    {
+      "id": "OB-01",
+      "severity": "P1",
+      "status": "FIXED & VERIFIED",
+      "verified": true,
+      "criteria": [
+        {
+          "name": "FCP ≤ 500 ms",
+          "desktop": 342,
+          "mobile": 33,
+          "passed": true
+        },
+        {
+          "name": "按平台有完整实录 ≤ 500 ms 可见明亮蛋糕",
+          "desktopEvidence": "full_round_climax.webm",
+          "desktop": 40,
+          "mobile": 40,
+          "desktopShortClipMs": 560,
+          "desktopShortClipPass": false,
+          "desktopPairedRechecks": "desktopStartupChecks.oneBrowser[1:3]",
+          "passed": true
+        },
+        {
+          "name": "首动 ≤ 2500 ms",
+          "desktop": 1731.5,
+          "mobile": 1110.699951171875,
+          "passed": true
+        },
+        {
+          "name": "明亮无暗幕，红 0 → 蓝 6 连出，旋转不阻断继续点射",
+          "passed": true
+        },
+        {
+          "name": "手机下半屏两手与下沿横滑",
+          "source": "手机实录与 01a9262 同包独立手势记录，底沿 +65 px 可转动且不增步。",
+          "passed": true
+        }
+      ],
+      "rationale": "沿用 R3 的平台核验。F 有自白场开始的连续桌面实录，FCP 与视频成对补测在同一浏览器两个新档各为 30.6 / 40、25.9 / 40 ms。D 原片单独超线 60 ms，首次启动浏览器时复现波动，单列 P2。"
+    },
+    {
+      "id": "OB-02",
+      "severity": "P1",
+      "status": "FIXED & VERIFIED",
+      "verified": true,
+      "criteria": [
+        {
+          "name": "首五秒可辨的指定猫鸭同射 ≥ 300 ms",
+          "desktop": 360,
+          "mobile": 320,
+          "climax": 360,
+          "passed": true
+        },
+        {
+          "name": "粉转蓝，5 秒余量 ≤ 188/212",
+          "desktop": 120,
+          "mobile": 112,
+          "videoDesktop": 117,
+          "videoMobile": 130,
+          "videoClimax": 118,
+          "passed": true
+        },
+        {
+          "name": "首击至 10 秒最大无碎裂间隔 ≤ 1500 ms",
+          "desktop": 192,
+          "mobile": 459,
+          "climaxCounterGapMs": 1040,
+          "passed": true
+        },
+        {
+          "name": "首爆 ≤ 10000 ms",
+          "desktop": 2306.5,
+          "mobile": 1802.699951171875,
+          "passed": true
+        },
+        {
+          "name": "封面主角、双宠与剥层均在前 5 秒实拍可见",
+          "passed": true
+        }
+      ],
+      "rationale": "独立计数，原始 dualCrossfireOverlapMs 不作指定宠物可见时长。"
+    },
+    {
+      "id": "OB-03",
+      "severity": "P1",
+      "status": "FIXED & VERIFIED",
+      "verified": true,
+      "criteria": [
+        {
+          "name": "三张卡脱离 HUD 可读品牌、关名、原雕、三星、成绩、步数、挑战与三个按钮，实录见彩纸",
+          "passed": true
+        },
+        {
+          "name": "F 保存反馈后进第二关，卡面与遥测两胜一致",
+          "passed": true
+        },
+        {
+          "name": "D、M 跳过保存直接续关，Lv2 真实扣块",
+          "passed": true
+        }
+      ],
+      "rationale": "F 12.08 秒可见 SAVED!，13.36 秒已进 Lv2。下载、受限环境降级与单击重玩另见同包独立内测。"
+    }
+  ],
+  "openBetaDefects": [
+    {
+      "id": "OB-04",
+      "severity": "P2",
+      "status": "OPEN",
+      "title": "新浏览器进程下桌面首屏录制时间波动",
+      "evidence": "D 首蛋糕 560 ms，F 40 ms。补测 FCP 全部 <500 ms，新进程的 WebM 多次超过 500 ms。",
+      "action": "保留原片首帧、导航零点、FCP 与首次出现蛋糕的时间戳，分列新进程和新页面。",
+      "blocking": false
+    }
+  ],
+  "top3MarketingUpgrades": [
+    {
+      "rank": 1,
+      "defectId": "OB-01",
+      "priority": "P1",
+      "status": "FIXED & VERIFIED",
+      "delivered": true,
+      "title": "明亮首屏和红蓝连出",
+      "verification": "F 与 M 均 40 ms 见蛋糕，另有两次新上下文成对通过。D 单片 560 ms。",
+      "optionalExperiment": "按浏览器首次启动和已运行分组，对照完整开场与首击切入。记录首屏画面时间和首绘。",
+      "measure": "3 秒停留率、首击后 2 秒内第二手率"
+    },
+    {
+      "rank": 2,
+      "defectId": "OB-02",
+      "priority": "P1",
+      "status": "FIXED & VERIFIED",
+      "delivered": true,
+      "title": "双宠剥层和后续补弹",
+      "verification": "D、M、F 可见同射 360、320、360 ms。D/M 最大间隔 192 / 459 ms。",
+      "optionalExperiment": "横版取 D 2.04–7.04 秒，比较从第 3 秒起剪的素材。按前两手间隔分组。",
+      "measure": "每千次曝光的 10 秒留存人数、猫鸭同射达成率"
+    },
+    {
+      "rank": 3,
+      "defectId": "OB-03",
+      "priority": "P1",
+      "status": "FIXED & VERIFIED",
+      "delivered": true,
+      "title": "可独立晒图的同关挑战",
+      "verification": "三张卡可独立读出原雕与挑战。F 保存后续关，D/M 直接续关，手机已打碎 11 块。",
+      "optionalExperiment": "竖版取 M 8.60–13.60 秒，比较展示 16 步挑战与直切柯基的结尾。",
+      "measure": "保存率、重玩率、下一关点击率和耗时"
+    }
+  ],
+  "suggestedClip": {
+    "source": "first_15s_desktop.webm",
+    "videoStartMs": 2040,
+    "videoEndMs": 7040,
+    "level": 1,
+    "copy": "What’s under the frosting?",
+    "use": "首击、猫鸭剥层与黄蓝接力。"
+  },
+  "verticalClip": {
+    "source": "first_15s_mobile.webm",
+    "videoStartMs": 8600,
+    "videoEndMs": 13600,
+    "level": 1,
+    "copy": "Can you match it in 16 moves?",
+    "use": "清场与 1.88 秒挑战卡。"
+  },
+  "recheck": "与 01a9262 内测报告核对同版双包摘要。公测门槛持续通过。首三秒评分较 R3 低 0.1，桌面冷启的录像时间波动仍需跟踪。"
+}

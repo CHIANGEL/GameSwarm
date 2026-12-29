@@ -1,0 +1,420 @@
+{
+  "game": "012-dead-track-reload",
+  "version": "3.1",
+  "round": 3,
+  "protocol": "docs/SIMULATED_OPEN_BETA_PROTOCOL.md",
+  "spec": "games/012-dead-track-reload/specs/open_beta_round3.md",
+  "verdict": "OPEN_BETA_CERTIFIED",
+  "scores": {
+    "first_3s_hook": 8.6,
+    "ten_second_dopamine": 9.3,
+    "zero_friction_flow": 8.9,
+    "one_more_try_pull": 8.6,
+    "ctr_promise_delivery": 8.5,
+    "viral_ua_clipability": 8.8
+  },
+  "mean": 8.783,
+  "rolesInScoreKeyOrder": {
+    "A": [8.6, 9.4, 8.9, 8.5, 8.5, 8.8],
+    "B": [8.7, 9.3, 9.1, 8.6, 8.5, 8.7],
+    "C": [8.5, 9.2, 8.8, 8.7, 8.5, 8.7],
+    "D": [8.6, 9.3, 8.8, 8.6, 8.5, 9]
+  },
+  "issues": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 3
+  },
+  "gates": {
+    "dimensionsAtLeast8_5": 6,
+    "bothBarrelBurstsWithin10000ms": true,
+    "bothOverdrivesWithin10000ms": true,
+    "outstandingP1GrowthItems": 0
+  },
+  "bundle": "dist/assets/index-BAQlgAHp.js",
+  "bundleSha256": "560df22a44306c4267ce8ea84df20d66da15e928a79fd2df23f3a70ba83a1f09",
+  "htmlSha256": "6b7731d49f252cbc11dedfbaf8941e5cc1c32aadc0a5c20e28cb346892fb63e6",
+  "coverSha256": "84d2bef8ef87a355479e5bd65ad0ceb0783c514b34d8b34270e62167d86a0c2d",
+  "environment": {
+    "url": "http://127.0.0.1:31427/",
+    "target": "dist/",
+    "playwright": "1.49.1",
+    "chromium": "131.0.6778.33",
+    "ffmpeg": "n7.0.1-playwright-build-1010",
+    "deviceScaleFactor": 1,
+    "mobile": "Chromium portrait touch emulation with one contact",
+    "scope": "Three fresh cold contexts. One independent reviewer simulated four audience perspectives. No real traffic or physical handset data."
+  },
+  "methods": {
+    "clock": "Navigation = 0 ms. Browser performance.now sampled each animation frame and rounded to ms. No game time, replay, debug actions, skips, forced wins or pauses. Inputs are trusted PLAY and NEXT clicks plus human-paced pointer or single-touch drags. Drag timing followed the prompts and visible road milestones with live state observation.",
+    "video": "Playwright recordVideo from page creation, 25 fps VP8. A discarded desktop trial exposed drift from per-frame rounding. In-memory recorder input used nearest 40 ms ticks from cumulative Chromium frame-swap timestamps, retaining one frame per occupied tick. No changes to browser or game time, no post-edit, cuts or speed changes. PNG frames extracted with bundled FFmpeg at exact integer video timestamps. Canvas supplied labels, grid and JPEG encoding. Full WebMs decoded before cleanup.",
+    "timeToInteractiveMs": "Later of the first successful hit test on enabled PLAY with debug bridge ready and first contentful paint, nearest ms.",
+    "timeToFirstInputMs": "First trusted click that activates PLAY. Pointer-down and first lane change are recorded separately.",
+    "timeToFirstDopamineHitMs": "First sampled barrel detonation with eight additional kills and a score jump. Confirmed by BOOM! x8 and barrel_explode audio. Single kills excluded.",
+    "timeToOverdriveMs": "First sample with overdriveActive true after prism break. Corroborated by overdrive_start.",
+    "bins": "Index i covers [i, i+1) seconds since navigation for i=0..15. Shots and kills are cumulative counters at the last sample before the boundary, differenced per bin. Burst arrays show [before, after].",
+    "eventsPerSecond": "Unmuted getAudioLog feedback cues, deduplicated by (timeMs, sound). Simulation lastEventId deltas are separate to avoid double-counting.",
+    "audioPeakPerSecond": "Max absolute float PCM sample per bin on a passive AnalyserNode branch of the final Web Audio gain, 1 = full scale. New samples assigned by audio clock delta and read time. This estimates in-browser peaks, not speaker loudness. WebMs are silent.",
+    "victoryToNextLv2Ms": "First sampled L1 won to first L2 playing in the uninterrupted portrait run, including time spent reading the card. Card time is won state. Only the full recording ran through settlement."
+  },
+  "desktop": {
+    "recording": {
+      "file": "first_15s_desktop.webm",
+      "sha256": "d748e0556e6270e64e64a595f0636c99f24a44dfaad375da956c5060ab04f2e5",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "device": "mouse",
+      "recordedUTC": "2026-12-29T20:38:50.815Z",
+      "jsResponseSha256": "560df22a44306c4267ce8ea84df20d66da15e928a79fd2df23f3a70ba83a1f09",
+      "durationSec": 18,
+      "decodedFrames": 450,
+      "videoFirstFrameAfterNavigationMs": 37.98,
+      "lastObservationMs": 18046,
+      "maxVideoFrameRoundingMs": 19.95,
+      "pageErrors": []
+    },
+    "timeToInteractiveMs": 370,
+    "playHitTestReadyMs": 270,
+    "firstContentfulPaintMs": 370,
+    "timeToFirstInputMs": 1146,
+    "playDownMs": 1056,
+    "playingMs": 1158,
+    "firstShotCueMs": 1202,
+    "firstKillMs": 1466,
+    "firstSteerMs": 2901,
+    "timeToFirstDopamineHitMs": 4233,
+    "barrelAudioMs": 4216,
+    "barrelBurst": {
+      "atMs": 4233,
+      "kills": [7, 15],
+      "combo": [7, 16],
+      "score": [2800, 9800]
+    },
+    "gateChargeMs": [4799, 5216, 5633],
+    "shotgunMs": 6266,
+    "timeToOverdriveMs": 7916,
+    "overdriveAudioMs": 7899,
+    "overdriveBurst": {
+      "atMs": 7916,
+      "kills": [28, 51],
+      "combo": [33, 57],
+      "score": [21600, 41200]
+    },
+    "overdriveEndMs": 11432,
+    "shotsInFirst10s": 147,
+    "killsInFirst10s": 54,
+    "comboAt10s": 60,
+    "counterSampleMs": 9999,
+    "eventsPerSecond": [0, 14, 18, 17, 15, 12, 30, 40, 18, 26, 17, 31, 18, 18, 26, 19],
+    "audioPeakPerSecond": [0, 0.37674, 0.37558, 0.39867, 0.51527, 0.31423, 0.45254, 0.47073, 0.57683, 0.44919, 0.3524, 0.44638, 0.3582, 0.35525, 0.45553, 0.40832],
+    "simulationEventsPerSecond": [0, 13, 19, 17, 22, 12, 31, 64, 36, 43, 36, 40, 18, 17, 26, 20],
+    "shotsPerSecond": [0, 7, 9, 8, 9, 8, 15, 19, 36, 36, 35, 26, 18, 17, 18, 18],
+    "killsPerSecond": [0, 3, 0, 4, 8, 1, 6, 29, 0, 3, 1, 6, 0, 0, 4, 1],
+    "audioProbe": {
+      "sampleRate": 44100,
+      "node": "GainNode",
+      "fftSize": 16384,
+      "largeGaps": 0,
+      "reads": 346
+    },
+    "swipeCount": 3,
+    "laneChanges": 4,
+    "misTapCount": 0,
+    "steers": [
+      [
+        2901,
+        "left"
+      ],
+      [
+        7416,
+        "center"
+      ],
+      [
+        7563,
+        "right"
+      ],
+      [
+        11084,
+        "center"
+      ]
+    ],
+    "level1BossGuideMs": 15749
+  },
+  "mobile": {
+    "recording": {
+      "file": "first_15s_mobile.webm",
+      "sha256": "29825f419bf7c1426c1d86216547445699bc9202893279ab20d303f148520f54",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "device": "touch",
+      "recordedUTC": "2026-12-29T20:39:16.016Z",
+      "jsResponseSha256": "560df22a44306c4267ce8ea84df20d66da15e928a79fd2df23f3a70ba83a1f09",
+      "durationSec": 18,
+      "decodedFrames": 450,
+      "videoFirstFrameAfterNavigationMs": 30.3,
+      "lastObservationMs": 18045,
+      "maxVideoFrameRoundingMs": 19.989,
+      "pageErrors": []
+    },
+    "timeToInteractiveMs": 348,
+    "playHitTestReadyMs": 263,
+    "firstContentfulPaintMs": 348,
+    "timeToFirstInputMs": 1154,
+    "playDownMs": 1135,
+    "playingMs": 1168,
+    "firstShotCueMs": 1217,
+    "firstKillMs": 1481,
+    "firstSteerMs": 3000,
+    "timeToFirstDopamineHitMs": 4347,
+    "barrelAudioMs": 4331,
+    "barrelBurst": {
+      "atMs": 4347,
+      "kills": [7, 15],
+      "combo": [7, 16],
+      "score": [2800, 9800]
+    },
+    "gateChargeMs": [4914, 5331, 5764],
+    "shotgunMs": 6331,
+    "timeToOverdriveMs": 7932,
+    "overdriveAudioMs": 7914,
+    "overdriveBurst": {
+      "atMs": 7932,
+      "kills": [28, 51],
+      "combo": [33, 57],
+      "score": [21600, 41200]
+    },
+    "overdriveEndMs": 11431,
+    "shotsInFirst10s": 146,
+    "killsInFirst10s": 54,
+    "comboAt10s": 60,
+    "counterSampleMs": 9997,
+    "eventsPerSecond": [0, 14, 18, 18, 15, 11, 30, 40, 18, 24, 19, 32, 18, 18, 25, 21],
+    "audioPeakPerSecond": [0, 0.3957, 0.37133, 0.41711, 0.48385, 0.37188, 0.51346, 0.48818, 0.57683, 0.41876, 0.45065, 0.45946, 0.36426, 0.37005, 0.44756, 0.40899],
+    "simulationEventsPerSecond": [0, 13, 17, 19, 23, 11, 30, 64, 36, 42, 38, 42, 18, 17, 24, 22],
+    "shotsPerSecond": [0, 7, 9, 8, 9, 8, 14, 19, 36, 36, 36, 26, 18, 17, 18, 18],
+    "killsPerSecond": [0, 3, 0, 3, 9, 0, 7, 29, 0, 3, 1, 7, 0, 0, 3, 2],
+    "audioProbe": {
+      "sampleRate": 44100,
+      "node": "GainNode",
+      "fftSize": 16384,
+      "largeGaps": 0,
+      "reads": 339
+    },
+    "swipeCount": 3,
+    "laneChanges": 4,
+    "misTapCount": 0,
+    "steers": [
+      [
+        3000,
+        "left"
+      ],
+      [
+        7481,
+        "center"
+      ],
+      [
+        7616,
+        "right"
+      ],
+      [
+        11281,
+        "center"
+      ]
+    ],
+    "level1BossGuideMs": 15797
+  },
+  "fullRound": {
+    "recording": {
+      "file": "full_round_climax.webm",
+      "sha256": "f89cda90e19662c6ddb3392f4d0eb5867056dff22147dc84fcdfc1458cda0d16",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "device": "touch",
+      "recordedUTC": "2026-12-29T20:39:40.202Z",
+      "jsResponseSha256": "560df22a44306c4267ce8ea84df20d66da15e928a79fd2df23f3a70ba83a1f09",
+      "durationSec": 41.68,
+      "decodedFrames": 1042,
+      "videoFirstFrameAfterNavigationMs": 28.03,
+      "lastObservationMs": 41696,
+      "maxVideoFrameRoundingMs": 19.973,
+      "pageErrors": []
+    },
+    "timeToInteractiveMs": 370,
+    "playHitTestReadyMs": 286,
+    "firstContentfulPaintMs": 370,
+    "timeToFirstInputMs": 1191,
+    "playDownMs": 1170,
+    "playingMs": 1202,
+    "firstShotCueMs": 1247,
+    "firstKillMs": 1528,
+    "firstSteerMs": 3048,
+    "timeToFirstDopamineHitMs": 4378,
+    "barrelAudioMs": 4361,
+    "barrelBurst": {
+      "atMs": 4378,
+      "kills": [7, 15],
+      "combo": [7, 16],
+      "score": [2800, 9800]
+    },
+    "gateChargeMs": [4944, 5361, 5795],
+    "shotgunMs": 6377,
+    "timeToOverdriveMs": 8013,
+    "overdriveAudioMs": 7994,
+    "overdriveBurst": {
+      "atMs": 8013,
+      "kills": [28, 51],
+      "combo": [33, 57],
+      "score": [21600, 41200]
+    },
+    "overdriveEndMs": 11511,
+    "shotsInFirst10s": 144,
+    "killsInFirst10s": 54,
+    "comboAt10s": 60,
+    "counterSampleMs": 9994,
+    "eventsPerSecond": [0, 14, 17, 18, 16, 11, 28, 42, 18, 24, 20, 32, 18, 18, 24, 22],
+    "audioPeakPerSecond": [0, 0.3971, 0.34171, 0.38418, 0.54114, 0.37115, 0.47321, 0.41605, 0.57683, 0.44099, 0.42325, 0.42359, 0.35186, 0.34866, 0.42574, 0.4417],
+    "simulationEventsPerSecond": [0, 13, 15, 21, 22, 12, 29, 38, 62, 42, 38, 43, 18, 18, 24, 22],
+    "shotsPerSecond": [0, 7, 8, 9, 8, 9, 14, 18, 35, 36, 36, 27, 18, 18, 18, 18],
+    "killsPerSecond": [0, 3, 0, 3, 9, 0, 6, 7, 23, 3, 1, 7, 0, 0, 3, 2],
+    "audioProbe": {
+      "sampleRate": 44100,
+      "node": "GainNode",
+      "fftSize": 16384,
+      "largeGaps": 0,
+      "reads": 814
+    },
+    "swipeCount": 7,
+    "laneChanges": 8,
+    "misTapCount": 0,
+    "steers": [
+      [
+        3048,
+        "left"
+      ],
+      [
+        7528,
+        "center"
+      ],
+      [
+        7664,
+        "right"
+      ],
+      [
+        11244,
+        "center"
+      ],
+      [
+        25512,
+        "left"
+      ],
+      [
+        27627,
+        "center"
+      ],
+      [
+        30977,
+        "right"
+      ],
+      [
+        34177,
+        "center"
+      ]
+    ],
+    "level1BossGuideMs": 15844,
+    "lv1BossDefeatedMs": 18577,
+    "lv1VictoryTimeSec": 19.427,
+    "lv1FromPlayingToWinMs": 18225,
+    "lv1Card": {
+      "atMs": 19427,
+      "level": 1,
+      "grade": "S+ PERFECT",
+      "maxCombo": 74,
+      "score": 58550,
+      "shots": 340,
+      "kills": 68,
+      "stars": 3,
+      "hp": 2,
+      "zeroHits": true,
+      "challenge": "CAN YOU BEAT ×74?"
+    },
+    "nextClickMs": 21022,
+    "victoryToNextLv2Ms": 1606,
+    "victoryToNextClickMs": 1595,
+    "nextClickToPlayingMs": 11,
+    "lv2StartMs": 21033,
+    "lv2RedGateFlipMs": 23027,
+    "lv2BarrelBurst": {
+      "atMs": 26577,
+      "kills": [10, 15],
+      "combo": [15, 21],
+      "score": [7250, 11850]
+    },
+    "lv2ShotgunMs": 30443,
+    "lv2OverdriveBurst": {
+      "atMs": 31311,
+      "kills": [22, 37],
+      "combo": [33, 49],
+      "score": [19450, 32650]
+    },
+    "lv2BossDefeatedMs": 38293,
+    "lv2VictoryTimeSec": 39.193,
+    "lv2Card": {
+      "atMs": 39193,
+      "level": 2,
+      "grade": "S+ PERFECT",
+      "maxCombo": 63,
+      "score": 47800,
+      "shots": 355,
+      "kills": 51,
+      "stars": 3,
+      "hp": 2,
+      "zeroHits": true,
+      "challenge": "CAN YOU BEAT ×63?"
+    },
+    "framesInspectedSec": [1, 4.56, 8.16, 15.8, 17.96, 18.44, 18.76, 20.24, 21.56, 22.88, 23.24, 24.12, 25.36, 26.72, 27.28, 28.84, 30.6, 31.56, 32.16, 34.36, 36.92, 38.48, 39.68, 41.16]
+  },
+  "portraitCallouts": {
+    "width": 390,
+    "height": 844,
+    "progressBottomCssPx": 126.25,
+    "observedClear": true,
+    "check": "Visual inspection and first dark outline row in x=40..309 below y=127. Row requires at least five pixels below RGB (115,105,100). Sampled frames only.",
+    "mobileSecAndTopRowPx": [
+      [8, 153],
+      [8.2, 154],
+      [8.48, 153],
+      [8.68, 153]
+    ],
+    "fullSecAndTopRowPx": [
+      [8.16, 155],
+      [23.24, 195],
+      [26.72, 196],
+      [31.56, 154]
+    ],
+    "otherFramesInspectedMobileSec": [2.6, 4.52, 6.56, 7.48, 16.96],
+    "otherFramesInspectedDesktopSec": [0.64, 2.56, 4.44, 6.36, 7.68, 8.12, 10.64, 17.6]
+  },
+  "collages": {
+    "layout": "4x4 row-major, actual t=00s through t=15s, white navigation frames retained",
+    "desktop": {
+      "file": "open_beta_10s_desktop.jpg",
+      "width": 1684,
+      "height": 1068,
+      "bytes": 390487,
+      "sha256": "cdc7ca52f199e29636d610b1f1e5ee4d6c7697f68594bf896346fd7a07ca61cf"
+    },
+    "mobile": {
+      "file": "open_beta_10s_mobile.jpg",
+      "width": 956,
+      "height": 2156,
+      "bytes": 392794,
+      "sha256": "68db7f5fe1237fa664a22d2b145e2924768d4f824069f81b219bc9d207113237"
+    }
+  }
+}

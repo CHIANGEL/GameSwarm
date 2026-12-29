@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T16:24:57.064Z",
+  "generatedAt": "2026-12-29T20:13:18.595Z",
   "distDir": "/home/chiangel/orca/workspaces/GameSwarm/001-alchemy-cannon-jam/games/001-alchemy-cannon-jam/dist",
   "allPassed": true,
   "results": [
@@ -26,15 +26,15 @@
         },
         "shotsPerCell": 4,
         "fireInterval": 0.06,
-        "turntableAngle": 0.383966850385146,
+        "turntableAngle": 0.27342328061743165,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 28,
+          "red": 29,
           "green": 0,
           "blue": 12,
-          "amber": 14,
+          "amber": 13,
           "purple": 0,
           "cocoa": 0
         },
@@ -50,7 +50,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 1.0999839999999994,
+        "elapsedSec": 0.7833000000000001,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -59,7 +59,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 1.0999839999999994,
+        "idleSinceHitSec": 0.7833000000000001,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -3089,15 +3089,15 @@
         },
         "shotsPerCell": 4,
         "fireInterval": 0.06,
-        "turntableAngle": 2.094354610754549,
+        "turntableAngle": 1.623121297769687,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 13,
+          "red": 20,
           "green": 0,
-          "blue": 11,
-          "amber": 20,
+          "blue": 15,
+          "amber": 16,
           "purple": 0,
           "cocoa": 0
         },
@@ -3113,7 +3113,7 @@
         "score": 1490,
         "moves": 8,
         "combo": 56,
-        "elapsedSec": 5.999884000000002,
+        "elapsedSec": 4.649899999999999,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -3122,7 +3122,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 56,
-        "idleSinceHitSec": 0.4066000000000004,
+        "idleSinceHitSec": 0.07339999999999972,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -3840,8 +3840,8 @@
             "id": "v31",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": -2,
@@ -3852,8 +3852,8 @@
             "id": "v32",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": -1,
@@ -4237,8 +4237,8 @@
             "id": "v64",
             "depthFromSurface": 1,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
@@ -4393,8 +4393,8 @@
             "id": "v77",
             "depthFromSurface": 3,
             "layer": 0,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 1,
@@ -4647,8 +4647,8 @@
             "id": "v98",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
@@ -4659,8 +4659,8 @@
             "id": "v99",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": 0,
@@ -6054,15 +6054,15 @@
         },
         "shotsPerCell": 4,
         "fireInterval": 0.06,
-        "turntableAngle": 0.36071278156327446,
+        "turntableAngle": 0.28504717343571395,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
         "frontFacingColorCounts": {
-          "red": 28,
+          "red": 29,
           "green": 0,
           "blue": 12,
-          "amber": 14,
+          "amber": 13,
           "purple": 0,
           "cocoa": 0
         },
@@ -6078,7 +6078,7 @@
         "score": 0,
         "moves": 0,
         "combo": 0,
-        "elapsedSec": 1.033366,
+        "elapsedSec": 0.8166000000000003,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -6087,7 +6087,7 @@
         "undosUsed": 0,
         "meltsUsed": 0,
         "maxCombo": 0,
-        "idleSinceHitSec": 1.033366,
+        "idleSinceHitSec": 0.8166000000000003,
         "efficiencyBonus": 0,
         "starsEarned": 0,
         "blocks": [
@@ -9117,7 +9117,7 @@
         },
         "shotsPerCell": 4,
         "fireInterval": 0.06,
-        "turntableAngle": 1.652186614868999,
+        "turntableAngle": 1.3322098180472723,
         "autoRotate": true,
         "autoRotateSpeed": 0.3490658503988659,
         "autoRotateResumeIn": 0,
@@ -9138,10 +9138,10 @@
         "maxLevels": 50,
         "levelName": "Berry Cream Cupcake",
         "status": "playing",
-        "score": 1430,
+        "score": 1310,
         "moves": 8,
-        "combo": 54,
-        "elapsedSec": 4.733165999999999,
+        "combo": 50,
+        "elapsedSec": 3.8164999999999956,
         "rows": 6,
         "cols": 6,
         "maxSlots": 4,
@@ -9149,7 +9149,7 @@
         "hintsUsed": 0,
         "undosUsed": 0,
         "meltsUsed": 0,
-        "maxCombo": 54,
+        "maxCombo": 50,
         "idleSinceHitSec": 0,
         "efficiencyBonus": 0,
         "starsEarned": 0,
@@ -9484,13 +9484,13 @@
             "id": "cannon-3",
             "slotIndex": 0,
             "color": "amber",
-            "ammo": 2,
+            "ammo": 6,
             "maxAmmo": 20,
-            "fireCooldown": 0.05010000000000029,
+            "fireCooldown": 0.026699999999999786,
             "state": "firing",
             "chargeProgress": 1,
             "sourceGateId": "bottom",
-            "lastTargetVoxelId": "v109",
+            "lastTargetVoxelId": "v134",
             "chargeDuration": 0.32
           },
           null,
@@ -10277,8 +10277,8 @@
             "id": "v64",
             "depthFromSurface": 1,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
@@ -10433,8 +10433,8 @@
             "id": "v77",
             "depthFromSurface": 3,
             "layer": 0,
-            "alive": true,
-            "hp": 1
+            "alive": false,
+            "hp": 0
           },
           {
             "gx": 1,
@@ -10807,8 +10807,8 @@
             "id": "v108",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -2,
@@ -10819,8 +10819,8 @@
             "id": "v109",
             "depthFromSurface": 1,
             "layer": 2,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -2,
@@ -10831,8 +10831,8 @@
             "id": "v110",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -2,
@@ -10843,8 +10843,8 @@
             "id": "v111",
             "depthFromSurface": 0,
             "layer": 3,
-            "alive": false,
-            "hp": 0
+            "alive": true,
+            "hp": 1
           },
           {
             "gx": -1,
@@ -12051,7 +12051,7 @@
           }
         ],
         "totalVoxels": 212,
-        "remainingVoxels": 158,
+        "remainingVoxels": 162,
         "exposedColorCounts": {
           "red": 34,
           "green": 0,

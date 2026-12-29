@@ -2,10 +2,10 @@ import {
   AdditiveBlending, BackSide, Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color,
   CylinderGeometry, DynamicDrawUsage, Euler, Float32BufferAttribute, Fog, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh,
   DirectionalLight, HemisphereLight, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter,
-  LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, Uint16BufferAttribute,
+  LinearSRGBColorSpace, Matrix3, Matrix4, Mesh, MeshBasicMaterial, Uint16BufferAttribute,
   MeshLambertMaterial, NormalBlending,
   PerspectiveCamera, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry,
-  Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
 import { bossTarget } from '../core/simulation';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -144,11 +144,20 @@ function groundTexture(road: boolean) {
       c.fillStyle = light;
       c.fillRect(0, 0, 1024, 1024);
     }
-    for (let i = 0; i < 24000; i++) {
-      const grain = i > 700;
+    // Repeat fine grain as a tile instead of issuing 24k individual draws.
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 128;
+    const grain = tile.getContext('2d')!;
+    for (let i = 0; i < 375; i++) {
+      grain.fillStyle = i % 2 ? 'rgba(44,18,24,.085)' : 'rgba(255,233,174,.11)';
+      grain.fillRect(seed(i) * 128, seed(i + 55) * 128, 2, 2);
+    }
+    c.fillStyle = c.createPattern(tile, 'repeat')!;
+    c.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 700; i++) {
       c.fillStyle = i % 2 ? 'rgba(44,18,24,.085)' : 'rgba(255,233,174,.11)';
       c.fillRect(seed(i) * 1024, seed(i + 55) * 1024,
-        grain ? 2 : seed(i + 3) * (road ? 5 : 26), grain ? 2 : seed(i + 7) * (road ? 90 : 7));
+        seed(i + 3) * (road ? 5 : 26), seed(i + 7) * (road ? 90 : 7));
     }
     if (road) {
       c.fillStyle = '#fff8e2';
@@ -457,6 +466,7 @@ class Batch {
     }
   }
 
+  setOutline(visible: boolean) { if (this.rim) this.rim.visible = visible; }
   aboveRoad() { this.surface.renderOrder = 2; }
 
   useLambert(material: MeshLambertMaterial, outlined: boolean) {
@@ -501,9 +511,7 @@ class Batch {
   }
 }
 
-// SwiftShader processes even tiny instances separately. Join the opaque parts
-// across the whole visible convoy in one indexed draw. Keep the exact poses,
-// normals, ink pass and Lambert shading of the original instance streams.
+// Join moving opaque parts in one indexed, vertex-lit draw on software GL.
 class SoftwareSolids {
   private readonly geometry = new BufferGeometry();
   readonly material = new MeshLambertMaterial({ vertexColors: true });
@@ -513,12 +521,12 @@ class SoftwareSolids {
   private readonly vertexRange = { start: 0, count: 0 };
   private readonly indexRange = { start: 0, count: 0 };
 
-  constructor(scene: Scene) {
+  constructor(scene: Scene, shader: ShaderMaterial, private readonly eye: Vector3) {
     this.geometry.setAttribute('position', new InterleavedBufferAttribute(this.vertices, 3, 0));
     this.geometry.setAttribute('normal', new InterleavedBufferAttribute(this.vertices, 3, 3));
     this.geometry.setAttribute('color', new InterleavedBufferAttribute(this.vertices, 3, 6));
     this.geometry.setIndex(this.indices);
-    const mesh = new Mesh(this.geometry, this.material);
+    const mesh = new Mesh(this.geometry, shader);
     mesh.frustumCulled = false;
     scene.add(mesh);
   }
@@ -529,15 +537,32 @@ class SoftwareSolids {
     const tint = shape.attributes.color?.array;
     const index = shape.index?.array;
     const size = index ? index.length : pos.length / 3;
+    const box = shape instanceof BoxGeometry && size === 36;
     const matrices = mesh.instanceMatrix.array, colors = mesh.instanceColor!.array;
     const vertices = this.vertices.array, indices = this.indices.array;
     let v = this.vertexRange.count, k = this.indexRange.count;
     if (v + mesh.count * pos.length * 3 > vertices.length || k + mesh.count * size > indices.length) return false;
     for (let i = 0; i < mesh.count; i++) {
       const base = v / 9;
-      if (index) for (let j = 0; j < size; j++) indices[k++] = base + index[j];
-      else for (let j = 0; j < size; j++) indices[k++] = base + j;
       const m = 16*i;
+      if (box && index) {
+        // Unit boxes have paired +/- faces on each local axis. Only the
+        // camera-facing member of each pair can contribute. Cull the other
+        // before SwiftShader processes the vertices of the debris and crowd.
+        const dx = this.eye.x - matrices[m+12];
+        const dy = this.eye.y - matrices[m+13];
+        const dz = this.eye.z - matrices[m+14];
+        for (let axis = 0; axis < 3; axis++) {
+          const a = m + axis*4;
+          const dot = dx*matrices[a] + dy*matrices[a+1] + dz*matrices[a+2];
+          const start = axis*12 + (dot < 0 ? 6 : 0);
+          for (let j = start; j < start+6; j++) indices[k++] = base + index[j];
+        }
+      } else if (index) {
+        for (let j = 0; j < size; j++) indices[k++] = base + index[j];
+      } else {
+        for (let j = 0; j < size; j++) indices[k++] = base + j;
+      }
       const ax = matrices[m], ay = matrices[m+1], az = matrices[m+2];
       const bx = matrices[m+4], by = matrices[m+5], bz = matrices[m+6];
       const cx = matrices[m+8], cy = matrices[m+9], cz = matrices[m+10];
@@ -589,8 +614,7 @@ const fallbackNames = {
   supply_crate: '+POWER', crystal: 'PRISM', barricade: 'DODGE', evo_gate: '', penalty_gate: '',
 };
 
-// Fixed vocabulary for WebGL and the 2D fallback. Even scoring a 99-chain
-// only selects a texture, with no rerasterization or upload in the frame.
+// Shared sign vocabulary for WebGL and the 2D fallback.
 function prepareMaps() {
   const maps = new Map<string, CanvasTexture>();
   for (const name of symbols) maps.set(name, symbolTexture(name));
@@ -611,7 +635,6 @@ function prepareMaps() {
   for (const text of ['NICE DODGE!', '+POWER', 'RICOCHET!', 'OVERDRIVE!', 'BOSS SHATTERED!']) add(text, gold);
   add('FLIPPED!', cyan);
   add('POWER DOWN!', 0xff6447);
-  for (const text of combos) add(text, 0xff9a36);
   for (const text of phases) add(text, 0xffdb49);
   for (const text of Object.values(fallbackNames)) add(text, white);
   return maps;
@@ -674,12 +697,16 @@ class Stage {
   private modelParts?: BufferGeometry[];
   lowDetail = false;
   private particlesLeft = 0;
+  private impactFlashes = 0;
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(52, 1, .2, 180);
   readonly bars = new BruteBars();
   viewportHeight = 1;
   theme: typeof themes[ChapterId] = themes[1];
-  private readonly skies = Object.values(themes).map(theme => paint(2048, 768, c => drawSky(c, theme.sky)));
+  private readonly skies = Object.values(themes).map(theme => paint(1024, 384, c => {
+    c.scale(.5, .5);
+    drawSky(c, theme.sky);
+  }));
   sky = this.skies[0];
   readonly road = groundTexture(true);
   readonly sand = groundTexture(false);
@@ -687,8 +714,8 @@ class Stage {
   private readonly fog = new Fog(new Color().setHex(this.theme.fog, LinearSRGBColorSpace), FOG_START, 124);
   private readonly paint = celMaterial(false, this.fog.color);
   private readonly lambert = new MeshLambertMaterial();
-  // Static strips only translate along Z. Evaluate the same hemisphere and
-  // directional lighting once per vertex instead of per covered pixel.
+  // Use one vertex-lit pass for the convoy and baked terrain on software
+  // GL. The dynamic stream carries inverse-scaled normals, unlike the strips.
   private readonly terrain = new ShaderMaterial({
     vertexColors: true,
     uniforms: { haze: { value: this.fog.color } },
@@ -696,8 +723,9 @@ class Stage {
       uniform vec3 haze;
       varying vec3 tint;
       void main() {
-        vec3 ambient = mix(vec3(.807,.658,.730),vec3(1.,.956,1.),.5+.5*normal.y);
-        float sun = max(0., dot(normal,normalize(vec3(-.64,.9,.46))));
+        vec3 n = normalize(normal);
+        vec3 ambient = mix(vec3(.807,.658,.730),vec3(1.,.956,1.),.5+.5*n.y);
+        float sun = max(0., dot(n,normalize(vec3(-.64,.9,.46))));
         vec4 p = modelViewMatrix * vec4(position, 1.);
         vec3 light = .79*ambient + .57*sun*vec3(1.,.913,.791);
         tint = mix(color*light,haze,smoothstep(${FOG_START}.,124.,-p.z));
@@ -706,7 +734,8 @@ class Stage {
     fragmentShader: 'varying vec3 tint; void main(){ gl_FragColor = vec4(tint,1.); }',
   });
   private readonly strips: CanyonStrip[] = [];
-  private baking?: { parts: BufferGeometry[]; runs: CanyonStrip['runs'] };
+  private baking?: { positions: number[]; normals: number[]; colors: number[]; runs: CanyonStrip['runs'] };
+  private readonly normalMatrix = new Matrix3();
   private readonly outline = celMaterial(true, this.fog.color);
   private readonly quad = new PlaneGeometry();
   private readonly backdrop = new ShaderMaterial({
@@ -817,7 +846,11 @@ class Stage {
     return batch;
   }
 
+  private readonly skyMesh = new Mesh(this.quad, this.backdrop);
+  preview: boolean;
+  title = false;
   constructor(readonly software: boolean) {
+    this.preview = software;
     for (const sky of this.skies) {
       sky.wrapS = RepeatWrapping;
       sky.generateMipmaps = false;
@@ -833,7 +866,7 @@ class Stage {
     this.tube = this.batch(new CylinderGeometry(.5, .5, 1, software ? 10 : 12), 650);
     this.lowDetail = software;
     if (software) {
-      this.solids = new SoftwareSolids(this.scene);
+      this.solids = new SoftwareSolids(this.scene, this.terrain, this.camera.position);
       this.road.anisotropy = this.sand.anisotropy = 1;
       // Mipmaps suffice for the receding runway, tracers and small stamps.
       for (const map of this.maps.values()) map.anisotropy = 1;
@@ -841,23 +874,6 @@ class Stage {
       sun.position.set(-.64, .9, .46);
       this.scene.add(sun, new HemisphereLight(0xfffaff, 0xe8d4de, .79 * PI));
       for (const b of this.batches) b.useLambert(this.lambert, b === this.round);
-      // Each strip covers one LOD interval. Only its draw range and Z change at runtime.
-      this.bakeStrip(cliffs, 10, 14, -10, 46);
-      this.bakeStrip(cliffs, 10, 14, 46, SOFTWARE_FAR);
-      this.bakeStrip(shoulder, 4, 28, -10, 18);
-      this.bakeStrip(shoulder, 4, 28, 18, 34);
-      this.bakeStrip(shoulder, 4, 28, 34, 60);
-      // Reuse the same part definitions at both LODs. Bake only rigid pieces:
-      // gestures, strides, spin, hit flashes and signs still have live poses.
-      for (const draw of [barrier, drum, crystalEdges, gateFrame, redFrame, supplyBox,
-        distantWalker, distantBrute, distantHeavy, packBody, stalkerBody, vest, armor]) {
-        this.modelParts = [];
-        draw(this);
-        const model = this.batch(mergeGeometries(this.modelParts), 32, false);
-        model.useLambert(this.solids.material, false);
-        this.models.set(draw, model);
-      }
-      this.modelParts = undefined;
       // These two decals have no transparent texels. They can write depth
       // together, unlike the moving telegraphs and translucent labels.
       for (const name of ['stripes', 'flag'] as const) {
@@ -870,7 +886,7 @@ class Stage {
       }
     }
     // Opaque canyon and asphalt reject covered sky pixels before sampling.
-    const sky = new Mesh(this.quad, this.backdrop);
+    const sky = this.skyMesh;
     sky.frustumCulled = false;
     sky.renderOrder = 5;
     this.scene.add(sky);
@@ -881,29 +897,53 @@ class Stage {
     for (let i = 0; i < 96; i++) this.addPlane();
   }
 
+  bakeModels() {
+    if (!this.solids) return;
+    // Cache rigid pieces only. Strides, hit flashes and signs stay live.
+    for (const draw of [barrier, drum, crystalEdges, gateFrame, redFrame, supplyBox,
+      distantWalker, distantBrute, distantHeavy, packBody, stalkerBody, vest, armor]) {
+      this.modelParts = [];
+      draw(this);
+      const model = this.batch(mergeGeometries(this.modelParts), 32, false);
+      model.useLambert(this.solids.material, false);
+      this.models.set(draw, model);
+    }
+    this.modelParts = undefined;
+  }
+
+  // Draw the same canyon directly until all LOD ranges are ready.
+  bakeScenery(step: number) {
+    if (!this.software) return;
+    if (step === 0) this.bakeStrip(cliffs, 10, 14, -10, 46);
+    if (step === 1) this.bakeStrip(cliffs, 10, 14, 46, SOFTWARE_FAR);
+    if (step === 2) this.bakeStrip(shoulder, 4, 28, -10, 18);
+    if (step === 3) this.bakeStrip(shoulder, 4, 28, 18, 34);
+    if (step === 4) this.bakeStrip(shoulder, 4, 28, 34, 60);
+  }
+
   private bakeStrip(draw: typeof shoulder, step: number, count: number, near: number, far: number) {
-    const parts: BufferGeometry[] = [];
+    const positions: number[] = [], normals: number[] = [], colors: number[] = [];
     const runs: CanyonStrip['runs'] = [];
-    this.baking = { parts, runs };
+    this.baking = { positions, normals, colors, runs };
     const offsets = [0];
     // Append the first few segments again so even a range crossing the loop seam
     // is contiguous. Both shoulders share the same geometry and draw call.
     const sample = (near + far) / 2;
     for (let i = 0; i < count + Math.ceil((far - near) / step); i++) {
       this.push(0, 0, sample - i * step);
-      const first = parts.length;
       for (const side of sides) draw(this, side, i % count, sample);
       this.pop();
-      let end = offsets[i];
-      for (let j = first; j < parts.length; j++) end += parts[j].getAttribute('position').count;
-      offsets.push(end);
+      offsets.push(positions.length / 3);
     }
     this.baking = undefined;
     // Each strip only translates along Z. Discard triangles facing away
     // from *every* camera position in its travel interval once at bake time.
     // Keep the vertex order intact for per-chapter recoloring.
-    const geometry = mergeGeometries(parts);
-    const pos = geometry.getAttribute('position');
+    const pos = new Float32BufferAttribute(positions, 3);
+    const geometry = new BufferGeometry()
+      .setAttribute('position', pos)
+      .setAttribute('normal', new Float32BufferAttribute(normals, 3))
+      .setAttribute('color', new Float32BufferAttribute(colors, 3));
     const indices: number[] = [];
     const a = new Vector3(), ab = new Vector3(), ac = new Vector3();
     const visibleOffsets = [0];
@@ -922,11 +962,12 @@ class Stage {
       }
       visibleOffsets.push(indices.length);
     }
-    geometry.deleteAttribute('uv').setIndex(indices);
+    geometry.setIndex(indices);
     const mesh = new Mesh(geometry, this.terrain);
     mesh.frustumCulled = false;
     mesh.renderOrder = 1;
     this.scene.add(mesh);
+    mesh.visible = false;
     this.strips.push({ mesh, step, count, offsets: visibleOffsets, near, far, runs });
   }
 
@@ -956,11 +997,12 @@ class Stage {
   }
 
   scenery(distance: number) {
-    if (!this.software) return canyon(this, distance);
+    if (this.strips.length < 5) return canyon(this, distance);
     for (const { mesh, step, count, offsets, near, far } of this.strips) {
       const z = wrap(distance + near, step * count) - near;
       const start = offsets[Math.ceil((z + near) / step)];
       const end = offsets[Math.ceil((z + far) / step)];
+      mesh.visible = true;
       mesh.position.z = z;
       mesh.geometry.setDrawRange(start, end - start);
     }
@@ -1005,16 +1047,22 @@ class Stage {
     const color = this.theme[group][index];
     if (!this.baking) return this.part(batch, color, x, y, z, w, h, d, rx, ry, rz);
     const m = this.transform(x, y, z, w, h, d, rx, ry, rz);
-    const source = batch.geometry;
-    const geometry = source.index ? source.toNonIndexed() : source.clone();
-    geometry.applyMatrix4(m);
-    const count = geometry.getAttribute('position').count;
-    const tint = new Float32BufferAttribute(new Float32Array(3*count), 3);
-    const c = this.color.setHex(color, LinearSRGBColorSpace);
-    for (let i = 0; i < count; i++) tint.setXYZ(i, c.r, c.g, c.b);
-    geometry.setAttribute('color', tint);
-    this.baking.parts.push(geometry);
-    this.baking.runs.push({ group, index, count });
+    // Append straight to the strip. Cloning a BufferGeometry (and all its
+    // attributes) for every cactus arm monopolized an entire startup frame.
+    const { positions, normals, colors, runs } = this.baking;
+    const { attributes, index: indices } = batch.geometry;
+    const count = indices?.count ?? attributes.position.count;
+    const n = this.normalMatrix.getNormalMatrix(m);
+    const v = this.direction, c = this.color.setHex(color, LinearSRGBColorSpace);
+    for (let i = 0; i < count; i++) {
+      const j = indices ? indices.getX(i) : i;
+      v.fromBufferAttribute(attributes.position, j).applyMatrix4(m);
+      positions.push(v.x, v.y, v.z);
+      v.fromBufferAttribute(attributes.normal, j).applyMatrix3(n);
+      normals.push(v.x, v.y, v.z);
+      colors.push(c.r, c.g, c.b);
+    }
+    runs.push({ group, index, count });
   }
 
   part(batch: Batch, color: number, x: number, y: number, z: number,
@@ -1061,6 +1109,7 @@ class Stage {
   // Pooled textured quads cover decals, emissive glows and the small text atlas.
   plane(map: CanvasTexture, x: number, y: number, z: number, w: number, h: number,
         rx = 0, opacity = 1, color = 0xffffff, light = false, overlay = false, rz = 0) {
+    if (this.preview && !map.userData.gate) return;
     const batch = map === this.shadeMap ? this.shades : map === this.glowMap ? this.lights
       : light && map === this.symbol('star') ? this.sparks : this.stamps.get(map);
     if (batch) {
@@ -1099,13 +1148,31 @@ class Stage {
   }
 
   symbol(name: SymbolName) { return this.maps.get(name)!; }
-  label(text: string) { return this.maps.get(text)!; }
+  label(text: string) {
+    // Cache the barrel counters actually encountered on this run.
+    let map = this.maps.get(text);
+    if (!map) {
+      map = signTexture(text, 'callout', 0xff9a36);
+      map.minFilter = LinearFilter;
+      map.generateMipmaps = false;
+      this.maps.set(text, map);
+    }
+    return map;
+  }
 
-  warmTextures(renderer: WebGLRenderer) {
-    for (const map of this.maps.values()) renderer.initTexture(map);
-    for (const map of this.skies) renderer.initTexture(map);
-    for (const map of [this.sand, this.road, this.shadeMap, this.glowMap, this.boltMap]) {
-      renderer.initTexture(map);
+  // Warm transparent and depth-tested paths in the title pass. Clipped
+  // triangles skip rasterization, so hide the stamps under the asphalt
+  // and give the camera-space layers zero alpha. Submit the actual maps,
+  // including the gate charge steps, so Replay reuses their GL textures.
+  primeEffects() {
+    this.bolt(0, 1, -3, 1, 1, -6, 0);
+    for (const label of ['NICE DODGE!', 'RICOCHET!', 'OVERDRIVE!', '+POWER', combos[5], combos[8],
+      WEAPON_BADGE_LABELS[2], gateText(1), gateText(2), gateText(3), gateText(4)]) {
+      this.plane(this.label(label), 0, 0, -10, 1, .3, 0, 0, white, false, true);
+    }
+    this.plane(this.symbol('star'), 0, 1, -12, 1, 1, 0, 0, white, true);
+    for (const name of ['flag', 'stripes', 'runway', 'danger', 'chevron', 'halo', 'pointer', 'tracer'] as const) {
+      this.plane(this.symbol(name), 0, -1, -12, 1, 1, 0, 0);
     }
   }
 
@@ -1133,15 +1200,22 @@ class Stage {
     if (!this.takeParticle()) return;
     this.plane(this.shadeMap, x, y, z, size, size, 0, opacity, color);
   }
-  takeParticle() {
-    if (this.particlesLeft === 0) return false;
+  takeParticle(reserve = 0) {
+    if (this.particlesLeft <= reserve) return false;
     this.particlesLeft--;
     return true;
   }
 
+  // A single prism can hit an entire pack. Leave room for its gold shatter
+  // even when the newer zombie hits are drawn first.
+  takeImpact() { return !this.software || this.impactFlashes++ < 12; }
+
   begin(time: number, distance: number) {
+    this.skyMesh.visible = !this.preview;
+    if (this.software) this.round.setOutline(!this.preview);
     this.bars.begin();
-    this.particlesLeft = this.software ? 80 : 220;
+    this.particlesLeft = this.software ? 64 : 220;
+    this.impactFlashes = 0;
     this.used = 0;
     for (const b of this.batches) b.reset();
     for (const mesh of this.signs.values()) mesh.count = 0;
@@ -1150,6 +1224,17 @@ class Stage {
     this.sky.offset.x = .33 - this.sky.repeat.x * .5 + time * .003;
     this.road.offset.y = wrap(distance / 8, 1);
     this.sand.offset.y = wrap(distance / 20, 1);
+    if (this.preview) {
+      // Before texture upload, use the same road dimensions and center lines
+      // in the convoy's geometry pass. Only the gate plaques need sampling.
+      this.part(this.post, 0xe4b474, 0, -.12, -70, 104, .1, 160);
+      this.part(this.post, 0x625860, 0, -.05, -70, 10.4, .1, 160);
+      for (const side of sides) {
+        this.part(this.post, white, side*4.84, 0, -70, .16, .02, 160);
+        for (let i = 0; i < 9; i++) this.part(this.post, white, side*LANE_WIDTH/2, 0, -i*8, .2, .02, 3.6);
+      }
+      return;
+    }
     this.plane(this.sand, 0, -.047, -70, 104, 160, -HALF);
     this.plane(this.road, 0, 0, -70, 10.4, 160, -HALF);
   }
@@ -1813,7 +1898,7 @@ function crystal(g: Stage, t: number, dz: number) {
     g.plane(g.symbol('star'), .957*Math.cos(a), 1.796 + 1.38*Math.sin(a*2), Math.sin(a),
       size, size, 0, .947, 0xfff58e, true);
   }
-  if (dz < 28 && dz >= 0) g.plane(g.label('RICOCHET!'), 0, 3.89, 0, 3.534, .72, 0, clamp((28-dz)/5));
+  if (!g.title && dz < 28 && dz >= 0) g.plane(g.label('RICOCHET!'), 0, 3.89, 0, 3.534, .72, 0, clamp((28-dz)/5));
 }
 
 function supplyBox(g: Stage) {
@@ -1932,7 +2017,7 @@ function distantWalker(g: Stage, heavy = false, crowned = false) {
   if (crowned) g.part(g.post, gold, 0, 2.374, .68, 1.37, .183, .117);
   for (const side of sides) {
     g.part(g.post, skin, side*.654, 1.31, .35, .376, .381, .922);
-    g.part(g.stone, white, side*.236, 1.957, .59, .356, .365, .111);
+    g.part(g.software ? g.post : g.stone, white, side*.236, 1.957, .59, .356, .365, .111);
   }
 }
 
@@ -1974,7 +2059,8 @@ function target(g: Stage, e: TrackEntity, distance: number, time: number, phase 
   if (e.kind === 'brute') g.bars.pending.push(e);
   // Distant walkers are only a few dozen pixels tall. Keep the hat, eyes,
   // pants and arm silhouettes and reserve fingers and armor rivets for close-ups.
-  if (dz > (g.lowDetail ? 23 : 52) && (e.kind === 'zombie' || e.kind === 'brute')) {
+  const distant = g.software && e.kind === 'zombie' && !g.title ? 18 : g.lowDetail ? 23 : 52;
+  if (dz > distant && (e.kind === 'zombie' || e.kind === 'brute')) {
     const heavy = e.kind === 'brute';
     g.push(0, .06*Math.sin(t*8), 0, 0, 0, 0, heavy ? 1.45 : 1);
     g.model(!heavy ? distantWalker : e.maxHp >= 28 ? distantHeavy : distantBrute);
@@ -2023,10 +2109,11 @@ function target(g: Stage, e: TrackEntity, distance: number, time: number, phase 
 // A title-screen tableau uses the same models as play, with the crystal close
 // enough to see under the menu. It never alters simulation or tutorial state.
 const showcase: TrackEntity[] = ([
-  ['supply_crate', 0, 3], ['crystal', 2, 6], ['zombie', 0, 12], ['zombie', 1, 14],
-  ['barrel', 2, 16], ['evo_gate', 0, 23],
-] as const).map(([kind, lane, z]) => ({
-  kind, lane, z, value: 2, gateTier: kind === 'evo_gate' ? 2 : undefined, hp: 1, maxHp: 1,
+  ['zombie', 0, 4, -.5], ['crystal', 2, 5.5], ['zombie', 0, 7, .94],
+  ['zombie', 0, 9, -.78], ['zombie', 1, 10], ['barrel', 2, 12],
+  ['evo_gate', 0, 15], ['penalty_gate', 2, 27],
+] as const).map(([kind, lane, z, subX]) => ({
+  kind, lane, z, subX, value: kind === 'penalty_gate' ? -2 : 2, gateTier: kind === 'evo_gate' ? 2 : undefined, hp: 1, maxHp: 1,
   id: String(z), alive: true, hitFlash: 0, animPhase: z,
 }));
 
@@ -2187,12 +2274,17 @@ class SkyCallouts {
       const halfBanner = wide ? Math.min(484, width - 840)/2 : boss ? 205 : 242;
       left = width/2 + (wide ? 128 : 0) + halfBanner + 14;
       if (boss) {
+        // Allow for bilinear filtering at the lower software resolution.
+        if (wide) left = Math.max(left, width/2 + 128 + Math.min(205, halfBanner) + 37);
         const edge = this.point.set(3.7, 8.6, .25 - bossZ).project(camera);
         left = Math.max(left, (1 + edge.x)*width/2 + 10);
       }
     } else {
+      // The mobile dashboard has a third row for the progress pill. Reserve
+      // the shadow and a clear gap even at the top of a three-reward stack.
+      if (camera.aspect < 1 && !boss) top = Math.max(top, 144);
       if (banner) top = width <= 640 ? 166 : width <= 840 ? 174 : 208;
-      if (boss) top = Math.max(top, barBottom + 5);
+      if (boss) top = Math.max(top, barBottom + (portrait && height >= 800 ? 15 : 5));
       // Account for camera yaw on either side of the boss.
       if (bossZ <= TARGET_FAR) {
         for (const sign of sides) {
@@ -2211,7 +2303,7 @@ class SkyCallouts {
     }
     // Keep a vacant slot empty when there is room. Expiring a short dodge
     // caption must not make the crystal refund drop a row mid-animation.
-    const fixedRows = !banner && bottom - top >= height * .166;
+    const fixedRows = !banner && bottom - top >= height * (portrait ? .135 : .166);
     const stride = Math.min(height * (portrait ? .063 : .078), (bottom - top) / (fixedRows ? 3 : count));
     if (stride < 12 || right <= left) {
       return;
@@ -2228,14 +2320,13 @@ class SkyCallouts {
       const pad = (stride - h) / 2;
       const y = clamp((1-anchor.y)*height/2, center, center+pad) - pad*fx.age;
       const nearHud = centerGap && y - h/2 < hudBottom;
-      const minX = nearHud ? (compact ? 412 : 505) : left;
+      const minX = nearHud ? (compact ? 412 : 544) : left;
       const maxX = nearHud ? width - (compact ? 220 : 278) : right;
       const w = Math.min(maxX - minX, h * fx.caption.length / 2.17 * (portrait ? .78 : 1));
       const x = clamp((1 + anchor.x * (i ? .35 : 1))*width/2, minX + w/2, maxX - w/2);
       const texture = g.label(fx.caption);
       const opacity = clamp((1-fx.age)*4);
-      // Render all sky callouts inside the existing WebGL pass (textures pre-uploaded
-      // in warmTextures) to avoid mid-run DOM <canvas> compositor layer allocations.
+      // Draw the cached callouts in the WebGL pass to keep the HUD layers stable.
       g.plane(texture, (x-width/2)*units, (height/2-y)*units, -10,
         w*units, h*units, 0, opacity, 0xffffff, false, true);
     }
@@ -2245,14 +2336,15 @@ class SkyCallouts {
 function burst(g: Stage, ev: SimEvent, age: number, color: number, count: number) {
   const u = age/.631;
   if (u >= 1) return;
-  if (g.software) count = Math.ceil(count * .6);
+  const mob = ev.type === 'kill_zombie' || ev.type === 'kill_brute';
+  if (g.software) count = mob ? 3 : Math.ceil(count * .45);
   for (let i = 0; i < count; i++) {
     const n = ev.id * 41 + i;
     const a = i * 2.4;
     const r = (.7 + seed(n+1)*3.096) * Math.sqrt(u);
     const y = 1.292 + age * (2.989 + seed(n)*8.154 - age*16);
     if (y < 0) continue;
-    if (!g.takeParticle()) break;
+    if (!g.takeParticle(g.software && mob ? 20 : 0)) break;
     const w = (.146+seed(n+8)*.262)*(1-u);
     g.part(g.post, i%3 ? color : white, Math.cos(a)*r, y, Math.sin(a)*r, w, w*1.94, w,
       age*15, a, age*19+i);
@@ -2286,15 +2378,14 @@ function explosion(g: Stage, ev: SimEvent, age: number) {
 // allocating and updating an object per fragment.
 function impact(g: Stage, y: number, z: number, age: number, seedId: number, color: number, flip = false) {
   const u = age / (flip ? .42 : .158);
-  if (u >= 1) return;
+  if (u >= 1 || (!flip && !g.takeImpact())) return;
   const reach = (.16 + Math.sqrt(u)) * (flip ? 2.66 : 1.06);
   const fade = 1-u;
   g.glow(0, y, z, (flip ? 5 : 2.43)*fade, color, fade);
   g.plane(g.symbol('star'), 0, y, z, 2.35*fade, 2.35*fade, 0, fade, white, true, false, seedId+u);
-  // Keep the flash and hot center of every hit. Share the remaining
-  // debris budget across simultaneous horde impacts on software WebGL.
-  for (let i = 0; i < (flip ? 21 : 7); i++) {
-    if (g.software && !flip && i >= 3 && !g.takeParticle()) break;
+  const shards = g.software ? (flip ? 10 : 3) : (flip ? 21 : 7);
+  for (let i = 0; i < shards; i++) {
+    if (g.software && !g.takeParticle(20)) break;
     const a = i*2.4 + seedId;
     const r = reach*(.69 + .59*seed(seedId+i));
     const w = (.054 + .061*fade) * (flip ? 1.54 : 1);
@@ -2395,6 +2486,7 @@ function detectSoftwareGL() {
 }
 
 export class ThreeGameRenderer {
+  private readonly bootStart = performance.now();
   readonly isSoftwareGL = detectSoftwareGL();
   private stage = new Stage(this.isSoftwareGL);
   private lost = false;
@@ -2410,7 +2502,7 @@ export class ThreeGameRenderer {
     this.stage = new Stage(this.isSoftwareGL);
     this.lost = false;
     this.resize();
-    this.warmup();
+    this.warmFrame = 0;
   };
   private readonly webgl?: WebGLRenderer;
   private readonly layers?: HTMLStyleElement;
@@ -2432,7 +2524,8 @@ export class ThreeGameRenderer {
   private trauma = 0;
   private slide = 0;
   private slowTime = 0;
-  private readonly maxSoftwarePixels = 220000;
+  // Leave time for the software compositor's synchronous framebuffer readback.
+  private readonly maxSoftwarePixels = 180000;
   private pixelBudget = this.maxSoftwarePixels;
   private sampledFrames = 0;
 
@@ -2455,8 +2548,9 @@ export class ThreeGameRenderer {
           }
           #driving { will-change: opacity; }
           #driving :is(.counter svg, .copy, .icon) { will-change: transform; }
-          #hud[inert][data-screen=playing] { opacity: .001; }
-          #hud.prime-rules #rules-modal {
+          #hud.first-paint[data-screen=title] #driving { display: none; }
+          #hud.prime-rules #rules-modal:not([open]) {
+            opacity: .001; pointer-events: none;
             display: flex; flex-direction: column; position: fixed; inset: 0;
           }
           #rules-modal, #rules-modal::backdrop, #rules-modal .rules-grid { will-change: transform; }
@@ -2481,9 +2575,15 @@ export class ThreeGameRenderer {
           /* Prepaint the inactive dashboard below half an 8-bit alpha step.
              At zero opacity Chromium defers raster until the first live frame. */
           #driving[inert], #hud[data-screen=rules] #driving { opacity: .001; }
-          #hud[data-screen=title] #drive::before, #hud[data-screen=title] #charge::before,
-          #hud[data-screen=title] :is(.weapon-tier, .drive-label .copy, #fever-glow i, #boss, #combo),
-          #hud[data-screen=title] :is(#tutorial, #slide-rail, .hold,
+          #hud:is([data-screen=title], [data-screen=rules]) #fever-glow i {
+            animation: brighten .46s ease-in-out infinite alternate;
+          }
+          #hud:is([data-screen=title], [data-screen=rules]) .drive-label .copy:last-child {
+            animation: surge .46s ease-in-out infinite alternate;
+          }
+          #hud:is([data-screen=title], [data-screen=rules]) :is(#drive, #charge)::before,
+          #hud:is([data-screen=title], [data-screen=rules]) :is(.weapon-tier, .drive-label .copy,
+              #fever-glow i, #boss, #combo, #tutorial, #slide-rail, .hold, .veil-layer,
               #btn-skip-tutorial, .spotlight-corners) {
             opacity: 1; visibility: visible;
           }`;
@@ -2494,56 +2594,16 @@ export class ThreeGameRenderer {
     } else {
       this.fallback = canvas.getContext('2d') ?? undefined;
     }
+    if (this.isSoftwareGL) {
+      // The context and model setup also sample current CPU contention.
+      // Start at the existing lower budget on a busy software device.
+      if (performance.now() - this.bootStart > 100) this.pixelBudget = 145000;
+      this.webgl?.setClearColor(0xbde3f9);
+    }
     this.resize();
-    this.warmup();
   }
 
-  private warmup() {
-    const renderer = this.webgl;
-    if (!renderer) return;
-    const g = this.stage;
-    const size = renderer.getSize(new Vector2());
-    const hidden: { mesh: InstancedMesh; visible: boolean; count: number }[] = [];
-    try {
-      // Exercise opaque, alpha, additive, fog-free signs and instanced ribbons.
-      // Drivers may defer linking/upload until the first actual draw.
-      g.warmTextures(renderer);
-      g.begin(0, 0);
-      g.scenery(0);
-      sightline(g, 1, 0);
-      gantry(g, 53);
-      for (const e of showcase) target(g, e, 0, 0);
-      g.bolt(0, 1, -3, 1, 1, -6, 1);
-      g.plane(g.label('NICE DODGE!'), 0, 1, -10, 1, .3, 0, .01, 0xffffff, false, true);
-      // Gate badges also switch to a fog-free, depth-independent pickup.
-      g.plane(g.label(WEAPON_BADGE_LABELS[2]), 0, 0, -10, 2, .6, 0, 1, white, false, true);
-      for (const name of ['runway', 'danger', 'chevron', 'halo', 'pointer', 'tracer', 'star'] as const) {
-        g.plane(g.symbol(name), 0, 2, -5, 4, 4, 0, 1, white, name === 'star');
-      }
-      g.end();
-      // compile() skips VAOs for hidden batches. Submit one instance each
-      // so the driver sees the actual draw paths for particles and overflow.
-      for (const mesh of g.scene.children) {
-        if (mesh instanceof InstancedMesh && (!mesh.visible || !mesh.count)) {
-          hidden.push({ mesh, visible: mesh.visible, count: mesh.count });
-          mesh.visible = true;
-          mesh.count = 1;
-        }
-      }
-      renderer.compile(g.scene, g.camera);
-      renderer.setViewport(0, 0, 64, 64);
-      renderer.render(g.scene, g.camera);
-      renderer.clear();
-    } catch {
-      // Optional warmup. A newly restored context can still be unavailable.
-    } finally {
-      for (const { mesh, visible, count } of hidden) {
-        mesh.count = count;
-        mesh.visible = visible;
-      }
-      renderer.setViewport(0, 0, size.x, size.y);
-    }
-  }
+  private warmFrame = 0;
 
   private sizeBuffer() {
     // Only scale the WebGL drawing buffer. Touch targets, HUD and projection
@@ -2598,10 +2658,9 @@ export class ThreeGameRenderer {
   }
 
   private checkReset(state: Readonly<CoreState>) {
-    if (state.level === this.lastLevel && state.z >= this.distance) return;
-    // Resizing a software drawing buffer drains the GPU queue. Apply sustained
-    // frame-time feedback at track boundaries, never in the middle of a dodge.
-    if (this.isSoftwareGL && this.slowTime >= 1.5) {
+    // Drain a costly drawing-buffer resize under the result card, never
+    // during the click that starts the next track or a tutorial replay.
+    if (this.isSoftwareGL && this.slowTime >= 1.5 && (state.phase === 'won' || state.phase === 'failed')) {
       const average = this.slowTime / this.sampledFrames;
       // Recover to the startup resolution. Growing the buffer after every
       // smooth run forces a new swap chain even on a quick tutorial replay.
@@ -2613,6 +2672,7 @@ export class ThreeGameRenderer {
       }
       this.slowTime = this.sampledFrames = 0;
     }
+    if (state.level === this.lastLevel && state.z >= this.distance) return;
     this.stage.bars.reset();
     this.effectCount = 0;
     this.callouts.reset();
@@ -2625,6 +2685,7 @@ export class ThreeGameRenderer {
 
   handleEvents(events: ReadonlyArray<SimEvent>, state: Readonly<CoreState>): void {
     this.checkReset(state);
+    let prismZ: number | undefined;
     for (const ev of events) {
       let caption = '', color = gold, value = 0, pickup = false;
       switch (ev.type) {
@@ -2662,6 +2723,7 @@ export class ThreeGameRenderer {
           caption = 'OVERDRIVE!';
           break;
         case 'crystal_ricochet':
+          prismZ = ev.z;
           this.trauma = Math.max(this.trauma, .549);
           caption = 'RICOCHET!';
           break;
@@ -2701,6 +2763,12 @@ export class ThreeGameRenderer {
       const fx = this.effects[this.effectCount++];
       fx.ev = ev;
       fx.age = 0;
+      // The five lightning turns arrive 18 ms apart. On software GL let
+      // distant shards follow the flash down the road. Damage, audio, the
+      // near impact and rewards still land together on the simulation tick.
+      if (this.isSoftwareGL && prismZ !== undefined && ev.type === 'kill_zombie') {
+        fx.age = -.072 * clamp((ev.z - prismZ) / 23);
+      }
       fx.caption = caption;
       fx.color = color;
       fx.value = value;
@@ -2743,9 +2811,19 @@ export class ThreeGameRenderer {
     this.stage.setChapter(state.chapter);
     if (this.webgl) {
       const g = this.stage;
+      g.title = state.phase === 'title';
+      const warm = this.warmFrame;
+      if (warm < 7) {
+        if (warm === 1) {
+          g.preview = false;
+          g.bakeModels();
+        }
+        if (warm >= 2) g.bakeScenery(warm - 2);
+        this.warmFrame++;
+      }
       g.begin(this.time, this.distance);
       g.scenery(this.distance);
-      gantry(g, state.phase === 'title' ? 53 : state.length - state.z);
+      if (state.phase !== 'title') gantry(g, state.length - state.z);
       const phase = state.bossMaxPhases >= 2 ? state.bossPhase : 0;
       const boss = state.entities.at(-1);
       const dz = boss?.kind === 'boss' && boss.alive ? boss.z - state.z : Infinity;
@@ -2762,10 +2840,17 @@ export class ThreeGameRenderer {
       buggy(g, state, car, this.time);
       dust(g, state, this.time, this.slide);
       projectiles(g, state, this.time);
-      for (let i = this.effectCount-1; i >= 0; i--) drawEffect(g, this.effects[i], state);
+      for (let i = this.effectCount-1; i >= 0; i--) {
+        const fx = this.effects[i];
+        if (fx.age >= 0) drawEffect(g, fx, state);
+      }
       this.callouts.draw(g, state, this.width, this.height);
+      if (warm === 2) g.primeEffects();
       g.end();
       this.webgl.render(g.scene, g.camera);
+      // Let the software driver work while the HUD updates, before the
+      // compositor synchronously requests the completed drawing buffer.
+      if (this.isSoftwareGL) this.webgl.getContext().flush();
     } else if (this.fallback) {
       this.drawFallback(this.fallback, state);
     }

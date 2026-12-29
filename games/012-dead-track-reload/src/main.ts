@@ -79,19 +79,37 @@ function endless(p: Readonly<Progress>) {
   return sim;
 }
 
+function waitForPlatform() {
+  const sdk = document.getElementById('cg-sdk');
+  if (!sdk || ('CrazyGames' in window && window.CrazyGames) || document.readyState === 'complete') return;
+  return new Promise<void>(resolve => {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const timeout = window.setTimeout(finish, 2500);
+    function finish() {
+      clearTimeout(timeout);
+      listeners.abort();
+      resolve();
+    }
+    sdk.addEventListener('load', finish, { signal });
+    sdk.addEventListener('error', finish, { signal });
+    // A blocked or empty script may have settled before the entry module ran.
+    window.addEventListener('load', finish, { signal });
+  });
+}
+
 async function boot(): Promise<void> {
-  await save.init();
-  const p = save.get();
   const canvas = document.querySelector<HTMLCanvasElement>('#game-canvas')!;
   const root = document.getElementById('hud')!;
-  const audio = new ProceduralAudio();
   const haptics = new HapticsController();
-  let sim = campaign(p, false);
+  let sim = campaign(defaults, false);
   const renderer = new ThreeGameRenderer(canvas);
+  renderer.render(sim.getState(), 0);
+  const audio = new ProceduralAudio();
   const hud = new GameHud(root, () => save.patch({ crateHintSeen: true }));
-  const intro = renderer.isSoftwareGL
-    ? campaign({ ...p, currentLevel: 1, tutorialCompleted: false }, true).getState()
-    : null;
+  // Replay starts under the rules dialog. Prime the first *active* gesture
+  // even when the opening pack precedes the first steering prompt.
+  let intro: ReturnType<DeadTrackSimulation['getState']> | undefined;
   const frames = new FrameStats();
   const inputs = { swipeCount: 0, dragSteerCount: 0, tapLaneCount: 0, misTapCount: 0 };
   const rewards = new Set<SimEventType>([
@@ -100,7 +118,9 @@ async function boot(): Promise<void> {
 
   let state = sim.getState();
   let firstRewardSec: number | null = null;
-  let userMuted = !p.soundEnabled;
+  let userMuted = !defaults.soundEnabled;
+  let ready = false;
+  let pendingAction: (() => void) | undefined;
   const hasFocus = () => typeof document.hasFocus === 'function' ? document.hasFocus() : true;
   let windowFocused = hasFocus();
   let pageHidden = document.hidden;
@@ -124,7 +144,7 @@ async function boot(): Promise<void> {
     hud.setPreferences(userMuted, progress.hapticsEnabled);
     hud.setProgress(progress);
   }
-  applyProgress(p);
+  applyProgress(defaults);
 
   function clearGesture() {
     const id = gesture?.id;
@@ -160,15 +180,15 @@ async function boot(): Promise<void> {
       const field = state.mode === 'endless' ? 'endlessBestScore' : 'bestScore';
       if (state.bestScore > save.get()[field]) save.patch({ [field]: state.bestScore });
     }
-    if (state.phase !== 'playing') clearGesture();
+    if (state.phase !== 'playing' && (state.phase !== 'title' || rulesModalOpen || hud.levelsOpen)) clearGesture();
     renderer.handleEvents(events, state);
     if (dt !== undefined) renderer.render(state, dt);
     hud.update(state, renderer);
   }
 
-  function start(run: () => void) {
+  function start(run: () => void, keepPointer = false) {
     if (isBackgrounded()) return;
-    clearGesture();
+    if (!keepPointer) clearGesture();
     systemPaused = manualPaused = rulesModalOpen = false;
     hud.beginRun();
     firstRewardSec = null;
@@ -187,8 +207,8 @@ async function boot(): Promise<void> {
     hud.setProgress(progress);
     return progress;
   }
-  function loadLevel(level: number) {
-    start(() => { sim = campaign(selectLevel(level), true); });
+  function loadLevel(level: number, keepPointer = false) {
+    start(() => { sim = campaign(selectLevel(level), true); }, keepPointer);
   }
   function loadEndless() {
     start(() => { sim = endless(save.get()); });
@@ -275,6 +295,7 @@ async function boot(): Promise<void> {
     if (rulesModalOpen) closeRulesModal();
     else if (state.phase === 'playing' || state.phase === 'paused') setPaused(state.phase === 'playing');
     else {
+      clearGesture();
       hud.levelsOpen = !hud.levelsOpen;
       hud.update(state, renderer);
     }
@@ -298,6 +319,10 @@ async function boot(): Promise<void> {
 
   function activate(button: HTMLButtonElement) {
     if (isBackgrounded() || button.disabled) return;
+    if (!ready) {
+      pendingAction = () => activate(button);
+      return;
+    }
     switch (button.id) {
       case 'btn-play': loadLevel(save.get().currentLevel); break;
       case 'btn-next': loadLevel(state.level % TOTAL_LEVELS + 1); break;
@@ -325,31 +350,35 @@ async function boot(): Promise<void> {
     renderer.resize();
     needsRender = true;
   });
-  if (intro) {
-    // SwiftShader compiles different raster paths for the rule cards, the
-    // animated coach and the title. Paint each behind the inert HUD before
-    // accepting input. The title simulation and save stay untouched.
-    const present = async (count: number, draw?: () => void) => {
-      for (let i = 0; i < count; i++) {
-        draw?.();
-        await new Promise<number>(resolve => requestAnimationFrame(resolve));
-      }
-    };
-    root.inert = true;
-    sync(0);
-    hud.update(intro, renderer);
-    root.classList.add('prime-rules');
-    await present(2);
-    root.classList.remove('prime-rules');
-    // Composite the moving guide over the actual WebGL drawing buffers.
-    await present(3, () => renderer.render(state, 0));
-    sync(0);
-    await present(3);
-    root.inert = false;
-    windowFocused = hasFocus();
-    pageHidden = document.hidden;
-  } else {
-    sync();
+  // Submit the live scene first. No inert title or synthetic screen switch.
+  if (renderer.isSoftwareGL) root.classList.add('first-paint');
+  sync();
+
+  function primeGuide() {
+    if (!renderer.isSoftwareGL) return;
+    root.classList.remove('first-paint');
+    const lesson = campaign(defaults, true);
+    // Read the actual lesson strings from an isolated run. The bitmap cache
+    // survives both starting immediately and replaying from a later chapter.
+    let prepared = -1;
+    for (let i = 0; i < 60; i++) {
+      for (let j = 0; j < 8; j++) lesson.step(.05);
+      const sample = lesson.getState();
+      const t = sample.tutorial;
+      if (!t.active || prepared === t.stepIndex) continue;
+      intro ??= sample;
+      hud.guideCaptions(t, true);
+      prepared = t.stepIndex;
+      if (t.stepIndex + 1 === t.totalSteps) break;
+      if (t.blocking && t.highlightLane !== null) lesson.setLane(t.highlightLane);
+    }
+    if (!intro || state.phase !== 'title' || rulesModalOpen || hud.levelsOpen) return;
+    hud.prepareGuide(intro, renderer);
+    requestAnimationFrame(() => {
+      if (state.phase !== 'title' || rulesModalOpen || hud.levelsOpen) return;
+      root.classList.add('prime-rules');
+      requestAnimationFrame(() => root.classList.remove('prime-rules'));
+    });
   }
 
   // Capture before the canvas, delegated HUD buttons and native button defaults.
@@ -383,7 +412,27 @@ async function boot(): Promise<void> {
     if (!gesture || event.pointerId !== gesture.id) return;
     const dx = event.clientX - gesture.x;
     if (Math.abs(dx) >= 18 || Math.abs(event.clientY - gesture.y) >= 18) gesture.moved = true;
-    const steps = Math.trunc(dx / laneStep);
+    const launch = state.phase === 'title';
+    if (launch) {
+      if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(event.clientY - gesture.y)) return;
+      if (!ready) {
+        // Remember the swipe even if the finger lifts before the save arrives.
+        const lane = dx < 0 ? 0 : 2;
+        const x = event.clientX;
+        gesture.dragging = true;
+        pendingAction = () => {
+          loadLevel(save.get().currentLevel, true);
+          if (gesture?.dragging) gesture.x = x;
+          inputs.swipeCount++;
+          inputs.dragSteerCount++;
+          setLane(lane);
+        };
+        return;
+      }
+      // Keep capture so a reversal on this same swipe still steers.
+      loadLevel(save.get().currentLevel, true);
+    }
+    const steps = launch ? Math.sign(dx) : Math.trunc(dx / laneStep);
     if (steps) {
       if (!gesture.dragging) inputs.swipeCount++;
       gesture.dragging = true;
@@ -399,7 +448,8 @@ async function boot(): Promise<void> {
     }
   }
   canvas.addEventListener('pointerdown', event => {
-    if (state.phase !== 'playing' || gesture || event.button !== 0 || !event.isPrimary) return;
+    if (gesture || event.button !== 0 || !event.isPrimary || rulesModalOpen || hud.levelsOpen) return;
+    if (state.phase !== 'playing' && state.phase !== 'title') return;
     if (event.isTrusted) canvas.setPointerCapture(event.pointerId);
     gesture = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -412,7 +462,7 @@ async function boot(): Promise<void> {
     trackPointer(event);
     const tap = gesture;
     gesture = null;
-    if (tap.dragging || event.timeStamp - tap.start >= 320) return;
+    if (state.phase !== 'playing' || tap.dragging || event.timeStamp - tap.start >= 320) return;
     if (tap.moved) {
       inputs.misTapCount++;
       return;
@@ -423,7 +473,10 @@ async function boot(): Promise<void> {
     setLane(x < .34 ? 0 : x > .66 ? 2 : 1);
   });
   function cancelGesture(event: PointerEvent) {
-    if (gesture?.id === event.pointerId) gesture = null;
+    if (gesture?.id === event.pointerId) {
+      if (gesture.dragging) pendingAction = undefined;
+      gesture = null;
+    }
   }
   canvas.addEventListener('lostpointercapture', cancelGesture);
   canvas.addEventListener('pointercancel', cancelGesture);
@@ -457,6 +510,10 @@ async function boot(): Promise<void> {
     if (keyboardNavigation && (code === 'Space' || code === 'Enter') &&
         event.target instanceof HTMLButtonElement) return;
     event.preventDefault();
+    if (!ready && (help || pause)) {
+      pendingAction = help ? openRulesModal : togglePause;
+      return;
+    }
     if (help) return rulesModalOpen ? closeRulesModal() : openRulesModal();
     if (pause) return togglePause();
     if (confirm) {
@@ -490,6 +547,7 @@ async function boot(): Promise<void> {
     lastTime = performance.now();
     lastFrame = 0;
     if (backgrounded) {
+      pendingAction = undefined;
       armedPointerId = null;
       keyboardNavigation = spaceArmed = false;
       clearGesture();
@@ -524,6 +582,22 @@ async function boot(): Promise<void> {
   canvas.addEventListener('webglcontextrestored', () => { needsRender = true; });
   syncBackgroundGuard();
 
+  // The submitted title and its warm-up frames do not depend on storage.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(primeGuide);
+    requestAnimationFrame(loop);
+  });
+  await waitForPlatform();
+  await save.init();
+  const progress = save.get();
+  applyProgress(progress);
+  if (progress.currentLevel !== state.level || progress.bestScore || progress.tutorialCompleted) {
+    sim = campaign(progress, false);
+    needsRender = true;
+    sync();
+  }
+  ready = true;
+
   attachDebugBridge({
     version: '3.0',
     save: {
@@ -553,6 +627,8 @@ async function boot(): Promise<void> {
       storageAvailable: save.meta().adapter !== 'memory',
     }),
   });
+  pendingAction?.();
+  pendingAction = undefined;
 
   function loop(now: number) {
     const backgrounded = isBackgrounded();
@@ -569,7 +645,6 @@ async function boot(): Promise<void> {
     } else lastFrame = 0; // Paused RAF callbacks are not rendered frames.
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
 }
 
 void boot();

@@ -41,7 +41,7 @@ function row(entities: LevelEntitySpec[], z: number, lanes: string, level: numbe
       }
       case 'supply_crate': spec.hp = 5 + level % 4; spec.value = tile === 'A' ? 2 : 1; break;
       case 'crystal': spec.hp = 5 + Math.floor(level / 10); break;
-      case 'barrel': spec.hp = 3 + level % 3; break;
+      case 'barrel': spec.hp = level === 1 ? 3 : 3 + level % 3; break;
       case 'evo_gate':
         if (tile !== '+') spec.gateTier = Number(tile) as WeaponTier;
         spec.value = 1;
@@ -76,12 +76,13 @@ function stage(level: number, name: string, length: number, baseSpeed: number,
 }
 
 export const LEVELS: LevelDefinition[] = [
-  // Redrock. The first gate sits beyond the wall on the guided line.
+  // Redrock. The left pack feeds the first barrel combo. Two ranks behind
+  // the gate absorb shotgun fire during the swipe across to the prism.
   // From Split Decision on, the shortest escape can cost an evolution.
   stage(1, 'Canyon Warmup', 212, 12, 65, 2,
-    '16.z. 28z.. 48.X. 682.. 87Z.z 108..* 116zZz 129.Z. 152z.z'),
+    '18.z. 32z.. 39o.. 40.X. 44..z 45.z. 572.. 66Z.. 78Z.. 82..* 90ZZZ 102zz. 126.zz 150.zz 186.ZZ'),
   stage(2, 'Powder Keg', 232, 12.4, 79, 2,
-    '18.z. 44.r. 68z.z 86o.. 92.ZZ 118.2. 144Za* 157ZZz'),
+    '18.z. 44.r. 68z.z 86o.. 92.ZZ 118.2. 144Za* 157ZZz 174.zz 206.ZZ'),
   stage(3, 'Split Decision', 270, 12.8, 91, 2,
     '22.Z. 45aX2 70z.r 96.*z 106zZz 134.X. 153roZ 160Z.. 186Xa* 206.zZ'),
   stage(4, 'Tin Helmets', 298, 13.2, 108, 2,

@@ -70,9 +70,10 @@ interface Lesson {
 
 const lessons: Partial<Record<number, Lesson[]>> = {
   1: [
-    { id: 'dodge', kind: 'barricade', range: 48, prompt: 'DRAG LEFT — DODGE BARRICADE!', subHint: 'AUTO-FIRE IS ON! JUST STEER.' },
+    { id: 'dodge', kind: 'barricade', range: 28, prompt: 'DRAG LEFT — DODGE BARRICADE!', subHint: 'AUTO-FIRE IS ON! JUST STEER.' },
     { id: 'shoot_gate', kind: 'evo_gate', range: 46, prompt: 'HOLD LANE — PUMP BLUE GATE!', subHint: 'BULLETS UPGRADE YOUR GUN!' },
-    { id: 'overdrive', kind: 'crystal', range: 46, prompt: 'DRAG RIGHT — SHATTER PRISM!', subHint: '3-LANE ZAP + 2X OVERDRIVE!' },
+    // Leave the evolution visible at full speed before calling for the next swipe.
+    { id: 'overdrive', kind: 'crystal', range: 21, prompt: 'DRAG RIGHT — SHATTER PRISM!', subHint: '3-LANE ZAP + 2X OVERDRIVE!' },
     { id: 'boss_melt', kind: 'boss', range: 46, prompt: 'FULL AUTO — MELT THE BOSS!', subHint: 'STEER & UNLEASH THE STORM!' },
   ],
   2: [
@@ -286,7 +287,6 @@ export class DeadTrackSimulation {
     }
     if (!t.active) {
       t.active = t.spotlightActive = true;
-      t.blocking = s.level === 1;
       t.stepId = lesson.id;
       t.prompt = lesson.prompt;
       t.subHint = lesson.subHint;
@@ -296,8 +296,10 @@ export class DeadTrackSimulation {
     const lane = dodge ? 0 : lesson.id === 'boss_weak' ? s.bossWeakLane! : target.shiftTargetLane ?? target.lane;
     t.highlightLane = lane;
     t.dragDirection = s.lane > lane ? 'left' : s.lane < lane ? 'right' : 'hold';
-    t.slowMoFactor = t.blocking && lesson.id !== 'boss_melt' && s.lane !== lane ? 0.35 : 1;
-    if (t.blocking && lesson.id !== 'boss_melt') s.speed = s.baseSpeed * t.slowMoFactor;
+    const steer = s.level === 1 && (dodge || lesson.id === 'overdrive');
+    t.blocking = steer && s.lane !== lane;
+    t.slowMoFactor = t.blocking ? 0.35 : 1;
+    if (steer) s.speed = s.baseSpeed * t.slowMoFactor;
   }
 
   setLane(target: LaneIndex): LaneResult {

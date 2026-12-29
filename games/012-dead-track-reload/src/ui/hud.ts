@@ -89,19 +89,31 @@ function label(text: string) {
 // Keep the coach's footprint fixed across lesson changes, including on phones
 // without system fonts. Paint the same outlines as the SVG signs only on change.
 const glyphPaths = new Map(Object.entries(glyphs).map(([letter, [, d]]) => [letter, new Path2D(d)]));
-function caption(id: string, text: string, color: string) {
-  const canvas = byId(id) as HTMLCanvasElement;
-  // Each slot has a fixed color. Keep its bitmap across Play and Resume.
-  if (canvas.getAttribute('aria-label') === text) return;
-  canvas.textContent = text;
-  canvas.setAttribute('aria-label', text);
+const lessonCaptions = new Map<string, HTMLCanvasElement>();
+function caption(id: string, text: string, color: string, prime = false) {
+  const slot = byId(id) as HTMLCanvasElement;
+  const key = id + ':' + text;
+  const cached = lessonCaptions.get(key);
+  if (prime) {
+    if (cached) return;
+  } else {
+    if (slot.getAttribute('aria-label') === text) return;
+    slot.textContent = text;
+    slot.setAttribute('aria-label', text);
+  }
+  const canvas = prime ? slot.cloneNode(false) as HTMLCanvasElement : slot;
   // These small captions change only at lesson/phase boundaries. Rasterize
   // their Path2D glyphs locally instead of flushing a GPU canvas per line.
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (cached) {
+    ctx.drawImage(cached, 0, 0);
+    return;
+  }
+  if (prime) lessonCaptions.set(key, canvas);
   let width = -1.5;
   for (const char of text.toUpperCase()) width += glyphs[char] ? glyphs[char][0] + 1.5 : 4.8;
   const scale = Math.min(canvas.width / width, canvas.height / 18);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.fillStyle = color;
   ctx.translate((canvas.width - width * scale) / 2, canvas.height / 18);
@@ -508,11 +520,16 @@ const panels = `<section id="curtain" hidden>
     </div>
   </div>
   <div class="parchment result" id="won" hidden>
-    <h2>${label('TRACK CLEARED!')}</h2>
-    <div id="rating" role="img"></div>
+    <div id="win-stamp"></div>
+    <div class="podium">
+      <div id="rating" role="img"></div>
+      <div id="rank"></div>
+    </div>
+    <h2 id="win-combo">${label('MAX COMBO')} <span id="streak"></span></h2>
     <div id="badges"></div>
+    <div id="challenge"></div>
     <div class="actions">
-      ${button('next', 'NEXT LEVEL', 'play', 'primary')}
+      ${button('next', 'NEXT', 'play', 'primary')}
       ${button('replay', 'REPLAY', 'reset')}
     </div>
     ${button('try-endless', 'TRY ENDLESS', 'infinite')}
@@ -527,7 +544,7 @@ const panels = `<section id="curtain" hidden>
   </div>
 </section>`;
 
-const rules = `<dialog id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" class="parchment">
+const rules = `<dialog inert id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title" class="parchment">
   <header>
     <h2 id="rules-title">${icon('gold-star')}${label('HOW TO PLAY')}${icon('gold-star')}</h2>
     ${round('dismiss', 'Close rules', 'cross')}
@@ -603,7 +620,7 @@ export class GameHud {
     this.currentLevel = p.currentLevel;
     this.crateHintSeen = p.crateHintSeen;
     if (!this.crateHintSeen) this.crateHintUntil = 0;
-    if (this.screen === 'menu') this.screen = '';
+    if (this.screen === 'menu' || (this.screen === 'title' && this.displayedLevel !== p.currentLevel)) this.screen = '';
   }
 
   beginRun() {
@@ -622,6 +639,7 @@ export class GameHud {
   get rulesOpen() { return this.dialog.open; }
   setRules(open: boolean) {
     if (open === this.rulesOpen) return;
+    this.dialog.inert = !open;
     if (open) {
       const action = this.previous?.phase === 'playing' ? 'RESUME' : 'GOT IT!';
       const close = byId('btn-close-rules');
@@ -679,21 +697,31 @@ export class GameHud {
   }
 
   private result(s: Readonly<CoreState>) {
-    const won = s.phase === 'won';
-    const anchor = byId(won ? 'badges' : 'tip');
-    anchor.innerHTML = `<div class="stats">${label('SCORE ' + s.score)}${label('BEST COMBO X' + s.maxCombo)}</div>`;
-    if (won) {
-      byId('rating').setAttribute('aria-label', `${s.starsEarned} of 3 stars`);
-      byId('rating').innerHTML = [1, 2, 3].map(i =>
-        `<span class="${i <= s.starsEarned ? 'earned' : ''}">${icon('gold-star')}</span>`).join('');
-      anchor.innerHTML += `<div class="awards">
-        ${s.bossDefeated ? label('BOSS DEFEATED') : ''}${!s.hitsTaken ? label('ZERO HITS') : ''}</div>`;
-      const last = s.level === s.totalLevels;
-      byId('btn-next').innerHTML = icon('play') + label(last ? 'PLAY AGAIN' : 'NEXT LEVEL');
-      show('btn-try-endless', last);
-    } else {
-      anchor.innerHTML += failCoach(s.failTip);
+    if (s.phase !== 'won') {
+      byId('tip').innerHTML = `<div class="stats">${label('SCORE ' + s.score)}${label('BEST COMBO X' + s.maxCombo)}</div>`
+        + failCoach(s.failTip);
+      return;
     }
+    const track = s.mode === 'endless' ? 'WAVE ' + s.endlessWave : 'LV.' + s.level;
+    write('win-stamp', 'DEAD-TRACK RELOAD · ' + track);
+    byId('rating').setAttribute('aria-label', `${s.starsEarned} of 3 stars`);
+    byId('rating').innerHTML = [1, 2, 3].map(i =>
+      `<span class="${i <= s.starsEarned ? 'earned' : ''}">${icon('gold-star')}</span>`).join('');
+    write('rank', s.starsEarned < 3 ? 'A RANK' : s.hitsTaken ? 'S RANK' : 'S+ PERFECT');
+    const combo = '×' + s.maxCombo;
+    const width = Math.min(236, combo.length * 54);
+    byId('streak').innerHTML = `<span class="sr">${combo}</span>
+      <svg viewBox="0 0 260 90" aria-hidden="true">
+        ${sign(combo, 130, 14, width, 66, '#bf4516', '#100f25', 3)}
+        ${sign(combo, 130, 7, width, 66, 'url(#sun)', '#100f25', 1.6)}
+        ${sign(combo, 130, 7, width, 66, 'url(#sun)')}
+      </svg>`;
+    byId('badges').innerHTML = label('SCORE ' + s.score) + label('SHOTS ' + s.shotsFired)
+      + label(s.hitsTaken ? 'HITS ' + s.hitsTaken : 'ZERO HITS');
+    write('challenge', 'CAN YOU BEAT ' + (s.maxCombo >= 10 ? combo : s.score) + '?');
+    const last = s.level === s.totalLevels;
+    byId('btn-next').innerHTML = icon('play') + label(last ? 'PLAY AGAIN' : 'NEXT');
+    show('btn-try-endless', last);
   }
 
   private changeScreen(s: Readonly<CoreState>, screen: string) {
@@ -821,9 +849,15 @@ export class GameHud {
   // Prepare Replay under the modal while the dashboard is inert. Closing
   // normally restores the paused track from state on the next update.
   prepareGuide(s: Readonly<CoreState>, renderer: ThreeGameRenderer) {
-    this.dashboard(s);
+    if (this.rulesOpen) this.dashboard(s);
     byId('tutorial').classList.add('live');
     this.paintGuide(s, renderer);
+  }
+
+  guideCaptions(t: CoreState['tutorial'], prime = false) {
+    caption('step-count', `${t.stepIndex + 1}/${t.totalSteps}`, '#341927', prime);
+    caption('instruction', t.prompt, '#fff28a', prime);
+    caption('sub-hint', t.subHint, '#ffffff', prime);
   }
 
   private paintGuide(s: Readonly<CoreState>, renderer: ThreeGameRenderer): TutorialSpotlight {
@@ -831,9 +865,7 @@ export class GameHud {
     const old = this.previous?.tutorial;
     const tutorial = byId('tutorial');
     if (!old?.active || old.stepId !== t.stepId || old.prompt !== t.prompt || old.subHint !== t.subHint) {
-      caption('step-count', `${t.stepIndex + 1}/${t.totalSteps}`, '#341927');
-      caption('instruction', t.prompt, '#fff28a');
-      caption('sub-hint', t.subHint, '#ffffff');
+      this.guideCaptions(t);
     }
     if (!old?.active || old.dragDirection !== t.dragDirection) tutorial.dataset.direction = t.dragDirection ?? 'hold';
     if (!old?.active || old.blocking !== t.blocking) tutorial.classList.toggle('blocking', t.blocking);

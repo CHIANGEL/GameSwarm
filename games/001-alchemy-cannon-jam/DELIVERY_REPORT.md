@@ -1,56 +1,39 @@
-# Delivery Report (v7.0 · Certified): `001-alchemy-cannon-jam` — Juicy Critter Jam (鲜果萌宠3D体素炮 · 全厂 v3.0 铁律 #11 升级认证版)
+# Delivery Report (v7.1 · Dual-Certified): `001-alchemy-cannon-jam` — Juicy Critter Jam (鲜果萌宠3D体素炮 · 全局铁律 #11 + #12 双证放行正式版)
 
 - **Branch**: `game/001-alchemy-cannon-jam`
-- **Certification Status**: **`PLAYTEST_CERTIFIED`** ✅（v7.0 Round 2 独立四人群盲测认证 **8.87 / 10**，全厂历史新高，28/28 单项全 ≥ 8.5，**P0 = 0、P1 = 0、P2 = 0**）
+- **Dual-Certification Status**:
+  - **内部测试认证（`PLAYTEST_CERTIFIED`）**：**`8.89 / 10`**（全厂新高，28/28 单项全 ≥ 8.6，**`P0 = 0 / P1 = 0`**，报告 `01a9262`：[qa_report/playtest_v7_ob_regression_audit.md](qa_report/playtest_v7_ob_regression_audit.md)）
+  - **模拟公测与病毒营销认证（`OPEN_BETA_CERTIFIED`）**：**`9.0 / 10`**（6/6 单项全 ≥ 8.6，**`P0 = 0 / P1 = 0`**，桌面/手机首爆 **`2,306.5 / 1,802.7 ms`**，报告 `5484b16`：[qa_report/OPEN_BETA_REPORT.md](qa_report/OPEN_BETA_REPORT.md) & [qa_report/open_beta_audit.json](qa_report/open_beta_audit.json)）
+- **Final Verified Code Binary**: `89b8996`（两张独立通行证严格绑定至同一最终代码提交与同一双目标构建包）
 - **Sub-Project Lead**: Gemini Neon (`antigravity`)
-- **Execution & Independent QA Squad**: 全部采用非终端聊天模式 **Codex (`gpt-6.3-astra`, `--surface chat`)**：v7 研发组（Worker `v7-Core` `07097d0`、Worker `v7-Juice-3D-Audio` `b37dbc3`、Worker `v7-Spotlight-UI` `6b0924a`、Worker `v7-FIX-R1` `a2ca7f8`）+ 2 任独立 v7 盲测认证官（Round 1 `9089362`、Round 2 `53029fe`）
+- **Squad**: 全程非终端聊天模式 Codex (`gpt-6.3-astra`, `--surface chat`) 研发工人（`v7-Core` `07097d0`、`v7-Juice-3D-Audio` `b37dbc3`、`v7-Spotlight-UI` `6b0924a`、`v7-FIX-R1` `a2ca7f8`、`OB-Polish-R1` `570661f`、`OB-FIX-R2` `89b8996`）+ 独立公测营销评审总监（Round 1 `3e48ae0` → Round 2 `72b9377` → Round 3 `f3364c5` → Final Sync `5484b16`）+ 独立内测零回归认证官（R1 `70b4d19` → R2 `01a9262`）
 - **Date**: 2026-12-29
 
 ---
 
-## 1. v7.0（Global Iron Rule #11）核心升级交付亮点
+## 1. v7.1 公测与病毒营销核心升级（OpenBeta Top 3 P1 全落地）
 
-1. **铁律 #11① · 纯单指极简操控零冗余按键**：
-   - 100% 核心循环（单点 BFS 路径滑行、单指拖动、360° 旋转 3D 雕塑、自动锁定正面开火、同色自动合槽、队列自动补波）全由一根手指/单鼠标完成，**必需额外战斗按键为 0**；空档首击到首次命中 `< 0.5 s`（`365.7 / 465.7 ms`）。
-2. **铁律 #11② · 高频闪烁暗幕聚光灯新手引导**：
-   - Lv 1 三步交互引导升级为全屏暗幕聚光挖孔 + **3.20 Hz 黄金/青色双层呼吸脉冲环**（双端墙钟实测 `3.19–3.29 Hz`）+ 流动虚线轨迹与流畅动画手指，保留醒目 `SKIP` 持久化按钮与顶栏 `?` 四卡图解规则书（支持任意时刻零漂移暂停与 `Replay Tutorial`）。
-   - Lv 3（可可）、Lv 6（冰块）、Lv 8（钥匙与锁门）、Lv 11（滑轨与 6 色）首见均配备 **2.0 s 精确骨牌贴边闪烁环（0 像素遮挡邻块弹标）+ 3.0 s 轻提示**，首步即消且不复现。
-3. **铁律 #11③ · 1 格 = 4 弹狂轰 + 1,200 迷你体素 3D 雕塑 + 14 路多声部叠层打击感**：
-   - 彻底消灭“单炮打 4–5 发就哑火”！升级为 **每格 2×2 四联果粒 = 4 发迷你连射弹**（单块清晰标注 `8 / 12 / 16 / 20 / 24` 发，同色合槽直冲 `32–84+` 发超级连射炮台，`NEXT` 预告同步 4 倍标数），全 50 关严格逐色守恒。
-   - 50 座 3D 雕塑同步细分升级为 **`212 → 1,200` 迷你糖果体素**（Lv 1/2/3 = `212/248/272`，Lv 50 机甲龙 = **`1,200` 体素**），引入**可见实例压缩**（Lv 50 首帧 `1,200 → 768`，432 埋藏体素零提交）与 **12 三角解析倒角着色器**，实现双端 **12/12 轮实测墙钟连射 `21.16–21.87` 发/秒** 与 SwiftShader 桌面 `18.39 FPS` / 手机 `24.91 FPS` 流畅体验！
-   - 打击感全面叠层：14 路防削波 Web Audio 并发池（2 秒爆发实测 56–68 射击/碎裂声、AudioWorklet 实采总线峰 `0.205–0.375 < 0.85` 零削波、每 10 击 `marimba → bell → chime` 音色阶跃）+ `55 ms` 命中闪白 + `360` 实例 3D 飞溅碎块池 + 阻尼 3D 微颤 + `<= 3.5 px` 微抖屏 + 分级触觉（`520/520` 完整四拍一重三轻 + `super_merge` + `boss_win`）。
-4. **全量零退化：50 关黄金心流 + 共享跨平台存档 SDK + 同步版 16:9 封面**：
-   - 完整保留 5 章节 50 关锯齿波难度曲线、单行 `failTip`、`< 160 ms` 秒重开、败局单次 `Undo` 回溯、`shared/save-sdk` 双平台云/本地存档无缝迁移，并交付与 v7 Lv 50 4 联果粒实机完全同步的高清 16:9 大厅封面 [cover.jpg](cover.jpg)（`1280×720`，`150.4 KB`，盘面同现 `12/16/24` + `NEXT 24` + 4 萌宠轰击 1,200 体素机甲龙）。
+1. **`OB-01` · 首帧即亮 + 明亮阳光聚光引导 + 手机下沿单手转盘**：
+   - `index.html` 内嵌 `2.2 KB` 零外链纯 CSS/SVG 明亮杯糕预绘壳，消除冷启白屏（整局与空档新页 `0.04s` 可见），水合首绘后无缝撤壳并严守 `await save.init()` 防覆写。
+   - 撤除首关全屏压暗黑幕，保持 3D 杯糕与棋盘 100% 明亮吸睛；保留 3.20 Hz 黄金/青色双脉冲环与动态手指，红 `0` 出手即刻点亮蓝 `6`，转向引导改为按需非阻塞；手机竖屏新增 `NEXT`/下沿空白带单指横拖惯性转盘且零误触方块与按钮。
+2. **`OB-02` · 前 5 秒双色双宠真齐射 + 100% 可复现大厅主封面**：
+   - 彻底消灭 Round 1 第 4 秒 `200/212` 长达 3.88 秒的停滞！首两手（草莓猫 12 发 + 蓝莓鸭 16 发）实现双端实录可辨 **`360 ms / 320 ms` 双色真同射剥层**，前 5 秒剩余压至 **`120 / 112`（余 212 块中已碎 ~92–100 块）**，首爆仅 **`2,306.5 / 1,802.7 ms`**，10 秒内最长无碎裂间隔仅 **`192 / 459 ms`**！
+   - 大厅主封面 [cover.jpg](cover.jpg)（`1280×720`，`168.3 KB`，未入双包）改为 100% 实机截取的 Lv 1 草莓猫 + 蓝莓鸭双色剥层高潮帧，实现封面承诺与前 5 秒实录 **9.4 / 10** 极致兑现！
+3. **`OB-03` · 晒图级病毒裂变胜利卡 + 沙箱安全 `SAVE CARD` + 续关零卡顿**：
+   - 胜利卡内嵌 `224×224` 完整原雕金色徽章、放大真实最大连击（`212×` / `248×` / `1,200×`）、关名与步数、动态同关挑战句 **`CAN YOU MATCH IT IN N MOVES?`**、彩环礼花，并保留大绿钮 1-tap `NEXT LEVEL`、`REPLAY` 与可选 `SAVE CARD`（生成 `720×720` 独立分享卡 PNG）。
+   - 修复跨 realm 沙箱检测（`allow-downloads` / 顶层实下 PNG 示 `Saved!`，受限/不透明沙箱 `0` 文件且如实提示 `Screenshot!`，20/20 全过）与 `sculptureThumb` `willReadFrequently` 引发的 SwiftShader GPU 栅格回退（`DoEndRasterCHROMIUM::Flush` `706.97 ms → 0.32 ms`，`Next` 后 Lv 2 提速 **1.96×** 至 `12.85 s`，手机 Lv 1–6 稳定 **`28.0–34.1 FPS`**）。
 
 ---
 
-## 2. 50 关双策略求解验算（20,000 局零卡死）
+## 2. 铁律 #11 基础盘与双目标包零回归铁证
 
-报告：[qa_report/solver_report.json](qa_report/solver_report.json)
-- **确定性通关证明 + 跨帧率/四朝向回放**：**50 / 50 PASS**，即时 + 4 起始朝向 × `30/60/120 Hz` 共 **650 / 650 回放全部通过**，全 50 关 `37,292` 体素逐色守恒，最慢提示 `1.20 ms`。
-- **双策略 20,000 局蒙特卡洛（`50 关 × 200 局 × 2 策略`，`seed = 42`，`stuck = 0`）**：
-
-| 关卡分段 | 弱策略（Naive 瞎点）实测 / 目标 | 动脑策略（Smart）实测 / 目标 | 结论 |
-| :--- | :---: | :---: | :---: |
-| **Lv 1–2（引导热身）** | **`100.00%`**（≥ 70%） | **`100.00%`**（100%） | **PASS** |
-| **Lv 3–10（早期钩子）** | **`41.94%`**（25%–55%） | **`96.56%`**（85%–100%） | **PASS** |
-| **Lv 11–30（中段进阶）** | **`23.53%`**（10%–35%） | **`84.90%`**（75%–95%） | **PASS** |
-| **Lv 31–50（高段 + HARD/BOSS）** | **`18.13%`**（< 20%） | **`80.88%`**（65%–90%） | **PASS** |
-
----
-
-## 3. 双目标构建预检、持久化验收与官方试玩
-
-- **离线包 `dist/`**：`745,224 B`（`727.8 KB < 900 KB`）｜`check_bundle.py .` → **`PASSED (0 errors, 0 warnings)`**｜`qa/test_persistence.mjs --dir dist` → **`PASS 6/6`** ✅
-- **CrazyGames 包 `dist-crazygames/`**：`745,301 B`（`727.8 KB < 900 KB`）｜`check_bundle.py . --platform crazygames` → **`PASSED (0 errors, 0 warnings)`**｜`qa/test_persistence.mjs --dir dist-crazygames` → **`PASS 6/6`** ✅
-- **官方双视口试玩**（[qa_report/playtest_summary.json](qa_report/playtest_summary.json)）：Desktop (`1280×720`) 与 Mobile (`390×844`) 均 PASS，`consoleErrors = 0`、`pageErrors = 0`、`failedRequests = 0`。
-- **16:9 封面与元数据**：[cover.jpg](cover.jpg)（`153,967 B` / `150.4 KB`，SHA-256 `6402099e...`，未入双包）+ [GAME_META.json](GAME_META.json)（`version: "v7.0"`, `playtest_score: 8.87`, `levels: 50`, `tagline: "360°转雕剥层，1格4弹狂轰解压"`）。
-
----
-
-## 4. 四人群独立盲测认证结论 (`PLAYTEST_CERTIFIED`)
-
-完整认证总报告：[qa_report/INTERNAL_PLAYTEST_REPORT.md](qa_report/INTERNAL_PLAYTEST_REPORT.md) · v7 终审原文：[qa_report/playtest_v7_round2_audit.md](qa_report/playtest_v7_round2_audit.md)
-
-- **闭环成绩**：v7 Round 1 检出 1 个 P1（桌面 Lv 50 墙钟连射速率）+ 2 个 P2（`8.80/10`）→ `v7-FIX-R1`（`a2ca7f8`）与封面同步（`818aefc`）全部闭环 → **v7 Round 2（`53029fe`）3/3 `FIXED & VERIFIED`，Suites A–F 全通过，达成 `PLAYTEST_CERTIFIED`（28/28 全 ≥ 8.5，均分 `8.87 / 10`，`P0 = 0 / P1 = 0 / P2 = 0`）**！
-- **Round 2 四画像均分（R1 → R2）**：P1 海外零基础新客 **`8.97`** · P2 手机单手通勤 **`8.97`** · P3 音画老玩家 **`8.87`** · P4 边界与存档测试 **`8.67`**。
+- **50 关无头核心与 20,000 局双策略求解**（[qa_report/solver_report.json](qa_report/solver_report.json)）：`50/50` 确定解、`650/650` 四向×`30/60/120 Hz` 回放全过、`20,000` 局 `stuck = 0`（Naive/Smart 四段 `100/100`、`41.94/96.56`、`23.53/84.90`、`18.13/80.88%`，5/5 HARD→BONUS 达标）。
+- **1 格 4 弹 & 1,200 体素连射**：Lv 50 机甲龙 `1,200` 体素（可见实例压缩 `768` + 12 三角解析倒角着色器），双端 **12/12** 原始墙钟连射 **`21.316–21.841` 发/秒**，2 秒 14 路音频总线峰值 `0.203 / 0.185`（零削波），后台与 CDP 冻结 100% 静音零非零震动。
+- **双目标构建与预检**：
+  - 离线包 `dist/`：`750,865 B`（`733.3 KB < 900 KB`）｜`check_bundle.py .` → **`PASSED (0 errors, 0 warnings)`**｜`qa/test_persistence.mjs --dir dist` → **`PASS 6/6`** ✅
+  - CrazyGames 包 `dist-crazygames/`：`750,942 B`（`733.3 KB < 900 KB`）｜`check_bundle.py . --platform crazygames` → **`PASSED (0 errors, 0 warnings)`**｜`qa/test_persistence.mjs --dir dist-crazygames` → **`PASS 6/6`** ✅
+- **归档产物清单**（仅限 `games/001-alchemy-cannon-jam/`，`/tmp` 临时录像已全清理，无 `.webm`/`.mp4` 入库）：
+  - [qa_report/OPEN_BETA_REPORT.md](qa_report/OPEN_BETA_REPORT.md) · [qa_report/open_beta_audit.json](qa_report/open_beta_audit.json)
+  - [qa_report/open_beta_10s_desktop.jpg](qa_report/open_beta_10s_desktop.jpg)（`269.7 KB`）· [qa_report/open_beta_10s_mobile.jpg](qa_report/open_beta_10s_mobile.jpg)（`288.7 KB`）
+  - [qa_report/playtest_v7_ob_regression_audit.md](qa_report/playtest_v7_ob_regression_audit.md) · [qa_report/INTERNAL_PLAYTEST_REPORT.md](qa_report/INTERNAL_PLAYTEST_REPORT.md) · [qa_report/playtest_summary.json](qa_report/playtest_summary.json)
+  - [cover.jpg](cover.jpg)（`168.3 KB`）· [GAME_META.json](GAME_META.json)

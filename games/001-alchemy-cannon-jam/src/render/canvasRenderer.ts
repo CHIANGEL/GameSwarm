@@ -30,7 +30,7 @@ export interface DragView extends Position {
 
 export interface TutorialView {
   step: 0 | 1 | 2 | 3;
-  slot: number;
+  target?: { blockId: string; gateId: string; color: ThemeColorKey };
   age: number;
   celebrate: boolean;
   mechanicToast: string | null;
@@ -165,15 +165,6 @@ function blockRect(b: BoardBlock, pos: Point, cell: number): Rect {
   return { x: pos.x - pad, y: pos.y - pad, w: w * cell + 2 * pad, h: h * cell + 2 * pad };
 }
 
-function dimOutside(ctx: Ctx, l: Layout, rect: Rect, radius: number) {
-  // Intersect the exteriors. A dragged block can overlap its gate and
-  // two holes in a single even-odd path would dim the intersection.
-  ctx.beginPath();
-  ctx.rect(0, 0, l.w, l.h);
-  ctx.roundRect(rect.x, rect.y, rect.w, rect.h, radius);
-  ctx.clip('evenodd');
-}
-
 function layout(w: number, h: number) {
   const portrait = w / h < 1.05;
   // Short phones split tools between the two upper corners, keeping both
@@ -257,18 +248,21 @@ function ruleLayout(l: Layout) {
   return { width, height, k, rows };
 }
 
-function bannerLayout(l: Layout, s: State) {
-  // The first load always takes seat zero. Use the free seats for coaching
-  // until another cannon needs them, leaving the 3D toy and board clear.
-  if (l.portrait && !s.cannons.slice(1).some(Boolean)) {
+function bannerLayout(l: Layout, s: State, above = false) {
+  // The first two cues fit beside the loaded pet. Keep the rail free
+  // throughout crossfire, even when the first slot empties.
+  if (l.portrait && !above && !s.cannons.slice(1).some(Boolean)) {
     const right = Math.min(l.w - 10, l.rail.x + 220);
     const left = s.cannons[0] ? l.slots[0].x + l.step * 0.44 : l.w - right;
     return { x: (left + right) / 2, y: l.rail.y, w: right - left, h: 39 };
   }
-  const w = l.portrait ? Math.min(440, l.w - 74) : Math.min(490, l.boardRect.w);
-  return l.portrait
-    ? { x: Math.min(l.w / 2, l.w - 64 - w / 2), y: l.hud + 28, w, h: 42 }
-    : { x: l.board.x, y: (l.hud + l.boardRect.y) / 2, w, h: Math.min(40, l.boardRect.y - l.hud - 9) };
+  if (l.portrait) {
+    const inset = l.sideTools ? l.stageRect.x : 8;
+    const w = Math.min(340, l.w - inset - (l.sideTools ? inset : 56));
+    return { x: inset + w / 2, y: l.hud + 27, w, h: 40 };
+  }
+  return { x: l.board.x, y: (l.hud + l.boardRect.y) / 2, w: Math.min(490, l.boardRect.w),
+    h: Math.min(40, l.boardRect.y - l.hud - 9) };
 }
 
 function selectorLayout(l: Layout) {
@@ -282,7 +276,13 @@ function selectorLayout(l: Layout) {
   return { width, height, k, cols, gap, x, y, tileW, tileH, tabW };
 }
 
-function controls(l: Layout, s: State, chapter: number, revealing = false, justCompletedAll = false, rulesOpen = false, tutorial = false) {
+function victoryLayout(l: Layout, finale: boolean) {
+  const height = finale ? 544 : 492;
+  const k = Math.min((l.w - 18) / 356, (l.h - 26) / height, 1.3);
+  return { height, k, top: l.modal.y - height * k / 2 };
+}
+
+function controls(l: Layout, s: State, chapter: number, revealing = false, justCompletedAll = false, rulesOpen = false, tutorialStep = 0) {
   const { w, h, hudWidth, hudY, hudHeight, portrait, modal, modalScale: k, shelf, board, toolD } = l;
   const buttons: Control[] = [];
   function add(id: string, name: string, x: number, y: number, w: number, h = w, round = false) {
@@ -336,8 +336,8 @@ function controls(l: Layout, s: State, chapter: number, revealing = false, justC
       const y = l.sideTools ? l.hud + (i ? 0.75 : 0.25) * l.toolsRect.h : h - shelf * (portrait ? 0.51 : 0.54);
       orb('tool:' + name.toLowerCase(), name, x, y, toolD);
     }
-    if (tutorial) {
-      const banner = bannerLayout(l, s);
+    if (tutorialStep) {
+      const banner = bannerLayout(l, s, tutorialStep === 3);
       add('ui:tutorial_skip', 'Skip', banner.x + banner.w / 2 - 34, banner.y, 60, 44);
     }
     if (!s.blocks.length && s.remainingVoxels) orb('ui:fast', 'Fast forward', board.x, board.y, Math.min(toolD, l.size * 0.18));
@@ -345,8 +345,13 @@ function controls(l: Layout, s: State, chapter: number, revealing = false, justC
     const y = modal.y + 113 * k;
     if (s.status === 'won') {
       const finale = justCompletedAll || s.level === s.maxLevels;
-      add(finale ? 'ui:levels' : 'ui:next', finale ? 'Level Select' : 'Next Level', modal.x, modal.y + 59 * k, 245 * k, 49 * k);
-      add(finale ? 'ui:next' : 'ui:retry', finale ? (s.level === s.maxLevels ? 'Play Again' : 'Next Level') : 'Replay', modal.x, modal.y + 115 * k, 195 * k, 42 * k);
+      const { top, height, k } = victoryLayout(l, finale);
+      const primary = top + (height - 101) * k;
+      const secondary = top + (height - 43) * k;
+      add('ui:next', s.level === s.maxLevels ? 'Play Again' : 'Next Level', modal.x, primary, 298 * k, 52 * k);
+      add('ui:retry', 'Replay', modal.x - 78 * k, secondary, 142 * k, 44 * k);
+      add('ui:save_card', 'Save Card', modal.x + 78 * k, secondary, 142 * k, 44 * k);
+      if (finale) add('ui:levels', 'Levels', modal.x + 103 * k, top + 382 * k, 92 * k, 44 * k);
     } else {
       add('ui:retry', 'Retry', modal.x + (s.canUndo ? 72 : 0) * k, y, (s.canUndo ? 130 : 218) * k, 52 * k);
       if (s.canUndo) add('tool:undo', 'Undo', modal.x - 72 * k, y, 130 * k, 52 * k);
@@ -837,50 +842,112 @@ function drawLoss(ctx: Ctx, s: State) {
   label(ctx, tip, 0, 46, 13.5, ink, pillWidth - 24);
 }
 
-function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], records: Records, pressed: string, justCompletedAll: boolean) {
-  const { w, h, modal, modalScale: k } = l;
-  const won = s.status === 'won';
-  const finale = won && (justCompletedAll || s.level === s.maxLevels);
+function canDownloadCard(): 'allowed' | 'blocked' {
+  if (window.self === window.top) return 'allowed';
+  try {
+    // The element belongs to the parent realm. Opaque and cross-origin
+    // embeds can hide it entirely, so their permissions are unverifiable.
+    const frame = window.frameElement as HTMLIFrameElement | null;
+    if (!frame) return 'blocked';
+    if (!frame.hasAttribute('sandbox')) return 'allowed';
+    return frame.sandbox?.contains('allow-downloads') ? 'allowed' : 'blocked';
+  } catch {
+    return 'blocked';
+  }
+}
+
+function victoryText(s: State, records: Records, justCompletedAll: boolean) {
   const wins = Object.values(records);
-  const totalStars = wins.reduce((n, entry) => n + entry.stars, 0);
-  const heading = finale ? (wins.length === s.maxLevels ? 'ALL ' : 'LEVEL ') + s.maxLevels + ' CLEAR!'
-    : won ? 'SWEET VICTORY!' : 'TRAY FULL!';
-  const progress = wins.length + '/' + s.maxLevels + ' LEVELS · ' + totalStars + '/' + s.maxLevels * 3;
+  const finale = justCompletedAll || s.level === s.maxLevels;
+  const stars = wins.reduce((n, entry) => n + entry.stars, 0);
+  return {
+    ribbon: 'JUICY CRITTER JAM · LV.' + s.level + ' ' + s.levelName.toUpperCase(),
+    heading: finale ? (wins.length === s.maxLevels ? 'ALL ' : 'LEVEL ') + s.maxLevels + ' CLEAR!' : 'SWEET VICTORY!',
+    combo: s.maxCombo + '× COMBO',
+    moves: s.moves + ' MOVES',
+    challenge: 'CAN YOU MATCH IT IN ' + s.moves + ' MOVES?',
+    progress: finale ? wins.length + '/' + s.maxLevels + ' LEVELS · ' + stars + '/' + s.maxLevels * 3 : '',
+  };
+}
+
+// The same 356-unit artwork goes into the live card and the square PNG.
+// Only the live frame extends below the challenge for navigation.
+function victorySummary(ctx: Ctx, s: State, records: Records, thumb: HTMLCanvasElement,
+                        text: ReturnType<typeof victoryText>, height: number, width = 356) {
+  box(ctx, -width / 2, 0, width, height, 23, gradient(ctx, 0, height, card, '#FFF2D7', '#FFE3AE'));
+  drawBrassFrame(ctx, -width / 2, 0, width, height, 11);
+  box(ctx, -159, 19, 318, 30, 15, '#783F31');
+  label(ctx, text.ribbon, 0, 34, 12, '#FFF6D8', 301, '#783F31');
+  label(ctx, text.heading, 0, 73, 25, '#FF5676', 302, '#841E3F');
+  for (const i of [-1, 1, 0]) star(ctx, i * 63, i ? 130 : 125, i ? 24 : 29, i + 1 < s.starsEarned);
+  for (const side of [-1, 1]) {
+    sparkle(ctx, side * 109, 119, 10, '#F99B22');
+    sparkle(ctx, side * 126, 135, 5, '#FFB51A');
+  }
+
+  box(ctx, -159, 164, 318, 140, 21, '#FFFCF1', '#ECBB78', 2);
+  circle(ctx, -91, 234, 59, gradient(ctx, 175, 118, '#FFF39B', '#FFCA34', '#FA8B20'), '#B96025', 2);
+  circle(ctx, -91, 234, 53, gradient(ctx, 181, 106, '#FFFBE6', '#FFE3AC'), white, 2);
+  ctx.save();
+  ctx.clip();
+  ctx.drawImage(thumb, -144, 181, 106, 106);
+  ctx.restore();
+  sparkle(ctx, -132, 193, 9);
+  sparkle(ctx, -49, 272, 7);
+
+  label(ctx, s.maxCombo + '×', 24, 196, 36, '#FFBD35', 98, '#912B26');
+  label(ctx, 'COMBO', 113, 199, 17, '#FF6D46', 70, '#912B26');
+  label(ctx, text.moves, 62, 231, 20, ink, 165);
+  label(ctx, 'SCORE ' + s.score + '  +' + s.efficiencyBonus + ' BONUS', 62, 263, 12, inkSoft, 173);
+  const best = records[s.level];
+  label(ctx, 'BEST ' + (best?.bestScore ?? s.score) + ' · MIN ' + (best?.bestMoves ?? s.moves) + ' MOVES',
+    62, 284, 11, inkSoft, 173);
+  box(ctx, -159, 314, 318, 38, 19, '#FFDE79', '#E79B35', 1.8);
+  label(ctx, text.challenge, 0, 333, 15, ink, 296);
+}
+
+function modalCard(ctx: Ctx, l: Layout, s: State, buttons: Control[], records: Records, pressed: string,
+                   justCompletedAll: boolean, thumb: HTMLCanvasElement) {
+  const { w, h, modal } = l;
+  const victory = s.status === 'won' ? victoryText(s, records, justCompletedAll) : null;
+  const won = !!victory;
+  let k = l.modalScale;
   ctx.fillStyle = 'rgba(74, 44, 42, 0.36)';
   ctx.fillRect(0, 0, w, h);
   ctx.save();
-  ctx.translate(modal.x, modal.y);
-  ctx.scale(k, k);
-  box(ctx, -170, -166, 340, 332, 26, card);
-  drawBrassFrame(ctx, -172, -168, 344, 336, 12);
-  if (won) {
-    label(ctx, heading, 0, -125, 25, ink, 280);
-    for (const i of [-1, 1, 0]) star(ctx, i * 57, i ? -74 : -78, i ? 22 : 28, i + 1 < s.starsEarned);
-    sparkle(ctx, -92, -83, 9, '#FFAC25');
-    sparkle(ctx, 91, -63, 8, '#FFAC25');
-    box(ctx, -137, -40, 274, 64, 15, '#FFECCE');
-    label(ctx, 'SCORE ' + s.score, -65, finale ? -28 : -24, 15, ink, 130);
-    label(ctx, '+' + s.efficiencyBonus + ' BONUS', 68, finale ? -28 : -24, 13, inkSoft, 120);
-    label(ctx, 'MOVES ' + s.moves, finale ? -65 : -97, finale ? -9 : 5, 11, inkSoft, 65);
-    label(ctx, 'BEST ' + (records[s.level]?.bestScore ?? s.score), finale ? 68 : -2, finale ? -9 : 5, 12, inkSoft, 91);
-    if (finale) progressLine(ctx, progress, 11, 14);
-    else label(ctx, 'MIN ' + (records[s.level]?.bestMoves ?? s.moves) + ' MOVES', 91, 5, 11, inkSoft, 77);
-  } else drawLoss(ctx, s);
+  if (victory) {
+    const frame = victoryLayout(l, !!victory.progress);
+    k = frame.k;
+    ctx.translate(modal.x, frame.top);
+    ctx.scale(k, k);
+    victorySummary(ctx, s, records, thumb, victory, frame.height);
+    if (victory.progress) {
+      ctx.translate(-54, 0);
+      progressLine(ctx, victory.progress, 382, 11);
+    }
+  } else {
+    ctx.translate(modal.x, modal.y);
+    ctx.scale(k, k);
+    box(ctx, -170, -166, 340, 332, 26, card);
+    drawBrassFrame(ctx, -172, -168, 344, 336, 12);
+    drawLoss(ctx, s);
+  }
   ctx.restore();
   for (const b of buttons) {
     const primary = b === buttons[0];
     const top = b.y - b.h / 2 + (pressed === b.id ? 3 : 0);
     const [light, middle, shade, edge] = primary
       ? won ? ['#A7F7A7', '#28CF78', '#16A563', '#19613D'] : ['#FFA891', '#FF645F', '#EF4544', '#A72B34']
-      : !won ? ['#98E6FF', '#38BDF8', '#0284C7', '#155883'] : ['#F9CE89', '#D88A46', '#B96932', '#7D421D'];
+      : !won || b.id === 'ui:save_card' ? ['#98E6FF', '#38BDF8', '#0284C7', '#155883'] : ['#F9CE89', '#D88A46', '#B96932', '#7D421D'];
     const x = b.x - b.w / 2, radius = b.h / 2;
     box(ctx, x, top + 3 * k, b.w, b.h, radius, edge);
     box(ctx, x, top, b.w, b.h, radius, gradient(ctx, top, b.h, light, middle, shade), edge, 1.8 * k);
     box(ctx, x + 5 * k, top + 3 * k, b.w - 10 * k, b.h * 0.39, radius, '#FFFFFF3A');
     label(ctx, b.label.toUpperCase(), b.x, top + b.h / 2, k * (primary ? 20 : 16.5), white, b.w * 0.88, edge);
   }
-  if (!won) return heading + ' ' + s.failTip;
-  return finale ? heading + ' · ' + progress + ' ★' : heading;
+  if (!victory) return 'TRAY FULL! ' + s.failTip;
+  const { ribbon, heading, combo, moves, challenge, progress } = victory;
+  return [ribbon, heading, combo, moves, challenge, progress && progress + ' ★'].filter(Boolean).join(' · ');
 }
 
 function gatePosition(l: Layout, s: State, gate: BoardGate) {
@@ -1264,6 +1331,9 @@ export class CanvasRenderer {
   private frost?: { id: string; time: number };
   justCompletedAll = false;
   private readonly stage = new VoxelStage3D();
+  private readonly sculptureThumb = document.createElement('canvas');
+  private capturePending = true;
+  private saveFeedback?: { label: 'Saved!' | 'Screenshot!'; until: number };
   private readonly vfx = new VfxPool();
   private readonly slides = new Map<string, SlideAnim>();
   private readonly spawns = new Map<string, SpawnAnim>();
@@ -1338,6 +1408,9 @@ export class CanvasRenderer {
     this.skipReveal();
     this.boardKey = '';
     this.justCompletedAll = false;
+    this.saveFeedback = undefined;
+    // Undo may restore a half-cleared toy. Keep its original portrait.
+    this.capturePending = s.remainingVoxels === s.totalVoxels;
     this.vfx.clear();
     this.drag = undefined;
     this.pressed = '';
@@ -1349,6 +1422,56 @@ export class CanvasRenderer {
       v.firedAt = -Infinity;
       v.angle = this.aim(i, this.l.hero);
     });
+  }
+
+  private captureSculpture() {
+    const { stageRect: r, stageFooter } = this.l;
+    const thumb = this.sculptureThumb;
+    thumb.width = thumb.height = 224;
+    // Match the main canvas. Drawing an accelerated thumbnail can move
+    // subsequent 2D frames onto SwiftShader, even after the card closes.
+    const ctx = thumb.getContext('2d', { willReadFrequently: true })!;
+    const webgl = this.stage.isWebGLActive();
+    const source = webgl ? this.stage.canvas : this.canvas;
+    const scale = webgl ? source.width / r.w : this.dpr;
+    // The camera frames the intact toy above the landscape chip footer.
+    const side = Math.min(r.w, r.h - stageFooter);
+    const x = (webgl ? 0 : r.x) + (r.w - side) / 2;
+    const y = (webgl ? 0 : r.y) + (r.h - stageFooter - side) / 2;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, x * scale, y * scale, side * scale, side * scale, 0, 0, thumb.width, thumb.height);
+    this.capturePending = false;
+  }
+
+  saveCard() {
+    const s = this.state;
+    if (s.status !== 'won') return;
+    this.saveFeedback = { label: 'Screenshot!', until: this.time + 1.8 };
+    if (canDownloadCard() !== 'allowed') return;
+    try {
+      const image = document.createElement('canvas');
+      image.width = image.height = 720;
+      const ctx = image.getContext('2d', { willReadFrequently: true })!;
+      ctx.fillStyle = maple;
+      ctx.fillRect(0, 0, 720, 720);
+      ctx.translate(360, 0);
+      const size = 372;
+      ctx.scale(image.width / size, image.height / size);
+      const text = victoryText(s, this.records, this.justCompletedAll);
+      victorySummary(ctx, s, this.records, this.sculptureThumb, text, size, size);
+      // Keep the download in the tap handler. Under continuous rendering,
+      // toBlob's idle callback can arrive seconds later, after Next or Replay.
+      const png = image.toDataURL('image/png').split(',')[1];
+      if (!png) return;
+      const bytes = Uint8Array.from(atob(png), c => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const link = document.createElement('a');
+      link.download = 'juicy-critter-jam-lv' + s.level + '.png';
+      link.href = url;
+      link.click();
+      this.saveFeedback = { label: 'Saved!', until: this.time + 1.4 };
+    } catch { /* Keep the screenshot hint when the host rejects the download. */ }
   }
 
   enabled(id: string) { return enabled(this.state, id); }
@@ -1366,6 +1489,10 @@ export class CanvasRenderer {
     this.vfx.emitPopup(x, Math.max(this.l.hud + 76, p.y - this.cell * 0.3), 'FROZEN ' + b.iceCount, 'blue');
   }
 
+  canSwipeBelow(y: number) {
+    const { portrait, h, nextRect } = this.l;
+    return portrait && y >= Math.min(h / 2, nextRect.y);
+  }
   get stageRect() { return this.l.stageRect; }
   isWebGLActive() { return this.stage.isWebGLActive(); }
   adjustPitch(delta: number) { this.stage.adjustPitch(delta); }
@@ -1582,7 +1709,7 @@ export class CanvasRenderer {
 
   private drawTiles() {
     const { l, state: s, cell, ctx } = this;
-    const breathing = this.tutorial.step === 1 ? getLevel(s.level).tutorialHint?.blockId : undefined;
+    const breathing = this.tutorial.target?.blockId;
     const x = Math.round((l.board.x - l.size * 0.61) * this.dpr) / this.dpr;
     const y = Math.round((l.board.y - l.size * 0.61) * this.dpr) / this.dpr;
     const idle = s.blocks.filter(b => b.id !== breathing && b.id !== this.drag?.id && b.id !== this.frost?.id
@@ -1764,13 +1891,13 @@ export class CanvasRenderer {
 
   private get breathScale() { return 1 + 0.045 * Math.sin(this.pulsePhase); }
 
-  // Use the same geometry for the mask, animation and debug snapshot.
+  // Share focus geometry between the animation and debug snapshot.
   private tutorialFocus() {
     const { tutorial, l, cell, state: s } = this;
     const { age, step } = tutorial;
     if (!step && (!tutorial.mechanicToast || age + 1e-9 >= MECHANIC_FLASH_SEC)) return;
-    if (step <= 1) {
-      const hint = step ? getLevel(s.level).tutorialHint : undefined;
+    if (step <= 2) {
+      const hint = tutorial.target;
       const block = s.blocks.find(b => b.id === (hint?.blockId ?? tutorial.mechanicBlockId));
       if (!block) return;
       const gate = s.gates.find(g => g.id === (hint?.gateId ?? tutorial.mechanicGateId));
@@ -1781,7 +1908,8 @@ export class CanvasRenderer {
       if (!step || !gate) return { kind: 'mechanic' as const, targetRect, radius, secondary, block, pos, hand: null };
       const from = blockCenter(block, pos, cell);
       const to = gatePosition(l, s, gate);
-      to.x = Math.max(to.x - cell, Math.min(to.x + cell, from.x));
+      const axis = gate.side === 'top' || gate.side === 'bottom' ? 'x' : 'y';
+      to[axis] = Math.max(to[axis] - cell, Math.min(to[axis] + cell, from[axis]));
       const cycle = age % 1.85;
       const tap = Math.min(1, cycle / 0.5);
       const t = Math.max(0, Math.min(1, (cycle - 0.35) / 1.12));
@@ -1789,24 +1917,17 @@ export class CanvasRenderer {
       const hand = this.drag ? null : point(
         from.x + (to.x - from.x) * slide - cell * 0.16 * Math.sin(Math.PI * slide),
         from.y + (to.y - from.y + cell * 0.14) * slide - cell * 0.11 * Math.cos(tap * tau) * (1 - slide));
-      return { kind: 'load' as const, targetRect, radius, secondary, gate, block, from, to, hand, tap, cycle };
+      return { kind: 'load' as const, targetRect, radius, secondary, gate, block, pos, from, to, hand, tap, cycle };
     }
 
     const height = l.stageH - l.stageFooter;
     const toy = centeredRect(l.hero, Math.min(l.stageW * 0.9, height * 0.94), height * 0.94);
     const radius = toy.w * 0.32;
-    if (step === 2) {
-      // Once the last berry fires, follow the impacts instead of ringing an empty socket.
-      const p = l.slots[tutorial.slot], r = cannonScale(l) * 44;
-      const cannon = s.cannons[tutorial.slot] && centeredRect(point(p.x, p.y - r * 0.1), 2 * r, r * 1.82);
-      return { kind: 'front' as const, targetRect: cannon || toy, radius: cannon ? r * 0.85 : radius,
-        secondary: cannon ? toy : undefined, hand: null };
-    }
     // The fingertip travels 60 units either way and the glove extends
     // another 50 to the right. Leave the exposed-color counters clear.
     const room = l.portrait ? (l.w / 2 - l.chip * 2.6) / 110 : 2.25;
-    const scale = Math.min(height / 250, l.stageW / 264, room);
-    const cy = l.hud + height * 0.775;
+    const scale = Math.min(height / 350, l.stageW / 330, room);
+    const cy = l.hud + height * 0.81;
     const u = Math.sin(age * 3.2);
     const hand = point(l.hero.x + u * 60 * scale, cy + scale * (9 - 14 * u * u));
     return { kind: 'rotate' as const, targetRect: toy, radius, scale, cy, hand };
@@ -1830,7 +1951,7 @@ export class CanvasRenderer {
     const focus = this.tutorialFocus();
     if (!focus) return;
     const { ctx, l, cell, state: s, pulsePhase } = this;
-    const { hero, stageRect: stage } = l;
+    const { hero } = l;
     const { targetRect: rect, radius } = focus;
     const { age } = this.tutorial;
     const wave = 0.5 - 0.5 * Math.cos(pulsePhase);
@@ -1841,20 +1962,17 @@ export class CanvasRenderer {
       return;
     }
     ctx.save();
-    dimOutside(ctx, l, rect, radius);
-    if (focus.secondary) dimOutside(ctx, l, focus.secondary, focus.kind === 'front' ? focus.secondary.w * 0.32 : cell * 0.2);
-    ctx.fillStyle = 'rgba(26, 13, 8, 0.56)';
-    ctx.fillRect(0, 0, l.w, l.h);
-    ctx.restore();
-    ctx.save();
     ctx.beginPath();
     ctx.rect(0, l.hud, l.w, l.h - l.hud);
     ctx.clip();
-    ring(rect, radius);
     ctx.shadowColor = '#FFAB09';
     ctx.shadowBlur = 6 + 13 * wave;
     if (focus.kind === 'load') {
-      const { gate, from, to, tap, hand, cycle } = focus;
+      const { gate, from, to, tap, hand, cycle, block, pos } = focus;
+      // Keep the entire playfield sunlit. Trace the zigzag itself so the
+      // glowing edge never picks out a neighbouring fruit.
+      if (block.cells.every(c => c.dr === 0)) ring(rect, radius);
+      else drawPolyominoPulseRing(ctx, pos.x, pos.y, block.cells, cell, pulsePhase);
       mouth(ctx, l, s, gate, 0.65 + wave * 1.5);
       if (hand) {
         guideArrow(ctx, point(from.x, from.y - cell * 0.18), to, cell, age * 1.8);
@@ -1866,34 +1984,26 @@ export class CanvasRenderer {
         ctx.globalAlpha = Math.min(1, (1.85 - cycle) * 4.5);
         pointer(ctx, hand.x, hand.y, Math.min(1.42, cell / 42) * (1 - 0.2 * Math.sin(tap * Math.PI)));
       }
-    } else if (focus.kind === 'front') {
-      const span = Math.min(stage.w, stage.h - l.stageFooter) * 0.285;
-      const bottom = stage.y + (stage.h - l.stageFooter) * 0.907;
-      ctx.beginPath();
-      ctx.moveTo(hero.x - span, bottom - span * 0.31);
-      ctx.quadraticCurveTo(hero.x, bottom + span * 0.3, hero.x + span, bottom - span * 0.31);
-      stroke(ctx, '#FFBC09', 5 + wave * 5);
-      stroke(ctx, '#FFFECA', 3);
-      for (const d of [-1, 1]) sparkle(ctx, hero.x + d * span, bottom - span * 0.31, 9 + wave * 5);
-      ctx.shadowBlur = 0;
-      box(ctx, hero.x - 30, bottom - 13, 60, 25, 13, '#FFEA74', '#BF6825', 2);
-      label(ctx, '±52°', hero.x, bottom, 14, ink);
     } else {
       const { cy, scale, hand } = focus;
-      swipeArc(ctx, hero.x, cy, scale, age);
+      swipeArc(ctx, hero.x, cy, scale * (0.94 + wave * 0.1), age);
       ctx.shadowBlur = 0;
-      pointer(ctx, hand.x, hand.y, scale * (0.96 + wave * 0.08));
+      pointer(ctx, hand.x, hand.y, scale * (0.88 + wave * 0.08));
+      if (l.portrait) {
+        const margin = l.sideTools ? l.nextRect.x : (l.w - l.toolD * 4) / 2;
+        const y = l.sideTools ? l.nextRect.y + l.nextRect.h / 2 : l.h - l.shelf / 2;
+        ctx.globalAlpha = 0.7 + wave * 0.25;
+        swipeArc(ctx, margin / 2, y, Math.min(0.5, margin / 180), age);
+      }
     }
     ctx.restore();
-    const rulesButton = this.buttons.find(b => b.id === 'ui:rules');
-    if (rulesButton) orb(ctx, rulesButton, this.pressed === rulesButton.id);
   }
 
   private drawTutorial() {
     const { tutorial, ctx, l, state: s } = this;
     const { age, step, mechanicToast, celebrate } = tutorial;
     if (!step && !mechanicToast && !celebrate) return;
-    const banner = bannerLayout(l, s);
+    const banner = bannerLayout(l, s, step === 3 || celebrate);
     if (mechanicToast || celebrate) {
       const text = mechanicToast ?? 'YOU GOT IT!';
       const w = celebrate ? 178 : Math.min(l.w - 20, 446);
@@ -1915,12 +2025,15 @@ export class CanvasRenderer {
     if (!skip) return;
     const [line1, line2] = [
       ['', ''],
-      ['1 CELL = 4 SHOTS · SAME COLOR STACKS!', 'TAP OR DRAG TO BLAST 12+ RAPID SHOTS!'],
-      ['RAPID BARRAGE! NEW BLOCKS FLOW IN!', 'SAME COLOR MERGES 32-60+ SUPER CANNON!'],
-      ['DRAG 3D TOY TO AIM HIDDEN COLORS!', 'SPIN 360° TO CLEAR EVERY SIDE!'],
+      [tutorial.target?.color === 'red' ? 'TAP RED, THEN BLUE!' : 'TAP THE GLOWING BLOCK!', '1 CELL = 4 SHOTS'],
+      ['TAP ' + (tutorial.target?.color.toUpperCase() ?? 'A FRUIT') + ' FOR', 'DUAL-CRITTER BARRAGE!'],
+      ['KEEP TAPPING!', l.portrait ? 'SWIPE TO AIM' : 'SWIPE TO AIM 360°'],
     ][step];
-    const { x, y, w, h } = banner;
-    const bx = x - w / 2;
+    // Keep the cherry and the firing lanes visible between the cue and SKIP.
+    const split = step === 3 && l.portrait;
+    const { x, y, h } = banner;
+    const bx = x - banner.w / 2;
+    const w = split ? Math.min(122, banner.w * 0.39) : banner.w;
     ctx.save();
     box(ctx, bx, y - h / 2 + 3, w, h, h / 2, '#9B542B');
     box(ctx, bx, y - h / 2, w, h, h / 2, gradient(ctx, y - h / 2, h, '#FFFDF3', '#FFE1A8'), '#C7803C', 2);
@@ -1931,10 +2044,10 @@ export class CanvasRenderer {
       box(ctx, bx + 5, y - badge / 2, 42, badge, badge / 2, '#FFE075', '#E59A33', 1.5);
       label(ctx, step + '/3', bx + 26, y, 13.5, ink);
     }
-    const left = bx + (compact ? 12 : 52), right = skip.x - 34;
+    const left = bx + (compact ? 10 : 52), right = split ? bx + w - 10 : skip.x - 34;
     const tx = (left + right) / 2;
-    label(ctx, line1, tx, y - 8, 13, ink, right - left);
-    label(ctx, line2, tx, y + 8, 12, inkSoft, right - left);
+    label(ctx, line1, tx, y - 8, split ? 11 : 13, ink, right - left);
+    label(ctx, line2, tx, y + 8, split ? 11 : 12, inkSoft, right - left);
     const sy = y + (this.pressed === skip.id ? 2 : 0);
     ctx.shadowColor = '#FFAB09';
     ctx.shadowBlur = 8 + 4 * Math.sin(this.pulsePhase);
@@ -2047,7 +2160,11 @@ export class CanvasRenderer {
       if (anim.elapsed >= SPAWN_SEC) this.spawns.delete(id);
     }
     const revealing = s.status === 'won' && this.winRevealTimer < REVEAL_SEC;
-    this.buttons = controls(l, s, this.selectedChapter, revealing, this.justCompletedAll, this.rulesOpen, !!this.tutorial.step);
+    this.buttons = controls(l, s, this.selectedChapter, revealing, this.justCompletedAll, this.rulesOpen, this.tutorial.step);
+    if (this.saveFeedback && this.time < this.saveFeedback.until) {
+      const save = this.buttons.find(b => b.id === 'ui:save_card');
+      if (save) save.label = this.saveFeedback.label;
+    }
     return { pours, spawns };
   }
 
@@ -2072,6 +2189,7 @@ export class CanvasRenderer {
     }
     const danger = this.drawScene();
     this.stage.draw(ctx, s, l.stageRect);
+    if (this.capturePending && s.remainingVoxels === s.totalVoxels) this.captureSculpture();
     ctx.beginPath();
     ctx.rect(0, l.hud, l.w, l.h - l.hud);
     ctx.clip();
@@ -2082,18 +2200,15 @@ export class CanvasRenderer {
     nextStrip(ctx, l.nextRect, s.spawnQueue);
     const waiting = this.time - this.waitStart < SLOT_WAIT_SEC;
     const coaching = !this.rulesOpen && !modal && !waiting;
-    const stageFocus = coaching && this.tutorial.step >= 2;
-    if (!stageFocus) colorChips(ctx, l, s, danger);
+    colorChips(ctx, l, s, danger);
     if (s.needsRotate && !this.tutorial.step && !waiting) this.drawTurnHint();
     const hudButtons = this.rulesOpen || this.selecting || s.status !== 'playing' ? controls(l, { ...s, status: 'playing' }, 0) : this.buttons;
     hudBar(ctx, l, s, hudButtons, this.pressed, muted, haptics);
     if (coaching) this.drawFocus();
-    // Counts and points straddle the toy's cutout on narrow screens.
-    if (stageFocus) colorChips(ctx, l, s, danger);
     this.drawScore();
     const description = this.rulesOpen ? drawRules(ctx, l, this.buttons, this.pressed)
       : this.selecting ? drawSelector(ctx, l, s, this.buttons, this.selectedChapter, this.records, this.pressed)
-      : modal ? modalCard(ctx, l, s, this.buttons, this.records, this.pressed, this.justCompletedAll)
+      : modal ? modalCard(ctx, l, s, this.buttons, this.records, this.pressed, this.justCompletedAll, this.sculptureThumb)
       : waiting ? this.drawSlotWait() : this.drawTutorial() ?? this.playLabel;
     if (this.canvas.ariaLabel !== description) this.canvas.ariaLabel = description;
   }

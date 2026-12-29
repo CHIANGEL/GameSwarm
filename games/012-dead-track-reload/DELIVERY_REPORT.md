@@ -1,96 +1,70 @@
-# Dead-Track Reload (`012-dead-track-reload`) — v3.0 Delivery Report
+# Dead-Track Reload (`012-dead-track-reload`) — v3.1 Dual-Certified Delivery Report
 
 - **Project**: `012-dead-track-reload` (**Dead-Track Reload** / 三道突围：卡通越野弹雨)
-- **Edition**: **v3.0** — Ultra-Simple 1-Finger Controls + Continuous Auto-Fire Bullet-Storm + Dark Spotlight Flashing Onboarding + 16-Voice Layered Impact Audio + 40-Level Golden Sawtooth Flow + Shared Cross-Platform Save SDK + High-CTR 16:9 Portal Cover
+- **Edition**: **v3.1** — Dual-Certified Release (**`PLAYTEST_CERTIFIED` 8.79/10** + **`OPEN_BETA_CERTIFIED` 8.78/10**)
 - **Branch**: `game/012-dead-track-reload`
-- **Build Artifact**: `assets/index-BiNFTQyk.js` (`SHA-256: 4670b376439c035ab50b0332006da0b54d106c3d533cea9c3a5db200f1a93bd9`)
-- **Certification Verdict**: **`PLAYTEST_CERTIFIED`** (Independent Blind Round 3 — **28/28 cells ≥ 8.5**, min **8.5**, mean **8.736**, **P0 = 0**, **P1 = 0**, **P2 = 1** non-blocking cosmetic `R3-01`)
+- **Shipped Bundle (Identical Across Both Certifications)**: `assets/index-BAQlgAHp.js` (`SHA-256: 560df22a44306c4267ce8ea84df20d66da15e928a79fd2df23f3a70ba83a1f09`)
 
 ---
 
-## 1. Global Iron Rule #11 Overhaul Summary (Addressing Direct Owner Playtest Critique)
+## 1. Dual-Certificate Release Summary (Global Iron Rule #12)
 
-1. **Ultra-Simple 1-Finger Control Path (Zero Combat Action Buttons)**
-   - Completely removed `#btn-fire`, `#btn-left`, `#btn-right`, and the bottom multi-button combat deck (`0` combat buttons in DOM).
-   - **One action only = steer lanes**: continuous single-finger drag (`30 px` threshold, fluid cross-two-lane sweep without lifting), direct lane-third taps, and optional desktop mouse drag + `A/D`/`←→` keyboard steering.
-   - Clean non-blocking bottom slide-rail indicator (`SLIDE TO STEER · AUTO-FIRE ON`) that gently fades once steering is learned; **0 mis-taps** verified across desktop & mobile.
-
-2. **Continuous High-RPM Auto-Fire Bullet-Storm + Shootable Flip/Evo Gates + Overdrive**
-   - Roof turret **auto-fires continuously** from `z = 0` to finish (**never stalls or runs dry**): base `8.5` rounds/sec (`LV.1 TWIN SMG`) escalating across `LV.2 TRIPLE SHOTGUN`, `LV.3 HYPER MINIGUN`, `LV.4 PLASMA GATLING` + `PWR ×1..×10` + **2× Golden Overdrive Fever (`3.5s`, up to `36` rounds/sec)**!
-   - Added **Shootable Blue Evo Gates** (`+1 → +4` + weapon tier evolution) and **Shootable Red→Blue Flip Gates** (`-2 → -1 → +1 BLUE!`), staggered zombie horde squads, explosive barrels, Prism Crystals (3-lane Z-lightning + instant 2× Overdrive), Armored Brutes, lane-hopping Stalkers, and 2/3-phase Chapter Bosses (`2.0–2.6s` continuous Boss bullet hail).
-   - Exact steering-only routes average **689.65 rounds/level** (Lv 1: **315–333 continuous rounds**, max simulation fire gap `0.1333 s`).
-
-3. **Dark Spotlight Cutout + High-Frequency Flashing Onboarding & Updated `?` Rules Modal**
-   - Lv 1 features 4 guided beats (`dodge`, `shoot_gate`, `overdrive`, `boss_melt`) with a **zero-seam dark spotlight veil + live projected circular cutout** (`< 0.001 px` camera error, `≥ 4.01 px` portrait left-edge clearance), **dual gold/cyan high-frequency pulsing rings**, **animated sliding hand + flowing dashed trail**, **3D pulsing neon-gold runway chevrons & bouncing beacon**, plus 1-tap `SKIP`.
-   - Non-blocking flashing cues on Lv 2 (`flip_gate`, `barrel_chain`) and first-encounter stages (Lv 10 Boss Weak Lane, Lv 11 Stalker, Lv 21 Heavy Brute).
-   - Top-bar `?` opens the updated **4-card vector illustrated Rules Modal** (`0.0` z/time freeze drift, ESC/focus intact, `REPLAY TUTORIAL` cleanly restarts Lv 1 spotlight onboarding).
-
-4. **16-Voice Anti-Clipping Layered Web Audio & Continuous Rhythmic Haptics**
-   - Upgraded `src/audio/synth.ts` to **16 reusable concurrent voice paths across 4 compressed submix buses** (`DynamicsCompressorNode` `-14 dB`, `6:1`, soft-limiter): rapid micro-varied gunfire + rising pentatonic `gate_charge` chimes + `gate_flip` fanfare + 24-step climbing `kill_zombie` combo cascade + staggered multi-stage explosions + Overdrive shimmer.
-   - Live AudioWorklet sampling verified **61–83 layered events per 2-second burst window**, sampled master peak **`0.577`** (`< 0.92`, **0 clipped samples**), and **0 mute/background leaks**.
-   - Upgraded `src/audio/haptics.ts`: **13,380/13,380** native `navigator.vibrate` calls matched telemetry, continuous rhythmic `[6]` fire micro-pulses + distinct event waveforms (`gate_flip`, `overdrive_start`, `weapon_evolve`, `boss_phase_shift`, `kill_boss`), minimum gap **`80 ms`**, **0 pairs ≤ 5 ms**, **0 background leaks**.
+| Gate | Verdict | Score | Hard Thresholds | Report |
+|---|---|---:|---|---|
+| **Internal QA (`docs/INTERNAL_PLAYTEST_PROTOCOL.md`)** | **`PLAYTEST_CERTIFIED`** | **8.789 / 10** (`28/28 ≥ 8.5`, min `8.5`) | `P0 = 0`, `P1 = 0`, `0` browser/HTTP errors, `25,362` frames `0` stalls / `0` slow pairs, `12/12` spotlight `≤ 33.4 ms`, `Δlayout = 0` | [qa_report/INTERNAL_PLAYTEST_REPORT.md](qa_report/INTERNAL_PLAYTEST_REPORT.md) · [cert_result.json](qa_report/cert_result.json) |
+| **Simulated Open Beta & Viral Marketing (`docs/SIMULATED_OPEN_BETA_PROTOCOL.md`)** | **`OPEN_BETA_CERTIFIED`** | **8.783 / 10** (`6/6 ≥ 8.5`, min `8.5`) | `P0 = 0`, `P1 = 0`, Desktop/Mobile `TTI = 370 / 348 ms`, **`timeToFirstDopamineHitMs = 4,233 / 4,347 ms`** (`≤ 10,000 ms`), `timeToOverdriveMs = 7,916 / 7,932 ms` | [qa_report/OPEN_BETA_REPORT.md](qa_report/OPEN_BETA_REPORT.md) · [open_beta_audit.json](qa_report/open_beta_audit.json) |
 
 ---
 
-## 2. 40-Level Golden Sawtooth Flow & Dual-Policy Solver Verification
+## 2. First-10-Second Hook & Viral Marketing Upgrades Landed in v3.1
 
-Command: `SOLVER_REPORT=- node scripts/solve_levels.mjs | cmp - qa_report/solver_report.json` → **exit 0 (byte-identical)** (`SHA-256: 4901886c0dd2e2ca54f490f22756bfff8b4cc5b1ab27f36901296271e980e2d6`).
-
-- **Exact Solvability**: **40/40** steering-only zero-damage 3-star clears, **0** deadlocks, **0** barricade walls, **0** runtime errors.
-- **Frame-Rate Independence**: **120/120** clears at `30/60/120 Hz` and **280/280** full state + event-identical replays across `20/30/60/90/120/144/165 Hz`; Endless verified **12 consecutive waves** across all 7 rates.
-- **Dual-Policy Separation (20,000 seeded trials, 250/policy/level — 4/4 bands PASS)**:
-
-| Level Band | Trials | `weakBot` Win Rate | `smartBot` Win Rate | Separation | Gate |
-|---|---:|---:|---:|---:|:---:|
-| `Lv 1–2` (`intro`) | 1,000 | `90.60%` | `100.00%` | `+9.40%` | PASS |
-| `Lv 3–10` (`Ch 1`) | 4,000 | `43.55%` | `99.95%` | `+56.40%` | PASS |
-| `Lv 11–30` (`Ch 2–3`) | 10,000 | `21.26%` | `89.72%` | `+68.46%` | PASS |
-| `Lv 31–40` (`Ch 4`) | 5,000 | `16.08%` | `75.76%` | `+59.68%` | PASS |
-
----
-
-## 3. Dual Builds, Shared Save SDK & Portal Cover Art
-
-| Check | Offline (`dist/`) | CrazyGames (`dist-crazygames/`) |
-|---|---:|---:|
-| Total Bundle Size (`index.html` + `index-BiNFTQyk.js`) | `758,047 B` (`758.0 KB`, gzip `211.5 KB`) | `758,122 B` (`758.1 KB`, gzip `211.5 KB`) |
-| `qa/check_bundle.py` | **PASSED (0 errors, 0 warnings)** | **PASSED (0 errors, 0 warnings)** |
-| `qa/test_persistence.mjs` (`shared/save-sdk`) | **PASS 6/6** | **PASS 6/6** |
-| Portal Cover Art (`cover.jpg`, outside `dist/`) | `1280×720` JPEG, `122.5 KB`, registered in `GAME_META.json` | — |
+1. **Sub-400 ms Instant First 3D Scene + Async CrazyGames SDK (`OB1-01` CLOSED)**:
+   - Decoupled live 3D title rendering (canyon, blue buggy, shootable gates, PLAY) from synchronous CrazyGames SDK download & cloud hydration via `<script async id="cg-sdk">` + pre-hydration preview render, while strictly gating `window.__GAME_DEBUG__` and gameplay start on SDK load + `await save.init()` (`test_persistence.mjs` 6/6 PASS on both targets!).
+   - Real-world cold first paint dropped from `1,530 ms` (v3.0) / `819–981 ms` (live CrazyGames SDK) down to **`332.6–409.4 ms`** across BOTH offline and live-SDK CrazyGames (5+5 desktop & portrait), showing the complete 3D truck, gates & PLAY by **`t=01s`**!
+   - Added **zero-friction title-road drag-to-start** (`>= 24 px` swipe immediately launches Lv 1 and steers into that lane!).
+2. **4-Second Daylight Barrel Explosion + Sub-8s 3-Lane Prism Overdrive (`OB1-02` CLOSED)**:
+   - Lifted the dark spotlight dimming veil (`blocking = false`, `slowMoFactor = 1.0`) the instant the player aligns into the highlighted lane, keeping pulsing rings & 3D runway glowing in bright desert sunlight.
+   - Added an explosive left-lane barrel + squad on the very first swipe (`BOOM ×8` at **`4,233 ms` desktop / `4,347 ms` mobile** — **`2,692 ms`** on direct road drag!), bright Shotgun evolution (`PWR ×5` at `~6.25 s`), and **25-kill 3-lane golden Z-lightning + 2× Overdrive at `7,916 / 7,932 ms`**!
+3. **Unbroken Pre-Boss Combo Continuity (`OB1-04` CLOSED)**:
+   - Added vanguard zombie packs ahead of Lv 1 & Lv 2 Bosses so skilled routes carry unbroken streaks straight through Boss shatter (`×74` / `×77` on Lv 1, `×63` / `×71` on Lv 2).
+4. **Branded Viral Flex Victory Card (`OB1-05` CLOSED)**:
+   - Upgraded victory overlay into a screenshot-ready branded challenge card: **`DEAD-TRACK RELOAD · LV.N`**, giant **`MAX COMBO ×N`**, **`S+ PERFECT` / `ZERO HITS`**, dynamic **`CAN YOU BEAT ×N?`** challenge ribbon, and instant 1-tap **`NEXT`** (`11 ms` to Lv 2), with zero overflow on `390×844` and `1280×720`.
+5. **High-CTR Faithful v3.1 16:9 Portal Cover (`OB1-03` CLOSED)**:
+   - Replaced outdated v2.0 ammo cover with a live-engine staged 1280×720 JPEG ([cover.jpg](cover.jpg), `166.4 KB`, outside `dist/`) featuring the blue buggy spraying auto-fire tracers, `LV.2 SHOTGUN +4` Blue Gate, `-2` Red Flip Gate, explosive barrel, surging zombies, 3-lane Prism Z-lightning, and **`SLIDE TO STEER ★ AUTO-FIRE BULLET STORM!`**.
+6. **Portrait Non-Boss Callout Clearance (`QA31-01` CLOSED)**:
+   - Shifted portrait non-boss stacked callouts cleanly below the mobile progress strip (`22.23–25.24 px` clearance on Lv 1/2/34, `0` overlap) while preserving desktop & portrait Boss bar clearance (`37 / 33.4 px`).
 
 ---
 
-## 4. Independent Blind 4-Persona Certification (`PLAYTEST_CERTIFIED`)
+## 3. Open Beta & Marketing Final Scorecard (`OPEN_BETA_CERTIFIED` · Mean `8.783 / 10`)
 
-Three independent blind Codex (`gpt-6.3-astra`, `--surface chat`) rounds audited both `dist/` and `dist-crazygames/` on Desktop `1280×720` and Mobile `390×844` (`hasTouch + isMobile`):
-
-- **Round 1** (`index-CJTSU9Hu.js`): `15/28`, min `7.6`, avg `8.43`, `P0=0, P1=1, P2=2` → `REJECTED_FOR_FIXES` (`V3-01` SwiftShader transition stalls, `V3-02` portrait left-edge ring clip, `V3-03` Lv 10 Boss bar covering `RICOCHET!`).
-- **Round 2** (`index-cEHQCMv4.js`): `25/28`, min `7.9`, avg `8.66`, `P0=0, P1=1, P2=1` → `REJECTED_FOR_FIXES` (`V3-02` & `V3-03` CLOSED; `z=15..75` spotlight `<= 33.4 ms`; `V3-01` narrowed to `z < 1` cold/replay entry; new `R2-04` Lv 21 boss coaching tip).
-- **Round 3** (`index-BiNFTQyk.js`): **`28/28 ≥ 8.5`**, **min `8.5`**, **mean `8.736`**, **`P0 = 0`, `P1 = 0`, `P2 = 1`** (cosmetic `R3-01`) → **`PLAYTEST_CERTIFIED`**.
-  - **Isolated SwiftShader Frame Pacing (`V3-01` CLOSED)**: 20 isolated runs (**25,291 rAF intervals**), **0 stalls ≥ 550 ms**, **0 consecutive slow chains > 50.5 ms** (including `z = 0–1` cold PLAY and `Rules → Replay Tutorial`), spotlight `z = 15–75` **≤ 33.4 ms**, **`Δ layout = 0`**.
-  - **All Previous Defects Closed**: `V3-01`, `V3-02` (`≥ 4.01 px` clearance, 0 seams), `V3-03` (`37 px` desktop / `28.73 px` mobile clearance), `R2-04` (4/4 Lv 21 tailored `HYPER MINIGUN (PWR ×6)` + LV.4 gate + Prism coaching), `R1-01` (12/12 background lockout, 0 leaks).
-  - **Zero Errors & Palette Hygiene**: `0` console errors, `0` page errors, `0` failed requests, `0` HTTP errors, `0` `#83FFE7` pixels across all 128 scanned PNGs.
-
-### Round 3 Final Scorecard (28/28 ≥ 8.5 · Mean 8.736)
-
-| Persona | Visual Fit | 3s Clarity | Controls | Animation / Juice | Audio | Haptics | Replay |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| New player | 8.8 | 8.9 | 9.1 | 8.9 | 8.7 | 8.6 | 8.7 |
-| Mobile commuter | 8.6 | 8.6 | 9.0 | 8.8 | 8.7 | 8.6 | 8.6 |
-| Audiovisual veteran | 8.5 | 8.6 | 8.9 | 9.1 | 8.8 | 8.7 | 8.6 |
-| Adversarial QA | 8.6 | 8.6 | 8.9 | 8.7 | 8.7 | 8.7 | 8.6 |
+| Dimension | Score | Verified Real-Time Evidence (`index-BAQlgAHp.js`) |
+|---|---:|---|
+| `first_3s_hook` | **8.6** | `TTI = 370 / 348 ms`, truck + gates + PLAY visible at `t=01s`, driving by `t=02s` |
+| `ten_second_dopamine` | **9.3** | Daylight `BOOM ×8` at `4,233 / 4,347 ms`, Shotgun at `~6.25 s`, 3-lane 2× Overdrive at `7,916 / 7,932 ms` |
+| `zero_friction_flow` | **8.9** | 0 combat buttons, 1-finger continuous drag + lane taps + 24 px title road drag, 0 mis-taps |
+| `one_more_try_pull` | **8.6** | Unbroken `×74` / `×63` combos through Boss shatter, `NEXT` in `11 ms`, Lv 2 Red→Blue flip escalation |
+| `ctr_promise_delivery` | **8.5** | Live-engine `cover.jpg` matches steering, auto-fire, barrel blast, gates & lightning in Lv 1 |
+| `viral_ua_clipability` | **8.8** | Branded `DEAD-TRACK RELOAD · LV.N` + `S+ PERFECT` + `CAN YOU BEAT ×74?` card & mute-readable 3-lane wipe clip |
 
 ---
 
-## 5. Retained QA Artifacts (`qa_report/` — 6 Representative PNGs Only)
+## 4. Zero-Regression Technical & Formal Fleet Gates
 
-- [qa_report/INTERNAL_PLAYTEST_REPORT.md](qa_report/INTERNAL_PLAYTEST_REPORT.md)
-- [qa_report/cert_result.json](qa_report/cert_result.json)
-- [qa_report/solver_report.json](qa_report/solver_report.json)
-- 6 retained representative screenshots:
-  - `qa_report/v3_desktop_lv1_spotlight.png`
-  - `qa_report/v3_desktop_overdrive_flip.png`
-  - `qa_report/v3_desktop_ch4_boss.png`
-  - `qa_report/v3_mobile_lv1_spotlight.png`
-  - `qa_report/v3_mobile_gameplay_storm.png`
-  - `qa_report/v3_mobile_rules_modal.png`
+- **Dual Builds (`index-BAQlgAHp.js`)**:
+  - `dist/`: `765.1 KB` (`gzip 213.6 KB`) → `check_bundle.py .` **PASSED (0 errors, 0 warnings)** · `test_persistence.mjs --dir dist` **PASS 6/6**
+  - `dist-crazygames/`: `765.2 KB` (`gzip 213.7 KB`) → `check_bundle.py . --platform crazygames` **PASSED (0 errors, 0 warnings)** · `test_persistence.mjs --dir dist-crazygames` **PASS 6/6**
+- **40-Level Golden Flow Solver (`qa_report/solver_report.json` — byte-identical)**:
+  - **40/40** steering-only zero-damage 3-star clears, **0** deadlocks/walls/errors, **280/280** replays across `20–165 Hz`, **84/84** Endless waves (12 waves × 7 Hz).
+  - **20,000 seeded trials — 4/4 bands PASS**: `Lv 1–2` `91.60% / 100%`, `Lv 3–10` `43.55% / 99.95%`, `Lv 11–30` `21.26% / 89.72%`, `Lv 31–40` `16.08% / 75.76%`.
+- **Audio, Haptics & Stability**:
+  - **16-voice polyphonic Web Audio**, master peak **`0.57683`** (`0` clipping), **0** mute/background leaks.
+  - **Native `navigator.vibrate`** 100% matched, min interval **`80 ms`**, `0` pairs `≤ 5 ms`, **`R1-01` 12/12** locked per config, **80/80** three-star sampled browser clears, Endless Wave 6, **`0` `#83FFE7`**, **`0`** console/page/request/HTTP errors.
+
+---
+
+## 5. Archived QA Evidence (`qa_report/` — Clean & Zero `.webm`/`.mp4`)
+
+- Internal QA (`PLAYTEST_CERTIFIED` 8.789): [INTERNAL_PLAYTEST_REPORT.md](qa_report/INTERNAL_PLAYTEST_REPORT.md) · [cert_result.json](qa_report/cert_result.json) · [solver_report.json](qa_report/solver_report.json)
+- Open Beta & Viral Marketing (`OPEN_BETA_CERTIFIED` 8.783): [OPEN_BETA_REPORT.md](qa_report/OPEN_BETA_REPORT.md) · [open_beta_audit.json](qa_report/open_beta_audit.json) · [open_beta_10s_desktop.jpg](qa_report/open_beta_10s_desktop.jpg) (`381 KB`) · [open_beta_10s_mobile.jpg](qa_report/open_beta_10s_mobile.jpg) (`384 KB`)
+- 6 Internal Representative PNGs: `v3_desktop_lv1_spotlight.png`, `v3_desktop_overdrive_flip.png`, `v3_desktop_ch4_boss.png`, `v3_mobile_lv1_spotlight.png`, `v3_mobile_gameplay_storm.png`, `v3_mobile_rules_modal.png`

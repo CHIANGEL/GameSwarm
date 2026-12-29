@@ -1,134 +1,145 @@
-# Dead-Track Reload · v3.0 · Round 3 independent playtest
+# Dead-Track Reload · v3.1 final internal playtest
+**PLAYTEST_CERTIFIED** · 28/28 at or above 8.5 · min 8.5 · mean 8.789 · P0 0 · P1 0 · P2 1
 
-**PLAYTEST_CERTIFIED** · 2026-12-29 · **28/28 ≥ 8.5** · minimum **8.5** · mean **8.736** · **P0 0 · P1 0 · P2 1**
+29 December 2026 · Independent Chromium playtest of both official packages. This verdict covers the WebGL SwiftShader profile recorded below. It does not certify Open Beta or physical device behavior.
 
-Both official targets ran the same 722,311-byte `index-BiNFTQyk.js` (SHA-256 `4670b376439c035ab50b0332006da0b54d106c3d533cea9c3a5db200f1a93bd9`). The original launch and replay hitch did not recur in 20 isolated runs. All four Lv21 losses named the actual evolved weapon, power and missed upgrade. Across the game pages there were **0 console errors, 0 page errors, 0 failed requests and 0 HTTP errors**.
+The cold title was visible in **332.6–409.4 ms** across 20 fresh boots. The final timing matrix cleared **12/12** spotlight windows after a shared-host retest. Portrait reward stacks cleared the progress strip by **at least 22.226 CSS px**. The initial timing outliers and one alternate-compositor risk are recorded below.
 
-[Machine-readable evidence](cert_result.json) includes per-run timings, input paths, screenshots by hash, pitch samples, haptic comparisons and the gate checks.
+## Four simulated players
 
-## Findings and disposition
+| Persona | Visual fit | 3s clarity | Controls | Impact | Audio | Haptics | Replay |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Newcomer | 8.8 | 9.1 | 9.0 | 9.0 | 8.7 | 8.6 | 8.8 |
+| One-thumb commuter | 8.6 | 8.8 | 9.2 | 8.9 | 8.7 | 8.8 | 8.8 |
+| Arcade veteran | 8.6 | 8.7 | 9.0 | 9.2 | 8.9 | 8.7 | 8.6 |
+| Destructive QA | 8.5 | 8.6 | 8.9 | 8.6 | 8.7 | 8.6 | 8.7 |
 
-| ID | Earlier failure and change under test | Round 3 evidence | Status |
-|---|---|---|---|
-| V3-01 · P1 | Round 1 coach hitches improved, but Round 2 still hitched entering play and replay. This build prepaints the dashboard, rules and moving guide before accepting input. | No stall ≥550 ms or adjacent pair >50.5 ms, including the first unit of travel. Layout stayed flat. See all 20 runs below. | Closed |
-| V3-02 · P2 | Portrait gate approach clipped the left ring. The clamp now allows for the cyan inset and peak expansion. | Both mobile runs at z=65–66 showed intact rings. Minimum measured left edge over the entire gate beat was 4.243 px. The full-expansion bound stayed ≥4.010 px. No seam. | Closed |
-| V3-03 · P2 | Lv10 reward text used to intersect the boss HUD. Callouts now sit beside or below the bar. | With prism 3, 2× Overdrive and the weak-lane bar live near z=316, desktop caption ink began at x=1010 vs bar right x=973. Portrait ink began at y=206 vs bar bottom y=177.27. Both targets matched. | Closed |
-| R2-04 · P2 | Generic gate advice after evolving twice. The coach now uses the actual loadout and gate lane. | Four matching rendered loss tips and four successful retries. See reproduction below. | Closed |
-| R1-01 · P1 | Background input could release a system pause. | 12/12 locked with zero play, audio or vibration drift. Foreground required explicit resume. | Closed |
-| R3-01 · P2 | On desktop Lv40 around z=190, firing left through the second prism can trigger three callouts together. | The left edge of RICOCHET! comes very close to the score or Overdrive pill. The word remains readable. Leave a little more horizontal space for this stack. [Captured frame](v3_desktop_overdrive_flip.png) | Open, cosmetic |
+- **Newcomer.** PLAY was the first target on every title. The opening auto-fire reward arrived at 0.30 s of game time. Seeing the dimming disappear after a correct swipe made holding the blue gate legible. The red gate demands a different decision in the very next run.
+- **Commuter.** A single thumb could reverse across the full road without lifting. The bottom coach leaves the car and the boss exposed. Four dense rule cards fit in portrait, though their secondary lines reward a deliberate pause.
+- **Veteran.** The barrel blast, rising kill tones and the bright prism volley form distinct beats. The move from red rock to dark cliffs helps targets stand out. At software resolution distant gate lettering and the compressed sky text soften first.
+- **Destructive QA.** Spam and pointer cancellation recovered cleanly. The failed minigun route gave a specific recovery plan and retry was fast. Scores account for the launch sensitivity, occasional long single frames and evidence limits of emulated vibration.
 
-## Four simulated player perspectives
+## Test setup and build integrity
 
-| Persona | Visual fit | 3 s clarity | Controls | Animation | Audio | Haptics | Replay |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| New player | 8.8 | 8.9 | 9.1 | 8.9 | 8.7 | 8.6 | 8.7 |
-| Mobile commuter | 8.6 | 8.6 | 9.0 | 8.8 | 8.7 | 8.6 | 8.6 |
-| Audiovisual veteran | 8.5 | 8.6 | 8.9 | 9.1 | 8.8 | 8.7 | 8.6 |
-| Adversarial QA | 8.6 | 8.6 | 8.9 | 8.7 | 8.7 | 8.7 | 8.6 |
+- **OD / OM** mean offline desktop / mobile. **CD / CM** mean CrazyGames desktop / mobile. Both used a localhost static server, Playwright Chromium **131.0.6778.33**, ANGLE Vulkan 1.3.0 SwiftShader Device (Subzero), DPR 1. Desktop was 1280×720. Portrait was 390×844 with both hasTouch and isMobile enabled. Chromium ran with `--use-angle=swiftshader-webgl --enable-unsafe-swiftshader`.
+- Both HTML entries loaded `index-BAQlgAHp.js` (726,912 bytes, SHA-256 `560df22a44306c4267ce8ea84df20d66da15e928a79fd2df23f3a70ba83a1f09`). The bridge still reports version 3.0. The bundle hash identifies the v3.1 build. The cover is a 1280×720 JPEG, 170,363 bytes.
+- Both bundle checks returned **0 errors / 0 warnings**. Both persistence suites passed **6/6** including isolation, malformed saves, restricted storage, delayed cloud read/write and disabled data fallback.
+- `SOLVER_REPORT=- node scripts/solve_levels.mjs | cmp - qa_report/solver_report.json` returned **0**. Steering alone cleared 40/40 with three stars and no collisions. All 280 replays agreed across 20/30/60/90/120/144/165 Hz. No deadlocks, 12 Endless waves, 4/4 policy bands and 20,000 trials. Weak vs planning win rates were 91.6% vs 100% for Lv1–2, 43.55% vs 99.95% for Lv3–10, 21.26% vs 89.72% for Lv11–30 and 16.08% vs 75.76% for Lv31–40.
 
-- **New player.** The title explicitly says auto-fire is on, and PLAY is the largest control. The lane arrows and moving hand made the first dodge clear even with a crowd in the spotlight. The four beats taught steering, holding, breaking a prism and melting a boss. Lv3 demanded earlier lane choices than the two warmups.
-- **Mobile commuter.** One thumb can cross two lanes and reverse without touching the top controls. All four cards fit without scrolling. Distant weapon placards are small at 390 px, and the top information stack takes substantial space. The road and the lower steering area stayed usable. Both mobile Lv21 retries cleared with a hit and one star, leaving a reason to improve.
-- **Audiovisual veteran.** The flash, flying casings, branching prism arcs and changing weak lane held up through Lv40. The close-packed Lv40 callouts earn the lowest visual score. The early combo pitch climbs clearly in the audio log. Very high combos settle into a narrower, high register. The control loop stays readable during bursts.
-- **Adversarial QA.** Spam, offscreen drags, touch cancellation, storage denial and early focus events left play recoverable. The revised Lv21 diagnosis offers a specific next attempt. The isolated Lv34 outlier below and a denser late-game HUD kept the scores conservative.
+## OB1-01 · Title and save order
 
-Scores are independent judgments of the observed H5 sessions. The mobile profile emulates touch in Chromium. Audio and haptic scores use real Web Audio output samples and the browser vibration API. Hardware vibration strength, loudspeaker quality and long-term retention remain unmeasured.
+Each cold case used a new browser and context with network cache disabled. The times below use the first composited CDP frame containing the canyon, buggy, gate, logo and PLAY relative to navigation time origin. All first frames were visually checked. The boot capture ran separately from timing. CrazyGames used the unmodified live SDK URL, 10/10 HTTP 200 with SDK present.
 
-## Test setup and preflight
+| Build | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | <600 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| OD | 391.1 | 409.4 | 356.4 | 347.9 | 350.7 | 5/5 |
+| OM | 374.2 | 377.9 | 342.8 | 336.3 | 339.5 | 5/5 |
+| CD | 351.1 | 363.7 | 364.1 | 369 | 345 | 5/5 |
+| CM | 336.7 | 342.8 | 332.6 | 361.3 | 376 | 5/5 |
 
-Playwright ran Chromium **131.0.6778.33**, ANGLE / Vulkan SwiftShader (Subzero), DPR 1. **offline** denotes `dist/`, **crazy** denotes `dist-crazygames/`, **D** is 1280×720 mouse and **M** is 390×844 with both isMobile and hasTouch. The live tests served the existing builds over loopback HTTP. The CrazyGames SDK script was fulfilled locally with empty JavaScript for gameplay. The official persistence suite separately exercised its SDK mocks. No live CrazyGames account was used.
+The async SDK tag allowed the title to draw before the SDK finished. One CM scene arrived at 336.7 ms with the SDK completing near 473 ms. A separate controlled SDK held initialization and supplied a Lv7 save. In **8/8** early PLAY or swipe tests the title stayed visible, no bridge or local write appeared before release, and the queued input entered Lv7 in the correct lane after hydration. A preference change wrote back to Lv7. The platform build also exercised a 1.7 s delayed script. These controlled cases are excluded from live cold timings.
 
-| Check | Offline | CrazyGames |
-|---|---:|---:|
-| check_bundle.py | 0 errors, 0 warnings | 0 errors, 0 warnings |
-| test_persistence.mjs | 6/6 | 6/6 |
-| HTML + JavaScript, bytes | 758,047 | 758,122 |
+**QA31-02 · P2, environment sensitivity.** With `--use-gl=angle --use-angle=swiftshader` forcing the full Chromium compositor, exploratory OD and CM scene captures took 1,681.7 and 1,682.3 ms, and a further OD probe took 1,713.8 ms. First contentful paint also exceeded 1 s. This configuration fails the 600 ms objective. Keep it as a separate stress profile. The 20-run cold gate uses SwiftShader for WebGL with the regular headless compositor. The sub-600 ms result applies only to that measured profile.
 
-The cover is 1280×720. `SOLVER_REPORT=- node scripts/solve_levels.mjs | cmp - qa_report/solver_report.json` exited 0 with pipefail. The [solver report](solver_report.json) records 40/40 collision-free three-star routes, zero deadlocks, 280 multi-rate replays including 30/60/120 Hz, 12 Endless waves and 20,000 policy runs. All four bands passed.
+## V3-01 · Frame pacing
 
-| Levels | Weak win rate | Smart win rate |
-|---|---:|---:|
-| Lv 1-2 | 90.60% | 100.00% |
-| Lv 3-10 | 43.55% | 99.95% |
-| Lv 11-30 | 21.26% | 89.72% |
-| Lv 31-40 | 16.08% | 75.76% |
+Each timed run opened one fresh browser with one page, no tracing, captures, analyser or synthetic clock. PLAY and the Lv3 help → tutorial path used real clicks/taps. Level setup and repeatable steering used the debug bridge. The measurements use consecutive rAF timestamps through the run, including entry. CDP LayoutCount was sampled after the driving screen settled through the final live-driving sample, before the result panel. The dedicated window ends at z ≥ 86. Columns use milliseconds. “Slow” counts individual frames above 50.5 ms.
 
-## V3-01 launch and live frame pacing
+| ID | Case | Frames | p50 / p95 | Max | z≤1 max | Slow | z15–75 n / max | Δ layout | Shots |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OD | play | 1120 | 16.7 / 16.8 | 83.3 | 83.3 | 1 | 357 / 16.8 | 0 | 348 |
+| OD | 34 | 1740 | 16.7 / 16.7 | 66.7 | 66.7 | 1 | — | 0 | 834 |
+| OD | 40 | 1864 | 16.7 / 16.8 | 83.3 | 83.3 | 1 | — | 0 | 888 |
+| OD | replay | 1120 | 16.7 / 16.8 | 33.3 | 33.3 | 0 | 356 / 33.3 | 0 | 348 |
+| OD | window | 512 | 16.7 / 16.8 | 83.3 | 83.3 | 1 | 356 / 33.3 | 0 | 129 |
+| OM | play | 1121 | 16.7 / 16.7 | 33.4 | 33.4 | 0 | 357 / 16.8 | 0 | 348 |
+| OM | 34 | 1738 | 16.7 / 16.7 | 66.7 | 66.7 | 1 | — | 0 | 834 |
+| OM | 40 | 1861 | 16.7 / 16.7 | 66.7 | 66.7 | 1 | — | 0 | 888 |
+| OM | replay | 1122 | 16.7 / 16.7 | 33.4 | 33.4 | 0 | 357 / 16.8 | 0 | 348 |
+| OM | window | 512 | 16.7 / 16.8 | 50.1 | 50.1 | 0 | 357 / 16.8 | 0 | 129 |
+| CD | play | 1121 | 16.7 / 16.8 | 83.4 | 83.4 | 1 | 357 / 16.8 | 0 | 348 |
+| CD | 34 | 1739 | 16.7 / 16.8 | 66.7 | 66.7 | 1 | — | 0 | 834 |
+| CD | 40 | 1864 | 16.7 / 16.7 | 50 | 49.9 | 0 | — | 0 | 888 |
+| CD | replay | 1063 | 16.7 / 33.3 | 50 | 50 | 0 | 309 / 33.4 | 0 | 348 |
+| CD | window | 512 | 16.7 / 16.8 | 66.6 | 66.6 | 1 | 357 / 16.8 | 0 | 129 |
+| CM | play | 1121 | 16.7 / 16.7 | 50 | 50 | 0 | 357 / 16.8 | 0 | 348 |
+| CM | 34 | 1737 | 16.7 / 16.8 | 50 | 50 | 0 | — | 0 | 834 |
+| CM | 40 | 1866 | 16.7 / 16.7 | 66.7 | 66.7 | 1 | — | 0 | 888 |
+| CM | replay | 1122 | 16.7 / 16.7 | 33.4 | 33.4 | 0 | 357 / 16.8 | 0 | 348 |
+| CM | window | 507 | 16.7 / 16.8 | 83.3 | 83.3 | 1 | 357 / 16.8 | 0 | 129 |
 
-Each row comes from a new Chromium process, a fresh profile and one page. The runs were serial. No screenshots, tracing, analyser or extra browser workload from this audit ran during timing. Playwright used real PLAY or Replay Tutorial input. Direct level selection used the debug bridge, followed by trusted mouse clicks or taps. For Replay I loaded Lv3, drove beyond z=5, opened the rules, then pressed Replay Tutorial. The independent z86 run started from cold PLAY and ended at the first z ≥ 86 sample.
+Across **25,362 frames** there were **0 stalls ≥550 ms**, **0 adjacent pairs >50.5 ms** and **0 driving layouts**. All **4,234** spotlight frames met 33.4 ms. Full guided PLAY and replay each fired 348 shots. The largest observed Lv1 shot-counter interval was 0.150 s. Level 34 and 40 produced 834 and 888 shots.
 
-The observer ran before activation. The first interval spans the prior rAF to the first active rAF, including zero-distance frames. Entry and spotlight columns show sample count / maximum interval in ms at z=0–1 and z=15–75. The latter applies to the Lv1 coach. Stalls count intervals ≥550 ms. Chains count adjacent pairs both >50.5 ms. Layout deltas use CDP Performance.LayoutCount, beginning on the second live rAF and sampled again near z=1, z=75 and 98.5% progress or z=85. Result panels are excluded.
+**Retest history.** The first sweep had 25,040 frames and 0 stalls, pairs or layout changes. It passed **10/12** windows. OD dedicated had four exceptions and OM PLAY three, peaking at 50 ms. Multiple other Chromium processes and CPU pressure were observed on the shared host. I repeated all 12 cases identified as exposed to concurrent workloads, including ten passing cases, once each. The final table uses these 12 repeats and eight unaffected original rows. OD dedicated and OM PLAY then peaked at 33.3 and 16.8 ms in the window. No exclusive host was available. These results do not establish a cause for the first outliers. The JSON retains the original rows and both summaries.
 
-| Build | Route | Frames | Entry | Spotlight | p50 / p95 / max ms | Stalls / chains | Δ layout | Shots |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| offline-D | z86 | 513 | 14 / 33.4 | 330 / 16.8 | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 104 (partial) |
-| offline-D | cold | 1100 | 14 / 33.4 | 329 / 33.4 | 16.7 / 16.7 / 33.4 | 0 / 0 | 0 | 332 |
-| offline-D | replay | 1101 | 15 / 16.7 | 329 / 33.4 | 16.7 / 16.7 / 33.4 | 0 / 0 | 0 | 332 |
-| offline-D | 34 | 1738 | 2 / 33.3 | — | 16.7 / 16.8 / 33.3 | 0 / 0 | 0 | 834 |
-| offline-D | 40 | 1866 | 4 / 16.7 | — | 16.7 / 16.7 / 33.3 | 0 / 0 | 0 | 888 |
-| offline-M | z86 | 516 | 15 / 16.8 | 331 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 104 (partial) |
-| offline-M | cold | 1103 | 15 / 16.8 | 330 / 33.3 | 16.7 / 16.7 / 33.3 | 0 / 0 | 0 | 333 |
-| offline-M | replay | 1104 | 15 / 16.8 | 331 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 333 |
-| offline-M | 34 | 1739 | 4 / 16.7 | — | 16.7 / 16.7 / 16.8 | 0 / 0 | 0 | 832 |
-| offline-M | 40 | 1866 | 3 / 33.2 | — | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 888 |
-| crazy-D | z86 | 510 | 13 / 33.3 | 330 / 16.8 | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 104 (partial) |
-| crazy-D | cold | 1101 | 14 / 33.3 | 330 / 16.8 | 16.7 / 16.8 / 33.3 | 0 / 0 | 0 | 332 |
-| crazy-D | replay | 1102 | 15 / 16.8 | 330 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 332 |
-| crazy-D | 34 | 1736 | 3 / 33.3 | — | 16.7 / 16.8 / 66.6 | 0 / 0 | 0 | 834 |
-| crazy-D | 40 | 1866 | 3 / 33.3 | — | 16.7 / 16.7 / 33.4 | 0 / 0 | 0 | 888 |
-| crazy-M | z86 | 516 | 16 / 16.7 | 331 / 16.8 | 16.7 / 16.8 / 16.8 | 0 / 0 | 0 | 103 (partial) |
-| crazy-M | cold | 1104 | 16 / 16.7 | 331 / 16.8 | 16.7 / 16.7 / 16.8 | 0 / 0 | 0 | 333 |
-| crazy-M | replay | 1104 | 15 / 16.7 | 331 / 16.8 | 16.7 / 16.7 / 16.8 | 0 / 0 | 0 | 333 |
-| crazy-M | 34 | 1738 | 4 / 16.7 | — | 16.7 / 16.8 / 33.4 | 0 / 0 | 0 | 832 |
-| crazy-M | 40 | 1868 | 4 / 16.7 | — | 16.7 / 16.8 / 33.3 | 0 / 0 | 0 | 888 |
+## Regression ledger
 
-Across 25,291 live intervals, 177 were in the first unit of the Lv1 launches and 3963 were in their spotlight windows. The longest spotlight interval was 33.4 ms. The highest wall-clock callback gap was 69.5 ms with 0 consecutive pairs. crazy-D Lv34 recorded 66.6 ms at z=323.624.
+| Gate | Risk and retest | Result |
+| --- | --- | --- |
+| OB1-01 | Blocking SDK startup → title first, queued actions after save hydration | Closed on WebGL SwiftShader, 20/20 plus 8/8 delayed |
+| V3-01 | Entry and prism hitches → single-page cold, full, replay and late-game timing | Closed on retest, 12/12 windows |
+| QA31-01 | Portrait reward stack touched progress → check live two-row and deliberate three-row stacks | Closed, 0 overlaps in 1,210 projected quads |
+| V3-02 | Left-edge ring clipping → check full cyan pulse expansion and four matching veil edges | Closed, ≥4.010 px theoretical inset, 0 seam mismatches |
+| V3-03 | Lv10 boss bar covered rewards → stack with boss and weak-lane coach active | Closed, ≥37 px horizontal on desktop and ≥32.959 px vertical in portrait |
+| R3-01 | Lv40 left HUD crowding → inspect high callouts during gate flip and prism | Closed, min x = 544 in both desktop runs, 288 high quads each |
+| R2-04 | Generic gate advice after evolving → force Lv21 boss_ram at Hyper Minigun, PWR ×6 | Closed, all four identify the missed right LV.4 gate and prism 2× Overdrive |
+| R1-01 | Resume commands released system pause → launch 12 background challenges per configuration | Closed, 48/48 with zero state, audio or haptic leaks |
 
-The eight complete guided runs fired 332–333 rounds, with first reward at 0.2833 s of simulation. The largest measured interval between shot-count advances was 0.1333 s. No active rAF reported auto-fire disabled. These are route-specific counts. Steering early or skipping the time-slowing coach changes the total. The solver's separate uncoached Lv1 route logged 315 shots and its instant-response tutorial logged 317.
+### QA31-01 · Portrait clearance
 
-## Controls, coaching and independent playthroughs
+The measurements project the complete WebGL overlay quads against the DOM progress pill. Its bottom was 126.25 CSS px. Each row below gives the smallest separation across all stacks and the minimum for three simultaneous notices. Full-plane measurement includes transparent texture padding. Lv1 and Lv2 required extra lane changes to trigger NICE DODGE! alongside the prism rewards.
 
-The separate instrumented sessions ran configurations in parallel. Real pointer and touch input steered the vehicle. The debug bridge selected nonadjacent tracks and exposed state. Guided Lv1 used drags in response to coach prompts. Later levels used lane taps timed from solver routes. I moved the Lv12 center input from tick 200 to 196 and deliberately shortened the Lv21 route for the loss test. Browser clears measure executable routes and input response. The solver separately measures decision quality.
+| ID | Level | Quads | All stacks (px) | Three rows (px) | Overlap |
+| --- | --- | --- | --- | --- | --- |
+| OM | 1 | 153 | 23.124 | 23.124 | 0 |
+| OM | 2 | 136 | 22.226 | 23.043 | 0 |
+| OM | 34 | 296 | 22.445 | 22.445 | 0 |
+| CM | 1 | 171 | 23.121 | 23.121 | 0 |
+| CM | 2 | 158 | 22.226 | 23.039 | 0 |
+| CM | 34 | 296 | 22.445 | 22.445 | 0 |
 
-Each configuration cleared **1–6, 10, 11, 21, 30, 34, 39 and 40** and reached **Endless Wave 4** from the Lv40 result. Both offline sizes also cleared 12 and 18. CrazyGames desktop cleared 15–17 and mobile cleared 19–20. The main run used PLAY and NEXT through Lv6. No combat buttons, fire commands, forced state edits or clock shortcuts were used. Both desktop profiles also passed D, Right, A and Left. Lane-third taps landed 0→1→2→1→0. Continuous forward and reverse drags traversed the same lane sequence. There were zero reported mis-taps and zero wrong landing lanes.
+### Steering, onboarding and clears
 
-**R2-04 reproduction.** Enter Lv21. At 20 Hz ticks 48, 80, 88, 128, 176, 224 and 240 steer left, right, left, center, right, left and center, then stay centered. This misses the right LV.4 gate at z=285. The boss ram occurred after 551 shots with T3, power 6, one prism and 88 boss HP left. On all four pages the visible fail panel and debug state agreed.
+- **No combat buttons.** A 23 px horizontal title drag stayed on title. At 24 px it entered Lv1 and steered, then reversed through center without lifting. Lane-third inputs gave 0→1→2→0. One continuous drag from the left gave 1→2→1→0. A/D and right/left arrows gave 0→1→2→1. The campaign registered 269 lane taps and two swipes per configuration with zero mis-taps.
+- **Four beats.** Dodge, hold for the blue gate, prism and boss were all illuminated. Gold and cyan opacity cycled from about 0.16 to 1. The pointing hand moved 204.8 px on desktop and 117 px on mobile. The dashed trail had 54–64 distinct transforms during dodge. Correct alignment removed blocking and the veil while retaining the ring and runway. The worst left-lane approach now occurs near z=47.3. At z=65.28 the prompt already targeted the right prism. No clipped ring pixels were visible at x=0. SKIP and post-clear help → replay worked on every target.
+- **First encounters.** Both Lv2 cues, the Lv10 weak lane, Lv11 stalker and Lv21 brute pulsed without blocking. In real-time runs the left barrel killed eight at 3.38–3.40 s. The bright LV.2 Shotgun appeared at 5.32–5.33 s, then the prism triggered Overdrive around 7.23–7.35 s. Lv1 and Lv2 fired 344 and 355 shots respectively. Combo held from 71 to 72 and 62 to 63 through boss shatter with no drops. Timed steering used a different reaction delay.
+- **80/80 three-star clears.** All four configurations cleared Lv1–6, 10–12, 15–21, 30, 34, 39 and 40. This includes 52/52 required samples. Lv1 and Lv2 used regular time and native mouse or single touch. Later levels used debug selection, actual pointer or touch input and solver routes at controlled 50 ms rAF steps in the shipped browser simulation. The timing matrix used real time throughout. Two interrupted CrazyGames sessions were replaced with complete fresh runs.
+- **Results.** The Lv1 card showed DEAD-TRACK RELOAD · LV.1, S+ PERFECT, MAX COMBO ×72, ZERO HITS and CAN YOU BEAT ×72?. One NEXT tap opened Lv2. A two-star run displayed A RANK ×42. The final card opened Endless. All four reached Wave 6 and showed the actual loss card. Wave completion continues directly, so a WAVE 3 win card and S RANK with one hit were checked separately by calling the shipped HUD result method with display fixtures. Neither is claimed as a natural win. The four configurations × eight card checks showed no outside glyphs, clipping or horizontal/vertical scroll overflow.
 
-> Boss armor held at HYPER MINIGUN (PWR ×6)! Pump the right LV.4 gate for PWR and shatter prisms for 2× Overdrive!
+## Audio and native vibration
 
-On RETRY, take the right gate, shatter three prisms and finish with T4 PLASMA GATLING. Latency runs from issuing the real click or tap to observing playing on the next rAF. The last two columns cover the main instrumented session for each configuration.
+A parallel 4,096-sample analyser monitored the master at 44.1 kHz. The mixer exposed 16 distinct voice gains and reached 16 overlapping scheduled clips in each real-time introduction. The master gain was 0.68, the largest audible event gain 0.57 and the highest sampled absolute output 0.57683. Zero sampled values reached 0.92. Burst columns count audible events in 2 s windows centered on the named event. The vibration columns cover each full campaign session, including its real-time introduction.
 
-| Profile | Retry ms | T4 power / prisms | Lv21 stars | Wave | Gate ring left min px | Rich 2 s events | Native pulses |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| offline-D | 25.797 | 10 / 3 | 3 | 4 | 255.646 | 78 | 2801 |
-| offline-M | 58.433 | 10 / 3 | 1 | 4 | 4.791 | 84 | 2820 |
-| crazy-D | 21.646 | 9 / 3 | 3 | 4 | 241.268 | 80 | 2794 |
-| crazy-M | 60.642 | 10 / 3 | 1 | 4 | 4.243 | 84 | 2834 |
+| ID | Peak voices | Flip | Overdrive | Boss kill | Bus peak | Native pulses | Min ms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OD | 16 | 22 | 74 | 55 | 0.57683 | 631 | 80.0 |
+| OM | 16 | 22 | 75 | 51 | 0.57683 | 644 | 80.1 |
+| CD | 16 | 22 | 78 | 54 | 0.57683 | 596 | 80.0 |
+| CM | 16 | 22 | 77 | 55 | 0.57683 | 601 | 80.0 |
 
-**Coach and rules.** Across all four Lv1 beats the dark mask was rgba(8,12,22,0.56), with gold and cyan rings changing opacity and scale. In the offline mobile first beat the hand moved 117 px horizontally and the dashed strip shifted about 20 px. The hold gesture pressed in place. Captures about 200 ms apart showed the moving hand, lane chevrons, flashes, debris and the expanding Overdrive ring. During the portrait gate approach the four veil rectangles met the cutout with 0 px edge discrepancy. Neither edge capture had bright cyan or gold in the first four columns. Full-expansion clearance used the measured center and radius with the cyan inset and maximum 1.15 scale.
+The Lv2 flip combined 17 shots, four gate notes and a flip. On OM the gate rose 642→781→865→1,008 Hz and the first six combo tones rose from 135 to 267 Hz. The OM prism burst included 35 gun sounds and 27 kill pops. Impact flashes, recoil, lightning, debris, lane rings and gate text changed across consecutive captures.
 
-One tap skipped the guide. The four illustrated cards fit both viewports with zero scroll overflow. Opening the rules moved focus to Close and froze z, time, HP and shots. Escape returned focus to the question mark. Resume restored play, and Replay Tutorial restored the first dodge from Lv3. The red gate, barrel chain, weak lane, Stalker and Brute cues all flashed while the car advanced. No first-encounter cue blocked steering.
+All **2,472 campaign pulses** matched the game log in order and waveform. No call was refused and no pair was ≤5 ms or below 65 ms. Recoil used [6], flip [14,18,26], evolution [18,20,32], Overdrive [14,16,24,16,30], victory [25,45,55] and failure [40,30,40]. User mute plus haptics off and a separate blur both suspended the context, zeroed the master and prevented new sources and pulses. Foreground audio resumed. This measures Chromium API calls and digital samples. Physical vibration strength and speaker quality remain device-dependent.
 
-**Background and storage.** Each profile received blur, hidden followed by early focus, and pagehide followed by early focus. While backgrounded I sent Space, Enter, Escape, D, a Resume click or tap and lane input. All twelve cases had zero change in distance, clock, HP, lane, shots, sound starts and positive vibrations. Sound suspended and the master disconnected. Foregrounding alone kept play paused. Sound-off generated zero audible starts, and haptics-off generated zero vibration calls. Play recovered after each toggle. Injecting a localStorage SecurityError on reload selected memory storage and allowed PLAY in all four profiles.
+## Destructive testing and evidence limits
 
-## Fire, feedback and stability
+| ID | Lockouts / 12 | Retry ms | Mis-taps | Storage denied | DOM elements | Listeners |
+| --- | --- | --- | --- | --- | --- | --- |
+| OD | 12 | 25.9 | 0 | memory | 1830 | 59 |
+| OM | 12 | 28.7 | 0 | memory | 1830 | 59 |
+| CD | 12 | 25.5 | 0 | memory | 1834 | 59 |
+| CM | 12 | 23.7 | 0 | memory | 1834 | 59 |
 
-**Continuous fire.** Lv1 began at 8.5 rounds/s and reached 35.88 rounds/s. The separate drag runs fired 342–344 rounds each, with a maximum observed gap of 0.150 simulation seconds including capture overhead. Lv40 produced 888 shots and three boss phases in all four instrumented clears. The gold prism barrage gave way to cyan Gatling tracers and a moving weak lane. The paired shots showed hit flashes, lateral camera movement, casing ejection and debris. The camera shake amplitude was not separately calibrated.
+At Lv3 around z=24 the test dispatched blur, hidden, pagehide and early focus while hidden. Each received Space after one second, key repeats with other shortcuts, and RESUME plus road and bridge input. Distance, elapsed time, HP, lane, score, shots and event ID stayed fixed. Returning to visibility left pause latched until explicit resume. The four illustrated rules cards fit both viewports, kept Tab focus inside, froze all seven values, restored focus on Escape and preserved a pre-existing pause. Retry measures pointerdown to the second rAF after a deliberate Lv34 crash. Out-of-bounds drags, touch cancellation, spam and denied localStorage recovered.
 
-**Web Audio.** The first gesture unlocked a running context on each page. A parallel analyser on the master sampled 16,384 values every 100 ms. I observed native buffer source connections and starts, and drained the rolling log every 550 ms. Across the instrumented passes there were 44,029 source starts and 18,060 analyser reads. All four main sessions used **16 distinct voice gains** and reached 16 concurrent voices. The maximum logged event gain was **0.57**. The observed absolute master peak was **0.576833**, below 0.92, with no sampled clipping.
+After 36 resets per configuration, DOM nodes, listeners and tracked GL objects were stable. Extended runs covered 168 resets on OD and CM plus 600 on OD. One texture appeared during initial warm-up, then counts stayed flat. In the 600-reset run, post-GC heap grew from 6.18 to 6.83 MB. Heap snapshots at resets 180 and 600 attributed 275,940 bytes of growth to compiled code. No retained DOM or WebGL resource growth was observed. This bounded test cannot rule out every long-duration leak.
 
-- In each Lv3 two-second burst, 75 events included 33 automatic shots, three gate charges, a flip, 21 kills, ricochet and Overdrive. In offline portrait, charge notes rose 771 → 866 → 1,035 Hz and combo 10–13 kills rose 451 → 536 → 602 → 669 Hz.
-- In Endless the selected two-second windows held 78–84 events, including 32–35 automatic shots, five gate charges, one flip, 16 zombie kills, two barrel explosions and two Overdrive starts. The densest two seconds of any type held 95 events. Full counts, frequencies and timestamps are in the JSON.
+Across 76 completed instrumented browser sessions there were **0 console errors, 0 page errors, 0 failed requests and 0 HTTP errors**. All 221 responses were 200. Scanned 238 raw screenshots (148,248,000 pixels), with **0 exact #83FFE7**. Six unchanged browser captures are retained. The JSON contains individual timing rows, superseded samples, pitch sequences, card bounds, projected clearances, resource counts and screenshot hashes.
 
-**Haptics.** The observer passed each call through to the native API. 13,380 positive calls matched 13,380 log entries in order and waveform, with zero mismatches and zero rejected calls. Minimum inter-call gap was **80.0 ms**. No pair was ≤5 ms or below 65 ms. Twelve event classes included recoil [6], flip [14,18,26], evolution [18,20,32], Overdrive [14,16,24,16,30], boss explosion [30,20,45], win [25,45,55] and failure [40,30,40]. Durations are in ms.
-
-**Resource checks.** Separate desktop offline and portrait CrazyGames loops covered 24 level and rules switches with real Escape input, then 180 rendered cycles using the debug bridge. One supplemental portrait stress run received SIGTERM and was rerun to completion. The completed cycles held one document, 59 listeners, five canvases and stable DOM counts per page. No lost WebGL context was observed. Post-GC heap usage rose modestly. Further portrait tests ran 720 offline switches and 960 CrazyGames switches in batches. Between 240 and 960 switches on CrazyGames, used heap rose 6,424,696 → 6,656,452 bytes. The code category grew by 216,852 bytes, while object count held at 24,445, closures at 6,210 and DOM nodes at 5,425. The sample shows no accumulating game objects. It cannot exclude every long-session leak.
-
-## Captures
-
-The pixel scan found **0 exact #83FFE7 pixels in 128 full-resolution captures**. The six retained images match the frame hashes in [cert_result.json](cert_result.json). The transient comparison frames were held in memory. A capture's recorded z is the request position and the compositor can finish on a later frame.
+## Selected captures
 
 | Desktop | Portrait |
-|---|---|
-| ![First dodge, mouse](v3_desktop_lv1_spotlight.png) | ![First dodge, touch](v3_mobile_lv1_spotlight.png) |
-| ![Lv40 three simultaneous rewards](v3_desktop_overdrive_flip.png) | ![Lv40 prism and Gatling](v3_mobile_gameplay_storm.png) |
-| ![Lv40 third boss phase](v3_desktop_ch4_boss.png) | ![CrazyGames four-card rule book](v3_mobile_rules_modal.png) |
+| --- | --- |
+| ![Offline first steering cue](v3_desktop_lv1_spotlight.png) | ![Offline portrait first steering cue](v3_mobile_lv1_spotlight.png) |
+| ![Offline Lv40 flip during Overdrive](v3_desktop_overdrive_flip.png) | ![CrazyGames Lv34 three stacked rewards above prism storm](v3_mobile_gameplay_storm.png) |
+| ![CrazyGames chapter four phase three](v3_desktop_ch4_boss.png) | ![CrazyGames four illustrated rules cards](v3_mobile_rules_modal.png) |

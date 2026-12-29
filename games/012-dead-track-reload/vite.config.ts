@@ -27,6 +27,17 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     stripThreeXhtmlNamespace(),
     savePlatformPlugin(mode === 'crazygames' ? 'crazygames' : 'offline'),
+    {
+      name: 'async-crazygames-sdk',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler: html => html.replace(
+          '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"',
+          '<script id="cg-sdk" async src="https://sdk.crazygames.com/crazygames-sdk-v3.js"',
+        ),
+      },
+    },
   ],
   server: { fs: { allow: ['.', '../../shared/save-sdk'] } },
   build: {
