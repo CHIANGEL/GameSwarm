@@ -98,6 +98,9 @@ try {
   assert.equal(live.haptics, false)
   assert.equal(live.perfect, 0)
   assert.equal(live.counters, 0)
+  assert.equal(live.campCombo, 0)
+  assert.equal(live.missedCounters, 0)
+  assert.equal(data.campRecords, '0'.repeat(200))
   await page.reload()
   assert.deepEqual((await read()).data, data)
 
@@ -107,6 +110,7 @@ try {
   assert.equal(unmuted.live.haptics, true)
   assert.equal(unmuted.live.wave, state.wave)
   await page.evaluate(() => window.__GAME_DEBUG__.save.patch({
+    campCombo: 12, missedCounters: 2, campRecords: '02810'.padEnd(200, '0'),
     coins: 81, perfect: 2, counters: 1, stars: '32'.padEnd(40, '0'),
   }))
   const updated = await read()
@@ -119,10 +123,16 @@ try {
   assert.deepEqual(resumed.live.items, state.items)
   assert.deepEqual(resumed.live.dice, state.dice)
   assert.equal(resumed.live.wave, state.wave)
+  assert.equal(resumed.live.campCombo, 12)
+  assert.equal(resumed.live.missedCounters, 2)
+  assert.equal(resumed.data.campRecords.slice(0, 5), '02810')
 
   await page.evaluate(() => window.__GAME_DEBUG__.save.jumpToLevel(47))
   const endless = await read()
   assert.equal(endless.live.level, 47)
+  assert.equal(endless.live.campCombo, 0)
+  assert.equal(endless.live.missedCounters, 0)
+  assert.equal(endless.data.campRecords, resumed.data.campRecords)
   assert.equal(endless.live.wave, 1)
   assert.equal(endless.data.highestUnlockedLevel, 47)
   assert.equal(endless.data.stars, '32'.padEnd(40, '0'))
@@ -134,6 +144,7 @@ try {
   assert.equal(reset.data.highestUnlockedLevel, 1)
   assert.equal(reset.data.stars, '0'.repeat(40))
   assert.equal(reset.data.tutorialCompleted, false)
+  assert.equal(reset.data.campRecords, '0'.repeat(200))
   await page.reload()
   assert.deepEqual((await read()).data, reset.data, 'Reset resurrected a legacy save')
   assert.deepEqual(errors, [])

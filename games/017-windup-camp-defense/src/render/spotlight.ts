@@ -158,7 +158,9 @@ export function spotlight(c: C, l: Layout, v: View) {
     : { x: a.x + (v.help?.id === 'buy' ? -15 : d ? 0 : 76), y: a.y - 7 + beat * 14 }
   c.save()
   // Keep the rules entry, guidance ribbon and Skip legible.
-  c.globalAlpha = opacity * 0.37
+  // The opening king reacts to each drop. Keep the pack masked and the
+  // king, both muzzles and the flight path in daylight.
+  c.globalAlpha = opacity * (v.sim.s.level === 1 && v.sim.s.wave === 1 ? 0 : 0.26)
   c.fillStyle = '#170e27'
   c.fillRect(0, 0, l.fw, l.fh)
   c.globalAlpha = opacity

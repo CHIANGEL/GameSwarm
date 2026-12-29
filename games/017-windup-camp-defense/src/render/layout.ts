@@ -1,4 +1,4 @@
-import { counter } from '../core/campaign'
+import { comboGoal, counter } from '../core/campaign'
 import { GameSimulation, cells, isAttack, pointsAt, unlocked, PRICE } from '../core/simulation'
 import type { CoreState, Die, Item, Point, InteractiveTarget } from '../core/types'
 
@@ -13,6 +13,9 @@ export const cell = (s: CoreState, x: number, y: number) => ({
 export const rack = (k: number) => ({ x: 63, y: 156 + 108 * k })
 export const tray = (k: number) => ({ x: 177 + 123 * k, y: 547 })
 export const action = { x: 300, y: 686 }
+export const rematch = { x: 82, y: 686 }
+export const canRedo = (s: CoreState) =>
+  s.status === 'won' && (s.wave === 8 || (comboGoal(s) > 0 && !s.streakPrize))
 export const diceAt = (s: CoreState, d: Die) => (d.x < 0 ? tray(s.dice.indexOf(d)) : cell(s, d.x, d.y))
 export function itemAt(s: CoreState, i: Item) {
   if (i.x < 0) return rack(s.items.filter((j) => j.x < 0).indexOf(i))
@@ -111,6 +114,9 @@ export function suggested(sim: GameSimulation, id: string, required: Item[] = []
           // A tap favors coverage. Aim manually to target a high rank or double link.
           rate += isAttack(j) ? 3 : 1
           if (s.wave === 1 && j.kind === 'cannon') rate += 2
+          // The first split wave teaches last-hit bonuses. Prefer the
+          // upgraded cannon over a stray fan next to a shield.
+          if (s.level === 1 && s.wave === 2 && isAttack(j)) rate += j.rank * 2 + Number(j.kind === 'cannon')
         }
     } else if (i) {
       if (s.wave === 1 && i.kind === 'fan' && x === 0 && y === 0) rate += 50
@@ -140,13 +146,13 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
   }
   if (s.level === 1 && s.wave === 1) {
     const cannon = s.items.find((i) => i.kind === 'cannon' && i.x < 0)
-    if (cannon) return hint('Drag the cannon into your pack', cannon)
+    if (cannon) return hint('Drag the cannon to crack his armor', cannon)
     const fan = s.items.find((i) => i.kind === 'fan' && i.x < 0)
     if (fan) {
       const target = suggested(sim, fan.id)
       return hint(
         target?.x === 0 && target.y === 0
-          ? 'Pack the fan at the top left'
+          ? 'Tap or drag the fan to attack'
           : 'Pack the fan in the highlighted slots',
         fan,
       )
@@ -154,7 +160,7 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
     if (s.dice.every((d) => d.x < 0)) {
       const pair = weapons.filter((w) => w.kind === 'fan' || w.kind === 'cannon')
       return (
-        (pair.length === 2 && hint('Link both toys with the gold die', s.dice[0], pair)) ||
+        (pair.length === 2 && hint('Tap gold to double both toys’ fire rate', s.dice[0], pair)) ||
         hint('Aim the gold die at a weapon', s.dice[0])
       )
     }
@@ -164,7 +170,7 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
         s.dice.find((d) => d.x >= 0),
       )
     }
-    return { text: 'Tap FIGHT! Stop bugs before they escape', id: 'fight' }
+    return { text: 'Tap FIGHT! Stop the king and his bugs', id: 'fight' }
   }
   if (s.wave === 2 && s.level === 1) {
     const match = s.items.find(
@@ -176,9 +182,9 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
     if (match) return hint('Stack matching cannons to upgrade', match)
     if (s.buys === 0 && s.coins >= PRICE && s.items.filter((i) => i.x < 0).length < 3)
       return { id: 'buy', text: 'Tap the shop for another cannon' }
-    if (!s.dice.some((d) => d.x >= 0)) return hint('New wave, new dice! Boost a weapon', s.dice[0])
+    if (!s.dice.some((d) => d.x >= 0)) return hint('Split bugs! Aim PULSE for double points', s.dice[2])
   }
-  if (s.wave === 3 && s.level === 1)
+  if (s.wave === 3 && s.level === 1 && s.items.some((i) => i.kind === 'coil' && i.x < 0))
     return hint(
       'The spark coil hits nearby bugs too',
       s.items.find((i) => i.x < 0 && i.kind === 'coil'),
@@ -243,6 +249,19 @@ export function guide(sim: GameSimulation, skip: boolean): Help | undefined {
   if (s.level === 1 && s.wave === 5) {
     const shield = s.items.find((i) => i.x < 0 && i.kind === 'shield')
     if (shield) return hint('Pack a shield to block one hit', shield)
+  }
+  if (s.level === 1 && s.wave >= 3 && s.dice.every((d) => d.x < 0) && s.items.every((i) => i.x >= 0)) {
+    const die = s.dice.find((d) => d.effect === counter(s))
+    return hint(
+      s.upcoming === 'armor'
+        ? 'Link CRIT and reach ×' + comboGoal(s) + ' for +' + comboGoal(s) * 10 + ' points'
+        : s.upcoming === 'split'
+          ? 'PULSE splashes both halves for double points'
+          : s.upcoming === 'boss'
+            ? 'Boost a cannon to topple the king'
+            : 'SPEED earns double points on kills',
+      die,
+    )
   }
   if (s.level === 6 || s.level === 11) {
     const frost = s.items.find((i) => i.x < 0 && i.kind === 'frost'),
@@ -368,6 +387,7 @@ export class Layout {
       287,
       89,
     )
+    if (canRedo(s)) add('rematch', rematch, 130, 90, s.wave === 8 ? 'Replay camp' : 'Retry wave')
     const ratio = Math.min(1.12, Math.max(0.78, this.fw / this.fh / 1.18))
     result.push({
       id: 'map',

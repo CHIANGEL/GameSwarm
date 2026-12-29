@@ -29,7 +29,7 @@ type Chip = Point & {
   spark: boolean
 }
 
-function projectile(c: C, sh: Shot, f: number) {
+export function projectile(c: C, sh: Pick<Shot, 'from' | 'to' | 'kind' | 'lane'>, f: number) {
   const { kind, from, to } = sh
   const dx = to.x - from.x,
     dy = to.y - from.y
@@ -157,7 +157,7 @@ export class Volley {
   }
   paint(c: C, s: CoreState, theme: number, t: number, dt: number, speed: number) {
     let next = 0
-    const duration = Math.max(0.114, FLIGHT / speed)
+    const duration = Math.max(0.067, FLIGHT / speed)
     for (const sh of this.rounds) {
       sh.age = sh.age < 0 ? (s.elapsedSec - sh.time) / speed : sh.age + dt
       const f = sh.age / duration

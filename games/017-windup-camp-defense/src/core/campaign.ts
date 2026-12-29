@@ -7,7 +7,7 @@ export const chapter = (level: number) => Math.min(4, Math.floor((level - 1) / 1
 // Name, eight formations in arrival order, wave pressure, scouting note.
 // J jelly, R charger, A armor, S splitter, T spitter, B king.
 const routes: [string, string, number, string][] = [
-  ['Tent School', 'JJJRJAJB', 2.15, 'Link the fan and cannon with gold.'],
+  ['Tent School', 'JSSRAJAB', 2.15, 'Link the fan and cannon with gold.'],
   ['Buzzing Brook', 'JRJARJRB', 2.94, 'Merge cannons before buying another toy.'],
   ['Dash Bend', 'RRAJRARB', 5.46, 'Speed catches chargers. Crit cracks armor.'],
   ['Twin Trouble', 'SARSRASB', 5.6, 'Pulse hits both halves of split bugs.'],
@@ -76,7 +76,7 @@ export function mission(level: number) {
 }
 const bug: Record<string, Bug> = { J: 'jelly', R: 'rush', A: 'armor', T: 'spit', S: 'split', B: 'boss' }
 export const formation = (level: number, wave: number) => bug[mission(level).code[wave - 1]]
-export function counter(s: CoreState): Die['effect'] {
+export function counter(s: Pick<CoreState, 'level' | 'upcoming'>): Die['effect'] {
   switch (s.upcoming) {
     case 'armor':
       return 'crit'
@@ -88,6 +88,12 @@ export function counter(s: CoreState): Die['effect'] {
       return 'speed'
   }
 }
-export const counterPower = (s: CoreState) => (s.level < 3 ? 1 : s.level >= 21 ? 2.1 : 1.75)
+export const counterPower = (s: CoreState) =>
+  s.level === 1 && s.wave > 1 ? 1.5 : s.level < 3 ? 1 : s.level >= 21 ? 2.1 : 1.75
 export const dieNames = { speed: 'SPEED', crit: 'CRIT', pulse: 'PULSE' }
+// First-camp armor contracts reward a linked CRIT die plus a continuous streak.
+export function comboGoal(s: Pick<CoreState, 'level' | 'wave'>) {
+  if (s.level !== 1) return 0
+  return s.wave === 5 ? 20 : s.wave === 7 ? 24 : 0
+}
 export const starsEarned = (s: CoreState) => 1 + Number(s.perfect >= 6) + Number(s.counters >= 6)

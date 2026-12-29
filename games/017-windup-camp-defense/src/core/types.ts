@@ -37,6 +37,11 @@ export interface CoreState {
   hearts: number
   coins: number
   score: number
+  bounty: number
+  streakPrize: number
+  peakCombo: number
+  campCombo: number
+  missedCounters: number
   combo: number
   moves: number
   elapsedSec: number

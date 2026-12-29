@@ -1,5 +1,5 @@
 import { motion } from './spotlight'
-import { LEVELS, counter, mission } from '../core/campaign'
+import { LEVELS, comboGoal, counter, mission } from '../core/campaign'
 import { countersWave } from '../core/simulation'
 import {
   type C,
@@ -32,6 +32,8 @@ import {
   diceAt,
   rack,
   action,
+  rematch,
+  canRedo,
   snap,
   GRID,
 } from './layout'
@@ -195,6 +197,7 @@ export type View = {
   guideStart: number
   roll: number
   flash: Record<string, number>
+  previousBest: number
   note: string
   noteLife: number
 }
@@ -259,14 +262,17 @@ export function bench(c: C, v: View) {
   gear(c, 539, 179, 28, t * 9)
   label(c, '' + s.kills, 539, 257, 38, '#ffdf42', ink, 5)
   label(c, '' + s.guards, 539, 355, 35)
-  label(c, 'SPEED  ×' + v.speed, action.x, action.y + 1, 37, '#fffdef', '#173519', 6, 236)
+  for (const x of [action.x - 67, action.x - 42]) {
+    path(c, [x - 10, action.y - 16, x + 12, action.y, x - 10, action.y + 16], cream, '#184568', 3, true)
+  }
+  label(c, '×' + v.speed, action.x + 32, action.y + 1, 43, '#fffdef', '#173519', 6, 106)
   const king = s.wave === 8 && s.level >= 10 && s.enemies.find((e) => e.kind === 'boss')
   const text = king
     ? king.p < bossStrikes[1]
       ? 'Boss charging a piercing strike!'
       : 'Last stand! Stop the boss!'
     : s.combo > 2
-      ? 'Windup combo  ×' + s.combo + '!'
+      ? s.score + ' PTS   •   +' + s.bounty + ' BONUS'
       : 'Toys fire automatically!'
   label(c, v.noteLife ? v.note : text, 300, 33, 27, '#fff5cf', '#54200e', 4, 520)
 }
@@ -381,9 +387,9 @@ function drawPanel(c: C, v: View) {
     const p = tray(k),
       placed = d.x >= 0,
       hot = active && help.id === d.id
-    if (prep && (s.level > 1 || s.wave > 2) && d.effect === counter(s)) {
+    if (prep && (s.level > 1 || s.wave > 1) && d.effect === counter(s)) {
       box(c, p.x - 56, 488, 112, 120, 18, '#ffc33130', countersWave(sim) ? '#96fd60' : '#ffeb5b', 4)
-      star(c, p.x + 44, 503, 14, '#ffdf3f')
+      label(c, '×2 PTS', p.x, 479, 21, '#fff465', '#782016', 5)
     }
     if (hot) oval(c, p.x, p.y - 5, 58, 56, '#ffdc261a', '#ffe54e', 4)
     if (placed || drag?.id === d.id) c.globalAlpha = 0.35
@@ -501,6 +507,13 @@ function drawPanel(c: C, v: View) {
     1 + pulse,
   )
   if (s.status === 'battle') return
+  if (canRedo(s)) {
+    const { x, y } = rematch
+    wooden(c, x - 66, y - 45, 132, 90, 22)
+    box(c, x - 56, y - 35, 112, 70, 16, grad(c, y - 35, y + 35, '#9695fd', '#5b36bf'), ink, 4)
+    label(c, 'REPLAY', x, y - 14, 26, '#fffefa', '#391772', 4, 97)
+    label(c, s.wave === 8 ? 'CAMP' : 'W' + s.wave, x, y + 14, 26, '#ffea74', '#391772', 4, 98)
+  }
   let phrase =
     help?.text ??
     (prep
@@ -538,8 +551,13 @@ function drawPanel(c: C, v: View) {
     )
   )
     phrase = 'Stack matching toys to upgrade'
-  if (won) phrase = (s.hearts === 3 ? 'Perfect!  +50 bonus   •   ' : '') + 'Score  ' + s.score
+  if (won) phrase = (s.hearts === 3 ? 'No damage  +50   •   ' : '') + 'Score  ' + s.score
   if (won && s.wave === 8) phrase = 'Perfect waves  ' + s.perfect + '/8   •   Counters  ' + s.counters + '/8'
+  if (prep && !help && s.level === 1 && s.wave > 1 && s.dice.some((d) => d.x >= 0)) {
+    phrase = countersWave(sim)
+      ? 'Linked kills score double!'
+      : 'Try ' + counter(s).toUpperCase() + ' for double points'
+  }
   if (prep && !help && s.level >= 3) {
     if (s.wave === 1 && !s.items.some((i) => isAttack(i) && i.x >= 0)) phrase = mission(s.level).tip
     else if (s.dice.some((d) => d.x >= 0) && !countersWave(sim))
@@ -558,6 +576,10 @@ function drawPanel(c: C, v: View) {
           ? 'Boss pierces shields! Double-link a rank 3 weapon'
           : 'Piercing king! Link ' + dieNames[counter(s)] + ' to a cannon'
   }
+  if (prep && !help && comboGoal(s) && s.dice.some((d) => d.x >= 0))
+    phrase = countersWave(sim)
+      ? 'CRIT on! Reach ×' + comboGoal(s) + ' for +' + comboGoal(s) * 10 + ' pts'
+      : 'Swap to CRIT for +' + comboGoal(s) * 10 + ' pts'
   if (lost) phrase = 'Retry this wave or restart from ?'
   if (drag)
     phrase =

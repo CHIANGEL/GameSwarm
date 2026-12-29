@@ -108,8 +108,14 @@ async function run(width, height, mobile) {
     return Math.max(...samples) - Math.min(...samples)
   })
   assert.ok(range > 0.075)
+  assert.equal((await state()).gatePlates, 2)
   await drag('gear1-0')
+  await p.waitForFunction(() => window.__GAME_DEBUG__.getTelemetry().effects.armorBreaks === 1)
+  assert.equal((await state()).gatePlates, 1)
   await drag('gear1-1')
+  await p.waitForFunction(() => window.__GAME_DEBUG__.getTelemetry().effects.armorBreaks === 2)
+  assert.equal((await state()).gatePlates, 0)
+  assert.equal((await state()).score, 0)
   assert.equal((await guide('die0')).links, 2)
   await shot('link')
   await drag('die0')
@@ -144,6 +150,7 @@ async function run(width, height, mobile) {
     effects: telemetry.effects,
     frameMs: telemetry.frameMs,
   })
+  assert.ok(combat.kills > 0 && combat.bounty === 10 * combat.kills)
   assert.ok(combat.shots >= 20 && combat.hits >= 5 && !telemetry.guide)
   assert.ok(salvos.length >= 10 && events.length > 38 && pitch.size >= 2)
   assert.ok(

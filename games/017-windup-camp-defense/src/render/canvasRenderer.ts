@@ -1,5 +1,7 @@
-import { chapter, LEVELS, mission, counter, dieNames, starsEarned } from '../core/campaign'
-import { packSize, countersWave, recap } from '../core/simulation'
+import { knockout, victory } from './trophy'
+import { chapter, comboGoal, LEVELS, mission, counter, dieNames } from '../core/campaign'
+import { Opening, king } from './opening'
+import { atGate, GATE_POSITION, countersWave, recap, isAttack, bossStrikes } from '../core/simulation'
 import { dieColors } from './toys'
 import {
   type C,
@@ -25,7 +27,6 @@ import { Volley, road, spot } from './volley'
 import { Layout } from './layout'
 import { bench, type View } from './bench'
 import type { CoreState, Point, GameEvent } from '../core/types'
-import { isAttack, bossStrikes } from '../core/simulation'
 
 type Particle = Point & {
   dx: number
@@ -93,6 +94,20 @@ function controls(c: C, v: View, ratio: number) {
       path(c, [x - 15, 67, x + 15, 35], '', cream, 9)
       path(c, [x - 15, 67, x + 15, 35], '', '#e54124', 5.5)
     }
+  const goal = comboGoal(s)
+  if (goal && (s.status === 'prep' || s.status === 'battle')) {
+    const linked = countersWave(v.sim)
+    const off = !linked && (s.status === 'battle' || s.dice.some((d) => d.x >= 0))
+    const color = s.streakPrize ? '#138757' : off ? '#a63633' : '#552698'
+    box(c, 23, 157, 300, 115, 23, color, ink, 5)
+    box(c, 29, 163, 288, 103, 19, '', s.streakPrize ? '#fff268' : '#ffffff55', 3)
+    label(c, off ? 'CRIT OFF' : linked ? 'CRIT ON' : 'LINK CRIT', 115, 193, 34, cream, ink, 4, 155)
+    label(c, '+' + (off ? 0 : goal * 10), 251, 193, 38, '#ffed41', ink, 5, 108)
+    box(c, 44, 222, 258, 32, 14, '#361d41', ink, 3)
+    const chain = s.streakPrize ? goal : Math.min(goal, s.combo)
+    if (chain) box(c, 46, 224, (254 * chain) / goal, 28, 12, off ? '#aa5257' : '#3ccba3')
+    label(c, s.streakPrize ? 'BONUS WON!' : 'COMBO  ' + chain + ' / ' + goal, 173, 238, 28, '#fff', ink, 4)
+  }
   c.translate(0, 640 / ratio - 640)
   if (s.status === 'prep') {
     const name = {
@@ -105,13 +120,13 @@ function controls(c: C, v: View, ratio: number) {
       boss: s.level >= 10 ? 'Piercing king' : 'King bug',
     }[s.upcoming]
     wooden(c, 26, 564, 230, 51, 17)
-    label(c, name, 140, 591, 29, cream, ink, 4, 204)
-    if (s.level >= 3) {
+    label(c, atGate(s) ? 'King ambush!' : name, 140, 591, 29, cream, ink, 4, 204)
+    if (!atGate(s)) {
       const match = counter(s),
         ready = countersWave(v.sim)
       const colors = dieColors[match]
       box(c, 265, 564, 219, 51, 16, grad(c, 565, 610, colors[1], colors[2]), ink, 4)
-      label(c, dieNames[match] + (ready ? ' ON!' : ' bonus'), 375, 591, 29, cream, ink, 4, 197)
+      label(c, dieNames[match] + (ready ? ' ON!' : ' ×2 pts'), 375, 591, 29, cream, ink, 4, 197)
     }
   } else if (s.status === 'battle') {
     wooden(c, 26, 560, 228, 54, 17)
@@ -128,7 +143,7 @@ function controls(c: C, v: View, ratio: number) {
       1.5,
     )
     label(c, s.spawned + s.children - s.enemies.length + ' / ' + (s.count + s.children), 140, 588, 26)
-    if (s.combo > 1) label(c, '×' + s.combo + ' COMBO', 625, 577, 40, '#fff13d', '#6d230d', 7)
+    if (s.combo > 1) label(c, '×' + s.combo + ' COMBO', 621, 577, 43, '#fff13d', '#6d230d', 7, 239)
   }
 }
 function spray(p: Particle[], at: Point, n: number, colors: string[], size = 12) {
@@ -184,10 +199,12 @@ export class CanvasRenderer {
   layout = new Layout(innerWidth, innerHeight)
   ctx: C
   guide: ReturnType<typeof spotlight> = null
+  opening = new Opening()
   private volley = new Volley()
   stats() {
-    return { ...this.volley.stats(), pixelRatio: this.dpr }
+    return { ...this.volley.stats(), ...this.opening.stats(), pixelRatio: this.dpr }
   }
+  private crown?: Point & { age: number }
   private board: Particle[] = []
   private fx: Particle[] = []
 
@@ -210,7 +227,9 @@ export class CanvasRenderer {
     this.canvas.height = Math.round(this.layout.h * this.dpr)
   }
   clear() {
+    this.crown = undefined
     this.board = []
+    this.opening = new Opening()
     this.volley = new Volley()
     this.guide = null
     this.fx = []
@@ -229,9 +248,11 @@ export class CanvasRenderer {
     const p = road(e.p)
     this.volley.event(e, s, p)
     if (e.type === 'hit') {
+      // Keep the king's face and breaking crown clear of damage numbers.
+      const textY = e.bug === 'boss' ? Math.min(575, p.y + 114) : p.y
       // Close impacts share a total until the preceding number rises clear.
       const prev = this.fx.find(
-        (a) => a.total && Math.abs(p.x - a.x) < 132 && Math.abs(p.y - a.y) < 82 && a.age < 0.21,
+        (a) => a.total && Math.abs(p.x - a.x) < 132 && Math.abs(textY - a.y) < 82 && a.age < 0.21,
       )
       if (prev) {
         prev.total! += e.damage
@@ -243,6 +264,7 @@ export class CanvasRenderer {
       } else {
         this.fx.push({
           ...p,
+          y: textY,
           dx: -0.12,
           dy: 0,
           duration: 0.33,
@@ -255,6 +277,7 @@ export class CanvasRenderer {
       }
     }
     if (e.type === 'kill') {
+      if (e.bug === 'boss') this.crown = { ...p, age: 0 }
       this.fx.push({ ...p, dx: 0, dy: 0, duration: 0.55, age: 0, coin: true, color: '', size: 0 })
     }
     if (e.type === 'hurt' || e.type === 'block') {
@@ -288,14 +311,18 @@ export class CanvasRenderer {
     this.volley.begin(c, t, dt)
     const theme = chapter(s.level)
     field(c, theme, t)
-    if (s.status === 'prep') {
+    const ambush = s.status === 'prep' && atGate(s)
+    const testing = ambush && this.opening.draw(c, v.sim, t)
+    if (s.status === 'prep' && !ambush) {
       for (let k = 0; k < 7; k++) {
         const p = trail(0.299 + 0.088 * k + 0.006 * Math.sin(t * 2 + k))
         slime(
           c,
           p.x,
           p.y,
-          k === 3 ? s.upcoming : k % 2 === 0 || s.upcoming === 'boss' ? 'jelly' : s.upcoming,
+          comboGoal(s)
+            ? v.sim.incoming(k)
+            : k === 3 ? s.upcoming : k % 2 === 0 || s.upcoming === 'boss' ? 'jelly' : s.upcoming,
           t + 0.51 * k,
           0,
           theme,
@@ -309,12 +336,17 @@ export class CanvasRenderer {
       const p = spot(kind)
       const r = this.volley.kickback(kind, dt)
       const rank = Math.max(...guns.filter((i) => i.kind === kind).map((i) => i.rank))
-      turret(c, p.x, p.y, kind, rank, t, r, s.status === 'battle')
+      turret(c, p.x, p.y, kind, rank, t, r, testing || s.status === 'battle')
 
       if (r > 0.35) star(c, p.x + (kind === 'fan' ? 28 : 54), p.y - 10, 25 * r, '#fff5ae')
     }
     if (s.status === 'battle') {
       for (let n = s.spawned; n < Math.min(s.spawned + 5, s.count); n++) {
+        // FIGHT can render before the first fixed tick spawns the ambush.
+        if (n === 0 && atGate(s)) {
+          king(c, road(GATE_POSITION), t, 0, 2.12)
+          continue
+        }
         const progress = 0.427 - (n - s.elapsedSec / v.sim.interval()) * 0.089
         if (progress < 0.07) continue
         const p = trail(progress)
@@ -337,8 +369,15 @@ export class CanvasRenderer {
           c.stroke()
         }
       }
-      slime(c, p.x, p.y, e.kind, t + e.id * 0.44, this.volley.flash(e.id), theme)
+      const firstKing = atGate(s) && e.kind === 'boss'
+      if (firstKing) king(c, p, t, this.volley.flash(e.id), 2.12)
+      else slime(c, p.x, p.y, e.kind, t + e.id * 0.44, this.volley.flash(e.id), theme)
       if (e.hp < e.maxHp || e.kind === 'boss') {
+        if (firstKing) {
+          box(c, p.x - 97, p.y - 171, 194, 23, 11, '#531534', ink, 4)
+          box(c, p.x - 93, p.y - 167, Math.max(5, (186 * e.hp) / e.maxHp), 15, 8, '#ff5245', '', 0)
+          continue
+        }
         const y = p.y - (e.kind === 'boss' ? 90 : 58)
         box(c, p.x - 28, y, 56, 8, 4, '#611e23', ink, 2)
         box(c, p.x - 27, y + 1, (54 * e.hp) / e.maxHp, 6, 3, e.slow ? '#74effc' : '#acfa42', '')
@@ -347,51 +386,22 @@ export class CanvasRenderer {
     this.volley.paint(c, s, theme, t, dt, v.speed)
     c.restore()
     particles(c, this.fx, dt)
+    if (this.crown) {
+      knockout(c, this.crown, this.crown.age)
+      this.crown.age += dt
+      if (this.crown.age > 0.96) this.crown = undefined
+    }
     c.restore()
     c.save()
     const ratio = Math.min(1.12, Math.max(0.78, aspect / 1.18))
     c.scale(1, ratio)
     controls(c, v, ratio)
     c.restore()
-    if (s.status === 'won' || s.status === 'lost') {
-      const won = s.status === 'won'
-      const title = won ? (s.wave === 8 ? 'CAMP SAVED!' : 'WAVE CLEAR!') : 'CAMP OVERRUN!'
-      const slots = packSize(s.level, s.wave + 1).capacity - s.capacity
-      const detail = won
-        ? s.wave === 8
-          ? s.level === LEVELS
-            ? 'Endless watch unlocked'
-            : s.level > LEVELS
-              ? 'Watch the next moon'
-              : 'Next camp unlocked'
-          : '+15 coins' +
-            (slots ? '   •   +' + slots + (slots === 1 ? ' pack slot' : ' pack slots') : '   •   Full pack')
-        : recap(v.sim)
-      if (won && s.wave === 8) {
-        for (let k = 0; k < 3; k++) {
-          const r = k === 1 ? 48 : 39
-          const points = Array.from({ length: 10 }, (_, i) => {
-            const a = (i * Math.PI) / 5,
-              length = i % 2 ? r * 0.52 : r
-            return [378 + (k - 1) * 88 + Math.sin(a) * length, (k === 1 ? 172 : 192) - Math.cos(a) * length]
-          }).flat()
-          path(
-            c,
-            points,
-            k < starsEarned(s) ? grad(c, 145, 215, '#fff9a8', '#ffcd24', '#f4810b') : '#92705b',
-            ink,
-            6,
-            true,
-          )
-        }
-      }
+    if (s.status === 'won') victory(c, v)
+    if (s.status === 'lost') {
       wooden(c, 130, 236, 496, 149, 32)
-      label(c, title, 378, 291, 55, won ? '#ffec48' : '#ff9264', ink, 8, 445)
-      label(c, detail, 378, 347, 29, cream, ink, 4, 432)
-      if (won) {
-        gear(c, 135, 252, 40, t)
-        gear(c, 621, 252, 40, -t)
-      }
+      label(c, 'CAMP OVERRUN!', 378, 291, 55, '#ff9264', ink, 8, 445)
+      label(c, recap(v.sim), 378, 347, 29, cream, ink, 4, 432)
     }
   }
   render(v: View, dt: number) {

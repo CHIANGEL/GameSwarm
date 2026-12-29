@@ -78,18 +78,36 @@ try {
     console.log('Lv', result.level, 'wave', result.wave, 'score', result.score, 'hearts', result.hearts)
   }
   const winner = await state()
+  const record = () => p.evaluate(() => Number(window.__GAME_DEBUG__.save.get().campRecords.slice(-5)))
+  assert.equal(await record(), winner.score)
+  assert.ok(winner.campCombo >= winner.peakCombo && winner.campCombo > 0)
   const count = 1 + Number(winner.perfect >= 6) + Number(winner.counters >= 6)
   assert.equal(Number(winner.stars.at(-1)), count)
+  // On a second run choose the optional same-seed challenge instead of
+  // letting a reload resume the next camp. Both must preserve the unlock.
+  const rematch = process.argv.includes('--rematch')
+  if (rematch) {
+    await tap('rematch')
+    const replay = await state()
+    assert.equal(replay.level, level)
+    assert.equal(replay.seed, winner.seed)
+    assert.equal(replay.wave, 1)
+    assert.equal(replay.status, 'prep')
+    for (const key of ['score', 'campCombo', 'missedCounters', 'streakPrize']) assert.equal(replay[key], 0)
+    assert.equal(await record(), winner.score)
+  }
   await p.reload()
   await ready()
-  assert.equal((await state()).level, level + 1)
+  assert.equal((await state()).level, rematch ? level : level + 1)
+  assert.equal(Number((await state()).stars.at(-1)), count)
+  assert.equal(await record(), winner.score)
   await tap('map')
   assert.ok(await p.locator('#map-endless').isEnabled())
   await tap('map-endless')
   await tap('map-start')
   assert.equal((await state()).mission.tag, 'NIGHT')
   assert.deepEqual(errors, [])
-  console.log('PASS Lv 40, prep reload, stars, next checkpoint and Moonwatch', count, 'stars')
+  console.log('PASS Lv 40, prep reload, stars, Moonwatch', rematch ? 'and replay' : 'and next checkpoint', count, 'stars')
 } finally {
   await browser.close()
   server.httpServer.close()

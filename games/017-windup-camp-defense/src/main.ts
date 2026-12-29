@@ -6,11 +6,11 @@ import type { GameEvent, InteractiveTarget, Point } from './core/types'
 import { attachDebugBridge } from './debug/debugBridge'
 import { CanvasRenderer } from './render/canvasRenderer'
 import type { View } from './render/bench'
-import { cell, guide, suggested, snap, unit, left, TOP } from './render/layout'
+import { canRedo, cell, guide, suggested, snap, unit, left, TOP } from './render/layout'
 
 import { CampMap } from './render/campMap'
 import { LEVELS, mission, counter, counterPower, starsEarned } from './core/campaign'
-import { countersWave, isAttack, recap } from './core/simulation'
+import { atGate, gatePlates, countersWave, isAttack, recap } from './core/simulation'
 import { save, readRun, writeRun, saveDebug } from './progress'
 
 async function startCamp() {
@@ -44,6 +44,7 @@ async function startCamp() {
     muted: false,
     haptics: true,
     flash: {},
+    previousBest: 0,
     note: '',
     noteLife: 0,
   }
@@ -103,10 +104,21 @@ async function startCamp() {
     const s = v.sim.s
     const p = save.get()
     const stars = p.stars.split('')
+    const offset = (s.level - 1) * 5
+    let campRecords = p.campRecords
+    if (s.wave === 8 && s.level <= LEVELS) {
+      v.previousBest = Number(campRecords.slice(offset, offset + 5))
+      if (s.score > v.previousBest)
+        campRecords =
+          campRecords.slice(0, offset) +
+          String(Math.min(99999, s.score)).padStart(5, '0') +
+          campRecords.slice(offset + 5)
+    }
     if (s.wave === 8 && s.level <= LEVELS)
       stars[s.level - 1] = String(Math.max(+stars[s.level - 1], starsEarned(s)))
     save.patch({
       stars: stars.join(''),
+      campRecords,
       bestScore: Math.max(p.bestScore, s.score),
       tutorialCompleted: p.tutorialCompleted || (s.level === 1 && s.wave >= 3),
     })
@@ -126,6 +138,8 @@ async function startCamp() {
     if (firstRewardSec === null) firstRewardSec = (performance.now() - boot) / 1000
   }
   function block(reason: string) {
+    // Let first-time players recover a faded hint after a rejected drop.
+    if (v.help) v.guideStart = v.t + 1.25
     blockedActions++
     show(reason)
     audio.play('blocked')
@@ -236,6 +250,7 @@ async function startCamp() {
       return
     }
     const item = s.items.find((i) => i.id === id)
+    const plates = gatePlates(s)
     const action = sim.place(id, p.x, p.y)
     if (action === 'bad') {
       invalidDrops++
@@ -243,10 +258,25 @@ async function startCamp() {
       return
     }
     v.noteLife = 0
+    if (atGate(s)) {
+      if (!item) {
+        renderer.opening.pack(sim, undefined, v.t)
+        if (id === 'die0' && s.items.filter((i) => isAttack(i) && sim.links(i).length).length === 2) {
+          audio.play('salvo', 6)
+          audio.play('whirr', 4)
+        }
+      } else if (gatePlates(s) !== plates) {
+        renderer.opening.pack(sim, item.kind, v.t)
+        if (item.x >= 0) {
+          audio.play(item.kind === 'fan' ? 'whirr' : 'shot')
+          audio.play('ratchet')
+        }
+      }
+    }
     const match = sim.itemAt(p.x, p.y)
     const linked = !item && s.items.some((i) => sim.links(i).some((d) => d.id === id))
     const counterHit =
-      s.level >= 3 &&
+      (s.level >= 3 || (s.level === 1 && s.wave > 1)) &&
       !item &&
       s.items.some((i) => isAttack(i) && sim.links(i).some((d) => d.id === id && d.effect === counter(s)))
     if (action === 'merge') {
@@ -396,6 +426,18 @@ async function startCamp() {
       buzz.trigger('tap')
       return
     }
+    if (id === 'rematch' && canRedo(s)) {
+      // Replace this attempt with a replay of the same rolls. No rewards carry over.
+      if (s.wave === 8) {
+        v.sim = new GameSimulation(s.level, s.seed)
+        skipped = true
+      } else sim.retry()
+      refresh()
+      persist()
+      audio.play('roll')
+      buzz.trigger('tap')
+      return
+    }
     if (id === 'retry') {
       sim.retry()
       v.flash = {}
@@ -471,7 +513,8 @@ async function startCamp() {
       v.drag = { id: a.id, start: p, ...p, dx, dy, active: false, pointer: e.pointerId }
       v.noteLife = 0
       audio.play('wind')
-      buzz.trigger('tap')
+      // The release or drag supplies the haptic cue. Very short taps can
+      // otherwise request two motor patterns in one browser frame.
     } else button = { id: a.id, pointer: e.pointerId }
   })
   canvas.addEventListener('pointermove', (e) => {
@@ -572,7 +615,7 @@ async function startCamp() {
     audio.play('roll')
   }
   attachDebugBridge({
-    version: '3.0.0',
+    version: '3.1.0',
     save: saveDebug(hydrated),
     getState: () => ({
       ...JSON.parse(JSON.stringify(v.sim.s)),
@@ -583,6 +626,8 @@ async function startCamp() {
       mission: mission(v.sim.s.level),
       counter: counter(v.sim.s),
       counterActive: countersWave(v.sim),
+      gatePlates: gatePlates(v.sim.s),
+      previousBest: v.previousBest,
       recap: v.sim.s.status === 'lost' ? recap(v.sim) : '',
       speed: v.speed,
       practice: !!practice,
@@ -642,6 +687,11 @@ async function startCamp() {
       v.roll = Math.max(0, v.roll - 2.8 * dt)
       v.noteLife = Math.max(0, v.noteLife - dt)
       for (const id in v.flash) v.flash[id] = Math.max(0, v.flash[id] - dt * 5)
+      if (v.sim.s.status === 'prep' && renderer.opening.tick(v.t)) {
+        audio.play('crack', 2 - gatePlates(v.sim.s))
+        audio.play('hit')
+        buzz.queue('armor')
+      }
       for (let n = 0; n < v.speed; n++) v.sim.tick(dt)
       buzz.flush()
       audio.sample()

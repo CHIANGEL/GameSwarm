@@ -9,6 +9,8 @@ const emptyRun = {
   score: 0,
   perfect: 0,
   counters: 0,
+  campCombo: 0,
+  missedCounters: 0,
   moves: 0,
   buys: 0,
   seed: 1,
@@ -25,6 +27,7 @@ const defaults = {
   hapticsEnabled: true,
   tutorialCompleted: false,
   stars: '0'.repeat(40),
+  campRecords: '0'.repeat(40 * 5),
   ...emptyRun,
 }
 export type Progress = typeof defaults
@@ -40,6 +43,8 @@ function pack({ state: s, rng, order }: Snapshot) {
     score: s.score,
     perfect: s.perfect ?? 0,
     counters: s.counters ?? 0,
+    campCombo: s.campCombo ?? 0,
+    missedCounters: s.missedCounters ?? 0,
     moves: s.moves,
     buys: s.buys,
     seed: s.seed,
@@ -74,6 +79,8 @@ export const save = new SaveManager<Progress>({
     p.currentLevel = integer(p.currentLevel, 1)
     p.highestUnlockedLevel = Math.max(p.currentLevel, integer(p.highestUnlockedLevel))
     p.stars = p.stars.slice(0, 40).replace(/[^0-3]/g, '0').padEnd(40, '0')
+    // Five decimal digits per camp. Old saves inherit empty personal bests.
+    p.campRecords = p.campRecords.slice(0, 200).replace(/[^0-9]/g, '0').padEnd(200, '0')
     // A patch to the level alone must not carry over the previous level's loadout.
     if (p.runLevel && p.runLevel !== p.currentLevel) Object.assign(p, emptyRun)
     p.wave = integer(p.wave, 1)
@@ -82,6 +89,8 @@ export const save = new SaveManager<Progress>({
     p.bestScore = Math.max(p.score, integer(p.bestScore))
     p.perfect = integer(p.perfect)
     p.counters = integer(p.counters)
+    p.campCombo = Math.min(255,integer(p.campCombo))
+    p.missedCounters = integer(p.missedCounters) & 255
     p.moves = integer(p.moves)
     p.buys = integer(p.buys)
     if (!Number.isSafeInteger(p.seed)) p.seed = defaults.seed
@@ -99,7 +108,7 @@ export function readRun(): GameSimulation | undefined {
     const sim = new GameSimulation(p.currentLevel, p.seed)
     sim.s.coins = p.coins
     if (!p.runLevel) return sim
-    const { wave, score, perfect, counters, moves, buys, rng } = p
+    const { wave, score, perfect, counters, campCombo, missedCounters, moves, buys, rng } = p
     const items = p.gear.split(';').map((row) => {
       const [id, kind, rank, x, y] = row.split(',')
       return { id, kind, rank: Number(rank), x: Number(x), y: Number(y) }
@@ -108,7 +117,7 @@ export function readRun(): GameSimulation | undefined {
       const [id, effect, pattern, pips, x, y] = row.split(',')
       return { id, effect, pattern, pips: Number(pips), x: Number(x), y: Number(y) }
     })
-    const state = { ...sim.s, wave, score, perfect, counters, moves, buys, items, dice }
+    const state = { ...sim.s, wave, score, perfect, counters, campCombo, missedCounters, moves, buys, items, dice }
     const order = p.order ? p.order.split(',') : []
     sim.restoreProgress(JSON.stringify({ state, rng, order }))
     // The core may have moved or refunded old gear. The SDK ignores identical checkpoints.

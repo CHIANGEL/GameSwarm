@@ -125,7 +125,8 @@ function gel(c: Ctx, kind: string, chapter: number) {
 }
 
 function makeSlime(kind: string, chapter: number) {
-  const c = surface(104, 88)
+  const density = kind === 'boss' && chapter === 0 ? 4 : 2
+  const c = surface(104, 88, density)
   c.translate(52, 54)
   if (kind === 'split') {
     // One sprite and one flash mask keep the pair together until it splits.
@@ -140,7 +141,7 @@ function makeSlime(kind: string, chapter: number) {
       c.restore()
     }
   } else gel(c, kind, chapter)
-  const white = surface(104, 88)
+  const white = surface(104, 88, density)
   white.drawImage(c.canvas, 0, 0, 104, 88)
   white.globalCompositeOperation = 'source-in'
   white.fillStyle = '#fffce2'

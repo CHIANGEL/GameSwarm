@@ -1,4 +1,4 @@
-import { chapter, counter, counterPower, dieNames, formation, LEVELS, mission } from './campaign'
+import { chapter, comboGoal, counter, counterPower, dieNames, formation, LEVELS, mission } from './campaign'
 export { counter, mission } from './campaign'
 import type { Bug, CoreState, Die, Enemy, GameEvent, Item, Kind, Move, Point } from './types'
 
@@ -94,7 +94,7 @@ export function movement(kind: Bug) {
           ? 0.093
           : 0.117
 }
-type Gun = { i: Item; power: number; delay: number; cd: number; crit: number; pulse: number }
+type Gun = { i: Item; bonus: boolean; power: number; delay: number; cd: number; crit: number; pulse: number }
 type Missile = { g: Gun; enemy: Enemy; ttl: number }
 function emptyState(level: number, seed: number): CoreState {
   return {
@@ -105,6 +105,11 @@ function emptyState(level: number, seed: number): CoreState {
     hearts: 3,
     coins: level % 5 === 0 && level <= LEVELS ? PRICE : 0,
     score: 0,
+    bounty: 0,
+    streakPrize: 0,
+    peakCombo: 0,
+    campCombo: 0,
+    missedCounters: 0,
     combo: 0,
     moves: 0,
     elapsedSec: 0,
@@ -144,6 +149,14 @@ export function packSize(level: number, wave: number) {
   return { locks, capacity: size - pins, cols: size > 20 ? 5 : 4, rows: size > 16 ? 5 : 4 }
 }
 export const difficulty = (level: number) => mission(level).pressure
+// The first king arrives at the bend with two 16 HP plates. Each mounted
+// weapon knocks one off before FIGHT. Derive this from the pack so undo,
+// re-packing, retries and restored checkpoints cannot farm extra damage.
+export const atGate = (s: CoreState) => s.level === 1 && s.wave === 1
+export const GATE_POSITION = 0.57
+export function gatePlates(s: CoreState) {
+  return atGate(s) ? Math.max(0, 2 - s.items.filter((i) => i.x >= 0 && isAttack(i)).length) : 0
+}
 const waveCount = (level: number, wave: number) => (level < 3 ? 6 + wave : wave === 1 ? 9 : 10 + wave * 2)
 export const countersWave = (sim: GameSimulation) =>
   sim.s.items.some((i) => isAttack(i) && sim.links(i).some((d) => d.effect === counter(sim.s)))
@@ -243,7 +256,16 @@ export class GameSimulation {
     fresh.s.wave = wave
     fresh.prepare()
     const s = fresh.s
-    for (const key of ['moves', 'buys', 'score', 'coins', 'perfect', 'counters'] as const)
+    for (const key of [
+      'moves',
+      'buys',
+      'score',
+      'coins',
+      'perfect',
+      'counters',
+      'campCombo',
+      'missedCounters',
+    ] as const)
       if (Number.isSafeInteger(state[key]) && state[key] >= 0) s[key] = state[key]
     const items: Item[] = state.items
     const dice: Die[] = state.dice
@@ -302,6 +324,7 @@ export class GameSimulation {
     this.order = []
     s.status = 'prep'
     s.hearts = 3
+    s.bounty = s.peakCombo = s.streakPrize = 0
     s.guards = s.shots = s.hits = s.kills = s.spawned = s.elapsedSec = s.combo = s.buys = 0
     s.enemies = []
     s.slots = s.level >= 21 ? 2 : 1
@@ -472,6 +495,7 @@ export class GameSimulation {
       const n = rounds[i.kind]
       this.guns.push({
         i,
+        bonus: links.some((d) => d.effect === counter(s)),
         power: (power * HP_SCALE) / n,
         delay: delay / n,
         crit,
@@ -510,8 +534,12 @@ export class GameSimulation {
   incoming(n: number): Bug {
     const s = this.s,
       w = s.wave
+    if (atGate(s)) return n === 0 ? 'boss' : n % 3 === 1 ? 'rush' : 'jelly'
+    // Split escorts raise the attainable streak from 21 to 25 and finally 28.
+    if (comboGoal(s)) return n % 2 ? 'split' : 'armor'
     if (w === 8) {
       if (n === s.count - 5) return 'boss'
+      if (s.level === 1 && n % 2 === 0) return 'split'
       if (s.level >= 11 && n % 6 === 2) return 'spit'
       if (s.level >= 21 && n % 6 === 4) return 'split'
       return n % 3 === 0 ? 'armor' : 'rush'
@@ -548,7 +576,17 @@ export class GameSimulation {
             : 9 * Math.min(3.9, difficulty(s.level))
           : (26 + 12 * (w - 2)) * difficulty(s.level)) * factor,
       )
-    s.enemies.push({ kind, p: 0.09, id: n, hp, maxHp: hp, slow: 0, hit: 0, shot: false })
+    const leader = kind === 'boss' && atGate(s)
+    s.enemies.push({
+      kind,
+      p: leader ? GATE_POSITION : 0.09,
+      id: n,
+      hp: leader ? (32 + 16 * gatePlates(s)) * HP_SCALE : hp,
+      maxHp: hp,
+      slow: 0,
+      hit: 0,
+      shot: false,
+    })
     this.nextSpawn += this.interval()
   }
   private hurt(e: Enemy, amount: number, g: Gun, crit: boolean) {
@@ -579,8 +617,17 @@ export class GameSimulation {
       }
       s.kills++
       s.coins += this.coinsPerKill
-      s.score += 10
+      // The kill belongs to the firing toy, including its splash damage.
+      // An adjacent counter on an idle toy cannot earn a bounty.
+      if (g.bonus) s.bounty += 10
+      s.score += g.bonus ? 20 : 10
       s.combo = this.comboTime > 0 ? s.combo + 1 : 1
+      s.peakCombo = Math.max(s.peakCombo, s.combo)
+      const goal = comboGoal(s)
+      if (goal && !s.streakPrize && s.combo === goal && this.guns.some((gun) => gun.bonus)) {
+        s.streakPrize = goal * 10
+        s.score += s.streakPrize
+      }
       this.comboTime = 1.85
       this.emit('kill', e, g, this.coinsPerKill, crit)
     }
@@ -671,6 +718,8 @@ export class GameSimulation {
       s.status = 'won'
       if (s.hearts === 3) s.perfect++
       if (countersWave(this)) s.counters++
+      else s.missedCounters |= 1 << (s.wave - 1)
+      s.campCombo = Math.max(s.campCombo, s.peakCombo)
       s.coins += 15
       s.score += s.hearts === 3 ? 150 : 100
       this.emit('win')

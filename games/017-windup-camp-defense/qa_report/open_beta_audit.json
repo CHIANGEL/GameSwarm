@@ -1,0 +1,1440 @@
+{
+  "title": "Windup Camp",
+  "build": {
+    "dist/index.html": "ff3f3313ae9a15859dbdd7037abb4e3df087e70e3c820e22a001028955815c7e",
+    "dist/assets/index-7CYca3-l.css": "19e1e94a34c4fcf8f79a51c15fbb4a05feba642a59bea880d11cb4a74566f734",
+    "dist/assets/index-DV-NTlRz.js": "64ec3987a65f384494c23ed767ad5b2e43627bd1458e0fab8ecdeaaed5e25993",
+    "dist/font-licenses.txt": "a72484d51cd9cf52453cf86e3c2bb1d2fe5cb3aaa6535112e0507d6ee7e339ec",
+    "cover.jpg": "c786370cea80cfb36d45be5794b8cacc8ff009f40b038aa12fca7c30b1b48c6b"
+  },
+  "protocol": "Chromium Playwright recordVideo 1x wall time. New context, cold navigation, no save or level injection. Mobile uses one CDP touch point. Desktop uses mouse. No pauses, simulation time control, cuts or post-processing. To avoid cumulative per-frame rounding in this Playwright build, recordVideo input is sampled live against Chromium swap timestamps on a 25fps grid relative to frame zero. Frame zero retained. Storage only in /tmp. Playwright records video only. Audio measured concurrently via Web Audio.",
+  "unit": "performance.now() ms since navigation, including load. TTI = first rAF with rendered guide and input targets. First input = trusted pointerdown of the first successful drag. Hit = first frame with a real kill and visible shards, checked against shatter audio. Preparation, button sounds and first placement do not count.",
+  "arrays": "16 bins [s,s+1) from 0 to 15. eventsPerSecond counts unmuted played audio events once, hitsPerSecond counts damage separately. audioPeakPerSecond is max observed post-limiter currentPeak per frame, not gain. firstBreakFrame = [ms,currentPeak,frameHits,kills,liveShards,shots,hits,projectiles,combo,missedPCMFrames]. pointerDown = [ms,device,x,y].",
+  "desktop": {
+    "name": "first_15s_desktop.webm",
+    "width": 1280,
+    "height": 720,
+    "input": "mouse",
+    "navigationMs": 19333,
+    "recordedUTC": "2026-12-29T18:14:33.022Z",
+    "timeToInteractiveMs": 408,
+    "timeToFirstInputMs": 1843,
+    "firstPackedMs": 2486,
+    "firstArmorBreakMs": 2717,
+    "secondArmorBreakMs": 3416,
+    "doubleFireRateMs": 3984,
+    "firstBattleShotMs": 4866,
+    "firstDamageMs": 4972,
+    "timeToFirstDopamineHitMs": 5389,
+    "firstShatterSoundMs": 5364.5,
+    "firstBreakFrame": [
+      5389,
+      0.3039436340332031,
+      1,
+      1,
+      89,
+      19,
+      15,
+      5,
+      1,
+      0
+    ],
+    "eventsPerSecond": [
+      0,
+      1,
+      6,
+      10,
+      14,
+      47,
+      46,
+      35,
+      51,
+      5,
+      3,
+      2,
+      3,
+      2,
+      46,
+      72
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.12254,
+      0.26327,
+      0.24095,
+      0.2393,
+      0.34129,
+      0.34571,
+      0.32554,
+      0.28286,
+      0.32344,
+      0.16924,
+      0.18957,
+      0.20011,
+      0.18902,
+      0.50427,
+      0.41766
+    ],
+    "hitsPerSecond": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      20,
+      14,
+      16,
+      15,
+      4,
+      0,
+      0,
+      0,
+      0,
+      18,
+      36
+    ],
+    "fragmentsPeakPerSecond": [
+      0,
+      0,
+      0,
+      0,
+      11,
+      89,
+      56,
+      56,
+      58,
+      56,
+      0,
+      0,
+      0,
+      0,
+      92,
+      109
+    ],
+    "samplesPerSecond": [
+      15,
+      22,
+      23,
+      25,
+      26,
+      46,
+      32,
+      34,
+      35,
+      27,
+      22,
+      27,
+      24,
+      28,
+      34,
+      38
+    ],
+    "missedAudioFramesAt16s": 0,
+    "pointerDown": [
+      [
+        1843,
+        "mouse",
+        760,
+        148
+      ],
+      [
+        3099,
+        "mouse",
+        760,
+        148
+      ],
+      [
+        3869,
+        "mouse",
+        868,
+        518
+      ],
+      [
+        4696,
+        "mouse",
+        985,
+        650
+      ],
+      [
+        10025,
+        "mouse",
+        985,
+        650
+      ],
+      [
+        10811,
+        "mouse",
+        760,
+        148
+      ],
+      [
+        11483,
+        "mouse",
+        760,
+        148
+      ],
+      [
+        12187,
+        "mouse",
+        1210,
+        282
+      ],
+      [
+        12824,
+        "mouse",
+        760,
+        148
+      ],
+      [
+        13656,
+        "mouse",
+        1101,
+        518
+      ],
+      [
+        14308,
+        "mouse",
+        985,
+        650
+      ],
+      [
+        18830,
+        "mouse",
+        985,
+        650
+      ]
+    ],
+    "beats": [
+      {
+        "ms": 66,
+        "state": "1-1-prep",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      },
+      {
+        "ms": 4787,
+        "state": "1-1-battle",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 9154,
+        "state": "1-1-won",
+        "score": 290,
+        "kills": 7,
+        "hearts": 3,
+        "combo": 7,
+        "campCombo": 7,
+        "bounty": 70,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 10132,
+        "state": "1-2-prep",
+        "score": 290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 7,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "pulse"
+      },
+      {
+        "ms": 14416,
+        "state": "1-2-battle",
+        "score": 290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 7,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 17040,
+        "state": "1-2-won",
+        "score": 690,
+        "kills": 18,
+        "hearts": 3,
+        "combo": 18,
+        "campCombo": 18,
+        "bounty": 70,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 18935,
+        "state": "1-3-prep",
+        "score": 690,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 18,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "pulse"
+      }
+    ],
+    "sha256": "7c5359e8576bd67fa78a238f3923c2a2048aed70ba79914cd14ea7aab2b13621",
+    "recorderLastFrameMs": 19392,
+    "recorderFramesReceived": 475,
+    "videoDurationMs": 19400,
+    "contactSheetSha256": "33bd25b70375ecb4d6513814ee40e24f239fe89d6b528359fbea8da007d5b9fe"
+  },
+  "mobile": {
+    "name": "first_15s_mobile.webm",
+    "width": 390,
+    "height": 844,
+    "input": "touch",
+    "navigationMs": 18628,
+    "recordedUTC": "2026-12-29T18:14:52.708Z",
+    "timeToInteractiveMs": 431,
+    "timeToFirstInputMs": 1837,
+    "firstPackedMs": 2451,
+    "firstArmorBreakMs": 2676,
+    "secondArmorBreakMs": 3520,
+    "doubleFireRateMs": 4163,
+    "firstBattleShotMs": 5250,
+    "firstDamageMs": 5377,
+    "timeToFirstDopamineHitMs": 5926,
+    "firstShatterSoundMs": 5902.400001525879,
+    "firstBreakFrame": [
+      5926,
+      0.31841182708740234,
+      1,
+      1,
+      89,
+      25,
+      20,
+      5,
+      1,
+      0
+    ],
+    "eventsPerSecond": [
+      0,
+      1,
+      6,
+      7,
+      3,
+      49,
+      42,
+      42,
+      44,
+      34,
+      1,
+      2,
+      2,
+      3,
+      2,
+      48
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.14898,
+      0.26327,
+      0.24115,
+      0.2085,
+      0.31841,
+      0.31662,
+      0.29172,
+      0.29461,
+      0.2854,
+      0.12925,
+      0.18962,
+      0.15887,
+      0.18915,
+      0.14766,
+      0.41913
+    ],
+    "hitsPerSecond": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      20,
+      19,
+      13,
+      17,
+      11,
+      0,
+      0,
+      0,
+      0,
+      0,
+      22
+    ],
+    "fragmentsPeakPerSecond": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      89,
+      85,
+      59,
+      55,
+      59,
+      0,
+      0,
+      0,
+      0,
+      0,
+      117
+    ],
+    "samplesPerSecond": [
+      22,
+      33,
+      33,
+      28,
+      33,
+      48,
+      53,
+      60,
+      56,
+      49,
+      38,
+      42,
+      45,
+      44,
+      40,
+      54
+    ],
+    "missedAudioFramesAt16s": 0,
+    "pointerDown": [
+      [
+        1837,
+        "touch",
+        42,
+        453
+      ],
+      [
+        3067,
+        "touch",
+        42,
+        453
+      ],
+      [
+        3997,
+        "touch",
+        115,
+        706
+      ],
+      [
+        5010,
+        "touch",
+        195,
+        796
+      ],
+      [
+        10518,
+        "touch",
+        195,
+        796
+      ],
+      [
+        11370,
+        "touch",
+        42,
+        453
+      ],
+      [
+        12119,
+        "touch",
+        42,
+        453
+      ],
+      [
+        12909,
+        "touch",
+        349,
+        545
+      ],
+      [
+        13606,
+        "touch",
+        42,
+        453
+      ],
+      [
+        14504,
+        "touch",
+        275,
+        706
+      ],
+      [
+        15247,
+        "touch",
+        195,
+        796
+      ]
+    ],
+    "beats": [
+      {
+        "ms": 84,
+        "state": "1-1-prep",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      },
+      {
+        "ms": 5193,
+        "state": "1-1-battle",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 9596,
+        "state": "1-1-won",
+        "score": 290,
+        "kills": 7,
+        "hearts": 3,
+        "combo": 7,
+        "campCombo": 7,
+        "bounty": 70,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 10644,
+        "state": "1-2-prep",
+        "score": 290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 7,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "pulse"
+      },
+      {
+        "ms": 15391,
+        "state": "1-2-battle",
+        "score": 290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 7,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 17993,
+        "state": "1-2-won",
+        "score": 720,
+        "kills": 18,
+        "hearts": 3,
+        "combo": 18,
+        "campCombo": 18,
+        "bounty": 100,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      }
+    ],
+    "sha256": "30ba0e3b0d8f06d9d217d583647a885c88ea73f3b0fd4ea30bc9fd890c9df514",
+    "recorderLastFrameMs": 18579,
+    "recorderFramesReceived": 513,
+    "videoDurationMs": 18560,
+    "contactSheetSha256": "6b27e3f96c4db1ef0e21451daec8b4bfcff7decff3c301b8f5a99f6ddc7d9cb0"
+  },
+  "full": {
+    "name": "full_round_climax.webm",
+    "width": 390,
+    "height": 844,
+    "input": "touch",
+    "navigationMs": 87582,
+    "recordedUTC": "2026-12-29T18:16:20.397Z",
+    "timeToInteractiveMs": 365,
+    "timeToFirstInputMs": 1714,
+    "firstPackedMs": 2329,
+    "firstArmorBreakMs": 2528,
+    "secondArmorBreakMs": 3284,
+    "doubleFireRateMs": 3928,
+    "firstBattleShotMs": 4873,
+    "firstDamageMs": 5004,
+    "timeToFirstDopamineHitMs": 5471,
+    "firstShatterSoundMs": 5454.700000762939,
+    "firstBreakFrame": [
+      5471,
+      0.3859429359436035,
+      1,
+      1,
+      95,
+      23,
+      17,
+      7,
+      1,
+      0
+    ],
+    "eventsPerSecond": [
+      0,
+      2,
+      6,
+      9,
+      12,
+      57,
+      49,
+      30,
+      48,
+      10,
+      3,
+      2,
+      1,
+      3,
+      17,
+      79
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.14898,
+      0.26327,
+      0.24713,
+      0.26144,
+      0.38594,
+      0.34304,
+      0.32364,
+      0.31485,
+      0.31633,
+      0.17672,
+      0.18981,
+      0.099,
+      0.18962,
+      0.34781,
+      0.43149
+    ],
+    "hitsPerSecond": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      23,
+      13,
+      12,
+      15,
+      4,
+      0,
+      0,
+      0,
+      0,
+      6,
+      36
+    ],
+    "fragmentsPeakPerSecond": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      95,
+      65,
+      58,
+      55,
+      57,
+      0,
+      0,
+      0,
+      0,
+      51,
+      118
+    ],
+    "samplesPerSecond": [
+      29,
+      41,
+      44,
+      44,
+      41,
+      60,
+      60,
+      60,
+      60,
+      51,
+      47,
+      47,
+      44,
+      49,
+      46,
+      59
+    ],
+    "missedAudioFramesAt16s": 0,
+    "pointerDown": [
+      [
+        1714,
+        "touch",
+        42,
+        453
+      ],
+      [
+        2951,
+        "touch",
+        42,
+        453
+      ],
+      [
+        3787,
+        "touch",
+        115,
+        706
+      ],
+      [
+        4682,
+        "touch",
+        195,
+        796
+      ],
+      [
+        10020,
+        "touch",
+        195,
+        796
+      ],
+      [
+        10805,
+        "touch",
+        42,
+        453
+      ],
+      [
+        11547,
+        "touch",
+        42,
+        453
+      ],
+      [
+        12342,
+        "touch",
+        349,
+        545
+      ],
+      [
+        13025,
+        "touch",
+        42,
+        453
+      ],
+      [
+        13892,
+        "touch",
+        275,
+        706
+      ],
+      [
+        14659,
+        "touch",
+        195,
+        796
+      ],
+      [
+        18310,
+        "touch",
+        195,
+        796
+      ],
+      [
+        19125,
+        "touch",
+        42,
+        453
+      ],
+      [
+        19845,
+        "touch",
+        42,
+        453
+      ],
+      [
+        20727,
+        "touch",
+        275,
+        706
+      ],
+      [
+        21455,
+        "touch",
+        195,
+        796
+      ],
+      [
+        25873,
+        "touch",
+        195,
+        796
+      ],
+      [
+        26696,
+        "touch",
+        42,
+        453
+      ],
+      [
+        27422,
+        "touch",
+        42,
+        453
+      ],
+      [
+        28220,
+        "touch",
+        349,
+        545
+      ],
+      [
+        28895,
+        "touch",
+        42,
+        453
+      ],
+      [
+        29778,
+        "touch",
+        115,
+        706
+      ],
+      [
+        30496,
+        "touch",
+        195,
+        796
+      ],
+      [
+        34680,
+        "touch",
+        195,
+        796
+      ],
+      [
+        35515,
+        "touch",
+        42,
+        453
+      ],
+      [
+        36222,
+        "touch",
+        42,
+        453
+      ],
+      [
+        37000,
+        "touch",
+        349,
+        545
+      ],
+      [
+        37687,
+        "touch",
+        42,
+        453
+      ],
+      [
+        38556,
+        "touch",
+        115,
+        706
+      ],
+      [
+        39777,
+        "touch",
+        195,
+        796
+      ],
+      [
+        45551,
+        "touch",
+        54,
+        796
+      ],
+      [
+        46650,
+        "touch",
+        195,
+        706
+      ],
+      [
+        47685,
+        "touch",
+        195,
+        796
+      ],
+      [
+        53110,
+        "touch",
+        195,
+        796
+      ],
+      [
+        53930,
+        "touch",
+        42,
+        453
+      ],
+      [
+        54657,
+        "touch",
+        42,
+        453
+      ],
+      [
+        55423,
+        "touch",
+        115,
+        706
+      ],
+      [
+        56524,
+        "touch",
+        195,
+        796
+      ],
+      [
+        61429,
+        "touch",
+        195,
+        796
+      ],
+      [
+        62213,
+        "touch",
+        42,
+        453
+      ],
+      [
+        62986,
+        "touch",
+        42,
+        453
+      ],
+      [
+        63845,
+        "touch",
+        349,
+        545
+      ],
+      [
+        64543,
+        "touch",
+        42,
+        453
+      ],
+      [
+        65471,
+        "touch",
+        195,
+        706
+      ],
+      [
+        66266,
+        "touch",
+        195,
+        796
+      ],
+      [
+        72498,
+        "touch",
+        195,
+        796
+      ],
+      [
+        73307,
+        "touch",
+        42,
+        453
+      ],
+      [
+        74243,
+        "touch",
+        42,
+        453
+      ],
+      [
+        75188,
+        "touch",
+        349,
+        545
+      ],
+      [
+        75943,
+        "touch",
+        42,
+        453
+      ],
+      [
+        76885,
+        "touch",
+        115,
+        706
+      ],
+      [
+        77704,
+        "touch",
+        195,
+        796
+      ],
+      [
+        84851,
+        "touch",
+        195,
+        796
+      ],
+      [
+        86125,
+        "touch",
+        42,
+        453
+      ]
+    ],
+    "beats": [
+      {
+        "ms": 57,
+        "state": "1-1-prep",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      },
+      {
+        "ms": 4821,
+        "state": "1-1-battle",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 9127,
+        "state": "1-1-won",
+        "score": 290,
+        "kills": 7,
+        "hearts": 3,
+        "combo": 7,
+        "campCombo": 7,
+        "bounty": 70,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 10159,
+        "state": "1-2-prep",
+        "score": 290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 7,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "pulse"
+      },
+      {
+        "ms": 14796,
+        "state": "1-2-battle",
+        "score": 290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 7,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 17398,
+        "state": "1-2-won",
+        "score": 700,
+        "kills": 18,
+        "hearts": 3,
+        "combo": 18,
+        "campCombo": 18,
+        "bounty": 80,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 18437,
+        "state": "1-3-prep",
+        "score": 700,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 18,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "pulse"
+      },
+      {
+        "ms": 21592,
+        "state": "1-3-battle",
+        "score": 700,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 18,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 24972,
+        "state": "1-3-won",
+        "score": 1100,
+        "kills": 21,
+        "hearts": 3,
+        "combo": 21,
+        "campCombo": 21,
+        "bounty": 40,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "pulse",
+        "desired": "pulse"
+      },
+      {
+        "ms": 26019,
+        "state": "1-4-prep",
+        "score": 1100,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      },
+      {
+        "ms": 30632,
+        "state": "1-4-battle",
+        "score": 1100,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 33770,
+        "state": "1-4-won",
+        "score": 1430,
+        "kills": 10,
+        "hearts": 3,
+        "combo": 10,
+        "campCombo": 21,
+        "bounty": 80,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 34825,
+        "state": "1-5-prep",
+        "score": 1430,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "crit"
+      },
+      {
+        "ms": 39911,
+        "state": "1-5-battle",
+        "score": 1430,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "crit"
+      },
+      {
+        "ms": 43756,
+        "state": "1-5-won",
+        "score": 1790,
+        "kills": 21,
+        "hearts": 3,
+        "combo": 21,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 16,
+        "die": "speed",
+        "desired": "crit"
+      },
+      {
+        "ms": 45688,
+        "state": "1-5-prep",
+        "score": 1430,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "crit"
+      },
+      {
+        "ms": 47821,
+        "state": "1-5-battle",
+        "score": 1430,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "crit",
+        "desired": "crit"
+      },
+      {
+        "ms": 51568,
+        "state": "1-5-won",
+        "score": 2140,
+        "kills": 21,
+        "hearts": 3,
+        "combo": 21,
+        "campCombo": 21,
+        "bounty": 150,
+        "streakPrize": 200,
+        "missed": 0,
+        "die": "crit",
+        "desired": "crit"
+      },
+      {
+        "ms": 53254,
+        "state": "1-6-prep",
+        "score": 2140,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      },
+      {
+        "ms": 56664,
+        "state": "1-6-battle",
+        "score": 2140,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 60514,
+        "state": "1-6-won",
+        "score": 2500,
+        "kills": 12,
+        "hearts": 3,
+        "combo": 12,
+        "campCombo": 21,
+        "bounty": 90,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 61589,
+        "state": "1-7-prep",
+        "score": 2500,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "crit"
+      },
+      {
+        "ms": 66414,
+        "state": "1-7-battle",
+        "score": 2500,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 21,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "crit",
+        "desired": "crit"
+      },
+      {
+        "ms": 70920,
+        "state": "1-7-won",
+        "score": 3290,
+        "kills": 25,
+        "hearts": 3,
+        "combo": 25,
+        "campCombo": 25,
+        "bounty": 150,
+        "streakPrize": 240,
+        "missed": 0,
+        "die": "crit",
+        "desired": "crit"
+      },
+      {
+        "ms": 72661,
+        "state": "1-8-prep",
+        "score": 3290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 25,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      },
+      {
+        "ms": 77861,
+        "state": "1-8-battle",
+        "score": 3290,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 25,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 82336,
+        "state": "1-8-won",
+        "score": 3880,
+        "kills": 28,
+        "hearts": 3,
+        "combo": 28,
+        "campCombo": 28,
+        "bounty": 160,
+        "streakPrize": 0,
+        "missed": 0,
+        "die": "speed",
+        "desired": "speed"
+      },
+      {
+        "ms": 85005,
+        "state": "2-1-prep",
+        "score": 0,
+        "kills": 0,
+        "hearts": 3,
+        "combo": 0,
+        "campCombo": 0,
+        "bounty": 0,
+        "streakPrize": 0,
+        "missed": 0,
+        "desired": "speed"
+      }
+    ],
+    "sha256": "2bf896c426c2e5ec59ce01c972c923ec26f3641b4b21d246aabab03f7c8fd91b",
+    "recorderLastFrameMs": 87602,
+    "recorderFramesReceived": 2453,
+    "videoDurationMs": 87600
+  },
+  "recordingMethod": "Live Chromium capture. Playwright 1.49 recordVideo writes silent VP8 WebM, input sampled during capture on its 25 Hz grid from original Chromium frame swap timestamps (nearest 40 ms bucket, first frame retained). No changes to browser clock, game loop, input clock or stored video. Performance times use navigation as origin. Video PTS includes the initial blank page. FFmpeg extracted exact t=0..15 inclusive from each final clip.",
+  "comparison": {
+    "baseline": {
+      "desktop": {
+        "timeToFirstDopamineHitMs": 6405,
+        "firstBattleShotMs": 6012
+      },
+      "mobile": {
+        "timeToFirstDopamineHitMs": 5707,
+        "firstBattleShotMs": 5307
+      }
+    },
+    "strategy": "Both runs start by dragging the cannon. Original tutorial showed three drags. New player follows visible tap hints for fan and gold die. One sample per viewport, not a controlled estimate of retention or pacing in the wild.",
+    "additionalSampling": "An earlier recording batch was interrupted in wave 4. Its desktop/mobile time to first kill was 6577/5698 ms. All three final clips were recorded again as a single batch. Gesture waypoints use elapsed time to skip stale intermediate positions on a busy renderer. No browser clock changes.",
+    "wave5": "Continuous full film. Replay W5 pressed after winning with SPEED. Retry reverted score and coins, preserving the pre-battle toys and roll. Only the die was swapped to CRIT. The driver asserted these equalities in the browser. Both results are recorded in beats."
+  }
+}
