@@ -26,6 +26,7 @@ const fresh = (level: number): CoreState => ({
   status: 'playing',
   moves: 0,
   combo: 0,
+  bestCombo: 0,
   score: 0,
   elapsedSec: 0,
   remainingSec: null,
@@ -34,6 +35,7 @@ const fresh = (level: number): CoreState => ({
   energy: 0,
   goal: 0,
   eggs: 0,
+  firstEggSec: 0,
   eggGoal: 0,
   missed: 0,
   stars: 0,
@@ -125,6 +127,18 @@ export class GameSimulation {
   get gateOpen() {
     return (!this.map.stone || this.plugged) && this.charge.every((n) => n <= 0)
   }
+  // A moving group should finish falling before we suggest another cut.
+  // The opening shelf only releases one egg, with the rest still asleep.
+  get eggsFalling() {
+    let rolling = false
+    for (const b of this.balls) {
+      if (b.gone || b.kind !== 'egg') continue
+      if (!b.awake) return false
+      if (Math.abs(b.vx) + Math.abs(b.vy) > 26) rolling = true
+    }
+    return rolling
+  }
+
   get route(): Route {
     const m = this.map,
       s = this.state
@@ -388,6 +402,20 @@ export class GameSimulation {
     }
   }
 
+  // The first expansion knocks the inner egg down to a sand lip next
+  // to the stream. Use the ordinary terrain and collision solver so the
+  // player can cut it free, and undo also restores the unbroken shelf.
+  private loosenEgg() {
+    const egg = this.balls.at(-1)!
+    if (egg.awake || egg.gone) return
+    const lip = point(221, 292)
+    this.terrain.carve(point(egg.x, egg.y), lip, 29)
+    this.terrain.resolve()
+    egg.awake = true
+    egg.vx = -98
+    egg.vy = 125
+  }
+
   private checkGate() {
     if (!this.gateOpen) return
     this.emit('open', this.map.sources.egg)
@@ -512,10 +540,12 @@ export class GameSimulation {
       return
     }
     s.combo = s.elapsedSec - this.lastHit < 0.58 ? s.combo + 1 : 1
+    s.bestCombo = Math.max(s.combo, s.bestCombo)
     this.lastHit = s.elapsedSec
     s.score += (b.kind === 'egg' ? 100 : b.kind === 'medium' ? 30 : 10) * (m.bonus || m.boss ? 2 : 1)
     this.emit('gulp', mouth, b.kind)
     if (b.kind === 'egg') {
+      if (!s.eggs) s.firstEggSec = s.elapsedSec
       if (++s.eggs === m.eggs) {
         s.status = 'won'
         s.stars = s.missed === 0 && s.moves <= this.par + 1 ? 3 : s.missed <= 4 ? 2 : 1
@@ -530,6 +560,7 @@ export class GameSimulation {
         s.energy = 0
         s.goal = s.size === m.maxSize ? m.eggs : m.mediumGoal
         this.emit('grow', mouth)
+        if (m.level === 1) this.loosenEgg()
       }
     }
   }

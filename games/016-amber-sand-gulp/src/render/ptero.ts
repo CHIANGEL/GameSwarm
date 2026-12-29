@@ -671,7 +671,7 @@ export function drawPtero(
   ctx.restore()
   p.lowerJaw()
   p.head()
-  p.eyes(blink)
+  p.eyes(swallow > 0 ? 1 : blink)
   p.cheek()
   ctx.restore()
   ctx.restore()

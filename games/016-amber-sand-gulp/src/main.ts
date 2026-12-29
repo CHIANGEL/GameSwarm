@@ -4,7 +4,8 @@ import { ProceduralAudio } from './audio/synth'
 import { HapticsController } from './audio/haptics'
 import { GameSimulation } from './core/simulation'
 import { touchBrush } from './core/brush'
-import { LEVELS } from './core/levels'
+import { paintCard, downloadCard } from './render/postcard'
+import { LEVELS, makeLevel } from './core/levels'
 import { clamp, type Point, type Pulse } from './core/types'
 import { attachDebugBridge } from './debug/debugBridge'
 import { lodgedEgg } from './render/spotlight'
@@ -30,7 +31,7 @@ async function start() {
   audio.muted = !progress.soundEnabled
   haptics.enabled = progress.hapticsEnabled
   let sim = new GameSimulation(progress.currentLevel)
-  type Guide = boolean | 'hazard'
+  type Guide = boolean | 'intro'
   let excursion: { sim: GameSimulation; history: typeof history; guide: Guide } | undefined
   let guide: Guide = false,
     idle = 0,
@@ -58,6 +59,7 @@ async function start() {
   let lastHUD = '',
     prevStage = '',
     progressKey = ''
+  let mirrorTime = 0
   const tutorial = new Set([1, 2, 3, 6, 7, 10, 11, 16, 21, 31, 41])
 
   function release() {
@@ -94,6 +96,7 @@ async function start() {
     if (s.reason) return s.reason
     if (s.size > 1 && sim.map.mills.some((p, i) => !p.teal && sim.charge[i] > 0))
       return 'Finish yellow pinwheels before moving on'
+    if (guide && sim.route === 'egg' && sim.eggsFalling) return 'Here come the eggs!'
     if (guide && idle > 1.4 && sim.route === 'egg' && lodgedEgg(sim)) return 'Dig under the stuck egg'
     if (guide && idle > 7 && s.moves && s.energy > 0 && sim.route === 'amber')
       return 'Widen the slope under the pearls'
@@ -156,6 +159,7 @@ async function start() {
   function refresh() {
     const s = sim.state
     const value = sim.route === 'egg' ? s.eggs : s.energy
+    const rival = s.level === 2 ? mirrorTime : 0
     const stalled = s.moves > 0 && idle > 4 && !guide && s.status === 'playing'
     const key = [
       s.level,
@@ -169,6 +173,7 @@ async function start() {
       s.status,
       history.length,
       Math.ceil(s.remainingSec || 0),
+      rival,
     ].join()
     if (key === lastHUD) return
     lastHUD = key
@@ -184,8 +189,12 @@ async function start() {
     const goal = sim.route === 'egg' ? '#shell' : s.size === 1 ? '#orb' : '#big'
     if (el('goal').getAttribute('href') !== goal) el('goal').setAttribute('href', goal)
     writeText('size', 'SIZE Lv.' + s.size)
-    el('timer').hidden = !sim.map.limit
-    writeText('timer', Math.ceil(s.remainingSec || 0) + 's')
+    el('timer').hidden = !sim.map.limit && !rival
+    el('timer').classList.toggle('rival', !!rival)
+    writeText(
+      'timer',
+      rival ? 'Beat ' + (rival / 100).toFixed(2) + 's' : Math.ceil(s.remainingSec || 0) + 's',
+    )
     writeText('tip', guideText())
     el('guide').hidden = !guide || s.status !== 'playing'
     button('undo').disabled = !history.length
@@ -199,12 +208,13 @@ async function start() {
     audio.silence()
     haptics.cancel()
     sim = new GameSimulation(level)
+    mirrorTime = Number(save.get().bestTimes.split(',')[0])
     history.length = 0
     prevStage = sim.route
     guide =
       tutorial.has(sim.state.level) &&
       (practice || sim.state.level !== 1 || !save.get().tutorialCompleted)
-    if (sim.state.level === 3) guide = 'hazard'
+    if ([3, 10].includes(sim.state.level)) guide = 'intro'
     lastHUD = progressKey = ''
     endTime = idle = meter = 0
     firstRewardSec = firstInputRewardMs = null
@@ -258,19 +268,48 @@ async function start() {
     renderer.render(sim, 0, guide, null)
   }
 
+  let newBest = false
   function recordWin() {
+    newBest = false
     if (excursion) return
     const s = sim.state
     unlocked = Math.max(unlocked, Math.min(LEVELS, s.level + 1))
     const i = s.level - 1
     stars[i] = Math.max(stars[i], s.stars)
+    const times = save.get().bestTimes.split(',')
+    const cs = Math.round(s.elapsedSec * 100)
+    if (s.stars === 3 && (!Number(times[i]) || cs < Number(times[i]))) {
+      times[i] = String(cs)
+      newBest = true
+    }
     save.patch({
       stars: stars.join(''),
+      bestTimes: times.join(','),
       highestUnlockedLevel: unlocked,
       bestScore: Math.max(save.get().bestScore, s.score),
       tutorialCompleted: true,
     })
   }
+  function preview(level: number) {
+    if (level === 2)
+      return Number(save.get().bestTimes.split(',')[0])
+        ? 'Mirror run! Can you beat your time?'
+        : 'Mirror run! Catch every pearl'
+    const m = makeLevel(level)
+    if (m.boss) return 'Boss! ' + m.eggs + ' eggs in ' + m.limit + 's for double points'
+    if (m.bonus) return 'Grab double points on a wider trail'
+    if (m.hard) return 'Hard! Catch all four eggs'
+    if (m.moving) return 'Aim ahead of a moving target'
+    if (m.stone) return 'Plug a pit with a boulder'
+    if (m.ring) return 'Double your haul through a rainbow'
+    if (m.mills.length) return 'Spin the pinwheels to free the eggs'
+    if (m.split) return 'Wake both banks of white pearls'
+    if (m.middle) return 'Grow twice to eat the eggs'
+    return 'Dodge whirlpools to reach ' + m.quota + ' pearls'
+  }
+
+  const card = el('card') as HTMLCanvasElement
+  el('download').onclick = () => downloadCard(card, sim.state.level)
   function endScreen() {
     const s = sim.state,
       won = s.status === 'won'
@@ -286,11 +325,59 @@ async function start() {
           ? 'Chapter cleared!'
           : sim.map.bonus
             ? 'Double points!'
-            : 'Eggs gobbled!'
+            : s.stars === 3
+              ? 'Three stars!'
+              : 'Eggs gobbled!'
       : s.reason
-    el('tally').textContent = won
-      ? s.eggs + ' eggs  •  ' + s.score + ' points  •  ' + s.moves + ' digs'
-      : lesson(s.reason)
+    modal('result').classList.toggle('won', won)
+    card.hidden = el('download').hidden = !won
+    const upcoming = won && !excursion && s.level < LEVELS
+    el('up-next').hidden = !upcoming
+    if (upcoming) writeText('up-next', 'Lv ' + (s.level + 1) + ' · ' + preview(s.level + 1))
+    if (won) {
+      const cs = Math.round(s.elapsedSec * 100)
+      const seconds = (cs / 100).toFixed(2)
+      if (s.level === 2) {
+        const first = mirrorTime
+        if (first)
+          writeText(
+            'result-title',
+            cs < first
+              ? 'Faster by ' + ((first - cs) / 100).toFixed(2) + 's!'
+              : cs === first
+                ? 'Perfect tie!'
+                : ((cs - first) / 100).toFixed(2) + 's off Lv 1!',
+          )
+      }
+      paintCard(card, s, seconds)
+      card.setAttribute(
+        'aria-label',
+        'Level ' +
+          s.level +
+          ', ' +
+          s.bestCombo +
+          ' gulp streak in ' +
+          seconds +
+          ' seconds, ' +
+          s.eggs +
+          ' eggs in ' +
+          (s.elapsedSec - s.firstEggSec).toFixed(2) +
+          ' seconds, ' +
+          s.moves +
+          ' digs, ' +
+          s.score +
+          ' points',
+      )
+      const best = Number(save.get().bestTimes.split(',')[s.level - 1])
+      writeText(
+        'tally',
+        excursion
+          ? 'Practice run'
+          : best
+            ? (newBest ? 'New ' : '') + '3-star best  ' + (best / 100).toFixed(2) + 's'
+            : 'Try a no-miss run!',
+      )
+    } else writeText('tally', lesson(s.reason))
     el('again').textContent = won ? 'Replay' : 'Undo'
     el('next').textContent =
       won && excursion ? 'Resume' : won ? (s.level === LEVELS ? 'Levels' : 'Next level') : 'Retry'
@@ -546,7 +633,7 @@ async function start() {
     else sync()
   }
   attachDebugBridge({
-    version: '3.0.0',
+    version: '3.1.0',
     save: {
       get: () => save.get(),
       meta: () => save.meta(),
@@ -567,6 +654,7 @@ async function start() {
       route: sim.route,
       tutorial: !!guide,
       tip: guide && sim.state.status === 'playing' ? guideText() : '',
+      eggsFalling: sim.eggsFalling,
       plugged: sim.plugged,
       gateOpen: sim.gateOpen,
       chapter: sim.map.chapter,
@@ -616,7 +704,7 @@ async function start() {
       }
       if (pointer) idle = 0
       else idle += dt
-      if (guide === 'hazard' && (idle >= 2.2 || s.moves)) guide = false
+      if (guide === 'intro' && (idle >= 2.2 || s.moves)) guide = false
       if (s.status !== 'playing' && !modal('result').open) {
         endTime += dt
         if (endTime > (s.status === 'won' ? 0.72 : 0.03)) {

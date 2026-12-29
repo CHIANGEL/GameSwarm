@@ -10,6 +10,8 @@ const defaults = {
   hapticsEnabled: true,
   tutorialCompleted: false,
   stars: '0'.repeat(LEVELS),
+  // Per-level three-star times in centiseconds, indexed like stars.
+  bestTimes: '',
 }
 export type Progress = typeof defaults
 const bound = (n: number) => clamp(Math.trunc(n) || 1, 1, LEVELS)
@@ -23,6 +25,10 @@ export const save = new SaveManager<Progress>({
       .slice(0, LEVELS)
       .replace(/[^0-3]/g, '0')
       .padEnd(LEVELS, '0')
+    data.bestTimes = data.bestTimes
+      .split(',', LEVELS)
+      .map((t) => (/^[1-9][0-9]{0,8}$/.test(t) ? t : ''))
+      .join(',')
     data.currentLevel = bound(data.currentLevel)
     data.highestUnlockedLevel = Math.max(
       bound(data.highestUnlockedLevel),

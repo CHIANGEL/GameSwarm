@@ -125,7 +125,10 @@ export class CanvasRenderer {
   private lastStage = ''
   private lastScore = 0
   private drawing = false
-  private lastGulp = 0
+  private lastGulp = -10
+  private lastGrowth = -10
+  private lastEgg = -10
+  private wide = false
   constructor(private canvas: HTMLCanvasElement) {
     this.c = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
     this.coast.canvas.id = 'coast'
@@ -154,6 +157,7 @@ export class CanvasRenderer {
     const d = (this.dpr = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(w, h)))
     const s = (this.scale = Math.min(w / 400, h / 720))
     this.x0 = (w - 400 * s) / 2
+    this.wide = this.x0 >= 75 * s
     this.y0 = (h - 720 * s) / 2
     const bg = this.coast
     bg.canvas.width = Math.ceil(w * d)
@@ -185,7 +189,8 @@ export class CanvasRenderer {
     this.hits.clear()
     this.flash = this.bloom = this.sandCount = this.peakParticles = this.tremor = 0
     this.effects = []
-    this.shake = this.gulp = this.lastDouble = this.lastGulp = this.lastScore = 0
+    this.shake = this.gulp = this.lastDouble = this.lastScore = 0
+    this.lastGulp = this.lastGrowth = this.lastEgg = -10
     this.lastStage = ''
   }
 
@@ -253,6 +258,7 @@ export class CanvasRenderer {
         break
       case 'gulp':
         const egg = e.kind === 'egg'
+        if (egg) this.lastEgg = this.time
         this.gulp = 1
         this.flash = Math.max(this.flash, egg ? 1 : 0.68)
         this.bloom = Math.max(this.bloom, egg ? 1 : 0.5)
@@ -275,7 +281,7 @@ export class CanvasRenderer {
       case 'grow':
         this.shake = 5.2
         this.flash = this.bloom = 1.22
-        this.caption({ x: e.x + 76, y: 520 }, 'SIZE UP!')
+        this.lastGrowth = this.time
         this.burst(e, 'star', 52, 39)
         this.effects.push({
           ...e,
@@ -374,7 +380,7 @@ export class CanvasRenderer {
     this.effects = this.effects.filter((p) => p.age < p.life)
   }
 
-  render(sim: GameSimulation, dt: number, showGuide: boolean | 'hazard', pointer: Point | null) {
+  render(sim: GameSimulation, dt: number, showGuide: boolean | 'intro', pointer: Point | null) {
     if (this.chapter !== sim.map.chapter) {
       this.chapter = sim.map.chapter
       this.resize()
@@ -415,13 +421,15 @@ export class CanvasRenderer {
       this.birth = time
       this.spotlight.reset()
     }
+    const earlyEgg = s.level <= 2 && sim.route === 'egg'
+    if (!pointer && sim.route === 'egg' && sim.eggsFalling) this.birth = time
     this.spotlight.update(
       c,
       sim,
       dt,
-      !!showGuide && (!!pointer || time - this.birth > (s.moves ? 0.74 : 0)),
+      !!showGuide && (!!pointer || time - this.birth > (earlyEgg ? 0.14 : s.moves ? 0.74 : 0)),
       !!pointer,
-      showGuide === 'hazard',
+      showGuide === 'intro',
     )
     for (const [id, t] of this.hits)
       if (t <= dt) this.hits.delete(id)
@@ -429,6 +437,38 @@ export class CanvasRenderer {
     this.flash = Math.max(0, this.flash - 6.8 * dt)
     this.bloom = Math.max(0, this.bloom - 4.85 * dt)
 
+    // Keep the intake fixed. In the open starting bays the dragon can
+    // lean into the stream without hiding a hazard or moving the brush.
+    this.gulp = Math.max(0, this.gulp - dt * 8)
+    const flex = this.bloom * Math.sin(6.1 * this.bloom)
+    const surge = time - this.lastGrowth
+    const openBay = s.level <= 2
+    const grown = s.size === 1 ? 0 : 1 - Math.exp(-12 * surge)
+    const zoom = openBay ? (this.wide ? 1.52 + 0.29 * grown : 1.17 + 0.15 * grown) : 1
+    if (surge < 1.05 || time - this.lastEgg < 0.48) {
+      const age = Math.min(surge, (time - this.lastEgg) * 2)
+      c.save()
+      c.translate(x, y)
+      c.rotate(age * 0.17)
+      c.globalAlpha = 0.72 * Math.max(0, 1 - age / 1.05)
+      glow(c, 0, 0, 200, '#ffffb8', '#ffdf3600')
+      c.fillStyle = '#fffcdc99'
+      for (let i = 0; i < 18; i++) {
+        c.rotate(TAU / 18)
+        c.beginPath()
+        c.moveTo(0, 0)
+        c.lineTo(137 + (i % 3) * 23, -11)
+        c.lineTo(137 + (i % 3) * 23, 11)
+        c.fill()
+      }
+      c.restore()
+    }
+    c.save()
+    c.translate(x, y)
+    if (openBay) c.rotate((zoom - 1) * 0.43)
+    c.scale(zoom * (1 - flex * 0.086), zoom * (1 + flex * 0.071))
+    drawPtero(c, 0, 0, time, this.gulp, s.status === 'won')
+    c.restore()
     for (const p of m.pits) pit(c, p, m.lava, time)
     if (m.plug) {
       if (sim.plugged) {
@@ -488,13 +528,6 @@ export class CanvasRenderer {
       oval(c, 0, 3, 2.8, 3, '#fffacc')
       c.restore()
     }
-    this.gulp = Math.max(0, this.gulp - dt * 8)
-    const flex = this.bloom * Math.sin(6.1 * this.bloom)
-    c.save()
-    c.translate(x, y)
-    c.scale(1 - flex * 0.086, 1 + flex * 0.071)
-    drawPtero(c, 0, 0, time, this.gulp, s.status === 'won')
-    c.restore()
     for (const b of sim.balls) {
       if (b.gone) continue
       const kind =
@@ -517,8 +550,29 @@ export class CanvasRenderer {
           spark(c, b.x - 15, b.y - 16, 6 + 3 * Math.sin(time * 6 + b.id))
         }
       } else oval(c, b.x + b.r * 0.25, b.y + b.r * 0.4, b.r, b.r * 0.91, '#79280364')
+      if (earlyEgg && b.kind === 'egg' && b.y < 316 && time - this.lastGrowth < 1.18) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 15)
+        glow(c, b.x, b.y, 46, '#fff198', '#ffe24800')
+        arc(c, b.x, b.y, 27 + 5 * pulse, 3, '#fff8af')
+        spark(c, b.x + 18, b.y + 13, 8 + 6 * pulse)
+      }
       const hit = (this.hits.get(b.id) ?? 0) / 0.12
-      const size = b.r * this.spotlight.scaleFor(b)
+      const falling = b.awake && b.lit && b.vy > 115 && b.kind !== 'stone'
+      const speed = falling ? Math.min(1, (b.vy - 115) / 400) : 0
+      if (speed) {
+        c.beginPath()
+        c.moveTo(b.x, b.y)
+        c.lineTo(b.x - b.vx * 0.054, b.y - b.vy * 0.054)
+        c.lineCap = 'round'
+        c.strokeStyle = b.kind === 'medium' ? '#b6fff68c' : '#ffdc6980'
+        c.lineWidth = b.r * 1.62
+        c.stroke()
+        c.strokeStyle = '#ffffdcb5'
+        c.lineWidth = b.r * 0.56
+        c.stroke()
+        if (b.id % 4 === 0 || b.kind === 'egg') spark(c, b.x - b.r, b.y - b.r * 1.2, 10 * speed)
+      }
+      const size = b.r * this.spotlight.scaleFor(b) * (1 + speed * (openBay ? 0.23 : 0.1))
       if (hit) {
         c.save()
         c.translate(b.x, b.y)
@@ -555,22 +609,47 @@ export class CanvasRenderer {
     spark(c, Math.cos(spin) * r, Math.sin(spin) * r, 8)
     c.restore()
     this.fx(dt)
+    if (earlyEgg && surge < 0.78 && !pointer) {
+      // A short comet takes the eye back to the second dig. It follows
+      // the edge of the field, leaving the real cascade unobstructed.
+      const to = m.paths.egg[0]
+      for (let i = 0; i < 9; i++) {
+        const f = (surge - i * 0.021) / 0.59
+        if (f < 0 || f > 1) continue
+        const u = Math.sin(f * Math.PI * 0.5)
+        const px = x + (to.x - x) * u + (m.flip ? -1 : 1) * 58 * Math.sin(f * Math.PI)
+        const py = y + (to.y - y) * f * f
+        spark(c, px, py, 15 - i * 1.45, i % 2 ? '#ffea38' : '#fff')
+      }
+    }
     // Keep the size and combo readable over the widest growing ripple.
     c.save()
     c.translate(x, y)
     label(c, 'SIZE', r + 36, -7, 12)
     label(c, 'Lv.' + s.size, r + 36, 8, 15)
-    if (time - this.lastGulp < 0.75 && s.combo >= 4)
-      label(
-        c,
-        '×' + s.combo,
-        x > 246 ? -96 : 96,
-        -48,
-        22 + 7 * Math.max(0, 1 - (time - this.lastTempo) * 5),
-        '#fffeb9',
-        '#86274d',
-      )
+    const side = x > 246 ? -1 : 1
+    if (time - this.lastGulp < 1.15 && s.combo >= 4) {
+      const punch = Math.max(0, 1 - (time - this.lastTempo) * 5)
+      const countX = side * (openBay ? 121 : 96)
+      label(c, '×' + s.combo, countX, -54, (openBay ? 40 : 28) + 6 * punch, '#fffa91', '#552065')
+      if (openBay) label(c, 'GULP!', countX, -23, 15, '#fff', '#552065')
+    }
     c.restore()
+    if (surge < 1.02 || (openBay && time - this.lastEgg < 0.57)) {
+      const grew = surge < 1.02
+      const age = grew ? surge : time - this.lastEgg
+      const caption = grew ? 'SIZE UP!' : s.eggs + '/' + s.eggGoal + ' EGGS!'
+      const width = openBay ? (grew ? 32 : 25) : 22
+      const scale = 1 + 0.17 * Math.sin(Math.min(1, age * 4.5) * Math.PI)
+      c.save()
+      c.translate(openBay ? 305 : clamp(x + side * 98, 78, 322), 479 - 11 * age)
+      c.rotate(-0.11)
+      c.scale(scale, scale)
+      c.globalAlpha = clamp(((grew ? 1.02 : 0.57) - age) * 5, 0, 1)
+      label(c, caption, 0, 3, width, '#ff883f', '#532158')
+      label(c, caption, 0, 0, width, '#fff689', '#532158')
+      c.restore()
+    }
     this.spotlight.draw(c, s.mouth)
     this.support = null
     if (

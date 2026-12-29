@@ -89,12 +89,13 @@ export function lodgedEgg(sim: GameSimulation) {
       b.kind === 'egg' &&
       !b.gone &&
       (b.y > 153 || sim.state.eggs > 0) &&
+      !(sim.state.level === 1 && !sim.state.eggs && b.y < 314) &&
       b.y < 530 &&
       Math.hypot(b.vx, b.vy) < 26,
   )
 }
 
-function plan(sim: GameSimulation, hazard: boolean, stuck?: Ball) {
+function plan(sim: GameSimulation, intro: boolean, stuck?: Ball) {
   const m = sim.map,
     k = sim.route
   const full = m.paths[k]
@@ -104,7 +105,7 @@ function plan(sim: GameSimulation, hazard: boolean, stuck?: Ball) {
         point(stuck.x * 0.64 + 72, Math.min(535, stuck.y + 106)),
         point(200, 575),
       ]
-    : hazard
+    : intro
       ? full.slice(0, 3)
       : full
   const origin = points[0],
@@ -194,9 +195,9 @@ export class Spotlight {
       focus(m, route === 'amber' ? map.sources.pearl : map.sources.white, 54, 0.84)
     if (device) focus(m, device, device.r + 12, 0.98)
     focus(m, end, route === 'stone' ? 50 : 70, 0.87)
-    focus(m, point(142, 589), 111, 0.65)
+    focus(m, point(128, 570), sim.state.level <= 2 ? 148 : 111, 0.91)
   }
-  update(c: C, sim: GameSimulation, dt: number, enabled: boolean, dragging: boolean, hazard: boolean) {
+  update(c: C, sim: GameSimulation, dt: number, enabled: boolean, dragging: boolean, intro: boolean) {
     if (!enabled || sim.state.status !== 'playing' || sim.state.reason) {
       this.reset()
       return
@@ -209,12 +210,16 @@ export class Spotlight {
         ? lodgedEgg(sim)
         : undefined
     if (!this.active || stuck?.id !== this.active.stuck) {
-      this.active = plan(sim, hazard, stuck)
+      this.active = plan(sim, intro, stuck)
       if (!dragging) this.shade(c, sim, this.active)
       this.age = 0
     }
     const strong = 1 - clamp((this.age - 1.85) / 0.6, 0, 1)
-    const opacity = dragging ? 0 : sim.state.level <= 2 ? 0.42 + 0.14 * strong : 0.18 + 0.35 * strong
+    const egg = sim.route === 'egg' && sim.state.level <= 2
+    const ramp = egg ? clamp((this.age - 0.24) / 0.48, 0, 1) : 1
+    const opacity = dragging
+      ? 0
+      : ramp * (sim.state.level <= 2 ? 0.36 + 0.1 * strong : 0.18 + 0.35 * strong)
     this.amount = !this.age ? opacity : this.amount + (opacity - this.amount) * (1 - Math.exp(-20 * dt))
     const pulse = 0.5 + 0.5 * Math.cos(TAU * this.age * 2.4)
     this.snapshot = {

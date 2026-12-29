@@ -73,11 +73,12 @@ export async function checkFeedback(browser, base, mobile) {
     const d = window.__GAME_DEBUG__
     let token
     function sample(timestamp) {
-      const { controls, impact } = d.getTelemetry()
+      const { controls, impact, guide } = d.getTelemetry()
       frames.push({
         timestamp,
         now: performance.now(),
         lift: controls.lift,
+        staleHand: !!(guide.hand && d.getState().eggsFalling),
         peak: window.outputPeak?.() ?? 0,
         ...impact,
       })
@@ -103,6 +104,13 @@ export async function checkFeedback(browser, base, mobile) {
     null,
     { timeout: 10000 },
   )
+  const ledge = await page.evaluate(() => {
+    const state = window.__GAME_DEBUG__.getState()
+    return { eggs: state.eggs, heights: state.balls.filter((b) => b.kind === 'egg').map((b) => b.y) }
+  })
+  assert.equal(ledge.eggs, 0)
+  assert.equal(ledge.heights.filter((y) => y < 150).length, 2)
+  assert.ok(ledge.heights.some((y) => y > 240 && y < 315))
   await dig()
   await page.waitForFunction(() => window.__GAME_DEBUG__.getState().status === 'won', null, {
     timeout: 8000,
@@ -155,6 +163,7 @@ export async function checkFeedback(browser, base, mobile) {
   console.log(JSON.stringify(result))
   assert.deepEqual(errors, [])
   assert.equal(stats.interrupted, 0)
+  assert.ok(!frames.some(f => f.staleHand))
   assert.equal(stats.controls.strokeCount, 2)
   assert.equal(peak('lift'), mobile ? 24 : 0)
   assert.ok(peak('contacts') > 0 && peak('particles') >= 90 && peak('waves') >= 1)

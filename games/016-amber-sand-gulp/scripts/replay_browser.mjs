@@ -99,8 +99,15 @@ async function replay(base) {
   await page.evaluate(() => document.fonts.ready)
   assert.ok(await page.evaluate(() => document.fonts.check('1000 18px Nunito')))
   if (!process.argv.includes('--layout-only')) {
+    let firstBest
     for (let level = 1; level <= 50; level++) {
       assert.equal((await state()).level, level)
+      if (level === 2) {
+        assert.equal(
+          await page.locator('#timer').textContent(),
+          'Beat ' + (firstBest / 100).toFixed(2) + 's',
+        )
+      }
       for (let move = 0; move < 5; move++) {
         const { route } = await state()
         await drag()
@@ -128,6 +135,36 @@ async function replay(base) {
       const result = await state()
       assert.equal(result.status, 'won', JSON.stringify(result))
       console.log(level, result.moves, 'digs', result.eggs, 'eggs', result.elapsedSec.toFixed(2) + 's')
+      await page.locator('#result[open] #card').waitFor({ timeout: 5000 })
+      const card = await page.evaluate(() => {
+        const debug = window.__GAME_DEBUG__
+        const { level, stars, bestCombo, firstEggSec } = debug.getState()
+        return {
+          stars,
+          bestCombo,
+          firstEggSec,
+          best: Number(debug.save.get().bestTimes.split(',')[level - 1]),
+          label: document.getElementById('card').getAttribute('aria-label'),
+        }
+      })
+      assert.ok(card.firstEggSec > 0 && card.firstEggSec <= result.elapsedSec)
+      assert.ok(card.label.includes(card.bestCombo + ' gulp streak'))
+      assert.ok(card.label.includes((result.elapsedSec - card.firstEggSec).toFixed(2) + ' seconds'))
+      if (card.stars === 3) assert.equal(card.best, Math.round(result.elapsedSec * 100))
+      if (level === 1) {
+        firstBest = card.best
+        assert.ok(firstBest && card.bestCombo >= 30)
+      }
+      if (level === 1 || level === 10) {
+        const [download] = await Promise.all([page.waitForEvent('download'), tap('download')])
+        assert.equal(download.suggestedFilename(), 'amber-sand-gulp-lv-' + level + '.png')
+        const png = await readFile(await download.path())
+        assert.deepEqual(
+          [png.toString('ascii', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)],
+          ['PNG', 1080, 588],
+        )
+        await download.delete()
+      }
       if (level < 50) await tap('next')
     }
     await tap('next')
@@ -155,6 +192,7 @@ async function replay(base) {
   const legacy = await readProgress()
   assert.equal((await state()).level, 20)
   assert.equal(legacy.currentLevel, 20)
+  assert.equal(legacy.bestTimes, '')
   assert.equal(legacy.highestUnlockedLevel, 21)
   assert.equal(legacy.soundEnabled, false)
   assert.equal(legacy.hapticsEnabled, false)

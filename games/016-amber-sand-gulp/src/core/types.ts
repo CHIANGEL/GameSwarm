@@ -48,6 +48,7 @@ export interface CoreState {
   status: Status
   moves: number
   combo: number
+  bestCombo: number
   score: number
   elapsedSec: number
   remainingSec: number | null
@@ -56,6 +57,7 @@ export interface CoreState {
   energy: number
   goal: number
   eggs: number
+  firstEggSec: number
   eggGoal: number
   missed: number
   stars: number

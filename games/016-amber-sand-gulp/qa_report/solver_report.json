@@ -71,10 +71,10 @@
         ],
         "eggs": 3,
         "missed": 0,
-        "timeSec": 4,
+        "timeSec": 3.8167,
         "score": 600,
-        "impacts": 79,
-        "cuts": 4,
+        "impacts": 77,
+        "cuts": 1,
         "tested": 5,
         "solved": 5
       },
@@ -161,7 +161,7 @@
         "losses": 0,
         "incomplete": 0,
         "firstTryPct": 100,
-        "avgWinSec": 3.95,
+        "avgWinSec": 3.8,
         "recovered": 0,
         "deadlocks": 0,
         "failures": {}
@@ -171,7 +171,7 @@
         "losses": 0,
         "incomplete": 0,
         "firstTryPct": 100,
-        "avgWinSec": 3.95,
+        "avgWinSec": 3.8,
         "recovered": 0,
         "deadlocks": 0,
         "failures": {}

@@ -1,0 +1,504 @@
+{
+  "gameId": "016-amber-sand-gulp",
+  "build": "dist/assets/index-w0EY612a.js",
+  "sha256": "4442a4d9a5749cd7ea9fb55639ea9637afada28d2852d0fe8f8ce51f0fa5b3c7",
+  "coverSha256": "77a54d90fe9bb8d56a58da67013b83ea75b6131c1fb8bcbb2228f5700eaddc91",
+  "recording": "Chromium 131.0.6778.33 headless, default renderer / Playwright recordVideo, localhost, DPR 1, uncut, real time. Browser already open at about:blank, game cold in each new context, includes navigation and startup. Silent WebM. Desktop and mobile each start from empty storage. Climax uses legacy level 9 save only. Trusted mouse or CDP single touch along suggested waypoints, no simulation writes or clock changes.",
+  "timing": "Milliseconds since navigation start. Interactive = second rAF after board controls enabled (aria-busy removed) or first contentful paint, whichever is later. Input = trusted pointerdown accepted and captured. Hit = later of first SIZE UP sound and first animation frame observing the expanded ring. Video starts at page creation and includes load.",
+  "bins": "Indices 0..15 are [n,n+1) seconds. Events count scheduled non-muted Web Audio effects once per voice. Peaks are maximum absolute post-compressor samples observed per second (0 if silent). Strokes = [level, device, startMs, endMs].",
+  "desktop": {
+    "file": "first_15s_desktop.webm",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 97.5,
+        "duration": 0
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 97.5,
+        "duration": 0
+      }
+    ],
+    "createdPageToNavigationMs": 70,
+    "sha256": "770ecc0b989b24a10adfddf07840a1f51b75e2f4f2b0c6b19594d312f3c90df8",
+    "navigationWindowMs": 16110,
+    "controlsReadyMs": 397,
+    "timeToInteractiveMs": 447,
+    "timeToFirstInputMs": 1969,
+    "timeToFirstGulpMs": 4064,
+    "firstGrowSoundMs": 4173,
+    "timeToFirstDopamineHitMs": 4209,
+    "firstGrow": {
+      "ms": 4209,
+      "level": 1,
+      "size": 2,
+      "combo": 13,
+      "support": null,
+      "particles": 224,
+      "peakParticles": 231,
+      "grains": 246,
+      "flash": 1.1071199999999974,
+      "stretch": 1.1394899999999981,
+      "shake": 0.9283311954245386,
+      "contacts": 5,
+      "waves": 3
+    },
+    "eventsPerSecond": [
+      0,
+      2,
+      46,
+      59,
+      40,
+      3,
+      17,
+      18,
+      13,
+      0,
+      1,
+      0,
+      44,
+      54,
+      46,
+      0
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0,
+      0.43702,
+      0.38264,
+      0.73119,
+      0.36581,
+      0.36581,
+      0.21079,
+      0.67546,
+      0.67546,
+      0.22306,
+      0,
+      0.37794,
+      0.33724,
+      0.69957,
+      0
+    ],
+    "soundsFirst16s": {
+      "tap": 4,
+      "sand": 110,
+      "clink": 161,
+      "light": 2,
+      "gulp": 60,
+      "grow": 2,
+      "egg": 3,
+      "win": 1
+    },
+    "maxPeak": 0.73119,
+    "strokes": [
+      [
+        1,
+        "mouse",
+        1969,
+        4453
+      ],
+      [
+        1,
+        "mouse",
+        5844,
+        8776
+      ],
+      [
+        2,
+        "mouse",
+        12080,
+        14407
+      ]
+    ],
+    "results": [
+      {
+        "ms": 9606,
+        "level": 1,
+        "stars": 3,
+        "moves": 2,
+        "eggs": 3,
+        "score": 600,
+        "card": "Level 1, 30 gulp streak in 6.78 seconds, 3 eggs in 0.37 seconds, 2 digs, 600 points"
+      }
+    ],
+    "next": [
+      {
+        "ms": 10817,
+        "toLevel": 2
+      }
+    ],
+    "errors": [],
+    "videoDurationSec": 18.88
+  },
+  "mobile": {
+    "file": "first_15s_mobile.webm",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 331.20000076293945,
+        "duration": 0
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 331.20000076293945,
+        "duration": 0
+      }
+    ],
+    "createdPageToNavigationMs": 66,
+    "sha256": "f147adb8f23f1726ef9a612be9638bc8658fa05fddaeae09419d90682927cd58",
+    "navigationWindowMs": 16136,
+    "controlsReadyMs": 284,
+    "timeToInteractiveMs": 331,
+    "timeToFirstInputMs": 1761,
+    "timeToFirstGulpMs": 3410,
+    "firstGrowSoundMs": 3565,
+    "timeToFirstDopamineHitMs": 3641,
+    "firstGrow": {
+      "ms": 3641,
+      "level": 1,
+      "size": 2,
+      "combo": 12,
+      "support": null,
+      "particles": 187,
+      "peakParticles": 193,
+      "grains": 232,
+      "flash": 1.106439999999998,
+      "stretch": 1.1390049999999987,
+      "shake": -1.171066404444807,
+      "contacts": 4,
+      "waves": 3
+    },
+    "eventsPerSecond": [
+      0,
+      9,
+      53,
+      64,
+      3,
+      17,
+      15,
+      3,
+      0,
+      1,
+      3,
+      62,
+      63,
+      8,
+      19,
+      13
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.34141,
+      0.36955,
+      0.70856,
+      0.49456,
+      0.39028,
+      0.57867,
+      0.69766,
+      0.09109,
+      0.22311,
+      0.3414,
+      0.46097,
+      0.70169,
+      0.51571,
+      0.38071,
+      0.57867
+    ],
+    "soundsFirst16s": {
+      "tap": 5,
+      "sand": 107,
+      "clink": 152,
+      "light": 2,
+      "gulp": 60,
+      "grow": 2,
+      "egg": 4,
+      "win": 1
+    },
+    "maxPeak": 0.70856,
+    "strokes": [
+      [
+        1,
+        "touch",
+        1761,
+        3452
+      ],
+      [
+        1,
+        "touch",
+        4953,
+        6799
+      ],
+      [
+        2,
+        "touch",
+        10906,
+        12275
+      ],
+      [
+        2,
+        "touch",
+        13965,
+        15672
+      ]
+    ],
+    "results": [
+      {
+        "ms": 8299,
+        "level": 1,
+        "stars": 3,
+        "moves": 2,
+        "eggs": 3,
+        "score": 600,
+        "card": "Level 1, 30 gulp streak in 5.72 seconds, 3 eggs in 0.53 seconds, 2 digs, 600 points"
+      }
+    ],
+    "next": [
+      {
+        "ms": 9561,
+        "toLevel": 2
+      }
+    ],
+    "errors": [],
+    "videoDurationSec": 18.6
+  },
+  "climax": {
+    "file": "full_round_climax.webm",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 359.8000030517578,
+        "duration": 0
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 359.8000030517578,
+        "duration": 0
+      }
+    ],
+    "createdPageToNavigationMs": 62,
+    "sha256": "4b43f13e9276301184c3a46dfe5488854f32c9c5544f34504a99682f5578cdf3",
+    "navigationWindowMs": 34989,
+    "controlsReadyMs": 284,
+    "timeToInteractiveMs": 360,
+    "timeToFirstInputMs": 2819,
+    "timeToFirstGulpMs": 4158,
+    "firstGrowSoundMs": 7220,
+    "timeToFirstDopamineHitMs": 7252,
+    "firstGrow": {
+      "ms": 7252,
+      "level": 9,
+      "size": 2,
+      "combo": 17,
+      "support": null,
+      "particles": 206,
+      "peakParticles": 210,
+      "grains": 452,
+      "flash": 1.1064400000000012,
+      "stretch": 1.139005000000001,
+      "shake": 4.384970156418966,
+      "contacts": 0,
+      "waves": 3
+    },
+    "eventsPerSecond": [
+      0,
+      0,
+      7,
+      59,
+      26,
+      18,
+      62,
+      19,
+      7,
+      4,
+      5,
+      13,
+      8,
+      2,
+      0,
+      1
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0,
+      0.32533,
+      0.42532,
+      0.66959,
+      0.41279,
+      0.42443,
+      0.71879,
+      0.40516,
+      0.45425,
+      0.66587,
+      0.38465,
+      0.6645,
+      0.68223,
+      0.11436,
+      0.22311
+    ],
+    "soundsFirst16s": {
+      "tap": 5,
+      "sand": 65,
+      "clink": 110,
+      "light": 2,
+      "gulp": 42,
+      "grow": 2,
+      "egg": 4,
+      "win": 1
+    },
+    "maxPeak": 0.71879,
+    "strokes": [
+      [
+        9,
+        "mouse",
+        2819,
+        4220
+      ],
+      [
+        9,
+        "mouse",
+        5582,
+        7329
+      ],
+      [
+        9,
+        "mouse",
+        8582,
+        9485
+      ],
+      [
+        9,
+        "mouse",
+        11333,
+        12882
+      ],
+      [
+        10,
+        "mouse",
+        18171,
+        21061
+      ],
+      [
+        10,
+        "mouse",
+        22291,
+        24355
+      ],
+      [
+        10,
+        "mouse",
+        25579,
+        26522
+      ],
+      [
+        10,
+        "mouse",
+        28115,
+        29964
+      ]
+    ],
+    "results": [
+      {
+        "ms": 14351,
+        "level": 9,
+        "stars": 3,
+        "moves": 4,
+        "eggs": 4,
+        "score": 940,
+        "card": "Level 9, 18 gulp streak in 10.72 seconds, 4 eggs in 0.73 seconds, 4 digs, 940 points"
+      },
+      {
+        "ms": 31553,
+        "level": 10,
+        "stars": 3,
+        "moves": 4,
+        "eggs": 4,
+        "score": 1880,
+        "card": "Level 10, 18 gulp streak in 11.55 seconds, 4 eggs in 1.18 seconds, 4 digs, 1880 points"
+      }
+    ],
+    "next": [
+      {
+        "ms": 15939,
+        "toLevel": 10
+      },
+      {
+        "ms": 33280,
+        "toLevel": 11
+      }
+    ],
+    "errors": [],
+    "videoDurationSec": 40.32
+  },
+  "bundle": {
+    "dist/Nunito-LICENSE.txt": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+    "dist/assets/index-D-kK7YUa.css": "eb52c09299560c0051341dc1bdb71d7a9cf7ec65a935eea47d42be4e59fe2897",
+    "dist/assets/index-w0EY612a.js": "4442a4d9a5749cd7ea9fb55639ea9637afada28d2852d0fe8f8ce51f0fa5b3c7",
+    "dist/assets/nunito-latin-1000-normal-DxojWnX3.woff2": "cab3658e4da9e6a3fc5b995ea74ddcea7f40307663090c1aab64dd9e0bbbc9f9",
+    "dist/assets/nunito-latin-700-normal-C7eHuTQH.woff2": "af0df1cba9792d5305d011b0559f0c22b0fa1ef3b03941b70b32a946b9b0471f",
+    "dist/index.html": "afbec12a42e30ec43b0dea3019f5edb67a02daf18be551c5f1ddd7b589b06f85"
+  },
+  "frameSheets": {
+    "method": "Uncut Playwright 25 fps WebMs decoded with ms-playwright/ffmpeg-1010/ffmpeg-linux at t=00..15s. Grid labels use video PTS. JPEG assembled from PNG frames with Canvas 2D. No playback speed changes.",
+    "desktop": {
+      "name": "open_beta_10s_desktop.jpg",
+      "sha256": "0213038eb3c7f04c98b18403f402f377826dad9fbaabe52bb8a443b85014ee9b",
+      "bytes": 389699
+    },
+    "mobile": {
+      "name": "open_beta_10s_mobile.jpg",
+      "sha256": "cbf0619df20f72199208be7597b85798bfb1ab51d5b8d10fd60602c70a0e3aed",
+      "bytes": 385750
+    }
+  },
+  "clockNote": "Playwright creates the recording before navigation. Its encoder repeats frames using rounded 25 Hz intervals. PTS can diverge from the navigation clock, so report them independently. No trimming or retiming. createdPageToNavigationMs measures newPage call to navigation, not a PTS offset.",
+  "cardClock": "Per-run fixed-step game time from first dig to last egg, excluding pauses and undone simulation. Egg span = last egg minus first egg, not wall time or video duration.",
+  "baseline": {
+    "build": "dist/assets/index-4_vSHNYF.js",
+    "sha256": "9848022d24d1cfd00dfc962cd8f37786ca880f4078594f7a5631e95658376513",
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": [
+      7.9,
+      9.0,
+      8.6,
+      7.8,
+      8.1,
+      7.8
+    ],
+    "mean": 8.2,
+    "P0": 0,
+    "P1": 2,
+    "P2": 3,
+    "notes": "Baseline with forced SwiftShader, 1.45 s observation after ready. Release uses default headless Chromium, already open about:blank and a 1.25 s observation. Fresh game contexts in both. Not a controlled test of relative speed. First hit uses the same navigation clock and expansion criterion.",
+    "desktop": {
+      "timeToFirstInputMs": 1804,
+      "timeToFirstDopamineHitMs": 3226,
+      "videoFirstHitSec": 3.72,
+      "sha256": "7e731ab3c8dd4844230d0895913e4409011987f90953c58972a95e6b0b206934"
+    },
+    "mobile": {
+      "timeToFirstInputMs": 1894,
+      "timeToFirstDopamineHitMs": 3469,
+      "videoFirstHitSec": 3.92,
+      "sha256": "8c18d623ce49260bd325c59879667e5285b8ecf342592ea69c9227fcefa34fac"
+    }
+  }
+}

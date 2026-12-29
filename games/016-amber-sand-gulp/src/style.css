@@ -856,7 +856,19 @@ footer button,
   }
 }
 
-body[aria-busy] > * { visibility: hidden }
+#sunrise { display: none }
+body[aria-busy] { background: #36bdfd }
+body[aria-busy] > :not(#sunrise) { visibility: hidden }
+body[aria-busy] #sunrise {
+  display: block;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: min(92vw, 116vh);
+  border-radius: 0 0 35% 25%;
+  pointer-events: none;
+}
 #hint.nudge {
   outline: 3px solid #ffeb72;
   box-shadow: 0 0 16px 5px #fff78f, 0 3px 0 #ed8737;
@@ -883,4 +895,62 @@ body[aria-busy] > * { visibility: hidden }
   .legend {
     font-size: 10px;
   }
+}
+
+/* The card is the exact locally downloadable image. Keep the action row
+   stable while the result is visible, including on short landscape screens. */
+#result.won { width: min(414px, 94vw) }
+#result.won .panel { padding: 11px 14px 18px }
+.prize, .record {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.won .prize { margin-bottom: 7px }
+.won #result-title { font-size: clamp(17px,5.1vw,23px); margin: 0 }
+.won #stars svg { width: 29px; height: 32px }
+.won #stars svg:nth-child(2) { width: 36px; height: 38px; margin-bottom: 3px }
+#card {
+  cursor: auto;
+  width: 100%;
+  height: auto;
+  border-radius: 17px;
+  box-shadow: 0 3px #cd8550;
+}
+.won .record {
+  justify-content: space-between;
+  margin: 9px 0 6px;
+  gap: 3px;
+}
+.won #tally { font-size: clamp(12px,3.6vw,16px); margin: 0 }
+#download {
+  min-height: 39px;
+  padding: 0 10px;
+  color: #503373;
+  font-size: 14px;
+}
+#up-next { color: #62387d; font-size: clamp(12px,3.5vw,15px); text-wrap: balance }
+.won footer { margin-top: 11px }
+.won #next { flex-grow: 2 }
+@media (max-height: 475px) and (min-aspect-ratio: 5/4) {
+  #result.won { width: min(730px,96vw) }
+  #result.won .panel { display: grid; grid-template-columns: 52% 1fr; column-gap: 12px; align-items: center }
+  #card { grid-area: 1 / 1 / 5 / 2 }
+  .won .record { flex-direction: column; gap: 5px; margin: 0 0 8px }
+  .won #tally, #up-next { font-size: 13px }
+  .won .prize { flex-direction: column; gap: 1px }
+  .won #result-title { font-size: 18px }
+  .won footer { margin-top: 5px }
+}
+
+#timer.rival {
+  left: 2px;
+  padding-inline: 5px;
+  font-size: 12px;
+  background: #5b3387;
+}
+@media (max-height: 620px) and (min-aspect-ratio: 5/4) {
+  /* The mouth still shows the current size alongside the ring. */
+  #timer.rival + #size { display: none }
 }
