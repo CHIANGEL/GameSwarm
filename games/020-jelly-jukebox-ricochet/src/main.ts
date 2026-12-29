@@ -7,6 +7,7 @@ import { GUN, LIMIT } from './core/levels'
 import type { Impact, InteractiveTarget, Point } from './core/types'
 import { attachDebugBridge } from './debug/debugBridge'
 import { CanvasRenderer, controls } from './render/canvasRenderer'
+import { saveCard, scoreCard } from './render/scoreCard'
 import { lesson } from './render/guide'
 
 import { renderAlbum } from './album'
@@ -59,6 +60,7 @@ async function start() {
     shots = 0,
     frameTimes: number[] = [],
     shown = false
+  let challenge = 16
   const learned = new Set<number>()
   const guide = () =>
     skip || learned.has(sim.state.level) || sim.state.endless ? undefined : lesson(sim.state)
@@ -194,6 +196,7 @@ async function start() {
   // Require a fresh press on the same result action. Keyboard and assistive
   // activation have click.detail === 0 and need no pointer sequence.
   let resultPress: EventTarget | null = null
+  const poster = el('poster') as HTMLCanvasElement
   const result = el('result')
   result.addEventListener('pointerdown', (e) => {
     resultPress = e.isPrimary && e.button === 0 ? e.target : null
@@ -238,6 +241,7 @@ async function start() {
     el('result').hidden = false
     el('result').classList.toggle('lost', !win)
     if (win) {
+      challenge = Math.max(challenge, s.bestCombo)
       learned.add(s.level)
       if (!s.endless) {
         memory.stars[s.level - 1] = Math.max(memory.stars[s.level - 1], s.stars)
@@ -272,16 +276,10 @@ async function start() {
         ' points'
     el('tip').hidden = win
     el('tip').textContent = win ? '' : lossTip()
-    el('stars').replaceChildren()
-    if (win)
-      for (let i = 1; i <= 3; i++) {
-        const item = document.createElement('i')
-        if (i > s.stars) item.className = 'empty'
-        el('stars').append(item)
-      }
+    if (win) scoreCard(poster, s)
     el('advance').textContent = win
       ? s.level === LIMIT && !s.endless
-        ? 'Play Endless'
+        ? 'Endless  •  Beat ' + challenge + '×'
         : 'Next Wave'
       : s.endless
         ? 'New Run'
@@ -346,6 +344,9 @@ async function start() {
     draw(0)
     audio.play('tap')
     haptics.trigger('tap')
+  }
+  el('save-card').onclick = () => {
+    if (sim.state.status === 'won') saveCard(poster, sim.state)
   }
   el('advance').onclick = () => {
     const s = sim.state
@@ -489,6 +490,7 @@ async function start() {
       dragging: !!drag,
       muted: memory.mute,
       best: memory.scores[0] || 0,
+      challenge,
       fast,
       pull: drag?.moved && !drag.cancelled ? drag : undefined,
     })
@@ -522,12 +524,6 @@ async function start() {
       const scale = 1 + 2.1 * (p - 1) ** 3 + 1.1 * (p - 1) ** 2
       const panel = el('result').querySelector<HTMLElement>('section')!
       panel.style.transform = 'translateY(' + (1 - p) * 20 + 'px) scale(' + (0.87 + scale * 0.13) + ')'
-      el('stars')
-        .querySelectorAll('i')
-        .forEach((item, i) => {
-          const f = Math.min(1, Math.max(0, (resultAge - i * 0.105) / 0.23))
-          item.style.transform = 'scale(' + (f + 0.35 * Math.sin(f * Math.PI)) + ')'
-        })
     }
     requestAnimationFrame(frame)
   }
@@ -548,7 +544,7 @@ async function start() {
     draw(0)
   }
   attachDebugBridge({
-    version: '3.0',
+    version: '3.1',
     save: {
       get: () => save.get(),
       meta: () => save.meta(),

@@ -18,7 +18,7 @@ import {
   sprite,
 } from './draw'
 import { backdrop, cabinet, cannon } from './cabinet'
-import { clearSprites, drawBall, drawBrick, drawPeg } from './pieces'
+import { clearSprites, drawBall, drawBrick, drawPeg, effectSprite, colors, keyColor } from './pieces'
 import { type Guide, guideMotion, spotlight } from './guide'
 import { Juice } from './juice'
 
@@ -28,6 +28,7 @@ interface Options {
   guide?: Guide
   muted: boolean
   best: number
+  challenge: number
   fast: boolean
   pull?: { start: Point; current: Point }
 }
@@ -143,11 +144,34 @@ export class CanvasRenderer {
         c.translate(i ? this.w - margin / 2 : margin / 2, this.h / 2)
         c.scale(scale, scale)
         if (!i) label(c, chapter, 0, -6, 32, gold, navy, 6)
-        const title = i ? (s.endless ? 'HIGH SCORE' : 'BEST COMBO') : goal
+        const live = s.firing && s.combo >= 3
+        if (i && live) {
+          // The turntable becomes a live counter, driven only by real contacts.
+          c.save()
+          c.translate(0, -215)
+          c.rotate(-0.09)
+          const kick = 1 + this.streak * 0.08
+          c.scale(kick, kick)
+          const value = s.combo + '×'
+          label(c, value, 0, 8, 145, '#bb3165', navy, 25, 350)
+          label(c, value, 0, -3, 145, grad(c, -60, 110, cream, gold, '#ff8f15'), cream, 7, 350)
+          for (let i = 0; i < 9; i++) {
+            const a = t * 1.3 + (i * Math.PI * 2) / 9
+            glint(c, Math.cos(a) * 190, Math.sin(a) * 172, 12 + 12 * this.streak, i % 2 ? cream : gold)
+          }
+          c.restore()
+        }
+        const title = i ? (s.endless ? 'HIGH SCORE' : live ? 'SCORE' : 'BEST COMBO') : goal
         label(c, title, 0, 46, 35, '#a3ebff', navy, 7)
         label(
           c,
-          i ? (s.endless ? options.best.toLocaleString('en-US') : s.bestCombo + '×') : left + ' LEFT',
+          i
+            ? s.endless
+              ? options.best.toLocaleString('en-US')
+              : live
+                ? s.score.toLocaleString('en-US')
+                : s.bestCombo + '×'
+            : left + ' LEFT',
           0,
           113,
           66,
@@ -183,6 +207,11 @@ export class CanvasRenderer {
         navy,
         4,
       )
+    }
+    if (margin >= 148 && motion) {
+      c.fillStyle = 'rgba(6,13,59,' + 0.52 * motion.maskAlpha + ')'
+      c.fillRect(0, 0, margin, this.h)
+      c.fillRect(this.w - margin, 0, margin, this.h)
     }
     c.save()
     c.translate(this.x, this.y)
@@ -277,7 +306,26 @@ export class CanvasRenderer {
       if (!k.hp) return
       const goal = isObjective(s, k)
       const focused = grow(k)
+      // A rolling highlight introduces the jelly wall without faking a hit.
+      const sweep =
+        motion && !s.moves && s.level <= 2
+          ? Math.max(0, 1 - Math.abs(k.x + 0.36 * (k.y - 278) - ((motion.seconds % 1.68) * 713 - 115)) / 155)
+          : 0
+      if (sweep) {
+        const glow = effectSprite('bloom', colors[keyColor(k)])
+        c.save()
+        c.beginPath()
+        c.rect(64, 240, 628, 430)
+        c.clip()
+        c.globalAlpha = 0.6 * sweep
+        c.drawImage(glow, k.x - 85, k.y - 85, 170, 170)
+        c.restore()
+      }
       drawBrick(c, k, j.keys[k.id] || 0, goal && s.locked)
+      if (sweep) {
+        rect(c, k.x - 34, k.y - 34, 68, 68, 13, null, 'rgba(255,255,216,' + sweep + ')', 4)
+        glint(c, k.x - 23, k.y - 22, sweep * 23)
+      }
       if (focused) c.restore()
       if (after && goal && after.bricks[i].hp < k.hp) {
         damage += k.hp - after.bricks[i].hp
@@ -359,7 +407,7 @@ export class CanvasRenderer {
       c.lineWidth = 6
       c.strokeStyle = s.damage > 1 ? '#fff9b985' : '#c5ffff88'
       c.stroke()
-      drawBall(c, b.x, b.y, s.damage > 1)
+      drawBall(c, b.x, b.y, s.damage > 1, s.ammo < 20 ? 1.3 : 1)
     }
     if (!s.firing && s.status === 'playing' && !dragging) {
       for (const p of s.pegs)
@@ -369,22 +417,39 @@ export class CanvasRenderer {
     }
     j.paint(c)
     c.restore()
+    if (!s.firing && s.status === 'playing' && s.endless && !s.shots && !dragging) {
+      label(c, 'ENDLESS  •  BEAT ' + options.challenge + '×', 378, 1039, 33, gold, navy, 7, 495)
+    }
     if (s.firing) {
       const hot = s.combo >= 16
       const color = hot ? '#ffdc56' : '#7effff'
       const w = hot ? 318 : 298
-      rect(c, 378 - w / 2, 1007, w, 61, 28, '#0a1650e6', color, 2 + this.streak * 2)
-      label(
-        c,
-        s.combo > 1 ? s.combo + ' HIT COMBO' : 'ON AIR',
-        378,
-        1039,
-        35 + this.streak * 6,
-        hot ? gold : cream,
-        navy,
-        5,
-        w - 22,
-      )
+      if (s.combo >= 5) {
+        c.save()
+        c.translate(378, 1035)
+        c.rotate(-0.055)
+        const k = 1 + this.streak * 0.09
+        c.scale(k, k)
+        const value = s.combo + '×'
+        label(c, value, -70, 5, 83, '#b32760', navy, 17, 157)
+        label(c, value, -70, -2, 83, grad(c, -35, 70, '#fffdd0', gold, '#ff880b'), cream, 4, 157)
+        label(c, 'COMBO', 80, 0, 38, hot ? gold : cream, navy, 10, 123)
+        glint(c, 142, -21, 10 + 9 * this.streak)
+        c.restore()
+      } else {
+        rect(c, 378 - w / 2, 1007, w, 61, 28, '#0a1650e6', color, 2 + this.streak * 2)
+        label(
+          c,
+          s.combo > 1 ? s.combo + ' HIT COMBO' : 'ON AIR',
+          378,
+          1039,
+          35 + this.streak * 6,
+          hot ? gold : cream,
+          navy,
+          5,
+          w - 22,
+        )
+      }
       if (s.damage > 1) label(c, '×' + s.damage, 165, 1038, 40, gold, brown, 6)
       const fast = options.fast || s.speed > 1
       rect(c, 548, 1010, 113, 55, 23, fast ? '#146e97' : '#132664d9', cream, 2)

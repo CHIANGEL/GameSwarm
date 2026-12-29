@@ -22,11 +22,14 @@
         <section class="panel small" role="dialog" aria-labelledby="verdict">
           <div id="disc"></div>
           <h1 id="verdict"></h1>
-          <div id="stars"></div>
+          <canvas id="poster" width="960" height="540" role="img"></canvas>
           <p id="summary"></p>
           <p id="tip" hidden></p>
           <button id="advance"></button>
-          <button id="select" class="flat">Wave Select</button>
+          <div id="result-actions">
+            <button id="select" class="flat">Wave Select</button>
+            <button id="save-card" class="flat">Save Card ↓</button>
+          </div>
         </section>
       </div>
       <dialog id="rules" class="panel" aria-labelledby="how">

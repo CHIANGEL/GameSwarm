@@ -1,5 +1,6 @@
 import type { CoreState, Point } from '../core/types'
 import { aimAt, launch, snap, sweep } from '../core/physics'
+import { drawBall } from './pieces'
 import { remaining } from '../core/simulation'
 import {
   type Ctx,
@@ -22,6 +23,7 @@ export interface Guide {
   text: string
   target: Point
   pull?: boolean
+  recap?: number
   lane?: { degrees: number; length: number }
 }
 
@@ -31,7 +33,8 @@ export function lesson(s: CoreState): Guide | undefined {
   const core = remaining(s)[0]
   if (s.level === 1) {
     if (!s.moves) return { text: 'Pull down. Release to fire!', target: s.pegs[8], pull: true }
-    if (s.moves === 1) return { text: 'Tap the rainbow to refill stars!', target: s.pegs[9] }
+    if (s.moves === 1)
+      return { text: 'Tap the rainbow to refill stars!', target: s.pegs[9], recap: s.bestCombo }
     const note = s.pegs.find((p) => p.kind === 'note' && p.active)
     if (s.moves === 2 && note) return { text: 'Tap a note for three more balls!', target: note }
     if (s.moves < 5) return { text: 'Clear the jellies before the line!', target: core }
@@ -51,7 +54,7 @@ export function lesson(s: CoreState): Guide | undefined {
   }
   switch (s.level) {
     case 2:
-      return { text: 'Gold stars double damage for this shot!', target: s.pegs[8] }
+      return { text: 'Gold star = 2× damage this shot!', target: s.pegs[8] }
     case 3: {
       const target = { x: 298, y: 438 }
       const degrees = snap(s, aimAt(target))
@@ -182,8 +185,19 @@ export function spotlight(c: Ctx, guide: Guide, m: Motion) {
   dim.addColorStop(0, '#050c3500')
   dim.addColorStop(0.45, '#050c35ba')
   dim.addColorStop(1, '#030927')
-  c.fillStyle = dim
-  c.fillRect(64, 240, 628, 1038)
+  // Keep the jelly bank in full colour when the lesson is about the pins.
+  // Feather the edge of the lower spotlight below the playable brick rows.
+  if (y >= 770) {
+    c.fillStyle = grad(c, 551, 112, '#03092700', '#030927')
+    c.fillRect(64, 551, 628, 112)
+    c.fillStyle = dim
+    c.fillRect(64, 663, 628, 408)
+    c.fillStyle = grad(c, 1071, 110, '#030927', '#03092700')
+    c.fillRect(64, 1071, 628, 110)
+  } else {
+    c.fillStyle = dim
+    c.fillRect(64, 240, 628, 1038)
+  }
   c.restore()
   if (guide.pull) {
     // Stop at the first blocker on the lane into the gap.
@@ -194,6 +208,15 @@ export function spotlight(c: Ctx, guide: Guide, m: Motion) {
     c.setLineDash([5, 18])
     c.lineDashOffset = m.trailOffset
     path(c, 'M0 -135V' + -d, null, cream, 7)
+    if (!guide.lane) {
+      // The preview only travels down the unobstructed path to the pin.
+      c.setLineDash([])
+      for (let i = 0; i < 4; i++) {
+        const u = (m.seconds * 1.35 + i / 4) % 1
+        c.globalAlpha = 0.95 * Math.sin(u * Math.PI)
+        drawBall(c, 0, -132 - u * (d - 132), true)
+      }
+    }
     c.restore()
   }
   c.save()
@@ -221,7 +244,12 @@ export function spotlight(c: Ctx, guide: Guide, m: Motion) {
   c.restore()
   hand(c, m, !guide.pull && x > 378, !guide.pull && y >= 770)
   c.save()
-  const y0 = guide.pull && !guide.lane ? 609 : 1026
+  if (guide.recap) {
+    label(c, guide.recap + '× COMBO!', 378, 1032, 55, gold, navy, 9, 314)
+    glint(c, 203, 1014, 13)
+    glint(c, 550, 1044, 10)
+  }
+  const y0 = (guide.pull && !guide.lane) || guide.recap ? 609 : 1026
   shadow(c, navy, 5, 4)
   rect(c, 110, y0 - 34, 536, 68, 33, grad(c, y0 - 34, 68, '#2b408c', '#09194b'), gold, 4)
   shadow(c)

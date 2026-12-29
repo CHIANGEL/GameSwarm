@@ -128,7 +128,7 @@ async function exercise(width, height, touch) {
   }
 
   await page.goto(origin)
-  await page.waitForFunction(() => window.__GAME_DEBUG__?.version === '3.0')
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.version === '3.1')
   for (const wave of [1, 2, 3, 4, 5, 6, 8, 10, 11, 13, 21, 31, 41]) {
     await level(wave)
     const frames = await page.evaluate(async () => {
@@ -186,7 +186,7 @@ async function exercise(width, height, touch) {
 
   // Use a new audio context for a two-second unaccelerated, 45-ball burst.
   await page.reload()
-  await page.waitForFunction(() => window.__GAME_DEBUG__?.version === '3.0')
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.version === '3.1')
   await level(50)
   const s = await state()
   await pointer('Start', 150, 300)
@@ -250,7 +250,7 @@ async function exercise(width, height, touch) {
   if (process.argv.includes('--soak')) {
     // Repeat the same initial board so new levels cannot grow the sprite cache.
     await page.reload()
-    await page.waitForFunction(() => window.__GAME_DEBUG__?.version === '3.0')
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.version === '3.1')
     const samples = []
     for (let i = 1; i <= 36; i++) {
       await level(50)

@@ -30,6 +30,7 @@ interface Wave extends Point {
   life: number
   duration: number
   radius: number
+  smash: boolean
   bloom: boolean
   refresh: boolean
   accent: boolean
@@ -54,6 +55,7 @@ export class Juice {
   private waves: Wave[] = []
   private toasts: Toast[] = []
   private spray = 48
+  private breaks = 0
   private lastLaunch = -1
   private shakeDelay = 0
   private comboGlow = 0
@@ -117,6 +119,7 @@ export class Juice {
       return
     }
     if (type === 'fire' || type === 'launch') {
+      if (type === 'fire') this.breaks = 0
       this.kick = type === 'fire' ? 10 : 9
       return
     }
@@ -125,6 +128,9 @@ export class Juice {
     const key = type === 'hit' || type === 'break' || type === 'armor' || type === 'boss'
     const refresh = type === 'refresh'
     const burst = refresh || type === 'break' || type === 'boss' || type === 'gold' || type === 'bolt'
+    // Highlight the first actual breaks in each volley. Later impacts keep
+    // the smaller particle budget so the remaining HP is still readable.
+    const smash = type === 'break' && ++this.breaks <= 5
     const bounce = type === 'bounce'
     const accent = key && type !== 'armor' && combo >= 5 && combo % 5 === 0
     if (key) {
@@ -150,7 +156,7 @@ export class Juice {
     if (message) this.pop(x, message, tint)
 
     if (!bounce && this.waves.length < (refresh ? 16 : burst ? 14 : 10)) {
-      const duration = refresh ? 0.46 : burst ? 0.29 : 0.19
+      const duration = smash ? 0.46 : refresh ? 0.46 : burst ? 0.29 : 0.19
       this.waves.push({
         x,
         y,
@@ -158,9 +164,10 @@ export class Juice {
         life: duration,
         refresh,
         accent,
+        smash,
         bloom: !key || type === 'break',
         color: accent ? gold : color,
-        radius: refresh ? 139 : burst ? 93 : accent ? 81 : 64,
+        radius: smash ? 134 : refresh ? 139 : burst ? 93 : accent ? 81 : 64,
       })
     }
 
@@ -176,7 +183,7 @@ export class Juice {
       const a = start + ((i + 0.5 * Math.random()) * tau) / count
       const dx = Math.cos(a),
         dy = Math.sin(a)
-      const speed = (0.38 + Math.random() * 0.92) * (burst ? 318 : 184)
+      const speed = (0.38 + Math.random() * 0.92) * (smash ? 395 : burst ? 318 : 184)
       const offset = key && type !== 'break' ? 35 : burst ? 6 + Math.random() * 16 : 5
       const kind =
         bounce || i % 4 === 0
@@ -200,7 +207,8 @@ export class Juice {
         : accent || (combo >= 12 && kind === 'spark')
           ? gold
           : color
-      p.radius = (0.68 + Math.random() * 0.6) * (burst ? 11 : bounce ? 5 : 7)
+      p.radius =
+        (0.68 + Math.random() * 0.6) * (smash ? (kind === 'chip' ? 25 : 17) : burst ? 14 : bounce ? 5 : 7)
       p.kind = kind
     }
     this.peak = Math.max(this.peak, this.live)
@@ -232,19 +240,23 @@ export class Juice {
       const k = w.life / w.duration
       const r = 35 + (w.radius - 35) * (1 - k * k)
       if (w.bloom && k > 0.46) {
-        const size = r * 2.45
+        const size = r * (w.smash ? 3.2 : 2.45)
         c.globalAlpha = alpha * (k - 0.46) * 1.8
         c.drawImage(effectSprite('bloom', w.color), w.x - size / 2, w.y - size / 2, size, size)
       }
       c.globalAlpha = alpha * k
       disc(c, w.x, w.y, r, null, w.color, 2 + k * (w.refresh ? 10 : 5))
       disc(c, w.x, w.y, r - 2, null, cream, 1 + k * 2)
-      if (w.refresh || w.accent) {
+      if (w.smash) {
+        disc(c, w.x, w.y, r + 7, null, gold, 3 + k * 6)
+        disc(c, w.x, w.y, r * 0.69, null, cream, 1 + k * 6)
+      }
+      if (w.refresh || w.accent || w.smash) {
         disc(c, w.x, w.y, r * 0.78, null, w.refresh ? '#ff9bfc' : gold, 1 + k * 4)
         const spark = effectSprite('spark', w.color)
         for (let i = 0; i < 6; i++) {
           const a = (i * tau) / 6 + k
-          const size = 13 + 22 * k
+          const size = w.smash ? 25 + 42 * k : 13 + 22 * k
           c.drawImage(spark, w.x + r * Math.cos(a) - size / 2, w.y + r * Math.sin(a) - size / 2, size, size)
         }
       }

@@ -306,9 +306,10 @@ export function drawPeg(c: Ctx, p: Peg, t: number, pulse: number) {
   c.restore()
 }
 
-export function drawBall(c: Ctx, x: number, y: number, hot: boolean) {
+export function drawBall(c: Ctx, x: number, y: number, hot: boolean, size = 1) {
   c.save()
   c.translate(x, y)
+  c.scale(size, size)
   stamp(c, 'b' + hot, 70, (src) => {
     disc(src, 0, 0, 34, halo(src, 0, 0, 34, cream, hot ? '#ffb229b5' : '#ffb22969', '#ffaa2900'))
     disc(src, 0, 0, 15, metal(src, -15, 30), cream, 1.5)

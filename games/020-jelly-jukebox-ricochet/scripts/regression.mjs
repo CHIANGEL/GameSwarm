@@ -283,6 +283,22 @@ async function run(width, height, mobile) {
   await page.close()
 }
 
+// Validate the real completed run behind each rendered and exported challenge.
+async function challengeCard(page, won, previousBest) {
+  const card = page.locator('#poster')
+  assert(await card.isVisible())
+  assert(await page.locator('#save-card').isVisible())
+  const name = await card.getAttribute('aria-label')
+  assert(name.startsWith('Beat my ' + won.bestCombo + ' hit combo! WAVE ' + won.level))
+  assert(name.includes(won.moves === 1 ? 'ONE SHOT!' : won.moves + ' SHOTS'))
+  assert(name.endsWith(won.score + ' points, ' + won.stars + ' stars.'))
+  const best = Math.max(previousBest, won.bestCombo)
+  if (won.level === 50) {
+    assert.equal(await page.locator('#advance').textContent(), 'Endless  •  Beat ' + best + '×')
+  }
+  return best
+}
+
 async function campaign() {
   const solver = JSON.parse(await readFile('qa_report/solver_report.json', 'utf8'))
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -320,6 +336,7 @@ async function campaign() {
     await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().firing, null, { timeout: 12000 })
     return await get()
   }
+  let challenge = 16
   let wins = 0,
     restarts = 0,
     volleys = 0
@@ -352,6 +369,7 @@ async function campaign() {
       combo: current.bestCombo,
     })
     assert.equal(current.status, 'won')
+    challenge = await challengeCard(page, current, challenge)
     wins++
     if (s.level === 50) await page.screenshot({ path: dir + '/album.png' })
     await page.locator('#advance').click()
@@ -391,10 +409,14 @@ async function holdThroughResult() {
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] })
   await page.goto(origin)
   await page.waitForFunction(() => window.__GAME_DEBUG__?.save.meta().hydrated)
+  const downloads = []
+  page.on('download', (file) => downloads.push(file))
   for (const [x, y, id] of [
     [196, 515, 'advance'],
-    [210, 587, 'select'],
+    [275, 576, 'save-card'],
+    [110, 576, 'select'],
   ]) {
+    const count = downloads.length
     await page.evaluate(() => window.__GAME_DEBUG__.loadLevel(3))
     await touch('touchStart', 196, 533)
     await touch('touchMove', 174, 683)
@@ -411,10 +433,25 @@ async function holdThroughResult() {
     assert.equal(held.level, 3)
     assert.equal(held.status, 'won')
     assert.equal(held.modal, null)
+    assert.equal(downloads.length, count, 'An earlier speed-up touch downloaded a card')
+    const download = id === 'save-card' ? page.waitForEvent('download', { timeout: 2500 }) : null
     await page.touchscreen.tap(x, y)
+    if (download) {
+      const file = await download
+      assert.equal(file.suggestedFilename(), 'Jelly-Jukebox-Wave-3-' + held.bestCombo + 'x.png')
+      const png = await readFile(await file.path())
+      assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [960, 540])
+      const shownCard = await page.locator('#poster').evaluate((c) => c.toDataURL('image/png'))
+      assert.equal(shownCard, 'data:image/png;base64,' + png.toString('base64'))
+      assert.equal(downloads.length, count + 1)
+    }
     const fresh = await state()
     if (id === 'advance') assert.equal(fresh.level, 4)
-    else assert.equal(fresh.modal, 'waves')
+    else if (id === 'save-card') {
+      assert.equal(fresh.status, 'won')
+      assert.equal(fresh.modal, null)
+    } else assert.equal(fresh.modal, 'waves')
     console.log('Hold across result and fresh tap passed', id)
   }
   await page.close()
@@ -444,6 +481,7 @@ async function touchCampaign() {
   await page.tap('#menu')
   await page.tap('[data-chapter="3"]')
   await page.tap('[data-level="30"]')
+  let challenge = 16
   let volleys = 0
   for (const level of levels.slice(29)) {
     const start = await state()
@@ -469,6 +507,7 @@ async function touchCampaign() {
     assert.equal(won.status, 'won')
     assert.equal(won.score, level.score)
     assert.equal(won.stars, 3)
+    challenge = await challengeCard(page, won, challenge)
     console.log('Touch wave', won.level, won.score, won.moves)
     if (level.level < 50) await page.tap('#advance')
   }

@@ -162,7 +162,9 @@ dialog.panel * {
 .cards p,
 .tip,
 #tip {
-  font: 800 clamp(13px, min(3.7vw, 2.1vh), 15px)/1.23 Nunito, sans-serif;
+  font:
+    800 clamp(13px, min(3.7vw, 2.1vh), 15px)/1.23 Nunito,
+    sans-serif;
   margin: 0;
   text-wrap: pretty;
 }
@@ -219,10 +221,18 @@ dialog.panel * {
   padding: 6px 1px;
   line-height: 1;
 }
-#chapters button:nth-child(2) { --label: #36dfff; }
-#chapters button:nth-child(3) { --label: #ffae21; }
-#chapters button:nth-child(4) { --label: #46efbe; }
-#chapters button:nth-child(5) { --label: #d58bff; }
+#chapters button:nth-child(2) {
+  --label: #36dfff;
+}
+#chapters button:nth-child(3) {
+  --label: #ffae21;
+}
+#chapters button:nth-child(4) {
+  --label: #46efbe;
+}
+#chapters button:nth-child(5) {
+  --label: #d58bff;
+}
 #chapters button::before {
   content: '';
   width: clamp(29px, 5.7vh, 42px);
@@ -235,10 +245,12 @@ dialog.panel * {
     repeating-radial-gradient(#11143d 0 2px, #3d4678 2px 3px);
   box-shadow: 0 2px 3px #050b42aa;
 }
-#chapters button[aria-pressed="true"] {
+#chapters button[aria-pressed='true'] {
   background: linear-gradient(#fff49f, #ffb41b);
   border-color: #fff9ce;
-  box-shadow: 0 3px #bc6014, 0 0 10px #ffce5188;
+  box-shadow:
+    0 3px #bc6014,
+    0 0 10px #ffce5188;
   color: #763607;
 }
 .track {
@@ -248,7 +260,9 @@ dialog.panel * {
   padding: 6px 12px;
   border-radius: 18px;
   background: #0b1c5f;
-  box-shadow: inset 0 2px 6px #040d3e, 0 1px #6078dc;
+  box-shadow:
+    inset 0 2px 6px #040d3e,
+    0 1px #6078dc;
 }
 #chapter {
   font-size: clamp(17px, 5vw, 23px);
@@ -277,12 +291,16 @@ dialog.panel * {
   height: clamp(72px, 11.4vh, 87px);
   background:
     radial-gradient(ellipse 13px 4px at 19% 9%, #ffffffcc, transparent 80%),
-    linear-gradient(#ffffff66, transparent 35%, #69002718 82%, #ffffff3b),
-    var(--jelly);
+    linear-gradient(#ffffff66, transparent 35%, #69002718 82%, #ffffff3b), var(--jelly);
   border-color: var(--shine);
-  box-shadow: 0 4px var(--edge), 0 7px #07144980, inset 0 -3px 0 #ffffff30;
+  box-shadow:
+    0 4px var(--edge),
+    0 7px #07144980,
+    inset 0 -3px 0 #ffffff30;
   color: white;
-  text-shadow: 0 2px var(--edge), 0 0 4px var(--edge);
+  text-shadow:
+    0 2px var(--edge),
+    0 0 4px var(--edge);
   font-size: clamp(28px, 7.5vw, 36px);
 }
 #grid button.done:not([data-badge]) {
@@ -293,17 +311,17 @@ dialog.panel * {
 #grid button[data-badge] {
   padding-top: 14px;
 }
-#grid [data-badge="HARD"] {
+#grid [data-badge='HARD'] {
   --edge: #b21c32;
   --shine: #ffb579;
   --jelly: #ff5932;
 }
-#grid [data-badge="BONUS"] {
+#grid [data-badge='BONUS'] {
   --edge: #086455;
   --shine: #afffbe;
   --jelly: #11bf85;
 }
-#grid [data-badge="BOSS"] {
+#grid [data-badge='BOSS'] {
   --edge: #5111a5;
   --shine: #f2b5ff;
   --jelly: #9347ff;
@@ -316,7 +334,7 @@ dialog.panel * {
   color: #fff6b9;
   font-size: clamp(11px, 3.4vw, 14px);
   line-height: 1;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   border-radius: 12px 12px 4px 4px;
   text-shadow: none;
 }
@@ -344,8 +362,7 @@ dialog.panel * {
   background: #13184bba;
 }
 .rating i,
-#chapter-stars::before,
-#stars i {
+#chapter-stars::before {
   background: linear-gradient(#fff7b1, #ffa61e);
   clip-path: polygon(50% 0, 65% 32%, 100% 39%, 75% 65%, 82% 100%, 50% 83%, 18% 100%, 25% 65%, 0 39%, 35% 32%);
 }
@@ -380,9 +397,7 @@ dialog.panel * {
   position: relative;
   margin-top: 48px;
 }
-#result button + button {
-  margin-top: 14px;
-}
+
 #disc {
   margin: -75px auto 10px;
   width: 109px;
@@ -396,18 +411,6 @@ dialog.panel * {
   box-shadow:
     0 3px 0 #9b5725,
     0 0 28px #ffe270a3;
-}
-#stars {
-  display: flex;
-  justify-content: center;
-  gap: 9px;
-}
-#stars i {
-  width: 48px;
-  height: 45px;
-}
-#stars i.empty {
-  background: #122462;
 }
 #summary {
   font-size: 20px;
@@ -535,9 +538,9 @@ dialog.panel * {
     width: min(96vw, 750px);
     grid-template-columns: 3fr 4fr 4fr;
     grid-template-areas:
-      "pick track track"
-      "pages pages pages"
-      "levels levels deck";
+      'pick track track'
+      'pages pages pages'
+      'levels levels deck';
     gap: 12px;
     align-items: center;
   }
@@ -779,5 +782,64 @@ dialog.panel * {
   #tip {
     padding: 4px;
     margin-bottom: 8px;
+  }
+}
+
+#poster {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  cursor: default;
+  margin: 0 auto 16px;
+}
+#result-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+#result-actions button {
+  font-size: clamp(15px, 4.6vw, 19px);
+}
+#result.lost #poster,
+#result.lost #save-card,
+#result:not(.lost) #disc,
+#result:not(.lost) #summary {
+  display: none;
+}
+#result:not(.lost) .panel {
+  margin-top: 0;
+}
+#result:not(.lost) h1 {
+  margin: 0 0 13px;
+}
+#result #save-card {
+  background: linear-gradient(#128dae, #2045ab);
+  border-color: #64fffa;
+}
+@media (max-height: 475px) {
+  #result:not(.lost) .panel {
+    display: grid;
+    grid-template-columns: 1.14fr 1fr;
+    gap: 10px;
+    align-items: center;
+    width: min(96vw, 690px);
+  }
+  #result:not(.lost) #poster {
+    grid-row: 1 / 4;
+    grid-column: 1;
+    max-height: 69vh;
+    object-fit: contain;
+    margin: 0;
+  }
+  #result:not(.lost) h1 {
+    margin: 0;
+  }
+  #result-actions {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  #result:not(.lost) #result-actions {
+    margin: 0;
+    flex-wrap: wrap;
   }
 }
