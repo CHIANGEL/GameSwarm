@@ -1,89 +1,82 @@
-# Delivery Report: `012-dead-track-reload` — Dead-Track Reload
+# Delivery Report (v2.0): `012-dead-track-reload` — Dead-Track Reload (三道突围：卡通越野弹雨)
 
 - **Project Slug**: `012-dead-track-reload`
 - **Branch**: `game/012-dead-track-reload`
-- **Certification Status**: **`PLAYTEST_CERTIFIED`** (Round 3 Independent 4-Persona Playtest: **28/28 cells ≥ 8.5/10**, Min `8.5`, Avg `8.69`, `P0 = 0`, `P1 = 0`, `consoleErrors = 0`, `pageErrors = 0`, `failedRequests = 0`)
-- **Production Bundle**: `680 KB` (`0.66 MiB`, gzip `190 KB`) — `dist/index.html` (`25.97 kB`) + `dist/assets/index-DjLw050p.js` (`666.62 kB`), 100% offline procedural Three.js + Web Audio, `base: './'`, zero external CDN.
+- **Edition**: `v2-40levels-flow-savesdk` (40 Levels · 4 Chapters · Golden Sawtooth Flow · Shared Cross-Platform Save SDK · High-CTR 16:9 Portal Cover)
+- **Certification Status**: **`PLAYTEST_CERTIFIED`** (v2.0 Round 4 Independent Blind 4-Persona Playtest `eac6de1`: **28/28 cells ≥ 8.5/10**, Min `8.5`, Avg `8.68`, `P0 = 0`, `P1 = 0`, `P2 = 1` non-blocking, `consoleErrors = 0`, `pageErrors = 0`, `failedRequests = 0`, `HTTP errors = 0`)
+- **Dual Production Builds** (`index-ChDqNPnA.js`, SHA-256 verified):
+  - Offline (`dist/`): **`737.4 KB`** (`gzip 204.7 KB`) — `qa/check_bundle.py .` **`PASSED (0 errors, 0 warnings)`**
+  - CrazyGames (`dist-crazygames/`): **`737.5 KB`** (`gzip 204.8 KB`) — `qa/check_bundle.py . --platform crazygames` **`PASSED (0 errors, 0 warnings)`**
+- **Portal Cover Art**: [`cover.jpg`](cover.jpg) (`1280×720`, `122.5 KB`, high-CTR live 3D climax showcase with western `DEAD-TRACK RELOAD` emblem, kept outside `dist/`).
 
 ---
 
-## 1. Combinatorial Innovation & Implemented Mechanics
+## 1. Studio-Wide Upgrade Highlights (40 Levels · 4 Chapters · Golden Sawtooth Flow)
 
-- **Combinatorial Formula**: **`M021`** (3-Lane Forced Forward Runner × Finite WYSIWYG Ammo Dodging × Side-Lane Supply) × **`M020`** (4-Tier Real-Time 3D Weapon Evolution) × **`M015`** (Golden Crystal Pillar 3-Lane Z-Lightning Ricochet + `+2 AMMO` Refund) + **Sunny Terracotta Cartoon Desert Canyon Aesthetic** (zero Poki mint `#83FFE7` pixels scanned across 110 frames).
-- **100% WYSIWYG Rear Ammo Rack**: Physical upright golden bullet shells mounted on the cobalt-blue hero buggy's rear rack (`8` or `10` slots), synced 1:1 with the bottom-center golden ammo tray.
-- **4-Tier Morphing Roof Turret (`M020`)**:
-  - **T1 Pistol**: Single precise bolt.
-  - **T2 Twin Shotgun**: Heavy twin blast + adjacent-lane splash.
-  - **T3 Ricochet Saw**: Spinning metallic sawblade that bounces to adjacent lanes on hit.
-  - **T4 Orbital Laser**: Full-lane piercing cyan-gold energy beam that also shatters striped barricades.
-- **Signature Highlight (`M015`)**: Sniping a **Golden Crystal Pillar** triggers an amber-rimmed golden Z-lightning sweep across all 3 lanes, clears zombies/barrels, damages the Stage Boss, and refunds **`+2 AMMO`** (net `+1` ammo profit).
-- **Iron Rule #9 — Interactive Onboarding & Visual Rules Gate**:
-  - **Lv 1 Interactive 3-Step Onboarding**: Guided slow-mo & spotlight coaching (`1/3` Dodge Barricade & Save Ammo → `2/3` Shoot Crystal for `+2 AMMO` → `3/3` Grab Blue Evo Gate for T2 Shotgun), non-blocking with instant `SKIP`.
-  - **Top-Right `?` Visual Rules Modal**: Pure-SVG 4-card illustrated manual (Dodge, Crystal Ricochet, Blue Gate / Gold Weapon Chest & 4-Tier Evolution, Barrels / Green `+4 AMMO` Crate / Boss) with strict simulation & timer freeze (`Δz = 0.0`, `Δt = 0.0`), `REPLAY TUTORIAL`, and seamless `RESUME`.
-  - **First-Sight Gold Crate Callout**: Automatic 2.2s non-overlapping micro-hint when approaching the first Golden Weapon Chest.
-- **Full Dual-Viewport & Accessibility Compliance**:
-  - Desktop `1280×720` (`A/D`, `←/→`, `Space`/`Enter`/Click, `P`/`Esc`, `R`, `H`/`?`) + Mobile Portrait `390×844` (zero-misfire horizontal swipe lane switch + ergonomic thumb `FIRE` & flanking lane chevrons).
-  - Strict separated `systemPaused` vs `manualPaused` background lockout on `blur`/`visibilitychange`/`pagehide` with 100% audio auto-mute & haptic suppression.
-  - `try/catch` `localStorage` fallback tested under thrown `SecurityError`.
+- **40 Deterministic Levels across 4 Themed Desert Chapters + Endless Reload**:
+  - **Ch 1 · Redrock Highway (`Lv 1–10`)**: Sunlit terracotta canyon; Lv 1–2 interactive onboarding & warmup → **Lv 3 immediate tight-ammo brain hook (`3` start ammo)** → Lv 4 `HARD` → Lv 5 `BONUS` Combo Surge → Lv 9 `HARD` → **Lv 10 2-Phase Chapter Boss**.
+  - **Ch 2 · Copper Mesa (`Lv 11–20`)**: Golden-ochre mesa; introduces **Lane-Shifting Stalker Raiders (`shifter`)** with vivid crimson-bandana/amber-goggles silhouette & directional yellow hop-arrow telegraph → Lv 14/19 `HARD`, Lv 15 `BONUS`, **Lv 20 2-Phase Chapter Boss**.
+  - **Ch 3 · Sunset Badlands (`Lv 21–30`)**: Warm sunset crimson sky; introduces **3-HP Gold-Crowned Heavy Brutes** with 3-segment screen-space-cleared mini HP bar + synced Stalker/Barricade traps + T4 Orbital Laser mastery → Lv 24/29 `HARD`, Lv 25 `BONUS`, **Lv 30 3-Phase Chapter Boss**.
+  - **Ch 4 · Obsidian Gorge (`Lv 31–40`)**: Sunlit amber-rimmed dark basalt cliffs; full mastery gauntlet → Lv 34/39 `HARD`, Lv 35 `BONUS`, **Lv 40 3-Phase Final Mega-Boss**.
+- **Multi-Phase Chapter Bosses (`Lv 10, 20, 30, 40`)**: Exposed glowing **Weak-Lane Beacon** (`+1` crit damage) shifting across phases (`Center → Left → Right`), chest core color escalation (`Gold → Orange → Crimson`), radial shockwave ring, phase brass chord & `[24, 22, 34]` haptic pulse, and a single uncluttered HUD Boss bar.
+- **Precise `< 300ms` Retry & Context-Aware Failure Coaching**: Exact root-cause `failReason` & `failTip` tailored to barricades, Stalkers, Brutes, barrels, single-phase Boss ammo/evo state, and multi-phase Boss weak lanes; isolated Retry measured at **`2.9–4.6 ms`** (`pointerdown → playing`).
+- **Iron Rule #9 (Onboarding & Visual Rules Gate)**:
+  - Lv 1 3-step interactive onboarding (`1/3` Dodge Barricade → `2/3` `LINE UP RIGHT & FIRE` Crystal `+2 AMMO` → `3/3` Blue Evo Gate T2 Shotgun) with instant `SKIP` and `REPLAY TUTORIAL`.
+  - Top-right `?` 4-card pure-SVG Visual Rules Modal updated for Stalkers, 4 Chapters (40 Levels), and Multi-Phase Boss weak lanes (`0.0` freeze drift on both desktop & mobile), plus 4-Chapter tabbed Level Select (`10` levels/page, chapter star totals, `HARD` / `BONUS` / `BOSS` badges).
 
 ---
 
-## 2. Exact Headless Solver & 10,000-Run Monte Carlo Validation
+## 2. Exact 40-Level + 20,000-Trial Dual-Policy Solver Verification
 
-Verified via `node scripts/solve_levels.mjs` (full machine-readable evidence in [`qa_report/solver_report.json`](qa_report/solver_report.json)):
-- **Exact Dual-Path Solvability**: **20/20** Conservative Zero-Collision Clear (matching independent ammo lower bounds) + **20/20** Zero-Hit 3-Star Crystal+Evolution Clear.
-- **Frame-Rate Independence**: **280/280** full route replays passed across `20, 30, 60, 90, 120, 144, 165 Hz` (`490/490` locked Boss shots hit with `0` deflections).
-- **Endless Mode**: **5/5** consecutive deterministic waves cleared with `0` impossible barricade walls, `0` unsolved states, `0` runtime errors.
-- **10,000-Run Monte Carlo Difficulty Curve (500 seeded trials × 20 levels)**:
+Verified via `node scripts/solve_levels.mjs` (full machine-readable report in [`qa_report/solver_report.json`](qa_report/solver_report.json), byte-identical on independent certifier recomputation):
+- **Exact Solvability**: **40/40** Conservative Zero-Collision Clear (matching 40/40 independent ammo lower bounds) + **40/40** Zero-Hit 3-Star Evolution Clear.
+- **Multi-Hz Replay Consistency**: **120/120** clears across `30 / 60 / 120 Hz` (**560/560** across `20 / 30 / 60 / 90 / 120 / 144 / 165 Hz`), Boss lock-on `2,422/2,422` (`0` bounces), **Endless 5/5** (`+40` consecutive zero-collision waves), `0` deadlocks, `0` 3-barricade walls, `0` errors.
+- **Dual-Policy Separation (`weakBot` Naive/Trigger-Happy vs `smartBot` Tactical Planner, 250 trials/policy/level = 20,000 trials)**:
 
-| Difficulty Tier | Levels | Wins / Runs | Clear Rate |
-| :--- | :---: | :---: | :---: |
-| `intro` | Lv 1–3 | 1,458 / 1,500 | **97.20%** |
-| `standard` | Lv 4–10 | 2,710 / 3,500 | **77.43%** |
-| `tactical` | Lv 11–15 | 1,462 / 2,500 | **58.48%** |
-| `master` | Lv 16–20 | 1,044 / 2,500 | **41.76%** |
+| Level Band | Trials | Weak Bot Win Rate | Smart Bot Win Rate | Separation | HQ Target | Status |
+| :--- | :---: | :---: | :---: | :---: | :--- | :---: |
+| **Lv 1–2** (`intro`) | 1,000 | **98.80%** | **100.00%** | +1.20% | Weak ≥70% · Smart 100% | **PASS** |
+| **Lv 3–10** (`early_hook`) | 4,000 | **32.95%** | **97.75%** | **+64.80%** | Weak 25–55% · Smart 85–100% | **PASS** |
+| **Lv 11–30** (`mid_progression`) | 10,000 | **20.54%** | **93.38%** | **+72.84%** | Weak 10–35% · Smart 75–95% | **PASS** |
+| **Lv 31–40** (`late_mastery`) | 5,000 | **13.40%** | **82.08%** | **+68.68%** | Weak <20% · Smart 65–90% | **PASS** |
 
----
-
-## 3. Preflight & Bundle Verification
-
-- `npm run build` (`tsc --noEmit && vite build`): **PASSED** (`0` TypeScript errors, `dist/` = **`680 KB`**, gzip **`190 KB`**).
-- `python3 ../../qa/check_bundle.py .`: **`RESULT: PASSED (0 errors, 0 warning(s))`** (verified `base: './'`, zero external CDN, decoupled DOM-free `src/core/`, `deltaTime` clamping, `visibilitychange` auto-mute, and `window.__GAME_DEBUG__` v2.0).
+- All 8 `HARD` + 4 `BOSS` stages pass with minimum separation **`59.60 percentage points`**; Lv 3 alone separates **`39.20%` vs `100.00%`**.
 
 ---
 
-## 4. Three-Round Independent Playtest Certification Loop
+## 3. Shared Cross-Platform Save SDK (`shared/save-sdk`) Verification
 
-Strict independent non-developer Codex (`gpt-6.3-astra`, `--surface chat`) playtesting in real Chromium 131 Playwright (ANGLE Vulkan SwiftShader WebGL 2) across `1280×720` and `390×844` (full audit in [`qa_report/INTERNAL_PLAYTEST_REPORT.md`](qa_report/INTERNAL_PLAYTEST_REPORT.md) and [`qa_report/cert_result.json`](qa_report/cert_result.json)):
+- Integrated `SaveManager` with `gameId: '012-dead-track-reload'`, flat schema (`currentLevel`, `highestUnlockedLevel`, `bestScore`, `endlessBestScore`, `soundEnabled`, `hapticsEnabled`, `tutorialCompleted`, `crateHintSeen`, 40-char `levelStars`), strict `await save.init()` pre-boot hydration gate, `legacyMigrate` for `dead-track.*` keys (ignoring shared `gameswarm_best`), zero per-frame disk writes, and full `window.__GAME_DEBUG__.save` bridge.
+- `vite.config.ts` wired with `savePlatformPlugin` (`offline` → `dist/`, `crazygames` → `dist-crazygames/`) + `stripThreeXhtmlNamespace` for clean offline URL audit.
+- **Persistence Test Results**:
+  - `node ../../qa/test_persistence.mjs --dir dist`: **`PASS 6/6`**
+  - `node ../../qa/test_persistence.mjs --dir dist-crazygames`: **`PASS 6/6`**
+  - Additionally verified by Round 4 independent certifier: legacy `dead-track.*` migration, Endless score isolation, `SecurityError` memory fallback, 4-context simulated CrazyGames cross-device cloud sync, and `save.reset()` non-resurrection.
+
+---
+
+## 4. Four-Round v2.0 Independent Blind Certification Closure
+
+Full evidence archived in [`qa_report/INTERNAL_PLAYTEST_REPORT.md`](qa_report/INTERNAL_PLAYTEST_REPORT.md) and [`qa_report/cert_result.json`](qa_report/cert_result.json):
 
 | Round | Bundle | Cells ≥ 8.5 | Min | Avg | Open P0 / P1 / P2 | Verdict |
 | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| Round 1 | `index-wsBrO08e.js` | 8 / 28 | 7.1 | 8.19 | 0 / 1 / 6 | `REJECTED_FOR_FIXES` (`c2b11d3`) |
-| Round 2 | `index-B1j2WObE.js` | 24 / 28 | 8.2 | 8.63 | 0 / 0 / 3 | `REJECTED_FOR_FIXES` (`b409dc9`) |
-| **Round 3** | **`index-DjLw050p.js`** | **28 / 28** | **8.5** | **8.69** | **0 / 0 / 1** | **`PLAYTEST_CERTIFIED`** (`fea0094`) |
+| v2 R1 (`fe9932c`) | `index-Dx7mPIR3.js` | 17 / 28 | 6.1 | 8.28 | 0 / 2 / 2 | `REJECTED_FOR_FIXES` |
+| v2 R2 (`53ffcdb`) | `index-8wnW8oYu.js` | 27 / 28 | 8.3 | 8.68 | 0 / 0 / 1 | `REJECTED_FOR_FIXES` |
+| v2 R3 (`2de1fc0`) | `index-CmPY9GkP.js` | 27 / 28 | 8.4 | 8.68 | 0 / 0 / 1 | `REJECTED_FOR_FIXES` |
+| **v2 R4 (`eac6de1`)** | **`index-ChDqNPnA.js`** | **28 / 28** | **8.5** | **8.68** | **0 / 0 / 1** | **`PLAYTEST_CERTIFIED`** |
 
-### Key Verified Highlights (Round 3)
-- **All 7 Round 1 Defects Closed (`R1-01` P1 through `R1-07` P2)**:
-  - `R1-01 (P1)`: Separated system-pause & manual-pause; 10/10 background lockout tests (`blur`, `hidden`, held `Space`, focus-before-hidden, touch/canvas, debugBridge) proved `0` drift and `0` audio/haptic leaks.
-  - `R1-02`: Rules Modal Card 3 cleanly differentiates Blue Evo Gate + Gold Weapon Chest from Card 4's Green `+4 AMMO` Crate; `?` modal freezes `z` and `elapsedTime` with `0.0` drift.
-  - `R1-03`: Single clean Boss HP bar on desktop & mobile (Brute mini HP bar preserved), fog-free high-contrast far `T2 SHOTGUN` gate sign readable at 48u, and non-overlapping multi-tier sky callouts.
-  - `R1-04`: Per-frame haptic event aggregation & native `navigator.vibrate` guard: `208` native mobile calls across campaign, min spacing `81.2 ms`, **`0` pairs `<= 5 ms`**.
-  - `R1-05`: High-frequency lane-switch audio dedupe (`22` rapid switches → `1` sound), full `1–16` pentatonic combo pitch escalation (`196–1568 Hz`), peak gain `0.58 <= 0.85`.
-  - `R1-06`: Software-GL `MeshLambertMaterial` + static canyon batching (`5` drawArrays) lifted Lv 15 / Lv 18 / Lv 20 SwiftShader performance from `~9.5 fps` (`p50 100 ms`) to **`37.2–38.7 fps` (`p50 16.7 ms, p95 50.0 ms`)**!
-  - `R1-07`: Honest `BOSS AHEAD!` → `SHOOT THE BOSS!` range lock (`32u` Lv 1–3, `38u` Lv 4–20) with `24/24` locked shots hitting cleanly (`0` deflections) and `2.15×` victory sprint delivering **`0.883–0.965 s`** real wall-clock kill-to-win times.
-- **Zero Runtime Errors**: 40 browser contexts, 80 local HTTP 200 responses, `consoleErrors = 0`, `pageErrors = 0`, `failedRequests = 0`, instant Retry `11.68 ms` (desktop) / `36.84 ms` (mobile), mobile Lv 1–6 `40` swipes / `26` shots / **`0` mis-taps**.
+- **All 4 v2 Defects Closed (`V2-01`..`V2-04`)**:
+  - `V2-01 (P1)`: Touch `pointerdown`/`pointerup` direct trigger with click-dedupe — **`324/324`** rapid-swipe → `FIRE` single shots (`0` drops, `0` doubles, `0` mis-taps across both builds).
+  - `V2-02 (P1)`: Context-aware Boss fail coaching — **`32/32`** exact matches across single-phase & multi-phase Bosses + Lv 1 Step 2 `"LINE UP RIGHT & FIRE"` direction clarity.
+  - `V2-03 (P2)`: Screen-space Brute 3-segment HP bar clearance — **`0/50`** overlaps on Lv 21 (`1280×720` & `390×844`).
+  - `V2-04 (P2)`: Static entity batching + zero-reflow HUD + WebGL-native pre-warmed sky callouts + GPU-transform weapon evolve — **52 isolated windows across BOTH builds (`27,130` frames), peak single frame `33.4 ms` (`0` frames `> 50.5 ms`)**, `0` mid-run DOM canvas insertions, `0` consecutive long frames across all 72 windows!
+- **Known Non-Blocking Follow-Up**: `V2-05 (P2)` — under artificial 8-CPU container throttling, isolated single frames up to `183.4 ms` can appear on first fire in Lv 34/40 (`0` consecutive bursts); hardware-accelerated GPU & physical device validation recommended before portal launch.
 
-### Representative Certified Screenshots (6 Retained in `qa_report/`)
-1. [`qa_report/cert_desktop_title.png`](qa_report/cert_desktop_title.png) — 1280×720 Title Showcase (sunny canyon, cobalt buggy with physical golden rear shells, 3-lane preview).
-2. [`qa_report/cert_desktop_action.png`](qa_report/cert_desktop_action.png) — 1280×720 Lv 1 Crystal Ricochet Z-Lightning, Fuel Barrel Chain & Crisp Far `T2 SHOTGUN` Gate.
-3. [`qa_report/cert_desktop_rules_modal.png`](qa_report/cert_desktop_rules_modal.png) — 1280×720 `?` 4-Card Pure-SVG Visual Rules Modal.
-4. [`qa_report/cert_mobile_gameplay.png`](qa_report/cert_mobile_gameplay.png) — 390×844 Lv 18 Mobile Portrait Combat (separated sky callouts, 10/10 WYSIWYG ammo tray, ergonomic thumb `FIRE`).
-5. [`qa_report/cert_mobile_rules_or_onboarding.png`](qa_report/cert_mobile_rules_or_onboarding.png) — 390×844 Mobile Portrait 4-Card Rules Modal & Replay Tutorial.
-6. [`qa_report/cert_boss_victory.png`](qa_report/cert_boss_victory.png) — 1280×720 Lv 12 T4 Orbital Laser vs Stage Boss (clean single HUD Boss HP bar).
-
----
-
-## 5. Known Minor Follow-Ups (Non-Blocking)
-
-- **`R3-01` (P2, non-blocking)**: On a brand-new cold browser tab, the first frame after clicking `PLAY` (`z < 1`, prior to first obstacle) exhibits a one-time ~620–756 ms shader/material warmup pause under SwiftShader software WebGL (zero gameplay collision or tutorial impact; subsequent frames run at 37–43 fps). Pre-compiling shaders (`renderer.compile(scene, camera)`) during title idle is a straightforward v1.1 micro-optimization.
-- **Physical Device Verification**: Audio loudness and mobile actuator feel were verified via Web Audio & native `navigator.vibrate` telemetry in headless Chromium; final physical-device smoke test is recommended before portal submission.
+### Certified Representative Screenshots (6 Retained in `qa_report/`)
+1. [`qa_report/cert_desktop_title.png`](qa_report/cert_desktop_title.png) — 1280×720 Title Showcase.
+2. [`qa_report/cert_desktop_chapters_menu.png`](qa_report/cert_desktop_chapters_menu.png) — 1280×720 4-Chapter 40-Level Select (`CH 1–4` tabs, star counts, `HARD` / `BONUS` / `BOSS` badges).
+3. [`qa_report/cert_desktop_ch2_stalker.png`](qa_report/cert_desktop_ch2_stalker.png) — 1280×720 Ch 2 Copper Mesa Stalker lateral hop telegraph arrow.
+4. [`qa_report/cert_desktop_ch4_boss.png`](qa_report/cert_desktop_ch4_boss.png) — 1280×720 Ch 4 Obsidian Gorge Lv 40 3-Phase Boss + Weak-Lane Beacon + Single HUD Boss Bar.
+5. [`qa_report/cert_mobile_gameplay.png`](qa_report/cert_mobile_gameplay.png) — 390×844 Ch 3 Sunset Badlands Lv 24 `HARD` Mobile Portrait Combat.
+6. [`qa_report/cert_mobile_rules_modal.png`](qa_report/cert_mobile_rules_modal.png) — 390×844 Mobile Portrait `?` 4-Card Visual Rules Modal.

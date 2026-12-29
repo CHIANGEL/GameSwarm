@@ -1,3 +1,5 @@
+import type { SaveDebug } from '../../../../shared/save-sdk';
+import type { Progress } from '../main';
 import type { HapticEvent } from '../audio/haptics';
 import type { AudioLogEntry } from '../audio/synth';
 import type { CoreState, FireResult, InteractiveTarget, LaneIndex, LaneResult } from '../core/types';
@@ -23,6 +25,7 @@ export interface Telemetry {
 
 export interface GameDebugBridge {
   version: '2.0';
+  save: SaveDebug<Progress>;
   getState(): Readonly<CoreState>;
   getInteractiveTargets(): InteractiveTarget[];
   loadLevel(level: number): void;

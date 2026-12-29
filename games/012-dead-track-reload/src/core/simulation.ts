@@ -1,7 +1,7 @@
 import { ENDLESS_WAVE_LENGTH, generateEndlessWave, getLevelDefinition, TOTAL_LEVELS } from './levels';
-import { WEAPON_NAMES } from './types';
+import { CHAPTERS, WEAPON_NAMES } from './types';
 import type {
-  CoreState, FireResult, LaneIndex, LaneResult, LevelEntitySpec, Projectile, SimEvent,
+  CoreState, FailReason, FireResult, LaneIndex, LaneResult, LevelEntitySpec, Projectile, SimEvent,
   SimEventType, TrackEntity, TutorialState, WeaponTier,
 } from './types';
 
@@ -15,6 +15,27 @@ const guns = {
 export const BOSS_DIRECT_HIT_RANGE = 32;
 const BOSS_CONTACT = 2.2;
 const FINISHER_GAP = 8;
+
+const hazardTips = {
+  barricade: 'Hit a striped barricade! Swipe early — save bullets for brutes & crystals.',
+  shifter: 'Ambushed by a Stalker! Watch its side arrow telegraph before switching.',
+  brute: 'Blocked by an Armored Brute! Evolve to T2+ or blast a crystal/barrel.',
+  zombie: 'Crashed into zombies! Dodge to save ammo or snipe a gold crystal.',
+  barrel: 'Rammed a live fuel barrel! Shoot it early to wipe nearby enemies.',
+};
+
+function failureTip(s: Readonly<CoreState>, reason: NonNullable<FailReason>) {
+  if (reason !== 'boss_dry' && reason !== 'boss_ram') return hazardTips[reason];
+  if (s.bossMaxPhases >= 2 && s.bossWeakLane !== null) {
+    return s.ammo === 0
+      ? `Out of ammo on Boss Phase ${s.bossPhase}! Chain gold crystals (+2 AMMO) & fire from the glowing weak lane.`
+      : 'Boss armor held! Switch to the glowing weak lane (+1 DMG) and fire early!';
+  }
+  if (s.ammo === 0) return 'Out of ammo at the Boss! Dodge early hazards & snipe gold crystals (+2 AMMO).';
+  return s.weaponTier < getLevelDefinition(s.level).threeStarTier
+    ? `Boss armor held with ${s.ammo} ammo left! Grab Blue Evo Gates & fire early when SHOOT THE BOSS! lights up.`
+    : `Rammed the Boss with ${s.ammo} ammo left! Start firing as soon as SHOOT THE BOSS! lights up.`;
+}
 
 function introStage(s: Readonly<CoreState>) {
   return s.mode === 'campaign' && s.difficultyTier === 'intro';
@@ -43,7 +64,7 @@ const lessons = [
   { stepId: 'dodge', from: 14, to: 44, slowMoFactor: 0.30, highlightLane: null, highlightFire: false,
     prompt: 'SWIPE or A/D — Dodge & save ammo!', subHint: 'Move left or right.' },
   { stepId: 'ricochet', from: 66, to: 102, slowMoFactor: 0.28, highlightLane: 2, highlightFire: true,
-    prompt: 'TAP or SPACE — Shoot Crystal for +2 AMMO!', subHint: 'Line up on the right.' },
+    prompt: 'LINE UP RIGHT & FIRE — Shoot Crystal for +2 AMMO!', subHint: 'Line up on the right.' },
   { stepId: 'evolve', from: 128, to: 162, slowMoFactor: 0.34, highlightLane: 0, highlightFire: false,
     prompt: 'SWITCH LANE — Grab Shotgun Gate to evolve!', subHint: 'Drive through the blue gate.' },
 ] as const;
@@ -56,12 +77,19 @@ function tutorialState(completed: boolean, skipped = false): TutorialState {
 }
 
 function spawn(specs: LevelEntitySpec[], prefix: string): TrackEntity[] {
+  // Keep the same field order for all spawns. Solver forks copy these records
+  // on every decision, including the many entities that never change lanes.
   return specs.map((spec, i) => {
     const hp = spec.hp ?? (spec.kind === 'brute' ? 2 : 1);
+    const shifter = spec.kind === 'shifter';
     return {
-      ...spec, id: `${prefix}-${i}`, hp, maxHp: hp, value: spec.value ?? 0,
+      kind: spec.kind, z: spec.z, lane: spec.lane,
+      id: `${prefix}-${i}`, hp, maxHp: hp, value: spec.value ?? 0,
       alive: true, hitFlash: 0, animPhase: (i * 2.4 + spec.z) % (2 * Math.PI),
       wideTarget: spec.kind === 'boss',
+      shiftTriggerDist: spec.shiftTriggerDist, shiftTargetLane: spec.shiftTargetLane,
+      shifted: shifter ? false : undefined, shiftTelegraph: shifter ? 0 : undefined,
+      visualLaneX: shifter ? spec.lane - 1 : undefined,
     };
   });
 }
@@ -69,7 +97,8 @@ function spawn(specs: LevelEntitySpec[], prefix: string): TrackEntity[] {
 function initialState(level: number, bestScore: number, tutorial: TutorialState): CoreState {
   const def = getLevelDefinition(level);
   return {
-    mode: 'campaign', phase: 'title', level: def.level, totalLevels: TOTAL_LEVELS,
+    mode: 'campaign', phase: 'title', level: def.level, totalLevels: TOTAL_LEVELS, maxLevels: TOTAL_LEVELS,
+    chapter: def.chapter, chapterName: def.chapterName, flowTag: def.flowTag,
     levelName: def.name, difficultyTier: def.tier, z: 0, length: def.length,
     progress: 0, speed: def.baseSpeed, baseSpeed: def.baseSpeed,
     lane: 1, targetLane: 1, laneVisualX: 0, laneTilt: 0, hp: 2, maxHp: 2,
@@ -79,17 +108,19 @@ function initialState(level: number, bestScore: number, tutorial: TutorialState)
     score: 0, bestScore, combo: 0, maxCombo: 0, comboTimer: 0, kills: 0, shotsFired: 0,
     crystalsTriggered: 0, barrelsDetonated: 0, dodgesCount: 0, hitsTaken: 0, starsEarned: 0,
     bossDefeated: false, bossHp: def.bossHp, bossMaxHp: def.bossHp, endlessWave: 0,
+    bossPhase: 1, bossMaxPhases: def.bossPhases, bossWeakLane: def.bossPhases > 1 ? 1 : null,
+    failReason: null, failTip: '',
     elapsedTime: 0, firstRewardTime: null, hitStopTimer: 0,
     entities: spawn(def.entities, `L${def.level}`), projectiles: [], tutorial, lastEventId: 0,
   };
 }
 
 function isMob(e: TrackEntity) {
-  return e.kind === 'zombie' || e.kind === 'brute';
+  return e.kind === 'zombie' || e.kind === 'brute' || e.kind === 'shifter';
 }
 
-function hazard(e: TrackEntity) {
-  return isMob(e) || e.kind === 'barricade';
+function hazard(e: TrackEntity): e is TrackEntity & { kind: NonNullable<FailReason> } {
+  return isMob(e) || e.kind === 'barricade' || e.kind === 'barrel';
 }
 
 function decay(value: number, dt: number) {
@@ -164,11 +195,17 @@ export class DeadTrackSimulation {
     const wave = generateEndlessWave(++s.endlessWave, s.length);
     s.levelName = `Endless Wave ${s.endlessWave}`;
     s.difficultyTier = getLevelDefinition(s.endlessWave).tier;
+    const chapter = CHAPTERS[Math.floor((s.endlessWave - 1) / 2) % CHAPTERS.length];
+    s.chapter = chapter.id;
+    s.chapterName = chapter.name;
+    s.flowTag = 'standard';
     s.progress = (s.z - s.length) / wave.waveLength;
     s.length += wave.waveLength;
     s.baseSpeed = s.speed = wave.speed;
     s.bossHp = s.bossMaxHp = wave.bossHp;
     s.bossDefeated = false;
+    s.bossPhase = s.bossMaxPhases = 1;
+    s.bossWeakLane = null;
     s.entities = spawn(wave.entities, `W${s.endlessWave}`);
     s.projectiles = [];
   }
@@ -252,14 +289,16 @@ export class DeadTrackSimulation {
     const boss = s.entities.at(-1)!;
     const distance = boss.z - s.z;
     const locked = bossTarget(s) === 'shoot';
+    // Capture the vulnerable lane at launch, even if the buggy moves mid-flight.
+    const damage = gun.damage + (locked && s.lane === s.bossWeakLane ? 1 : 0);
     // Only a locked round has the boss as its endpoint. Earlier shots can
     // still trigger crystals with their normal range, without a second hit.
-    const range = boss.alive && distance <= gun.range ? bossDirectRange(s) : gun.range;
-    const maxZ = locked ? boss.z : s.z + range;
+    const limit = boss.alive ? boss.z - BOSS_CONTACT : Infinity;
+    const maxZ = locked ? boss.z : Math.min(s.z + gun.range, limit);
     // At 32 units an ordinary shell would leave 40 units of empty track.
     // Follow the visible finishing shot at road speed into the last 20 units.
     const travel = distance - BOSS_CONTACT;
-    const chase = locked && introStage(s) && boss.hp <= gun.damage
+    const chase = locked && introStage(s) && boss.hp <= damage
       ? Math.max(0, distance - FINISHER_GAP) / s.baseSpeed : 0;
     const speed = chase ? Math.min(gun.speed, travel / chase) : gun.speed;
     s.ammo--;
@@ -269,7 +308,7 @@ export class DeadTrackSimulation {
     s.recoilTimer = 0.14;
     s.projectiles.push({
       id: `P${s.shotsFired}`, tier, lane: s.lane, x: s.lane - 1, z: s.z, speed,
-      damage: gun.damage, pierceRemaining: tier === 4 ? 99 : tier === 2 ? 1 : 0,
+      damage, pierceRemaining: tier === 4 ? 99 : tier === 2 ? 1 : 0,
       ricochetRemaining: tier === 3 ? 1 : 0, hitEntityIds: [], alive: true, maxZ,
     });
     this.emit('fire');
@@ -312,8 +351,16 @@ export class DeadTrackSimulation {
     e.hitFlash = 0.12;
     if (e.kind === 'boss') {
       s.bossHp = e.hp;
-      if (e.alive) this.emit('hit_boss', e, { amount, arcPoints });
-      else {
+      if (e.alive) {
+        this.emit('hit_boss', e, { amount, arcPoints });
+        while (s.bossPhase < s.bossMaxPhases &&
+          e.hp <= Math.ceil(s.bossMaxHp * (s.bossMaxPhases - s.bossPhase) / s.bossMaxPhases)) {
+          s.bossPhase = s.bossPhase === 1 ? 2 : 3;
+          s.bossWeakLane = s.bossPhase === 2 ? 0 : 2;
+          s.hitStopTimer = 0.05;
+          this.emit('boss_phase_shift', e, { lane: s.bossWeakLane, label: `PHASE ${s.bossPhase}!` });
+        }
+      } else {
         s.bossDefeated = true;
         s.score += 500;
         s.kills++;
@@ -327,7 +374,7 @@ export class DeadTrackSimulation {
     if (e.alive) this.emit(brute ? 'hit_brute' : 'hit_zombie', e, { amount, arcPoints });
     else {
       s.kills++;
-      this.reward(brute ? 150 : 100);
+      this.reward(brute ? 150 : e.kind === 'shifter' ? 130 : 100);
       this.emit(brute ? 'kill_brute' : 'kill_zombie', e, { amount, arcPoints });
     }
   }
@@ -402,6 +449,38 @@ export class DeadTrackSimulation {
     ]);
   }
 
+  private advanceCombat(fromZ: number, moving: number) {
+    const s = this.state;
+    let advanced = 0;
+    for (const e of s.entities) {
+      if (!e.alive || e.kind !== 'shifter') continue;
+      const distance = e.z - s.z;
+      let sliding = moving;
+      if (!e.shifted) {
+        const trigger = e.shiftTriggerDist ?? 20;
+        if (distance > trigger + 16) continue;
+        e.shiftTelegraph = Math.min(1, 1 - (distance - trigger) / 16);
+        if (distance > trigger + 1e-9 || distance <= 4) continue;
+        // Split the sweep at the hop. A bullet that arrived earlier in this
+        // frame still hits the old lane, even on a slow device.
+        const hopTime = Math.min(moving, Math.max(0, (e.z - trigger - fromZ) / s.speed));
+        if (hopTime > advanced) {
+          this.advanceShots(hopTime - advanced);
+          advanced = hopTime;
+          if (!e.alive) continue;
+        }
+        e.lane = e.shiftTargetLane!;
+        e.shifted = true;
+        e.shiftTelegraph = 0;
+        sliding -= hopTime;
+        this.emit('shifter_hop', e);
+      }
+      const x = e.visualLaneX!;
+      e.visualLaneX = x + (e.lane - 1 - x) * (1 - Math.exp(-18 * sliding));
+    }
+    if (moving > advanced) this.advanceShots(moving - advanced);
+  }
+
   private advanceShots(dt: number) {
     const s = this.state;
     if (!s.projectiles.length) return;
@@ -420,7 +499,10 @@ export class DeadTrackSimulation {
       }
       // Maps are in depth order. Sweep the full segment, even at low frame rates.
       for (const e of s.entities) {
-        if (e.z > next || e.z > p.maxZ) break;
+        if (e.z > next + 1e-9 || e.z > p.maxZ) break;
+        // A simultaneous impact belongs to the pre-hop lane. Never retest
+        // that same boundary in the destination lane on the next segment.
+        if (e.shifted && e.z <= p.z + 1e-9) continue;
         if (!e.alive || e.z < p.z || (!e.wideTarget && p.lane !== e.lane) ||
             e.kind === 'evo_gate' || p.hitEntityIds.includes(e.id)) continue;
         const first = !p.hitEntityIds.length;
@@ -445,7 +527,7 @@ export class DeadTrackSimulation {
     s.projectiles = s.projectiles.filter(p => p.alive);
   }
 
-  private playerHit(fatal = false) {
+  private playerHit(reason: NonNullable<FailReason>, fatal = false) {
     const s = this.state;
     const amount = fatal ? s.hp : 1;
     s.hp -= amount;
@@ -455,6 +537,8 @@ export class DeadTrackSimulation {
     this.emit('player_hit', s, { amount });
     if (!s.hp) {
       s.phase = 'failed';
+      s.failReason = reason;
+      s.failTip = failureTip(s, reason);
       s.bestScore = Math.max(s.score, s.bestScore);
       this.emit('level_failed');
     }
@@ -468,7 +552,7 @@ export class DeadTrackSimulation {
       if (!e.alive) continue;
       if (e.kind === 'boss' && dz <= BOSS_CONTACT) {
         const ram = e.hp <= 2 && s.hp >= 2;
-        this.playerHit(!ram);
+        this.playerHit(s.ammo === 0 ? 'boss_dry' : 'boss_ram', !ram);
         if (ram) this.damage(e, e.hp);
         return;
       }
@@ -482,7 +566,7 @@ export class DeadTrackSimulation {
         if (behind <= 2.2 && dz <= 2.2) this.collect(e);
       } else if (hazard(e) && behind <= 2 && dz <= 2) {
         e.alive = false;
-        if (s.invulnTimer <= 0) this.playerHit();
+        if (s.invulnTimer <= 0) this.playerHit(e.kind);
         if (!s.hp) return;
       }
     }
@@ -528,7 +612,7 @@ export class DeadTrackSimulation {
     s.laneTilt *= Math.exp(-9 * moving);
     const fromZ = s.z;
     if (s.mode === 'campaign' && s.bossDefeated &&
-        !s.entities.some(e => e.alive && e.z > s.z && (hazard(e) || e.kind === 'barrel'))) {
+        !s.entities.some(e => e.alive && e.z > s.z && hazard(e))) {
       // Integrate the short turbo ramp and cruise separately, even at 20 Hz.
       const cap = s.baseSpeed * 2.15;
       const acceleration = s.baseSpeed * 12;
@@ -545,7 +629,7 @@ export class DeadTrackSimulation {
       s.z += s.speed * moving;
     }
     s.progress = s.mode === 'endless' ? 1 - (s.length - s.z) / ENDLESS_WAVE_LENGTH : s.z / s.length;
-    this.advanceShots(moving);
+    this.advanceCombat(fromZ, moving);
     this.contacts(fromZ);
     this.updateTutorial();
     if (s.phase === 'playing' && s.z >= s.length) this.finish();

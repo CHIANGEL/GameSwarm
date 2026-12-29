@@ -12,6 +12,7 @@ export interface AudioLogEntry {
 const MASTER_GAIN = 0.65;
 const COOLDOWN_MS: Readonly<Record<string, number>> = {
   lane_switch: 75,
+  shifter_hop: 90,
   dry_fire: 110,
   barricade_clank: 80,
 };
@@ -395,6 +396,9 @@ export class ProceduralAudio {
   playEvent(ev: SimEvent): void {
     switch (ev.type) {
       case 'lane_switch': return this.playLaneSwitch();
+      case 'shifter_hop':
+        this.sound(ev.type, 380, 0.15)?.tone('triangle', 380, 640, 0.105);
+        return;
       case 'fire': return this.playFire(ev.tier ?? 1);
       case 'dry_fire': return this.playDryFire();
       case 'hit_zombie':
@@ -411,6 +415,15 @@ export class ProceduralAudio {
       case 'weapon_evolve': return this.playWeaponEvolve(ev.tier ?? 2);
       case 'barricade_clank': return this.playBarricadeClank();
       case 'hit_boss': return this.playBossHit();
+      case 'boss_phase_shift': {
+        const s = this.sound(ev.type, 165, 0.36);
+        if (!s) return;
+        // A short metal strike precedes the sustained horn attack.
+        s.noise('highpass', 4100, 1300, 0.09, 0.65);
+        s.tone('sine', 1840, 1420, 0.25, 0.48);
+        for (const hz of [165, 247, 330]) s.brass(hz, 0.018, 0.46);
+        return;
+      }
       case 'kill_boss': return this.playBossKill();
       case 'player_hit': return this.playPlayerHit();
       case 'level_won': return this.playWin();

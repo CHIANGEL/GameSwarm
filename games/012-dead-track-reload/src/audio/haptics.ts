@@ -15,11 +15,14 @@ const PATTERNS = {
 };
 
 const CHAIN_PATTERN = [14, 16, 26, 16, 30];
+const PHASE_PATTERN = [24, 22, 34];
+const MIN_GAP_MS = 70;
 const PRIORITY: Record<SimEvent['type'], number> = {
   level_won: 12,
   level_failed: 11,
   kill_boss: 10,
   player_hit: 9,
+  boss_phase_shift: 8,
   weapon_evolve: 8,
   crystal_ricochet: 7,
   barrel_explode: 6,
@@ -28,6 +31,7 @@ const PRIORITY: Record<SimEvent['type'], number> = {
   hit_zombie: 3, hit_brute: 3, hit_boss: 3, barricade_clank: 3,
   fire: 2, dry_fire: 2,
   lane_switch: 1,
+  shifter_hop: 0,
   tutorial_advance: 0,
 };
 
@@ -44,7 +48,7 @@ export class HapticsController {
   private enabled = true;
   private autoMuted = false;
   private lastPulse = -Infinity;
-  private lastKind?: HapticEvent['kind'];
+  private deferred?: { timer: ReturnType<typeof setTimeout>; terminal: boolean };
   private vibratingUntil = 0;
   private pending?: SimEvent;
   private hasBarrel = false;
@@ -65,6 +69,8 @@ export class HapticsController {
   }
 
   private stop(): void {
+    if (this.deferred) clearTimeout(this.deferred.timer);
+    this.deferred = undefined;
     this.pending = undefined;
     this.hasBarrel = false;
     const now = nowMs();
@@ -77,7 +83,6 @@ export class HapticsController {
       if (this.lastPulse !== pulse || time >= this.vibratingUntil) return;
       this.vibratingUntil = 0;
       this.lastPulse = time;
-      this.lastKind = undefined;
       try { navigator.vibrate(0); } catch { /* restricted iframe */ }
     };
     const delay = Math.ceil(pulse + 7 - now);
@@ -97,10 +102,25 @@ export class HapticsController {
     if (!this.enabled || this.autoMuted) return;
     const now = nowMs();
     const terminal = kind === 'win' || kind === 'fail';
-    const gap = terminal ? (kind === this.lastKind ? 35 : 25) : 70;
-    if (now - this.lastPulse < gap) return;
+    // A close-range shot can hit the phase threshold inside its own pulse.
+    // Reserve the next safe slot for that impact, superseded only by results.
+    if (this.deferred) {
+      if (!terminal && (this.deferred.terminal || pattern !== PHASE_PATTERN)) return;
+      clearTimeout(this.deferred.timer);
+      this.deferred = undefined;
+    }
+    const wait = this.lastPulse + MIN_GAP_MS - now;
+    if (wait > 0) {
+      if (terminal || pattern === PHASE_PATTERN) {
+        const timer = setTimeout(() => {
+          this.deferred = undefined;
+          this.trigger(kind, pattern);
+        }, Math.ceil(wait));
+        this.deferred = { timer, terminal };
+      }
+      return;
+    }
     this.lastPulse = now;
-    this.lastKind = kind;
     const end = now + pattern.reduce((total, ms) => total + ms, 0);
 
     let supported = false;
@@ -158,12 +178,14 @@ export class HapticsController {
       case 'kill_brute': return this.trigger((ev.combo ?? 1) > 1 ? 'combo' : 'hit');
       case 'barrel_explode':
       case 'kill_boss': return this.trigger('explosion');
+      case 'boss_phase_shift': return this.trigger('explosion', PHASE_PATTERN);
       case 'crystal_ricochet': return this.trigger('ricochet', chain ? CHAIN_PATTERN : PATTERNS.ricochet);
       case 'ammo_pickup': return this.trigger('charge');
       case 'weapon_evolve': return this.trigger('evolve');
       case 'level_won': return this.trigger('win');
       case 'level_failed': return this.trigger('fail');
-      case 'tutorial_advance': return; // Its triggering action already provided feedback.
+      case 'shifter_hop':
+      case 'tutorial_advance': return;
     }
   };
 }

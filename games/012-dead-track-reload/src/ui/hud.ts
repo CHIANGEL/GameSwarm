@@ -1,5 +1,7 @@
+import { LEVELS } from '../core/levels';
 import { bossTarget, finishingShot } from '../core/simulation';
-import { WEAPON_BADGE_LABELS, type CoreState, type InteractiveTarget } from '../core/types';
+import { CHAPTERS, WEAPON_BADGE_LABELS, type CoreState, type InteractiveTarget, type LevelFlowTag } from '../core/types';
+import type { Progress } from '../main';
 import type { ThreeGameRenderer } from '../render/threeRenderer';
 
 // Compact sign lettering. Some embedded browsers have no system fonts at all.
@@ -50,6 +52,9 @@ const glyphs: Record<string, [number, string]> = {
   '-': [8, 'M0 6H8V9.5H0Z'],
   '—': [13, 'M0 7H13V9.5H0Z'],
   '.': [4, 'M0 12H4V16H0Z'],
+  ',': [4, 'M0 11H4V15L1 17H0L1 15H0Z'],
+  '(': [6, 'M6 0Q1 8 6 16H2Q-2 8 2 0Z'],
+  ')': [6, 'M0 0Q5 8 0 16H4Q8 8 4 0Z'],
   '·': [4, 'M0 6H4V10H0Z'],
   '•': [5, 'M0 5.5H5V10.5H0Z'],
   '←': [14, 'M0 8 7 1V6H14V10H7V15Z'],
@@ -81,6 +86,15 @@ function label(text: string) {
 // The same labels fit on two lines when the top row shares space with the controls.
 function badge(text: string) {
   return `<span class="badge">${text.split(' ').map(label).join(' ')}</span>`;
+}
+
+const flowNames: Record<LevelFlowTag, string> = {
+  intro: '', standard: '', hard: 'HARD', relief: 'BONUS', boss: 'BOSS',
+};
+
+function flowBadge(tag: LevelFlowTag) {
+  const name = flowNames[tag];
+  return name ? `<span class="flow-tag ${tag}">${tag === 'boss' ? icon('crown') : ''}${label(name)}</span>` : '';
 }
 
 function sign(text: string, x: number, y: number, w: number, h: number, fill: string, stroke = 'none', line = 0) {
@@ -115,6 +129,7 @@ const symbols = `<svg width="0" height="0" class="library" aria-hidden="true"><d
     <stop offset="1" stop-color="#24d181" stop-opacity="0"/>
   </radialGradient>
   <g stroke="${ink}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path id="crown" fill="currentColor" d="M2 11 14 20 24 4 34 20 46 11 41 34H7ZM7 37H41V43H7Z"/>
     <g id="gold-star" stroke="${ink}" stroke-width="2.8" stroke-linejoin="round">
       <path fill="url(#sun)" d="M24 3 31 16 46 18 35 29 37 44 24 37 11 44 13 29 2 18 17 16Z"/>
       <path fill="none" stroke="#fffbc6" d="M10 21 19 19 24 10 29 19"/>
@@ -286,7 +301,9 @@ const dodgeCard = `${road}
     <path fill="#302238" stroke="none" d="M118 13H128L138 34H128ZM138 13H148L158 34H148ZM158 13H168L178 34H168Z"/>
     <circle cx="128" cy="8" r="5" fill="#ff652e"/><circle cx="171" cy="8" r="5" fill="#ff652e"/>
   </g>
-  ${art('zombie', 210, 14, 1.24)}
+  ${art('zombie', 222, 17, 1.16)}
+  <path fill="#ff9331" stroke="#4c1b23" stroke-width="3" stroke-linejoin="round"
+    d="M181 50 201 31V42H223V58H201V69Z"/>
   <g transform="translate(113 43) rotate(-9 36 25)">${truck}</g>`;
 
 const bolt = 'M267 57 49 67 189 33 64 20';
@@ -338,12 +355,12 @@ const bossCard = `<path fill="#f4c781" d="M0 0H300V96H0Z"/>
   <path fill="#fff3b4" stroke="#272339" stroke-width="2" d="M225 40 209 30 216 48ZM260 40 277 30 270 48Z"/>
   <path stroke="#32231c" stroke-width="4" d="M222 52 239 59M248 59 265 52"/>`;
 
-function rule(num: number, title: string, picture: string, caption: string, detail: string, description = title) {
+function rule(num: number, title: string, picture: string, caption: string, details: string[], description = title) {
   return `<article class="rule-card">
     <h3><b>${label(String(num))}</b>${label(title)}</h3>
     <svg role="img" aria-label="${description}" class="illustration" viewBox="0 0 300 96">${picture}</svg>
     <div class="caption">${label(caption)}</div>
-    <div class="detail">${label(detail)}</div>
+    <div class="detail">${details.map(label).join(' ')}</div>
   </article>`;
 }
 
@@ -386,18 +403,24 @@ const guide = `<div id="coach" class="pill" hidden>
     <path d="M6 4 30 19 54 4V18L30 34 6 18ZM6 29 30 44 54 29V43L30 60 6 43Z"/>
   </svg>
 </div>
-<div id="boss" class="pill" role="status" hidden>${icon('zombie')}<span id="boss-prompt" style="display:flex;min-width:0"></span><div><i></i></div><b></b></div>
+<div id="boss" class="pill" role="status" hidden>
+  ${icon('zombie')}<span id="boss-phase" hidden></span>
+  <span id="boss-call"><span id="boss-prompt"></span><span id="boss-aim" hidden></span></span>
+  <div><i></i></div><b></b>
+</div>
 <div id="crate-hint" class="pill" role="status" hidden>${icon('weapon-chest')}${label('GOLD CRATE = WEAPON UPGRADE!')}</div>`;
 
 const driving = `<section id="driving" hidden>
   <div id="dash">
     <button id="btn-select" class="pill" aria-label="Select level">
-      <i>${icon('gold-star')}</i><span id="level"></span><span class="caret"></span>
+      <i>${icon('gold-star')}</i><span id="level"></span><span id="flow-badge" hidden></span><span class="caret"></span>
     </button>
-    <div id="weapon" class="pill"></div>
+    <div id="weapon" class="pill">${weapons.map((w, idx) =>
+      `<span class="weapon-tier" data-tier="${idx + 1}"${idx ? ' hidden' : ''}><i>${icon(w)}</i>${badge(WEAPON_BADGE_LABELS[(idx + 1) as 1 | 2 | 3 | 4])}</span>`
+    ).join('')}</div>
     <div id="armor" class="pill" role="img"></div>
     <div id="progress" class="pill" role="progressbar" aria-label="Track progress">
-      <div class="track"><div id="distance">${icon('buggy')}</div>${icon('flag')}</div>
+      <div class="track"><div id="distance"></div><div id="track-car">${icon('buggy')}</div>${icon('flag')}</div>
     </div>
     <div id="score" class="pill"><div>${label('SCORE')}<span id="points"></span></div><b id="combo" hidden></b></div>
   </div>
@@ -408,7 +431,8 @@ const driving = `<section id="driving" hidden>
   <div class="deck">
     ${round('left', 'Shift left', 'left')}
     <div id="tray">
-      <div id="rounds"></div><span id="ammo"></span>
+      <div id="rounds">${`<svg viewBox="0 0 20 36" aria-hidden="true">${art('shell')}</svg>`.repeat(10)}</div>
+      <span id="ammo"></span>
       <b id="empty" hidden>${label('DODGE OR GRAB CRATE!')}</b>
     </div>
     ${round('right', 'Shift right', 'left')}
@@ -423,8 +447,13 @@ const panels = `<section id="curtain" hidden>
       ${button('resume', 'RESUME', 'play', 'primary')}
       ${button('restart', 'RESTART', 'reset')}
     </div>
-    <h3 class="divider">${label('LEVELS')}</h3>
-    <div id="level-grid"></div>
+    <div id="chapter-tabs" role="tablist" aria-label="Chapters">
+      ${CHAPTERS.map(({ id }) => `<button role="tab" data-chapter="${id}" id="chapter-${id}" aria-controls="level-grid">
+        ${label('CH ' + id)}<span class="chapter-stars">${icon('gold-star')}<span id="chapter-score-${id}"></span></span>
+      </button>`).join('')}
+    </div>
+    <h3 class="divider" id="chapter-title"></h3>
+    <div id="level-grid" role="tabpanel"></div>
     <div class="actions">
       ${button('menu-rules', 'HOW TO PLAY', 'help')}
       ${button('menu-endless', 'ENDLESS MODE', 'infinite')}
@@ -456,11 +485,13 @@ const rules = `<dialog id="rules-modal" aria-labelledby="rules-title" class="par
     ${round('dismiss', 'Close rules', 'cross')}
   </header>
   <div class="rules-grid">
-    ${rule(1, 'DODGE & SAVE AMMO', dodgeCard, 'A/D · ←/→ · SWIPE', 'Two hits wreck your buggy!')}
-    ${rule(2, 'SHOOT CRYSTALS = +2 AMMO!', crystalCard, 'SPACE · TAP · FIRE', 'Line up and shoot to clear all 3 lanes.')}
-    ${rule(3, 'EVOLVE 4 WEAPONS', evolutionCard, 'DRIVE THROUGH BLUE GATES', 'OR GRAB GOLD WEAPON CRATES!',
+    ${rule(1, 'DODGE & SAVE AMMO', dodgeCard, 'A/D · ←/→ · SWIPE',
+      ['Dodge striped barricades. Two hits wreck you!', 'Stalker arrows show where they hop.'])}
+    ${rule(2, 'SHOOT CRYSTALS = +2 AMMO!', crystalCard, 'SPACE · TAP · FIRE', ['Line up and shoot to clear all 3 lanes.'])}
+    ${rule(3, 'EVOLVE 4 WEAPONS', evolutionCard, 'DRIVE THROUGH BLUE GATES', ['OR GRAB GOLD WEAPON CRATES!'],
       'T1 PISTOL → T2 SHOTGUN → T3 SAW → T4 LASER')}
-    ${rule(4, 'BARRELS, CRATES & BOSS', bossCard, 'BLAST BARRELS · COLLECT AMMO', 'Beat the boss and cross the finish!')}
+    ${rule(4, 'BARRELS, CRATES & BOSS', bossCard, '4 CHAPTERS · 40 LEVELS',
+      ['Blast barrels. Grab ammo. Beat every boss!', 'Multi-phase bosses · Weak lane +1 DMG'])}
   </div>
   <footer class="actions">
     ${button('replay-tutorial', 'REPLAY TUTORIAL', 'reset')}
@@ -479,29 +510,59 @@ function bossPrompt(s: Readonly<CoreState>) {
   return target === 'shoot' && finishingShot(s) ? 'finishing' : target;
 }
 
+// Keep the cause on one line, then balance the advice at a word boundary.
+function failCoach(tip: string) {
+  const split = tip.indexOf('!') + 1;
+  const advice = tip.slice(split).trim();
+  const middle = advice.length / 2;
+  const before = advice.lastIndexOf(' ', middle);
+  const after = advice.indexOf(' ', middle);
+  const cut = before >= 0 && (after < 0 || middle - before < after - middle) ? before : after;
+  const lines = cut > 0 ? [advice.slice(0, cut), advice.slice(cut + 1)] : [advice];
+  return `<div id="fail-tip" role="status">${label(tip.slice(0, split))} ${lines.map(label).join(' ')}</div>`;
+}
+
 export class GameHud {
   levelsOpen = false;
   private readonly dialog: HTMLDialogElement;
   private previous?: Readonly<CoreState>;
+  private displayedPercent = -1;
   private screen = '';
   private crateHintSeen = false;
   private crateHintUntil = 0;
+  private stars: number[] = [];
+  private highestUnlockedLevel = 1;
+  private currentLevel = 1;
+  private chapter = 1;
 
-  constructor(private readonly root: HTMLElement, private readonly stars: number[]) {
+  constructor(private readonly root: HTMLElement, private readonly onCrateHint: () => void) {
     root.innerHTML = `${symbols}${title}${driving}${panels}
       <nav aria-label="Game controls">
         ${round('rules', 'How to Play', 'help')}${round('audio', 'Sound', 'sound')}
         ${round('haptics', 'Haptics', 'phone')}${round('pause', 'Pause', 'pause')}
       </nav>${rules}`;
     this.dialog = root.querySelector('dialog')!;
-    try { this.crateHintSeen = sessionStorage.getItem('dead-track.crateHint') === '1'; }
-    catch { /* The in-memory flag also works in storage-restricted embeds. */ }
+  }
+
+  setProgress(p: Readonly<Progress>) {
+    this.stars = Array.from(p.levelStars, Number);
+    this.highestUnlockedLevel = p.highestUnlockedLevel;
+    if (this.currentLevel !== p.currentLevel) this.chapter = LEVELS[p.currentLevel - 1].chapter;
+    this.currentLevel = p.currentLevel;
+    this.crateHintSeen = p.crateHintSeen;
+    if (!this.crateHintSeen) this.crateHintUntil = 0;
+    if (this.screen === 'menu') this.screen = '';
   }
 
   beginRun() {
     this.levelsOpen = false;
     this.setRules(false);
+    this.resetTrack();
+  }
+
+  resetTrack() {
     this.crateHintUntil = 0;
+    this.previous = undefined;
   }
 
   get rulesOpen() { return this.dialog.open; }
@@ -526,13 +587,38 @@ export class GameHud {
     write('menu-title', paused ? 'PAUSED' : 'SELECT LEVEL');
     byId('btn-resume').innerHTML = icon(paused ? 'play' : 'left') + label(paused ? 'RESUME' : 'BACK');
     show('btn-restart', paused);
-    byId('level-grid').innerHTML = this.stars.map((count, i) => {
-      const locked = i > 0 && !count && !this.stars[i - 1];
-      const rating = count ? `<span>${icon('gold-star').repeat(count)}</span>` : '';
-      const active = s.mode === 'campaign' && s.level === i + 1;
-      return `<button data-level="${i + 1}" aria-label="Level ${i + 1}, ${count} stars"
+    for (const { id, name, startLevel, endLevel } of CHAPTERS) {
+      const sum = this.stars.slice(startLevel - 1, endLevel).reduce((a, b) => a + b, 0);
+      const total = (endLevel - startLevel + 1) * 3;
+      write('chapter-score-' + id, sum + '/' + total);
+      byId('chapter-' + id).setAttribute('aria-label', `Chapter ${id}, ${name}, ${sum} of ${total} stars`);
+    }
+    this.selectChapter(this.chapter, s);
+  }
+
+  selectChapter(id: number, s: Readonly<CoreState>) {
+    const chapter = CHAPTERS.find(c => c.id === id);
+    if (!chapter) return;
+    this.chapter = id;
+    for (const c of CHAPTERS) {
+      const tab = byId('chapter-' + c.id);
+      tab.setAttribute('aria-selected', String(c.id === id));
+      tab.tabIndex = c.id === id ? 0 : -1;
+    }
+    const { startLevel, endLevel, name } = chapter;
+    write('chapter-title', `${name} · ${startLevel}—${endLevel}`);
+    const grid = byId('level-grid');
+    grid.setAttribute('aria-labelledby', 'chapter-' + id);
+    grid.innerHTML = LEVELS.slice(startLevel - 1, endLevel).map(({ level, flowTag }) => {
+      const count = this.stars[level - 1];
+      const locked = level > this.highestUnlockedLevel;
+      const active = level === (s.mode === 'endless' ? this.currentLevel : s.level);
+      const rating = [1, 2, 3].map(i => `<i class="${count >= i ? 'earned' : ''}">${icon('gold-star')}</i>`).join('');
+      const tag = flowNames[flowTag];
+      return `<button data-level="${level}" aria-label="Level ${level}${tag ? ', ' + tag : ''}, ${locked ? 'locked' : count + ' stars'}"
         aria-current="${active}" ${locked ? 'disabled' : ''}>
-        ${locked ? icon('lock') : ''}${label(String(i + 1))}${rating}
+        <span class="tile-number">${locked ? icon('lock') : ''}${label(String(level))}</span>
+        <span class="tile-stars">${rating}</span>${flowBadge(flowTag)}
       </button>`;
     }).join('');
   }
@@ -551,13 +637,14 @@ export class GameHud {
       byId('btn-next').innerHTML = icon('play') + label(last ? 'PLAY AGAIN' : 'NEXT LEVEL');
       show('btn-try-endless', last);
     } else {
-      const tip = s.length - s.z < 24 ? 'Save ammo for the boss. Fire from any lane!'
-        : s.ammo ? 'Swipe around striped barricades!' : 'Shoot gold crystals for +2 ammo!';
-      anchor.innerHTML += label(tip);
+      anchor.innerHTML += failCoach(s.failTip);
     }
   }
 
   private changeScreen(s: Readonly<CoreState>, screen: string) {
+    if (screen === 'menu' && this.screen !== 'rules' && this.screen !== '') {
+      this.chapter = s.mode === 'endless' ? LEVELS[this.currentLevel - 1].chapter : s.chapter;
+    }
     this.screen = screen;
     this.root.dataset.screen = screen;
     show('title', screen === 'title');
@@ -572,16 +659,25 @@ export class GameHud {
     if (screen === 'won' || screen === 'failed') this.result(s);
   }
 
-  private dashboard(s: Readonly<CoreState>) {
+  private dashboard(s: Readonly<CoreState>, software: boolean) {
     const old = this.previous;
     if (!old || s.mode !== old.mode || s.level !== old.level || s.endlessWave !== old.endlessWave) {
       byId('level').innerHTML = badge(s.mode === 'campaign' ? 'LVL ' + s.level : 'ENDLESS W' + s.endlessWave);
       byId('btn-select').classList.toggle('endless', s.mode === 'endless');
+      const flow = flowBadge(s.flowTag);
+      byId('flow-badge').innerHTML = flow;
+      show('flow-badge', !!flow);
+      byId('btn-select').classList.toggle('special', !!flow);
+      byId('btn-select').setAttribute('aria-label', `Select level, ${s.levelName} ${flowNames[s.flowTag]}`);
     }
     if (s.weaponTier !== old?.weaponTier) {
       const weapon = byId('weapon');
-      weapon.innerHTML = `<i>${icon(weapons[s.weaponTier - 1])}</i>${badge(WEAPON_BADGE_LABELS[s.weaponTier])}`;
-      weapon.classList.toggle('evolved', !!old && s.weaponTier > old.weaponTier);
+      const evolved = !!old && s.weaponTier > old.weaponTier;
+      for (const node of weapon.children) {
+        const tier = Number((node as HTMLElement).dataset.tier);
+        node.toggleAttribute('hidden', tier !== s.weaponTier);
+      }
+      weapon.classList.toggle('evolved', evolved);
     }
     if (s.hp !== old?.hp) {
       const armor = byId('armor');
@@ -594,11 +690,23 @@ export class GameHud {
       if (s.combo >= 2) write('combo', 'x' + s.combo + ' COMBO!');
     }
     const percent = Math.min(100, Math.max(0, 100 * s.progress));
-    byId('distance').style.width = percent + '%';
-    byId('progress').setAttribute('aria-valuenow', String(Math.round(percent)));
+    // The fill and the car both span the track. Translating the second layer
+    // keeps the car at its original size, even after a viewport change.
+    if (!old || Math.abs(percent - this.displayedPercent) >= .15 ||
+        (percent !== this.displayedPercent && (percent === 0 || percent === 100))) {
+      byId('distance').style.transform = `scaleX(${percent / 100})`;
+      byId('track-car').style.transform = `translateX(${percent - 100}%)`;
+      this.displayedPercent = percent;
+    }
+    if (!old || Math.round(percent) !== Math.round(old.progress * 100)) {
+      byId('progress').setAttribute('aria-valuenow', String(Math.round(percent)));
+    }
     if (s.maxAmmo !== old?.maxAmmo || s.ammo !== old?.ammo) {
-      byId('rounds').innerHTML = Array.from({ length: s.maxAmmo }, (_, i) =>
-        `<svg viewBox="0 0 20 36" aria-hidden="true">${i < s.ammo ? art('shell') : ''}</svg>`).join('');
+      const slots = byId('rounds').children;
+      for (let i = 0; i < slots.length; i++) {
+        if (s.maxAmmo !== old?.maxAmmo) slots[i].toggleAttribute('hidden', i >= s.maxAmmo);
+        if (!old || (i < old.ammo) !== (i < s.ammo)) slots[i].classList.toggle('loaded', i < s.ammo);
+      }
       write('ammo', s.ammo + '/' + s.maxAmmo);
       show('empty', s.ammo === 0);
       byId('tray').classList.toggle('dry', s.ammo === 0);
@@ -610,13 +718,25 @@ export class GameHud {
       e.alive && e.kind === 'weapon_crate' && e.z >= s.z + 6 && e.z <= s.z + 44)) {
       this.crateHintSeen = true;
       this.crateHintUntil = s.elapsedTime + 2.2;
-      try { sessionStorage.setItem('dead-track.crateHint', '1'); }
-      catch { /* Keep the hint once per game instance when storage is blocked. */ }
+      this.onCrateHint();
     }
     show('crate-hint', canHint && s.elapsedTime < this.crateHintUntil);
     if (boss) {
       const banner = byId('boss');
       const previous = old && bossPrompt(old);
+      if (!previous || s.bossPhase !== old?.bossPhase || s.bossWeakLane !== old.bossWeakLane) {
+        const multi = s.bossMaxPhases >= 2;
+        show('boss-phase', multi);
+        show('boss-aim', multi && s.bossWeakLane !== null);
+        if (multi) {
+          const pips = Array.from({ length: s.bossMaxPhases }, (_, i) =>
+            `<em class="${i < s.bossPhase ? 'lit' : ''}"></em>`).join('');
+          byId('boss-phase').innerHTML = label(`P${s.bossPhase}/${s.bossMaxPhases}`) + `<span>${pips}</span>`;
+        } else byId('boss-phase').replaceChildren();
+        if (multi && s.bossWeakLane !== null) {
+          write('boss-aim', 'AIM ' + ['LEFT', 'CENTER', 'RIGHT'][s.bossWeakLane] + '!');
+        } else byId('boss-aim').replaceChildren();
+      }
       if (previous !== boss) {
         const ahead = boss === 'ahead';
         write('boss-prompt', ahead ? 'BOSS AHEAD!' : boss === 'finishing' ? 'FINAL SHOT!' : 'SHOOT THE BOSS!');
@@ -624,8 +744,8 @@ export class GameHud {
         banner.style.color = ahead ? '#512507' : '#fff18b';
         banner.style.borderColor = ahead ? ink : '#ffce43';
       }
-      if (!previous || old?.bossHp !== s.bossHp) {
-        banner.querySelector('i')!.style.width = (100 * s.bossHp / s.bossMaxHp) + '%';
+      if (!previous || old?.bossHp !== s.bossHp || old.bossMaxHp !== s.bossMaxHp) {
+        banner.querySelector('i')!.style.transform = `scaleX(${s.bossHp / s.bossMaxHp})`;
         banner.querySelector('b')!.innerHTML = label(String(s.bossHp));
       }
     }
@@ -646,16 +766,17 @@ export class GameHud {
     const target = t.stepId === 'ricochet' ? 'crystal' : t.stepId === 'evolve' ? 'evo_gate' : 'barricade';
     const entity = t.active && s.entities.find(e => e.kind === target && e.alive && e.z >= s.z && e.z - s.z < 40);
     const spot = byId('spotlight');
-    spot.hidden = !entity;
+    if (!entity) show('spotlight', false);
     if (entity) {
       const p = renderer.projectTrackToScreen(entity.lane, entity.z, target === 'crystal' ? 1.8 : target === 'evo_gate' ? 4 : 1);
-      spot.hidden = !p.visible;
-      spot.dataset.target = target;
+      show('spotlight', p.visible);
+      if (spot.dataset.target !== target) spot.dataset.target = target;
       spot.style.transform = `translate(${p.x}px,${p.y}px)`;
     }
-    for (const zone of this.laneZones(s, renderer)) {
-      const marker = byId(zone.id);
-      marker.hidden = zone.lane === s.lane;
+    for (const zone of renderer.getLaneScreenCenters(s.z)) {
+      const marker = byId('lane-' + zone.lane);
+      marker.toggleAttribute('hidden', zone.lane === s.lane);
+      if (zone.lane === s.lane) continue;
       marker.classList.toggle('guide', t.active && (t.highlightLane === null || zone.lane === t.highlightLane));
       marker.style.transform = `translate(${zone.x}px,${zone.y}px) scaleX(${zone.lane < s.lane ? 1 : -1})`;
     }
@@ -665,7 +786,7 @@ export class GameHud {
     const screen = this.rulesOpen ? 'rules' : this.levelsOpen || s.phase === 'paused' ? 'menu' : s.phase;
     if (screen !== this.screen) this.changeScreen(s, screen);
     if (screen === 'playing') {
-      this.dashboard(s);
+      this.dashboard(s, renderer.isSoftwareGL);
       this.guide(s, renderer);
       this.previous = s;
     } else this.previous = undefined;

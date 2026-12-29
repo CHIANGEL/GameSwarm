@@ -1,14 +1,15 @@
 import {
-  AdditiveBlending, BackSide, BoxGeometry, BufferGeometry, CanvasTexture, Color,
+  AdditiveBlending, BackSide, Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color,
   CylinderGeometry, DynamicDrawUsage, Euler, Float32BufferAttribute, Fog, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh,
-  DirectionalLight, HemisphereLight, LinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial,
+  DirectionalLight, HemisphereLight, InterleavedBuffer, InterleavedBufferAttribute, LinearFilter,
+  LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, Uint16BufferAttribute,
   MeshLambertMaterial, NormalBlending,
   PerspectiveCamera, PlaneGeometry, Quaternion, RepeatWrapping, RingGeometry,
-  Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
+  Scene, ShaderMaterial, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
-  LANE_WIDTH, WEAPON_NAMES, type CoreState, type LaneIndex, type SimEvent,
+  LANE_WIDTH, WEAPON_NAMES, type ChapterId, type CoreState, type LaneIndex, type SimEvent,
   type TrackEntity, type WeaponTier,
 } from '../core/types';
 
@@ -17,13 +18,45 @@ const sides = [-1, 1];
 const FOG_START = 36;
 const SCENERY_FAR = 92;
 const TARGET_FAR = 89;
-const SOFTWARE_FAR = 74, LANDMARK_FAR = 85;
-const cliffBands = [
-  [0xbc5731, 0xd96b38, 0xe8854b, 0xc95c33, 0xf5b16d],
-  [0xb84e24, 0xce6136, 0xd96b38, 0xe57744, 0xf9a45f],
-];
+const SOFTWARE_FAR = 74, ENTITY_FAR = 72, LANDMARK_FAR = 85;
+// These indices identify terrain materials in both the live and baked canyon.
+const themes = {
+  1: {
+    sky: ['#4AA4E6', '#9AD5F7', '#FFE4A3', '#fffdf0', '#d6ecfb'], fog: 0xf5d6a0, sand: 0xe4b474,
+    cliff: [0xbc5731, 0xd96b38, 0xe8854b, 0xc95c33, 0xf5b16d],
+    mesa: [0xb84e24, 0xce6136, 0xd96b38, 0xe57744, 0xf9a45f],
+    far: [0xd96b38, 0xdb783f], rocks: [0xb55631, 0xda7945, 0xcd7747, 0xf2b877],
+    cactus: [0x528536, 0x5b9a3a, 0x88b83e, 0xb3cf51], fence: [0x814427, 0xe9af68, 0xb6703e],
+    grass: [0xc5a03a, 0x979034],
+  },
+  2: {
+    sky: ['#3B9ED8', '#7adeef', '#FFE8B5', '#fffdec', '#b9e8ed'], fog: 0xffe8b5, sand: 0xecc788,
+    cliff: [0xa35c24, 0xc97a2b, 0xdf9b42, 0xb86c2a, 0xffca70],
+    mesa: [0x9a551c, 0xb16a27, 0xc97a2b, 0xdf9b42, 0xf3b65d],
+    far: [0xc97a2b, 0xd38a36], rocks: [0x985525, 0xd89137, 0xae6431, 0xffd380],
+    cactus: [0x47705b, 0x669679, 0x98bb7b, 0xc3d89a], fence: [0x82451c, 0xffcf85, 0xa36434],
+    grass: [0xbaa857, 0x939554],
+  },
+  3: {
+    sky: ['#5C6BC0', '#F48FB1', '#FFB74D', '#ffdbc6', '#e0848d'], fog: 0xffcc80, sand: 0xd69a62,
+    cliff: [0x8e3020, 0xb6422c, 0xd65b3a, 0xa34128, 0xff9f4f],
+    mesa: [0x7f261a, 0x983422, 0xb6422c, 0xd65b3a, 0xf78048],
+    far: [0xb6422c, 0xc85137], rocks: [0x862f25, 0xce5333, 0xad4b36, 0xfaa760],
+    cactus: [0x395144, 0x577540, 0x91a540, 0xdcbc5a], fence: [0x642f29, 0xffaf54, 0x995334],
+    grass: [0xe29942, 0xb26535],
+  },
+  4: {
+    sky: ['#374A7A', '#E8824E', '#FFD580', '#ffc580', '#bd6863'], fog: 0xffd580, sand: 0xb88d63,
+    cliff: [0x373443, 0x4a4656, 0x615b6e, 0x483e48, 0xe89a48],
+    mesa: [0x2e2b38, 0x423e50, 0x4a4656, 0x615b6e, 0xe89a48],
+    far: [0x4a4656, 0x615b6e], rocks: [0x34303d, 0x62576a, 0x534454, 0xe89a48],
+    cactus: [0x24383b, 0x3a6058, 0x779353, 0xe4b45b], fence: [0x463036, 0xf8ad4c, 0x764635],
+    grass: [0xd49342, 0x955532],
+  },
+} as const;
+type Terrain = Exclude<keyof typeof themes[1], 'sky' | 'fog' | 'sand'>;
+const hex = (color: number) => '#' + color.toString(16).padStart(6, '0');
 const bandEdges = [.24, .54, .81, .94, 1];
-const rocks = [0xb55631, 0xda7945, 0xcd7747, 0xf2b877];
 const branches = [0, -1, 1];
 const centered = [0];
 const barrels = [-.203, .203];
@@ -37,6 +70,7 @@ const ink = 0x241f2b, tire = 0x1f2937, iron = 0x465368, steel = 0x9daec1;
 const chrome = 0xe3eef8, gold = 0xfacc15, brass = 0xd78726, white = 0xfffbe2;
 const cyan = 0x52faff, lime = 0x92ff77, red = 0xdc2626;
 const laneX = (lane: number) => (lane - 1) * LANE_WIDTH;
+const entityX = (e: TrackEntity) => (e.visualLaneX ?? e.lane - 1) * LANE_WIDTH;
 const clamp = (v: number, low = 0, high = 1) => Math.max(low, Math.min(high, v));
 const wrap = (v: number, size: number) => ((v % size) + size) % size;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -46,11 +80,17 @@ function seed(n: number) {
 }
 
 type Brush = CanvasRenderingContext2D;
-function paint(w: number, h: number, draw: (c: Brush) => void) {
-  const canvas = document.createElement('canvas');
+function paint(w: number, h: number, draw: (c: Brush) => void, reuse?: CanvasTexture) {
+  const canvas = reuse ? reuse.image as HTMLCanvasElement : document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  draw(canvas.getContext('2d')!);
+  // Three uploads each procedural canvas immediately. Rasterize it in CPU
+  // memory to avoid an extra GPU readback during initial texture creation.
+  draw(canvas.getContext('2d', { willReadFrequently: true })!);
+  if (reuse) {
+    reuse.needsUpdate = true;
+    return reuse;
+  }
   const map = new CanvasTexture(canvas);
   // Preserve canvas palette bytes without decoding and re-encoding every pixel.
   map.colorSpace = LinearSRGBColorSpace;
@@ -58,37 +98,33 @@ function paint(w: number, h: number, draw: (c: Brush) => void) {
   return map;
 }
 
-function skyTexture() {
-  const map = paint(2048, 768, c => {
-    const sky = c.createLinearGradient(0, 0, 0, 260);
-    sky.addColorStop(0, '#4AA4E6');
-    sky.addColorStop(.56, '#9AD5F7');
-    sky.addColorStop(1, '#FFE4A3');
-    c.fillStyle = sky;
-    c.fillRect(0, 0, 2048, 768);
-    for (let i = 0; i < 14; i++) {
-      c.save();
-      c.translate(80 + (i % 7) * 300 + (i > 6 ? 97 : 0), 65 + (i > 6 ? 85 : 0) + seed(i) * 35);
-      const size = (.6 + .55 * seed(i + 4)) * (i > 6 ? .55 : 1);
-      c.scale(size, size);
-      // Slightly offset cool underpainting, scalloped highlights and a flat cloud base.
-      for (let j = 0; j < 2; j++) {
-        c.fillStyle = j ? '#fffdf0' : '#d6ecfb';
-        c.beginPath();
-        for (const [x, r] of [[-65, 20], [-32, 37], [4, 52], [46, 29], [77, 15]]) {
-          c.moveTo(x + r, 0);
-          c.arc(x, 0, r * (.93 + .17 * seed(i + x)), PI, TAU);
-        }
-        c.ellipse(0, -1, 110, 7, 0, 0, TAU);
-        c.fill();
-        c.translate(5, -8);
-        c.scale(.94, 1);
+function drawSky(c: Brush, colors: readonly string[]) {
+  const sky = c.createLinearGradient(0, 0, 0, 260);
+  sky.addColorStop(0, colors[0]);
+  sky.addColorStop(.56, colors[1]);
+  sky.addColorStop(1, colors[2]);
+  c.fillStyle = sky;
+  c.fillRect(0, 0, 2048, 768);
+  for (let i = 0; i < 14; i++) {
+    c.save();
+    c.translate(80 + (i % 7) * 300 + (i > 6 ? 97 : 0), 65 + (i > 6 ? 85 : 0) + seed(i) * 35);
+    const size = (.6 + .55 * seed(i + 4)) * (i > 6 ? .55 : 1);
+    c.scale(size, size);
+    // Slightly offset cool underpainting, scalloped highlights and a flat cloud base.
+    for (let j = 0; j < 2; j++) {
+      c.fillStyle = j ? colors[3] : colors[4];
+      c.beginPath();
+      for (const [x, r] of [[-65, 20], [-32, 37], [4, 52], [46, 29], [77, 15]]) {
+        c.moveTo(x + r, 0);
+        c.arc(x, 0, r * (.93 + .17 * seed(i + x)), PI, TAU);
       }
-      c.restore();
+      c.ellipse(0, -1, 110, 7, 0, 0, TAU);
+      c.fill();
+      c.translate(5, -8);
+      c.scale(.94, 1);
     }
-  });
-  map.wrapS = RepeatWrapping;
-  return map;
+    c.restore();
+  }
 }
 
 function groundTexture(road: boolean) {
@@ -162,7 +198,7 @@ const letters: Record<string, string> = {
   '!': 'M19 0 V35 M19 56 V59', x: 'M3 20 L35 58 M3 58 L35 20',
 };
 
-function signTexture(text: string, style: 'finish' | 'gate' | 'callout', color: number) {
+function signTexture(text: string, style: 'finish' | 'gate' | 'callout', color: number, reuse?: CanvasTexture) {
   const w = Math.max(240, text.length * 54), h = 126;
   // Rasterize the vector outlines close to the displayed size so bilinear
   // sampling keeps their edges smooth without blurring narrow counters.
@@ -199,13 +235,14 @@ function signTexture(text: string, style: 'finish' | 'gate' | 'callout', color: 
     c.strokeStyle = gate ? '#020617' : '#291e26';
     c.lineWidth = style === 'callout' ? 29 : 24;
     c.translate(0, 4); c.stroke(path); c.translate(0, -4); c.stroke(path);
-    c.strokeStyle = '#' + color.toString(16).padStart(6, '0');
+    c.strokeStyle = hex(color);
     c.lineWidth = gate ? 16 : 14;
     c.stroke(path);
-  });
+  }, reuse);
 }
 
-function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade' | 'flag' | 'curtain' | 'star') {
+function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade' | 'flag' | 'curtain' | 'star'
+  | 'shift' | 'beacon' | 'reticle' | 'wave') {
   return paint(256, 256, c => {
     switch (kind) {
       case 'fire':
@@ -238,6 +275,44 @@ function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade'
         c.fillStyle = 'white';
         c.fill(new Path2D('M6 136 L128 12 L250 136 V235 L128 111 L6 235 Z'));
         break;
+      case 'shift': {
+        const arrow = new Path2D('M18 28 H83 L166 128 L83 228 H18 L96 128 Z M110 28 H166 L244 128 L166 228 H110 L190 128 Z');
+        c.lineJoin = 'round';
+        c.lineWidth = 21; c.strokeStyle = '#451e0e'; c.stroke(arrow);
+        c.fillStyle = '#ffae00'; c.fill(arrow);
+        c.lineWidth = 8; c.strokeStyle = '#fff878'; c.stroke(arrow);
+        break;
+      }
+      case 'beacon': {
+        const stripe = c.createLinearGradient(0, 0, 256, 0);
+        for (const [x, color] of [[0, '#ff830000'], [.08, '#ff9d00ae'], [.11, '#fff39e'],
+          [.15, '#ffcc00'], [.17, '#ffad004d'], [.5, '#ffc4002d']] as const) {
+          stripe.addColorStop(x, color);
+          stripe.addColorStop(1-x, color);
+        }
+        c.fillStyle = stripe; c.fillRect(0, 0, 256, 256);
+        break;
+      }
+      case 'reticle':
+        c.translate(128, 128);
+        c.beginPath();
+        c.arc(0, 0, 82, 0, TAU);
+        for (let i = 0; i < 4; i++) {
+          c.moveTo(38, 0); c.lineTo(123, 0); c.rotate(HALF);
+        }
+        c.lineWidth = 33; c.strokeStyle = '#803116'; c.stroke();
+        c.lineWidth = 21; c.strokeStyle = '#ffdb18'; c.stroke();
+        c.lineWidth = 7; c.strokeStyle = '#fffbc7'; c.stroke();
+        c.fillStyle = '#fff8af'; c.fillRect(-14, -14, 28, 28);
+        break;
+      case 'wave': {
+        const wave = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+        wave.addColorStop(.65, '#ec103500'); wave.addColorStop(.84, '#ff173c');
+        wave.addColorStop(.89, '#ffac00'); wave.addColorStop(.93, '#fff4a1');
+        wave.addColorStop(.95, '#ffc012'); wave.addColorStop(1, '#ff763500');
+        c.fillStyle = wave; c.fillRect(0, 0, 256, 256);
+        break;
+      }
       case 'upgrade':
         c.strokeStyle = '#20312a'; c.lineWidth = 16; c.lineJoin = 'round';
         c.fillStyle = '#adff76';
@@ -274,9 +349,11 @@ function symbolTexture(kind: 'fire' | 'ammo' | 'stripes' | 'chevron' | 'upgrade'
 
 // Palette values stay in display space throughout this small cel shader. Shade
 // the geometry at vertices, keeping the fragment cost low on software WebGL.
-function celMaterial(outline: boolean) {
+function celMaterial(outline: boolean, haze: Color) {
   const mat = new ShaderMaterial({
+    uniforms: { haze: { value: haze } },
     vertexShader: `
+      uniform vec3 haze;
       varying vec3 tint;
       void main() {
         mat3 basis = mat3(instanceMatrix);
@@ -295,7 +372,7 @@ function celMaterial(outline: boolean) {
           tint = instanceColor * light + vec3(.115,.1,.071)*spec;
         #endif
         vec4 mv = modelViewMatrix * p;
-        tint = mix(tint, vec3(.961,.839,.627), smoothstep(${FOG_START}.,124.,-mv.z));
+        tint = mix(tint, haze, smoothstep(${FOG_START}.,124.,-mv.z));
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -353,10 +430,16 @@ class Batch {
     m.setColorAt(m.count++, color);
   }
 
-  flush() {
+  flush(solids?: SoftwareSolids) {
     const m = this.surface;
     if (this.rim) this.rim.count = m.count;
+    m.visible = m.count > 0;
     if (!m.count) return;
+    if (solids && !this.alpha) {
+      // The original instanced draw remains a lossless overflow path.
+      m.visible = !solids.append(m);
+      if (!m.visible && !this.rim?.visible) return;
+    }
     if (this.alpha) this.alpha.needsUpdate = true;
     // Three clears the upload ranges after each draw. Reuse the descriptors.
     this.matrixRange.count = m.count * 16;
@@ -371,6 +454,82 @@ class Batch {
     this.surface.geometry.dispose();
     this.surface.dispose();
     this.rim?.dispose();
+  }
+}
+
+// SwiftShader processes even tiny instances separately. Join the opaque parts
+// across the whole visible convoy in one indexed draw. Keep the exact poses,
+// normals, ink pass and Lambert shading of the original instance streams.
+class SoftwareSolids {
+  private readonly geometry = new BufferGeometry();
+  readonly material = new MeshLambertMaterial({ vertexColors: true });
+  // Dense armor plus crystal bursts can exceed 32K vertices on one frame.
+  private readonly vertices = new InterleavedBuffer(new Float32Array(49152 * 9), 9).setUsage(DynamicDrawUsage);
+  private readonly indices = new Uint16BufferAttribute(98304, 1).setUsage(DynamicDrawUsage);
+  private readonly vertexRange = { start: 0, count: 0 };
+  private readonly indexRange = { start: 0, count: 0 };
+
+  constructor(scene: Scene) {
+    this.geometry.setAttribute('position', new InterleavedBufferAttribute(this.vertices, 3, 0));
+    this.geometry.setAttribute('normal', new InterleavedBufferAttribute(this.vertices, 3, 3));
+    this.geometry.setAttribute('color', new InterleavedBufferAttribute(this.vertices, 3, 6));
+    this.geometry.setIndex(this.indices);
+    const mesh = new Mesh(this.geometry, this.material);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+  }
+
+  append(mesh: InstancedMesh) {
+    const shape = mesh.geometry;
+    const pos = shape.attributes.position.array, normal = shape.attributes.normal.array;
+    const tint = shape.attributes.color?.array;
+    const index = shape.index?.array;
+    const size = index ? index.length : pos.length / 3;
+    const matrices = mesh.instanceMatrix.array, colors = mesh.instanceColor!.array;
+    const vertices = this.vertices.array, indices = this.indices.array;
+    let v = this.vertexRange.count, k = this.indexRange.count;
+    if (v + mesh.count * pos.length * 3 > vertices.length || k + mesh.count * size > indices.length) return false;
+    for (let i = 0; i < mesh.count; i++) {
+      const base = v / 9;
+      if (index) for (let j = 0; j < size; j++) indices[k++] = base + index[j];
+      else for (let j = 0; j < size; j++) indices[k++] = base + j;
+      const m = 16*i;
+      const ax = matrices[m], ay = matrices[m+1], az = matrices[m+2];
+      const bx = matrices[m+4], by = matrices[m+5], bz = matrices[m+6];
+      const cx = matrices[m+8], cy = matrices[m+9], cz = matrices[m+10];
+      // Inverse transpose for orthogonal axes with non-uniform scale, as in
+      // Three's instancing shader. Uniformly scaled templates use this too.
+      const sx = 1/(ax*ax+ay*ay+az*az), sy = 1/(bx*bx+by*by+bz*bz), sz = 1/(cx*cx+cy*cy+cz*cz);
+      for (let j = 0; j < pos.length; j += 3) {
+        const x = pos[j], y = pos[j+1], z = pos[j+2];
+        vertices[v++] = ax*x + bx*y + cx*z + matrices[m+12];
+        vertices[v++] = ay*x + by*y + cy*z + matrices[m+13];
+        vertices[v++] = az*x + bz*y + cz*z + matrices[m+14];
+        const nx = normal[j]*sx, ny = normal[j+1]*sy, nz = normal[j+2]*sz;
+        vertices[v++] = ax*nx + bx*ny + cx*nz;
+        vertices[v++] = ay*nx + by*ny + cy*nz;
+        vertices[v++] = az*nx + bz*ny + cz*nz;
+        vertices[v++] = tint ? tint[j] : colors[3*i];
+        vertices[v++] = tint ? tint[j+1] : colors[3*i+1];
+        vertices[v++] = tint ? tint[j+2] : colors[3*i+2];
+      }
+    }
+    this.vertexRange.count = v;
+    this.indexRange.count = k;
+    return true;
+  }
+
+  flush() {
+    this.geometry.setDrawRange(0, this.indexRange.count);
+    this.vertices.updateRanges[0] = this.vertexRange;
+    this.indices.updateRanges[0] = this.indexRange;
+    this.vertices.needsUpdate = this.indices.needsUpdate = true;
+  }
+
+  reset() { this.vertexRange.count = this.indexRange.count = 0; }
+  dispose() {
+    this.geometry.dispose();
+    this.material.dispose();
   }
 }
 
@@ -427,21 +586,47 @@ function faceted(shape: BufferGeometry) {
   return flat;
 }
 
+type Assembly = (g: Stage) => void;
+
 class Stage {
+  private readonly solids?: SoftwareSolids;
+  private readonly models = new Map<Assembly, Batch>();
+  private modelParts?: BufferGeometry[];
   lowDetail = false;
   private particlesLeft = 0;
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(52, 1, .2, 180);
+  readonly bars = new BruteBars();
   viewportHeight = 1;
-  readonly sky = skyTexture();
+  theme: typeof themes[ChapterId] = themes[1];
+  readonly sky = paint(2048, 768, c => drawSky(c, this.theme.sky));
   readonly road = groundTexture(true);
   readonly sand = groundTexture(false);
-  private readonly paint = celMaterial(false);
+  private readonly sandTint = new Color();
+  private readonly fog = new Fog(new Color().setHex(this.theme.fog, LinearSRGBColorSpace), FOG_START, 124);
+  private readonly paint = celMaterial(false, this.fog.color);
   private readonly lambert = new MeshLambertMaterial();
-  private readonly terrain = new MeshLambertMaterial({ vertexColors: true });
+  // Static strips only translate along Z. Evaluate the same hemisphere and
+  // directional lighting once per vertex instead of per covered pixel.
+  private readonly terrain = new ShaderMaterial({
+    vertexColors: true,
+    uniforms: { haze: { value: this.fog.color } },
+    vertexShader: `
+      uniform vec3 haze;
+      varying vec3 tint;
+      void main() {
+        vec3 ambient = mix(vec3(.807,.658,.730),vec3(1.,.956,1.),.5+.5*normal.y);
+        float sun = max(0., dot(normal,normalize(vec3(-.64,.9,.46))));
+        vec4 p = modelViewMatrix * vec4(position, 1.);
+        vec3 light = .79*ambient + .57*sun*vec3(1.,.913,.791);
+        tint = mix(color*light,haze,smoothstep(${FOG_START}.,124.,-p.z));
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: 'varying vec3 tint; void main(){ gl_FragColor = vec4(tint,1.); }',
+  });
   private readonly strips: CanyonStrip[] = [];
-  private baking?: BufferGeometry[];
-  private readonly outline = celMaterial(true);
+  private baking?: { parts: BufferGeometry[]; runs: CanyonStrip['runs'] };
+  private readonly outline = celMaterial(true, this.fog.color);
   private readonly quad = new PlaneGeometry();
   private readonly backdrop = new ShaderMaterial({
     uniforms: {
@@ -461,6 +646,7 @@ class Stage {
     depthWrite: false,
   });
   private readonly maps = new Map<string, CanvasTexture>();
+  private readonly signs = new Map<CanvasTexture, InstancedMesh<PlaneGeometry, MeshBasicMaterial>>();
   private readonly planes: Decal[] = [];
   private used = 0;
   private readonly batches: Batch[] = [];
@@ -549,11 +735,15 @@ class Stage {
   }
 
   constructor(readonly software: boolean) {
-    this.scene.fog = new Fog(new Color().setHex(0xf5d6a0, LinearSRGBColorSpace), FOG_START, 124);
+    this.sky.wrapS = RepeatWrapping;
+    this.sky.generateMipmaps = false;
+    this.sky.minFilter = LinearFilter;
+    this.scene.fog = this.fog;
     this.ball = this.batch(new SphereGeometry(.5, software ? 7 : 8, software ? 4 : 6), 600);
     this.tube = this.batch(new CylinderGeometry(.5, .5, 1, software ? 10 : 12), 650);
     this.lowDetail = software;
     if (software) {
+      this.solids = new SoftwareSolids(this.scene);
       this.road.anisotropy = this.sand.anisotropy = 1;
       const sun = new DirectionalLight(0xfff5e6, .57 * PI);
       sun.position.set(-.64, .9, .46);
@@ -565,6 +755,27 @@ class Stage {
       this.bakeStrip(shoulder, 4, 28, -10, 18);
       this.bakeStrip(shoulder, 4, 28, 18, 34);
       this.bakeStrip(shoulder, 4, 28, 34, 60);
+      // Reuse the same part definitions at both LODs. Bake only rigid pieces:
+      // gestures, strides, spin, hit flashes and signs still have live poses.
+      for (const draw of [barrier, drum, crystalEdges, gateFrame, ammoBox, weaponBox,
+        distantWalker, distantBrute, distantHeavy, stalkerBody, vest, armor]) {
+        this.modelParts = [];
+        draw(this);
+        const model = this.batch(mergeGeometries(this.modelParts), 32, false);
+        model.useLambert(this.solids.material, false);
+        this.models.set(draw, model);
+      }
+      this.modelParts = undefined;
+      // These two decals have no transparent texels. They can write depth
+      // together, unlike the moving telegraphs and translucent labels.
+      for (const name of ['stripes', 'flag'] as const) {
+        const map = this.symbol(name);
+        const mesh = new InstancedMesh(this.quad, new MeshBasicMaterial({ map }), 32);
+        mesh.frustumCulled = false;
+        mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+        this.scene.add(mesh);
+        this.signs.set(map, mesh);
+      }
     }
     // Opaque canyon and asphalt reject covered sky pixels before sampling.
     const sky = new Mesh(this.quad, this.backdrop);
@@ -580,7 +791,8 @@ class Stage {
 
   private bakeStrip(draw: typeof shoulder, step: number, count: number, near: number, far: number) {
     const parts: BufferGeometry[] = [];
-    this.baking = parts;
+    const runs: CanyonStrip['runs'] = [];
+    this.baking = { parts, runs };
     const offsets = [0];
     // Append the first few segments again so even a range crossing the loop seam
     // is contiguous. Both shoulders share the same geometry and draw call.
@@ -599,7 +811,30 @@ class Stage {
     mesh.frustumCulled = false;
     mesh.renderOrder = 1;
     this.scene.add(mesh);
-    this.strips.push({ mesh, step, count, offsets, near, far });
+    this.strips.push({ mesh, step, count, offsets, near, far, runs });
+  }
+
+  setChapter(chapter: ChapterId) {
+    const theme = themes[chapter];
+    if (theme === this.theme) return;
+    this.theme = theme;
+    drawSky((this.sky.image as HTMLCanvasElement).getContext('2d')!, theme.sky);
+    this.sky.needsUpdate = true;
+    this.fog.color.setHex(theme.fog, LinearSRGBColorSpace);
+    // The original sand's grain stays in one texture. The shader multiplies
+    // its display-space RGB by the new base / original base.
+    const base = this.color.setHex(themes[1].sand, LinearSRGBColorSpace);
+    const tint = this.sandTint.setHex(theme.sand, LinearSRGBColorSpace);
+    tint.setRGB(tint.r / base.r, tint.g / base.g, tint.b / base.b);
+    for (const { mesh, runs } of this.strips) {
+      const attr = mesh.geometry.getAttribute('color');
+      let i = 0;
+      for (const { group, index, count } of runs) {
+        const c = this.color.setHex(theme[group][index], LinearSRGBColorSpace);
+        for (const end = i + count; i < end; i++) attr.setXYZ(i, c.r, c.g, c.b);
+      }
+      attr.needsUpdate = true;
+    }
   }
 
   scenery(distance: number) {
@@ -625,24 +860,53 @@ class Stage {
   }
   pop() { this.depth--; }
 
+  model(draw: Assembly) {
+    const world = this.stack[this.depth];
+    // Two extra units keep every vertex beyond the bevel LOD transition.
+    // Crystal edge rods have identical geometry at every distance.
+    const model = this.software && (draw === crystalEdges || this.camera.position.z - world.elements[14] > 23)
+      ? this.models.get(draw) : undefined;
+    if (model) model.append(world, this.color.setRGB(1, 1, 1));
+    else draw(this);
+  }
+
+  private submit(batch: Batch, color: number, matrix: Matrix4) {
+    const c = this.color.setHex(color, LinearSRGBColorSpace);
+    if (!this.modelParts) return batch.append(matrix, c);
+    const part = batch.geometry.clone().deleteAttribute('uv').applyMatrix4(matrix);
+    const count = part.attributes.position.count;
+    if (!part.index) part.setIndex(Array.from({ length: count }, (_, i) => i));
+    const tint = new Float32BufferAttribute(count * 3, 3);
+    for (let i = 0; i < count; i++) tint.setXYZ(i, c.r, c.g, c.b);
+    part.setAttribute('color', tint);
+    this.modelParts.push(part);
+  }
+
+  land(batch: Batch, group: Terrain, index: number, x: number, y: number, z: number,
+       w: number, h: number, d: number, rx = 0, ry = 0, rz = 0) {
+    const color = this.theme[group][index];
+    if (!this.baking) return this.part(batch, color, x, y, z, w, h, d, rx, ry, rz);
+    const m = this.transform(x, y, z, w, h, d, rx, ry, rz);
+    const source = batch.geometry;
+    const geometry = source.index ? source.toNonIndexed() : source.clone();
+    geometry.applyMatrix4(m);
+    const count = geometry.getAttribute('position').count;
+    const tint = new Float32BufferAttribute(new Float32Array(3*count), 3);
+    const c = this.color.setHex(color, LinearSRGBColorSpace);
+    for (let i = 0; i < count; i++) tint.setXYZ(i, c.r, c.g, c.b);
+    geometry.setAttribute('color', tint);
+    this.baking.parts.push(geometry);
+    this.baking.runs.push({ group, index, count });
+  }
+
   part(batch: Batch, color: number, x: number, y: number, z: number,
        w: number, h: number, d: number, rx = 0, ry = 0, rz = 0) {
+    // A new blast starts at zero scale and has no invertible normal matrix.
+    if (!w || !h || !d) return;
     const m = this.transform(x, y, z, w, h, d, rx, ry, rz);
-    if (this.baking) {
-      const source = batch.geometry;
-      const geometry = source.index ? source.toNonIndexed() : source.clone();
-      geometry.applyMatrix4(m);
-      const n = geometry.getAttribute('position').count;
-      const tint = new Float32BufferAttribute(new Float32Array(3*n), 3);
-      const c = this.color.setHex(color, LinearSRGBColorSpace);
-      for (let i = 0; i < n; i++) tint.setXYZ(i, c.r, c.g, c.b);
-      geometry.setAttribute('color', tint);
-      this.baking.push(geometry);
-      return;
-    }
     // Below a few projected pixels, bevels and their second silhouette pass
     // disappear. Substituting simpler instances also keeps distant crowds cheap.
-    const depth = this.camera.position.z - m.elements[14];
+    const depth = this.modelParts ? Infinity : this.camera.position.z - m.elements[14];
     const tiny = Math.max(w, h, d) < depth * (this.software ? .025 : .016);
     if (depth > (this.lowDetail ? 21 : 36) || tiny) {
       if (batch === this.round) batch = tiny || depth > 58 ? this.post : this.box;
@@ -651,7 +915,7 @@ class Stage {
       else if (batch === this.point) batch = this.tuft;
       else if (batch === this.box && tiny) batch = this.post;
     }
-    batch.append(m, this.color.setHex(color, LinearSRGBColorSpace));
+    this.submit(batch, color, m);
   }
   rod(color: number, radius: number, x: number, y: number, z: number,
       x2: number, y2: number, z2: number, batch = this.tube) {
@@ -662,11 +926,11 @@ class Stage {
     this.center.set((x+x2)/2, (y+y2)/2, (z+z2)/2);
     this.matrix.compose(this.center, this.q, this.size.set(radius*2, length, radius*2))
       .premultiply(this.stack[this.depth]);
-    batch.append(this.matrix, this.color.setHex(color, LinearSRGBColorSpace));
+    this.submit(batch, color, this.matrix);
   }
 
   private addPlane() {
-    const p = new Mesh(this.quad, new MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    const p = new Mesh(this.quad, new MeshBasicMaterial({ map: this.shadeMap, transparent: true, depthWrite: false }));
     p.visible = p.matrixAutoUpdate = false;
     this.planes.push(p);
     this.scene.add(p);
@@ -681,6 +945,11 @@ class Stage {
     if (batch) {
       const m = this.transform(x, y, z, w, h, 1, rx, 0, rz);
       batch.append(m, this.color.setHex(color, LinearSRGBColorSpace), opacity);
+      return;
+    }
+    const sign = this.signs.get(map);
+    if (sign && sign.count < sign.instanceMatrix.count) {
+      sign.setMatrixAt(sign.count++, this.transform(x, y, z, w, h, 1, rx, 0, rz));
       return;
     }
     const p = this.planes[this.used++] ?? this.addPlane();
@@ -701,6 +970,7 @@ class Stage {
     p.material.depthWrite = ground;
     p.material.opacity = light ? opacity * clamp((89 + p.matrix.elements[14])/41) : opacity;
     p.material.color.setHex(color, LinearSRGBColorSpace);
+    if (map === this.sand) p.material.color.copy(this.sandTint);
     p.material.blending = light ? AdditiveBlending : NormalBlending;
     p.material.depthTest = !overlay;
     p.renderOrder = ground ? (map === this.road ? 3 : 4) : overlay ? 6 : light ? 4 : 2;
@@ -711,11 +981,36 @@ class Stage {
     if (!map) this.maps.set(name, map = symbolTexture(name));
     return map;
   }
+
+  warmTextures(renderer: WebGLRenderer) {
+    for (const name of ['fire', 'ammo', 'stripes', 'chevron', 'upgrade', 'flag', 'curtain',
+      'star', 'shift', 'beacon', 'reticle', 'wave'] as const) this.symbol(name);
+    this.label('FINISH / BOSS', white, 'finish');
+    this.label('RICOCHET +2', 0xffdc41);
+    this.label('+4 AMMO', lime);
+    for (const tier of [2, 3, 4] as const) this.label('T' + tier + ' ' + WEAPON_NAMES[tier], white, 'gate');
+    for (const text of ['NICE DODGE!', 'GOLD CHEST!', 'RICOCHET +2 AMMO!', 'BOSS SHATTERED!']) this.label(text, gold);
+    for (const tier of [2, 3, 4] as const) this.label('TIER ' + tier + ' ' + WEAPON_NAMES[tier] + '!', gold);
+    for (const phase of [2, 3]) this.label('PHASE ' + phase + '!', 0xffdb49);
+    this.label('+8 AMMO', lime);
+    this.label('BOOM! x1', 0xff9a36);
+    this.label('BOOM! x10', 0xff9a36);
+    for (const map of this.maps.values()) renderer.initTexture(map);
+  }
+
   label(text: string, color: number, style: Parameters<typeof signTexture>[1] = 'callout') {
-    const key = style + color + text;
+    // Chain captions of the same type replace one another. Keep a fixed-size
+    // canvas per digit count instead of growing a texture cache with combo.
+    const combo = text.startsWith('BOOM! x');
+    const key = combo ? 'combo' + text.length : style + color + text;
     let map = this.maps.get(key);
+    if (map && combo && map.name !== text) {
+      signTexture(text, style, color, map);
+      map.name = text;
+    }
     if (!map) {
       map = signTexture(text, style, color);
+      map.name = text;
       if (style === 'gate') map.userData.gate = true;
       if (style !== 'finish') {
         map.minFilter = LinearFilter;
@@ -756,9 +1051,11 @@ class Stage {
   }
 
   begin(time: number, distance: number) {
+    this.bars.begin();
     this.particlesLeft = this.software ? 32 : 110;
     this.used = 0;
     for (const b of this.batches) b.reset();
+    for (const mesh of this.signs.values()) mesh.count = 0;
     const aspect = this.camera.aspect;
     this.sky.repeat.x = Math.min(.74, aspect * .373);
     this.sky.offset.x = .33 - this.sky.repeat.x * .5 + time * .003;
@@ -768,11 +1065,22 @@ class Stage {
     this.plane(this.road, 0, 0, -70, 10.4, 160, -HALF);
   }
   end() {
-    for (const b of this.batches) b.flush();
+    this.solids?.reset();
+    for (const b of this.batches) b.flush(this.solids);
+    this.solids?.flush();
+    for (const mesh of this.signs.values()) {
+      mesh.visible = mesh.count > 0;
+      if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
+    }
     for (let i = this.used; i < this.planes.length; i++) this.planes[i].visible = false;
   }
   dispose() {
+    this.solids?.dispose();
     for (const b of this.batches) b.dispose();
+    for (const mesh of this.signs.values()) {
+      mesh.material.dispose();
+      mesh.dispose();
+    }
     for (const p of this.planes) p.material.dispose();
     for (const m of [this.road, this.sky, this.sand, this.glowMap, this.shadeMap, this.boltMap, ...this.maps.values()]) m.dispose();
     this.quad.dispose();
@@ -787,7 +1095,8 @@ class Stage {
 }
 
 interface CanyonStrip {
-  mesh: Mesh<BufferGeometry, MeshLambertMaterial>;
+  runs: { group: Terrain; index: number; count: number }[];
+  mesh: Mesh<BufferGeometry, ShaderMaterial>;
   step: number;
   count: number;
   offsets: number[];
@@ -808,17 +1117,17 @@ function cliffs(g: Stage, side: number, i: number, center: number, slope = Infin
     const h = height * (j === 0 ? 1 : j === 1 ? .32 + .49 * seed(id + 3) : 1.52);
     const yaw = seed(id + j + 5) * .92;
     if (z > 62 || (lite && (j === 2 || z > 46))) {
-      g.part(g.mesa, j === 2 ? 0xdb783f : 0xd96b38, base, h*.5-.3, -z+j*2,
+      g.land(g.mesa, 'far', j === 2 ? 1 : 0, base, h*.5-.3, -z+j*2,
         width*.77, h+.6, width*(j === 0 ? 1.29 : .91), .03, yaw, side*.068);
       continue;
     }
     let bottom = -.4;
-    const bands = cliffBands[seed(id+j) < .52 ? 0 : 1];
-    for (let k = 0; k < bands.length; k++) {
+    const bands = seed(id+j) < .52 ? 'cliff' : 'mesa';
+    for (let k = 0; k < bandEdges.length; k++) {
       if (lite && k%2 === 1) continue;
       const top = h * (bandEdges[k] + (k < 3 ? .1*(seed(id+k)-.5) : 0));
       const w = width * (1 - k * .114);
-      g.part(g.mesa, bands[k], base + side*k*.14, (bottom + top) / 2, -z + j*2,
+      g.land(g.mesa, bands, k, base + side*k*.14, (bottom + top) / 2, -z + j*2,
         w, top - bottom + .12, w * (j === 0 ? 1.6 : .94), .02, yaw, side * (.012 + seed(id)*.064));
       bottom = top;
     }
@@ -830,10 +1139,10 @@ function shoulder(g: Stage, side: number, i: number, z: number) {
   const id = i * 43 + side * 145;
   if (i % 7 < 4 && z < (lite ? 34 : 56)) {
     const fence = side * 8.95;
-    g.part(g.post, 0x814427, fence, .61, -z, .24, 1.35, .25, 0, 0, .04);
-    g.part(g.post, 0xe9af68, fence, 1.27, -z, .27, .09, .28);
+    g.land(g.post, 'fence', 0, fence, .61, -z, .24, 1.35, .25, 0, 0, .04);
+    g.land(g.post, 'fence', 1, fence, 1.27, -z, .27, .09, .28);
     if (i % 7 !== 3) for (let rail = 0; rail < 2; rail++) {
-      g.part(g.post, 0xb6703e, fence - side*.15, .38 + .54*rail, -z - 2, .14, .21, 4.14);
+      g.land(g.post, 'fence', 2, fence - side*.15, .38 + .54*rail, -z - 2, .14, .21, 4.14);
     }
   }
   const x = side * (6.25 + 2.1 * seed(id));
@@ -845,10 +1154,10 @@ function shoulder(g: Stage, side: number, i: number, z: number) {
       const length = arm ? .19 + seed(id+arm) * .26 : .98;
       const y = arm === 1 ? .32 : arm ? .52 : 0;
       const w = arm ? .099 : .145, a = arm * .184;
-      if (arm) g.part(stalk, 0x528536, a/2, y, 0, .093, .208, .093, 0, 0, HALF);
-      g.part(stalk, 0x5b9a3a, a, y + length/2, 0, w, length, w);
-      if (stalk === g.cactus) g.part(g.stone, 0x88b83e, a, y + length, 0, w*.87, w, w*.87);
-      if (z < 34) g.part(g.post, 0xb3cf51, a - .012, y + length/2, w*.45, .015, length*.94, .01);
+      if (arm) g.land(stalk, 'cactus', 0, a/2, y, 0, .093, .208, .093, 0, 0, HALF);
+      g.land(stalk, 'cactus', 1, a, y + length/2, 0, w, length, w);
+      if (stalk === g.cactus) g.land(g.stone, 'cactus', 2, a, y + length, 0, w*.87, w, w*.87);
+      if (z < 34) g.land(g.post, 'cactus', 3, a - .012, y + length/2, w*.45, .015, length*.94, .01);
     }
     g.pop();
     if (!g.software && z < 48) g.shadow(x, -z, 1.4, .86, .33);
@@ -857,12 +1166,12 @@ function shoulder(g: Stage, side: number, i: number, z: number) {
   for (let j = 0; j < (z > 49 || (lite && z > 14) ? 1 : 4); j++) {
     const size = .28 + seed(id + j + 14) * (j === 0 ? 2.9 : j === 1 ? 1.1 : .24);
     const pos = side * (j === 0 ? 10.8 : 5.75 + seed(id + j + 7) * 2.9);
-    g.part(g.stone, rocks[j],
+    g.land(g.stone, 'rocks', j,
       pos, size*.18 - .08, -z - j*.97, size*1.45, size, size*1.2, .2, seed(id+j), .15);
   }
   if (z < (lite ? 18 : 38)) for (let j = -3; j <= 3; j += lite ? 2 : 1) {
     const h = (.3 + seed(id + j)*.49) * (1 - Math.abs(j)*.11);
-    g.part(g.tuft, j % 2 ? 0x979034 : 0xc5a03a, x + .28 + j*.072, h*.41 - .07,
+    g.land(g.tuft, 'grass', Math.abs(j%2), x + .28 + j*.072, h*.41 - .07,
       -z - 2.35, .12, h, .12, seed(id + j) - .5, 0, -j * .33);
   }
 }
@@ -920,6 +1229,15 @@ function sightline(g: Stage, lane: LaneIndex, distance: number) {
       g.rod(0xffdf80, .032, x + side*.921, .034, -near, x + side*.921, .034, -near-1.6, g.flare);
     }
   }
+}
+
+function weakLane(g: Stage, lane: LaneIndex, dz: number, t: number) {
+  const x = laneX(lane);
+  const pulse = .5 + .5*Math.sin(t*9);
+  g.plane(g.symbol('beacon'), x, .046, -dz/2, 3.02, dz, -HALF, .78 + .22*pulse);
+  // Stretch in depth to compensate for the low viewing angle over the asphalt.
+  const z = Math.min(16, dz*.72), w = 2.18 + .26*pulse;
+  g.plane(g.symbol('reticle'), x, .069, -z, w, Math.min(z, w*2.45), -HALF);
 }
 
 function blade(g: Stage, spin: number) {
@@ -1117,8 +1435,173 @@ function buggy(g: Stage, state: Readonly<CoreState>, anim: CarAnimation, t: numb
   g.pop();
 }
 
-function undead(g: Stage, e: TrackEntity, t: number) {
+function shiftDirection(e: TrackEntity) {
+  return (e.shiftTelegraph ?? 0) > 0 && e.shiftTargetLane !== undefined
+    ? Math.sign(e.shiftTargetLane - e.lane) : 0;
+}
+
+function stalkerBody(g: Stage, skin = 0x96cf42) {
+  g.part(g.round, 0x563443, 0, .83, .09, .83, .73, .54, .42);
+  g.part(g.round, skin, 0, 1.56, .43, 1.18, .94, .99, -.08);
+  g.part(g.round, 0xe50c35, 0, 1.22, .62, 1.23, .38, .96, -.12, 0, -.08);
+  g.part(g.point, 0xfc1940, 0, 1.01, 1, .85, .57, .33, PI);
+  g.part(g.round, ink, 0, 1.66, .76, 1.37, .51, .65);
+  for (const s of sides) {
+    g.part(g.round, 0xff8400, s*.326, 1.67, 1.068, .577, .39, .145, 0, 0, s*.14);
+  }
+}
+
+function stalker(g: Stage, e: TrackEntity, t: number, dz: number) {
+  const skin = e.hitFlash > 0 ? white : 0x96cf42;
+  const step = Math.sin(12*t);
+  const drift = e.lane - 1 - (e.visualLaneX ?? e.lane - 1);
+  const hop = 4 * drift * (1 - Math.abs(drift));
+  const dir = shiftDirection(e);
+  const lean = .49*hop + .13*dir*(e.shiftTelegraph ?? 0);
+  const far = dz > (g.lowDetail ? 37 : 52);
+  if (!far) g.shadow(0, 0, 2.18, 1.26, .59 - .32*Math.abs(hop));
+  g.push(0, .46*Math.abs(hop) + .063*Math.abs(step), 0, 0, .32*hop, -lean);
+  for (const s of sides) {
+    const swing = s*step;
+    // Wide-set boots, flexed knees and opposite arm swings.
+    g.part(g.round, tire, s*.33, .44, .09, .34, .56, .42, -.58 + .44*swing, 0, -.38*s);
+    g.part(g.round, ink, s*.44, .16, .03 + .27*swing, .39, .24, .63);
+    g.part(g.round, skin, s*.57, .89 + .145*swing, .18 - .24*swing, .28, .31, .82, .33, s*.4);
+    if (!far) g.part(g.round, tire, s*.73, .79 + .145*swing, .56 - .24*swing, .33, .32, .35);
+  }
+  if (e.hitFlash > 0) stalkerBody(g, white);
+  else g.model(stalkerBody);
+  if (!far) for (const s of sides) {
+    g.part(g.box, 0xffed6d, s*.326-.083, 1.698, 1.147, .105, .278, .022, 0, 0, -.44);
+    g.part(g.point, 0xff1841, -.83, 1.26+.115*s, 0, .214, .84, .21, 0, 0, HALF+.25*s+.11*step);
+  }
+  g.pop();
+  if (dir) {
+    const pulse = .5 + .5*Math.sin(12*t);
+    const x = dir*(1.47 + .19*pulse), w = 1.43 + .26*pulse;
+    g.glow(x, 1.85, 1.18, 2.87, 0xff9a00, .55 + .38*pulse);
+    g.plane(g.symbol('shift'), x, 1.85, 1.22, w, w, 0, 1, 0xffffff, false, false, dir > 0 ? 0 : PI);
+  }
+}
+
+const barY = 4.52, barWidth = 2.39, barFrame = barWidth + .11, barHeight = .47;
+
+// Defer the bars until every visible gate has supplied its actual plaque size.
+// Keep bounds in NDC so the clearance uses CSS pixels even on scaled buffers.
+class BruteBars {
+  readonly pending: TrackEntity[] = [];
+  private readonly bounds: Box3[] = [];
+  private readonly offsets = new Map<string, number>();
+  private readonly anchor = new Vector3();
+  private readonly up = new Vector3();
+  private used = 0;
+
+  begin() {
+    this.used = this.pending.length = 0;
+  }
+
+  reset() {
+    if (this.offsets.size) this.offsets.clear();
+  }
+
+  plaque(camera: PerspectiveCamera, x: number, y: number, z: number, w: number, h: number) {
+    const box = this.bounds[this.used] ??= new Box3();
+    // Include the backing, its .021 outline and the front text quad.
+    box.min.set(x-w/2-.061, y-h/2-.061, z-.292);
+    box.max.set(x+w/2+.061, y+h/2+.061, z+.316);
+    box.applyMatrix4(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
+    if (box.min.x <= 1 && box.max.x >= -1 && box.min.y <= 1 && box.max.y >= -1) this.used++;
+  }
+
+  private clearOffset(g: Stage, bar: Box3, nearRatio: number, previous: number, release: number) {
+    const margin = 2 * 10 / g.viewportHeight; // 8 CSS px plus scaled-buffer raster rounding
+    const marginX = margin / g.camera.aspect;
+    // Ease back toward the head, then find a clear edge in each direction.
+    let above = previous * release, below = above;
+    for (let i = 0; i < this.used; i++) {
+      const box = this.bounds[i];
+      if (bar.max.x < box.min.x-marginX || bar.min.x > box.max.x+marginX) continue;
+      // A shift measured at the far face is larger at the near face. Keep
+      // both clear, including when passing between two plaques.
+      const bottom = box.min.y - margin - bar.max.y;
+      const top = box.max.y + margin - bar.min.y;
+      const lo = Math.min(bottom, bottom*nearRatio), hi = Math.max(top, top*nearRatio);
+      const moveUp = above > lo && above < hi, moveDown = below > lo && below < hi;
+      if (moveUp) above = hi;
+      if (moveDown) below = lo;
+      if (moveUp || moveDown) i = -1; // A new edge can intersect an earlier obstacle.
+    }
+    // Stay on the same side during a pass. Favor clearing the crown in a close call.
+    return above-previous <= previous-below + (bar.max.y-bar.min.y) ? above : below;
+  }
+
+  draw(g: Stage, distance: number, dt: number) {
+    if (!this.pending.length) return this.reset();
+    const camera = g.camera;
+    const release = Math.exp(-16*dt);
+    this.up.setFromMatrixColumn(camera.matrixWorld, 1);
+    for (const e of this.pending) {
+      const x = entityX(e), z = distance-e.z;
+      const previous = this.offsets.get(e.id) ?? 0;
+      this.anchor.set(x, barY, z);
+      let scale = 1;
+      if (this.used || previous) {
+        const bar = this.bounds[this.used] ??= new Box3();
+        bar.min.set(x-barFrame/2, barY-barHeight/2, z-.045);
+        bar.max.set(x+barFrame/2, barY+barHeight/2, z+.117);
+        bar.applyMatrix4(camera.matrixWorldInverse);
+        const depth = -bar.min.z, nearRatio = -bar.max.z/depth;
+        bar.applyMatrix4(camera.projectionMatrix);
+        const offset = this.clearOffset(g, bar, nearRatio, previous, release);
+        if (Math.abs(offset) > .0001) {
+          this.offsets.set(e.id, offset);
+          // Translate along camera up. The farthest corner moves by at least
+          // the required distance and no corner changes its screen X.
+          this.anchor.addScaledVector(this.up, offset * depth / camera.projectionMatrix.elements[5]);
+          if (offset < 0) {
+            // Keep lowered segments in front of the helmet at the same apparent size.
+            scale = 1 - 2/depth;
+            this.anchor.lerp(camera.position, 1-scale);
+          }
+          // Near-to-far traversal: keep a distant bar off the displaced one.
+          bar.min.y += Math.min(offset, offset/nearRatio);
+          bar.max.y += Math.max(offset, offset/nearRatio);
+          this.used++;
+        } else this.offsets.delete(e.id);
+      }
+      g.push(this.anchor.x, this.anchor.y, this.anchor.z, 0, 0, 0, scale);
+      bruteHealth(g, e);
+      g.pop();
+    }
+  }
+}
+
+function bruteHealth(g: Stage, e: TrackEntity) {
+  const step = barWidth / e.maxHp;
+  g.part(g.post, ink, 0, 0, 0, barFrame, barHeight, .09);
+  for (let i = 0; i < e.maxHp; i++) {
+    const color = i >= e.hp ? 0x592731 : e.maxHp >= 3 ? 0xffb314 : 0xff3131;
+    g.part(g.post, color, (i+.5)*step - barWidth/2, 0, .08, step-.105, .29, .074);
+  }
+}
+
+const phaseColors = [0, 0xffb000, 0xff580a, 0xff092e];
+
+function vest(g: Stage, armored = false) {
+  g.part(g.round, 0x432736, 0, .762, 0, .816, .187, .586);
+  g.part(g.box, brass, 0, .782, .303, .223, .172, .06);
+  for (const s of sides) {
+    g.part(g.round, armored ? iron : 0x874533, .273*s, 1.133, 0, .305, .71, .596, 0, 0, -.08*s);
+    g.part(g.point, armored ? iron : 0x874533, .323*s, .782, .236, .189, .212, .124, PI);
+  }
+}
+
+function armor(g: Stage) { vest(g, true); }
+
+function undead(g: Stage, e: TrackEntity, t: number, phase: number) {
   const boss = e.kind === 'boss', armored = e.kind !== 'zombie';
+  const heavy = e.kind === 'brute' && e.maxHp >= 3;
+  const regal = boss && phase > 0;
   const skin = e.hitFlash > 0 ? white : armored ? 0x5c8f2e : 0x76b83c;
   const light = armored ? 0x81ac37 : 0x98d547;
   const size = boss ? 2.4 : armored ? 1.45 : 1;
@@ -1135,18 +1618,25 @@ function undead(g: Stage, e: TrackEntity, t: number) {
   }
   g.push(0, bob, 0, .086, .09*stride, .067*stride);
   g.part(g.round, skin, 0, 1.044, 0, .706, .83, .478);
-  g.part(g.round, 0x432736, 0, .762, 0, .816, .187, .586);
-  g.part(g.box, brass, 0, .782, .303, .223, .172, .06);
+  g.model(armored ? armor : vest);
+  if (regal) {
+    const core = phaseColors[phase];
+    const pulse = .5 + .5*Math.sin(t*(5+phase*2));
+    g.part(g.round, tire, 0, 1.117, .23, .89, .69, .35);
+    g.part(g.round, brass, 0, 1.116, .428, .53, .53, .19, 0, 0, PI/4);
+    g.part(g.round, ink, 0, 1.116, .506, .444, .444, .129, 0, 0, PI/4);
+    g.part(g.gem, core, 0, 1.116, .616, .473, .186, .473, HALF);
+    g.glow(0, 1.116, .733, 1.12 + phase*.14, core, .51 + .43*pulse);
+  }
   for (const s of sides) {
-    g.part(g.round, armored ? iron : 0x874533, .273*s, 1.133, 0, .305, .71, .596, 0, 0, -.08*s);
-    g.part(g.point, armored ? iron : 0x874533, .323*s, .782, .236, .189, .212, .124, PI);
     g.push(s*.481, 1.284, 0, -.166 + .331*stride*s, s*.445, 0);
     const w = armored ? .425 : .264;
     g.part(g.round, skin, 0, 0, .344, w, w, .842);
     g.part(g.round, light, 0, 0, .79, w*1.21, w*1.26, w*1.21);
     if (armored) {
-      g.part(g.ball, steel, 0, .035, .08, .618, .613, .615);
-      g.part(g.point, chrome, s*.241, .38, .129, .235, .525, .223, 0, 0, -s*.551);
+      g.part(g.ball, heavy ? iron : steel, 0, .035, .08, .618, .613, .615);
+      if (heavy || regal) g.part(g.tube, gold, 0, .051, .08, .684, .146, .676);
+      g.part(g.point, heavy ? gold : chrome, s*.241, .38, .129, .235, .525, .223, 0, 0, -s*.551);
       g.part(g.point, steel, s*.34, .145, .074, .15, .417, .17, 0, 0, -s*1.189);
       g.part(g.box, iron, 0, -.013, .677, .532, .557, .182);
       for (let j = -1; j <= 1; j++) {
@@ -1171,12 +1661,20 @@ function undead(g: Stage, e: TrackEntity, t: number) {
   }
   if (armored) {
     g.part(g.ball, steel, 0, .354, 0, 1.242, .892, 1.131);
-    g.part(g.tube, iron, 0, .338, 0, 1.348, .174, 1.261);
+    g.part(g.tube, heavy || regal ? gold : iron, 0, .338, 0, 1.348, .174, 1.261);
+    if (heavy || regal) {
+      for (const s of branches) {
+        g.part(g.point, gold, s*.414, .632, .343, .31, s ? .51 : .727, .33, 0, 0, -s*.27);
+      }
+      g.part(g.box, regal ? phaseColors[phase] : iron, 0, .485, .593, .214, .214, .1, 0, 0, PI/4);
+    }
     for (let i = -2; i <= 2; i++) {
       g.part(g.ball, boss ? gold : chrome, Math.sin(i*.48)*.643, .348, Math.cos(i*.48)*.648, .111, .111, .111);
     }
     if (boss) for (const s of sides) {
-      g.part(g.point, white, s*.647, .682, 0, .33, .974, .382, 0, 0, -s*.602);
+      if (regal) {
+        g.part(g.point, white, s*.84, .817, 0, .496, 1.41, .46, 0, 0, -s*.756);
+      } else g.part(g.point, white, s*.647, .682, 0, .33, .974, .382, 0, 0, -s*.602);
       g.part(g.tube, brass, s*.53, .501, 0, .376, .152, .381, 0, 0, -s*.602);
     }
   } else {
@@ -1186,16 +1684,17 @@ function undead(g: Stage, e: TrackEntity, t: number) {
   }
   g.pop();
   g.pop();
-  // Boss HP belongs to the HUD. Only damaged brutes need an in-world bar.
-  if (e.kind === 'brute' && e.hp < e.maxHp) {
-    const y = 3.02, w = 1.47;
-    const ratio = clamp(e.hp / e.maxHp);
-    g.part(g.round, ink, 0, y, 0, w+.1, .308, .111);
-    g.part(g.box, ink, 0, y, .073, w, .228, .041);
-    if (ratio > 0) g.part(g.box, 0xff3131, -w*(1-ratio)*.5, y, .124, w*ratio, .182, .055);
-    g.part(g.box, ink, 0, y, .177, .056, .205, .06);
-  }
   g.pop();
+}
+
+function crystalEdges(g: Stage) {
+  for (let j = 0; j < 6; j++) {
+    const a = j*TAU/6, b = (j+1)*TAU/6;
+    const x = Math.sin(a), z = Math.cos(a);
+    g.rod(0xfff7a3, .017, x*.608, .512, z*.608, x*.467, 2.274, z*.467, g.flare);
+    g.rod(white, .018, x*.467, 2.274, z*.467, 0, 2.972, 0, g.flare);
+    g.rod(white, .014, x*.467, 2.274, z*.467, Math.sin(b)*.467, 2.274, Math.cos(b)*.467, g.flare);
+  }
 }
 
 function crystal(g: Stage, t: number, dz: number) {
@@ -1208,13 +1707,7 @@ function crystal(g: Stage, t: number, dz: number) {
     g.part(g.shard, 0xffa413, 0, .251, 0, 1.21, .53, 1.21, PI);
     g.part(g.gem, 0xfbbf24, 0, 1.391, 0, 1.21, 1.772, 1.21);
     g.part(g.shard, 0xfef08a, 0, 2.616, 0, .922, .716, .922);
-    if (!s || dz < 22) for (let j = 0; j < 6; j++) {
-      const a = j*TAU/6, b = (j+1)*TAU/6;
-      const x = Math.sin(a), z = Math.cos(a);
-      g.rod(0xfff7a3, .017, x*.608, .512, z*.608, x*.467, 2.274, z*.467, g.flare);
-      g.rod(white, .018, x*.467, 2.274, z*.467, 0, 2.972, 0, g.flare);
-      g.rod(white, .014, x*.467, 2.274, z*.467, Math.sin(b)*.467, 2.274, Math.cos(b)*.467, g.flare);
-    }
+    if (!s || dz < 22) g.model(crystalEdges);
     g.pop();
   }
   g.glow(0, 1.79, .693, 4.419, 0xffbc17, .324+.103*Math.sin(4*t));
@@ -1228,10 +1721,8 @@ function crystal(g: Stage, t: number, dz: number) {
   if (dz < 28 && dz >= 0) g.plane(g.label('RICOCHET +2', 0xffdc41), 0, 3.89, 0, 3.534, .72, 0, clamp((28-dz)/5));
 }
 
-function supply(g: Stage, weapon: boolean, t: number, dz: number, amount: number) {
+function ammoBox(g: Stage, weapon = false) {
   const frame = weapon ? 0xffbb26 : 0x22c55e;
-  g.shadow(.15, 0, 2.54, 2.036);
-  g.push(0, .949+.081*Math.sin(3*t), 0);
   g.part(g.round, weapon ? 0x9a5128 : 0x126333, 0, 0, 0, 1.649, 1.449, 1.457);
   for (const s of sides) {
     g.part(g.box, frame, 0, s*.692, 0, 1.756, .164, 1.558);
@@ -1246,6 +1737,16 @@ function supply(g: Stage, weapon: boolean, t: number, dz: number, amount: number
     g.part(g.box, brass, 0, .159, 0, 1.704, .136, 1.548);
     g.part(g.round, gold, 0, 0, .811, .485, .539, .236);
     g.part(g.ball, ink, 0, 0, .93, .167, .219, .099);
+  }
+}
+
+function weaponBox(g: Stage) { ammoBox(g, true); }
+
+function supply(g: Stage, weapon: boolean, t: number, dz: number, amount: number) {
+  g.shadow(.15, 0, 2.54, 2.036);
+  g.push(0, .949+.081*Math.sin(3*t), 0);
+  g.model(weapon ? weaponBox : ammoBox);
+  if (weapon) {
     g.plane(g.symbol('upgrade'), 0, 1.647, .084, 1.545, 1.454);
   } else {
     g.plane(g.symbol('ammo'), 0, -.016, .771, 1.052, .983);
@@ -1259,21 +1760,26 @@ function supply(g: Stage, weapon: boolean, t: number, dz: number, amount: number
   g.pop();
 }
 
-function gate(g: Stage, tier: WeaponTier, t: number, dz: number) {
-  g.shadow(0, 0, 3.446, 1.154);
+function gateFrame(g: Stage) {
   for (const s of sides) {
     g.part(g.round, 0x0284c7, s*1.368, 1.457, 0, .361, 2.932, .569);
     g.part(g.round, iron, s*1.372, .275, 0, .552, .55, .768);
     g.part(g.round, 0x38bdf8, s*1.112, 2.918, 0, .388, .946, .524, 0, 0, s*.812);
     g.part(g.box, cyan, s*1.348, 1.591, .31, .115, 1.924, .087);
-    g.glow(s*1.298, 1.556, .45, 1.57, 0x32d7ff, .541);
   }
+}
+
+function gate(g: Stage, tier: WeaponTier, t: number, dz: number, x: number) {
+  g.shadow(0, 0, 3.446, 1.154);
+  g.model(gateFrame);
+  for (const s of sides) g.glow(s*1.298, 1.556, .45, 1.57, 0x32d7ff, .541);
   // Pin the bottom edge to the lintel. At 50 units even a five-unit sign
   // would shrink to ~40 software pixels, so give the text a screen-size floor.
   const units = 2 * (dz + g.camera.position.z) * Math.tan(g.camera.fov*PI/360) / g.viewportHeight;
   const w = Math.max(4.8, (tier === 2 ? 139 : 112) * units);
   const h = Math.max(1.36, 29 * units);
   const y = 2.72 + h / 2;
+  if (dz >= 0) g.bars.plaque(g.camera, x, y, -dz, w, h);
   g.part(g.round, 0x0f172a, 0, y, 0, w+.08, h+.08, .542);
   g.plane(g.label('T' + tier + ' ' + WEAPON_NAMES[tier], white, 'gate'), 0, y, .316, w, h);
   for (let j = 0; j < 3; j++) {
@@ -1283,32 +1789,68 @@ function gate(g: Stage, tier: WeaponTier, t: number, dz: number) {
   g.plane(g.symbol('curtain'), 0, 1.452, 0, 2.481, 2.904, 0, .61+.12*Math.cos(5*t), 0x38bdf8, true);
 }
 
-function target(g: Stage, e: TrackEntity, distance: number, time: number) {
-  const dz = e.z - distance, t = time + e.animPhase;
-  const far = g.software ? (e.kind === 'evo_gate' ? LANDMARK_FAR : SOFTWARE_FAR) : TARGET_FAR;
+function distantWalker(g: Stage, heavy = false, crowned = false) {
+  const skin = heavy ? 0x5c8f2e : 0x76b83c;
+  g.part(g.post, 0x2e4166, 0, .38, 0, .671, .76, .5);
+  g.part(g.post, heavy ? iron : 0x874533, 0, 1.12, 0, .84, .8, .58);
+  g.part(g.post, skin, 0, 1.866, .15, 1.11, .972, .85);
+  g.part(g.post, heavy ? steel : 0x854024, 0, 2.341, .16, 1.309, .33, 1.034);
+  if (crowned) g.part(g.post, gold, 0, 2.374, .68, 1.37, .183, .117);
+  for (const side of sides) {
+    g.part(g.post, skin, side*.654, 1.31, .35, .376, .381, .922);
+    g.part(g.stone, white, side*.236, 1.957, .59, .356, .365, .111);
+  }
+}
+
+function distantBrute(g: Stage) { distantWalker(g, true); }
+function distantHeavy(g: Stage) { distantWalker(g, true, true); }
+
+function drum(g: Stage) {
+  g.part(g.tube, red, 0, .961, 0, 1.326, 1.924, 1.326);
+  for (const y of drumRibs) {
+    g.part(g.tube, 0x932320, 0, y, 0, 1.407, .121, 1.407);
+    g.part(g.tube, 0xff5334, 0, y+.041, 0, 1.415, .053, 1.415);
+  }
+  g.part(g.tube, gold, 0, .965, 0, 1.337, .789, 1.337);
+  g.part(g.tube, iron, .34, 1.95, 0, .242, .082, .242);
+}
+
+function barrier(g: Stage) {
+  for (const s of sides) {
+    for (const j of sides) g.part(g.box, 0x945027, s*.94, .826, j*.217, .227, 1.785, .218, -j*.327);
+    g.part(g.tube, red, s*.938, 1.852, 0, .32, .281, .32);
+  }
+  for (const y of barricadeRails) {
+    g.part(g.box, 0x5c3024, 0, y, .303, 2.686, .565, .218);
+    for (const s of sides) g.part(g.ball, steel, s*1.199, y, .458, .133, .136, .079);
+  }
+}
+
+function target(g: Stage, e: TrackEntity, distance: number, time: number, phase = 0) {
+  const dz = e.z - distance;
+  const far = g.software ? (e.kind === 'evo_gate' || e.kind === 'boss' ? LANDMARK_FAR : ENTITY_FAR) : TARGET_FAR;
   if (!e.alive || dz < -1.5 || dz > far) return;
-  g.push(laneX(e.lane), 0, -dz);
+  const t = time + e.animPhase;
+  const x = entityX(e);
+  g.push(x, 0, -dz);
+  // The sole boss bar belongs to the HUD. Brutes keep their segments at both LODs.
+  if (e.kind === 'brute' && (e.maxHp >= 3 || e.hp < e.maxHp)) g.bars.pending.push(e);
   // Distant walkers are only a few dozen pixels tall. Keep the hat, eyes,
   // pants and arm silhouettes and reserve fingers and armor rivets for close-ups.
   if (dz > (g.lowDetail ? 32 : 52) && (e.kind === 'zombie' || e.kind === 'brute')) {
     const heavy = e.kind === 'brute';
-    const skin = heavy ? 0x5c8f2e : 0x76b83c;
     g.push(0, .06*Math.sin(t*8), 0, 0, 0, 0, heavy ? 1.45 : 1);
-    g.part(g.post, 0x2e4166, 0, .38, 0, .671, .76, .5);
-    g.part(g.post, heavy ? iron : 0x874533, 0, 1.12, 0, .84, .8, .58);
-    g.part(g.post, skin, 0, 1.866, .15, 1.11, .972, .85);
-    g.part(g.post, heavy ? steel : 0x854024, 0, 2.341, .16, 1.309, .33, 1.034);
-    for (const side of sides) {
-      g.part(g.post, skin, side*.654, 1.31, .35, .376, .381, .922);
-      g.part(g.stone, white, side*.236, 1.957, .59, .356, .365, .111);
-    }
+    g.model(!heavy ? distantWalker : e.maxHp >= 3 ? distantHeavy : distantBrute);
     g.pop();
     g.pop();
     return;
   }
   switch (e.kind) {
     case 'boss': case 'zombie': case 'brute':
-      undead(g, e, t);
+      undead(g, e, t, phase);
+      break;
+    case 'shifter':
+      stalker(g, e, t, dz);
       break;
     case 'crystal':
       crystal(g, t, dz);
@@ -1317,32 +1859,19 @@ function target(g: Stage, e: TrackEntity, distance: number, time: number) {
       supply(g, e.kind === 'weapon_crate', t, dz, e.value);
       break;
     case 'evo_gate':
-      gate(g, clamp(e.value || 2, 2, 4) as WeaponTier, t, dz);
+      gate(g, clamp(e.value || 2, 2, 4) as WeaponTier, t, dz, x);
       break;
     case 'barrel':
       g.shadow(.099, 0, 1.955, 1.782);
-      g.part(g.tube, red, 0, .961, 0, 1.326, 1.924, 1.326);
-      for (const y of drumRibs) {
-        g.part(g.tube, 0x932320, 0, y, 0, 1.407, .121, 1.407);
-        g.part(g.tube, 0xff5334, 0, y+.041, 0, 1.415, .053, 1.415);
-      }
-      g.part(g.tube, gold, 0, .965, 0, 1.337, .789, 1.337);
-      g.part(g.tube, iron, .34, 1.95, 0, .242, .082, .242);
+      g.model(drum);
       g.plane(g.symbol('fire'), 0, .981, .691, .839, .836);
       g.glow(.319, 1.822, .55, .754, 0xffaf56, .416 + .314*Math.sin(4*t));
       break;
     case 'barricade':
       g.shadow(.098, 0, 3.11, 1.063);
-      for (const s of sides) {
-        for (const j of sides) g.part(g.box, 0x945027, s*.94, .826, j*.217, .227, 1.785, .218, -j*.327);
-        g.part(g.tube, red, s*.938, 1.852, 0, .32, .281, .32);
-        g.glow(s*.938, 1.917, .171, .686, 0xff3516, .693+.282*Math.sin(t*5));
-      }
-      for (const y of barricadeRails) {
-        g.part(g.box, 0x5c3024, 0, y, .303, 2.686, .565, .218);
-        g.plane(g.symbol('stripes'), 0, y, .435, 2.595, .485);
-        for (const s of sides) g.part(g.ball, steel, s*1.199, y, .458, .133, .136, .079);
-      }
+      g.model(barrier);
+      for (const s of sides) g.glow(s*.938, 1.917, .171, .686, 0xff3516, .693+.282*Math.sin(t*5));
+      for (const y of barricadeRails) g.plane(g.symbol('stripes'), 0, y, .435, 2.595, .485);
       break;
   }
   if (e.hitFlash > 0) g.glow(0, 1.54, 1.141, 4.04, white, clamp(e.hitFlash*9));
@@ -1451,6 +1980,8 @@ class SkyCallouts {
 
   show(fx: Effect, pickup: boolean) {
     const { ev } = fx;
+    // Give a phase change its own row and retire it on the final impact.
+    if (ev.type === 'boss_phase_shift' || ev.type === 'kill_boss') this.slots.fill(null);
     let slot = pickup ? 0 : 1;
     for (let i = 0; i < this.slots.length; i++) {
       const prev = this.slots[i];
@@ -1504,14 +2035,16 @@ class SkyCallouts {
 
     const camera = g.camera;
     const portrait = camera.aspect < .85;
-    let bossZ = Infinity;
-    for (const e of state.entities) {
-      if (e.kind === 'boss' && e.alive) bossZ = e.z - state.z;
-    }
+    const last = state.entities.at(-1);
+    const bossZ = last?.kind === 'boss' && last.alive ? last.z - state.z : Infinity;
     const boss = bossZ <= 50;
     const banner = boss || state.tutorial.active || document.getElementById('crate-hint')?.hidden === false;
     const compact = width <= 840 || height <= 580;
-    const side = banner && !portrait && width >= 740;
+    const phase = boss && this.slots.some(fx => fx?.ev.type === 'boss_phase_shift');
+    // Deterministic HUD boss banner bounds (avoids forced synchronous layout reads mid-frame).
+    const barRight = phase ? width / 2 + (compact ? 176 : 216) : 0;
+    const barBottom = phase ? (width <= 640 ? 156 : compact ? 160 : 196) : 0;
+    const side = banner && !portrait && width >= (phase ? 560 : 740);
     const centerGap = !banner && width >= (compact ? 780 : 1024);
     // Reserve the horn tips and a little headroom for the bobbing helmet.
     let bottom = (1 - this.point.set(0, camera.position.y, -10).project(camera).y) * height/2 - 7;
@@ -1522,12 +2055,14 @@ class SkyCallouts {
     if (side) {
       top = compact ? 66 : 88;
       left = width/2 + (compact ? 184 : 230);
+      if (barRight) left = Math.max(left, barRight + 8);
       if (boss) {
         const edge = this.point.set(3.7, 8.6, .25 - bossZ).project(camera);
         left = Math.max(left, (1 + edge.x)*width/2 + 10);
       }
     } else {
       if (banner) top = width <= 640 ? 166 : width <= 840 ? 174 : 208;
+      if (barBottom) top = Math.max(top, barBottom + 5);
       // Account for camera yaw on either side of the boss.
       if (bossZ <= TARGET_FAR) {
         for (const sign of sides) {
@@ -1535,6 +2070,14 @@ class SkyCallouts {
           bottom = Math.min(bottom, (1 - edge.y)*height/2 - 8);
         }
       }
+    }
+    // Short phones may have no strip of sky between the HUD and the horns.
+    // In that case use the free space beside the helmet, below the banner.
+    if (phase && (bottom - top < 30*count || right - left < 82)) {
+      const edge = this.point.set(3.7, 8.6, .25 - bossZ).project(camera);
+      left = (1 + edge.x)*width/2 + 5;
+      top = (barBottom || top) + 5;
+      bottom = top + Math.min(42, height*.068)*count;
     }
     // Keep a vacant slot empty when there is room. Expiring a short dodge
     // caption must not make the crystal refund drop a row mid-animation.
@@ -1562,22 +2105,11 @@ class SkyCallouts {
       const x = clamp((1 + anchor.x * (i ? .35 : 1))*width/2, minX + w/2, maxX - w/2);
       const texture = g.label(fx.caption, fx.color);
       const opacity = clamp((1-fx.age)*4);
-      if (g.software) {
-        // Reuse the sign's canvas above the scaled WebGL buffer and below the HUD.
-        const label = texture.image as HTMLCanvasElement;
-        if (!this.labels.has(fx)) {
-          label.style.cssText = 'inset:0 auto auto 0;width:auto;height:auto;pointer-events:none;transform-origin:0 0;will-change:transform,opacity';
-          label.setAttribute('aria-hidden', 'true');
-          canvas.after(label);
-          this.labels.set(fx, label);
-        }
-        label.hidden = false;
-        label.style.transform = `translate(${x-w/2}px,${y-h/2}px) scale(${w/label.width},${h/label.height})`;
-        label.style.opacity = String(opacity);
-      } else {
-        g.plane(texture, (x-width/2)*units, (height/2-y)*units, -10,
-          w*units, h*units, 0, opacity, 0xffffff, false, true);
-      }
+      // Render all sky callouts inside the existing WebGL pass (textures pre-uploaded
+      // in warmTextures) to avoid mid-run DOM <canvas> compositor layer allocations.
+      void canvas;
+      g.plane(texture, (x-width/2)*units, (height/2-y)*units, -10,
+        w*units, h*units, 0, opacity, 0xffffff, false, true);
     }
   }
 }
@@ -1625,6 +2157,19 @@ function explosion(g: Stage, ev: SimEvent, age: number) {
 function drawEffect(g: Stage, fx: Effect, state: Readonly<CoreState>) {
   const { ev, age } = fx;
   const x = laneX(ev.lane), z = state.z - ev.z;
+  if (ev.type === 'boss_phase_shift') {
+    // The event lane is the new weak lane. Keep the blast on the boss.
+    const u = age/.61;
+    if (u < 1) {
+      const boss = state.entities.at(-1);
+      if (boss?.kind !== 'boss') return;
+      const center = (boss.visualLaneX ?? boss.lane - 1)*LANE_WIDTH;
+      const d = 2.6 + 14*Math.sqrt(u);
+      g.plane(g.symbol('wave'), center, .16 + .75*u, z, d, d, -HALF, clamp((1-u)*2.7));
+      g.glow(center, 2.8, z+1.8, 7, 0xff651a, .65*(1-u));
+    }
+    return;
+  }
   if (age < .364 && (ev.arcPoints?.length || ev.type === 'crystal_ricochet')) {
     lightning(g, ev, state.z, age);
   }
@@ -1686,7 +2231,7 @@ function detectSoftwareGL() {
 }
 
 export class ThreeGameRenderer {
-  private readonly isSoftwareGL = detectSoftwareGL();
+  readonly isSoftwareGL = detectSoftwareGL();
   private stage = new Stage(this.isSoftwareGL);
   private lost = false;
 
@@ -1701,6 +2246,7 @@ export class ThreeGameRenderer {
     this.stage = new Stage(this.isSoftwareGL);
     this.lost = false;
     this.resize();
+    this.warmup();
   };
   private readonly webgl?: WebGLRenderer;
   private readonly layers?: HTMLStyleElement;
@@ -1719,6 +2265,8 @@ export class ThreeGameRenderer {
   private trauma = 0;
   private slide = 0;
   private slowTime = 0;
+  private pixelBudget = 220000;
+  private sampledFrames = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     // Probe first. WebGLRenderer itself logs an error if WebGL2 is disabled.
@@ -1733,17 +2281,26 @@ export class ThreeGameRenderer {
         // Prevent moving lane markers and the progress car from invalidating
         // the entire SVG dashboard on each software-composited frame.
         this.layers = document.createElement('style');
-        // Use a box glow for loaded rounds instead of filtering every SVG
-        // again on each ammo change. Keep the tutorial's highlight filters.
+        // Rasterize the brightest upgrade glow once and crossfade it. Varying
+        // the blur radius costs several consecutive raster passes on software.
         this.layers.textContent = `
-          #hud :is(#progress, #distance .icon, #lanes div, #score, #tray, #weapon, #armor, #spotlight) {
+          #hud :is(#dash, #progress, #lanes div, #score, .deck,
+                   #tray, #weapon, #armor, #spotlight, #btn-fire, nav) {
             will-change: transform;
           }
-          #hud #driving :is(#ammo, .track .icon, .coin .icon, #btn-select .icon) { filter: none; }
-          #hud #rounds svg:has(use) {
+          #hud #driving :is(#ammo, .track .icon, .coin .icon, #btn-select .icon,
+                            #lanes div:not(.guide) .icon) { filter: none; }
+          #hud #rounds svg.loaded {
             filter: none;
             box-shadow: inset 0 3px 3px #0009, 0 1px 1px #ffca5d, 0 0 5px #ffb91f80;
-          }`;
+          }
+          #hud #weapon.evolved .icon { grid-area: 1 / 1; animation-name: weapon-pop; }
+          #hud #weapon.evolved .icon + .icon {
+            opacity: 0; animation-name: weapon-flash;
+            filter: drop-shadow(0 0 10px #ffb700) brightness(1.45);
+          }
+          @keyframes weapon-pop { 45% { transform: scale(1.28); } }
+          @keyframes weapon-flash { 45% { transform: scale(1.28); opacity: 1; } }`;
         document.head.append(this.layers);
       }
       canvas.addEventListener('webglcontextlost', this.onLoss);
@@ -1752,6 +2309,44 @@ export class ThreeGameRenderer {
       this.fallback = canvas.getContext('2d') ?? undefined;
     }
     this.resize();
+    this.warmup();
+  }
+
+  private warmup() {
+    const renderer = this.webgl;
+    if (!renderer) return;
+    const g = this.stage;
+    const size = renderer.getSize(new Vector2());
+    try {
+      // Exercise opaque, alpha, additive, fog-free signs and instanced ribbons.
+      // Drivers may defer linking/upload until the first actual draw.
+      g.warmTextures(renderer);
+      g.begin(0, 0);
+      g.scenery(0);
+      sightline(g, 1, 0);
+      gantry(g, 53);
+      for (const e of showcase) target(g, e, 0, 0);
+      g.bolt(0, 1, -3, 1, 1, -6, 1);
+      g.plane(g.label('NICE DODGE!', gold), 0, 1, -10, 1, .3, 0, .01, 0xffffff, false, true);
+      g.end();
+      renderer.compile(g.scene, g.camera);
+      renderer.setViewport(0, 0, 8, 8);
+      renderer.render(g.scene, g.camera);
+      renderer.clear();
+    } catch {
+      // Optional warmup. A newly restored context can still be unavailable.
+    } finally {
+      renderer.setViewport(0, 0, size.x, size.y);
+    }
+  }
+
+  private sizeBuffer() {
+    // Only scale the WebGL drawing buffer. Touch targets, HUD and projection
+    // always use CSS pixels, including on high-DPI software displays.
+    const scale = this.isSoftwareGL ? Math.min(.8, Math.sqrt(this.pixelBudget/(this.width*this.height))) : 1;
+    const w = Math.round(this.width*scale), h = Math.round(this.height*scale);
+    if (this.isSoftwareGL && this.canvas.width === w && this.canvas.height === h) return;
+    this.webgl?.setSize(w, h, false);
   }
 
   resize(): void {
@@ -1761,9 +2356,7 @@ export class ThreeGameRenderer {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     if (this.webgl) {
       this.webgl.setPixelRatio(this.isSoftwareGL ? 1 : ratio);
-      // Keep CSS dimensions, HUD projection and touch coordinates at native size.
-      const scale = this.isSoftwareGL ? (this.width >= 900 ? .65 : .8) : 1;
-      this.webgl.setSize(Math.round(this.width*scale), Math.round(this.height*scale), false);
+      this.sizeBuffer();
     } else {
       this.canvas.width = Math.round(this.width * ratio);
       this.canvas.height = Math.round(this.height * ratio);
@@ -1771,6 +2364,7 @@ export class ThreeGameRenderer {
     }
     this.stage.camera.aspect = this.width / this.height;
     this.stage.viewportHeight = this.height;
+    this.stage.bars.reset();
     this.positionCamera();
   }
 
@@ -1785,17 +2379,31 @@ export class ThreeGameRenderer {
     const z = mix(10.74, 15.87, portrait) + pullback;
     const yawOffset = this.follow * mix(.54, .089, portrait);
     camera.fov = mix(52, 67.5, portrait) + this.car.shot*.893 + this.trauma*1.64;
+    // A short landscape viewport has little room between the boss HUD and
+    // the ammo tray. Widen the shot and raise the view as the boss approaches.
+    const compact = (1-portrait) * clamp((570-this.height)/195) * approach;
+    camera.fov += compact * 17;
     const narrow = Math.max(0, 4.94/(camera.aspect*Math.tan(camera.fov*PI/360)) - z);
     const shake = this.trauma*this.trauma;
     camera.position.set(yawOffset + shake*.164*Math.sin(74*this.time), y + shake*.104*Math.cos(89*this.time),
       z + narrow + this.car.shot*.146);
-    camera.lookAt(yawOffset*.68, lift, -mix(17, 19.5, portrait) + pullback);
+    camera.lookAt(yawOffset*.68, lift + compact*3.4, -mix(17, 19.5, portrait) + pullback);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
 
   private checkReset(state: Readonly<CoreState>) {
     if (state.level === this.lastLevel && state.z >= this.distance) return;
+    // Resizing a software drawing buffer drains the GPU queue. Apply sustained
+    // frame-time feedback at track boundaries, never in the middle of a dodge.
+    if (this.isSoftwareGL && this.slowTime >= 1.5) {
+      const average = this.slowTime / this.sampledFrames;
+      const change = average > .027 ? -50000 : average < .020 ? 25000 : 0;
+      this.pixelBudget = clamp(this.pixelBudget + change, 145000, 390000);
+      this.sizeBuffer();
+      this.slowTime = this.sampledFrames = 0;
+    }
+    this.stage.bars.reset();
     this.effects.length = 0;
     this.callouts.reset();
     this.car = freshCar();
@@ -1844,6 +2452,11 @@ export class ThreeGameRenderer {
           caption = 'BOOM! x' + value;
           color = 0xff9a36;
           break;
+        case 'boss_phase_shift':
+          this.trauma = Math.max(this.trauma, .67);
+          caption = ev.label ?? 'PHASE ' + state.bossPhase + '!';
+          color = 0xffdb49;
+          break;
         case 'kill_boss':
           this.trauma = 1;
           caption = 'BOSS SHATTERED!';
@@ -1873,7 +2486,10 @@ export class ThreeGameRenderer {
     dt = state.phase === 'paused' ? 0 : clamp(dt, 0, .05);
     // Sustained slow frames get simpler background silhouettes. Use hysteresis
     // so a single slow shader compilation or hit stop cannot toggle detail.
-    if (!this.isSoftwareGL && dt > 0) {
+    if (this.isSoftwareGL && dt > 0 && state.phase === 'playing') {
+      this.slowTime += dt;
+      this.sampledFrames++;
+    } else if (!this.isSoftwareGL && dt > 0) {
       this.slowTime = clamp(this.slowTime + (dt > .036 ? dt : dt < .026 ? -dt/4 : 0), 0, .55);
       if (this.slowTime >= .55) this.stage.lowDetail = true;
       else if (!this.slowTime) this.stage.lowDetail = false;
@@ -1891,13 +2507,24 @@ export class ThreeGameRenderer {
       car.spin = wrap(car.spin - dt*state.speed/.607, TAU);
     }
     this.positionCamera(state.phase === 'title' ? Infinity : state.length - state.z);
+    this.stage.setChapter(state.chapter);
     if (this.webgl) {
       const g = this.stage;
       g.begin(this.time, this.distance);
       g.scenery(this.distance);
       gantry(g, state.phase === 'title' ? 53 : state.length - state.z);
-      sightline(g, state.lane, this.distance);
-      for (const e of state.phase === 'title' ? showcase : state.entities) target(g, e, state.z, this.time);
+      const phase = state.bossMaxPhases >= 2 ? state.bossPhase : 0;
+      const boss = state.entities.at(-1);
+      const dz = boss?.kind === 'boss' && boss.alive ? boss.z - state.z : Infinity;
+      if (state.phase !== 'title' && state.bossWeakLane !== null && dz > 0 && dz <= 55) {
+        weakLane(g, state.bossWeakLane, dz, this.time);
+      } else sightline(g, state.lane, this.distance);
+      // Campaign rows, waves and the title tableau are in increasing Z order.
+      for (const e of state.phase === 'title' ? showcase : state.entities) {
+        if (g.software && e.z > state.z + LANDMARK_FAR) break;
+        target(g, e, state.z, this.time, phase);
+      }
+      g.bars.draw(g, state.z, dt);
       buggy(g, state, car, this.time);
       dust(g, state, this.time, this.slide);
       projectiles(g, state, this.time);
@@ -1940,16 +2567,17 @@ export class ThreeGameRenderer {
     c.drawImage(this.stage.sky.image, (this.width-skyWidth)/2, 0, skyWidth, this.height);
     const project = (lane: number, dz: number) => this.projectTrackToScreen(lane, state.z+dz);
     const horizon = project(1, 118).y;
-    c.fillStyle = '#e4b474';
+    const theme = this.stage.theme;
+    c.fillStyle = hex(theme.sand);
     c.fillRect(0, horizon, this.width, this.height);
     const near = 1 - this.stage.camera.position.z;
     for (const side of sides) {
       for (let i = 0; i < 11; i++) {
         const size = this.height*(.051+seed(31*i+side)*.149);
         const x = this.width*(.5 + side*(.097+i*.057));
-        c.fillStyle = i%2 ? '#ce693b' : '#eb8444';
+        c.fillStyle = hex(theme.cliff[i%2 ? 1 : 2]);
         c.fillRect(x-size*.49, horizon-size, size, size*1.17);
-        c.fillStyle = '#f5b16d';
+        c.fillStyle = hex(theme.cliff[4]);
         c.fillRect(x-size*.49, horizon-size, size, size*.141);
       }
     }
@@ -1969,14 +2597,33 @@ export class ThreeGameRenderer {
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     }
     const colors = {
-      zombie: '#76b83c', brute: '#5c8f2e', boss: '#e63231', barrel: '#dc2626',
+      zombie: '#76b83c', shifter: '#ff8900', brute: '#5c8f2e', boss: '#e63231', barrel: '#dc2626',
       ammo_crate: '#22c55e', crystal: '#fbbf24', weapon_crate: '#af692c',
       barricade: '#facc15', evo_gate: '#38bdf8',
     };
     for (const e of [...state.entities].reverse()) {
       if (!e.alive || e.z < state.z || e.z-state.z > 90) continue;
-      const pos = project(e.lane, e.z-state.z);
-      const w = (project(e.lane+1, e.z-state.z).x-pos.x)*(e.kind === 'boss' ? 1.64 : .73);
+      const lane = 1 + (e.visualLaneX ?? e.lane - 1);
+      const pos = project(lane, e.z-state.z);
+      const w = (project(lane+1, e.z-state.z).x-pos.x)*(e.kind === 'boss' ? 1.64 : .73);
+      if (e.kind === 'boss' && state.bossWeakLane !== null && e.z-state.z <= 55) {
+        const from = project(state.bossWeakLane, 0), to = project(state.bossWeakLane, e.z-state.z);
+        c.strokeStyle = '#ffcb18'; c.lineWidth = 6;
+        c.beginPath(); c.moveTo(from.x, from.y); c.lineTo(to.x, to.y); c.stroke();
+        c.lineWidth = 2;
+      }
+      const dir = shiftDirection(e);
+      if (dir) {
+        c.save(); c.translate(pos.x + dir*w, pos.y-w*.7); c.scale(dir, 1);
+        c.drawImage(this.stage.symbol('shift').image, -w*.4, -w*.4, w*.8, w*.8);
+        c.restore();
+      }
+      if (e.kind === 'brute' && (e.maxHp >= 3 || e.hp < e.maxHp)) {
+        for (let i = 0; i < e.maxHp; i++) {
+          c.fillStyle = i < e.hp ? '#ffbf15' : '#592731';
+          c.fillRect(pos.x - w/2 + i*w/e.maxHp, pos.y-w*1.2, w/e.maxHp-1, w*.14);
+        }
+      }
       c.fillStyle = colors[e.kind];
       c.fillRect(pos.x-w/2, pos.y-w, w, w);
       c.strokeStyle = '#201828';
