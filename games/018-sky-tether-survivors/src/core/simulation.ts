@@ -14,7 +14,7 @@ import type {
 
 export const STEP = 1 / 60
 export const TAU = Math.PI * 2
-export const RING = 106
+export const RING = 114
 import { MAX_STAGE, themeFor, flightPlan } from './flights'
 export { MAX_STAGE, themeFor }
 export const skies = ['Daybreak', 'Sunset Vale', 'Aurora Sea', 'Thunder Isles']
@@ -134,7 +134,9 @@ export class GameSimulation {
   private swingRadius = RING
   private doubleStars = 0
   private lastAim = 0
-  private shotCD = 0
+  shots = 0
+  impacts = 0
+  bladeAngle = 0
   private bossAt: number
   private targetCount = 0
   get cap() {
@@ -154,8 +156,8 @@ export class GameSimulation {
   get bladeRadius() {
     return this.weapons[0] === 4 ? 148 : 109
   }
-  get bladeAngle() {
-    return this.time * 3.5
+  get fireInterval() {
+    return this.buff > 0 || this.weapons[1] === 4 ? 4 : this.rank >= 4 ? 5 : 6
   }
   get coins() {
     return Math.floor(
@@ -204,7 +206,12 @@ export class GameSimulation {
     return this.seed / 4294967296
   }
   private emit(type: Effect, at: Point = this, value = 0) {
-    this.events.push({ type, x: at.x, y: at.y, value, combo: this.combo })
+    const e: GameEvent = { type, x: at.x, y: at.y, value, combo: this.combo }
+    if ('kind' in at) {
+      e.kind = (at as Mob).kind
+      e.variant = (at as Mob).variant
+    }
+    this.events.push(e)
   }
   start() {
     if (this.status === 'ready') {
@@ -408,6 +415,7 @@ export class GameSimulation {
       for (const m of this.mobs)
         if (m.kind !== 'king' && dist(this, m) < 380 ** 2) this.damageMob(m, 500)
       this.emit('pulse', this, 380)
+      this.emit('shatter', this, this.chain)
     } else if (left <= 0)
       this.hurt(
         this,
@@ -435,6 +443,8 @@ export class GameSimulation {
     this.dash = Math.max(0, this.dash - dt)
     this.buff = Math.max(0, this.buff - dt)
     this.freeze -= dt
+    this.bladeAngle =
+      (this.bladeAngle + dt * (4.3 + this.weapons[0] * 0.73 + (this.buff > 0 ? 3 : 0))) % TAU
     const mag = Math.sqrt(sq(input.x, input.y))
     if (!this.hook && input.hold && this.time - this.lastDash > 0.56) {
       for (const a of this.anchors) {
@@ -442,7 +452,7 @@ export class GameSimulation {
         if (r2 > RING * RING) continue
         this.hook = a
         this.held = 0
-        this.invincible = Math.max(this.invincible, Math.max(0.25, 0.72 - this.difficulty * 0.025))
+        this.invincible = Math.max(this.invincible, Math.max(0.18, 0.72 - this.difficulty * 0.031))
         this.angle = Math.atan2(this.y - a.y, this.x - a.x)
         this.swingRadius = Math.sqrt(r2)
         this.spin = (this.x - a.x) * input.y - (this.y - a.y) * input.x > 0.001 ? 1 : -1
@@ -474,7 +484,7 @@ export class GameSimulation {
         this.buff = 1.8
         this.invincible = Math.max(
           this.invincible,
-          this.dash + (this.plan.warmup ? 0.75 : Math.max(0.14, 0.73 - this.difficulty * 0.036)),
+          this.dash + (this.plan.warmup ? 0.75 : Math.max(0.1, 0.73 - this.difficulty * 0.041)),
         )
         this.emit('dash', this, this.chain)
       }
@@ -499,8 +509,8 @@ export class GameSimulation {
         : this.stage <= 10 && !this.endless
           ? 2.18
           : this.theme < 3
-            ? 2.07
-            : 1.76
+            ? 1.97
+            : 1.54
     if (this.hp > 0) this.emit('hit', m)
     else {
       this.tip = tip
@@ -522,8 +532,12 @@ export class GameSimulation {
         this.emit('pulse', m, -175)
       }
     } else m.hp -= hit * (m.variant === 3 && this.buff <= 0 && this.firstEvo < 0 ? 0.18 : 1)
+    this.impacts++
     m.hit = 0.105
-    if (m.hp > 0) return
+    if (m.hp > 0) {
+      this.emit('impact', m, m.radius)
+      return
+    }
     const boss = m.kind === 'king',
       elite = m.kind === 'elite'
     this.combo = this.time - this.lastKill < 0.82 ? this.combo + 1 : 1
@@ -537,7 +551,9 @@ export class GameSimulation {
       const heal = this.time >= this.healAt && this.hp < this.maxHp
       this.emit('cache', m, +heal)
       if (heal) {
-        this.healAt = this.time + (this.plan.hard ? (this.theme ? 22 : 14) : this.theme > 1 ? 17 : 4)
+        this.healAt =
+          this.time +
+          (this.plan.hard ? (this.theme ? 26 : 14) : this.theme === 3 ? 30 : this.theme > 0 ? 16 : 4)
         this.hp = Math.min(this.maxHp, this.hp + 1)
       }
       for (const s of this.drops) s.pull = true
@@ -642,7 +658,7 @@ export class GameSimulation {
               this.fire(
                 m.variant === 2 ? -3 : -1 - this.theme,
                 a + (k - (count - 1) * 0.5) * 0.34,
-                this.theme === 1 ? 220 : 153,
+                this.theme === 1 ? 220 : this.theme === 3 ? 200 : 153,
                 1,
                 m,
                 3.1,
@@ -686,20 +702,22 @@ export class GameSimulation {
     }
   }
   private attack() {
-    for (let i = 0; i < 6; i++) this.timers[i] -= STEP
-    if (!this.targetCount) return
+    for (let i = 1; i < 6; i++) this.timers[i] -= STEP
     const p = this.damage,
       a = this.lastAim,
       w = this.weapons
-    if (this.timers[0] <= 0) {
-      this.timers[0] =
-        this.boss && !this.endless && this.bossAge > 19 ? 0.1 : 0.39 / (1 + 0.025 * this.rank)
-      this.fire(this.boss ? 4 : 0, a, 675, 1.65 * p)
-      if (this.time > this.shotCD) {
-        this.emit('shot')
-        this.shotCD = this.time + 0.4
-      }
+    // Base rotor fires on a fixed tick cadence, even while turning or
+    // crossing an empty lane. Tailwind widens the spread into a fast fan.
+    if (this.ticks >= this.timers[0]) {
+      const interval = this.fireInterval
+      this.timers[0] = this.ticks + interval
+      const angle = a + Math.sin(this.shots * 2.4) * (this.buff > 0 ? 0.11 : 0.06)
+      const damage = this.boss && !this.endless && this.bossAge > 19 ? 1.52 : 0.46
+      this.fire(this.boss ? 4 : 0, angle, 745, damage * p)
+      this.shots++
+      this.emit('shot', this, angle)
     }
+    if (!this.targetCount) return
     for (let i = 1; i < this.cap; i++) {
       const n = w[i]
       if (!n || this.timers[i] > 0) continue
@@ -801,7 +819,8 @@ export class GameSimulation {
         }
       } else if (d2 > 1200 ** 2 || s.age > 30) remove(this.drops, i, this.dropPool)
     }
-    if (this.status === 'playing' && this.xp >= this.goal) this.upgrade()
+    // Never interrupt a swing or its launch with a modal.
+    if (this.status === 'playing' && this.xp >= this.goal && !this.hook && this.dash <= 0) this.upgrade()
   }
   private upgrade() {
     if (this.firstRank < 0) this.firstRank = this.time

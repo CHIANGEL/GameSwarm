@@ -88,6 +88,7 @@ function play(Core, stage, seed, smart, hz = 20, record = false, replay = null) 
   if (replay) assert.equal(i, replay.length)
   const end = !stage && s.time >= limit && s.status !== 'lost' ? 'survived' : s.status
   const win = end === (stage ? 'won' : 'survived')
+  assert(s.shots >= Math.floor(s.ticks / 6) - 1, 'Auto-fire stalled on ' + stage)
   return {
     seed,
     end,
@@ -96,6 +97,8 @@ function play(Core, stage, seed, smart, hz = 20, record = false, replay = null) 
     ticks: s.ticks,
     hp: s.hp,
     slings: s.slings,
+    shots: s.shots,
+    impacts: s.impacts,
     chain: s.maxChain,
     breaks: s.breaks,
     peak,
@@ -167,6 +170,8 @@ if (!isMainThread) {
       medianSec: fixed(times('ticks') / 60),
       medianHP: times('hp'),
       medianSlings: times('slings'),
+      medianShotsPerSec: fixed(median(r.map((x) => (60 * x.shots) / x.ticks))),
+      medianImpacts: times('impacts'),
       medianBestChain: times('chain'),
       medianBreaks: times('breaks'),
       medianFirstKillSec: times('firstKill'),

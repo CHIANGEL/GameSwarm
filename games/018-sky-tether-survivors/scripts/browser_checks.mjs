@@ -75,6 +75,19 @@ try {
     }
     assert.equal((await state()).tutorialStep, 0)
     assert.equal((await telemetry()).storage, !mobile)
+    const guide = (await state()).guide
+    assert(guide && guide.dim >= 0.5 && guide.step === 0)
+    await p.waitForFunction((g) => {
+      const next = window.__GAME_DEBUG__.getState().guide
+      return (
+        Math.abs(next.ringAlpha - g.ringAlpha) > 0.15 &&
+        Math.abs(next.ringRadius - g.ringRadius) > 1 &&
+        Math.hypot(next.hand.x - g.hand.x, next.hand.y - g.hand.y) > 10 &&
+        Math.abs(next.trailOffset - g.trailOffset) > 1
+      )
+    }, guide)
+    const top = await p.locator('#skip').boundingBox()
+    assert(top && top.x > viewport.width / 2 && top.y < viewport.height / 5)
     assert(
       await p.evaluate(
         () =>
@@ -108,10 +121,31 @@ try {
         throw e
       })
     assert.equal((await state()).tutorialStep, 2)
+    assert.equal((await state()).guide.step, 2)
     if (mobile) await touch('touchEnd')
     else await p.mouse.up()
     await p.waitForFunction(() => window.__GAME_DEBUG__.getState().slings === 1)
     assert.equal((await state()).tutorialStep, 3)
+    await p.waitForFunction(() => window.__GAME_DEBUG__.getState().ticks >= 120)
+    const volley = await state(),
+      juice = await telemetry(),
+      [fx] = await logs()
+    assert(volley.shots >= 20 && volley.shots === juice.impact.shots)
+    assert(juice.impact.hitFlashes > 0 && juice.impact.ghostFlashes > 0 && juice.impact.peakShake > 0)
+    assert(juice.impact.peakParticles >= 12 && juice.impact.peakParticles <= juice.impact.particleLimit)
+    assert(juice.audio.poolSize === 16 && juice.audio.maxVoices > 1 && juice.audio.maxVoices <= 16)
+    assert(
+      juice.audio.masterPeak > 0 && juice.audio.masterPeak < 0.92 && juice.audio.measuredSamples > 0,
+    )
+    assert(fx.every((e) => e.masterPeak < 0.92 && e.pitch > 0 && e.concurrent <= 16))
+    const stars = fx.filter((e) => e.sound === 'star')
+    assert(
+      stars.some((e, i) => i && e.freqHz > stars[i - 1].freqHz && e.pitchStep > stars[i - 1].pitchStep),
+    )
+    const burst = Math.max(
+      ...fx.map((e) => fx.filter((x) => x.timeMs >= e.timeMs && x.timeMs < e.timeMs + 2000).length),
+    )
+    console.log(JSON.stringify({ viewport, burst, shots: volley.shots, stars: stars.length, ...juice }))
     await click('#help')
     await frozen()
     const t = (await state()).ticks
@@ -120,6 +154,22 @@ try {
     await p.evaluate(() => window.dispatchEvent(new Event('blur')))
     await frozen()
     assert.equal((await telemetry()).audioState, 'suspended')
+    // Chromium may resolve a previous resume after an immediate suspend.
+    // Exercise both orderings and check the settled clock as well as silence.
+    for (const delay of [0, 1, 5, 10]) {
+      await p.evaluate(async (ms) => {
+        window.dispatchEvent(new Event('focus'))
+        await new Promise((resolve) => setTimeout(resolve, ms))
+        window.dispatchEvent(new Event('blur'))
+      }, delay)
+      const before = await logs()
+      await p.waitForTimeout(240)
+      const { audio: bus } = await telemetry()
+      assert.equal(bus.activeVoices, 0)
+      assert.equal(bus.state, 'suspended')
+      assert.equal(bus.meterActive, false)
+      assert.deepEqual(await logs(), before)
+    }
     await p.evaluate(() => window.dispatchEvent(new Event('focus')))
     await click('#audio')
     const tones = (await logs())[0]
@@ -190,6 +240,12 @@ try {
     if (!mobile) await p.evaluate(() => window.__GAME_DEBUG__.save.jumpToLevel(1))
     await click('#skip')
     assert.equal((await state()).tutorialStep, -1)
+    assert.equal((await state()).guide, null)
+    for (const stage of [2, 3, 4, 6, 11, 21, 26, 31, 40]) {
+      await p.evaluate((stage) => window.__GAME_DEBUG__.loadLevel(stage, 18), stage)
+      assert.equal((await state()).guide.step, 1)
+      assert(await p.locator('#skip').isVisible())
+    }
     if (!mobile) {
       // Load a genuine pre-SDK profile and check every field, then reset.
       const legacy = {

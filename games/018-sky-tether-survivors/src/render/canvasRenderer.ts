@@ -1,30 +1,114 @@
 /// <reference types="vite/client" />
 import { GameSimulation, TAU, RING, dist } from '../core/simulation'
 import type { GameEvent, Point, Anchor, Mob } from '../core/types'
+import { Guidance, pulse } from './guidance'
 import { paintSky } from './sky'
 import { king, prepareRegalia } from './regalia'
 
 type Brush = CanvasRenderingContext2D
-interface Particle extends Point {
-  t: number
-  speed: number
-  a: number
-  kind: string
-  size: number
-  color: string
-  life: number
+// Reserve separate slots for silhouettes and shock waves so that a room clear
+// cannot starve the next hit. Only the active prefix of each pool is iterated.
+class Particle {
+  x = 0
+  y = 0
+  t = 0
+  life = 0
+  size = 0
+  angle = 0
+  speed = 0
+  kind = ''
+  color = ''
+}
+
+class Pool {
+  private cursor = 0
+  count = 0
+  readonly items: Particle[]
+  constructor(readonly limit: number) {
+    this.items = Array.from({ length: limit }, () => new Particle())
+  }
+  add(at: Point, kind: string, size: number, life: number, speed = 0, angle = 0, color = '') {
+    const f = this.items[this.count < this.limit ? this.count++ : this.cursor++ % this.limit]
+    f.x = at.x
+    f.y = at.y
+    f.kind = kind
+    f.t = 0
+    f.life = life
+    f.size = size
+    f.speed = speed
+    f.angle = angle
+    f.color = color
+    return f
+  }
+  remove(i: number) {
+    const f = this.items[i]
+    this.items[i] = this.items[--this.count]
+    this.items[this.count] = f
+  }
+}
+
+function mobArt(kind: Mob['kind'] = 'pink', variant = 0) {
+  if (kind === 'elite') return 'elite' + variant
+  return kind === 'pink' ? 'slime' : kind === 'small' ? 'slime2' : kind
+}
+const chips = ['ruby', 'sun', 'ice', 'lilac', 'lime']
+const flashArt = (c: Brush, id: string, x: number, y: number, size: number, h = size) =>
+  sprite(c, 'white-' + id, x, y, size, h)
+
+function prepareImpact() {
+  // Bake alpha masks once. Reuse the king's live pose for every attachment.
+  for (const id of Object.keys(mip)) {
+    if (!/^(slime2?|bee|jelly|elite\d|fan\d|whale\d|visor|diadem)$/.test(id)) continue
+    const src = mip[id][0]
+    stamp('white-' + id, Math.min(src.width, id.startsWith('whale') ? 320 : 144), (c) => {
+      c.drawImage(src, -50, -50, 100, 100)
+      c.globalCompositeOperation = 'source-in'
+      c.fillStyle = 'white'
+      c.fillRect(-50, -50, 100, 100)
+    })
+  }
+  const hues = ['#ff458d', '#ffbb18', '#12e6ff', '#aa68ff', '#85f568']
+  chips.forEach((id, i) =>
+    stamp(id, 48, (c) => {
+      path(c, 'M-45 7L-8 -33L44 -15L23 23L-12 32Z', hues[i], '#40195066', 5)
+      path(c, 'M-41 5L-8 -32L42 -15L-5 -7Z', '#fffbc9')
+      path(c, 'M-5 -7L23 23L-12 32Z', '#3c148f44')
+    }),
+  )
+  for (const cool of [false, true]) {
+    const hue = cool ? '#0deaff' : '#ffb412'
+    stamp(cool ? 'ion' : 'dart', 192, (c) => {
+      const g = c.createLinearGradient(-50, 0, 34, 0)
+      g.addColorStop(0, hue + '00')
+      g.addColorStop(1, hue)
+      path(c, 'M-50 0L27 -12L48 0L27 12Z', g)
+      path(c, 'M-34 0L30 -4L42 0L30 4Z', '#ffffed')
+      path(c, 'M15 -11Q31 -9 48 0Q31 9 15 11L26 0Z', hue, cool ? '#1763a4' : '#b45617', 1.9)
+      path(c, 'M19 -8L45 0L19 8L29 0Z', '#fffee5')
+    })
+  }
+  stamp('streak', 128, (c) => {
+    const g = c.createLinearGradient(-50, 0, 48, 0)
+    g.addColorStop(0, '#ffc32200')
+    g.addColorStop(0.73, '#ffde53df')
+    g.addColorStop(1, 'white')
+    path(c, 'M-50 0Q38 -19 49 0Q38 19 -50 0Z', g)
+    path(c, 'M-18 0L43 -3L50 0L43 3Z', '#ffffdf')
+  })
 }
 const urls = import.meta.glob('./*.svg', { query: '?url', import: 'default', eager: true }) as Record<
   string,
   string
 >
+// Keep sprite readback, mip levels and the canvas on the same raster path.
+// This also avoids hundreds of software GPU transfers on SwiftShader.
 const mip: Record<string, HTMLCanvasElement[]> = {}
 let pixels = 1
 const gold = '#fff7a2'
 function stamp(name: string, size: number, draw: (c: Brush) => void) {
   const img = document.createElement('canvas')
   img.width = img.height = size
-  const c = img.getContext('2d')!
+  const c = img.getContext('2d', { willReadFrequently: true })!
   c.translate(size / 2, size / 2)
   c.scale(size / 100, size / 100)
   draw(c)
@@ -34,7 +118,9 @@ function stamp(name: string, size: number, draw: (c: Brush) => void) {
     size = Math.floor(size / 2)
     const mini = document.createElement('canvas')
     mini.width = mini.height = size
-    mini.getContext('2d')!.drawImage(levels[levels.length - 1], 0, 0, size, size)
+    mini
+      .getContext('2d', { willReadFrequently: true })!
+      .drawImage(levels[levels.length - 1], 0, 0, size, size)
     levels.push(mini)
   }
 }
@@ -76,6 +162,26 @@ export async function prepare() {
     }),
   )
   prepareRegalia(stamp, mip, path, circle)
+  // The rotating ring once needed nine separate shadow blurs per anchor per frame.
+  for (const lit of [true, false])
+    stamp(lit ? 'bound-ring' : 'free-ring', 556, (c) => {
+      c.scale(100 / 278, 100 / 278)
+      c.strokeStyle = lit ? '#ffec64' : '#fffde3'
+      c.lineWidth = 4
+      c.shadowColor = '#fcb637'
+      c.shadowBlur = 12
+      for (let i = 0; i < 4; i++) {
+        c.rotate(TAU / 4)
+        c.beginPath()
+        c.arc(0, 0, RING, 0.19, Math.PI / 2 - 0.19)
+        c.stroke()
+        path(c, 'M91 0 L119 -17 L119 17Z', lit ? '#ffeb53' : '#fffde6')
+      }
+      c.setLineDash([11, 8])
+      c.lineWidth = 2.8
+      circle(c, 0, 0, RING - 13)
+    })
+  prepareImpact()
   stamp('halo', 180, (c) => shine(c, 50, '#fff3a8db'))
   stamp('glint', 64, (c) => {
     shine(c, 48, '#ffe673')
@@ -101,17 +207,18 @@ export async function prepare() {
     const f = c.createLinearGradient(-35, 0, 48, 0)
     f.addColorStop(0, '#fffac400')
     f.addColorStop(1, '#ffe45cbb')
-    path(c, 'M-46 0 Q-10 13 15 -29 Q16 10 46 11 L26 21 Q-16 0 -46 0', f)
+    path(c, 'M-49 32 Q-33 -2 18 -10 L16 4 Q-16 3 -49 32 M-45 36 Q-32 15 -6 12Z', f)
     c.shadowColor = '#ffb81e'
     c.shadowBlur = 10
     path(
       c,
       'M-30 13 Q-3 -24 45 -9 Q24 -6 14 12 Q16 5 16 3 L1 12 4 6 Q-11 6 -30 13',
-      '#ffdf5b',
-      '#fffbd4',
-      2,
+      '#ffce22',
+      '#b76017',
+      2.6,
     )
-    path(c, 'M-30 13 Q-3 -24 45 -9 Q-1 -15 -30 13', '#fff')
+    path(c, 'M-30 13 Q-3 -24 45 -9 Q-1 -9 -30 13', '#fff')
+    path(c, 'M-12 4L6 -3L15 0L3 4Z', '#fff599')
   })
   stamp('splat', 180, (c) => {
     c.beginPath()
@@ -195,12 +302,17 @@ export class CanvasRenderer {
   private sky = document.createElement('canvas')
   private theme = -1
   private c: Brush
-  private particles: Particle[] = []
+  private debris = new Pool(248)
+  private ghosts = new Pool(72)
+  private accents = new Pool(32)
+  private layers = [this.debris, this.ghosts, this.accents]
+  private stats = this.counters()
+  private danger = false
+  private bossPulse = -1
   private guards: Mob[] = []
   private trail: (Point & { time: number })[] = []
   private dpr = 1
   private shake = 0
-  private flash = 0
   private hurt = 0
   private facing = 1
   private textAt = -1
@@ -213,11 +325,12 @@ export class CanvasRenderer {
   cx = 0
   cy = 0
   constructor(private canvas: HTMLCanvasElement) {
-    this.c = canvas.getContext('2d', { alpha: false })!
+    this.c = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
     this.resize()
   }
   resize() {
-    this.dpr = Math.min(2, devicePixelRatio || 1)
+    // Bound the backing store on high-DPI phones and very large desktops.
+    this.dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(1800000 / (innerWidth * innerHeight)))
     const w = (this.w = innerWidth),
       h = (this.h = innerHeight)
     this.canvas.width = w * this.dpr
@@ -229,9 +342,12 @@ export class CanvasRenderer {
     this.theme = -1
   }
   reset() {
-    this.trail = []
-    this.particles = []
-    this.flash = this.hurt = this.shake = 0
+    this.trail.length = 0
+    for (const pool of this.layers) pool.count = 0
+    this.stats = this.counters()
+    this.danger = false
+    this.starTick = this.hurt = this.shake = 0
+    this.bossPulse = -1
     this.textAt = this.lastTrail = -1
     this.facing = 1
   }
@@ -241,41 +357,130 @@ export class CanvasRenderer {
   nearest(s: GameSimulation) {
     return s.hook || s.anchors.reduce((a, b) => (dist(s, a) < dist(s, b) ? a : b))
   }
-  event(e: GameEvent) {
-    const add = (
-      kind: string,
-      size: number,
-      speed = 0,
-      color = '#ffe854',
-      life = 0.5,
-      a = Math.random() * TAU,
-    ) => {
-      if (this.particles.length < 280)
-        this.particles.push({ kind, size, x: e.x, y: e.y, t: 0, a, speed, color, life })
+  private counters() {
+    return {
+      peakParticles: 0,
+      peakShake: 0,
+      shots: 0,
+      impacts: 0,
+      kills: 0,
+      shatters: 0,
+      bossHits: 0,
+      hitFlashes: 0,
+      ghostFlashes: 0,
+      activeFlashes: 0,
+      comboTexts: 0,
+      starTrails: 0,
+      friendlyShots: 0,
+      enemyShots: 0,
     }
-    if (e.type === 'pop') {
-      const n = e.value * 3.35
-      add('splat', n, 0, '', 0.32)
-      for (let i = 0; i < 6; i++)
-        add(
-          i % 2 ? 'dot' : 'glint',
-          i % 2 ? 8 : 25,
-          115 + Math.random() * 158,
-          i % 2 ? '#ff86b3' : '#fff',
-          0.45,
+  }
+  private get particles() {
+    return this.debris.count + this.ghosts.count + this.accents.count
+  }
+  impactMetrics() {
+    return {
+      ...this.stats,
+      particles: this.particles,
+      particleLimit: this.ghosts.limit + this.debris.limit + this.accents.limit,
+      shake: this.shake,
+      nearDanger: this.danger,
+    }
+  }
+  private kick(strength: number) {
+    // Simultaneous kills share a single bounded camera impulse.
+    this.shake = Math.max(strength, this.shake)
+    this.stats.peakShake = Math.max(this.stats.peakShake, this.shake)
+  }
+  private spray(e: GameEvent, count: number, power: number, radius: number) {
+    const phase = Math.random() * TAU
+    for (let i = 0; i < count; i++) {
+      const angle = phase + ((i + Math.random() * 0.62) * TAU) / count
+      const ray = i % 4 === 0
+      const id = ray ? 'streak' : i % 4 === 1 ? 'glint' : chips[(i + e.combo) % chips.length]
+      const size = (ray ? 54 : id === 'glint' ? 30 : 20) * (0.72 + Math.random() * 0.52)
+      const f = this.debris.add(
+        e,
+        id,
+        size,
+        ray ? 0.19 : 0.29 + Math.random() * 0.24,
+        (135 + Math.random() * 220) * power,
+        angle,
+      )
+      f.x += Math.cos(angle) * radius
+      f.y += Math.sin(angle) * radius
+    }
+  }
+  private shock(e: GameEvent, radius: number, color: string, delay = 0) {
+    this.accents.add(e, 'wave', radius, radius > 150 ? 0.43 : 0.21, 0, 0, color).t = -delay
+  }
+  private word(e: GameEvent, title: string, size: number, offset: number) {
+    // Supersede nearby scores when a formation or the king breaks.
+    const major = title === 'BREAK!' || title === 'KO!'
+    for (let i = this.accents.count - 1; i >= 0; i--) {
+      const other = this.accents.items[i]
+      if (other.kind !== 'word') continue
+      if (major || dist(e, other) < 144 ** 2) this.accents.remove(i)
+    }
+    const f = this.accents.add(e, 'word', size, 0.51, 92, -Math.PI / 2, title)
+    f.y -= offset
+    this.textAt = this.clock + (major ? 0.42 : 0.16)
+    this.stats.comboTexts++
+  }
+  event(e: GameEvent) {
+    const boss = e.kind === 'king'
+    if (e.type === 'shot') {
+      this.stats.shots++
+      this.accents.add(e, 'muzzle', 50, 0.098, 0, e.value)
+    } else if (e.type === 'impact' || e.type === 'pop') {
+      const kill = e.type === 'pop'
+      const guard = e.kind === 'elite' && e.variant === 4
+      const heavy = e.kind === 'elite' && !guard
+      if (boss) this.stats.bossHits++
+      if (kill) {
+        if (!guard) this.stats.kills++
+        this.stats.ghostFlashes++
+        this.stats.hitFlashes++
+        const art = mobArt(e.kind, e.variant)
+        this.ghosts.add(e, art, e.value * (heavy ? 3.43 : 2.38), boss ? 0.24 : 0.145)
+        if (!guard) {
+          this.debris.add(e, 'splat', e.value * 3.4, 0.28, 0, Math.random() * TAU)
+          if (boss || heavy || this.clock >= this.textAt) {
+            const word = boss ? 'KO!' : heavy ? 'CRUSH!' : e.combo > 1 ? e.combo + '×' : 'POP!'
+            this.word(e, word, boss ? 42 : heavy ? 26 : 30, e.value + 14)
+          }
+        }
+        this.spray(
+          e,
+          boss ? 48 : heavy ? 26 : guard ? 9 : 15,
+          boss ? 2.4 : heavy ? 1.65 : 1,
+          e.value * 0.65,
         )
-      if (this.clock > this.textAt) {
-        const word = e.combo % 3 === 0 ? 'SPLASH!' : 'POP!'
-        add(
-          word,
-          word === 'POP!' ? 28 : 23,
-          54,
-          word === 'POP!' ? '#ffdf2f' : '#83e6ff',
-          0.56,
-          -Math.PI / 2,
-        )
-        this.textAt = this.clock + 0.27
-      } else if (e.combo % 3 === 1) add('+10', 24, 82, 'white', 0.51, -Math.PI / 2)
+        this.kick(boss ? 7.5 : heavy ? 4.4 : e.combo >= 5 ? 2.9 : 2.1)
+        if (boss || heavy) {
+          this.shock(e, boss ? 340 : 155, gold)
+          this.shock(e, boss ? 245 : 119, '#76fcff', 0.08)
+        }
+      } else {
+        this.stats.impacts++
+        // Continuous contact during a dash must not leave the king solid white.
+        if (!boss || this.clock - this.bossPulse > 0.19) {
+          if (boss) {
+            this.bossPulse = this.clock
+            this.shock(e, 114, '#affaff')
+          }
+          this.stats.hitFlashes++
+        }
+        this.spray(e, boss ? 8 : 5, boss ? 1.14 : 0.78, e.value * 0.84)
+        this.kick(boss ? 1.9 : 1.15)
+      }
+    } else if (e.type === 'shatter') {
+      this.stats.shatters++
+      this.kick(6.6)
+      this.shock(e, 304, '#65ffff')
+      this.shock(e, 233, '#fffb9a', 0.085)
+      this.spray(e, 24, 2.4, 72)
+      this.word(e, 'BREAK!', 32, 155)
     } else if (
       e.type === 'dash' ||
       e.type === 'hook' ||
@@ -283,43 +488,50 @@ export class CanvasRenderer {
       e.type === 'evolve' ||
       e.type === 'cache'
     ) {
-      this.shake = e.type === 'dash' ? 8 : 4
-      this.flash = e.type === 'evolve' ? 0.68 : 0.15
-      add('wave', e.type === 'evolve' ? 530 : 188, 0, gold, 0.48)
-      for (let i = 0; i < 19; i++)
-        add(i % 4 ? 'glint' : 'star', 25 + Math.random() * 18, 135 + Math.random() * 335, gold, 0.58)
+      const evo = e.type === 'evolve'
+      this.kick(evo || e.type === 'dash' ? 4.6 : 2.2)
+      this.shock(e, evo ? 530 : 188, gold)
+      this.spray(e, evo ? 36 : 16, 1.5, 42)
     } else if (e.type === 'pulse') {
-      add('wave', Math.abs(e.value), 0, e.value < 0 ? '#96faff' : '#fff37b', 0.42)
+      this.shock(e, Math.abs(e.value), e.value < 0 ? '#96faff' : '#fff37b')
+      if (boss) {
+        this.shock(e, 248, gold, 0.065)
+        this.spray(e, 28, 1.8, 65)
+        this.kick(5.3)
+      }
     } else if (e.type === 'hit') {
       this.hurt = 0.38
-      this.shake = 12
-    } else if (e.type === 'star' && ++this.starTick % 3 === 0) add('glint', 29, 68, gold, 0.23)
+      this.kick(7)
+    } else if (e.type === 'star') {
+      const a = ++this.starTick * 2.4
+      const f = this.debris.add(e, 'glint', e.value > 1 ? 46 : 26, 0.24, 100, a)
+      f.x += 49 * Math.cos(a)
+      f.y += 49 * Math.sin(a)
+    }
+    this.stats.peakParticles = Math.max(this.stats.peakParticles, this.particles)
   }
   private anchor(s: GameSimulation, a: Anchor, t: number, nearest: boolean) {
     const c = this.c,
-      lit = s.hook === a
+      lit = s.hook === a,
+      close = nearest && dist(s, a) < 240 * 240,
+      power = close ? pulse(t) : 0
     c.save()
     c.translate(a.x, a.y)
     c.globalAlpha = nearest ? 1 : 0.66
-    sprite(c, 'halo', 0, 0, lit ? 345 : 235)
+    sprite(c, 'halo', 0, 0, lit ? 370 : close ? 310 + 83 * power : 235)
+    if (close) {
+      c.save()
+      c.globalAlpha = 0.44 + power * 0.52
+      c.strokeStyle = lit ? '#fff669' : '#76fff9'
+      c.lineWidth = 3 + 4 * power
+      circle(c, 0, 0, RING + 4 + power * 11)
+      c.restore()
+    }
     c.save()
     c.rotate(t * 0.32)
-    c.strokeStyle = lit ? '#ffec64' : '#fffde3'
-    c.lineWidth = 4
-    c.shadowColor = '#fcb637'
-    c.shadowBlur = 7
-    for (let i = 0; i < 4; i++) {
-      c.rotate(TAU / 4)
-      c.beginPath()
-      c.arc(0, 0, RING, 0.19, Math.PI / 2 - 0.19)
-      c.stroke()
-      path(c, 'M91 0 L119 -17 L119 17Z', lit ? '#ffeb53' : '#fffde6')
-    }
-    c.setLineDash([11, 8])
-    c.lineWidth = 2.8
-    circle(c, 0, 0, RING - 13)
+    sprite(c, lit ? 'bound-ring' : 'free-ring', 0, 0, 278)
     c.restore()
-    sprite(c, 'anchor', 0, 3 * Math.sin(t * 3), 112)
+    sprite(c, 'anchor', 0, 3 * Math.sin(t * 3), 112 * (1 + 0.09 * power))
     if (a.fast) label(c, '×2', 25, 43, 24, '#ffec48')
     if (nearest)
       for (let i = 0; i < 5; i++) {
@@ -328,38 +540,82 @@ export class CanvasRenderer {
       }
     c.restore()
   }
-  private effects(dt: number) {
+  private effects(s: GameSimulation, dt: number) {
     const c = this.c
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const f = this.particles[i]
-      f.t += dt
-      const p = f.t / f.life
-      if (p >= 1) {
-        this.particles[i] = this.particles[this.particles.length - 1]
-        this.particles.pop()
-        continue
-      }
-      const size = f.size * Math.min(1, 0.46 + p * 6)
-      c.save()
-      c.translate(f.x + Math.cos(f.a) * f.speed * f.t, f.y + Math.sin(f.a) * f.speed * f.t)
-      c.globalAlpha = Math.min(1, 2.3 * (1 - p))
-      if (f.kind === 'wave') {
-        c.strokeStyle = f.color
-        c.lineWidth = 13 * (1 - p)
-        circle(c, 0, 0, f.size * Math.sqrt(p))
-      } else if (f.kind === 'dot') circle(c, 0, 0, f.size * (1 - p), f.color)
-      else if (f.kind === 'glint' || f.kind === 'star' || f.kind === 'splat') {
-        c.rotate(f.a + p * 1.5)
-        sprite(c, f.kind, 0, 0, size)
-      } else {
-        if (f.kind !== '+10') {
-          c.rotate(-0.22)
-          sprite(c, 'burst', 0, 0, 144, 107)
+    for (const pool of this.layers) {
+      for (let i = pool.count - 1; i >= 0; i--) {
+        const f = pool.items[i]
+        f.t += dt
+        const p = f.t / f.life
+        if (p >= 1) {
+          pool.remove(i)
+          continue
         }
-        label(c, f.kind, 0, 0, size, f.color, '#672445')
+        if (p < 0) continue
+        const id = f.kind
+        const travel = id === 'muzzle' ? 72 + 20 * p : f.speed * f.t * (1 - 0.38 * p)
+        const x = f.x + travel * Math.cos(f.angle)
+        let y = f.y + travel * Math.sin(f.angle)
+        if (
+          id === 'word' &&
+          Math.abs(x - s.x) < s.bladeRadius + 65 &&
+          Math.abs(y - s.y) < s.bladeRadius + 56
+        )
+          y = s.y - s.bladeRadius - 56 - p * 30
+        const dx = x - s.x,
+          dy = y - s.y
+        if (
+          Math.abs(dx * this.scale + this.cx - this.w / 2) > this.w / 2 + f.size * this.scale ||
+          Math.abs(dy * this.scale + this.cy - this.h / 2) > this.h / 2 + f.size * this.scale
+        )
+          continue
+        const near = dx * dx + dy * dy < 190 ** 2
+        const alpha = near && this.danger ? 0.33 : 1
+        const fade = Math.min(1, (1 - p) * 2.3)
+        const size = f.size * Math.min(1, 0.52 + p * 6)
+        if (pool === this.debris && (id === 'glint' || id === 'splat')) {
+          c.globalAlpha = fade * alpha * (id === 'splat' ? 0.76 : 1)
+          sprite(c, id, x, y, size)
+          continue
+        }
+        c.save()
+        c.translate(x, y)
+        c.globalAlpha = fade * alpha
+        if (pool === this.ghosts) {
+          this.stats.activeFlashes++
+          const stretch = 0.26 * Math.cos(p * 5.4)
+          const scale = 1 + p * 0.26
+          c.scale((dx < 0 ? -1 : 1) * (scale + stretch), scale - stretch)
+          c.globalAlpha = Math.min(1, (1 - p) * 1.7) * (near && this.danger ? 0.68 : 1)
+          if (id === 'king') {
+            c.scale(f.size / 240, f.size / 240)
+            king(c, flashArt, s.theme, s.phase, s.plan.crown || s.endless, this.clock)
+          } else flashArt(c, id, 0, 0, f.size)
+        } else if (id === 'wave') {
+          c.strokeStyle = f.color
+          c.lineWidth = (f.size > 150 ? 10 : 5) * (1 - p)
+          circle(c, 0, 0, f.size * Math.sqrt(p))
+        } else if (id === 'word') {
+          c.rotate(-0.14)
+          const big = f.color.endsWith('!')
+          const k = 1 + Math.sin(Math.min(1, p * 2.8) * Math.PI) * 0.18
+          c.scale(k, k)
+          if (big) sprite(c, 'burst', 0, 0, size * (f.color.length > 4 ? 5.5 : 3.9), size * 2.6)
+          label(c, f.color, 0, 1, size, big ? '#ff7042' : '#fff46d', big ? '#6d2341' : '#531973')
+        } else if (id === 'muzzle') {
+          c.rotate(f.angle)
+          sprite(c, 'streak', 7, 0, 56, 83)
+          sprite(c, 'glint', 0, 0, size * 1.44, size * 0.82)
+        } else {
+          const ray = id === 'streak'
+          if (!ray) c.translate(0, p * p * 37)
+          c.rotate(f.angle + (ray ? 0 : p * 6))
+          sprite(c, id, 0, 0, size, ray ? size * 0.55 : size * (1 - p * 0.54))
+        }
+        c.restore()
       }
-      c.restore()
     }
+    c.globalAlpha = 1
   }
   private pilot(s: GameSimulation, t: number) {
     const c = this.c
@@ -376,6 +632,7 @@ export class CanvasRenderer {
       c.moveTo(x, y)
       c.lineTo(hooked.x - 19, hooked.y + 17)
       for (const [w, color] of [
+        [21, '#ffed6252'],
         [11, '#92562a'],
         [8, '#ffd369'],
         [4, '#ffffee'],
@@ -384,16 +641,34 @@ export class CanvasRenderer {
         c.strokeStyle = color
         c.stroke()
       }
+      sprite(c, 'glint', x, y, 49 + 12 * Math.sin(t * 19))
+      const vx = Math.cos(s.angle + (s.spin * Math.PI) / 2)
+      const vy = Math.sin(s.angle + (s.spin * Math.PI) / 2)
+      const reach = Math.min(
+        262,
+        (vx > 0 ? this.w - this.cx - 20 : this.cx - 20) / (this.scale * Math.abs(vx)),
+        (vy > 0 ? this.h - this.cy - 20 : this.cy - 20) / (this.scale * Math.abs(vy)),
+      )
       c.translate(s.x, s.y)
-      c.rotate(Math.atan2(s.vy, s.vx))
-      c.setLineDash([12, 11])
-      c.strokeStyle = 'white'
-      c.lineWidth = 5
+      c.rotate(Math.atan2(vy, vx))
+      if (this.danger) c.globalAlpha = 0.62
+      sprite(c, 'streak', (reach + 62) / 2, 0, reach - 62, 138)
       c.beginPath()
-      c.moveTo(75, 0)
-      c.lineTo(245, 0)
+      c.moveTo(82, 0)
+      c.lineTo(reach - 13, 0)
+      c.setLineDash([13, 11])
+      c.lineDashOffset = -t * 125
+      c.strokeStyle = '#116491'
+      c.lineWidth = 8
       c.stroke()
-      path(c, 'M247 -13L271 0 247 13Z', '#fff5ac')
+      c.strokeStyle = '#f3ffff'
+      c.lineWidth = 4.5
+      c.stroke()
+      c.setLineDash([])
+      c.translate(reach, 0)
+      sprite(c, 'halo', 0, 0, 95 + 15 * Math.sin(t * 15))
+      path(c, 'M-22 -16L12 0L-22 16L-14 0Z', '#ffda29', '#80401c', 3)
+      path(c, 'M-15 -10L7 0L-15 10L-8 0Z', '#fffce3')
       c.restore()
     }
     if (s.invincible > 0 && s.dash <= 0) {
@@ -406,22 +681,30 @@ export class CanvasRenderer {
     }
     c.save()
     c.translate(s.x, s.y)
-    if (s.buff > 0) sprite(c, 'halo', 0, 0, 326)
     c.save()
+    if (this.danger) c.globalAlpha = 0.42
+    if (s.buff > 0) sprite(c, 'halo', 0, 0, 292)
     const r = s.bladeRadius,
       n = s.weapons[0] === 4 ? 10 : 8
     c.rotate(s.bladeAngle + (s.status === 'ready' ? t * 1.1 : 0))
+    c.lineCap = 'round'
+    const g = c.createLinearGradient(-r * 0.7, 0, 0, 0)
+    g.addColorStop(0, '#ffffd900')
+    g.addColorStop(1, '#fff7b5eb')
     for (let j = 0; j < n; j++) {
       c.rotate(TAU / n)
       c.beginPath()
-      c.arc(0, 0, r, -2.38, -1.62)
-      const g = c.createLinearGradient(-r * 0.7, 0, 0, 0)
-      g.addColorStop(0, '#ffffd900')
-      g.addColorStop(1, '#fff7b5bd')
+      c.arc(0, 0, r, -Math.PI / 2 - TAU / n, -1.62)
       c.strokeStyle = g
-      c.lineWidth = s.buff > 0 ? 12 : 6
+      c.lineWidth = s.buff > 0 ? 14 : 8
       c.stroke()
-      sprite(c, 'blade', 0, -r, n === 8 ? 82 : 119)
+      c.beginPath()
+      c.arc(0, 0, r + 15, -2.12, -1.56)
+      c.strokeStyle = s.buff > 0 ? '#96ffff' : '#fffbcbbb'
+      c.lineWidth = s.buff > 0 ? 4 : 2
+      c.stroke()
+      sprite(c, 'blade', 0, -r, n === 8 ? 93 : 105)
+      if ((j & 3) === 0) sprite(c, 'glint', 31, -r - 9, 31 + 10 * Math.sin(t * 14))
     }
     c.restore()
     // Keep the closing formation above blade trails, below the pilot's face.
@@ -450,43 +733,7 @@ export class CanvasRenderer {
     sprite(c, 'lion', 0, 0, 147)
     c.restore()
   }
-  private guide(s: GameSimulation, step: number, t: number) {
-    const c = this.c,
-      near = this.screen(s, this.nearest(s))
-    const x = step === 1 || step === 0 ? near.x : step === 3 ? this.w / 2 : this.cx
-    const y = step === 1 || step === 0 ? near.y : step === 3 ? 51 : this.cy
-    const r = step === 3 ? 70 : 144 * this.scale
-    const g = c.createRadialGradient(x, y, r * 0.67, x, y, r * 2.2)
-    g.addColorStop(0, '#ffffd900')
-    g.addColorStop(0.48, '#ffd35517')
-    g.addColorStop(1, '#112e6124')
-    c.fillStyle = g
-    c.fillRect(0, 0, this.w, this.h)
-    c.save()
-    c.lineCap = 'round'
-    if (step <= 1) {
-      const a = Math.atan2(y - this.cy, x - this.cx)
-      c.translate(this.cx, this.cy)
-      c.rotate(a)
-      const l = Math.min(240 * this.scale, Math.hypot(x - this.cx, y - this.cy))
-      const p = (t % 1.65) / 1.65
-      const u = 69 * this.scale + (l - 69 * this.scale) * (0.5 - 0.5 * Math.cos(Math.PI * p))
-      c.strokeStyle = '#fffde5'
-      c.lineWidth = 4
-      c.setLineDash([4, 9])
-      c.beginPath()
-      c.moveTo(60 * this.scale, 0)
-      c.lineTo(l - 17 * this.scale, 0)
-      c.stroke()
-      c.translate(u, 2)
-      c.rotate(-a)
-      c.globalAlpha = Math.min(1, 7 * (1 - p), p * 9)
-      sprite(c, 'hand', 15, 21, 49)
-    } else if (step === 2) {
-      sprite(c, 'hand', x + 30, y + 76 - 20 * Math.sin(t * 5), 52)
-    }
-    c.restore()
-  }
+  readonly guidance = new Guidance()
   // Paint the active danger boundary after particles, shield, flashes and stick.
   // The callout tracks the pilot, leaving the anchor and the cub's face clear.
   private warning(s: GameSimulation) {
@@ -522,15 +769,32 @@ export class CanvasRenderer {
     if (this.theme !== s.theme) {
       this.sky.width = Math.round(w * Math.min(1.5, this.dpr))
       this.sky.height = Math.round(h * Math.min(1.5, this.dpr))
-      paintSky(this.sky.getContext('2d')!, this.sky.width, this.sky.height, s.theme)
+      paintSky(
+        this.sky.getContext('2d', { willReadFrequently: true })!,
+        this.sky.width,
+        this.sky.height,
+        s.theme,
+      )
       this.theme = s.theme
     }
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     c.drawImage(this.sky, 0, 0, w, h)
     this.clock += dt
     const t = this.clock
-    this.shake = Math.max(0, this.shake - 45 * dt)
-    this.flash = Math.max(0, this.flash - 1.8 * dt)
+    this.shake *= Math.exp(-16 * dt)
+    if (this.shake < 0.06) this.shake = 0
+    this.stats.activeFlashes =
+      this.stats.friendlyShots =
+      this.stats.enemyShots =
+      this.stats.starTrails =
+        0
+    this.danger = false
+    for (const b of s.bullets) {
+      if (b.type < 0 && dist(b, s) < 192 ** 2) {
+        this.danger = true
+        break
+      }
+    }
     this.hurt = Math.max(0, this.hurt - dt)
     c.save()
     c.translate(
@@ -600,12 +864,12 @@ export class CanvasRenderer {
         const a = this.trail[i - 1],
           b = this.trail[i],
           p = i / this.trail.length
-        c.globalAlpha = p * 0.89
+        c.globalAlpha = p * (this.danger ? 0.38 : 0.89)
         c.beginPath()
         c.moveTo(a.x, a.y)
         c.lineTo(b.x, b.y)
-        c.strokeStyle = s.buff > 0 ? '#ffd134a3' : '#fee98877'
-        c.lineWidth = p * (s.buff > 0 ? 57 : 31)
+        c.strokeStyle = s.hook ? '#58fff4bf' : s.buff > 0 ? '#ffd134a3' : '#fee98877'
+        c.lineWidth = p * (s.hook || s.buff > 0 ? 57 : 31)
         c.stroke()
         c.strokeStyle = '#ffffe8'
         c.lineWidth = 11 * p
@@ -618,6 +882,17 @@ export class CanvasRenderer {
     for (const d of s.drops) {
       if (!visible(d, 25) || (s.status === 'ready' && this.screen(s, d).y < 116)) continue
       const size = (d.value > 1 ? 48 : 28) + 3 * Math.sin(t * 4 + i++)
+      if (d.pull && this.stats.starTrails < 56) {
+        this.stats.starTrails++
+        c.save()
+        c.translate(d.x, d.y)
+        c.rotate(Math.atan2(s.y - d.y, s.x - d.x))
+        c.globalAlpha = this.danger ? 0.36 : 0.85
+        const len = s.dash > 0 ? 94 : 63
+        sprite(c, 'streak', -len / 2, 0, len, size * 1.4)
+        sprite(c, 'glint', -len * 0.64, 0, size * 0.44)
+        c.restore()
+      }
       sprite(c, 'star', d.x, d.y + Math.sin(t * 3 + i) * 3, size)
     }
     this.guards.length = 0
@@ -629,7 +904,7 @@ export class CanvasRenderer {
         if (m.hp <= 0 || (elite || boss) !== (layer === 1)) continue
         if (!visible(m, m.radius * (layer ? 2.2 : 1.33))) continue
         if (s.status === 'ready' && this.screen(s, m).y < 121) continue
-        const size = m.radius * (m.hit > 0 ? 2.05 : 2.38)
+        const size = m.radius * 2.38
         if (elite && m.variant === 4) {
           this.guards.push(m)
           continue
@@ -652,16 +927,30 @@ export class CanvasRenderer {
         c.scale(m.x < s.x ? -1 : 1, 1)
         c.rotate(wobble * 0.078)
         c.translate(0, 3 * wobble)
+        const hit = boss ? 1 - (t - this.bossPulse) / 0.105 : m.hit / 0.105
+        const white = Math.min(1, Math.max(0, (hit - 0.24) * 1.98))
+        if (hit > 0) {
+          const squash = (boss ? 0.09 : 0.24) * Math.cos((1 - hit) * 5.4) * Math.sqrt(hit)
+          c.scale(1 + squash, 1 - squash)
+          if (white > 0) this.stats.activeFlashes++
+        }
         const width = size * (1 + wobble * 0.046),
           height = size * (1 - wobble * 0.046)
         if (boss) {
           c.scale(width / 240, height / 240)
           king(c, sprite, s.theme, s.phase, s.plan.crown || s.endless, t)
-        } else if (elite) {
-          sprite(c, 'elite' + m.variant, 0, 0, width * 1.44, height * 1.44)
+          if (white > 0) {
+            c.globalAlpha = white * 0.91
+            king(c, flashArt, s.theme, s.phase, s.plan.crown || s.endless, t)
+          }
         } else {
-          const name = m.kind === 'pink' ? 'slime' : m.kind === 'small' ? 'slime2' : m.kind
-          sprite(c, name, 0, 0, width, height)
+          const name = mobArt(m.kind, m.variant)
+          const k = elite ? 1.44 : 1
+          sprite(c, name, 0, 0, width * k, height * k)
+          if (white > 0) {
+            c.globalAlpha = white
+            flashArt(c, name, 0, 0, width * k, height * k)
+          }
         }
         c.restore()
         if (charging) {
@@ -671,25 +960,30 @@ export class CanvasRenderer {
       }
     }
     for (const b of s.bullets) {
-      if (b.type < 0 || !visible(b, 36)) continue
+      if (b.type < 0 || !visible(b, 100)) continue
+      this.stats.friendlyShots++
       c.save()
       c.translate(b.x, b.y)
       c.rotate(Math.atan2(b.vy, b.vx))
-      const g = c.createLinearGradient(-79, 0, 5, 0)
-      g.addColorStop(0, '#fffede00')
-      g.addColorStop(1, b.type === 4 ? '#a2ffff' : '#fff5b2')
-      path(c, 'M-79 -1 L0 -10 7 0 0 10Z', g)
-      if (b.type === 2 || b.type === 0) {
-        c.rotate(1.57 + t * (b.type === 2 ? 12 : 0))
-        sprite(c, 'blade', 0, 0, b.type === 0 ? 65 : 87)
-      } else sprite(c, 'star', 0, 0, 32)
+      if (this.danger && dist(s, b) < 195 ** 2) c.globalAlpha = 0.48
+      if (b.type === 2 || b.type === 1) {
+        sprite(c, 'streak', -39, 0, 86, 85)
+        if (b.type === 2) {
+          c.rotate(t * 12)
+          sprite(c, 'blade', 0, 0, 87)
+        } else sprite(c, 'star', 0, 0, 32)
+      } else {
+        const length = b.type === 4 || s.buff > 0 ? 111 : 91
+        sprite(c, b.type === 4 ? 'ion' : 'dart', 12 - length / 2, 0, length, length)
+      }
       c.restore()
     }
-    this.effects(dt)
+    this.effects(s, dt)
     this.pilot(s, t)
     // Keep incoming shots readable through blade arcs, stars and pop effects.
     for (const b of s.bullets) {
       if (b.type >= 0 || !visible(b, 44)) continue
+      this.stats.enemyShots++
       c.save()
       c.translate(b.x, b.y)
       if (b.type === -4) sprite(c, 'thunder', 0, 0, 41)
@@ -708,10 +1002,6 @@ export class CanvasRenderer {
       c.restore()
     }
     c.restore()
-    if (this.flash > 0) {
-      c.fillStyle = 'rgba(255,248,195,' + this.flash + ')'
-      c.fillRect(0, 0, w, h)
-    }
     if (this.hurt > 0) {
       const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) * 0.5)
       g.addColorStop(0.34, 'transparent')
@@ -719,10 +1009,11 @@ export class CanvasRenderer {
       c.fillStyle = g
       c.fillRect(0, 0, w, h)
     }
-    if (guide >= 0 && guide < 4) this.guide(s, guide, t)
+    this.guidance.paint(c, s, guide, t, this, sprite)
     if (stick) {
       c.save()
       const { x, y, dx, dy } = stick
+      if (Math.hypot(x - this.cx, y - this.cy) < 95 * k || guide >= 0) c.globalAlpha = 0.42
       circle(c, x, y, 51, '#07377944')
       c.lineWidth = 2
       c.strokeStyle = '#ffffffba'

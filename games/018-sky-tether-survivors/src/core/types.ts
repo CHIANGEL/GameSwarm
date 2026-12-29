@@ -53,8 +53,12 @@ export type Effect =
   | 'won'
   | 'lost'
   | 'shot'
+  | 'impact'
+  | 'shatter'
   | 'cache'
 export interface GameEvent extends Point {
+  kind?: MobKind
+  variant?: number
   type: Effect
   value: number
   combo: number

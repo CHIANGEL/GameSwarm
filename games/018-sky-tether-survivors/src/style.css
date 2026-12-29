@@ -272,28 +272,47 @@ nav .ico {
     0 8px 20px #14355a42,
     inset 0 2px #659fd1;
   border: 2px solid #d6f9ff;
-  padding: 11px 13px 11px 22px;
+  padding: 13px 32px;
   white-space: nowrap;
 }
 #hint {
-  font-size: 24px;
-  color: #fff7d2;
+  font-size: 29px;
+  color: #ffec76;
   line-height: 1.05;
   text-shadow: 0 2px #0a234b;
 }
 #goal {
-  font: 800 14px var(--round);
+  font: 800 16px var(--round);
   display: block;
   color: #c4e8ff;
 }
 #skip {
+  position: absolute;
+  top: 60px;
+  right: 0;
   pointer-events: auto;
-  background: #3a699f;
-  border-radius: 15px;
-  min-height: 43px;
-  padding: 0 15px;
-  font-size: 18px;
-  border: 2px solid #7fbbeb;
+  background: linear-gradient(#3775b7, #174382);
+  border: 2px solid #b5ecff;
+  border-radius: 24px;
+  padding: 0 18px;
+  min-height: 44px;
+  font-size: 20px;
+  box-shadow:
+    0 3px #0a234b,
+    inset 0 2px #ffffff66;
+  text-shadow: 0 2px #112956;
+}
+.first-pick .card:first-child {
+  animation: pulse-card 0.55s ease-in-out infinite alternate;
+}
+@keyframes pulse-card {
+  from {
+    outline: 2px solid #85faff;
+  }
+  to {
+    outline: 5px solid #ffdf3d;
+    box-shadow: 0 0 22px #ffdf3d;
+  }
 }
 #overlay {
   position: absolute;
@@ -602,19 +621,20 @@ em {
   }
   #coach {
     gap: 10px;
-    padding: 10px 11px 10px 15px;
+    padding: 11px;
     max-width: 96%;
     white-space: normal;
     min-width: min(94%, 380px);
   }
   #hint {
-    font-size: 20px;
+    font-size: 24px;
   }
   #goal {
-    font-size: 13px;
+    font-size: 15px;
   }
   #skip {
-    min-width: 54px;
+    top: 74px;
+    min-width: 76px;
     font-size: 16px;
     padding: 0 8px;
   }

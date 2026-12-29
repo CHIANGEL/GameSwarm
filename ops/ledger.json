@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T13:20:00Z",
+  "updated_at": "2026-12-29T13:34:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1264,11 +1264,11 @@
       "lead_session_id": "orca_session_id:ae46fb79-9e9b-4573-a3bf-823a69668df1",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.76,
-      "bundle_bytes": 202808,
+      "playtest_score": 8.70,
+      "bundle_bytes": 219072,
       "live_url": "https://linjianghao.com/games/018-sky-tether-survivors/",
-      "certified_at": "2026-12-29T09:38:27Z",
-      "version": "v2.0",
+      "certified_at": "2026-12-29T13:32:22Z",
+      "version": "v3.0",
       "levels": 40,
       "save_sdk": true,
       "cover": "cover.jpg"

@@ -61,8 +61,8 @@ export function guidePanel(s: GameSimulation) {
         : 'Link dashes to break tough shields.'
       : 'Dash within 4s to break shields.'
   const rules = [
-    ['Glide & fire', 'Drag to steer. You fire automatically. Dodge bubbles and red zones.'],
-    ['Link anchors', 'Hold in a gold ring. Lift to dash. Dash again within 4s for ×3 damage.'],
+    ['Glide & fire', 'Drag anywhere. Blades fire nonstop. Dodge bubbles and red zones.'],
+    ['Link anchors', 'Drag into gold to latch. Lift to dash. Link two in 4s for ×3 damage.'],
     ['Power up', `Collect stars for upgrades. At ${clock(s.plan.evolveAt)}, tier 3 weapons can evolve.`],
     s.endless
       ? ['Endless flight', 'Dash to break shields. Stay alive and beat your best star count!']
@@ -72,7 +72,7 @@ export function guidePanel(s: GameSimulation) {
         ],
   ]
   return `<div class="rules">${rules.map(([title, body], i) => `<article><svg viewBox="0 0 190 80" aria-hidden="true">${diagrams[i]}</svg><h3>${title}</h3><p>${body}</p></article>`).join('')}</div>
- <p class="keys">WASD or arrows to steer · Space to launch</p>
+ <p class="keys">WASD or arrows to steer · Release to launch</p>
  <div class="buttons"><button data-action="replay" class="blue">Replay Tutorial</button><button data-action="resume" class="gold">Resume</button></div>`
 }
 export function cards(s: GameSimulation) {
