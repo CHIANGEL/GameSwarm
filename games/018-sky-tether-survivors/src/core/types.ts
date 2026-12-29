@@ -1,27 +1,71 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
-
-export interface InteractiveTarget {
-  id: string;
-  label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
-  x: number;
-  y: number;
-  radius: number;
+export interface Point {
+  x: number
+  y: number
 }
-
-export interface CoreState {
-  level: number;
-  maxLevels: number;
-  status: GameStatus;
-  score: number;
-  moves: number;
-  combo: number;
-  elapsedSec: number;
+export interface InteractiveTarget extends Point {
+  id: string
+  label: string
+  radius: number
 }
-
-export interface CoreActionResult {
-  accepted: boolean;
-  clearedCount: number;
-  combo: number;
-  status: GameStatus;
+export type Status = 'ready' | 'playing' | 'choice' | 'won' | 'lost'
+export type MobKind = 'pink' | 'small' | 'bee' | 'jelly' | 'elite' | 'king'
+export interface Mob extends Point {
+  kind: MobKind
+  id: number
+  hp: number
+  max: number
+  radius: number
+  speed: number
+  hit: number
+  cd: number
+  vx: number
+  vy: number
+  next: number
+}
+export interface Drop extends Point {
+  value: number
+  pull: boolean
+  age: number
+}
+export interface Bullet extends Point {
+  type: number
+  life: number
+  vx: number
+  vy: number
+  damage: number
+  target: number
+  turn: number
+}
+export type Effect =
+  | 'start'
+  | 'pop'
+  | 'star'
+  | 'hook'
+  | 'dash'
+  | 'hit'
+  | 'rank'
+  | 'pick'
+  | 'evolve'
+  | 'pulse'
+  | 'warning'
+  | 'boss'
+  | 'won'
+  | 'lost'
+  | 'shot'
+  | 'cache'
+export interface GameEvent extends Point {
+  type: Effect
+  value: number
+  combo: number
+}
+export interface Anchor extends Point {
+  fast: boolean
+}
+export interface Upgrade {
+  id: number
+  tier: number
+}
+export interface Input extends Point {
+  hold: boolean
+  release: boolean
 }
