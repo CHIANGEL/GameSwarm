@@ -3,9 +3,11 @@ import '@fontsource/nunito/latin-700.css'
 import { ProceduralAudio } from './audio/synth'
 import { HapticsController } from './audio/haptics'
 import { GameSimulation } from './core/simulation'
+import { touchBrush } from './core/brush'
 import { LEVELS } from './core/levels'
 import { clamp, type Point, type Pulse } from './core/types'
 import { attachDebugBridge } from './debug/debugBridge'
+import { lodgedEgg } from './render/spotlight'
 import { CanvasRenderer } from './render/canvasRenderer'
 
 import { save } from './progress'
@@ -28,8 +30,9 @@ async function start() {
   audio.muted = !progress.soundEnabled
   haptics.enabled = progress.hapticsEnabled
   let sim = new GameSimulation(progress.currentLevel)
-  let excursion: { sim: GameSimulation; history: typeof history; guide: boolean } | undefined
-  let guide = false,
+  type Guide = boolean | 'hazard'
+  let excursion: { sim: GameSimulation; history: typeof history; guide: Guide } | undefined
+  let guide: Guide = false,
     idle = 0,
     endTime = 0,
     meter = 0
@@ -37,6 +40,10 @@ async function start() {
     pointerId = -1,
     dragLength = 0,
     charged = false
+  let outside = false,
+    lift = 0,
+    samples = 0,
+    strokeCount = 0
   let focusLost = document.hidden,
     hidden = false,
     paused = false
@@ -51,7 +58,7 @@ async function start() {
   let lastHUD = '',
     prevStage = '',
     progressKey = ''
-  const tutorial = new Set([1, 2, 6, 7, 10, 11, 16, 21, 31, 41])
+  const tutorial = new Set([1, 2, 3, 6, 7, 10, 11, 16, 21, 31, 41])
 
   function release() {
     if (pointerId >= 0 && canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId)
@@ -87,12 +94,14 @@ async function start() {
     if (s.reason) return s.reason
     if (s.size > 1 && sim.map.mills.some((p, i) => !p.teal && sim.charge[i] > 0))
       return 'Finish yellow pinwheels before moving on'
-    if (idle > 7 && s.moves && guide) return 'Widen the path or undo your last dig'
+    if (guide && idle > 1.4 && sim.route === 'egg' && lodgedEgg(sim)) return 'Dig under the stuck egg'
+    if (guide && idle > 7 && s.moves && s.energy > 0 && sim.route === 'amber')
+      return 'Widen the slope under the pearls'
     switch (sim.route) {
       case 'stone':
         return 'Drop gray stone into the outlined pit first'
       case 'egg':
-        return 'Ring ready! Sweep across eggs, then down'
+        return 'Sweep under the eggs, then down!'
       case 'medium':
         return m.mills.some((w) => w.teal)
           ? 'Feed teal pearls through the teal pinwheel'
@@ -102,6 +111,7 @@ async function start() {
           ? 'Charge the other pinwheel with gold'
           : 'Wake the white pearls on the other side'
       case 'amber':
+        if (m.level === 3) return 'Avoid blue whirlpools. Wake white pearls!'
         if (m.moving) return 'Lead the moving ring. Beat the clock!'
         if (m.ring) return 'Double glowing pearls through the rainbow'
         if (m.mills.some((w) => !w.teal)) return 'Send gold through the numbered pinwheel'
@@ -131,10 +141,16 @@ async function start() {
           ? 'Light the white pearls on both sides.'
           : 'Steer gold through white pearls before feeding.',
       'Aim ahead of the ring': 'Aim the exit at the middle of its swing.',
+      Whirlpool: 'Curve around blue whirlpools to reach the white pearls.',
       'Lost to the tide': 'Curve around whirlpools and exit in the center.',
       'Watch the spikes': 'Bend the channel away from red spikes.',
     }
     return tips[reason] || 'Widen the last bend to free the eggs.'
+  }
+
+  function writeText(id: string, text: string) {
+    const target = el(id)
+    if (target.textContent !== text) target.textContent = text
   }
 
   function refresh() {
@@ -160,16 +176,17 @@ async function start() {
     if (progressKey !== nextKey) {
       meter = 0
       progressKey = nextKey
-      el('fill').style.width = '0%'
+      el('fill').style.transform = 'scaleX(0.001)'
     }
     updateBadge(s.level)
-    el('level').textContent = String(s.level)
-    el('count').textContent = value + '/' + s.goal
-    el('goal').setAttribute('href', sim.route === 'egg' ? '#shell' : s.size === 1 ? '#orb' : '#big')
-    el('size').textContent = 'SIZE Lv.' + s.size
+    writeText('level', String(s.level))
+    writeText('count', value + '/' + s.goal)
+    const goal = sim.route === 'egg' ? '#shell' : s.size === 1 ? '#orb' : '#big'
+    if (el('goal').getAttribute('href') !== goal) el('goal').setAttribute('href', goal)
+    writeText('size', 'SIZE Lv.' + s.size)
     el('timer').hidden = !sim.map.limit
-    el('timer').textContent = Math.ceil(s.remainingSec || 0) + 's'
-    el('tip').textContent = guideText()
+    writeText('timer', Math.ceil(s.remainingSec || 0) + 's')
+    writeText('tip', guideText())
     el('guide').hidden = !guide || s.status !== 'playing'
     button('undo').disabled = !history.length
     button('hint').classList.toggle('nudge', stalled)
@@ -187,6 +204,7 @@ async function start() {
     guide =
       tutorial.has(sim.state.level) &&
       (practice || sim.state.level !== 1 || !save.get().tutorialCompleted)
+    if (sim.state.level === 3) guide = 'hazard'
     lastHUD = progressKey = ''
     endTime = idle = meter = 0
     firstRewardSec = firstInputRewardMs = null
@@ -299,11 +317,13 @@ async function start() {
     if (excursion) return resumeExcursion()
     if (sim.state.level === 1) save.patch({ tutorialCompleted: true })
     guide = false
+    renderer.spotlight.reset()
     refresh()
     tap()
   }
   el('hint').onclick = () => {
     guide = !guide
+    renderer.spotlight.reset()
     idle = 0
     refresh()
     tap()
@@ -380,11 +400,12 @@ async function start() {
   canvas.oncontextmenu = (e) => e.preventDefault()
   function input(e: PointerEvent) {
     const p = renderer.world(e.clientX, e.clientY)
-    if (e.pointerType === 'touch') p.y -= 5
-    return p
+    const brush = e.pointerType === 'touch' ? touchBrush(sim.map, p) : p
+    lift = p.y - brush.y
+    return brush
   }
   canvas.addEventListener('pointerdown', (e) => {
-    if (paused || pointer || e.button !== 0 || sim.state.status !== 'playing') return
+    if (paused || pointer || !e.isPrimary || e.button !== 0 || sim.state.status !== 'playing') return
     audio.unlock()
     const p = input(e)
     const snapshot = sim.snapshot()
@@ -398,6 +419,9 @@ async function start() {
     idle = dragLength = 0
     charged = false
     pointer = p
+    outside = false
+    strokeCount++
+    samples++
     pointerId = e.pointerId
     canvas.setPointerCapture(e.pointerId)
     renderer.gravel(p, sim.brushRadius)
@@ -408,25 +432,32 @@ async function start() {
   function move(e: PointerEvent) {
     if (paused || !pointer || e.pointerId !== pointerId) return
     const p = input(e)
-    const length = Math.hypot(p.x - pointer.x, p.y - pointer.y)
-    if (length < 0.5) return
     if (p.x < -30 || p.x > 430 || p.y < 48 || p.y > 685) {
-      interrupted++
-      release()
+      if (!outside) interrupted++
+      outside = true
       return
     }
+    const previous = outside ? p : pointer
+    const length = Math.hypot(p.x - previous.x, p.y - previous.y)
+    if (!outside && length < 0.5) return
+    if (outside) sim.resumeStroke(p)
+    outside = false
+    samples++
     dragLength += length
     pointer = p
     if (sim.dig(p)) {
-      renderer.gravel(p, sim.brushRadius)
+      renderer.gravel(p, sim.brushRadius, previous)
       audio.play('sand')
     }
     if (!charged && dragLength > 55) {
-      haptics.trigger('charge')
-      charged = true
+      charged = haptics.trigger('charge')
     }
   }
-  canvas.addEventListener('pointermove', move)
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pointerId) return
+    for (const sample of e.getCoalescedEvents?.() ?? []) move(sample)
+    move(e)
+  })
   canvas.addEventListener('pointerup', (e) => {
     if (e.pointerId === pointerId) {
       move(e)
@@ -456,12 +487,17 @@ async function start() {
         (sim.state.size === sim.map.maxSize || sim.state.goal - sim.state.energy > 1) &&
         !sim.events.some((p) => p.type === 'win' || p.type === 'grow')
       )
-        haptics.trigger(combo > 2 ? 'combo' : 'hit')
+        haptics.trigger(e.kind === 'egg' ? 'egg' : combo >= 12 ? 'rush' : combo > 2 ? 'combo' : 'hit')
+    } else if (type === 'clink') {
+      audio.play('clink', combo, e.strength)
+      if ((e.strength ?? 0) > 0.67 && !sim.events.some((p) => p.type === 'gulp' || p.type === 'grow'))
+        haptics.trigger('roll')
     } else if (type !== 'reject') {
       audio.play(type)
       if (type === 'grow' || type === 'win') haptics.trigger(type)
       if (type === 'lose') haptics.trigger('fail')
-      if (type === 'bounce' || type === 'plug') haptics.trigger('hit')
+      if (type === 'plug' || type === 'open') haptics.trigger('gate')
+      if (type === 'bounce') haptics.trigger('hit')
     }
   }
   const paths = () =>
@@ -482,6 +518,19 @@ async function start() {
       interrupted,
       paused,
       audioState: audio.state,
+      audio: audio.stats(),
+      guide: renderer.spotlight.telemetry,
+      impact: renderer.telemetry,
+      controls: {
+        buttons: 0,
+        strokeCount,
+        samples,
+        lift,
+        dragLength,
+        captured: pointerId >= 0,
+        outside: pointerId >= 0 && outside,
+        brush: pointer && { ...pointer },
+      },
       muted: audio.muted || paused,
       hapticsEnabled: haptics.enabled && !paused,
     }
@@ -497,7 +546,7 @@ async function start() {
     else sync()
   }
   attachDebugBridge({
-    version: '2.0.0',
+    version: '3.0.0',
     save: {
       get: () => save.get(),
       meta: () => save.meta(),
@@ -516,7 +565,7 @@ async function start() {
       mouth: { ...sim.state.mouth },
       paused,
       route: sim.route,
-      tutorial: guide,
+      tutorial: !!guide,
       tip: guide && sim.state.status === 'playing' ? guideText() : '',
       plugged: sim.plugged,
       gateOpen: sim.gateOpen,
@@ -542,6 +591,7 @@ async function start() {
     loadLevel: reset,
     resetLevel: () => reset(sim.state.level),
     getAudioLog: () => audio.getLog(),
+    getMixLog: () => audio.getMixLog(),
     getHapticsLog: () => haptics.getLog(),
     getTelemetry: telemetry,
   })
@@ -558,6 +608,7 @@ async function start() {
       sim.tick(dt)
       for (const e of sim.events) feedback(e)
       sim.events.length = 0
+      audio.measure()
       const s = sim.state
       if (prevStage !== sim.route) {
         idle = 0
@@ -565,6 +616,7 @@ async function start() {
       }
       if (pointer) idle = 0
       else idle += dt
+      if (guide === 'hazard' && (idle >= 2.2 || s.moves)) guide = false
       if (s.status !== 'playing' && !modal('result').open) {
         endTime += dt
         if (endTime > (s.status === 'won' ? 0.72 : 0.03)) {
@@ -575,9 +627,9 @@ async function start() {
       refresh()
       const ratio = (sim.route === 'egg' ? s.eggs : s.energy) / s.goal
       meter += (ratio - meter) * (1 - Math.exp(-dt * 16))
-      const width = +(meter * 100).toFixed(1) + '%'
-      if (el('fill').style.width !== width) el('fill').style.width = width
-      renderer.render(sim, dt, guide, pointer)
+      const transform = 'scaleX(' + Math.max(0.001, +meter.toFixed(3)) + ')'
+      if (el('fill').style.transform !== transform) el('fill').style.transform = transform
+      renderer.render(sim, dt, guide, outside ? null : pointer)
     }
     requestAnimationFrame(frame)
   }

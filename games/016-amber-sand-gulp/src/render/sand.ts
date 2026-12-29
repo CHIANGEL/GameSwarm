@@ -199,6 +199,7 @@ export class Grooves {
       this.terrain = t
       this.at = 1
       this.mask.clearRect(0, 0, this.mask.canvas.width, this.mask.canvas.height)
+      this.groove.clearRect(0, 0, this.groove.canvas.width, this.groove.canvas.height)
     }
     if (this.at < a.length) {
       const m = this.mask,
@@ -210,8 +211,17 @@ export class Grooves {
       m.translate(40, -142)
       m.lineCap = 'round'
       m.strokeStyle = '#ffd078'
+      // Repaint just the new cut plus the down/right shadow offsets.
+      let left = w,
+        top = h,
+        right = 0,
+        bottom = 0
       for (; this.at < a.length; this.at++) {
         const { a: from, b: to, r } = a[this.at]
+        left = Math.min(left, Math.floor(scale * (40 + Math.min(from.x, to.x) - r)) - 2)
+        top = Math.min(top, Math.floor(scale * (Math.min(from.y, to.y) - 142 - r)) - 2)
+        right = Math.max(right, Math.ceil(scale * (40 + Math.max(from.x, to.x) + r)) + 16)
+        bottom = Math.max(bottom, Math.ceil(scale * (Math.max(from.y, to.y) - 142 + r)) + 28)
         m.lineWidth = r * 2
         m.beginPath()
         m.moveTo(from.x, from.y)
@@ -220,6 +230,10 @@ export class Grooves {
       }
       m.restore()
       this.last = a[this.at - 1]
+      g.save()
+      g.beginPath()
+      g.rect(left, top, right - left, bottom - top)
+      g.clip()
       g.clearRect(0, 0, w, h)
       g.drawImage(m.canvas, 0, 0)
       g.globalCompositeOperation = 'source-in'
@@ -233,7 +247,7 @@ export class Grooves {
       g.fillRect(0, 0, w, h)
       g.globalCompositeOperation = 'destination-over'
       g.drawImage(m.canvas, 3, 5)
-      g.globalCompositeOperation = 'source-over'
+      g.restore()
     }
     c.save()
     c.clip(new Path2D(ridge))

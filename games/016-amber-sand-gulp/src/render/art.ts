@@ -50,11 +50,12 @@ export function arc(
 export function glow(c: C, x: number, y: number, r: number, color: string, edge: string) {
   oval(c, x, y, r, r, colors(c.createRadialGradient(x, y, 0, x, y, r), color, edge))
 }
+const gleam = new Path2D('M0 -1 Q.13 -.12 .78 0 Q.11 .1 0 1 Q-.12 .12 -.78 0 Q-.13 -.12 0 -1')
 export function spark(c: C, x: number, y: number, r: number, color = '#fff8af') {
   c.save()
   c.translate(x, y)
   c.scale(r, r)
-  fill(c, 'M0 -1 Q.13 -.12 .78 0 Q.11 .1 0 1 Q-.12 .12 -.78 0 Q-.13 -.12 0 -1', color)
+  fill(c, gleam, color)
   c.restore()
 }
 export function label(

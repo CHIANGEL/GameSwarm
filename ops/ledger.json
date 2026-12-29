@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T14:36:00Z",
+  "updated_at": "2026-12-29T15:00:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1210,11 +1210,11 @@
       "lead_session_id": "orca_session_id:ed6dced0-9bc5-439b-89b0-e5e81fbcf6ca",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.85,
-      "bundle_bytes": 162175,
+      "playtest_score": 8.80,
+      "bundle_bytes": 175667,
       "live_url": "https://linjianghao.com/games/016-amber-sand-gulp/",
-      "certified_at": "2026-12-29T09:51:38Z",
-      "version": "v2.0",
+      "certified_at": "2026-12-29T14:58:00Z",
+      "version": "v3.0",
       "levels": 50,
       "save_sdk": true,
       "cover": "cover.jpg"

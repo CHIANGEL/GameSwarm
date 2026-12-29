@@ -2,6 +2,7 @@ import type { GameSimulation } from '../core/simulation'
 import { clamp, type Point, type Circle, type Pulse, type Kind } from '../core/types'
 import { arc, colors, down, fill, gem, glow, label, layer, oval, spark, TAU, type C } from './art'
 import { backdrop, Grooves } from './sand'
+import { Spotlight, lodgedEgg } from './spotlight'
 import { drawPtero } from './ptero'
 
 interface Particle extends Point {
@@ -15,90 +16,6 @@ interface Particle extends Point {
   type: 'star' | 'grit' | 'confetti' | 'spill' | 'ring' | 'caption'
   text?: string
 }
-function hand(c: C, p: Point) {
-  c.save()
-  c.translate(p.x, p.y)
-  c.rotate(-0.45)
-  c.scale(0.87, 0.87)
-  const glove =
-    'M-4 20 L-4 2 C-4 -5 5 -5 5 2 L5 14 Q9 10 13 15 Q18 12 21 18 Q29 16 28 25 Q29 37 21 44 L3 44 Q-3 40 -13 26 C-19 18 -11 14 -4 20Z'
-  c.lineJoin = 'round'
-  c.shadowBlur = 6
-  c.shadowColor = '#8c450d88'
-  c.shadowOffsetY = 3
-  fill(c, glove, down(c, 8, 42, '#fff', '#fff6e5', '#ffc47f'), '#783a23', 2.8)
-  c.shadowColor = 'transparent'
-  fill(c, 'M5 13 L5 23 Q8 20 5 13 M13 15 L13 24 Q16 22 13 15 M21 17 L21 25 Q24 22 21 17', '#b76a35')
-  fill(
-    c,
-    'M3 40 Q12 42 22 40 Q26 41 23 48 Q15 51 2 48 Q-1 43 3 40',
-    down(c, 40, 48, '#fff8dd', '#ffd786'),
-    '#783a23',
-    2.3,
-  )
-  c.restore()
-}
-
-function guide(c: C, sim: GameSimulation, time: number, dragging: boolean) {
-  const path = sim.map.paths[sim.route]
-  const origin = path[0],
-    end = path[path.length - 1]
-  const phase = (time * 0.47) % 1
-  const pos = Math.min(1, phase * 1.22) * (path.length - 1)
-  const index = Math.min(path.length - 2, Math.floor(pos))
-  const t = pos - index,
-    a = path[index],
-    b = path[index + 1]
-  const at = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
-  const pulse = Math.sin(time * 5)
-  c.save()
-  c.lineCap = c.lineJoin = 'round'
-  c.globalAlpha = dragging ? 0.52 : 1
-  c.beginPath()
-  c.moveTo(origin.x, origin.y)
-  for (let j = 1; j < path.length - 1; j++) {
-    const p = path[j],
-      next = path[j + 1]
-    c.quadraticCurveTo(p.x, p.y, (p.x + next.x) / 2, (p.y + next.y) / 2)
-  }
-  c.lineTo(end.x, end.y)
-  c.strokeStyle = '#ffed9661'
-  c.lineWidth = 17
-  c.stroke()
-  c.setLineDash([3, 10])
-  c.lineDashOffset = -time * 26
-  c.lineWidth = 6.2
-  c.strokeStyle = '#9c591982'
-  c.stroke()
-  c.lineWidth = 3.7
-  c.strokeStyle = '#fffce4'
-  c.stroke()
-  c.setLineDash([])
-  const spread =
-    sim.map.split && (sim.route === 'amber' || sim.route === 'second')
-      ? 34
-      : sim.route === 'amber'
-        ? 54
-        : sim.route === 'medium'
-          ? 44
-          : 29
-  const x = sim.route === 'egg' ? origin.x : sim.map.sources[sim.route].x
-  const y = sim.route === 'egg' ? 141 : origin.y
-  const g = c.createRadialGradient(x, y, spread * 0.55, x, y, spread + 25)
-  g.addColorStop(0, '#fff77800')
-  g.addColorStop(0.51, '#ffff8196')
-  g.addColorStop(1, '#ffb93600')
-  oval(c, x, y, spread + 25, spread + 25, g)
-  arc(c, x, y, spread + 4 + pulse * 3, 2.3, '#fffce2de')
-  if (!dragging) {
-    arc(c, end.x, end.y, 24 + pulse * 4, 2, '#ffffdcde')
-    glow(c, at.x, at.y, 24, '#ffff93', '#ffac2700')
-    arc(c, at.x, at.y, 10, 3, '#fffeec')
-    hand(c, at)
-  }
-  c.restore()
-}
-
 function pinwheel(c: C, p: Circle, teal: boolean, left: number, time: number) {
   const { x, y, r } = p
   const edge = left ? (teal ? '#066688' : '#b14516') : '#217343'
@@ -177,9 +94,23 @@ function pit(c: C, p: Circle, danger: boolean, time: number) {
 }
 
 export class CanvasRenderer {
+  readonly spotlight = new Spotlight()
+  private flash = 0
+  private bloom = 0
+  private hits = new Map<number, number>()
+  private sandCount = 0
+  private peakParticles = 0
+  private lastTempo = 0
+  private tremor = 0
   private chapter = 1
   private c: C
-  private bg!: HTMLCanvasElement
+  // The two flanks of a wide bay never move during a dig. Only the
+  // sand cliff and its immediate splash margin need a live surface.
+  private coast = layer(1, 1)
+  private field = layer(1, 1)
+  private cut?: object
+  private support: Point | null = null
+  private inset = 0
   private grooves = new Grooves()
   private dpr = 1
   private scale = 1
@@ -197,20 +128,44 @@ export class CanvasRenderer {
   private lastGulp = 0
   constructor(private canvas: HTMLCanvasElement) {
     this.c = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
+    this.coast.canvas.id = 'coast'
+    this.coast.canvas.setAttribute('aria-hidden', 'true')
+    canvas.after(this.coast.canvas)
     this.resize()
   }
 
+  get telemetry() {
+    return {
+      support: this.support,
+      particles: this.effects.length,
+      peakParticles: this.peakParticles,
+      grains: this.sandCount,
+      flash: this.flash,
+      stretch: this.bloom,
+      shake: this.tremor,
+      contacts: this.hits.size,
+      waves: this.effects.filter((p) => p.type === 'ring').length,
+    }
+  }
   resize() {
+    this.spotlight.reset()
     const w = innerWidth,
       h = innerHeight
     const d = (this.dpr = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(w, h)))
     const s = (this.scale = Math.min(w / 400, h / 720))
     this.x0 = (w - 400 * s) / 2
     this.y0 = (h - 720 * s) / 2
-    this.canvas.width = Math.ceil(w * d)
-    this.canvas.height = Math.ceil(h * d)
-    const bg = layer(w * d, h * d)
-    this.bg = bg.canvas
+    const bg = this.coast
+    bg.canvas.width = Math.ceil(w * d)
+    bg.canvas.height = Math.ceil(h * d)
+    const margin = Math.max(0, Math.floor((w - 548 * s) / 2))
+    this.inset = Math.round(margin * d)
+    bg.canvas.hidden = margin === 0
+    this.canvas.style.marginLeft = margin + 'px'
+    this.canvas.style.width = w - 2 * margin + 'px'
+    this.canvas.width = this.field.canvas.width = bg.canvas.width - 2 * this.inset
+    this.canvas.height = this.field.canvas.height = bg.canvas.height
+    this.cut = undefined
     bg.setTransform(d * s, 0, 0, d * s, this.x0 * d, this.y0 * d)
     backdrop(bg, -this.x0 / s, 400 + this.x0 / s, this.y0 / s, this.chapter)
     const style = document.documentElement.style
@@ -226,6 +181,9 @@ export class CanvasRenderer {
     return { x: (x - this.x0) / this.scale, y: (y - this.y0) / this.scale }
   }
   reset() {
+    this.spotlight.reset()
+    this.hits.clear()
+    this.flash = this.bloom = this.sandCount = this.peakParticles = this.tremor = 0
     this.effects = []
     this.shake = this.gulp = this.lastDouble = this.lastGulp = this.lastScore = 0
     this.lastStage = ''
@@ -236,28 +194,37 @@ export class CanvasRenderer {
       win = type === 'confetti'
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU,
-        v = Math.random() * (win ? 290 : 120) + 45
+        v = Math.random() * (win ? 290 : sand ? 135 : 195) + 58
       const h = win
         ? ['#ff7083', '#ffe44d', '#83ffff', '#cfa2ff', '#fff']
         : sand
           ? ['#ffde8c', '#ffae30', '#cb6b14', '#fff3bc']
-          : ['#fff48b', '#fff', '#ffe347']
+          : ['#fff48b', '#fff', '#ffe347', '#72fffa', '#ff9709']
       this.effects.push({
         x: p.x + Math.cos(a) * r,
         y: p.y + Math.sin(a) * r,
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v - (win ? 470 : sand ? 32 : 60),
-        size: Math.random() * (sand ? 2 : 6) + (sand ? 1 : 3),
+        size: Math.random() * (sand ? 3.2 : 6) + (sand ? 1.1 : 3),
         age: 0,
-        life: (win ? 1.5 : sand ? 0.21 : 0.39) + Math.random() * 0.14,
+        life: (win ? 1.5 : sand ? 0.24 : 0.32) + Math.random() * 0.14,
         color: h[i % h.length],
         type,
       })
     }
     if (this.effects.length > 320) this.effects.splice(0, this.effects.length - 320)
   }
-  gravel(p: Point, r: number) {
-    this.burst(p, 'grit', 6, r * 0.8)
+  gravel(p: Point, r: number, previous = p) {
+    const dx = p.x - previous.x,
+      dy = p.y - previous.y
+    const length = Math.hypot(dx, dy)
+    const steps = Math.max(1, Math.ceil(length / 9))
+    const n = length < 1 ? 10 : Math.min(6, Math.max(1, Math.ceil((length * 0.55) / steps)))
+    for (let i = 1; i <= steps; i++) {
+      const f = i / steps
+      this.burst({ x: previous.x + dx * f, y: previous.y + dy * f }, 'grit', n, r * 0.97)
+    }
+    this.sandCount += n * steps
   }
   private caption(p: Point, text: string) {
     this.effects.push({
@@ -275,24 +242,46 @@ export class CanvasRenderer {
   }
   react(e: Pulse) {
     switch (e.type) {
+      case 'clink':
+        if (e.ballId !== undefined) this.hits.set(e.ballId, 0.12)
+        this.burst(e, 'star', e.strength! > 0.56 ? 3 : 1, 7)
+        break
       case 'win':
+        this.shake = 4.5
+        this.flash = 1
         this.burst(e, 'confetti', 82, 45)
         break
       case 'gulp':
+        const egg = e.kind === 'egg'
         this.gulp = 1
+        this.flash = Math.max(this.flash, egg ? 1 : 0.68)
+        this.bloom = Math.max(this.bloom, egg ? 1 : 0.5)
+        this.shake = Math.max(this.shake, egg ? 3.3 : 0.8)
+        if (e.combo % 5 === 0) this.lastTempo = this.time
         this.lastGulp = this.time
-        this.burst(e, 'star', e.kind === 'egg' ? 15 : 4, 19)
-        if (e.kind === 'egg') this.shake = 2.9
+        this.burst(e, 'star', egg ? 24 : 8, egg ? 36 : 17)
+        if (egg || e.combo % 6 === 0)
+          this.effects.push({
+            ...e,
+            vx: 0,
+            vy: 0,
+            size: egg ? 36 : 24,
+            age: 0,
+            life: 0.28,
+            color: '#afffff',
+            type: 'ring',
+          })
         break
       case 'grow':
-        this.shake = 4
-        this.caption({ x: e.x + 61, y: 532 }, 'SIZE UP!')
-        this.burst(e, 'star', 28, 39)
+        this.shake = 5.2
+        this.flash = this.bloom = 1.22
+        this.caption({ x: e.x + 76, y: 520 }, 'SIZE UP!')
+        this.burst(e, 'star', 52, 39)
         this.effects.push({
           ...e,
           vx: 0,
           vy: 0,
-          size: 55,
+          size: 65,
           age: 0,
           life: 0.6,
           color: '#ffff8f',
@@ -310,6 +299,7 @@ export class CanvasRenderer {
         this.burst(e, 'star', 3, 15)
         break
       case 'open':
+        this.burst(e, 'star', 25, 44)
         this.caption(e, 'OPEN!')
         break
       case 'plug':
@@ -339,6 +329,7 @@ export class CanvasRenderer {
 
   private fx(dt: number) {
     const c = this.c
+    this.peakParticles = Math.max(this.peakParticles, this.effects.length)
     for (const p of this.effects) {
       p.age += dt
       const life = 1 - p.age / p.life
@@ -352,7 +343,9 @@ export class CanvasRenderer {
           break
         case 'grit':
           p.vy += dt * 680
-          oval(c, p.x, p.y, p.size * life, p.size * life, p.color)
+          c.fillStyle = p.color
+          const d = p.size * (0.6 + 0.5 * life)
+          c.fillRect(p.x - d, p.y - d, d * 1.85, d * 1.38)
           break
         case 'confetti':
           p.vy += dt * 740
@@ -366,7 +359,14 @@ export class CanvasRenderer {
           label(c, p.text!, p.x, p.y, p.size * (1 + 0.2 * Math.sin(Math.min(1, p.age * 5) * Math.PI)))
           break
         case 'ring':
-          arc(c, p.x, p.y, p.size * (2 - life), life * 7, p.color)
+          const radius = p.size * (0.6 + 1.52 * (1 - life * life))
+          c.globalAlpha = life
+          arc(c, p.x, p.y, radius, life * 9, p.color)
+          arc(c, p.x, p.y, radius * 0.86, life * 4, '#6affff')
+          for (let i = 0; i < 12; i++) {
+            const a = (i * TAU) / 12 + p.age
+            spark(c, p.x + Math.sin(a) * radius, p.y + Math.cos(a) * radius, life * 10)
+          }
           break
       }
     }
@@ -374,7 +374,7 @@ export class CanvasRenderer {
     this.effects = this.effects.filter((p) => p.age < p.life)
   }
 
-  render(sim: GameSimulation, dt: number, showGuide: boolean, pointer: Point | null) {
+  render(sim: GameSimulation, dt: number, showGuide: boolean | 'hazard', pointer: Point | null) {
     if (this.chapter !== sim.map.chapter) {
       this.chapter = sim.map.chapter
       this.resize()
@@ -386,12 +386,49 @@ export class CanvasRenderer {
       m = sim.map
     const time = (this.time += dt),
       { x, y, r } = s.mouth
+    const latest = sim.terrain.stamps.at(-1)
+    const left = d * this.x0 - this.inset
+    if (!this.cut || this.cut !== latest) {
+      const scene = this.field
+      scene.resetTransform()
+      scene.drawImage(this.coast.canvas, -this.inset, 0)
+      scene.setTransform(k, 0, 0, k, left, d * this.y0)
+      this.grooves.draw(scene, sim.terrain)
+      this.cut = latest
+    }
     c.resetTransform()
-    c.drawImage(this.bg, 0, 0)
-    const shake = this.shake * Math.sin(time * 85)
-    this.shake = Math.max(0, this.shake - dt * 19)
-    c.setTransform(k, 0, 0, k, d * this.x0, d * this.y0 + shake * k)
-    this.grooves.draw(c, sim.terrain)
+    c.drawImage(this.field.canvas, 0, 0)
+    const shake = (this.tremor = this.shake * Math.sin(time * 85))
+    this.shake = Math.max(0, this.shake - dt * 24)
+    c.setTransform(
+      k,
+      0,
+      0,
+      k,
+      left + Math.cos(time * 99) * this.shake * k * 0.55,
+      d * this.y0 + shake * k,
+    )
+    if (this.lastStage !== sim.route || this.lastScore !== s.score || this.drawing !== !!pointer) {
+      this.lastStage = sim.route
+      this.lastScore = s.score
+      this.drawing = !!pointer
+      this.birth = time
+      this.spotlight.reset()
+    }
+    this.spotlight.update(
+      c,
+      sim,
+      dt,
+      !!showGuide && (!!pointer || time - this.birth > (s.moves ? 0.74 : 0)),
+      !!pointer,
+      showGuide === 'hazard',
+    )
+    for (const [id, t] of this.hits)
+      if (t <= dt) this.hits.delete(id)
+      else this.hits.set(id, t - dt)
+    this.flash = Math.max(0, this.flash - 6.8 * dt)
+    this.bloom = Math.max(0, this.bloom - 4.85 * dt)
+
     for (const p of m.pits) pit(c, p, m.lava, time)
     if (m.plug) {
       if (sim.plugged) {
@@ -451,8 +488,13 @@ export class CanvasRenderer {
       oval(c, 0, 3, 2.8, 3, '#fffacc')
       c.restore()
     }
-    this.gulp = Math.max(0, this.gulp - dt * 5)
-    drawPtero(c, x, y, time, this.gulp, s.status === 'won')
+    this.gulp = Math.max(0, this.gulp - dt * 8)
+    const flex = this.bloom * Math.sin(6.1 * this.bloom)
+    c.save()
+    c.translate(x, y)
+    c.scale(1 - flex * 0.086, 1 + flex * 0.071)
+    drawPtero(c, 0, 0, time, this.gulp, s.status === 'won')
+    c.restore()
     for (const b of sim.balls) {
       if (b.gone) continue
       const kind =
@@ -475,11 +517,28 @@ export class CanvasRenderer {
           spark(c, b.x - 15, b.y - 16, 6 + 3 * Math.sin(time * 6 + b.id))
         }
       } else oval(c, b.x + b.r * 0.25, b.y + b.r * 0.4, b.r, b.r * 0.91, '#79280364')
-      gem(c, kind, b.x, b.y, b.r, b.angle + ((b.id % 3) - 1) * 0.36)
+      const hit = (this.hits.get(b.id) ?? 0) / 0.12
+      const size = b.r * this.spotlight.scaleFor(b)
+      if (hit) {
+        c.save()
+        c.translate(b.x, b.y)
+        c.scale(1 + hit * 0.22, 1 - hit * 0.18)
+        gem(c, kind, 0, 0, size, b.angle)
+        c.globalAlpha = hit * 0.85
+        oval(c, 0, 0, size, size, '#fff')
+        c.restore()
+      } else gem(c, kind, b.x, b.y, size, b.angle + ((b.id % 3) - 1) * 0.36)
     }
 
     c.save()
     c.translate(x, y)
+    if (this.flash > 0) {
+      c.save()
+      c.globalAlpha = Math.min(0.8, this.flash)
+      glow(c, 0, 0, r + 44, '#fff', '#ffef4d00')
+      spark(c, 0, 0, r + 15 * this.flash, '#fff')
+      c.restore()
+    }
     const halo = colors(
       c.createRadialGradient(0, 0, r * 0.36, 0, 0, r + 18),
       '#fff75f00',
@@ -494,25 +553,58 @@ export class CanvasRenderer {
     for (let i = 0; i < 3; i++)
       arc(c, 0, 0, r + 6, 1.8, '#82ffff', spin + (TAU / 3) * i, spin + (TAU / 3) * i + 1.54)
     spark(c, Math.cos(spin) * r, Math.sin(spin) * r, 8)
+    c.restore()
+    this.fx(dt)
+    // Keep the size and combo readable over the widest growing ripple.
+    c.save()
+    c.translate(x, y)
     label(c, 'SIZE', r + 36, -7, 12)
     label(c, 'Lv.' + s.size, r + 36, 8, 15)
-    if (time - this.lastGulp < 0.75 && s.combo >= 4) label(c, '×' + s.combo, x > 220 ? -74 : 69, -58, 20)
+    if (time - this.lastGulp < 0.75 && s.combo >= 4)
+      label(
+        c,
+        '×' + s.combo,
+        x > 246 ? -96 : 96,
+        -48,
+        22 + 7 * Math.max(0, 1 - (time - this.lastTempo) * 5),
+        '#fffeb9',
+        '#86274d',
+      )
     c.restore()
-    if (this.lastStage !== sim.route || this.lastScore !== s.score || this.drawing !== !!pointer) {
-      this.drawing = !!pointer
-      this.lastStage = sim.route
-      this.lastScore = s.score
-      this.birth = time
-    }
+    this.spotlight.draw(c, s.mouth)
+    this.support = null
     if (
-      showGuide &&
+      !pointer &&
+      !showGuide &&
       s.status === 'playing' &&
-      !s.reason &&
-      (pointer || time - this.birth > (s.moves ? 0.96 : 0))
-    )
-      guide(c, sim, time - this.birth, !!pointer)
-    if (pointer && s.status === 'playing')
-      arc(c, pointer.x, pointer.y, sim.brushRadius - 2, 2, '#fff7d9b0')
-    this.fx(dt)
+      s.eggs > 0 &&
+      s.eggGoal - s.eggs === 1 &&
+      time - this.lastGulp > 1.1
+    ) {
+      const egg = lodgedEgg(sim)
+      if (egg) {
+        const offset = egg.y + egg.r + 10,
+          pulse = 0.5 + 0.5 * Math.sin(time * 8)
+        this.support = { x: egg.x, y: offset }
+        c.save()
+        c.translate(egg.x, offset)
+        glow(c, 0, 0, 25, '#fff991', '#ffdf5200')
+        arc(c, 0, 0, 12 + 6 * pulse, 3, '#00c7dc')
+        arc(c, 0, 0, 10 + 6 * pulse, 2, '#fffeec')
+        c.translate(0, 4 * pulse - 4)
+        fill(c, 'M-8 -5L0 1L8 -5V1L0 8L-8 1Z', '#fffb83', '#8e3920', 2)
+        c.restore()
+      }
+    }
+    if (this.inset) {
+      const opacity = (1 - this.spotlight.dim).toFixed(3)
+      if (+this.coast.canvas.style.opacity !== +opacity) this.coast.canvas.style.opacity = opacity
+    }
+    if (pointer && s.status === 'playing') {
+      const r = sim.brushRadius
+      arc(c, pointer.x, pointer.y, r, 2.6, '#fff7d9c4')
+      arc(c, pointer.x, pointer.y, r - 4, 2.5, '#82fff4', -2.77, -0.37)
+      spark(c, pointer.x, pointer.y - r, 8, '#fff')
+    }
   }
 }

@@ -18,7 +18,8 @@
 body {
   overflow: hidden;
   margin: 0;
-  background: #168cff;
+  background: #121242;
+  isolation: isolate;
   overscroll-behavior: none;
 }
 .library {
@@ -50,7 +51,6 @@ button:focus-visible {
   outline-offset: 3px;
 }
 button:disabled {
-  filter: saturate(0.4);
   opacity: 0.65;
   cursor: default;
 }
@@ -62,6 +62,17 @@ canvas {
   width: 100vw;
   height: 100dvh;
   cursor: crosshair;
+}
+/* Keep moving pixels and live counters separate from static shadows. */
+#game-canvas, header, nav, #guide, #count, #undo {
+  will-change: transform;
+}
+#coast {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  will-change: opacity;
 }
 header, nav, #guide {
   position: fixed;
@@ -167,8 +178,11 @@ header {
 }
 #fill {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0;
   border-radius: inherit;
+  transform-origin: left;
+  transform: scaleX(0.001);
+  will-change: transform;
   box-shadow:
     inset 0 2px 3px #ffff8b,
     inset 0 -3px 3px #ef7e10;
@@ -177,6 +191,9 @@ header {
     linear-gradient(#fff682, #ffbc23 60%, #ff910e);
 }
 #count {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   z-index: 1;
   font-size: 19px;
   letter-spacing: 0.6px;

@@ -9,6 +9,12 @@ export interface AudioLogEntry {
   freqHz?: number
   combo?: number
   gain?: number
+  pitch: number
+  voice: number
+  startSec: number
+  endSec: number
+  activeVoices: number
+  masterPeak: number
   muted: boolean
 }
 
@@ -21,6 +27,7 @@ export interface GameDebugBridge {
   resetLevel: () => void
   getSolutionPaths: () => Record<string, { x: number; y: number }[]>
   getAudioLog: () => ReadonlyArray<AudioLogEntry>
+  getMixLog: () => ReadonlyArray<{ timeMs: number; peak: number; active: number }>
   getHapticsLog: () => ReadonlyArray<HapticEvent>
   getTelemetry: () => Record<string, unknown>
 }

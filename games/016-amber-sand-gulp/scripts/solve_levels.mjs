@@ -13,13 +13,17 @@ const rates = [30, 60, 120]
 const seed = 160029
 const root = new URL('../', import.meta.url)
 const bundle = await build({
-  entryPoints: [fileURLToPath(new URL('src/core/simulation.ts', root))],
+  stdin: {
+    contents: "export { GameSimulation } from './simulation'; export { touchBrush } from './brush'",
+    resolveDir: fileURLToPath(new URL('src/core/', root)),
+    loader: 'ts',
+  },
   bundle: true,
   write: false,
   platform: 'node',
   format: 'esm',
 })
-const { GameSimulation } = await import(
+const { GameSimulation, touchBrush } = await import(
   'data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 )
 
@@ -133,6 +137,7 @@ function search(level, base) {
   )
   const { result, cuts, paths } = candidates[0]
   let trace
+  let impacts = 0
   for (const hz of rates) {
     const sim = new GameSimulation(level)
     assert.deepEqual(
@@ -140,12 +145,13 @@ function search(level, base) {
       result,
     )
     assert.equal(sim.state.eggs, sim.state.eggGoal)
-    const state = [sim.state, sim.balls, sim.charge, sim.plugged, sim.terrain.mask]
+    impacts = sim.events.filter((event) => event.type === 'clink').length
+    const state = [sim.state, sim.balls, sim.charge, sim.plugged, sim.terrain.mask, sim.events]
     if (trace) assert.deepEqual(state, trace)
     trace = state
   }
   return {
-    solution: { ...result, cuts, tested: options.length * 5, solved: candidates.length },
+    solution: { ...result, impacts, cuts, tested: options.length * 5, solved: candidates.length },
     paths: Object.fromEntries(result.stages.map((name) => [name, paths[name]])),
   }
 }
@@ -187,6 +193,55 @@ function measure(level, policy, solution, paths) {
     failures,
   }
 }
+// Apply the production brush offset to raw finger positions. Exercise
+// sparse waypoint delivery and dense 60 Hz samples at three drag speeds.
+const speeds = ['48ms/waypoint', 900, 600, 360]
+function verifyTouch(level, speed) {
+  const sim = new GameSimulation(level)
+  const { state: s, map } = sim
+  const advance = (dt) => {
+    while (dt > 1 / 30) {
+      sim.tick(1 / 30)
+      dt -= 1 / 30
+    }
+    if (dt > 0) sim.tick(dt)
+  }
+  for (let i = 0; i < 5 && s.status === 'playing'; i++) {
+    const { route } = sim,
+      size = s.size,
+      path = map.paths[route]
+    let last = touchBrush(map, path[0])
+    assert.ok(sim.beginStroke(last))
+    for (let j = 1; j < path.length; j++) {
+      const a = path[j - 1],
+        b = path[j],
+        dx = b.x - a.x,
+        dy = b.y - a.y
+      const seconds = typeof speed === 'number' ? Math.hypot(dx, dy) / speed : 0
+      const samples = Math.max(1, Math.ceil(60 * seconds))
+      for (let k = 1; k <= samples; k++) {
+        if (seconds) advance(seconds / samples)
+        const p = touchBrush(map, { x: a.x + (dx * k) / samples, y: a.y + (dy * k) / samples })
+        if (Math.hypot(p.x - last.x, p.y - last.y) >= 0.5) {
+          sim.dig(p)
+          last = p
+        }
+        if (!seconds) advance(0.048)
+      }
+    }
+    sim.endStroke()
+    for (let n = 0; n < 135 && sim.route === route && s.size === size && s.status === 'playing'; n++)
+      advance(1 / 30)
+    advance(typeof speed === 'number' ? 0.4 : 0.37)
+  }
+  assert.deepEqual(
+    [s.status, s.stars, s.missed],
+    ['won', 3, 0],
+    'Touch replay L' + level + ' @ ' + speed,
+  )
+  return true
+}
+
 function solve(level) {
   const base = new GameSimulation(level)
   const { solution, paths } = search(level, base)
@@ -208,6 +263,7 @@ function solve(level) {
   return {
     level,
     verticalWins,
+    touchWins: speeds.filter((speed) => verifyTouch(level, speed)).length,
     chapter: m.chapter,
     type: m.hard ? 'HARD' : m.boss ? 'BOSS' : m.bonus ? 'BONUS' : 'regular',
     solution,
@@ -261,6 +317,12 @@ if (!isMainThread) {
   const report = {
     seed,
     exactWins: count,
+    touch: {
+      speeds,
+      unit: 'world units/s unless specified, adaptive lift at each sample',
+      trials: count * speeds.length,
+      perfect: levels.reduce((sum, level) => sum + level.touchWins, 0),
+    },
     replayHz: rates,
     physicsHz: 120,
     trialsPerLevel: 2 * trials,
@@ -270,7 +332,7 @@ if (!isMainThread) {
     bands,
     exceptions,
     method:
-      'Enumerate 1–5 cuts per segment and alternative teal bends on stone levels. Each cut lasts 1/30 s. Wait for a stage change plus 0.4 s. Compare exact final state, balls, terrain mask, gate and stone at 30/60/120 Hz. Simulated first attempts use identical seeded 1–5 cuts, uniform independent ±' +
+      'Enumerate 1–5 cuts per segment and alternative teal bends on stone levels. Each cut lasts 1/30 s. Wait for a stage change plus 0.4 s. Compare exact final state, balls, terrain mask, gate, stone and the complete ordered impact/event stream at 30/60/120 Hz. Simulated first attempts use identical seeded 1–5 cuts, uniform independent ±' +
       jitter +
       ' px vertex noise (±4 in the two guided levels). Greedy follows the HUD and aims directly or via one visible pickup, sometimes trying eggs first (20%) or prioritizing a visible stone (50%). Planner follows staged waypoints around hazards, through banks and devices. Incomplete means no stage/size change within 4.5s or no win within five strokes. Every failed or unfinished run must be recoverable by restoring its initial snapshot and replaying the exact solution. Rates are simulations, not human data.',
     levels,

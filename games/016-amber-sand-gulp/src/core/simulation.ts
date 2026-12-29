@@ -50,7 +50,10 @@ export class GameSimulation {
   charge: number[]
   private fraction = 0
   private lastHit = -1
+  private hazard = ''
   private nextBounce = 0
+  private lastClink = -120
+  private rolling = 0
   private brush = 0
   private previous: Point | null = null
   private lossDelay = 0
@@ -138,7 +141,7 @@ export class GameSimulation {
     return 'medium'
   }
 
-  // Snapshots are taken only at pointer-down. The solver never needs history.
+  // Pointer-down snapshots also preserve the timing of contact feedback.
   snapshot() {
     return {
       state: { ...this.state, mouth: { ...this.state.mouth } },
@@ -146,8 +149,12 @@ export class GameSimulation {
       mask: this.terrain.mask.slice(),
       stamps: this.terrain.stamps.length,
       ticks: this.ticks,
+      lastClink: this.lastClink,
+      rolling: this.rolling,
+      nextBounce: this.nextBounce,
       fraction: this.fraction,
       lastHit: this.lastHit,
+      hazard: this.hazard,
       plugged: this.plugged,
       charge: this.charge.slice(),
     }
@@ -162,9 +169,13 @@ export class GameSimulation {
     this.ticks = save.ticks
     this.fraction = save.fraction
     this.lastHit = save.lastHit
+    this.hazard = save.hazard
     this.plugged = save.plugged
     this.charge = save.charge
-    this.lossDelay = this.nextBounce = 0
+    this.lastClink = save.lastClink
+    this.rolling = save.rolling
+    this.nextBounce = save.nextBounce
+    this.lossDelay = 0
     this.events.length = 0
   }
 
@@ -177,6 +188,10 @@ export class GameSimulation {
     this.previous = p
     this.dig(p)
     return true
+  }
+  // Re-enter after leaving the board without cutting across the map.
+  resumeStroke(p: Point) {
+    if (this.previous) this.previous = p
   }
   dig(p: Point) {
     if (!this.previous || this.state.status !== 'playing' || this.lossDelay) return 0
@@ -216,6 +231,24 @@ export class GameSimulation {
 
   private emit(type: EventType, p: Point, kind?: Kind) {
     this.events.push({ type, x: p.x, y: p.y, combo: this.state.combo, kind })
+  }
+
+  // Ignore resting contacts. Sample up to one hard impact every two
+  // physics steps, independent of how many steps run per display frame.
+  private clink(ball: Ball, speed: number) {
+    const gap = this.ticks - this.lastClink
+    if (gap < 2 || speed < 54 || !count(ball)) return
+    this.lastClink = this.ticks
+    this.rolling = gap > 28 ? 1 : this.rolling + 1
+    this.events.push({
+      type: 'clink',
+      x: ball.x,
+      y: ball.y,
+      kind: ball.kind,
+      ballId: ball.id,
+      strength: Math.min(1, speed / 330),
+      combo: this.rolling,
+    })
   }
 
   private fail(reason: string) {
@@ -269,7 +302,7 @@ export class GameSimulation {
         continue
       }
       if (m.pits.some((p) => dist2(b, p) < (p.r + b.r * 0.4) ** 2)) {
-        this.spill(b, m.lava ? 'Watch the spikes' : 'Lost to the tide')
+        this.spill(b, m.lava ? 'Watch the spikes' : 'Whirlpool')
         continue
       }
       for (let i = 0; i < m.mills.length; i++) {
@@ -351,7 +384,7 @@ export class GameSimulation {
           available += m.ring && !b.doubled && s.size === 1 ? 2 : 1
       }
       if (available + s.energy < s.goal || (!lit && s.size === 1))
-        this.fail(s.size === 1 ? 'Too few pearls left' : 'Save more big amber')
+        this.fail(this.hazard || (s.size === 1 ? 'Too few pearls left' : 'Save more big amber'))
     }
   }
 
@@ -376,6 +409,7 @@ export class GameSimulation {
     b.y += ny * push
     const dot = b.vx * nx + b.vy * ny
     if (dot < 0) {
+      this.clink(b, -dot)
       const kick = dot * (dot < -165 ? 1.09 : 1)
       b.vx -= nx * kick
       b.vy -= ny * kick
@@ -428,6 +462,7 @@ export class GameSimulation {
     b.x += nx * overlap * wb
     b.y += ny * overlap * wb
     const impulse = Math.min(0, ((b.vx - a.vx) * nx + (b.vy - a.vy) * ny) * 1.11)
+    this.clink(a.awake ? a : b, -impulse)
     a.vx += nx * impulse * wa
     a.vy += ny * impulse * wa
     b.vx -= nx * impulse * wb
@@ -438,6 +473,11 @@ export class GameSimulation {
     const s = this.state
     b.gone = true
     s.missed++
+    if (
+      (reason === 'Whirlpool' || reason === 'Watch the spikes' || reason === 'Plug the pit first') &&
+      (s.size === 1 ? count(b) : b.kind === 'medium')
+    )
+      this.hazard = reason
     this.emit('spill', b, b.kind)
     if (b.kind === 'egg' || b.kind === 'stone') this.fail(b.kind === 'stone' ? 'Stone missed' : reason)
     else if (b.kind === 'medium' && reason === 'Grow the ring first') this.fail('Teal too soon')
@@ -485,6 +525,7 @@ export class GameSimulation {
     } else if (s.size < m.maxSize && (s.size === 1 ? count(b) : b.kind === 'medium')) {
       if (++s.energy >= s.goal) {
         s.size++
+        this.hazard = ''
         mouth.r = s.size === m.maxSize ? 39 : 20
         s.energy = 0
         s.goal = s.size === m.maxSize ? m.eggs : m.mediumGoal

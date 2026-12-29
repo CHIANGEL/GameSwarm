@@ -17,6 +17,7 @@ export interface Ball extends Circle {
   gone: boolean
 }
 export type EventType =
+  | 'clink'
   | 'gulp'
   | 'grow'
   | 'light'
@@ -31,6 +32,8 @@ export type EventType =
 export interface Pulse extends Point {
   type: EventType
   kind?: Kind
+  ballId?: number
+  strength?: number
   combo: number
 }
 export interface InteractiveTarget extends Point {

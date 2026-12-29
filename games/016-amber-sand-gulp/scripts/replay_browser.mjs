@@ -27,11 +27,36 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end()
   }
 })
-const browser = await chromium.launch({ args: ['--no-sandbox'] })
+const feedback = process.argv.includes('--feedback')
+const browser = await chromium.launch({
+  args: [
+    '--no-sandbox',
+    ...(feedback ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : []),
+  ],
+})
 try {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const base = 'http://127.0.0.1:' + server.address().port + '/bay/'
+  if (feedback) {
+    const { checkFeedback } = await import('./check_feedback.mjs')
+    await checkFeedback(browser, base, false)
+    await checkFeedback(browser, base, true)
+  } else await replay(base)
+} catch (e) {
+  const page = browser.contexts()[0]?.pages()[0]
+  if (page) {
+    await mkdir('test-results', { recursive: true })
+    await page.screenshot({ path: 'test-results/replay-failure.png' })
+    console.log(await page.evaluate(() => window.__GAME_DEBUG__?.getState()))
+  }
+  throw e
+} finally {
+  await browser.close()
+  server.close()
+}
+
+async function replay(base) {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -218,15 +243,4 @@ try {
   }
   console.log('HUD and rules fit', sizes.length, 'viewports with storage blocked')
   assert.deepEqual(errors, [])
-} catch (e) {
-  const page = browser.contexts()[0]?.pages()[0]
-  if (page) {
-    await mkdir('test-results', { recursive: true })
-    await page.screenshot({ path: 'test-results/replay-failure.png' })
-    console.log(await page.evaluate(() => window.__GAME_DEBUG__?.getState()))
-  }
-  throw e
-} finally {
-  await browser.close()
-  server.close()
 }

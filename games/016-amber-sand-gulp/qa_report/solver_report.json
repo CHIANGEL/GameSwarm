@@ -1,6 +1,17 @@
 {
   "seed": 160029,
   "exactWins": 50,
+  "touch": {
+    "speeds": [
+      "48ms/waypoint",
+      900,
+      600,
+      360
+    ],
+    "unit": "world units/s unless specified, adaptive lift at each sample",
+    "trials": 200,
+    "perfect": 200
+  },
   "replayHz": [
     30,
     60,
@@ -42,11 +53,12 @@
     }
   ],
   "exceptions": [],
-  "method": "Enumerate 1–5 cuts per segment and alternative teal bends on stone levels. Each cut lasts 1/30 s. Wait for a stage change plus 0.4 s. Compare exact final state, balls, terrain mask, gate and stone at 30/60/120 Hz. Simulated first attempts use identical seeded 1–5 cuts, uniform independent ±16 px vertex noise (±4 in the two guided levels). Greedy follows the HUD and aims directly or via one visible pickup, sometimes trying eggs first (20%) or prioritizing a visible stone (50%). Planner follows staged waypoints around hazards, through banks and devices. Incomplete means no stage/size change within 4.5s or no win within five strokes. Every failed or unfinished run must be recoverable by restoring its initial snapshot and replaying the exact solution. Rates are simulations, not human data.",
+  "method": "Enumerate 1–5 cuts per segment and alternative teal bends on stone levels. Each cut lasts 1/30 s. Wait for a stage change plus 0.4 s. Compare exact final state, balls, terrain mask, gate, stone and the complete ordered impact/event stream at 30/60/120 Hz. Simulated first attempts use identical seeded 1–5 cuts, uniform independent ±16 px vertex noise (±4 in the two guided levels). Greedy follows the HUD and aims directly or via one visible pickup, sometimes trying eggs first (20%) or prioritizing a visible stone (50%). Planner follows staged waypoints around hazards, through banks and devices. Incomplete means no stage/size change within 4.5s or no win within five strokes. Every failed or unfinished run must be recoverable by restoring its initial snapshot and replaying the exact solution. Rates are simulations, not human data.",
   "levels": [
     {
       "level": 1,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "regular",
       "solution": {
@@ -61,6 +73,7 @@
         "missed": 0,
         "timeSec": 4,
         "score": 600,
+        "impacts": 79,
         "cuts": 4,
         "tested": 5,
         "solved": 5
@@ -167,6 +180,7 @@
     {
       "level": 2,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "regular",
       "solution": {
@@ -181,6 +195,7 @@
         "missed": 0,
         "timeSec": 4.0667,
         "score": 600,
+        "impacts": 85,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -287,6 +302,7 @@
     {
       "level": 3,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "regular",
       "solution": {
@@ -301,6 +317,7 @@
         "missed": 0,
         "timeSec": 3.9667,
         "score": 600,
+        "impacts": 70,
         "cuts": 5,
         "tested": 5,
         "solved": 5
@@ -393,7 +410,8 @@
         "deadlocks": 0,
         "failures": {
           "Grow the ring first": 45,
-          "Too few pearls left": 83,
+          "Whirlpool": 70,
+          "Too few pearls left": 13,
           "unfinished egg": 42
         }
       },
@@ -413,6 +431,7 @@
     {
       "level": 4,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "HARD",
       "solution": {
@@ -427,6 +446,7 @@
         "missed": 0,
         "timeSec": 4.8583,
         "score": 700,
+        "impacts": 97,
         "cuts": 4,
         "tested": 5,
         "solved": 5
@@ -522,7 +542,7 @@
           "unfinished amber": 4,
           "Too few pearls left": 97,
           "unfinished egg": 38,
-          "Lost to the tide": 5
+          "Whirlpool": 5
         }
       },
       "smart": {
@@ -541,6 +561,7 @@
     {
       "level": 5,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "BONUS",
       "solution": {
@@ -555,6 +576,7 @@
         "missed": 0,
         "timeSec": 3.6333,
         "score": 1200,
+        "impacts": 64,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -666,6 +688,7 @@
     {
       "level": 6,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "regular",
       "solution": {
@@ -681,6 +704,7 @@
         "missed": 0,
         "timeSec": 4.7417,
         "score": 660,
+        "impacts": 77,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -818,6 +842,7 @@
     {
       "level": 7,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "regular",
       "solution": {
@@ -833,6 +858,7 @@
         "missed": 0,
         "timeSec": 5.2333,
         "score": 780,
+        "impacts": 62,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -967,6 +993,7 @@
     {
       "level": 8,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "regular",
       "solution": {
@@ -982,6 +1009,7 @@
         "missed": 0,
         "timeSec": 6.3333,
         "score": 750,
+        "impacts": 82,
         "cuts": 4,
         "tested": 5,
         "solved": 5
@@ -1119,6 +1147,7 @@
     {
       "level": 9,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "HARD",
       "solution": {
@@ -1135,6 +1164,7 @@
         "missed": 0,
         "timeSec": 6.9,
         "score": 940,
+        "impacts": 73,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -1296,6 +1326,7 @@
     {
       "level": 10,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 1,
       "type": "BOSS",
       "solution": {
@@ -1312,6 +1343,7 @@
         "missed": 0,
         "timeSec": 6.5,
         "score": 1880,
+        "impacts": 65,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -1473,6 +1505,7 @@
     {
       "level": 11,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "regular",
       "solution": {
@@ -1488,6 +1521,7 @@
         "missed": 0,
         "timeSec": 5.3167,
         "score": 780,
+        "impacts": 72,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -1622,6 +1656,7 @@
     {
       "level": 12,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "regular",
       "solution": {
@@ -1637,6 +1672,7 @@
         "missed": 0,
         "timeSec": 6.2083,
         "score": 780,
+        "impacts": 80,
         "cuts": 2,
         "tested": 5,
         "solved": 5
@@ -1750,9 +1786,8 @@
         "recovered": 202,
         "deadlocks": 0,
         "failures": {
-          "Lost to the tide": 53,
+          "Whirlpool": 111,
           "Gold mill missed": 38,
-          "Save more big amber": 58,
           "unfinished egg": 50,
           "Too few pearls left": 3
         }
@@ -1773,6 +1808,7 @@
     {
       "level": 13,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "regular",
       "solution": {
@@ -1789,6 +1825,7 @@
         "missed": 0,
         "timeSec": 7.1,
         "score": 840,
+        "impacts": 101,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -1949,6 +1986,7 @@
     {
       "level": 14,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "HARD",
       "solution": {
@@ -1965,6 +2003,7 @@
         "missed": 0,
         "timeSec": 7.175,
         "score": 940,
+        "impacts": 85,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -2125,6 +2164,7 @@
     {
       "level": 15,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "BONUS",
       "solution": {
@@ -2140,6 +2180,7 @@
         "missed": 0,
         "timeSec": 5.0417,
         "score": 1560,
+        "impacts": 63,
         "cuts": 2,
         "tested": 5,
         "solved": 5
@@ -2274,6 +2315,7 @@
     {
       "level": 16,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "regular",
       "solution": {
@@ -2289,6 +2331,7 @@
         "missed": 0,
         "timeSec": 5.5333,
         "score": 780,
+        "impacts": 70,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -2424,6 +2467,7 @@
     {
       "level": 17,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "regular",
       "solution": {
@@ -2439,6 +2483,7 @@
         "missed": 0,
         "timeSec": 5.925,
         "score": 750,
+        "impacts": 75,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -2577,6 +2622,7 @@
     {
       "level": 18,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "regular",
       "solution": {
@@ -2593,6 +2639,7 @@
         "missed": 0,
         "timeSec": 6.075,
         "score": 840,
+        "impacts": 77,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -2754,6 +2801,7 @@
     {
       "level": 19,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "HARD",
       "solution": {
@@ -2769,6 +2817,7 @@
         "missed": 0,
         "timeSec": 6.325,
         "score": 880,
+        "impacts": 78,
         "cuts": 5,
         "tested": 5,
         "solved": 5
@@ -2885,7 +2934,7 @@
           "Gold mill missed": 93,
           "unfinished egg": 55,
           "Teal mill missed": 51,
-          "Too few pearls left": 18,
+          "Whirlpool": 18,
           "Teal too soon": 18
         }
       },
@@ -2906,6 +2955,7 @@
     {
       "level": 20,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 2,
       "type": "BOSS",
       "solution": {
@@ -2922,6 +2972,7 @@
         "missed": 0,
         "timeSec": 7.1583,
         "score": 1880,
+        "impacts": 100,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -3064,7 +3115,7 @@
           "Gold mill missed": 159,
           "Teal too soon": 50,
           "unfinished egg": 18,
-          "Too few pearls left": 7
+          "Whirlpool": 7
         }
       },
       "smart": {
@@ -3083,6 +3134,7 @@
     {
       "level": 21,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "regular",
       "solution": {
@@ -3098,6 +3150,7 @@
         "missed": 0,
         "timeSec": 5.3833,
         "score": 1080,
+        "impacts": 80,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -3233,6 +3286,7 @@
     {
       "level": 22,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "regular",
       "solution": {
@@ -3248,6 +3302,7 @@
         "missed": 0,
         "timeSec": 5.6583,
         "score": 1030,
+        "impacts": 79,
         "cuts": 5,
         "tested": 5,
         "solved": 5
@@ -3383,6 +3438,7 @@
     {
       "level": 23,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "regular",
       "solution": {
@@ -3399,6 +3455,7 @@
         "missed": 0,
         "timeSec": 7.025,
         "score": 970,
+        "impacts": 75,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -3559,6 +3616,7 @@
     {
       "level": 24,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "HARD",
       "solution": {
@@ -3574,6 +3632,7 @@
         "missed": 0,
         "timeSec": 6.7583,
         "score": 1180,
+        "impacts": 104,
         "cuts": 5,
         "tested": 5,
         "solved": 5
@@ -3687,12 +3746,11 @@
         "recovered": 234,
         "deadlocks": 0,
         "failures": {
-          "Too few pearls left": 110,
+          "Too few pearls left": 106,
           "unfinished egg": 37,
-          "Save more big amber": 44,
+          "Whirlpool": 62,
           "Teal mill missed": 12,
           "unfinished amber": 14,
-          "Lost to the tide": 14,
           "unfinished medium": 3
         }
       },
@@ -3705,10 +3763,10 @@
         "recovered": 67,
         "deadlocks": 0,
         "failures": {
-          "Too few pearls left": 37,
+          "Too few pearls left": 36,
           "unfinished egg": 26,
           "Teal mill missed": 2,
-          "Lost to the tide": 1,
+          "Whirlpool": 2,
           "unfinished medium": 1
         }
       }
@@ -3716,6 +3774,7 @@
     {
       "level": 25,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "BONUS",
       "solution": {
@@ -3731,6 +3790,7 @@
         "missed": 0,
         "timeSec": 5.05,
         "score": 2040,
+        "impacts": 74,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -3867,6 +3927,7 @@
     {
       "level": 26,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "regular",
       "solution": {
@@ -3883,6 +3944,7 @@
         "missed": 0,
         "timeSec": 7.0333,
         "score": 970,
+        "impacts": 101,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -4045,6 +4107,7 @@
     {
       "level": 27,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "regular",
       "solution": {
@@ -4060,6 +4123,7 @@
         "missed": 0,
         "timeSec": 6.0083,
         "score": 1080,
+        "impacts": 90,
         "cuts": 3,
         "tested": 5,
         "solved": 5
@@ -4199,6 +4263,7 @@
     {
       "level": 28,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "regular",
       "solution": {
@@ -4214,6 +4279,7 @@
         "missed": 0,
         "timeSec": 5.85,
         "score": 1080,
+        "impacts": 89,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -4330,7 +4396,8 @@
           "Gold mill missed": 35,
           "Teal too soon": 38,
           "unfinished egg": 49,
-          "Too few pearls left": 56
+          "Too few pearls left": 44,
+          "Whirlpool": 12
         }
       },
       "smart": {
@@ -4350,6 +4417,7 @@
     {
       "level": 29,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "HARD",
       "solution": {
@@ -4366,6 +4434,7 @@
         "missed": 0,
         "timeSec": 7.5,
         "score": 1120,
+        "impacts": 91,
         "cuts": 4,
         "tested": 5,
         "solved": 5
@@ -4521,7 +4590,7 @@
         "deadlocks": 0,
         "failures": {
           "unfinished egg": 49,
-          "Too few pearls left": 3,
+          "Whirlpool": 3,
           "Teal mill missed": 1
         }
       }
@@ -4529,6 +4598,7 @@
     {
       "level": 30,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 3,
       "type": "BOSS",
       "solution": {
@@ -4545,6 +4615,7 @@
         "missed": 0,
         "timeSec": 6.9667,
         "score": 2140,
+        "impacts": 97,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -4706,6 +4777,7 @@
     {
       "level": 31,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "regular",
       "solution": {
@@ -4722,6 +4794,7 @@
         "missed": 0,
         "timeSec": 6.2917,
         "score": 880,
+        "impacts": 50,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -4868,6 +4941,7 @@
     {
       "level": 32,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "regular",
       "solution": {
@@ -4884,6 +4958,7 @@
         "missed": 0,
         "timeSec": 7.275,
         "score": 880,
+        "impacts": 82,
         "cuts": 1,
         "tested": 20,
         "solved": 15
@@ -5011,7 +5086,7 @@
           "Too few pearls left": 18,
           "unfinished medium": 12,
           "unfinished egg": 73,
-          "Save more big amber": 2,
+          "Plug the pit first": 2,
           "Teal too soon": 10,
           "Stone missed": 16,
           "unfinished amber": 3
@@ -5035,6 +5110,7 @@
     {
       "level": 33,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "regular",
       "solution": {
@@ -5051,6 +5127,7 @@
         "missed": 0,
         "timeSec": 6.6833,
         "score": 1180,
+        "impacts": 93,
         "cuts": 5,
         "tested": 20,
         "solved": 20
@@ -5198,6 +5275,7 @@
     {
       "level": 34,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "HARD",
       "solution": {
@@ -5215,6 +5293,7 @@
         "missed": 0,
         "timeSec": 8.525,
         "score": 910,
+        "impacts": 97,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -5367,7 +5446,7 @@
           "Gold mill missed": 69,
           "unfinished amber": 103,
           "Teal too soon": 24,
-          "Too few pearls left": 1,
+          "Plug the pit first": 1,
           "unfinished egg": 28,
           "unfinished medium": 1
         }
@@ -5390,6 +5469,7 @@
     {
       "level": 35,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "BONUS",
       "solution": {
@@ -5406,6 +5486,7 @@
         "missed": 0,
         "timeSec": 6.5083,
         "score": 1840,
+        "impacts": 68,
         "cuts": 2,
         "tested": 20,
         "solved": 20
@@ -5553,6 +5634,7 @@
     {
       "level": 36,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "regular",
       "solution": {
@@ -5569,6 +5651,7 @@
         "missed": 0,
         "timeSec": 6.7083,
         "score": 1180,
+        "impacts": 83,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -5716,6 +5799,7 @@
     {
       "level": 37,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "regular",
       "solution": {
@@ -5733,6 +5817,7 @@
         "missed": 0,
         "timeSec": 7.6667,
         "score": 940,
+        "impacts": 77,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -5904,6 +5989,7 @@
     {
       "level": 38,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "regular",
       "solution": {
@@ -5920,6 +6006,7 @@
         "missed": 0,
         "timeSec": 7.0667,
         "score": 1180,
+        "impacts": 101,
         "cuts": 1,
         "tested": 20,
         "solved": 15
@@ -6043,14 +6130,14 @@
         "recovered": 242,
         "deadlocks": 0,
         "failures": {
-          "Save more big amber": 75,
+          "Watch the spikes": 79,
           "Gold mill missed": 16,
           "unfinished egg": 28,
           "Too few pearls left": 76,
           "unfinished medium": 9,
           "Stone missed": 1,
           "unfinished amber": 29,
-          "Watch the spikes": 8
+          "Plug the pit first": 4
         }
       },
       "smart": {
@@ -6065,7 +6152,7 @@
           "unfinished egg": 28,
           "Too few pearls left": 2,
           "unfinished medium": 11,
-          "Save more big amber": 3,
+          "Watch the spikes": 3,
           "unfinished amber": 2
         }
       }
@@ -6073,6 +6160,7 @@
     {
       "level": 39,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "HARD",
       "solution": {
@@ -6090,6 +6178,7 @@
         "missed": 0,
         "timeSec": 8.025,
         "score": 1110,
+        "impacts": 98,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -6265,6 +6354,7 @@
     {
       "level": 40,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 4,
       "type": "BOSS",
       "solution": {
@@ -6282,6 +6372,7 @@
         "missed": 0,
         "timeSec": 7.975,
         "score": 2240,
+        "impacts": 99,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -6454,6 +6545,7 @@
     {
       "level": 41,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "regular",
       "solution": {
@@ -6469,6 +6561,7 @@
         "missed": 0,
         "timeSec": 6.6583,
         "score": 880,
+        "impacts": 89,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -6608,6 +6701,7 @@
     {
       "level": 42,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "regular",
       "solution": {
@@ -6624,6 +6718,7 @@
         "missed": 0,
         "timeSec": 6.1667,
         "score": 940,
+        "impacts": 84,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -6785,6 +6880,7 @@
     {
       "level": 43,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "regular",
       "solution": {
@@ -6801,6 +6897,7 @@
         "missed": 0,
         "timeSec": 7.025,
         "score": 1180,
+        "impacts": 98,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -6948,6 +7045,7 @@
     {
       "level": 44,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "HARD",
       "solution": {
@@ -6964,6 +7062,7 @@
         "missed": 0,
         "timeSec": 7.375,
         "score": 1120,
+        "impacts": 94,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -7104,9 +7203,10 @@
         "deadlocks": 0,
         "failures": {
           "Teal too soon": 52,
-          "Too few pearls left": 62,
+          "Too few pearls left": 55,
           "unfinished egg": 23,
           "Gold mill missed": 93,
+          "Watch the spikes": 7,
           "Aim ahead of the ring": 1
         }
       },
@@ -7121,14 +7221,15 @@
         "failures": {
           "unfinished egg": 66,
           "Teal mill missed": 4,
-          "Too few pearls left": 7,
-          "Watch the spikes": 1
+          "Watch the spikes": 5,
+          "Too few pearls left": 3
         }
       }
     },
     {
       "level": 45,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "BONUS",
       "solution": {
@@ -7144,6 +7245,7 @@
         "missed": 0,
         "timeSec": 5.2167,
         "score": 2000,
+        "impacts": 78,
         "cuts": 1,
         "tested": 5,
         "solved": 5
@@ -7281,6 +7383,7 @@
     {
       "level": 46,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "regular",
       "solution": {
@@ -7297,6 +7400,7 @@
         "missed": 0,
         "timeSec": 6.95,
         "score": 1180,
+        "impacts": 100,
         "cuts": 2,
         "tested": 20,
         "solved": 15
@@ -7426,7 +7530,7 @@
           "Teal too soon": 9,
           "unfinished amber": 18,
           "unfinished medium": 5,
-          "Save more big amber": 1
+          "Plug the pit first": 1
         }
       },
       "smart": {
@@ -7448,6 +7552,7 @@
     {
       "level": 47,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "regular",
       "solution": {
@@ -7465,6 +7570,7 @@
         "missed": 0,
         "timeSec": 8.3333,
         "score": 940,
+        "impacts": 92,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -7639,6 +7745,7 @@
     {
       "level": 48,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "regular",
       "solution": {
@@ -7655,6 +7762,7 @@
         "missed": 0,
         "timeSec": 7.025,
         "score": 1180,
+        "impacts": 100,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -7780,11 +7888,12 @@
         "failures": {
           "Gold mill missed": 49,
           "Teal too soon": 10,
-          "Too few pearls left": 81,
+          "Watch the spikes": 12,
           "unfinished egg": 58,
           "Stone missed": 8,
+          "Too few pearls left": 69,
           "unfinished medium": 9,
-          "Save more big amber": 2
+          "Plug the pit first": 2
         }
       },
       "smart": {
@@ -7804,6 +7913,7 @@
     {
       "level": 49,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "HARD",
       "solution": {
@@ -7821,6 +7931,7 @@
         "missed": 0,
         "timeSec": 8.5333,
         "score": 1120,
+        "impacts": 100,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -7997,6 +8108,7 @@
     {
       "level": 50,
       "verticalWins": 0,
+      "touchWins": 4,
       "chapter": 5,
       "type": "BOSS",
       "solution": {
@@ -8014,6 +8126,7 @@
         "missed": 0,
         "timeSec": 7.925,
         "score": 2240,
+        "impacts": 108,
         "cuts": 1,
         "tested": 20,
         "solved": 20
@@ -8181,7 +8294,7 @@
         "recovered": 49,
         "deadlocks": 0,
         "failures": {
-          "Too few pearls left": 1,
+          "Watch the spikes": 1,
           "unfinished egg": 36,
           "unfinished amber": 10,
           "unfinished medium": 2

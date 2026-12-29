@@ -1,3 +1,5 @@
+import { layer } from './art'
+
 // The drawing grid is a 3x detail view of the reference, starting at (84, 945).
 // Keep the intake fixed even when the neck stretches or the jaw opens wider.
 const intakeX = (356 - 84) * 3
@@ -576,6 +578,39 @@ function createParts(ctx: Context) {
   }
 }
 
+// Bake each rigid piece at 2.835 pixels per world unit. Keep the
+// skeleton, eyelids, tongue, wings and swallow transforms live.
+function prepare(ctx: Context) {
+  const scratch = layer(500, 550)
+  const source = createParts(scratch)
+  const result = createParts(ctx)
+  function bake(paint: Paint, x: number, y: number, w: number, h: number) {
+    scratch.save()
+    scratch.clearRect(0, 0, 500, 550)
+    scratch.scale(0.5, 0.5)
+    paint()
+    scratch.restore()
+    const part = layer(w / 2, h / 2)
+    part.drawImage(scratch.canvas, -x / 2, -y / 2)
+    return () => ctx.drawImage(part.canvas, x, y, w, h)
+  }
+  result.shadow = bake(source.shadow, 160, 740, 820, 320)
+  result.tail = bake(source.tail, 100, 656, 370, 324)
+  result.backLeg = bake(source.backLeg, 572, 700, 316, 300)
+  result.body = bake(source.body, 234, 492, 540, 530)
+  result.wing = bake(source.wing, 18, 440, 540, 410)
+  result.hand = bake(source.hand, 384, 612, 306, 276)
+  result.leg = bake(source.leg, 266, 748, 416, 344)
+  result.mouth = bake(source.mouth, 380, 80, 590, 700)
+  result.tongue = bake(source.tongue, 450, 390, 460, 360)
+  result.lowerJaw = bake(source.lowerJaw, 350, 340, 610, 452)
+  result.head = bake(source.head, 106, 12, 840, 680)
+  const awake = bake(() => source.eyes(1), 320, 70, 400, 360)
+  const blinking = result.eyes
+  result.eyes = (open) => (open === 1 ? awake() : blinking(open))
+  return result
+}
+
 const partsByContext = new WeakMap<Context, ReturnType<typeof createParts>>()
 
 export function drawPtero(
@@ -588,7 +623,7 @@ export function drawPtero(
 ): void {
   let p = partsByContext.get(ctx)
   if (!p) {
-    p = createParts(ctx)
+    p = prepare(ctx)
     partsByContext.set(ctx, p)
   }
   const swallow = Math.max(0, Math.min(1, gulp))
