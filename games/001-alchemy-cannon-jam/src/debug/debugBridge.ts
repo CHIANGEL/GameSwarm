@@ -19,6 +19,7 @@ export interface GameTelemetry {
   totalActions: number;
   firstRewardSec: number | null;
   webglActive: boolean;
+  shakePx: number;
   audioUnlocked: boolean;
   hapticsEnabled: boolean;
   muted: boolean;
@@ -42,6 +43,7 @@ interface Diagnostics {
 
 export interface GameDebugBridge extends Diagnostics {
   version: '1.0';
+  getTutorialState: () => ReturnType<Diagnostics['getTutorialState']> & ReturnType<CanvasRenderer['getTutorialVisuals']>;
   isRulesOpen: () => boolean;
   getLayoutMetrics: CanvasRenderer['getLayoutMetrics'];
   getSlideAnimTelemetry: CanvasRenderer['getSlideAnimTelemetry'];
@@ -105,6 +107,15 @@ export function attachDebugBridge(sim: GameSimulation, renderer: CanvasRenderer,
   window.__GAME_DEBUG__ = {
     ...diagnostics,
     version: '1.0',
+    getTutorialState: () => {
+      const { left, top } = canvas.getBoundingClientRect();
+      const { targetRect, handX, handY, ...pulse } = renderer.getTutorialVisuals();
+      return {
+        ...diagnostics.getTutorialState(), ...pulse,
+        handX: handX === null ? null : handX + left, handY: handY === null ? null : handY + top,
+        targetRect: targetRect && { ...targetRect, x: targetRect.x + left, y: targetRect.y + top },
+      };
+    },
     isRulesOpen: () => renderer.rulesOpen,
     getLayoutMetrics: () => renderer.getLayoutMetrics(),
     getSlideAnimTelemetry: () => renderer.getSlideAnimTelemetry(),

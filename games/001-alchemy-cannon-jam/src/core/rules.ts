@@ -2,6 +2,8 @@ import { drainChoices, findSlidePath, nextSpawn } from './board';
 import { OPEN_FACES, viewAt, VoxelGrid } from './voxelGrid';
 import type { AlchemyColor, BoardGate, CannonSlot, CellOffset, CoreState, GateSide, GolemVoxel, LevelDef, MoveRequest, QueuedBlock, SimEvent } from './types';
 
+export { SHOTS_PER_CELL } from './types';
+
 const CHARGE = 0.32;
 const SUCTION = 0.085;
 const EXIT_VECTORS: Record<GateSide, CellOffset> = {
@@ -125,7 +127,8 @@ export class Engine {
   static start(def: LevelDef, maxLevels: number, events?: SimEvent[]) {
     const { level, name, rows, cols, maxSlots, blocks, spawnQueue, gates, golemVoxels, tools } = def;
     return new Engine({
-      sculptureTheme: def.sculptureTheme, bounds3d: { ...def.bounds3d }, fireInterval: def.fireInterval,
+      sculptureTheme: def.sculptureTheme, bounds3d: { ...def.bounds3d },
+      shotsPerCell: def.shotsPerCell, fireInterval: def.fireInterval,
       turntableAngle: 0, autoRotate: true, autoRotateSpeed: Math.PI / 9, autoRotateResumeIn: 0,
       frontFacingColorCounts: emptyCounts(), needsRotate: false,
       chapter: def.chapter, chapterName: def.chapterName, levelTag: def.levelTag, failTip: null,
@@ -188,12 +191,13 @@ export class Engine {
   private refreshFacing() {
     const s = this.state, voxels = s.golemVoxels, view = viewAt(s.turntableAngle);
     const counts = s.frontFacingColorCounts;
-    counts.red = counts.green = counts.blue = counts.amber = counts.purple = counts.cocoa = 0;
-    for (let i = 0; i < voxels.length; i++) {
-      const mask = this.masks[i];
-      const visible = mask && !this.occluded.has(i) && this.grid.isFrontFacing(voxels[i], mask, view, voxels);
-      this.facing[i] = visible ? 1 : 0;
-      if (visible) counts[voxels[i].color]++;
+    for (const color of COLORS) {
+      let visible = 0;
+      for (const i of this.exposedIndices[color]) {
+        this.facing[i] = this.grid.isFrontFacing(voxels[i], this.masks[i], view, voxels) ? 1 : 0;
+        visible += this.facing[i];
+      }
+      counts[color] = visible;
     }
     s.needsRotate = false;
     for (const c of s.cannons) {
@@ -345,8 +349,11 @@ export class Engine {
     s.score += damagePopup;
     if (this.events) {
       const { id: voxelId, gx, gy, gz } = voxel;
+      // A frame may carry several shots. Report their simulation times
+      // independently of frame batching and floating-point summation noise.
+      const elapsedSec = Math.round(s.elapsedSec * 1e9) / 1e9;
       this.events.push(
-        { type: 'cannon_fire', slotIndex, color, voxelId, gx, gy, gz, combo: s.combo },
+        { type: 'cannon_fire', slotIndex, color, voxelId, gx, gy, gz, combo: s.combo, elapsedSec },
         { type: 'voxel_shatter', voxelId, color, gx, gy, gz, damagePopup },
       );
     }
@@ -398,12 +405,23 @@ export class Engine {
       }
       // A shot in a later slot may wake an earlier slot at this same instant.
       let fired = false;
+      let lead: CannonSlot | undefined;
       for (const cannon of s.cannons) {
-        if (!cannon || cannon.state === 'charging') continue;
-        if (targets[cannon.color] && cannon.fireCooldown <= EPSILON) {
-          this.shoot(cannon, instant);
-          fired = true;
+        if (!cannon || cannon.state === 'charging' || !targets[cannon.color] || cannon.fireCooldown > EPSILON) continue;
+        if (!instant && !cannon.lastTargetVoxelId) {
+          // Align the first visible shot to the ongoing volley. This also
+          // staggers cannons that finished charging behind the same wall.
+          lead ??= s.cannons.find(c => c?.lastTargetVoxelId && targets[c.color]) ?? cannon;
+          const offset = (cannon.slotIndex - lead.slotIndex) * s.fireInterval * 0.25;
+          const phase = (lead.fireCooldown + offset + s.fireInterval) % s.fireInterval;
+          if (phase > EPSILON && phase < s.fireInterval - EPSILON) {
+            cannon.fireCooldown = phase;
+            continue;
+          }
         }
+        this.shoot(cannon, instant);
+        lead ??= cannon;
+        fired = true;
       }
       if (!s.remainingVoxels) {
         this.win();
@@ -445,7 +463,16 @@ export class Engine {
           dt = Math.min(dt, s.autoRotateResumeIn);
           s.autoRotateResumeIn -= dt;
         } else if (s.autoRotate) {
-          if (s.needsRotate) dt = Math.min(dt, 1 / 120);
+          if (s.needsRotate) {
+            // Sample newly visible targets on the simulation clock. Retain
+            // the time until the check across partial frames or other shots.
+            const sample = Math.floor((s.elapsedSec + EPSILON) * 120) + 1;
+            for (const c of s.cannons) {
+              if (c?.state !== 'waiting' || !s.exposedColorCounts[c.color]) continue;
+              if (c.fireCooldown <= EPSILON) c.fireCooldown = sample / 120 - s.elapsedSec;
+              dt = Math.min(dt, c.fireCooldown);
+            }
+          }
           this.setTurntableAngle(s.turntableAngle + s.autoRotateSpeed * dt);
         }
         s.elapsedSec += dt;

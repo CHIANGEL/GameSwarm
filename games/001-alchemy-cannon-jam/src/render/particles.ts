@@ -1,9 +1,9 @@
 import { drawAlchemyLabel } from './primitives';
 import { ALCHEMY_PALETTE, CAFE, MAX_VOXELS, THEME_COLORS, type AlchemyPalette, type ThemeColorKey } from './theme';
 
-export const MAX_PARTICLES = 400;
-export const MAX_BEAMS = 24;
-export const MAX_POPUPS = 32;
+export const MAX_PARTICLES = 500;
+export const MAX_BEAMS = 36;
+export const MAX_POPUPS = 40;
 
 const TAU = Math.PI * 2;
 const BEAM_SECONDS = 0.19;
@@ -15,7 +15,7 @@ const ICE: AlchemyPalette = {
 };
 
 type Ctx = CanvasRenderingContext2D;
-type Kind = 'juice' | 'foam' | 'cube' | 'splash' | 'spark' | 'ice' | 'star' | 'confetti' | 'puff';
+type Kind = 'juice' | 'foam' | 'cube' | 'splash' | 'spark' | 'ice' | 'star' | 'confetti' | 'puff' | 'flash';
 
 class Effect {
   age = 0;
@@ -159,6 +159,23 @@ export class VfxPool {
     }
   }
 
+  emitImpactFlash(x: number, y: number, color: ThemeColorKey): void {
+    const fruit = ALCHEMY_PALETTE[color];
+    const flash = this.spawn('flash', x, y, fruit, 0.105);
+    flash.size = 19;
+    for (let i = 0; i < 5; i++) {
+      const angle = flash.angle + i * TAU / 5;
+      const speed = 150 + Math.random() * 110;
+      const p = this.spawn('spark', x, y, i % 2 ? fruit : ALCHEMY_PALETTE.amber, 0.14 + Math.random() * 0.06);
+      p.vx = Math.cos(angle) * speed;
+      p.vy = Math.sin(angle) * speed;
+      p.drag = 4;
+      p.gravity = 70;
+      p.size = 3 + Math.random() * 2;
+      p.spin = 14;
+    }
+  }
+
   emitVoxelShatter(x: number, y: number, colorKey: ThemeColorKey, count = 14): void {
     this.burst(x, y, ALCHEMY_PALETTE[colorKey], count, 'cube');
   }
@@ -215,6 +232,7 @@ export class VfxPool {
     beam.start(fromX, fromY, ALCHEMY_PALETTE[colorKey], BEAM_SECONDS);
     beam.toX = toX;
     beam.toY = toY;
+    this.emitImpactFlash(toX, toY, colorKey);
   }
 
   emitPopup(x: number, y: number, text: string, colorKey: ThemeColorKey) {
@@ -242,7 +260,7 @@ export class VfxPool {
         const curve = 4 * u * (1 - u);
         p.x = p.originX + p.vx * u + p.bendX * curve;
         p.y = p.originY + p.vy * u + p.bendY * curve;
-      } else if (p.kind !== 'puff') {
+      } else if (p.kind !== 'puff' && p.kind !== 'flash') {
         // Closed form of dv/dt = gravity - drag * v, independent of frame partition.
         const travel = (1 - Math.exp(-p.drag * p.age)) / p.drag;
         p.x = p.originX + p.vx * travel;
@@ -393,11 +411,6 @@ function drawBeam(ctx: Ctx, b: Beam, alpha: number): void {
     const angle = i * TAU / 5 + 0.38;
     splash(ctx, Math.cos(angle) * reach, Math.sin(angle) * reach, angle, width * (3.4 + i % 2), color);
   }
-  ctx.rotate(0.17 + t * 0.62);
-  const radius = 14 + Math.sin(t * Math.PI) * 13;
-  star(ctx, radius * 1.15, color.main);
-  star(ctx, radius, '#FFDE72');
-  star(ctx, radius * 0.78, '#FFFFFF');
   ctx.restore();
 }
 
@@ -438,6 +451,19 @@ function drawParticle(ctx: Ctx, p: Particle, alpha: number): void {
   const color = p.color;
   const r = p.size;
   ctx.globalAlpha = alpha * Math.min(1, (1 - t) * 3.2);
+  if (p.kind === 'flash') {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle + t * 0.45);
+    ctx.globalAlpha = alpha * (1 - t * t);
+    dot(ctx, 0, 0, r * (0.42 + t * 0.68), color.glow);
+    star(ctx, r * (1.25 - 0.7 * t), '#FFE066');
+    ctx.rotate(Math.PI / 4);
+    star(ctx, r * (1 - 0.55 * t), '#FFFFFF');
+    dot(ctx, 0, 0, r * 0.4 * (1 - t), '#FFFCE5');
+    ctx.restore();
+    return;
+  }
   if (p.kind === 'puff') {
     const radius = r * (1 - 0.66 * (1 - t) ** 2);
     ctx.globalAlpha = alpha * (1 - t);

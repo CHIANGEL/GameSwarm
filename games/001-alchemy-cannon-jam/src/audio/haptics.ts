@@ -1,5 +1,6 @@
 export type HapticEventName =
-  | 'tap' | 'slide' | 'spawn' | 'warn' | 'charge' | 'merge' | 'hit' | 'combo' | 'ice_melt' | 'unlock' | 'win' | 'fail';
+  | 'tap' | 'slide' | 'spawn' | 'warn' | 'charge' | 'merge' | 'super_merge'
+  | 'hit' | 'combo' | 'ice_melt' | 'unlock' | 'win' | 'boss_win' | 'fail';
 
 export interface HapticsLogEntry {
   timeMs: number;
@@ -19,16 +20,18 @@ const PATTERNS: Record<HapticEventName, number[]> = {
   warn: [14, 35, 14],
   charge: [12, 22, 14],
   merge: [12, 18, 16],
+  super_merge: [16, 20, 24, 18, 28],
   hit: [16],
   combo: [18, 20, 26],
   ice_melt: [14, 18, 12],
   unlock: [16, 20, 24],
   win: [25, 45, 55],
+  boss_win: [28, 36, 40, 36, 65],
   fail: [40, 30, 40],
 };
 const PRIORITY: Record<HapticEventName, number> = {
   tap: 0, slide: 0, spawn: 0, warn: 0, hit: 1, combo: 1,
-  charge: 2, merge: 2, ice_melt: 2, unlock: 3, win: 4, fail: 4,
+  charge: 2, merge: 2, ice_melt: 2, unlock: 3, super_merge: 3, win: 4, boss_win: 4, fail: 4,
 };
 const MIN_INTERVAL_MS = 70;
 const HIT_INTERVAL_MS = 95;
@@ -59,12 +62,13 @@ export class HapticsEngine {
       if (PRIORITY[events[i]] > PRIORITY[events[winner]]) winner = i;
     }
     const timeMs = performance.now();
+    const suspended = this.autoSuspended || (typeof document !== 'undefined' && (document.hidden || !document.hasFocus()));
     events.forEach((rawEvent, i) => {
       let event = rawEvent;
       const impact = event === 'hit' || event === 'combo';
-      const terminal = event === 'win' || event === 'fail';
+      const terminal = event === 'win' || event === 'boss_win' || event === 'fail';
       let reason: HapticsLogEntry['reason'];
-      if (this.autoSuspended) reason = 'suspended';
+      if (suspended) reason = 'suspended';
       else if (!this.enabled) reason = 'disabled';
       else if (i !== winner) reason = 'batch';
       else if (!terminal && timeMs < this.nextPulseMs) reason = 'cooldown';
@@ -73,7 +77,7 @@ export class HapticsEngine {
       // All impacts define the volley, but only delivered pulses advance its beat.
       // A light high-combo pulse is still part of the same volley.
       if (terminal || rawEvent === 'hit') this.resetCombo();
-      else if (rawEvent === 'combo' && !this.autoSuspended && this.enabled) {
+      else if (rawEvent === 'combo' && !suspended && this.enabled) {
         if (timeMs - this.lastComboImpactMs > COMBO_GAP_MS) this.comboAccentTick = 0;
         this.lastComboImpactMs = timeMs;
         if (!reason) {
@@ -99,7 +103,7 @@ export class HapticsEngine {
         supported = false;
       }
       this.log[this.next] = {
-        timeMs, event, pattern, supported, enabled: this.enabled, suspended: this.autoSuspended,
+        timeMs, event, pattern, supported, enabled: this.enabled, suspended,
         throttled: !!reason, reason,
       };
       this.next = (this.next + 1) % LOG_CAPACITY;

@@ -104,7 +104,8 @@ export class VoxelGrid {
     let x = v.gx + nx, z = v.gz + nz;
     const b = this.bounds;
     while (x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ) {
-      if (voxels[this.index[this.offset(x, v.gy, z)]]?.alive) return false;
+      const i = this.index[this.offset(x, v.gy, z)];
+      if (i >= 0 && voxels[i].alive) return false;
       const next = Math.min(tx, tz) + EPS;
       if (tx <= next) { x += sx; tx += dx; }
       if (tz <= next) { z += sz; tz += dz; }
@@ -113,8 +114,10 @@ export class VoxelGrid {
   }
 
   private clearTop(v: Cell, voxels: GolemVoxel[]) {
-    for (let y = v.gy + 2; y <= this.bounds.maxY; y++) {
-      if (voxels[this.at(v.gx, y, v.gz)]?.alive) return false;
+    const stride = this.width * this.depth;
+    for (let at = this.offset(v.gx, v.gy + 2, v.gz); at < this.index.length; at += stride) {
+      const i = this.index[at];
+      if (i >= 0 && voxels[i].alive) return false;
     }
     return true;
   }
@@ -136,7 +139,8 @@ export class VoxelGrid {
           const x = v.gx + nx * forward + sign * nz * side;
           const z = v.gz + nz * forward - sign * nx * side;
           if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) return true;
-          if (voxels[this.index[this.offset(x, v.gy, z)]]?.alive) {
+          const i = this.index[this.offset(x, v.gy, z)];
+          if (i >= 0 && voxels[i].alive) {
             if (forward === 1) return false;
             slope = (side + 0.5) / (forward - 1);
             continue retry;

@@ -13,7 +13,7 @@ const start = performance.now();
 const { core, coreUrl, project } = await import('./load_core.mjs').catch(error => {
   throw new Error('Core initialization failed. ' + diagnostic(error));
 });
-const { COLORS, GameSimulation, LEVELS, proveSolvable, simulateMonteCarlo } = core;
+const { COLORS, SHOTS_PER_CELL, GameSimulation, LEVELS, proveSolvable, simulateMonteCarlo } = core;
 const runs = 200, seed = 42;
 const headings = [0, 90, 180, 270], rates = [30, 60, 120];
 const strategies = ['naive', 'smart'];
@@ -103,6 +103,7 @@ function solve(def, index) {
   const row = {
     level: def.level, name: def.name, chapter: def.chapter, chapterName: def.chapterName, levelTag: def.levelTag,
     theme: def.sculptureTheme, grid: def.rows + 'x' + def.cols, voxels: def.golemVoxels.length,
+    shotsPerCell: def.shotsPerCell, fireInterval: def.fireInterval,
     colors: new Set(def.golemVoxels.map(v => v.color)).size, blocks: all.length, initialBlocks: def.blocks.length,
     queued: def.spawnQueue.length, waves: new Set(def.spawnQueue.map(b => b.waveIndex)).size, mechanics: mechanics(def),
     solvable: false, verified: false, replays: { instant: null, realTime: [] }, errors: [],
@@ -112,7 +113,9 @@ function solve(def, index) {
     assert.equal(def.level, index + 1);
     assert.equal(def.maxSlots, 4);
     assert.equal(row.colors, def.level <= 2 ? def.level + 2 : def.level <= 10 ? 5 : 6);
-    assert.ok(all.every(b => b.ammo === b.cells.length), 'Block ammo differs from its area');
+    assert.equal(SHOTS_PER_CELL, 4);
+    assert.equal(def.shotsPerCell, SHOTS_PER_CELL);
+    assert.ok(all.every(b => b.ammo === b.cells.length * SHOTS_PER_CELL), 'Expected four shots per cell');
     for (const color of COLORS) {
       const ammo = all.reduce((n, b) => n + (b.color === color ? b.ammo : 0), 0);
       assert.equal(ammo, def.golemVoxels.filter(v => v.color === color).length, color + ' ammo mismatch');
@@ -187,7 +190,7 @@ function reliefResults(levels, relief) {
   const naiveDelta = delta('naive'), smartDelta = delta('smart');
   return {
     hard: peak.level, relief, naiveDelta, smartDelta,
-    pass: peak.levelTag === 'hard' && next.levelTag === 'relief' && naiveDelta > 0 && smartDelta >= 0,
+    pass: peak.levelTag === 'hard' && next.levelTag === 'relief' && naiveDelta > 0 && smartDelta > 0,
   };
 }
 
@@ -201,13 +204,15 @@ async function reportResults(levels, workers) {
   assert.equal(levels.length, LEVELS.length);
   const durationMs = Math.round(performance.now() - start);
   const solvableCount = levels.filter(row => row.verified).length;
+  const replayCount = levels.reduce((n, row) => n + Number(!!row.replays.instant) + row.replays.realTime.length, 0);
+  const expectedReplays = levels.length * (1 + headings.length * rates.length);
   const tiers = targets.map(target => tierResults(levels, target));
   const reliefPairs = [5, 15, 25, 35, 45].map(n => reliefResults(levels, n));
   const totals = Object.fromEntries(strategies.map(bot => [bot, aggregate(levels, bot)]));
   const stuck = totals.naive.stuck + totals.smart.stuck;
   const totalRuns = totals.naive.runs + totals.smart.runs;
   const perLevelPass = levels.every(r => r.pass);
-  const passed = solvableCount === 50 && perLevelPass && tiers.every(t => t.pass) && reliefPairs.every(t => t.pass)
+  const passed = solvableCount === 50 && replayCount === expectedReplays && perLevelPass && tiers.every(t => t.pass) && reliefPairs.every(t => t.pass)
     && strategies.every(bot => totals[bot].runs >= 10_000) && stuck === 0;
 
   console.log('| Lv | Tag | Theme | Voxels | Steps | Proof + replays | Naive | Smart | Jams N/S | Stuck | Checks |');
@@ -221,7 +226,7 @@ async function reportResults(levels, workers) {
     for (const error of row.errors) console.error('Lv ' + row.level + ' ' + error);
   }
   console.log('\nInstant + 4 headings × 30/60/120 Hz, identical event sequences across rates. '
-    + solvableCount + '/50 ' + mark(solvableCount === 50));
+    + solvableCount + '/50 ' + mark(solvableCount === 50) + ', ' + replayCount + '/' + expectedReplays + ' replays');
   console.log('Monte Carlo, seed ' + seed + ', ' + totalRuns + ' trials, stuck ' + stuck + ', per-level checks ' + mark(perLevelPass));
   for (const bot of strategies) {
     const s = totals[bot];
@@ -233,7 +238,7 @@ async function reportResults(levels, workers) {
   console.log(mark(passed) + ' in ' + durationMs + ' ms with ' + workers + ' workers');
 
   const report = {
-    passed, solvableCount, perLevelPass, durationMs, workers, seed, runsPerLevelPerBot: runs,
+    passed, solvableCount, replayCount, expectedReplays, perLevelPass, durationMs, workers, seed, runsPerLevelPerBot: runs,
     totalRuns, stuck, totals, headings, ratesHz: rates,
     winRateDefinition: 'Wins / trials. A loss requires a real tray jam. Unfinished runs count as stuck.',
     replayCheck: 'Same ordered events, burst count and angle per move at all frame rates for each starting heading.',

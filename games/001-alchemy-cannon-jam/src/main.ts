@@ -6,7 +6,7 @@ import { slotForColor } from './core/rules';
 import { GameSimulation, railTemporarilyFull } from './core/simulation';
 import type { BoardBlock, Position, SimEvent } from './core/types';
 import { attachDebugBridge, type GameTelemetry } from './debug/debugBridge';
-import { CanvasRenderer, MECHANIC_TOAST_SEC, type TutorialView } from './render/canvasRenderer';
+import { CanvasRenderer, isSuperMerge, MECHANIC_TOAST_SEC, type TutorialView } from './render/canvasRenderer';
 
 export interface Progress {
   currentLevel: number;
@@ -127,33 +127,37 @@ function tutorialStep(step: TutorialView['step']) {
   tutorial.age = 0;
   tutorial.celebrate = false;
   tutorial.mechanicToast = null;
+  tutorial.mechanicBlockId = tutorial.mechanicGateId = undefined;
 }
 
 function startTutorial() {
   tutorialStep(state.level === 1 && !completed ? 1 : 0);
   if (state.level === 1) return;
   const { blocks, gates } = state;
-  const showOnce = (name: string, message: string) => {
+  const showOnce = (name: string, message: string, block?: BoardBlock, gateId?: string) => {
     if (seen.has(name)) return;
     seen.add(name);
     lessonPending = true;
     tutorial.mechanicToast = message;
+    tutorial.mechanicBlockId = block?.id;
+    tutorial.mechanicGateId = gateId;
   };
-  // One lesson per board. When ice and a lock appear together, teach the key
-  // when it can slide out and hit the shell immediately.
+  // Level 8 teaches unlocking even though the key's color starts buried.
   const key = blocks.find(b => b.hasKey);
-  const ice = blocks.some(b => b.iceCount > 0);
+  const ice = blocks.find(b => b.iceCount > 0);
+  const rail = blocks.find(b => b.axisLock);
+  const lock = gates.find(g => g.locked);
   const colors = new Set(gates.map(g => g.color));
-  if (blocks.some(b => b.axisLock !== null) || (colors.size === 6 && colors.has('purple'))) {
-    showOnce('rail', 'SLIDE ALONG ARROWS! ALL 6 COLORS ACTIVE!');
-  } else if (ice && !(key && state.exposedColorCounts[key.color] && sim.findDrainPath(key.id))) {
-    showOnce('ice', 'CLEAR BLOCKS TO THAW ICE COUNTDOWN!');
-  } else if (key || gates.some(g => g.locked)) {
-    showOnce('key', 'SLIDE KEY BLOCK OUT TO UNLOCK GATE!');
+  if (rail || (colors.size === 6 && colors.has('purple'))) {
+    showOnce('rail', 'SLIDE ALONG ARROWS! ALL 6 COLORS ACTIVE!', rail);
+  } else if (ice && state.level !== 8 && !(key && state.exposedColorCounts[key.color] && sim.findDrainPath(key.id))) {
+    showOnce('ice', 'CLEAR BLOCKS TO THAW ICE COUNTDOWN!', ice);
+  } else if (key || lock) {
+    showOnce('key', 'SLIDE KEY BLOCK OUT TO UNLOCK GATE!', key, lock?.id);
   } else if (colors.has('purple')) {
     showOnce('purple', 'GRAPE FOX! MATCH PURPLE TO ITS GATE!');
   } else if (colors.has('cocoa')) {
-    showOnce('cocoa', 'COCOA BEAR! CHECK EXPOSED 3D COLORS FIRST!');
+    showOnce('cocoa', 'COCOA BEAR! CHECK EXPOSED 3D COLORS FIRST!', blocks.find(b => b.color === 'cocoa'));
   }
 }
 
@@ -169,7 +173,7 @@ function finishTutorial(skip: boolean) {
 
 function updateTutorial(events: SimEvent[], dt: number) {
   tutorial.age += dt;
-  // 60 capped updates of 0.05 s can sum to just below three seconds.
+  // Accumulated frame deltas can fall just short of the exact timeout.
   if (tutorial.age + 1e-9 >= MECHANIC_TOAST_SEC || state.moves || state.meltsUsed) tutorial.mechanicToast = null;
   if (tutorial.age >= 1.4) tutorial.celebrate = false;
   if (!tutorial.step) return;
@@ -202,7 +206,7 @@ function getTelemetry(): GameTelemetry {
   return {
     ...actions, firstRewardSec, sampleCount, p50FrameMs: percentile(0.5), p95FrameMs: percentile(0.95),
     fpsEstimate: elapsed ? 1000 * sampleCount / elapsed : 0,
-    webglActive: renderer.isWebGLActive(),
+    webglActive: renderer.isWebGLActive(), shakePx: renderer.shakePx,
     audioUnlocked: audio.isUnlocked(), hapticsEnabled, muted: audio.isMuted(),
   };
 }
@@ -225,7 +229,7 @@ function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnT
         if (ev.type === 'sand_drain') {
           poured = true;
           if (ev.merged) {
-            pulses.push('merge');
+            pulses.push(isSuperMerge(state, ev) ? 'super_merge' : 'merge');
             audio.playCannonMerge(ev.ammo);
           }
         }
@@ -242,7 +246,7 @@ function playEvents(events: SimEvent[], tap: boolean, { pours, spawns }: ReturnT
       case 'gate_unlock': unlock = true; break;
       case 'slot_jam_warn': warning = true; break;
       case 'level_won': {
-        pulses.push('win');
+        pulses.push(state.levelTag === 'boss' ? 'boss_win' : 'win');
         audio.playWin(state.levelTag === 'boss');
         const old = renderer.records[ev.level];
         renderer.records[ev.level] = {
@@ -666,7 +670,7 @@ function loop(now: number) {
     frameSamplesMs[nextSample] = raw;
     nextSample = (nextSample + 1) % 120;
   }
-  const dt = Math.min(Math.max(raw / 1000, 0), 0.05);
+  const dt = Math.min(Math.max(raw / 1000, 0), 0.15);
   lastTime = now;
   if (!document.hidden && !renderer.rulesOpen) {
     if (!renderer.selecting && state.status === 'playing') {

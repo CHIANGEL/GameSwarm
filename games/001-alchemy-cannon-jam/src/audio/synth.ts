@@ -5,6 +5,7 @@ export interface AudioLogEntry {
   combo: number;
   gain: number;
   muted: boolean;
+  activeVoices: number;
   timbre?: 'marimba' | 'bell' | 'chime';
   accentHz?: number;
   delaySec?: number;
@@ -23,18 +24,40 @@ interface ToneOptions {
 }
 
 const MASTER_LEVEL = 0.72;
-const LOG_CAPACITY = 300;
-const MIN_SPACING_MS = 55;
-// Keep the rising marimba in the foreground for ten shots. Later hits use
-// a lower register to leave headroom for the bell partials and chime accents.
+const LOG_CAPACITY = 600;
+const MAX_VOICES = 14;
+const MIN_SPACING_MS = 28;
 const NOTES = [523.25, 587.33, 659.26, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
+const STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 24];
+const TIMBRES = ['marimba', 'bell', 'chime'] as const;
+
 function shotNote(combo: number): number {
-  const hit = Math.max(1, Math.floor(combo));
-  if (hit <= 10) return NOTES[hit - 1];
-  if (hit <= 20) return NOTES[1 + (hit - 8) % 6];
-  // Move each group of four up one scale degree against the alternating interval.
-  const n = hit - 21;
-  return NOTES[1 + (n % 4 + Math.floor(n / 4)) % 6];
+  const index = Math.max(0, Math.floor(combo) - 1);
+  const detune = 1 + (Math.random() * 2 - 1) * 0.012;
+  return NOTES[0] * 2 ** (STEPS[index % STEPS.length] / 12) * detune;
+}
+
+// An impact's attack, partials and delayed after-ring share one logical voice.
+// Reuse its source set and ended handler even when stealing a ringing tail.
+class Voice {
+  readonly sources = new Set<AudioScheduledSourceNode>();
+  order = 0;
+  impact = false;
+
+  readonly release = (event: Event) => {
+    const source = event.target as AudioScheduledSourceNode;
+    source.disconnect();
+    this.sources.delete(source);
+  };
+
+  cancel() {
+    for (const source of this.sources) {
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    }
+    this.sources.clear();
+  }
 }
 
 /** One gesture-unlocked graph. The game forwards focus and visibility via setAutoMuted. */
@@ -42,7 +65,10 @@ export class ProceduralAudio {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
   private whiteNoise!: AudioBuffer;
-  private readonly active = new Set<AudioScheduledSourceNode>();
+  private limiter!: WaveShaperNode;
+  private readonly voices = Array.from({ length: MAX_VOICES }, () => new Voice());
+  private voice = this.voices[0];
+  private sequence = 0;
   private userMuted = false;
   private autoMuted = false;
   private resumeFailed = false;
@@ -65,22 +91,44 @@ export class ProceduralAudio {
     return this.ctx?.state === 'running' && !this.resumeFailed;
   }
 
-  // Each patch mixes its voices relative to this gain. Report the event's
-  // post-master gain before compression, including silent playback attempts.
+  get activeVoices(): number {
+    let count = 0;
+    for (const voice of this.voices) if (voice.sources.size) count++;
+    return count;
+  }
+
+  // Patches schedule all sources synchronously, including delayed starts.
+  // Prefer an old impact tail over interrupting a merge or victory cue.
+  private reserveVoice(impact: boolean): void {
+    let oldest = this.voices[0];
+    for (const v of this.voices) {
+      if (!v.sources.size) { oldest = v; break; }
+      if (v.impact === oldest.impact ? v.order < oldest.order : v.impact) oldest = v;
+    }
+    oldest.cancel();
+    oldest.order = ++this.sequence;
+    oldest.impact = impact;
+    this.voice = oldest;
+  }
+
+  // Log the nominal post-master gain. The meter excludes nonlinear bus processing.
   private level(sound: string, freqHz: number, peak: number, combo = 0, details?: SoundDetails): number {
     const timeMs = performance.now();
     const muted = this.isMuted();
     // Share each sound's budget across cannons. Keep the shot and shatter
     // independent so a simultaneous hit can still play both layers.
     // Silent wave events are logged without spending the next audible pop.
-    if (sound === 'slide' || sound === 'cannon_shot' || sound === 'voxel_shatter'
-        || (!muted && (sound === 'block_spawn' || sound === 'cannon_merge'))) {
-      const spacing = sound === 'block_spawn' ? 60 : sound === 'cannon_merge' ? 80 : MIN_SPACING_MS;
+    const impact = sound === 'cannon_shot' || sound === 'voxel_shatter';
+    if (!muted && (sound === 'slide' || impact || sound === 'block_spawn' || sound === 'cannon_merge')) {
+      const spacing = sound === 'block_spawn' ? 60 : sound === 'cannon_merge' ? 80 : sound === 'slide' ? 55 : MIN_SPACING_MS;
       if (timeMs - this.lastPlayMs[sound] < spacing) return 0;
       this.lastPlayMs[sound] = timeMs;
     }
-    const gain = !this.ctx || this.ctx.state === 'closed' || muted || this.resumeFailed ? 0 : peak;
-    this.log[this.next] = { timeMs, sound, freqHz, combo, gain: gain * MASTER_LEVEL, muted, ...details };
+    const audible = this.ctx && this.ctx.state !== 'closed' && !muted && !this.resumeFailed;
+    if (audible) this.reserveVoice(impact);
+    const activeVoices = this.activeVoices + (audible ? 1 : 0);
+    const gain = audible ? peak / Math.sqrt(Math.max(1, activeVoices)) : 0;
+    this.log[this.next] = { timeMs, sound, freqHz, combo, gain: gain * MASTER_LEVEL, muted, activeVoices, ...details };
     this.next = (this.next + 1) % LOG_CAPACITY;
     return gain;
   }
@@ -97,14 +145,24 @@ export class ProceduralAudio {
         this.ctx = ctx;
         this.master = ctx.createGain();
         this.master.gain.value = this.isMuted() ? 0 : MASTER_LEVEL;
+        // Leave room for the compressor's automatic makeup gain. Put the
+        // mute at the output so its look-ahead buffer is silenced too.
+        this.limiter = ctx.createWaveShaper();
+        const curve = new Float32Array(4097);
+        for (let i = 0; i < curve.length; i++) {
+          const x = i * 2 / (curve.length - 1) - 1;
+          curve[i] = 0.42 * Math.tanh(x / 0.42);
+        }
+        this.limiter.curve = curve;
         const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.value = -15;
-        compressor.knee.value = 10;
-        compressor.ratio.value = 8;
-        compressor.attack.value = 0.002;
-        compressor.release.value = 0.12;
-        this.master.connect(compressor);
-        compressor.connect(ctx.destination);
+        compressor.threshold.value = -14;
+        compressor.knee.value = 8;
+        compressor.ratio.value = 10;
+        compressor.attack.value = 0.0015;
+        compressor.release.value = 0.10;
+        this.limiter.connect(compressor);
+        compressor.connect(this.master);
+        this.master.connect(ctx.destination);
 
         // Reuse the same filtered noise source buffer for fizz, sugar and wood.
         this.whiteNoise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -131,7 +189,8 @@ export class ProceduralAudio {
   }
 
   isMuted(): boolean {
-    return this.userMuted || this.autoMuted;
+    return this.userMuted || this.autoMuted
+      || (typeof document !== 'undefined' && (document.hidden || !document.hasFocus()));
   }
 
   setAutoMuted(muted: boolean): void {
@@ -141,11 +200,7 @@ export class ProceduralAudio {
   }
 
   private cancelSources(): void {
-    for (const source of this.active) {
-      source.stop();
-      source.disconnect();
-    }
-    this.active.clear();
+    for (const voice of this.voices) voice.cancel();
   }
 
   private async syncMute(): Promise<void> {
@@ -172,17 +227,11 @@ export class ProceduralAudio {
     }
   }
 
-  private readonly release = (event: Event): void => {
-    const source = event.target as AudioScheduledSourceNode;
-    source.disconnect();
-    this.active.delete(source);
-  };
-
   private schedule(source: AudioScheduledSourceNode, start: number, end: number): void {
-    source.onended = this.release;
+    source.onended = this.voice.release;
     source.start(start);
     source.stop(end);
-    this.active.add(source);
+    this.voice.sources.add(source);
   }
 
   private envelope(ctx: AudioContext, start: number, duration: number, volume: number,
@@ -193,7 +242,7 @@ export class ProceduralAudio {
     node.gain.linearRampToValueAtTime(volume, peak);
     if (hold > 0) node.gain.linearRampToValueAtTime(volume * 0.78, peak + hold);
     node.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    node.connect(this.master);
+    node.connect(this.limiter);
     return node;
   }
 
@@ -300,13 +349,12 @@ export class ProceduralAudio {
 
   playCannonShot(combo = 1): void {
     const hz = shotNote(combo);
-    // Preserve the classic 1-30 three-stage ascent, then cycle phrases every 10 hits
-    // so long volleys stay musically varied instead of locking on chime.
-    const phase = combo <= 10 ? 0 : combo <= 20 ? 1 : combo <= 30 ? 2 : Math.floor((combo - 1) / 10) % 3;
-    const timbre = phase === 0 ? 'marimba' : phase === 1 ? 'bell' : 'chime';
+    const phrase = Math.floor(Math.max(0, combo - 1) / STEPS.length);
+    const timbre = TIMBRES[phrase % TIMBRES.length];
     const sparkle = timbre === 'chime' || (timbre === 'bell' && combo % 4 === 0);
     const octave = timbre === 'chime' ? combo % 2 === 0 : combo % 8 === 0;
-    const accentHz = sparkle ? hz * (octave ? 2 : 1.5) : undefined;
+    const accent = hz * (octave ? 2 : 1.5);
+    const accentHz = sparkle ? (accent > 2350 ? accent / 2 : accent) : undefined;
     const gain = this.level('cannon_shot', hz, hz > 1100 ? 0.205 : 0.24, combo, { timbre, accentHz });
     if (!gain) return;
     if (timbre === 'marimba') {
@@ -319,13 +367,13 @@ export class ProceduralAudio {
     const chime = timbre === 'chime';
     this.bubble(hz * 0.38, gain * 0.19);
     this.tone(hz, chime ? 0.245 : 0.32, gain * (sparkle ? 0.46 : 0.64), { attack: 0.002, hold: 0.012 });
-    this.tone(hz * (chime ? 1.5 : 2), 0.105, gain * 0.17, { attack: 0.002 });
+    const partial = hz * (chime ? 1.5 : 2);
+    this.tone(partial > 2350 ? partial / 2 : partial, 0.105, gain * 0.17, { attack: 0.002 });
     if (accentHz) this.tone(accentHz, 0.19, gain * 0.18, { delay: 0.035, hold: 0.01 });
   }
 
   playVoxelShatter(combo = 1): void {
-    const note = shotNote(combo);
-    const hz = note < 1050 ? note * 2 : note;
+    const hz = shotNote(combo) * 0.75;
     const gain = this.level('voxel_shatter', hz, 0.125, combo);
     if (!gain) return;
     this.noise(3700, 1650, 0.057, gain * 0.46);

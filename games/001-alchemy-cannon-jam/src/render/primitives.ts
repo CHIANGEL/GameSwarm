@@ -1,3 +1,4 @@
+import { SHOTS_PER_CELL, type BoardBlock } from '../core/types';
 import { ALCHEMY_PALETTE, CAFE, WOOD, type AlchemyPalette, type ThemeColorKey } from './theme';
 
 type Ctx = CanvasRenderingContext2D;
@@ -14,6 +15,7 @@ export interface CrystalTileOptions {
   connectLeft?: boolean;
   connectRight?: boolean;
   showRune?: boolean;
+  berryCount?: 1 | 4;
 }
 
 export interface CannonOptions {
@@ -355,6 +357,117 @@ export function drawAlchemyRune(ctx: Ctx, colorKey: ThemeColorKey, cx: number, c
   ctx.restore();
 }
 
+// Keep four distinct silhouettes even at 40px. A bunch of grapes in each
+// quadrant would read as a dozen shots, so use one plump grape instead.
+function berryQuad(ctx: Ctx, color: ThemeColorKey): void {
+  const p = ALCHEMY_PALETTE[color];
+  const shadow = p.deep + '59';
+  for (let i = 0; i < 4; i++) {
+    const x = i % 2 ? 70 : 30, y = i < 2 ? 29 : 69;
+    oval(ctx, x, y + 4, 17, 16, shadow);
+    if (color === 'purple') {
+      oval(ctx, x, y + 1, 16.7, 17.5, ramp(ctx, x - 5, y - 16, x + 6, y + 17,
+        '#F6D5FF', '#B06BFC', '#6724BE'), p.deep, 2.3);
+      oval(ctx, x + 6, y - 14, 8, 4, '#B7EF5B', '#36561F', 1.8, -0.54);
+      oval(ctx, x - 7, y - 5, 3.4, 5.2, white, undefined, 1, 0.57);
+      disc(ctx, x - 1, y - 9, 1.85, white);
+    } else {
+      drawAlchemyRune(ctx, color, x, y, color === 'red' ? 42 : 39);
+      if (color === 'red' || color === 'amber') {
+        oval(ctx, x - 7, y - 4, 2.2, 3.6, '#FFFADF', undefined, 1, 0.53);
+      }
+    }
+  }
+}
+
+/** Center on a free corner or a shared seam. Pass the block's total ammo, not its cell count. */
+export function drawBlockAmmoPill(ctx: Ctx, cx: number, cy: number, cell: number, ammo: number): void {
+  if (cell <= 0) return;
+  const h = Math.min(22, Math.max(14, cell * 0.34));
+  const text = String(ammo);
+  const w = h * (0.52 + 0.54 * text.length);
+  ctx.save();
+  panel(ctx, cx - w / 2, cy - h / 2, w, h, h / 2, '#311C30', '#FFF6CC', h * 0.09);
+  drawAlchemyLabel(ctx, text, cx, cy, h * 0.69, '#FFF5A6', '#311C30', w - h * 0.3);
+  ctx.restore();
+}
+
+/** Trace exposed edges in block-local coordinates, rounding only convex corners. */
+export function tracePolyomino(ctx: Ctx, cells: BoardBlock['cells'], cell: number, inset = 0, radius = 0): void {
+  const half = cell / 2, rim = half - inset;
+  ctx.beginPath();
+  for (const { dr, dc } of cells) {
+    const open = (r: number, c: number) => !cells.some(p => p.dr === r && p.dc === c);
+    const edges = [open(dr - 1, dc), open(dr, dc + 1), open(dr + 1, dc), open(dr, dc - 1)];
+    ctx.save();
+    ctx.translate((dc + 0.5) * cell, (dr + 0.5) * cell);
+    // Draw each side as the top edge. Extend into connected cells just
+    // enough to meet the perpendicular inset at an inside corner.
+    for (let i = 0; i < 4; i++) {
+      if (edges[i]) {
+        if (edges[(i + 3) % 4]) {
+          ctx.moveTo(-rim, -rim + radius);
+          if (radius) ctx.arcTo(-rim, -rim, 0, -rim, radius);
+        } else ctx.moveTo(-half - inset, -rim);
+        ctx.lineTo(edges[(i + 1) % 4] ? rim - radius : half + inset, -rim);
+      }
+      ctx.rotate(Math.PI / 2);
+    }
+    ctx.restore();
+  }
+}
+
+export function drawPolyominoPulseRing(ctx: Ctx, x: number, y: number, cells: BoardBlock['cells'],
+                                      cell: number, phase: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  // Clip the entire glow, including the blur, out of concave neighbours.
+  ctx.beginPath();
+  for (const { dr, dc } of cells) ctx.rect(dc * cell, dr * cell, cell, cell);
+  ctx.clip();
+  const pulse = 0.5 - 0.5 * Math.cos(phase);
+  const alpha = ctx.globalAlpha;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  tracePolyomino(ctx, cells, cell, Math.min(2.5, cell * 0.045), cell * 0.15);
+  ctx.shadowColor = '#67E8F9';
+  ctx.shadowBlur = 5 + 6 * (1 - pulse);
+  ctx.globalAlpha = alpha * (0.98 - 0.35 * pulse);
+  stroke(ctx, '#67E8F9', 10 - 2 * pulse);
+  ctx.shadowColor = '#FFD645';
+  ctx.shadowBlur = 3 + 9 * pulse;
+  ctx.globalAlpha = alpha * (0.62 + 0.38 * pulse);
+  stroke(ctx, '#FFD645', 2.5 + 3 * pulse);
+  ctx.shadowBlur = 0;
+  stroke(ctx, '#FFFCE0', 1 + 1.3 * pulse);
+  ctx.restore();
+}
+
+/** One full phase (2π) expands the cyan halo twice while the gold rim breathes. */
+export function drawSpotlightPulseRing(ctx: Ctx, x: number, y: number, w: number, h: number,
+                                       radius: number, phase: number, accentColor = '#FFE066'): void {
+  if (w <= 0 || h <= 0) return;
+  ctx.save();
+  const alpha = ctx.globalAlpha;
+  const pulse = 0.5 - 0.5 * Math.cos(phase);
+  const wave = 0.5 - 0.5 * Math.cos(phase * 2);
+  const halo = 6 + 10 * wave + pulse * 3;
+  ctx.shadowColor = '#67E8F9';
+  ctx.shadowBlur = 5 + wave * 12;
+  ctx.globalAlpha = alpha * (0.95 - 0.7 * wave);
+  drawRoundedRect(ctx, x - halo, y - halo, w + halo * 2, h + halo * 2, radius + halo);
+  stroke(ctx, '#67E8F9', 3 + 3 * wave);
+  stroke(ctx, white, 1.4);
+  const rim = 1.5 + 3 * pulse;
+  ctx.shadowColor = accentColor;
+  ctx.shadowBlur = 4 + 16 * pulse;
+  ctx.globalAlpha = alpha * (0.62 + 0.38 * pulse);
+  drawRoundedRect(ctx, x - rim, y - rim, w + rim * 2, h + rim * 2, radius + rim);
+  stroke(ctx, accentColor, 3 + 5 * pulse);
+  ctx.shadowBlur = 0;
+  stroke(ctx, '#FFFFE6', 1 + 1.6 * pulse);
+  ctx.restore();
+}
+
 export function drawCrystalTile(ctx: Ctx, x: number, y: number, size: number,
                                 colorKey: ThemeColorKey, opts: CrystalTileOptions = {}): void {
   if (size <= 0) return;
@@ -423,7 +536,10 @@ export function drawCrystalTile(ctx: Ctx, x: number, y: number, size: number,
     shape(ctx, 'M8 79 Q50 90 92 79 C83 95 17 95 8 79Z', '#FFFFFF43');
     if (!opts.connectRight) shape(ctx, 'M76 87 Q87 87 88 78', null, '#FFFFFF8C', 3.8);
   }
-  if (opts.showRune !== false) drawAlchemyRune(ctx, colorKey, 50, 49, 61);
+  if (opts.showRune !== false) {
+    if (opts.berryCount === 1) drawAlchemyRune(ctx, colorKey, 50, 49, 61);
+    else berryQuad(ctx, colorKey);
+  }
   ctx.restore();
 }
 
@@ -447,9 +563,11 @@ export function drawPolyominoPreview(
   const pad = Math.min(w, h) * 0.065;
   const r = Math.min(6.5, h * 0.235, w * 0.16);
   const br = badges ? Math.min(r, w * 0.12, h / (2.2 * badges)) : 0;
-  const margin = Math.max(pad, br * 2.1, opts?.showCount ? r * 1.62 : 0);
-  const step = Math.min((w - margin * 2) / cols, (h - pad * 2) / rows);
-  const x0 = x + (w - cols * step) / 2, y0 = y + (h - rows * step) / 2;
+  const badgeWidth = Math.max(pad, br * 2.1);
+  const countWidth = opts?.showCount ? r * 2.6 : pad;
+  const available = w - badgeWidth - countWidth;
+  const step = Math.min(available / cols, (h - pad * 2) / rows);
+  const x0 = x + badgeWidth + (available - cols * step) / 2, y0 = y + (h - rows * step) / 2;
   const p = ALCHEMY_PALETTE[color];
   ctx.save();
   ctx.lineJoin = ctx.lineCap = 'round';
@@ -482,7 +600,7 @@ export function drawPolyominoPreview(
   }
   ctx.restore();
   if (opts?.showCount) {
-    drawAlchemyLabel(ctx, String(cells.length), x + w - r, y + h - r, 1.56 * r, white, ink, 1.55 * r);
+    drawAlchemyLabel(ctx, String(cells.length * SHOTS_PER_CELL), x + w - 1.28 * r, y + h - r, 1.46 * r, white, ink, 2.27 * r);
   }
 }
 
@@ -1117,16 +1235,17 @@ export function drawRulesCardIllustration(ctx: Ctx, i: number): void {
   const berry = ALCHEMY_PALETTE.red;
   if (i === 0) {
     for (let j = 0; j < 3; j++) {
-      drawCrystalTile(ctx, -67 + j * 26, -34, 26, 'red', { connectLeft: j > 0, connectRight: j < 2 });
+      drawCrystalTile(ctx, -74 + j * 28, -35, 28, 'red', { connectLeft: j > 0, connectRight: j < 2 });
     }
-    ruleArrow(ctx, 24, -21);
-    panel(ctx, 43, -42, 14, 42, 5, ramp(ctx, 43, 0, 57, 0, berry.light, berry.main, berry.dark), berry.deep, 2);
-    disc(ctx, 50, -21, 12, '#FFF7E4', berry.deep, 1.7);
-    drawAlchemyRune(ctx, 'red', 50, -21, 20);
-    drawAlchemyLabel(ctx, '=', -57, 19, 21, ink);
-    for (let j = 0; j < 3; j++) drawAlchemyRune(ctx, 'red', -33 + j * 24, 19, 26);
-    panel(ctx, 30, 7, 36, 25, 9, ramp(ctx, 30, 7, 30, 32, '#FFF9B6', '#FFBE38'), ink, 1.8);
-    drawAlchemyLabel(ctx, '+3', 48, 19, 16, ink);
+    ruleArrow(ctx, 23, -21);
+    drawAlchemyCannon(ctx, 53, -14, 0.72, -Math.PI / 2, 'red');
+    drawBlockAmmoPill(ctx, 59, -1, 45, 12);
+    // The second load stacks in the same strawberry slot.
+    drawAlchemyRune(ctx, 'red', -59, 25, 28);
+    drawAlchemyLabel(ctx, '12+24', -13, 25, 15, ink);
+    ruleArrow(ctx, 30, 25);
+    panel(ctx, 42, 12, 36, 26, 9, ramp(ctx, 42, 12, 42, 38, '#FFF9B6', '#FFBE38'), berry.deep, 1.8);
+    drawAlchemyLabel(ctx, '36+', 60, 25, 14, ink, undefined, 31);
   } else if (i === 1) {
     const aim = -Math.PI / 2, half = 52 * Math.PI / 180;
     ctx.beginPath();
@@ -1155,9 +1274,9 @@ export function drawRulesCardIllustration(ctx: Ctx, i: number): void {
     shape(ctx, 'M0 -4V-22', null, chocolate.main, 7);
     shape(ctx, 'M0 -4V-22', null, '#FFDB89', 3);
     sparkle(ctx, 0, -22, 10);
-    drawAlchemyCannon(ctx, 0, 24, 0.73, aim, 'cocoa', { state: 'firing', ammo: 6, mergePulse: 0.77 });
+    drawAlchemyCannon(ctx, 0, 24, 0.73, aim, 'cocoa', { state: 'firing', ammo: 24, mergePulse: 0.77 });
     drawAlchemyRune(ctx, 'cocoa', -59, 9, 21);
-    drawAlchemyLabel(ctx, '+3', -57, 29, 14, white, chocolate.deep);
+    drawAlchemyLabel(ctx, '+12', -57, 29, 14, white, chocolate.deep);
     ruleArrow(ctx, -33, 19);
     drawAlchemyLabel(ctx, '±52°', 49, 16, 15, ink);
   } else if (i === 2) {

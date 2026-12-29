@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { core } from './load_core.mjs';
 
-const { LEVELS, Engine, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo, meltTarget, findSlidePath } = core;
+const { LEVELS, SHOTS_PER_CELL, Engine, GameSimulation, proveSolvable, computeHintMove, simulateMonteCarlo, meltTarget, findSlidePath } = core;
+assert.equal(SHOTS_PER_CELL, 4);
 const colors = ['red', 'green', 'blue', 'amber', 'purple', 'cocoa'];
 const chapters = ['Sunny Bakery', 'Toy Harbor', 'Carnival Sky', 'Starlight Express', 'Wonder Kingdom'];
 const themes = [
@@ -23,12 +24,16 @@ let maxHintMs = 0;
 // the outside, but all six directions connect neighboring cells inside a solid.
 function checkSculpture(def) {
   const { level, golemVoxels: voxels, bounds3d } = def;
-  const [lo, hi] = level <= 2 ? [84, 104] : level % 10
-    ? [[116, 196], [200, 290], [270, 390], [360, 490], [440, 620]][def.chapter - 1]
-    : [[190, 210], [280, 310], [380, 410], [480, 520], [600, 630]][def.chapter - 1];
-  assert.ok(voxels.length >= lo && voxels.length <= hi, 'Voxel count on Lv ' + level);
-  assert.ok(def.fireInterval >= 0.022 && def.fireInterval <= (level >= 40 ? 0.026 : 0.044));
-  if (level % 10 !== 1) {
+  const milestones = {
+    1: [200, 224], 2: [240, 256], 3: [264, 280], 10: [460, 480], 20: [640, 680],
+    30: [840, 880], 40: [1000, 1040], 49: [1120, 1160], 50: [1160, 1220],
+  };
+  const [lo, hi] = milestones[level] ?? (level <= 5 ? [200, 340] : level <= 20 ? [340, 660]
+    : level <= 40 ? [660, 1020] : [1000, 1220]);
+  assert.ok(voxels.length >= lo && voxels.length <= hi, 'Lv ' + level + ' has ' + voxels.length + ' voxels');
+  const [fast, slow] = level <= 10 ? [0.056, 0.060] : level <= 30 ? [0.050, 0.055] : [0.045, 0.050];
+  assert.ok(def.fireInterval >= fast && def.fireInterval <= slow, 'Fire interval on Lv ' + level);
+  if (level > 1) {
     assert.ok(voxels.length > LEVELS[level - 2].golemVoxels.length);
     assert.ok(def.fireInterval <= LEVELS[level - 2].fireInterval);
   }
@@ -83,6 +88,11 @@ function checkSculpture(def) {
   for (const v of voxels) {
     assert.equal(v.depthFromSurface, depth.get(v));
     assert.equal(v.layer, deepest - depth.get(v));
+    if (v.accent) {
+      assert.equal(v.depthFromSurface, 0, 'Buried ' + v.accent + ' on Lv ' + level);
+      assert.ok(!voxels.some(w => w.gx === v.gx && w.gy === v.gy && w.gz > v.gz),
+        'Obscured ' + v.accent + ' on Lv ' + level);
+    }
   }
   if (level >= 3) {
     assert.ok(skin.some(v => v.color === 'cocoa'), 'Missing cocoa trim on Lv ' + level);
@@ -126,6 +136,8 @@ function checkLevel(def) {
   const tag = !(level % 10) ? 'boss' : level % 5 === 4 ? 'hard' : level % 10 === 5 ? 'relief' : 'normal';
   const s = game.getState();
   for (const data of [def, s]) {
+    assert.equal(data.shotsPerCell, SHOTS_PER_CELL);
+    assert.equal(data.fireInterval, def.fireInterval);
     assert.equal(data.chapter, chapter);
     assert.equal(data.chapterName, chapters[chapter - 1]);
     assert.equal(data.levelTag, tag);
@@ -137,6 +149,8 @@ function checkLevel(def) {
   assert.equal(rows, level <= 4 ? 6 : 7);
   assert.equal(rows, cols);
   const all = [...blocks, ...spawnQueue];
+  assert.equal(s.initialTotalCells * SHOTS_PER_CELL, golemVoxels.length);
+  assert.equal(s.totalVoxels, golemVoxels.length);
   const waves = [...new Set(spawnQueue.map(b => b.waveIndex))];
   assert.ok(waves.length >= 3);
   assert.deepEqual(waves, waves.map((_, i) => i + 1));
@@ -169,11 +183,12 @@ function checkLevel(def) {
   }
   for (const color of colors) {
     const cells = all.filter(b => b.color === color).reduce((n, b) => n + b.cells.length, 0);
-    assert.equal(cells, golemVoxels.filter(v => v.color === color).length);
+    assert.equal(cells * SHOTS_PER_CELL, golemVoxels.filter(v => v.color === color).length,
+      'Cell / voxel balance on Lv ' + level + ' for ' + color);
   }
   for (const b of all) {
     assert.ok(b.cells.length >= (level > 10 ? 3 : 2) && b.cells.length <= 6);
-    assert.equal(b.ammo, b.cells.length);
+    assert.equal(b.ammo, b.cells.length * SHOTS_PER_CELL, 'Ammo on Lv ' + level + ' block ' + b.id);
     const connected = new Set([b.cells[0]]);
     for (const cell of connected) for (const p of b.cells) {
       if (Math.abs(p.dr - cell.dr) + Math.abs(p.dc - cell.dc) === 1) connected.add(p);
@@ -280,7 +295,7 @@ function checkExposure(game) {
   }
   const uncoveredTop = v => tops.get(column(v)) === v.gy;
   const exposed = surface.filter(v => hasOpening(v, floors.get(v.gy), uncoveredTop, open));
-  assert.ok(game.getWaveQueueState().exact1to1Verified);
+  assert.equal(game.getWaveQueueState().exact1to1Verified, true);
   assert.deepEqual(ids(game.getExposedVoxels()), ids(exposed));
   assert.equal(s.remainingVoxels, alive.length);
   assert.deepEqual(game.get3DVoxelStats(), {
@@ -291,8 +306,9 @@ function checkExposure(game) {
   const targets = visibleTargets(s, floors, uncoveredTop, exposed);
   assert.deepEqual(ids(game.getTargetableVoxels(s.turntableAngle)), ids(targets), 'Firing cone on Lv ' + s.level);
   for (const color of colors) {
-    const ammo = [...s.blocks, ...s.spawnQueue, ...s.cannons].reduce((n, b) => n + (b?.color === color ? b.ammo : 0), 0);
-    assert.equal(alive.filter(v => v.color === color).length, ammo);
+    const cells = [...s.blocks, ...s.spawnQueue].reduce((n, b) => n + (b.color === color ? b.cells.length : 0), 0);
+    const loaded = s.cannons.reduce((n, c) => n + (c?.color === color ? c.ammo : 0), 0);
+    assert.equal(alive.filter(v => v.color === color).length, cells * SHOTS_PER_CELL + loaded);
     assert.equal(game.getExposedColors()[color], exposed.filter(v => v.color === color).length);
     const matching = targets.filter(v => v.color === color);
     assert.equal(s.frontFacingColorCounts[color], matching.length);
@@ -444,7 +460,8 @@ function replay(def, moves) {
     assert.equal(after.totalSpawnedCount, state.totalSpawnedCount + spawned.length);
     const nextPreview = queue.slice(0, 3).map(({ waveIndex, ...b }) => b);
     assert.deepEqual(game.getWaveQueueState(), {
-      initialTotalCells: def.golemVoxels.length, onBoardCells: checkBoard(after), onBoardBlocks: after.blocks.length,
+      initialTotalCells: def.golemVoxels.length / SHOTS_PER_CELL, shotsPerCell: SHOTS_PER_CELL,
+      onBoardCells: checkBoard(after), onBoardBlocks: after.blocks.length,
       queueRemainingBlocks: queue.length, queueRemainingCells: queue.reduce((n, b) => n + b.cells.length, 0),
       totalSpawnedCount: def.spawnQueue.length - queue.length, nextPreview, exact1to1Verified: true,
     });
@@ -476,7 +493,10 @@ function volley(def, moves, fps) {
   }
   for (const degrees of [0, 45, 180, 270, 90]) {
     game.setTurntableAngle(degrees * Math.PI / 180);
-    for (let frame = 0; frame < fps / 2; frame++) game.tick(1 / fps);
+    for (let frame = 0; frame < fps / 2; frame++) {
+      game.tick(1 / fps);
+      assert.equal(game.getWaveQueueState().exact1to1Verified, true);
+    }
     checkExposure(game);
   }
   const events = game.drainEvents();
@@ -527,22 +547,23 @@ for (const [i, def] of LEVELS.entries()) {
   const trace = volley(def, proof.moves, 30);
   for (const fps of [60, 120]) assert.deepEqual(volley(def, proof.moves, fps), trace);
 }
-console.log('50 levels passed chapter tags, 3D shells, ammo, exposure, hints and identical volleys at 30/60/120 Hz.');
+console.log('50 levels passed chapter tags, 3D shells, 4 shots per cell, color balance, exposure, hints and 30/60/120 Hz volleys.');
 
-// The final two taps reposition 3 and 7. The old hint spent both charges
-// shuttling 2 between (5,3) and (5,2) with no route to a gate.
+// In the shorter v7 queue this position still invites moving 2 back and
+// forth between (5,2) and (5,3). A second setup slide must open a gate.
 function checkCorgiHints(useTools) {
   const game = new GameSimulation(2);
   const anchors = s => s.blocks.map(b => b.id + '@' + b.r + ',' + b.c).join(' ');
   const seen = new Set();
-  for (const id of '4 5 6 8 0 1 q0 q4 q7 q9 q11 q6 q5 q2 q10 q13 q15 q17 q18 3 7'.split(' ')) {
-    if (game.getState().moves === 20 && useTools) seen.add(anchors(game.getState()));
+  for (const id of '7 4 6 8 2 q2 q4 1 0'.split(' ')) {
+    if (game.getState().moves === 8 && useTools) seen.add(anchors(game.getState()));
     assert.ok(game.applyAction('tap_block:' + id).accepted);
     game.flushAnimations();
   }
   let s = game.getState();
-  assert.deepEqual([s.moves, s.remainingVoxels, s.spawnQueue.map(b => b.id)], [21, 34, ['q8', 'q14', 'q19', 'q20']]);
-  assert.equal(anchors(s), '2@5,3 3@1,2 7@3,2 q1@4,0 q3@3,3 q12@3,0 q16@1,0');
+  assert.deepEqual([s.moves, s.remainingVoxels, s.spawnQueue.map(b => b.id)],
+    [9, 168, ['q0', 'q3', 'q5', 'q6', 'q7', 'q8', 'q9']]);
+  assert.equal(anchors(s), '2@5,2 3@2,2 5@0,0 q1@3,0 q4@4,3');
   assert.deepEqual(core.drainChoices(s), []);
   let firstDrain;
   while (s.status === 'playing' && s.moves < 50) {
@@ -567,26 +588,26 @@ function checkCorgiHints(useTools) {
     game.flushAnimations();
     s = game.getState();
   }
-  assert.equal(firstDrain, 23, 'Shortest exit takes two setup slides');
+  assert.equal(firstDrain, 11, 'Shortest exit takes two setup slides');
   assert.equal(s.tools.hint, useTools ? 0 : 2);
   assert.equal(s.status, 'won');
 }
 checkCorgiHints(false);
 checkCorgiHints(true);
-console.log('Lv2 move 21: direct hints and both paid hints open a drain in two slides and clear without revisiting a board.');
-assert.ok(maxHintMs < 15, 'Slowest hint took ' + maxHintMs.toFixed(2) + ' ms');
+console.log('Lv2 move 9: direct hints and both paid hints open a drain in two slides and clear without revisiting a board.');
+assert.ok(maxHintMs < 10, 'Slowest hint took ' + maxHintMs.toFixed(2) + ' ms');
 console.log('Slowest hint across proofs and Lv2 recovery: ' + maxHintMs.toFixed(2) + ' ms');
 
 // Ice blocks the second column of each shape, leaving its anchor column clear.
 // The narrow gate forces the piece to return to its starting column after the detour.
 function checkDetours() {
   const def = LEVELS[0];
-  const ice = { ...def.blocks[1], r: 3, c: 2, cells: [{ dr: 0, dc: 0 }], iceCount: 2, ammo: 1 };
+  const ice = { ...def.blocks[1], r: 3, c: 2, cells: [{ dr: 0, dc: 0 }], iceCount: 2, ammo: SHOTS_PER_CELL };
   for (const shape of ['##', '##/#.', '##/##', '###/.#.', '#./#./##', '.#/.#/##', '.##/##.', '##./.##',
     '##/##/#.', '#.#/###', '###/###', '##/##/##']) {
     const rows = shape.split('/');
     const cells = rows.flatMap((row, dr) => [...row].flatMap((ch, dc) => ch === '#' ? [{ dr, dc }] : []));
-    const piece = { ...def.blocks[0], id: '0', r: 4, c: 1, cells, ammo: cells.length };
+    const piece = { ...def.blocks[0], id: '0', r: 4, c: 1, cells, ammo: cells.length * SHOTS_PER_CELL };
     const gate = { id: 'top', side: 'top', color: piece.color, start: 1, span: rows[0].length, locked: false };
     const board = { ...def, rows: 8, cols: 8, spawnQueue: [], blocks: [piece, ice], gates: [gate] };
     const events = [];
@@ -785,10 +806,10 @@ function checkLookahead() {
       const blocks = [0, 1, 2].map(r => ({ ...first, id: String(r), r, c: 0 }));
       const spawnQueue = [...pattern].map((size, i) => {
         const cells = size === 'b' ? [...first.cells, ...first.cells.map(p => ({ ...p, dr: 1 }))] : first.cells;
-        return { id: 'q' + i, color: 'red', cells, ammo: cells.length,
+        return { id: 'q' + i, color: 'red', cells, ammo: cells.length * SHOTS_PER_CELL,
           hasKey: false, iceCount: size === 'i' ? 1 : 0, axisLock: null };
       });
-      const count = 9 + spawnQueue.reduce((n, b) => n + b.ammo, 0);
+      const count = [...blocks, ...spawnQueue].reduce((n, b) => n + b.ammo, 0);
       LEVELS[0] = { ...original, rows: 3, cols: 3, blocks, spawnQueue,
         gates: [{ ...original.gates[0], start: 0, span: 3 }],
         golemVoxels: original.golemVoxels.slice(0, count).map(v => ({ ...v, color: 'red' })) };
@@ -812,14 +833,17 @@ checkLookahead();
 
 // Telemetry must catch a mislabelled piece as well as a color swap which
 // leaves the overall area and the total ammunition unchanged.
-const originalQueue = LEVELS[0].spawnQueue;
-try {
-  for (const change of [{ ammo: 99 }, { color: originalQueue[0].color === 'cocoa' ? 'green' : 'cocoa' }]) {
-    LEVELS[0].spawnQueue = [{ ...originalQueue[0], ...change }, ...originalQueue.slice(1)];
-    assert.equal(new GameSimulation(1).getWaveQueueState().exact1to1Verified, false);
+for (const key of ['blocks', 'spawnQueue']) {
+  const pieces = LEVELS[0][key];
+  try {
+    const [piece, ...rest] = pieces;
+    for (const change of [{ ammo: piece.cells.length }, { color: piece.color === 'cocoa' ? 'green' : 'cocoa' }]) {
+      LEVELS[0][key] = [{ ...piece, ...change }, ...rest];
+      assert.equal(new GameSimulation(1).getWaveQueueState().exact1to1Verified, false);
+    }
+  } finally {
+    LEVELS[0][key] = pieces;
   }
-} finally {
-  LEVELS[0].spawnQueue = originalQueue;
 }
 
 // A stale delay in the history must not take precedence over a newer, shorter one.
@@ -844,13 +868,13 @@ for (const delay of [0, 0.25]) {
   assert.equal(restored.autoRotateResumeIn, delay);
 }
 
-// Four colors behind a two-row purple wall. From the rear all four are
+// Four colors behind a purple wall. From the rear all four are
 // visible. From the front none can shoot through the wall across the gap.
 function railFixture(mergeColor = 'red') {
   const blocks = [], gates = [], golemVoxels = [];
   function piece(id, color, side, r, c, shape) {
     const cells = shape.split('/').flatMap((row, dr) => [...row].flatMap((v, dc) => v === '#' ? [{ dr, dc }] : []));
-    blocks.push({ id, color, r, c, cells, iceCount: 0, hasKey: false, axisLock: null, ammo: cells.length });
+    blocks.push({ id, color, r, c, cells, iceCount: 0, hasKey: false, axisLock: null, ammo: cells.length * SHOTS_PER_CELL });
     if (side) gates.push({ id, color, side, start: side === 'right' ? r : c, span: side === 'right' ? 3 : 2, locked: false });
   }
   piece('r', mergeColor, 'top', 0, 0, '##');
@@ -860,12 +884,13 @@ function railFixture(mergeColor = 'red') {
   piece('extra', mergeColor, null, 1, 0, '##');
   piece('p', 'purple', 'right', 2, 5, '##/##/.#');
   piece('p2', 'purple', null, 2, 1, '##/##/.#');
-  for (const gz of [-1, 1]) for (let gx = 0; gx < 5; gx++) for (const gy of [0, 1]) {
+  const height = 2 * SHOTS_PER_CELL;
+  for (const gz of [-1, 1]) for (let gx = 0; gx < 5; gx++) for (let gy = 0; gy < height; gy++) {
     const color = gz === 1 ? 'purple' : [mergeColor, mergeColor, 'green', 'blue', 'amber'][gx];
     golemVoxels.push({ id: 'v' + golemVoxels.length, color, gx, gy, gz, depthFromSurface: 0, layer: 0, part: 'torso' });
   }
   return { ...LEVELS[0], rows: 7, cols: 7, gates, blocks, golemVoxels, spawnQueue: [],
-    bounds3d: { minX: 0, maxX: 4, minY: 0, maxY: 1, minZ: -1, maxZ: 1 } };
+    bounds3d: { minX: 0, maxX: 4, minY: 0, maxY: height - 1, minZ: -1, maxZ: 1 } };
 }
 
 function checkMerges(mergeColor) {
@@ -896,7 +921,8 @@ function checkMerges(mergeColor) {
       const move = phase === 'charging' ? 'tap_block:extra' : phase === 'waiting' ? 'drain:extra:r:drag' : 'slide:extra:0:0';
       act(move);
       const c = before.cannons[0];
-      assert.deepEqual(sim.getState().cannons[0], { ...c, ammo: c.ammo + 2, maxAmmo: c.maxAmmo + 2 });
+      const added = 2 * SHOTS_PER_CELL;
+      assert.deepEqual(sim.getState().cannons[0], { ...c, ammo: c.ammo + added, maxAmmo: c.maxAmmo + added });
       const drain = sim.drainEvents().find(e => e.type === 'sand_drain');
       assert.ok(drain.merged && drain.slotIndex === 0);
       checkExposure(sim);
@@ -908,7 +934,7 @@ function checkMerges(mergeColor) {
         sim.setAutoRotate(true);
         sim.tick(9);
         assert.ok(sim.getState().cannons.every(c => !c));
-        assert.equal(sim.getState().remainingVoxels, 12);
+        assert.equal(sim.getState().remainingVoxels, 12 * SHOTS_PER_CELL);
       }
     }
   } finally {
@@ -917,6 +943,110 @@ function checkMerges(mergeColor) {
   }
 }
 for (const color of ['red', 'cocoa']) checkMerges(color);
+
+// A frame can span three impacts. Check the simulated timestamps and the
+// actual frame of delivery, including when slots 1–3 join an ongoing volley.
+function checkBarrage(hz, mode) {
+  const original = LEVELS[0];
+  try {
+    LEVELS[0] = railFixture();
+    const interval = LEVELS[0].fireInterval;
+    sim.reset(1);
+    sim.setAutoRotate(false);
+    const reveal = mode === 'reveal';
+    if (!reveal) sim.setTurntableAngle(Math.PI);
+    const events = [];
+    let frame = 0;
+    function runTo(seconds) {
+      while (frame < hz * seconds) {
+        sim.tick(1 / hz);
+        frame++;
+        for (const event of sim.drainEvents()) {
+          if (event.type === 'cannon_fire') {
+            assert.ok(event.elapsedSec > (frame - 1) / hz - 1e-9 && event.elapsedSec <= frame / hz + 1e-9);
+          }
+          events.push(event);
+        }
+        assert.equal(sim.getWaveQueueState().exact1to1Verified, true);
+      }
+    }
+    act('tap_block:r');
+    if (mode === 'late') runTo(1 / 30);
+    for (const id of 'gba') act('tap_block:' + id);
+    if (reveal) {
+      runTo(0.4);
+      assert.ok(sim.getState().cannons.every(c => c?.state === 'waiting'));
+      sim.setTurntableAngle(Math.PI);
+    }
+    runTo(1);
+    const shots = events.filter(e => e.type === 'cannon_fire');
+    assert.equal(shots.length, 32);
+    const fired = [0, 0, 0, 0];
+    for (const [i, e] of shots.entries()) {
+      const { slotIndex: slot, elapsedSec } = e;
+      if (i) assert.ok(elapsedSec > shots[i - 1].elapsedSec, 'Coincident cannon shots');
+      const first = (reveal ? 0.4 : 0.32) + slot * interval / 4;
+      const delay = mode === 'late' && slot && first < 0.32 + 1 / 30 ? interval : 0;
+      close(elapsedSec, first + delay + fired[slot]++ * interval);
+    }
+    assert.deepEqual(fired, [8, 8, 8, 8]);
+    assert.ok(sim.getState().cannons.every(c => !c));
+    sim.setTurntableAngle(0);
+    act('tap_block:p');
+    act('tap_block:p2');
+    assert.equal(sim.getState().cannons[0].ammo, 40);
+    runTo(4);
+    const merged = events.filter(e => e.type === 'cannon_fire' && e.color === 'purple');
+    assert.equal(merged.length, 40);
+    for (const [i, e] of merged.entries()) close(e.elapsedSec, 1.32 + i * interval);
+    const shattered = events.filter(e => e.type === 'voxel_shatter').map(e => e.voxelId);
+    assert.deepEqual(shattered, [...shots, ...merged].map(e => e.voxelId));
+    assert.equal(new Set(shattered).size, 72);
+    return events;
+  } finally {
+    LEVELS[0] = original;
+    sim.reset(1);
+  }
+}
+for (const mode of ['simultaneous', 'late', 'reveal']) {
+  const events = checkBarrage(30, mode);
+  for (const hz of [60, 120]) assert.deepEqual(checkBarrage(hz, mode), events);
+}
+console.log('Four staggered cannons and a merged 40-shot burst matched at 30/60/120 Hz.');
+
+// Exercise sustained fire with the actual dragon, auto-rotation and
+// overlapping charges. Three six-cell refills join a twelve-shot load.
+function dragonVolley(hz) {
+  const game = new GameSimulation(50);
+  const advance = frames => {
+    for (let frame = 0; frame < frames; frame++) {
+      game.tick(1 / hz);
+      assert.equal(game.getWaveQueueState().exact1to1Verified, true);
+    }
+  };
+  for (const id of '7 1 6 3 q1 q0 q6'.split(' ')) {
+    assert.ok(game.applyAction('tap_block:' + id).accepted);
+    advance(hz / 10);
+  }
+  const state = game.getState();
+  const slot = state.cannons.find(c => c?.color === 'cocoa');
+  assert.equal(slot.maxAmmo, 12 + 3 * 24);
+  advance(4 * hz);
+  const events = game.drainEvents();
+  const cocoa = events.filter(e => e.color === 'cocoa');
+  assert.deepEqual(cocoa.filter(e => e.type === 'sand_drain').map(e => [e.ammo, e.merged]),
+    [[12, false], [24, true], [24, true], [24, true]]);
+  const shots = cocoa.filter(e => e.type === 'cannon_fire');
+  assert.ok(shots.length >= 72);
+  for (const [i, shot] of shots.entries()) {
+    assert.equal(shot.slotIndex, slot.slotIndex);
+    close(shot.elapsedSec, shots[0].elapsedSec + i * state.fireInterval);
+  }
+  return events;
+}
+const dragonTrace = dragonVolley(30);
+for (const hz of [60, 120]) assert.deepEqual(dragonVolley(hz), dragonTrace);
+console.log('Lv50 auto-rotate matched at 30/60/120 Hz with 84 loaded and at least 72 uninterrupted shots.');
 
 // After all gates unlock, Melt should select the strongest ice. Break ties
 // in board order, and undo both the thaw and the tool charge.
@@ -947,13 +1077,13 @@ checkMeltIce();
 function checkRecess() {
   const def = LEVELS[0];
   const coords = [[0, 0, 0], [0, 1, 0], [2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2]];
-  const golemVoxels = coords.map(([gx, gy, gz], i) => ({
-    gx, gy, gz, id: 'v' + i, color: i ? 'purple' : 'red', layer: 0, part: 'torso', depthFromSurface: 0,
-  }));
-  const piece = { ...def.blocks[0], cells: [{ dr: 0, dc: 0 }], ammo: 1 };
+  const golemVoxels = Array.from({ length: SHOTS_PER_CELL }, (_, row) => coords.map(([gx, gy, gz], i) => ({
+    gx, gy: gy + 2 * row, gz, id: 'v' + row + '-' + i, color: i ? 'purple' : 'red', layer: 0, part: 'torso', depthFromSurface: 0,
+  }))).flat();
+  const piece = { ...def.blocks[0], cells: [{ dr: 0, dc: 0 }], ammo: SHOTS_PER_CELL };
   const engine = Engine.start({
     ...def, golemVoxels, blocks: [piece, railFixture().blocks.at(-1)], spawnQueue: [],
-    bounds3d: { minX: -2, maxX: 2, minY: 0, maxY: 1, minZ: -2, maxZ: 2 },
+    bounds3d: { minX: -2, maxX: 2, minY: 0, maxY: 2 * SHOTS_PER_CELL - 1, minZ: -2, maxZ: 2 },
   }, 1);
   engine.state.autoRotate = false;
   engine.move({ blockId: '0', gateId: 'top', targetR: 0, targetC: 1 });
@@ -961,11 +1091,11 @@ function checkRecess() {
     engine.setTurntableAngle(q * Math.PI / 2);
     engine.advance(1);
     assert.ok(engine.state.needsRotate);
-    assert.equal(engine.state.remainingVoxels, 6);
+    assert.equal(engine.state.remainingVoxels, golemVoxels.length);
   }
   engine.setTurntableAngle(Math.PI / 4);
   engine.advance(0.05);
-  assert.equal(engine.state.remainingVoxels, 5);
+  assert.equal(engine.state.remainingVoxels, golemVoxels.length - 1);
 }
 checkRecess();
 
@@ -986,16 +1116,17 @@ console.log('Oblique sight lines, fully blocked recesses and auto-rotating volle
 function checkJam() {
   const original = LEVELS[0], def = railFixture();
   const voxels = [];
-  for (let gx = 0; gx < 7; gx++) for (let gy = 0; gy < 3; gy++) for (let gz = 0; gz < 3; gz++) {
-    const color = gy < 2 && gz === 1 && gx > 0 && gx < 6 ? ['red', 'red', 'green', 'blue', 'amber'][gx - 1] : 'purple';
+  const height = 3 * SHOTS_PER_CELL;
+  for (let gx = 0; gx < 7; gx++) for (let gy = 0; gy < height; gy++) for (let gz = 0; gz < 3; gz++) {
+    const color = gy < 2 * SHOTS_PER_CELL && gz === 1 && gx > 0 && gx < 6 ? ['red', 'red', 'green', 'blue', 'amber'][gx - 1] : 'purple';
     voxels.push({ id: 'v' + voxels.length, color, gx, gy, gz, depthFromSurface: 0, layer: 0, part: 'torso' });
   }
   def.golemVoxels = voxels;
-  def.bounds3d = { minX: 0, maxX: 6, minY: 0, maxY: 2, minZ: 0, maxZ: 2 };
+  def.bounds3d = { minX: 0, maxX: 6, minY: 0, maxY: height - 1, minZ: 0, maxZ: 2 };
   const { r, c, ...queued } = def.blocks.at(-1);
   def.spawnQueue = Array.from({ length: 9 }, (_, i) => {
     const cells = i === 8 ? queued.cells.slice(0, 3) : queued.cells;
-    return { ...queued, id: 'q' + i, cells, ammo: cells.length };
+    return { ...queued, id: 'q' + i, cells, ammo: cells.length * SHOTS_PER_CELL };
   });
   try {
     LEVELS[0] = def;
@@ -1107,70 +1238,71 @@ function checkRealLoss(def) {
   assert.equal(def.levelTag, 'relief', 'No real jam on Lv ' + def.level);
 }
 
-// The same full tray can either lose (move 11) or clear Cocoa (move 10)
-// when restored at the angle of the final shot.
+// Turning to the front empties Cocoa at move 5. After the merge at
+// move 6 the same turn jams the whole rail.
 function checkWaffleUndo(spent, midGame = false, extraSlides = 0) {
   const game = new GameSimulation(4);
   const tap = id => assert.ok(game.applyAction('tap_block:' + id).accepted, id);
   for (let i = 0; i < spent; i++) {
-    tap('6');
+    tap('5');
     assert.ok(game.applyAction('tool:undo').accepted);
   }
-  game.tick(0.14);
-  const snapshots = [];
-  for (const id of '6 3 4 0 5 7 q1 2 1 q4 q0 q3'.split(' ')) {
-    snapshots.push(game.getState());
+  game.rotateTurntableBy(Math.PI);
+  for (const id of '03457') {
     tap(id);
-    game.tick(0.42);
+    game.tick(0.1);
   }
-  assert.equal(game.getState().status, 'playing');
-  assert.ok(snapshots[10].cannons.every(Boolean) && snapshots[11].cannons.every(Boolean));
+  const viable = game.getState();
+  tap('q1');
+  game.tick(0.6);
+  const merged = game.getState();
+  assert.equal(merged.status, 'playing');
+  assert.ok(viable.cannons.every(Boolean) && merged.cannons.every(c => c?.state === 'waiting'));
   // Sliding while all four slots wait must not evict the latest viable volley.
-  for (let i = 0; i < extraSlides; i++) {
-    assert.ok(game.applyAction(i % 2 ? 'slide:q2:3:0' : 'slide:q2:2:0').accepted);
+  for (let i = 0; i <= extraSlides; i++) {
+    assert.ok(game.applyAction(i % 2 ? 'slide:2:3:3' : 'slide:2:3:4').accepted);
     game.tick(0.1);
   }
   if (!midGame) {
-    for (let i = 0; i < 3; i++) {
-      game.rotateTurntableBy(Math.PI / 2);
-      game.tick(0.54);
-    }
+    game.rotateTurntableBy(Math.PI);
+    game.tick(1.5);
     checkFailTip(game.getState());
-    assert.equal(game.getState().remainingVoxels, 105);
+    assert.equal(game.getState().remainingVoxels, 273);
     assert.ok(game.getState().autoRotateResumeIn > 0);
   }
   const before = game.getState();
-  assert.equal(before.moves, 12 + extraSlides);
+  assert.equal(before.moves, 7 + extraSlides);
   assert.ok(game.applyAction('tool:undo').accepted);
-  const restored = game.getState(), target = midGame ? 11 : 10;
+  const restored = game.getState(), target = midGame ? merged : viable;
   assert.equal(restored.status, 'playing');
-  assert.equal(restored.moves, target);
+  assert.equal(restored.moves, target.moves);
+  assert.equal(game.getWaveQueueState().exact1to1Verified, true);
   assert.equal(restored.tools.undo, before.tools.undo - 1);
   assert.equal(restored.undosUsed, spent + 1);
   for (const key of ['autoRotate', 'turntableAngle', 'autoRotateResumeIn']) assert.equal(restored[key], before[key]);
   // Facing can switch a waiting cannon to firing, without consuming any ammo.
-  const expected = new Engine(snapshots[target]);
+  const expected = new Engine(target);
   expected.setTurntableAngle(before.turntableAngle);
   for (const key of ['blocks', 'spawnQueue', 'cannons', 'golemVoxels', 'elapsedSec']) {
     assert.deepEqual(restored[key], expected.state[key]);
   }
   assert.deepEqual(game.drainEvents(), []);
   if (midGame) return;
-  const doomed = new Engine(snapshots[11]);
+  const doomed = new Engine(merged);
   doomed.setTurntableAngle(before.turntableAngle, before.autoRotateResumeIn);
-  doomed.advance(0.3);
+  doomed.advance(1.5);
   assert.equal(doomed.state.status, 'lost');
   for (let i = 0; i < 120; i++) game.tick(1 / 60);
   assert.equal(game.getState().status, 'playing');
   assert.ok(game.getState().cannons.includes(null));
   tap('q0');
-  assert.equal(game.getState().moves, 11);
+  assert.equal(game.getState().moves, 6);
 }
 checkWaffleUndo(0, true);
 checkWaffleUndo(0);
 checkWaffleUndo(2);
-checkWaffleUndo(0, false, 6);
-console.log('Lv4 move 12: mid-game Undo restores 11, lost Undo restores 10 and stays playable for 2s even on the last charge.');
+checkWaffleUndo(2, false, 6);
+console.log('Lv4 move 7: mid-game Undo restores 6, lost Undo restores 5 and stays playable for 2s even on the last charge.');
 checkJam();
 for (const def of LEVELS.slice(2)) checkRealLoss(def);
 for (const strategy of ['naive', 'smart']) {

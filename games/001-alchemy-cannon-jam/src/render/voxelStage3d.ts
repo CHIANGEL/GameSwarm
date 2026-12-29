@@ -1,10 +1,10 @@
 import {
-  BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight,
+  BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight,
   DynamicDrawUsage, Euler, Float32BufferAttribute, Group, HemisphereLight, InstancedMesh,
   Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion,
   RingGeometry, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, UniformsLib, UniformsUtils, Vector3, WebGLRenderer,
 } from 'three';
-import { OPEN_FACES, VoxelGrid } from '../core/voxelGrid';
+import { OPEN_FACES, viewAt, VoxelGrid } from '../core/voxelGrid';
 import type { AlchemyColor, CoreState, GolemVoxel, SimEvent } from '../core/types';
 import { ALCHEMY_PALETTE as palette, MAX_VOXELS, THEME_COLORS as colors } from './theme';
 
@@ -13,11 +13,12 @@ type State = Readonly<CoreState>;
 type Dot = (x: number, y: number, z: number, w: number, h: number, d: number, color: number, tilt?: number) => void;
 const rad = Math.PI / 180;
 const tau = 2 * Math.PI;
-const frontCos = Math.cos(52 * rad) - 1e-9;
-const dialClearance = 14 + 4; // CSS pixels, including a guard for the rim, recoil and antialiasing.
+const dialClearance = 18 + 4; // CSS pixels, including a guard for the rim, recoil and antialiasing.
 const cocoa = 0x381a27, cream = 0xfff3d6, gold = 0xffb322;
-const capacity = 260;
-const maxOrnaments = 96;
+const capacity = 360;
+const maxOrnaments = 160;
+const flashSeconds = 0.055;
+const whiteGold = new Color(2.15, 1.95, 1.48);
 const fruit: Record<AlchemyColor, Color> = {
   red: new Color(palette.red.main), green: new Color(palette.green.main),
   blue: new Color(palette.blue.main), amber: new Color(palette.amber.main),
@@ -61,8 +62,19 @@ function candyMaterial() {
       void main() {
         // Face normals have unit length, the interpolated chamfer normals
         // are shorter. A narrow highlight tracks the upper lip as it spins.
-        float edge = clamp(2. * (1. - dot(n, n)), 0., 1.);
-        float gleam = smoothstep(-.12, .32, n.y) * edge;
+        float normalLengthSq = dot(n, n);
+        float edge = clamp(2. * (1. - normalLengthSq), 0., 1.);
+        if (normalLengthSq > .999) {
+          // The largest component is the face plane. The second largest
+          // approaches the rim even on a cube without chamfer triangles.
+          vec3 a = abs(local);
+          float m1 = max(a.x, max(a.y, a.z));
+          float m2 = a.x + a.y + a.z - m1 - min(a.x, min(a.y, a.z));
+          float bevel = smoothstep(.35, .455, m2);
+          edge = max(edge, bevel * .85);
+        }
+        // Flat vertical faces need the upward glint of the missing top bevel.
+        float gleam = max(smoothstep(-.12, .32, n.y), .75 * smoothstep(.37, .47, local.y)) * edge;
         float sheen = smoothstep(.13, .38, local.y) * .13;
         // A tiny catchlight on each vertical face keeps the chocolate trim
         // legible from the sides and back, without washing out its dark center.
@@ -176,10 +188,10 @@ function discTexture(shadow: boolean) {
 
 function platter() {
   const wood = new Group();
-  const disk = new CircleGeometry(1, 96).rotateX(-Math.PI / 2);
+  const disk = new CircleGeometry(1, 48).rotateX(-Math.PI / 2);
   wood.add(new Mesh(disk, new MeshBasicMaterial({ map: discTexture(false) })));
   function band(top: number, bottom: number, y: number, height: number, tint: number) {
-    const side = new Mesh(new CylinderGeometry(top, bottom, height, 96, 1, true),
+    const side = new Mesh(new CylinderGeometry(top, bottom, height, 48, 1, true),
       new MeshStandardMaterial({ color: tint, roughness: 0.62 }));
     side.position.y = y - height / 2;
     wood.add(side);
@@ -197,7 +209,7 @@ function platter() {
   base.add(wood, shadow);
   // The XY ring maps -Y to +Z. Keep this sector fixed when the wood spins.
   function arc(inner: number, outer: number, tint: number, y: number) {
-    const ring = new Mesh(new RingGeometry(inner, outer, 64, 1, -142 * rad, 104 * rad),
+    const ring = new Mesh(new RingGeometry(inner, outer, 36, 1, -142 * rad, 104 * rad),
       new MeshBasicMaterial({ color: tint }));
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = y;
@@ -228,10 +240,18 @@ function batch(geometry: BufferGeometry, material: MeshStandardMaterial | Shader
   return mesh;
 }
 
+function uploadPrefix(attribute: InstancedMesh['instanceMatrix'], count: number) {
+  // Several inputs can update a batch before Three draws the next frame.
+  attribute.clearUpdateRanges();
+  if (!count) return;
+  attribute.addUpdateRange(0, count * attribute.itemSize);
+  attribute.needsUpdate = true;
+}
+
 function upload(mesh: InstancedMesh, count: number) {
   mesh.count = count;
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.instanceColor!.needsUpdate = true;
+  uploadPrefix(mesh.instanceMatrix, count);
+  uploadPrefix(mesh.instanceColor!, count);
 }
 
 class Fragment {
@@ -265,7 +285,7 @@ function porthole(dot: Dot, side: number, glass: number) {
 
 // Anchor details in the sculpture's integer lattice, never in camera space.
 // Each pass here runs only at reset, including the reverse and side faces.
-function addThemeDetails(theme: State['sculptureTheme'], v: GolemVoxel, dot: Dot) {
+function addThemeDetails(theme: State['sculptureTheme'], v: GolemVoxel, dot: Dot, wall: boolean) {
   const { gx: x, gy: y, gz: z } = v;
   const ax = Math.abs(x), az = Math.abs(z), side = Math.sign(z);
   switch (theme) {
@@ -274,121 +294,170 @@ function addThemeDetails(theme: State['sculptureTheme'], v: GolemVoxel, dot: Dot
     case 'icecream':
     case 'cake':
     case 'castlecake': {
-      const tier = theme === 'cupcake' ? 3 : theme === 'sundae' ? 4 : theme === 'icecream' ? 6 : 2;
-      if (tier > 2 && x === 0 && y === tier - 1 && z === 2) smile(dot);
-      // Piped icing along both edges of the frosting, with alternating drips.
-      if (y === tier && (az === 2 || (ax === 2 && az === 1)) && tier > 2 && !v.accent) {
-        dot(0, 0.27, side * 0.47, 0.4, 0.145, 0.078, cream);
-        dot(0.15 * side, 0.13, side * 0.48, 0.125, ax % 2 ? 0.16 : 0.26, 0.076, cream);
+      const tier = theme === 'cupcake' ? 5 : theme === 'sundae' ? 6 : theme === 'icecream' ? 9 : 3;
+      // The cupcake's frosting was split in Y. Keep expressions on the eye tier.
+      if (!x && ((theme === 'cupcake' && y === 3 && z === 3)
+        || (theme === 'sundae' && y === 5 && z === 4)
+        || (theme === 'icecream' && y === 8 && z === 3))) smile(dot);
+      if (wall && y === tier && ax <= 3 && !v.accent) {
+        if (tier === 3) dot(0, -0.27, side * 0.47, 0.36, 0.14, 0.11, cream);
+        else {
+          dot(0, 0.27, side * 0.47, 0.4, 0.145, 0.078, cream);
+          dot(0.15 * side, 0.13, side * 0.48, 0.125, ax % 2 ? 0.16 : 0.26, 0.076, cream);
+        }
       }
-      if (tier === 2 && y === tier && (az === 3 || (ax === 2 && az === 2))) {
-        dot(0, -0.27, side * 0.47, 0.36, 0.14, 0.11, cream);
+      if (theme === 'castlecake' && y === 7 && ax === 3 && (z === 4 || z === -3)) {
+        dot(0, 0.53, 0, 0.27, 0.32, 0.27, gold);
       }
-      if (theme === 'castlecake' && y === 6 && ax === 2 && az === 2) dot(0, 0.53, 0, 0.27, 0.32, 0.27, gold);
-      if (theme === 'icecream' && y === 2 && az === 1) {
+      if (theme === 'icecream' && y === 3 && az === 1) {
         dot(0, 0, side * 0.47, 0.056, 0.47, 0.034, 0xffdd88, 0.79);
         dot(0, 0, side * 0.47, 0.056, 0.47, 0.034, 0xffdd88, -0.79);
       }
       break;
     }
+    case 'lighthouse':
+      if (y === 12 && az === 2) dot(0, 0, side * 0.47, 0.29, 0.4, 0.1, 0xffeb84);
+      break;
+    case 'submarine':
+      if (y === 5 && az === 4 && (!x || ax === 4)) porthole(dot, side, 0x1687bc);
+      break;
+    case 'anchor':
+      if (!x && y === 6 && z === 3) porthole(dot, 1, cocoa);
+      break;
+    case 'balloon':
+      if (!x && y === 2 && z === 2) blossom(dot, 1);
+      break;
+    case 'tent':
+      if (y === 5 && wall && ax <= 4) dot(0, 0, side * 0.47, 0.19, 0.19, 0.12, 0xffeb84);
+      break;
+    case 'rollercoaster':
+      if (z === 2 && ((y === 17 && (x === -2 || !x)) || (y === 9 && (ax === 5 || ax === 7)))) {
+        porthole(dot, 1, 0x169ac8);
+      }
+      break;
+    case 'candyhouse':
+      if (y === 3 && ax === 3 && az === 4) porthole(dot, side, 0x2199ce);
+      if (y === 2 && x === 1 && z === 4) dot(-0.2, 0, 0.49, 0.16, 0.16, 0.12, gold);
+      break;
+    case 'satellite':
+      if (!x && y === 5 && az === 4) porthole(dot, side, 0x89e6ff);
+      break;
+    case 'pagoda':
+      if (wall && ((y === 7 && ax === 2) || (y === 12 && ax === 1))) {
+        dot(0, 0, side * 0.47, 0.25, 0.42, 0.1, 0xffdb6a);
+      }
+      break;
+    case 'knight':
+      if (y === 11 && ax === 1 && z === 4) dot(0, 0, 0.48, 0.12, 0.38, 0.09, 0x70f4ff);
+      break;
+    case 'airship':
+      if (y === 2 && az === 2 && (!x || ax === 2)) porthole(dot, side, 0x16578e);
+      break;
+    case 'crown':
+      if (y === 3 && wall && (!x || ax === 3 || ax === 5)) porthole(dot, side, x ? 0x20c0f6 : 0xff3268);
+      break;
     case 'sailboat':
     case 'pirateship':
-      if (y === 2 && az === 2 && ax <= 4 && x % 2 === 0) porthole(dot, side, 0x16578e);
+      if (y === 3 && az === 3 && (!x || ax === 3 || ax === 5)) porthole(dot, side, 0x16578e);
       break;
     case 'ferriswheel':
-      // The upper cell in each gondola carries a lamp. The hub has two faces.
-      if (y === 9 && !x && az === 2) porthole(dot, side, 0xfb395a);
-      else if (z === 2 && y > 1 && y % 2 === 1) porthole(dot, 1, 0x237fac);
+      // The split at Z=0 puts the back of the hub at -2 and its front at +3.
+      // A row of windows follows the stepped faces of each gondola.
+      if (y === 12 && !x && (z === 3 || z === -2)) porthole(dot, side, 0xfb395a);
+      else if (z === 3 && y === 1 && ax <= 3) porthole(dot, 1, 0xffed89);
+      else if (wall && z >= 2 && ((ax <= 1 && (y === 4 || y === 20))
+        || (ax >= 3 && ax <= 6 && (y === 7 || y === 17))
+        || (y === 12 && ax >= 6 && ax !== 7))) porthole(dot, 1, 0x237fac);
       break;
     case 'starstation':
-      if (y === 7 && x % 2 === 0 && z % 2 === 0 && ax + az >= 6) {
+      if (y === 9 && x % 2 === 0 && z % 2 === 0 && ax + az >= 8) {
         dot(0, 0.46, 0, 0.26, 0.13, 0.26, 0xffe768);
       }
-      if (y === 5 && !x && az === 6) porthole(dot, side, 0x24abeb);
+      if (y === 7 && !x && (z === 8 || z === -9)) porthole(dot, side, 0x24abeb);
       break;
     case 'mechadragon':
-      if (!x && y === 5 && z === 6) porthole(dot, 1, 0x26cbea);
-      if (ax === 2 && y === 15) dot(0, 0.43, 0, 0.31, 0.37, 0.31, gold);
-      if (ax >= 4 && ax % 2 === 0 && y === ax + 3) {
-        dot(0, 0, z ? -0.47 : 0.47, 0.24, 0.24, 0.11, gold);
+      if (!x && y === 7 && z === 8) porthole(dot, 1, 0x26cbea);
+      if (ax === 3 && y === 19) dot(0, 0.43, 0, 0.31, 0.37, 0.31, gold);
+      if (wall && ((ax === 5 && y === 9) || (ax === 8 && y === 12) || (ax === 10 && y === 14))) {
+        dot(0, 0, side * 0.47, 0.24, 0.24, 0.11, gold);
       }
-      if (y === 9 && ax === 1 && z === 6) dot(0, -0.3, 0.49, 0.16, 0.27, 0.1, cream);
+      if (y === 12 && ax === 1 && z === 8) dot(0, -0.3, 0.49, 0.16, 0.27, 0.1, cream);
       break;
     case 'corgi':
-      if (x === 0 && y === 7) {
+      if (x === 0 && y === 7 && z === 3) {
         dot(0, 0, 0.49, 0.347, 0.36, 0.1, cream);
         dot(0, 0, 0.54, 0.244, 0.279, 0.15, 0xe92c54);
         dot(-0.067, 0.095, 0.68, 0.077, 0.055, 0.036, 0xffffff);
       }
-      if (y === 5 && ax === 1 && z === 2) dot(0, -0.24, 0.48, 0.27, 0.098, 0.074, cream, x * 0.19);
+      if (y === 7 && ax === 2 && z === 3) dot(0, -0.24, 0.48, 0.27, 0.098, 0.074, cream, Math.sign(x) * 0.19);
       break;
     case 'pineapple':
     case 'mushroom':
-      if (y === 1 && !x && z === (theme === 'pineapple' ? 2 : 3)) {
+      if (y === 2 && !x && z === (theme === 'pineapple' ? 4 : 5)) {
         dot(0, 0, 0.47, 0.374, 0.425, 0.081, 0x9f4729);
         dot(0, 0, 0.534, 0.289, 0.352, 0.061, 0xf9af46);
         dot(0.17, -0.06, 0.599, 0.072, 0.072, 0.04, cream);
       }
-      if (theme === 'mushroom' && y === 7 && ax === 2 && z === -3) dot(0, 0, -0.47, 0.32, 0.32, 0.1, cream);
-      if (theme === 'pineapple' && y === 3 && ax === 1 && az === 3) {
+      if (theme === 'mushroom' && y === 9 && ax === 3 && z === -4) dot(0, 0, -0.47, 0.32, 0.32, 0.1, cream);
+      if (theme === 'pineapple' && wall && y === 4 && ax === 1) {
         dot(0, 0, side * 0.48, 0.065, 0.335, 0.039, cream, x * 0.7);
       }
       break;
     case 'penguin':
-      if (y === 8 && !x && !z) dot(0, 0.51, 0, 0.32, 0.32, 0.32, cream);
-      if ((y === 2 || y === 3) && x === 0 && z === 3) dot(0, 0, 0.49, 0.14, 0.14, 0.07, cocoa);
-      if (v.part === 'ear' && y === 7 && z === 0) dot(0, 0, 0.47, 0.32, 0.34, 0.1, 0xffc1ba);
+      if (y === 11 && !x && z === 1) dot(0, 0.51, 0, 0.32, 0.32, 0.32, cream);
+      if ((y === 3 || y === 5) && !x && z === 5) dot(0, 0, 0.49, 0.14, 0.14, 0.07, cocoa);
+      if (v.part === 'ear' && y === 10 && z === 1) dot(0, 0, 0.47, 0.32, 0.34, 0.1, 0xffc1ba);
       break;
     case 'teapot':
-      if (z === -2 && y === 3 && !x) blossom(dot, -1);
-      if (x === -7 && y === 5 && !z) dot(0, 0.47, 0, 0.29, 0.04, 0.4, cocoa);
+      if (z === -3 && y === 5 && !x) blossom(dot, -1);
+      if (x === -9 && y === 7 && !z) dot(0, 0.47, 0, 0.29, 0.04, 0.4, cocoa);
       break;
     case 'duck':
-      if (y === 0 && ax === 2 && az === 2) {
-        dot(0, 0.5, 0, 0.29, 0.29, 0.29, 0xcafaff);
-        dot(0.3, 0.51, 0.16, 0.147, 0.143, 0.15, cream);
+      if (y === 0 && ax === 3 && (z === -3 || z === 4)) {
+        dot(0, 0.15, side * 0.49, 0.29, 0.29, 0.29, 0xcafaff);
+        dot(0.23, 0.26, side * 0.61, 0.147, 0.143, 0.15, cream);
       }
       break;
     case 'owl':
-      if (y === 10 && ax === 3) dot(0, 0, 0.48, 0.136, 0.357, 0.073, 0xffcda6, -0.55 * Math.sign(x));
-      if (y === 2 && ax < 2 && az === 2) {
+      if (y === 13 && ax === 4) dot(0, 0, 0.48, 0.136, 0.357, 0.073, 0xffcda6, -0.55 * Math.sign(x));
+      if (wall && y === 3 && ax < 2) {
         for (const d of [-1, 1]) dot(0.15 * d, 0, side * 0.47, 0.089, 0.24, 0.053, cream, -0.85 * d);
       }
       break;
     case 'boba':
-      if (y === 4 && x === 0 && z === 3) smile(dot);
-      if (y <= 2 && (az === (y && !x ? 3 : 2) || (ax === 2 && az === 1 && !y))) {
+      if (y === 6 && x === 0 && z === 4) smile(dot);
+      if (wall && (y === 0 || y === 2 || y === 3) && ax <= 3) {
         dot(0, 0, side * 0.48, 0.308, 0.31, 0.142, 0x47213b);
         dot(-0.09, 0.105, side * 0.6, 0.076, 0.066, 0.038, 0xffddc8);
       }
-      if (y === 15) dot(0, 0.47, 0, 0.3, 0.034, 0.3, cocoa);
+      if (y === 20) dot(0, 0.47, 0, 0.3, 0.034, 0.3, cocoa);
       break;
     case 'fox':
-      if (y === 7 && !x && z === 3) dot(0, 0, 0.49, 0.17, 0.36, 0.09, cream);
-      if (y === 4 && !x && z === 3) {
+      if (y === 9 && !x && z === 4) dot(0, 0, 0.49, 0.17, 0.36, 0.09, cream);
+      if (y === 5 && !x && z === 4) {
         for (const d of [-1, 1]) dot(d * 0.29, 0, 0.5, 0.245, 0.29, 0.093, 0xb663ff, d * 0.46);
         dot(0, 0, 0.61, 0.138, 0.145, 0.1, gold);
       }
       break;
     case 'cactus':
-      if (ax === 5 && y === (x < 0 ? 9 : 11) && z === 1) blossom(dot, 1);
-      if (y === 8 && !x && z === 2) smile(dot);
-      if (ax === 5 && az === 1 && y % 2 === 0) {
+      if (ax === 6 && y === (x < 0 ? 12 : 15) && z === 2) blossom(dot, 1);
+      if (y === 11 && !x && z === 3) smile(dot);
+      if (ax === 6 && az === 1 && wall && y % 2 === 0) {
         for (const d of [-1, 1]) dot(0.1 * d, 0, side * 0.48, 0.057, 0.218, 0.04, cream, -0.49 * d);
       }
       break;
     case 'train':
     case 'clowncar':
-      if (y === 1 && az === 3 && (theme === 'train' ? x === -5 || x === -1 || x === 4 : ax === 4)) {
+      if (az === 4 && (theme === 'train' ? y === 1 && (x === -7 || x === -1 || x === 6) : y === 2 && ax === 6)) {
         porthole(dot, side, cocoa);
       }
       break;
     case 'carousel':
-      if (y === 6 && az === 4 && ax <= 2) {
+      if (y === 8 && wall && ax <= 3) {
         dot(0, -0.25, side * 0.48, 0.34, 0.178, 0.086, cream);
         dot(0, 0.15, side * 0.48, 0.113, 0.113, 0.094, 0xfff193);
       }
-      if (y === 3 && ax === 2 && az === 2) {
+      if (y === 4 && ax === 3 && (z === 3 || z === -4)) {
         // A tiny rocking horse on each pole, facing the direction of travel.
         dot(0, -0.04, side * 0.5, 0.42, 0.212, 0.128, cream);
         dot(side * 0.275, 0.159, side * 0.5, 0.155, 0.275, 0.125, cream, -side * 0.28);
@@ -398,34 +467,33 @@ function addThemeDetails(theme: State['sculptureTheme'], v: GolemVoxel, dot: Dot
       }
       break;
     case 'dino':
-      if (y === 9 && ax === 1 && z === 6) dot(0, -0.3, 0.49, 0.128, 0.204, 0.07, cream);
-      if ((y === 2 || y === 3) && ax === 3 && !z) {
+      if (y === 11 && ax === 1 && z === 8) dot(0, -0.3, 0.49, 0.128, 0.204, 0.07, cream);
+      if ((y === 2 || y === 3) && ax === 4 && !z) {
         dot(0.48 * Math.sign(x), 0, 0, 0.08, 0.24, 0.27, 0xb5ed62);
       }
       break;
     case 'rocket':
-      if (y === 8 && z === -3 && !x) porthole(dot, -1, 0x2184cc);
-      if (y === 3 && ax === 4) {
-        dot(0, 0, 0.47, 0.29, 0.128, 0.06, cream, -Math.sign(x) * 0.65);
-        dot(0, 0, -0.47, 0.29, 0.128, 0.06, cream, -Math.sign(x) * 0.65);
+      if (y === 11 && z === -3 && !x) porthole(dot, -1, 0x2184cc);
+      if (y === 4 && ax === 6 && az === 1) {
+        dot(0, 0, side * 0.47, 0.29, 0.128, 0.06, cream, -Math.sign(x) * 0.65);
       }
-      if (y === 16 && !x && !z) dot(0, 0.48, 0, 0.216, 0.29, 0.216, 0xff394b);
+      if (y === 21 && !x && z === 1) dot(0, 0.48, 0, 0.216, 0.29, 0.216, 0xff394b);
       break;
     case 'castle':
-      if (y === 6 && ax === 3 && az === 4) {
+      if (y === 7 && ax === 4 && az === 5) {
         dot(0, 0, side * 0.48, 0.234, 0.39, 0.067, cocoa);
         dot(0, 0, side * 0.529, 0.166, 0.306, 0.053, 0xffe779);
       }
-      if (y === 6 && ax === 4 && az === 3) dot(Math.sign(x) * 0.48, 0, 0, 0.057, 0.313, 0.166, gold);
-      if (y === 1 && z === 3 && ax === 1) dot(0, 0, 0.49, 0.14, 0.14, 0.087, gold);
-      if (y === 10 && ax === 3 && az === 3) dot(0, 0.482, 0, 0.197, 0.255, 0.197, gold);
+      if (y === 7 && ax === 5 && az === 4) dot(Math.sign(x) * 0.48, 0, 0, 0.057, 0.313, 0.166, gold);
+      if (y === 1 && z === 4 && ax === 1) dot(0, 0, 0.49, 0.14, 0.14, 0.087, gold);
+      if (y === 13 && ax === 4 && az === 4) dot(0, 0.482, 0, 0.197, 0.255, 0.197, gold);
       break;
     case 'luckycat':
-      if (y === 12 && z === 6 && x === -4) {
+      if (y === 16 && z === 8 && x === -5) {
         dot(0, -0.123, 0.48, 0.25, 0.19, 0.087, 0xfc8193);
         for (const d of [-1, 1]) dot(d * 0.165, 0.19, 0.479, 0.095, 0.127, 0.07, 0xff9299, -d * 0.34);
       }
-      if (y === 8 && ax === 2 && z === 2) {
+      if (y === 11 && ax === 2 && z === 3) {
         for (const d of [-1, 1]) dot(0, d * 0.12, 0.48, 0.325, 0.047, 0.04, cocoa, d * x * 0.13);
       }
       break;
@@ -440,9 +508,12 @@ export class VoxelStage3D {
   private readonly sculpture = new Group();
   private readonly candy = candyMaterial();
   private readonly cube = candyCube();
+  private readonly plainCube = new BoxGeometry(0.93, 0.93, 0.93);
+  private readonly sphere = new SphereGeometry(1, 12, 8);
+  private readonly smallSphere = new SphereGeometry(1, 8, 6);
   private readonly blocks = batch(this.cube, this.candy, MAX_VOXELS);
   private readonly debris = batch(this.cube, this.candy, capacity);
-  private readonly caps = batch(new SphereGeometry(1, 12, 8),
+  private readonly caps = batch(this.sphere,
     new MeshStandardMaterial({ roughness: 0.3, metalness: 0.04 }), maxOrnaments);
   private readonly ornaments = Array.from({ length: maxOrnaments }, () => ({
     host: 0, matrix: new Matrix4(), color: new Color(),
@@ -457,8 +528,12 @@ export class VoxelStage3D {
   private readonly vector = new Vector3();
   private readonly scale = new Vector3();
   private readonly tint = new Color();
-  private readonly view = { x: 0, z: 1, faces: 1 };
-  private readonly index = new Map<string, { voxel: GolemVoxel; target: { x: number; y: number } }>();
+  private readonly index = new Map<string, { voxelIndex: number; voxel: GolemVoxel; target: { x: number; y: number } }>();
+  private readonly flashUntil = new Float64Array(MAX_VOXELS);
+  private flashEnd = 0;
+  private clock = 0;
+  private readonly visibleVoxelIdx = new Uint16Array(MAX_VOXELS);
+  private lastLitAngle = NaN;
   private readonly masks = new Uint8Array(MAX_VOXELS);
   private readonly fallbackDepth = new Float32Array(MAX_VOXELS);
   private readonly fallbackOrder = new Uint16Array(MAX_VOXELS);
@@ -478,9 +553,9 @@ export class VoxelStage3D {
   private frameWidth = 0;
   private frameHeight = 0;
   private frameFooter = 0;
+  private readonly softwareRenderer: boolean;
   private lowPower = false;
   private slowTime = 0;
-  private stillTime = 0;
 
   constructor() {
     const sky = new HemisphereLight(0xfffaf0, 0xf3cfa8, 1.15);
@@ -491,10 +566,18 @@ export class VoxelStage3D {
     this.scene.add(sky, key, rim, this.table.base, this.sculpture, this.debris);
     this.sculpture.add(this.blocks, this.caps);
     const options = { alpha: true, antialias: true, preserveDrawingBuffer: false, desynchronized: true };
+    let softwareRenderer = false;
     try {
       const context = this.canvas.getContext('webgl2', options) as WebGL2RenderingContext | null;
-      if (context) this.renderer = new WebGLRenderer({ canvas: this.canvas, context, ...options });
+      if (context) {
+        this.renderer = new WebGLRenderer({ canvas: this.canvas, context, ...options });
+        const info = context.getExtension('WEBGL_debug_renderer_info');
+        const unmasked = info ? context.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+        softwareRenderer = /swiftshader|llvmpipe|software|mesa offscreen/i.test(
+          context.getParameter(context.RENDERER) + ' ' + unmasked);
+      }
     } catch { /* Keep the projected board playable when WebGL is unavailable. */ }
+    this.softwareRenderer = softwareRenderer;
     this.canvas.addEventListener('webglcontextlost', this.onLost);
     this.canvas.addEventListener('webglcontextrestored', this.onRestored);
   }
@@ -518,7 +601,8 @@ export class VoxelStage3D {
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
     // The platter and shadow share a disc, and debris shares the candy cube.
-    const geometry = new Set<BufferGeometry>();
+    // Include both detail levels, even if only one is currently attached.
+    const geometry = new Set<BufferGeometry>([this.cube, this.plainCube, this.sphere, this.smallSphere]);
     this.scene.traverse(object => {
       if (!(object instanceof Mesh)) return;
       if (object instanceof InstancedMesh) object.dispose();
@@ -554,7 +638,7 @@ export class VoxelStage3D {
     this.floor = s.bounds3d.minY - 0.465;
     for (let i = 0; i < s.golemVoxels.length; i++) {
       const v = s.golemVoxels[i];
-      this.index.set(v.id, { voxel: v, target: { x: 0, y: 0 } });
+      this.index.set(v.id, { voxelIndex: i, voxel: v, target: { x: 0, y: 0 } });
       const radius = this.extent(v);
       if (v.gy === s.bounds3d.minY) footprint = Math.max(footprint, radius);
       widest = Math.max(widest, radius);
@@ -570,21 +654,30 @@ export class VoxelStage3D {
     this.include(this.floor - 0.14 * this.radius, this.radius * 1.13);
     this.table.base.scale.setScalar(this.radius);
     this.table.base.position.y = this.floor;
-    this.sculpture.position.y = this.floor;
+    this.sculpture.position.set(0, this.floor, 0);
+    this.flashUntil.fill(0);
+    this.clock = this.flashEnd = 0;
     // A low portrait angle keeps eyes and smiles visible beneath overhangs.
     const landscape = s.sculptureTheme === 'train' || s.sculptureTheme === 'castle';
     this.pitchTarget = this.pitch = (landscape ? 25 : 19) * rad;
     this.impulse = this.next = 0;
     this.remaining = -1;
+    this.lastLitAngle = NaN;
+    this.blocks.count = 0;
     this.debris.count = 0;
     for (const f of this.pool) f.life = 0;
-    this.stillTime = 0;
     this.frameDirty = true;
   }
 
-  private resize(rect: StageRect, moving: boolean) {
+  private resize(rect: StageRect) {
     const maxDpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const dpr = moving && this.lowPower ? Math.min(maxDpr, Math.max(0.75, 400 / Math.max(rect.w, rect.h))) : maxDpr;
+    // Keep geometry and resolution stable across spins, hits and idle frames.
+    const simplified = this.softwareRenderer || this.lowPower;
+    this.blocks.geometry = this.debris.geometry = simplified ? this.plainCube : this.cube;
+    this.caps.geometry = simplified ? this.smallSphere : this.sphere;
+    // A 1:1 canvas keeps the 720p stage sharp. Cap larger stages
+    // and avoid supersampling high-DPI screens on the software path.
+    const dpr = simplified ? Math.min(maxDpr, 1, Math.max(0.60, 650 / Math.max(rect.w, rect.h))) : maxDpr;
     const width = Math.max(1, Math.round(rect.w * dpr)), height = Math.max(1, Math.round(rect.h * dpr));
     if (this.canvas.width !== width || this.canvas.height !== height) this.renderer?.setSize(width, height, false);
   }
@@ -625,7 +718,7 @@ export class VoxelStage3D {
     // the stage in the right column. Landscape puts the stage right of the board.
     const column = !this.portraitDial && rect.x > 0 && rect.x < rect.w;
     const dial = column || this.portraitDial ? 44 : Math.min(58, rect.h * 0.18);
-    const inset = column ? rect.h / 8 - rect.x / 2 : this.portraitDial ? dial + 6 : dial * 1.63;
+    const inset = column ? rect.h * 0.135 - rect.x / 2 : this.portraitDial ? dial + 6 : dial * 1.63;
     const room = (rect.w + area) / 2 - inset - Math.SQRT2 * (dial / 2 + dialClearance);
     if (room > 0) focal = Math.min(focal, room / (diagonal - (top + bottom) / 2));
     const cam = this.camera;
@@ -753,74 +846,73 @@ export class VoxelStage3D {
         break;
       }
       default:
-        if (v.part === 'ear' && v.gy === s.bounds3d.maxY && v.gz >= 0 && theme !== 'owl') {
+        if (v.part === 'ear' && v.gy === s.bounds3d.maxY && v.gz >= 0 && theme !== 'owl' && this.grid.neighbors[host * 6] < 0) {
           dot(0, -0.03, 0.48, 0.285, 0.35, 0.074, 0xff9a99, -Math.sign(v.gx) * 0.3);
         }
     }
-    addThemeDetails(theme, v, dot);
+    const face = this.grid.neighbors[host * 6 + (v.gz < 0 ? 1 : 0)];
+    addThemeDetails(theme, v, dot, v.gz !== 0 && face < 0);
   }
 
-  private updateModel(s: State) {
-    const voxels = s.golemVoxels;
-    const changed = this.remaining !== s.remainingVoxels;
-    // Same local +Z and inclusive face bits as voxelGrid.viewAt, written in place.
-    const view = this.view;
-    view.x = -Math.sin(s.turntableAngle);
-    view.z = Math.cos(s.turntableAngle);
-    view.faces = (Math.abs(view.z) < frontCos ? 0 : view.z > 0 ? 1 : 2)
-      | (Math.abs(view.x) < frontCos ? 0 : view.x > 0 ? 4 : 8);
+  private rebuildInstances(s: State) {
+    const voxels = s.golemVoxels, neighbors = this.grid.neighbors;
     let count = 0;
-    const camera = this.camera.position;
-    const eyeX = camera.z * view.x + this.grid.cx, eyeZ = camera.z * view.z + this.grid.cz;
-    // Most model slices were built bottom to top. Submit the upper, nearer
-    // tiers first to let the depth test reject fragments behind them.
-    for (let i = voxels.length - 1; i >= 0; i--) {
+    for (let i = 0; i < voxels.length; i++) {
       const v = voxels[i];
       if (!v.alive) continue;
-      if (changed) {
-        let mask = OPEN_FACES;
-        for (let d = 0; d < 5; d++) {
-          if (voxels[this.grid.neighbors[i * 6 + d]]?.alive) mask &= ~(1 << d);
-        }
-        this.masks[i] = mask && this.grid.hasOpening(v, mask, voxels) ? mask : 0;
+      let mask = OPEN_FACES;
+      for (let d = 0; d < 5; d++) {
+        const n = neighbors[i * 6 + d];
+        if (n >= 0 && voxels[n].alive) mask &= ~(1 << d);
       }
-      // Cull only behind a full 2x2x2 corner. Testing three face neighbors
-      // alone would leave visible holes along the beveled diagonal seams.
-      const n = this.grid.neighbors;
-      const dx = eyeX >= v.gx ? 2 : 3, dy = camera.y >= v.gy ? 4 : 5, dz = eyeZ >= v.gz ? 0 : 1;
-      const x = n[i * 6 + dx], y = n[i * 6 + dy], z = n[i * 6 + dz];
-      if (voxels[x]?.alive && voxels[y]?.alive && voxels[z]?.alive) {
-        const xy = n[x * 6 + dy];
-        if (voxels[xy]?.alive && voxels[n[x * 6 + dz]]?.alive && voxels[n[y * 6 + dz]]?.alive
-            && voxels[n[xy * 6 + dz]]?.alive) continue;
-      }
-      this.blocks.setMatrixAt(count, this.matrix.makeTranslation(
+      // A free underside is visible even though it cannot be shot.
+      const below = neighbors[i * 6 + 5];
+      if (!mask && below >= 0 && voxels[below].alive) continue;
+      this.visibleVoxelIdx[count] = i;
+      this.masks[count] = mask && this.grid.hasOpening(v, mask, voxels) ? mask : 0;
+      this.blocks.setMatrixAt(count++, this.matrix.makeTranslation(
         v.gx - this.grid.cx, v.gy - this.floor, v.gz - this.grid.cz));
-      const mask = this.masks[i];
+    }
+    this.blocks.count = count;
+    uploadPrefix(this.blocks.instanceMatrix, count);
+
+    let caps = 0;
+    for (let i = 0; i < this.ornamentCount; i++) {
+      const item = this.ornaments[i];
+      if (!voxels[item.host].alive) continue;
+      this.caps.setMatrixAt(caps, item.matrix);
+      this.caps.setColorAt(caps++, item.color);
+    }
+    upload(this.caps, caps);
+    this.remaining = s.remainingVoxels;
+  }
+
+  private updateModel(s: State, flashing: boolean) {
+    const changed = this.remaining !== s.remainingVoxels;
+    const delta = Math.abs(s.turntableAngle - this.lastLitAngle);
+    if (!changed && !flashing && Math.min(delta, tau - delta) < 0.035) return;
+    if (changed) this.rebuildInstances(s);
+    this.lastLitAngle = s.turntableAngle;
+    const voxels = s.golemVoxels, view = viewAt(s.turntableAngle);
+    for (let slot = 0; slot < this.blocks.count; slot++) {
+      // Flash deadlines follow the original voxel through every compaction.
+      const i = this.visibleVoxelIdx[slot], v = voxels[i];
+      const mask = this.masks[slot];
       const lit = mask && this.grid.isFrontFacing(v, mask, view, voxels);
-      const brightness = lit ? 1.08 : mask ? 1 : 0.86;
-      this.blocks.setColorAt(count++, this.tint.copy(fruit[v.color]).multiplyScalar(brightness));
+      this.tint.copy(fruit[v.color]).multiplyScalar(lit ? 1.08 : mask ? 1 : 0.86);
+      const flash = this.flashUntil[i] - this.clock;
+      if (flash > 0) this.tint.lerp(whiteGold, Math.min(1, flash * 1.65 / flashSeconds));
+      this.blocks.setColorAt(slot, this.tint);
     }
-    upload(this.blocks, count);
-    if (changed) {
-      let visible = 0;
-      for (let i = 0; i < this.ornamentCount; i++) {
-        const item = this.ornaments[i];
-        if (!voxels[item.host].alive) continue;
-        this.caps.setMatrixAt(visible, item.matrix);
-        this.caps.setColorAt(visible++, item.color);
-      }
-      upload(this.caps, visible);
-      this.remaining = s.remainingVoxels;
-    }
+    uploadPrefix(this.blocks.instanceColor!, this.blocks.count);
   }
 
   private launch(x: number, y: number, z: number, color: AlchemyColor, angle: number, finale: boolean) {
     const f = this.pool[this.next];
     this.next = (this.next + 1) % capacity;
     f.age = 0;
-    f.life = finale ? 1.3 : 0.55 + Math.random() * 0.2;
-    f.size = 0.42 + Math.random() * 0.26;
+    f.life = finale ? 1.3 : 0.72 + Math.random() * 0.22;
+    f.size = 0.3 + Math.random() * 0.32;
     f.tint.copy(fruit[color]);
     f.position.set(x, y, z);
     const speed = 2.5 + Math.random() * 3.4;
@@ -856,30 +948,51 @@ export class VoxelStage3D {
 
   update(s: State, dt: number, events: SimEvent[], rect: StageRect, footer: number, time: number) {
     if (this.disposed || rect.w <= 0 || rect.h <= footer) return;
-    dt = Math.min(dt, 0.05);
+    dt = Math.min(dt, 0.15);
     if (this.frameWidth !== rect.w || this.frameHeight !== rect.h || this.frameFooter !== footer) this.frameDirty = true;
     if (this.pitch !== this.pitchTarget) {
       this.pitch += (this.pitchTarget - this.pitch) * (1 - Math.exp(-dt * 19));
       if (Math.abs(this.pitchTarget - this.pitch) < 0.0001) this.pitch = this.pitchTarget;
       this.frameDirty = true;
     }
-    const changed = this.frameDirty || this.remaining !== s.remainingVoxels || this.sculpture.rotation.y !== s.turntableAngle;
-    // Reduce fill cost on slow devices only while in motion. The HUD always
-    // stays at native scale and a stationary sculpture regains full detail.
-    this.slowTime = Math.max(0, this.slowTime + (dt > 0.036 ? dt : -dt));
-    if (this.slowTime > 0.5) this.lowPower = true;
-    this.stillTime = changed || this.debris.count ? 0 : this.stillTime + dt;
-    this.resize(rect, this.stillTime < 0.16);
+    // Also repaint the first frame after the final flash to restore the tint.
+    const flashing = this.clock < this.flashEnd;
+    this.clock += dt;
+    this.impulse *= Math.exp(-dt * 20);
+    let hit = false;
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      if (ev.type !== 'voxel_shatter' && ev.type !== 'cannon_fire') continue;
+      const next = events[i + 1];
+      if (ev.type === 'cannon_fire' && next?.type === 'voxel_shatter' && ev.voxelId === next.voxelId) continue;
+      const target = this.index.get(ev.voxelId);
+      if (!target) continue;
+      this.impulse = Math.min(1, this.impulse + 0.72);
+      hit = true;
+      this.flashEnd = this.clock + flashSeconds;
+      this.flashUntil[target.voxelIndex] = this.flashEnd;
+      for (let d = 0; d < 6; d++) {
+        const n = this.grid.neighbors[target.voxelIndex * 6 + d];
+        if (n >= 0) this.flashUntil[n] = this.flashEnd;
+      }
+    }
+    const changed = hit || flashing || this.frameDirty || this.remaining !== s.remainingVoxels
+      || this.sculpture.rotation.y !== s.turntableAngle;
+    if (!this.softwareRenderer && !this.lowPower) {
+      this.slowTime = Math.max(0, this.slowTime + (dt > 0.036 ? dt : -dt));
+      if (this.slowTime >= 0.15) this.lowPower = true;
+    }
+    this.resize(rect);
     if (changed) {
       if (this.frameDirty) this.frame(s, rect, footer);
-      this.updateModel(s);
+      this.updateModel(s, hit || flashing);
     }
     this.table.wood.rotation.y = this.sculpture.rotation.y = s.turntableAngle;
     this.table.light.material.opacity = 0.74 + 0.26 * Math.sin(4.5 * time);
-    this.impulse *= Math.exp(-dt * 20);
-    for (const ev of events) {
-      if (ev.type === 'voxel_shatter') this.impulse = Math.min(1, this.impulse + 0.72);
-    }
+    // A damped lateral wobble moves the toy only, never the camera or tray.
+    const tremor = 0.055 * this.impulse;
+    this.sculpture.position.x = tremor * Math.cos(this.clock * 69);
+    this.sculpture.position.z = tremor * Math.sin(this.clock * 69) * 0.6;
     const kick = this.impulse * 0.012;
     this.sculpture.scale.set(1 + kick, 1 - kick * 1.5, 1 + kick);
     this.sculpture.rotation.z = Math.sin(time * 43) * kick;
@@ -888,8 +1001,9 @@ export class VoxelStage3D {
       if (ev.type === 'voxel_shatter') {
         const { x, y, z } = this.world(ev.gx, ev.gy, ev.gz);
         const angle = Math.atan2(x, z);
-        this.launch(x, y, z, ev.color, angle - Math.random() * 1.35, false);
-        this.launch(x, y, z, ev.color, angle + Math.random() * 1.35, false);
+        for (let i = 0; i < 5; i++) {
+          this.launch(x, y, z, ev.color, angle + (i + Math.random() - 2.5) * 0.66, false);
+        }
       } else if (ev.type === 'level_won') {
         for (let i = 0; i < 84; i++) {
           const a = i * tau / 84;
@@ -912,9 +1026,9 @@ export class VoxelStage3D {
     // the scratch buffers instead of allocating hundreds of projected tiles.
     const order = this.fallbackOrder, depth = this.fallbackDepth, voxels = s.golemVoxels;
     let count = 0;
-    for (let i = 0; i < voxels.length; i++) {
+    for (let slot = 0; slot < this.blocks.count; slot++) {
+      const i = this.visibleVoxelIdx[slot];
       const v = voxels[i];
-      if (!v.alive) continue;
       depth[i] = -this.world(v.gx, v.gy, v.gz).applyMatrix4(this.camera.matrixWorldInverse).z;
       let j = count++;
       while (j && depth[order[j - 1]] < depth[i]) {
@@ -929,7 +1043,7 @@ export class VoxelStage3D {
       const p = this.world(v.gx, v.gy, v.gz).project(this.camera);
       const x = rect.x + (1 + p.x) * rect.w / 2, y = rect.y + (1 - p.y) * rect.h / 2;
       const size = span / depth[order[i]];
-      ctx.fillStyle = color.main;
+      ctx.fillStyle = this.flashUntil[order[i]] > this.clock ? '#FFFBE4' : color.main;
       ctx.strokeStyle = color.deep;
       ctx.lineWidth = 1.5;
       ctx.beginPath();

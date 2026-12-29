@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T17:12:00Z",
+  "updated_at": "2026-12-29T17:49:00Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1051,8 +1051,8 @@
       "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
       "workspace_mode": "worktree",
       "status": "published",
-      "edition": "v6-50levels-606voxel-savesdk-cover",
-      "version": "v6.0",
+      "edition": "v7-1cell4shots-1200voxel-spotlight",
+      "version": "v7.0",
       "levels": 50,
       "save_sdk": true,
       "cover": "cover.jpg",
@@ -1063,13 +1063,13 @@
       "sublead_session_id": "orca_session_id:41262f13-0a4c-4bd6-97b6-4bc94d399647",
       "playtest_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/",
       "live_url": "https://linjianghao.com/games/001-alchemy-cannon-jam/",
-      "bundle_kb": 714.2,
-      "bundle_bytes": 731374,
-      "merged_at": "2026-12-29T12:09:00Z",
-      "internal_playtest_score": 8.75,
-      "playtest_score": 8.75,
+      "bundle_kb": 727.8,
+      "bundle_bytes": 745224,
+      "merged_at": "2026-12-29T17:49:00Z",
+      "internal_playtest_score": 8.87,
+      "playtest_score": 8.87,
       "playtest_rounds": 2,
-      "certified_at": "2026-12-29T12:07:00Z"
+      "certified_at": "2026-12-29T17:47:00Z"
     },
     {
       "slug": "005-firefly-canals",

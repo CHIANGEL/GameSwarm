@@ -1,3 +1,6 @@
+/** Each occupied board cell loads four shots. Each shot clears one mini-voxel. */
+export const SHOTS_PER_CELL = 4;
+
 export type AlchemyColor = 'red' | 'green' | 'blue' | 'amber' | 'purple' | 'cocoa';
 export type GameStatus = 'playing' | 'won' | 'lost';
 export type GateSide = 'top' | 'bottom' | 'left' | 'right';
@@ -26,6 +29,7 @@ export interface QueuedBlock {
 }
 
 export interface WaveQueueState {
+  shotsPerCell: number;
   initialTotalCells: number;
   queueRemainingBlocks: number;
   queueRemainingCells: number;
@@ -94,7 +98,7 @@ export type SimEvent =
       queueRemainingBlocks: number; queueRemainingCells: number;
     }
   | { type: 'cannon_charged'; slotIndex: number; color: AlchemyColor }
-  | ({ type: 'cannon_fire'; slotIndex: number; combo: number } & VoxelHit)
+  | ({ type: 'cannon_fire'; slotIndex: number; combo: number; elapsedSec: number } & VoxelHit)
   | ({ type: 'voxel_shatter'; damagePopup: number } & VoxelHit)
   | { type: 'cannon_empty'; slotIndex: number; color: AlchemyColor }
   | { type: 'ice_melt'; blockId: string; remainingIce: number }
@@ -114,6 +118,7 @@ export interface LevelDef extends ChapterInfo {
   name: string;
   sculptureTheme: typeof import('./sculptures3d').THEMES[number] | 'cake'; // Legacy v5 theme.
   bounds3d: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+  shotsPerCell: number;
   fireInterval: number;
   rows: number;
   cols: number;
@@ -133,6 +138,7 @@ export interface CoreState extends ChapterInfo {
   levelName: string;
   sculptureTheme: LevelDef['sculptureTheme'];
   bounds3d: LevelDef['bounds3d'];
+  shotsPerCell: number;
   fireInterval: number;
   turntableAngle: number;
   autoRotate: boolean;

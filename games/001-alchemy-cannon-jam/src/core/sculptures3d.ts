@@ -28,6 +28,55 @@ const sides = [-1, 1];
 const key = (x: number, y: number, z: number) => (y * 64 + z) * 64 + x;
 const sq = (n: number) => n * n;
 
+// Hex digits name the X, Y and Z slices to split in two, in THEMES order.
+// Mirror the cuts about the centerline, keeping the floor at Y=0. Splitting
+// whole slices preserves the solid's face contacts, holes and negative space.
+const cuts = [
+  '2 13 1', '1 046 1', '2 126 02', '3 13 1', '1 0358 2',
+  '2 26 0', '2 146 03', '1 13 1', '14 137 2', '2 17 02',
+  '2 236 03', '1 27 02', '15 057a 1', '2 158b 1', '3 137 035',
+  '15 14 2', '15 1369 2', '15 358c 03', '25 248 14', '16 158a 1',
+  '2 249 1', '2 147be 2', '1 259 25', '2 148a 03', '3 0479 03',
+  '136 05 2', '2 048a 03', '1 0479 04', '26 2579d 0', '36 147ae 0',
+  '14 139 03', '26 147ad 03', '3 159b 02', '3 146 2', '25 26a 24',
+  '24 159d 0', '258 137b 2', '24 25a 2', '24 158be 04', '25 148 15',
+  '2 158d 03', '24 169d 2', '27 139 1', '2 15ac 047', '16 159d 25',
+  '2 289 3', '2 26b 047', '3 158c 26', '15 27 04', '26 059d 057',
+];
+
+function splitAxis(code: string, low: number, high: number) {
+  const split = (n: number) => code.includes(Math.abs(n).toString(16));
+  const axis = new Map<number, number[]>();
+  let start = low;
+  for (let i = low; i < 0; i++) if (split(i)) start--;
+  for (let i = low; i <= high; i++) {
+    const row = [start++];
+    if (split(i)) row.push(start++);
+    axis.set(i, row);
+  }
+  return axis;
+}
+
+function subdivide(model: Cell[], level: number) {
+  const b = boundsOf(model);
+  const [x, y, z] = cuts[level - 1].split(' ');
+  const xs = splitAxis(x, b.minX, b.maxX);
+  const ys = splitAxis(y, b.minY, b.maxY);
+  const zs = splitAxis(z, b.minZ, b.maxZ);
+  const cells: Cell[] = [];
+  for (const v of model) {
+    const xx = xs.get(v.gx)!, yy = ys.get(v.gy)!, zz = zs.get(v.gz)!;
+    for (const gx of xx) for (const gy of yy) for (const gz of zz) {
+      const cell: Cell = { gx, gy, gz, part: v.part, color: v.color };
+      // One ornament per original anchor, flush with the new front surface.
+      if (v.accent && gx === xx[v.gx < 0 ? 0 : xx.length - 1]
+        && gy === yy[yy.length - 1] && gz === zz[zz.length - 1]) cell.accent = v.accent;
+      cells.push(cell);
+    }
+  }
+  return cells;
+}
+
 export function buildSculpture(level: number) {
   const theme = THEMES[level - 1];
   const palette = [...swatches[level - 1]].map(c => inks[c]);
@@ -647,16 +696,26 @@ export function buildSculpture(level: number) {
       }
       break;
   }
-  const cells = [...model.values()];
+  const cells = subdivide([...model.values()], level);
   const bounds3d = boundsOf(cells);
   const grid = new VoxelGrid(cells, bounds3d);
   const depths = grid.shellDepths();
-  // The corgi has one simple filling. Later levels budget their angular
-  // pockets against the actual opening board in levels.ts.
-  if (level > 1) cells.forEach((p, i) => {
-    if (!depths[i]) return;
-    if (level === 2) p.color = palette[3];
-    p.part = 'core';
+  // Give the two introductory toys full four-shot color groups by hand.
+  // Later levels budget their angular pockets against the opening board.
+  cells.forEach((p, i) => {
+    const { gx, gy, gz } = p;
+    if (level === 1) {
+      if (gy === 3 && gz === 2 && Math.abs(gx) === 1) p.color = 'red';
+      if (gy === 3 && gz === -3 && !gx) p.color = 'amber';
+    } else if (depths[i]) {
+      p.part = 'core';
+      if (level === 2) p.color = gy === 2 && gz === -2 ? 'red' : 'green';
+    } else if (level === 2) {
+      // Keep one blue pupil on each side. Add a headband and a tail tip.
+      if ((gy === 5 || gy === 6) && !p.accent) p.color = 'amber';
+      if ((gy === 7 && gz >= 2)
+        || (gy === 3 && gz === -3 && Math.abs(gx) === 1)) p.color = 'red';
+    }
   });
   return { theme, cells, palette, depths, bounds3d, grid };
 }

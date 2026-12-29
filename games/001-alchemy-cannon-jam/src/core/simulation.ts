@@ -1,6 +1,6 @@
 import { drainPath, findSlidePath, matchingGate, reachable, smartSlide } from './board';
 import { getLevel, LEVELS } from './levels';
-import { cellCount, COLORS, copyState, emptyCounts, Engine, slotForColor } from './rules';
+import { COLORS, copyState, emptyCounts, Engine, SHOTS_PER_CELL, slotForColor } from './rules';
 import { computeHintMove, type SlideOrigin } from './solver';
 import type { AlchemyColor, BoardBlock, CoreActionResult, CoreState, DrainPath, MoveRequest, Position, SimEvent, Voxel3DStats, WaveQueueState } from './types';
 
@@ -110,19 +110,26 @@ export class GameSimulation {
   }
 
   getWaveQueueState(): WaveQueueState {
-    const { blocks, spawnQueue, initialTotalCells, totalSpawnedCount, cannons, golemVoxels } = this.engine.state;
+    const { blocks, spawnQueue, initialTotalCells, totalSpawnedCount, cannons, golemVoxels, shotsPerCell } = this.engine.state;
     const balance = emptyCounts();
-    let valid = true;
-    for (const b of [...blocks, ...spawnQueue]) {
-      if (b.ammo !== b.cells.length) valid = false;
-      balance[b.color] += b.cells.length;
-    }
+    let valid = shotsPerCell === SHOTS_PER_CELL;
+    const countCells = (pieces: typeof spawnQueue) => {
+      let cells = 0;
+      for (const b of pieces) {
+        const shots = b.cells.length * SHOTS_PER_CELL;
+        if (b.ammo !== shots) valid = false;
+        balance[b.color] += shots;
+        cells += b.cells.length;
+      }
+      return cells;
+    };
+    const onBoardCells = countCells(blocks), queueRemainingCells = countCells(spawnQueue);
     for (const c of cannons) if (c) balance[c.color] += c.ammo;
     for (const v of golemVoxels) if (v.alive) balance[v.color]--;
     return {
-      initialTotalCells, totalSpawnedCount,
-      queueRemainingBlocks: spawnQueue.length, queueRemainingCells: cellCount(spawnQueue),
-      onBoardBlocks: blocks.length, onBoardCells: cellCount(blocks),
+      shotsPerCell, initialTotalCells, totalSpawnedCount,
+      queueRemainingBlocks: spawnQueue.length, queueRemainingCells,
+      onBoardBlocks: blocks.length, onBoardCells,
       nextPreview: spawnQueue.slice(0, 3).map(({ id, color, cells, ammo, hasKey, iceCount, axisLock }) =>
         ({ id, color, cells: cells.map(cell => ({ ...cell })), ammo, hasKey, iceCount, axisLock })),
       exact1to1Verified: valid && COLORS.every(c => balance[c] === 0),

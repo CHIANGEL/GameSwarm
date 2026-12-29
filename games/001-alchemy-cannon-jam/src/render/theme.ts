@@ -1,7 +1,7 @@
 export type ThemeColorKey = 'red' | 'green' | 'blue' | 'amber' | 'purple' | 'cocoa';
 
 // Shared by the stage buffers and the per-level ammo label cache.
-export const MAX_VOXELS = 720;
+export const MAX_VOXELS = 1300;
 
 export interface AlchemyPalette {
   main: string;
