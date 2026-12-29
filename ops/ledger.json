@@ -1136,12 +1136,18 @@
       "path": "games/015-pinwheel-pack-jam",
       "brief": "ideation/pitches/015-pinwheel-pack-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
       "dispatched_at": "2026-12-29T04:59:32Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
-      "lead_mode": "single_codex_lead_and_dev"
+      "lead_mode": "single_codex_lead_and_dev",
+      "branch": "game/015-pinwheel-pack-jam",
+      "worktree_path": "/home/chiangel/orca/workspaces/GameSwarm/015-pinwheel-pack-jam",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/015-pinwheel-pack-jam",
+      "lead_session_id": "orca_session_id:fa37bc6f-3af9-4fe0-a2ca-bd0f9d5593b6",
+      "lead_surface": "chat",
+      "lead_effort": "ultra"
     },
     {
       "slug": "016-amber-sand-gulp",
@@ -1149,12 +1155,18 @@
       "path": "games/016-amber-sand-gulp",
       "brief": "ideation/pitches/016-amber-sand-gulp/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
       "dispatched_at": "2026-12-29T04:59:33Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
-      "lead_mode": "single_codex_lead_and_dev"
+      "lead_mode": "single_codex_lead_and_dev",
+      "branch": "game/016-amber-sand-gulp",
+      "worktree_path": "/home/chiangel/orca/workspaces/GameSwarm/016-amber-sand-gulp",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/016-amber-sand-gulp",
+      "lead_session_id": "orca_session_id:ed6dced0-9bc5-439b-89b0-e5e81fbcf6ca",
+      "lead_surface": "chat",
+      "lead_effort": "ultra"
     },
     {
       "slug": "017-windup-camp-defense",
@@ -1162,12 +1174,18 @@
       "path": "games/017-windup-camp-defense",
       "brief": "ideation/pitches/017-windup-camp-defense/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
       "dispatched_at": "2026-12-29T04:59:34Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
-      "lead_mode": "single_codex_lead_and_dev"
+      "lead_mode": "single_codex_lead_and_dev",
+      "branch": "game/017-windup-camp-defense",
+      "worktree_path": "/home/chiangel/orca/workspaces/GameSwarm/017-windup-camp-defense",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/017-windup-camp-defense",
+      "lead_session_id": "orca_session_id:d65197c6-db6a-4302-b6c6-8dc466c472b6",
+      "lead_surface": "chat",
+      "lead_effort": "ultra"
     },
     {
       "slug": "018-sky-tether-survivors",
@@ -1175,12 +1193,18 @@
       "path": "games/018-sky-tether-survivors",
       "brief": "ideation/pitches/018-sky-tether-survivors/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
       "dispatched_at": "2026-12-29T04:59:35Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
-      "lead_mode": "single_codex_lead_and_dev"
+      "lead_mode": "single_codex_lead_and_dev",
+      "branch": "game/018-sky-tether-survivors",
+      "worktree_path": "/home/chiangel/orca/workspaces/GameSwarm/018-sky-tether-survivors",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/018-sky-tether-survivors",
+      "lead_session_id": "orca_session_id:ae46fb79-9e9b-4573-a3bf-823a69668df1",
+      "lead_surface": "chat",
+      "lead_effort": "ultra"
     },
     {
       "slug": "019-kite-harbor-clash",
@@ -1188,12 +1212,18 @@
       "path": "games/019-kite-harbor-clash",
       "brief": "ideation/pitches/019-kite-harbor-clash/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
       "dispatched_at": "2026-12-29T04:59:35Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
-      "lead_mode": "single_codex_lead_and_dev"
+      "lead_mode": "single_codex_lead_and_dev",
+      "branch": "game/019-kite-harbor-clash",
+      "worktree_path": "/home/chiangel/orca/workspaces/GameSwarm/019-kite-harbor-clash",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/019-kite-harbor-clash",
+      "lead_session_id": "orca_session_id:c34b99c0-b6a3-4ac6-8468-b979ff66a163",
+      "lead_surface": "chat",
+      "lead_effort": "ultra"
     },
     {
       "slug": "020-jelly-jukebox-ricochet",
@@ -1201,12 +1231,18 @@
       "path": "games/020-jelly-jukebox-ricochet",
       "brief": "ideation/pitches/020-jelly-jukebox-ricochet/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "dispatched",
+      "status": "in_development",
       "verdict": "PENDING",
       "dispatched_at": "2026-12-29T04:59:37Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
-      "lead_mode": "single_codex_lead_and_dev"
+      "lead_mode": "single_codex_lead_and_dev",
+      "branch": "game/020-jelly-jukebox-ricochet",
+      "worktree_path": "/home/chiangel/orca/workspaces/GameSwarm/020-jelly-jukebox-ricochet",
+      "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/020-jelly-jukebox-ricochet",
+      "lead_session_id": "orca_session_id:b51158df-ae06-4260-ba92-20cd7a912221",
+      "lead_surface": "chat",
+      "lead_effort": "ultra"
     }
   ]
 }
