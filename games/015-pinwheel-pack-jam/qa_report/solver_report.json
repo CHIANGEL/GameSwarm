@@ -2,10 +2,11 @@
   "method": "Exact DFS witnesses for every level, 500 seeded trials per strategy per level. Both policies break ties uniformly, have access to rule transitions (including lid reveals), and never undo, retry or consult the solution. Simulated rates are not human win rates.",
   "weak": "90% most boxes this turn, 10% uniformly random legal drop.",
   "smart": "Chase shipments, compare greedy continuations with a 3-turn horizon 65% of the time, 2 turns 28%, immediate 7%. Stop planning at a fresh wave. Policy is identical on every level.",
-  "physicalReplay": "Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score and every resolved table.",
+  "physicalReplay": "Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score, every resolved table and every drop/transfer landing (tray, slot and semitone).",
   "randomSeed": "0x15ca11 + level, LCG 1664525/1013904223",
   "deadlockDefinition": "A playing state without a legal move or progress. Finite inventory bounds every trace. Explicit turn, space and supply losses are recoverable via undo or retry.",
   "levelsSolved": 50,
+  "landingCuesPerReplay": 2784,
   "runs": 50000,
   "deadlocks": 0,
   "bands": [
@@ -57,8 +58,8 @@
     {
       "start": 31,
       "end": 50,
-      "weak": 7.29,
-      "smart": 78.5,
+      "weak": 7.28,
+      "smart": 78.44,
       "weakTarget": [
         0,
         20
@@ -108,6 +109,7 @@
       ],
       "alternatePickOrders": 2,
       "replayShakes": 0,
+      "replayLandings": 12,
       "replayScore": 300,
       "replayHz": [
         30,
@@ -186,6 +188,7 @@
       ],
       "alternatePickOrders": 0,
       "replayShakes": 0,
+      "replayLandings": 18,
       "replayScore": 300,
       "replayHz": [
         30,
@@ -276,6 +279,7 @@
       ],
       "alternatePickOrders": 5,
       "replayShakes": 0,
+      "replayLandings": 24,
       "replayScore": 600,
       "replayHz": [
         30,
@@ -375,6 +379,7 @@
       ],
       "alternatePickOrders": 2,
       "replayShakes": 0,
+      "replayLandings": 30,
       "replayScore": 600,
       "replayHz": [
         30,
@@ -447,6 +452,7 @@
       ],
       "alternatePickOrders": 5,
       "replayShakes": 0,
+      "replayLandings": 12,
       "replayScore": 400,
       "replayHz": [
         30,
@@ -546,6 +552,7 @@
       ],
       "alternatePickOrders": 2,
       "replayShakes": 0,
+      "replayLandings": 30,
       "replayScore": 600,
       "replayHz": [
         30,
@@ -636,6 +643,7 @@
       ],
       "alternatePickOrders": 5,
       "replayShakes": 0,
+      "replayLandings": 24,
       "replayScore": 600,
       "replayHz": [
         30,
@@ -735,6 +743,7 @@
       ],
       "alternatePickOrders": 2,
       "replayShakes": 0,
+      "replayLandings": 30,
       "replayScore": 600,
       "replayHz": [
         30,
@@ -834,6 +843,7 @@
       ],
       "alternatePickOrders": 2,
       "replayShakes": 0,
+      "replayLandings": 30,
       "replayScore": 600,
       "replayHz": [
         30,
@@ -942,6 +952,7 @@
       ],
       "alternatePickOrders": 10,
       "replayShakes": 0,
+      "replayLandings": 36,
       "replayScore": 1000,
       "replayHz": [
         30,
@@ -1068,6 +1079,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 7900,
       "replayHz": [
         30,
@@ -1158,6 +1170,7 @@
       ],
       "alternatePickOrders": 4,
       "replayShakes": 0,
+      "replayLandings": 24,
       "replayScore": 3600,
       "replayHz": [
         30,
@@ -1257,6 +1270,7 @@
       ],
       "alternatePickOrders": 4,
       "replayShakes": 0,
+      "replayLandings": 30,
       "replayScore": 3200,
       "replayHz": [
         30,
@@ -1392,6 +1406,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 8200,
       "replayHz": [
         30,
@@ -1500,6 +1515,7 @@
       ],
       "alternatePickOrders": 10,
       "replayShakes": 0,
+      "replayLandings": 36,
       "replayScore": 5000,
       "replayHz": [
         30,
@@ -1644,6 +1660,7 @@
       ],
       "alternatePickOrders": 6,
       "replayShakes": 0,
+      "replayLandings": 60,
       "replayScore": 8300,
       "replayHz": [
         30,
@@ -1770,6 +1787,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 7800,
       "replayHz": [
         30,
@@ -1896,6 +1914,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 5900,
       "replayHz": [
         30,
@@ -2040,6 +2059,7 @@
       ],
       "alternatePickOrders": 8,
       "replayShakes": 0,
+      "replayLandings": 60,
       "replayScore": 8800,
       "replayHz": [
         30,
@@ -2202,6 +2222,7 @@
       ],
       "alternatePickOrders": 11,
       "replayShakes": 0,
+      "replayLandings": 72,
       "replayScore": 8400,
       "replayHz": [
         30,
@@ -2337,6 +2358,7 @@
       ],
       "alternatePickOrders": 7,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 7900,
       "replayHz": [
         30,
@@ -2463,6 +2485,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 5800,
       "replayHz": [
         30,
@@ -2598,6 +2621,7 @@
       ],
       "alternatePickOrders": 6,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 6600,
       "replayHz": [
         30,
@@ -2733,6 +2757,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 7300,
       "replayHz": [
         30,
@@ -2859,6 +2884,7 @@
       ],
       "alternatePickOrders": 10,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 7900,
       "replayHz": [
         30,
@@ -2994,6 +3020,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 8300,
       "replayHz": [
         30,
@@ -3138,6 +3165,7 @@
       ],
       "alternatePickOrders": 8,
       "replayShakes": 0,
+      "replayLandings": 60,
       "replayScore": 8800,
       "replayHz": [
         30,
@@ -3273,6 +3301,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 8100,
       "replayHz": [
         30,
@@ -3408,6 +3437,7 @@
       ],
       "alternatePickOrders": 7,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 5800,
       "replayHz": [
         30,
@@ -3570,6 +3600,7 @@
       ],
       "alternatePickOrders": 15,
       "replayShakes": 0,
+      "replayLandings": 72,
       "replayScore": 11300,
       "replayHz": [
         30,
@@ -3705,6 +3736,7 @@
       ],
       "alternatePickOrders": 7,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 6700,
       "replayHz": [
         30,
@@ -3831,6 +3863,7 @@
       ],
       "alternatePickOrders": 10,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 7800,
       "replayHz": [
         30,
@@ -4002,6 +4035,7 @@
       ],
       "alternatePickOrders": 16,
       "replayShakes": 0,
+      "replayLandings": 78,
       "replayScore": 12900,
       "replayHz": [
         30,
@@ -4137,6 +4171,7 @@
       ],
       "alternatePickOrders": 9,
       "replayShakes": 0,
+      "replayLandings": 54,
       "replayScore": 6800,
       "replayHz": [
         30,
@@ -4263,6 +4298,7 @@
       ],
       "alternatePickOrders": 10,
       "replayShakes": 0,
+      "replayLandings": 48,
       "replayScore": 6500,
       "replayHz": [
         30,
@@ -4443,6 +4479,7 @@
       ],
       "alternatePickOrders": 14,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 13700,
       "replayHz": [
         30,
@@ -4614,6 +4651,7 @@
       ],
       "alternatePickOrders": 16,
       "replayShakes": 0,
+      "replayLandings": 78,
       "replayScore": 12900,
       "replayHz": [
         30,
@@ -4794,6 +4832,7 @@
       ],
       "alternatePickOrders": 15,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 11300,
       "replayHz": [
         30,
@@ -4974,6 +5013,7 @@
       ],
       "alternatePickOrders": 13,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 13400,
       "replayHz": [
         30,
@@ -5127,6 +5167,7 @@
       ],
       "alternatePickOrders": 19,
       "replayShakes": 0,
+      "replayLandings": 66,
       "replayScore": 9900,
       "replayHz": [
         30,
@@ -5307,6 +5348,7 @@
       ],
       "alternatePickOrders": 13,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 13400,
       "replayHz": [
         30,
@@ -5487,6 +5529,7 @@
       ],
       "alternatePickOrders": 15,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 13200,
       "replayHz": [
         30,
@@ -5649,6 +5692,7 @@
       ],
       "alternatePickOrders": 18,
       "replayShakes": 0,
+      "replayLandings": 72,
       "replayScore": 12700,
       "replayHz": [
         30,
@@ -5829,6 +5873,7 @@
       ],
       "alternatePickOrders": 14,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 13400,
       "replayHz": [
         30,
@@ -5973,6 +6018,7 @@
       ],
       "alternatePickOrders": 20,
       "replayShakes": 0,
+      "replayLandings": 60,
       "replayScore": 10900,
       "replayHz": [
         30,
@@ -6153,6 +6199,7 @@
       ],
       "alternatePickOrders": 15,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 12300,
       "replayHz": [
         30,
@@ -6324,6 +6371,7 @@
       ],
       "alternatePickOrders": 16,
       "replayShakes": 0,
+      "replayLandings": 78,
       "replayScore": 13200,
       "replayHz": [
         30,
@@ -6504,6 +6552,7 @@
       ],
       "alternatePickOrders": 15,
       "replayShakes": 0,
+      "replayLandings": 84,
       "replayScore": 13300,
       "replayHz": [
         30,
@@ -6711,6 +6760,7 @@
       ],
       "alternatePickOrders": 22,
       "replayShakes": 0,
+      "replayLandings": 102,
       "replayScore": 15200,
       "replayHz": [
         30,
@@ -6752,11 +6802,11 @@
       "maxMoves": 17,
       "counts": [
         30,
-        30,
-        30,
-        30,
+        24,
+        36,
+        36,
         42,
-        30
+        24
       ],
       "solved": true,
       "solution": [
@@ -6865,7 +6915,7 @@
           ]
         },
         {
-          "cell": 1,
+          "cell": 3,
           "hand": [
             4,
             4,
@@ -6883,9 +6933,9 @@
         {
           "cell": 4,
           "hand": [
-            5,
-            0,
-            1
+            3,
+            2,
+            0
           ]
         }
       ],
@@ -6909,7 +6959,8 @@
       ],
       "alternatePickOrders": 23,
       "replayShakes": 0,
-      "replayScore": 16400,
+      "replayLandings": 96,
+      "replayScore": 15900,
       "replayHz": [
         30,
         60,
@@ -6918,22 +6969,22 @@
       "searchedStates": 16,
       "weak": {
         "runs": 500,
-        "wins": 1,
-        "winPercent": 0.2,
+        "wins": 0,
+        "winPercent": 0,
         "losses": {
-          "full": 47,
-          "budget": 445,
-          "depleted": 7
+          "full": 48,
+          "budget": 450,
+          "depleted": 2
         },
         "deadlocks": 0
       },
       "smart": {
         "runs": 500,
-        "wins": 356,
-        "winPercent": 71.2,
+        "wins": 350,
+        "winPercent": 70,
         "losses": {
-          "full": 1,
-          "budget": 143,
+          "full": 0,
+          "budget": 150,
           "depleted": 0
         },
         "deadlocks": 0

@@ -55,6 +55,9 @@ const tables = {
   lever: '20FB-bD#4/8 . aab ccd eef',
   comb: '4-DBc0F-2/38 . aab ccd eef',
   rainbow: 'A-BDCE#F#/357 abc def',
+  // The open corner can ship two, but strands the third. The edge
+  // clears three and exposes the missing neighbor for a second triple.
+  encore: 'A-BBCE-A#/5 abc bae',
   finale: 'dAeB-Cf#d/0268 abc',
 };
 // Extra turns are a common pool, carried across waves. A boss closes on
@@ -111,7 +114,7 @@ export const campaign: Level[] = [
   [1, 'crown', 'zip', 'wheel'],
   [1, 'vault', 'steps', 'splitBeam'],
   [0, 'maze', 'wheel', 'diamond', 'finale'],
-  [1, 'relay', 'zip', 'wave', 'rainbow'],
+  [1, 'relay', 'zip', 'wave', 'encore'],
 ];
 export const maxLevels = campaign.length;
 export interface Wave {

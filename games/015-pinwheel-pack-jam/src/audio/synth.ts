@@ -1,12 +1,14 @@
 // Fundamental (Hz), duration (ms), peak level before the shared soft limiter.
 const cues = {
   tap: [360, 76, 0.16],
-  pick: [432, 200, 0.26],
+  stir: [286, 106, 0.19],
+  pick: [432, 202, 0.34],
   shake: [295, 310, 0.22],
-  ready: [884, 315, 0.23],
+  ready: [884, 328, 0.32],
   drop: [198, 220, 0.3],
-  fly: [592, 222, 0.25],
-  pack: [154, 415, 0.43],
+  fly: [592, 248, 0.29],
+  land: [708, 162, 0.35],
+  pack: [154, 458, 0.5],
   unlock: [740, 300, 0.24],
   win: [780, 760, 0.38],
   fail: [140, 430, 0.26],
@@ -14,14 +16,21 @@ const cues = {
   blocked: [185, 120, 0.19],
 } as const;
 
+const VOICE_LIMIT = 16;
+const CEILING = 0.88;
+
 export type Sound = keyof typeof cues;
 
 export interface AudioLogEntry {
   timeMs: number;
   sound: Sound;
+  baseHz: number;
+  pitch: number;
   freqHz: number;
+  playbackRate: number;
   combo: number;
   gain: number;
+  voices: number;
   muted: boolean;
 }
 
@@ -85,9 +94,18 @@ function synthesize(ctx: AudioContext, sound: Sound): AudioBuffer {
       tone(0, 74, f, 1, 550);
       noise(0, 22, 0.8, 3900);
       break;
+    case 'stir':
+      // Soft, overlapping puffs under the brighter pick and tray latch.
+      noise(0, 91, 0.98, 2600, 9);
+      tone(0, 96, f, 0.95, f * 1.76, 2);
+      tone(7, 52, f * 2.2, 0.28, f * 1.5);
+      noise(30, 72, 0.48, 4900, 10);
+      break;
     case 'pick':
       wood(0, f, 1);
-      tone(5, 190, f * 2.01, 0.24, f * 1.92, 5);
+      tone(0, 43, f * 0.48, 0.72, f * 1.26);
+      tone(5, 196, f * 2.01, 0.27, f * 1.92, 5);
+      noise(7, 21, 0.6, 3700, 4);
       break;
     case 'shake':
       noise(0, 270, 1.3, 2300, 41);
@@ -97,9 +115,13 @@ function synthesize(ctx: AudioContext, sound: Sound): AudioBuffer {
       wood(164, 527, 0.35);
       break;
     case 'ready':
+      // The scoop springs shut just behind the third pick.
+      noise(0, 34, 0.88, 5400);
       tone(0, 112, f / 2, 0.7, 250);
-      tone(18, 292, f, 0.88, f * 0.98, 5);
-      tone(22, 160, f * 2.03, 0.27);
+      tone(18, 304, f, 0.95, f * 0.98, 4);
+      tone(22, 160, f * 2.03, 0.32);
+      tone(60, 260, f * 1.5, 0.47, f * 1.38, 3);
+      noise(60, 24, 0.62, 4600);
       break;
     case 'drop':
       wood(0, f, 1);
@@ -107,9 +129,18 @@ function synthesize(ctx: AudioContext, sound: Sound): AudioBuffer {
       wood(66, 318, 0.28);
       break;
     case 'fly':
-      noise(0, 112, 0.63, 3300, 54);
-      tone(0, 107, f * 1.32, 0.45, f * 0.43, 45);
+      noise(0, 100, 0.94, 3300, 43);
+      tone(0, 100, f * 1.32, 0.58, f * 0.43, 40);
+      tone(14, 82, f * 2.64, 0.18, f * 0.86, 36);
       wood(74, f, 1);
+      tone(80, 168, f * 2.01, 0.23, f * 1.9);
+      break;
+    case 'land':
+      // Sharp rim, hollow socket and a short detent click for each arrival.
+      wood(0, f, 1);
+      tone(0, 76, f * 0.5, 0.7, f * 0.91);
+      noise(12, 26, 1.05, 6200);
+      tone(12, 147, f * 2.02, 0.31, f * 2.16);
       break;
     case 'pack':
       // Snap the rim shut, then seat the stamp with a drum thump and glint.
@@ -121,6 +152,12 @@ function synthesize(ctx: AudioContext, sound: Sound): AudioBuffer {
       tone(64, 134, f * 2.16, 0.74);
       tone(85, 325, 1040, 0.42, 965, 6);
       tone(88, 215, 2100, 0.17);
+      tone(133, 320, 1560, 0.37, 1480, 4);
+      for (let i = 0; i < 5; i++) {
+        const at = 105 + 19 * i + 5 * i * i;
+        noise(at, 32, 0.66 - i * 0.08, 5600);
+        tone(at, 108, 1140 + i * 278, 0.2 - i * 0.022);
+      }
       break;
     case 'unlock':
       noise(0, 39, 1, 5800);
@@ -167,8 +204,20 @@ function synthesize(ctx: AudioContext, sound: Sound): AudioBuffer {
 export class ProceduralAudio {
   private ctx?: AudioContext;
   private mix?: GainNode;
+  private meter?: AnalyserNode;
+  private waveform = new Float32Array(4096);
+  private meterStart = 0;
+  private sampling = false;
+  private sampleCount = 0;
+  private currentPeak = 0;
+  private busPeak = 0;
   private buffers = new Map<Sound, AudioBuffer>();
-  private voices = new Set<AudioBufferSourceNode>();
+  // Sources are single-use. Their gain strips are pooled and stay connected.
+  private voices = new Map<AudioBufferSourceNode, GainNode>();
+  private free: GainNode[] = [];
+  private maxVoices = 0;
+  private played = 0;
+  private stolen = 0;
   private userMuted = false;
   private autoMuted = false;
   private log: AudioLogEntry[] = [];
@@ -181,18 +230,26 @@ export class ProceduralAudio {
           window.AudioContext ||
           (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtx) return;
+        this.silence();
+        this.buffers.clear();
+        this.free = [];
         const ctx = new AudioCtx({ latencyHint: 'interactive' });
         const mix = ctx.createGain();
         const limiter = ctx.createWaveShaper();
-        // Allow eight simultaneous impacts to fit inside the shaper's [-1, 1]
-        // input range. Undo the attenuation in the curve, with zero lookahead.
-        mix.gain.value = 0.25;
-        const curve = new Float32Array(2049);
+        // Even 16 perfectly aligned, normalized buffers fit the shaper input.
+        // Restore unity small-signal gain inside the zero-lookahead soft knee.
+        const headroom = VOICE_LIMIT * Math.max(...Object.values(cues).map((cue) => cue[2]));
+        mix.gain.value = 1 / headroom;
+        const curve = new Float32Array(4097);
         for (let i = 0; i < curve.length; i++) {
-          curve[i] = 0.8 * Math.tanh((4 * (i / 1024 - 1)) / 0.8);
+          const x = (2 * i) / (curve.length - 1) - 1;
+          curve[i] = CEILING * Math.tanh((headroom * x) / CEILING);
         }
         limiter.curve = curve;
-        mix.connect(limiter).connect(ctx.destination);
+        const meter = ctx.createAnalyser();
+        meter.fftSize = this.waveform.length;
+        mix.connect(limiter).connect(meter).connect(ctx.destination);
+        this.meter = meter;
         this.mix = mix;
         this.ctx = ctx;
       }
@@ -217,54 +274,122 @@ export class ProceduralAudio {
     return this.userMuted || this.autoMuted;
   }
 
+  private release(voice: AudioBufferSourceNode): void {
+    const strip = this.voices.get(voice);
+    if (!strip) return;
+    voice.onended = null;
+    voice.disconnect();
+    this.voices.delete(voice);
+    this.free.push(strip);
+  }
+
   private silence(): void {
     // Suspending the context alone would replay paused tails on focus.
-    for (const voice of this.voices) {
+    for (const voice of this.voices.keys()) {
       voice.stop();
-      voice.disconnect();
+      this.release(voice);
     }
-    this.voices.clear();
+    this.sampling = false;
+    this.currentPeak = 0;
   }
 
   play(sound: Sound, combo = 0): void {
-    combo = Number.isFinite(combo) ? Math.max(0, Math.floor(combo)) : 0;
-    const [base, , level] = cues[sound];
-    const lift = 1 - 0.85 ** combo;
-    const rate = 1 + lift * (sound === 'pick' || sound === 'fly' ? 1.5 : sound === 'pack' ? 0.18 : 0);
+    // Two octaves of travel, with +/- 4 cents of variation per impact.
+    combo = Number.isFinite(combo) ? Math.min(24, Math.max(0, Math.floor(combo))) : 0;
+    const [baseHz, , level] = cues[sound];
+    const rate = Math.fround(2 ** ((combo + (Math.random() - 0.5) * 0.08) / 12));
+    const pitch = baseHz * rate;
     const timeMs = Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now());
     this.unlock();
     let gain = 0;
-    if (!this.isMuted() && this.ctx && this.mix) {
+    if (!this.isMuted() && this.ctx && this.ctx.state !== 'closed' && this.mix) {
       const ctx = this.ctx;
       let buffer = this.buffers.get(sound);
       if (!buffer) {
         buffer = synthesize(ctx, sound);
         this.buffers.set(sound, buffer);
       }
-      // Prefer retiring an old copy of the same effect during a cascade.
-      const active = [...this.voices];
-      const copies = active.filter((source) => source.buffer === buffer);
-      const retire = copies.length >= 3 ? copies[0] : active.length >= 8 ? active[0] : undefined;
-      if (retire) {
+      let copies = 0;
+      let oldestCopy: AudioBufferSourceNode | undefined;
+      for (const source of this.voices.keys()) {
+        if (source.buffer === buffer) {
+          oldestCopy ??= source;
+          copies++;
+        }
+      }
+      if (this.voices.size === VOICE_LIMIT) {
+        const retire = oldestCopy ?? this.voices.keys().next().value!;
         retire.stop();
-        this.voices.delete(retire);
+        this.release(retire);
+        if (oldestCopy) copies--;
+        this.stolen++;
       }
       const voice = ctx.createBufferSource();
-      const volume = ctx.createGain();
-      gain = level / Math.sqrt(1 + this.voices.size * 0.25 + copies.length * 0.65);
-      volume.gain.value = gain;
+      let strip = this.free.pop();
+      if (!strip) {
+        strip = ctx.createGain();
+        strip.connect(this.mix);
+      }
+      gain = Math.fround(level / (Math.sqrt(1 + this.voices.size * 0.14) * (1 + copies * 0.3)));
+      strip.gain.value = gain;
       voice.buffer = buffer;
       voice.playbackRate.value = rate;
-      voice.connect(volume).connect(this.mix);
-      voice.onended = () => {
-        this.voices.delete(voice);
-        volume.disconnect();
-      };
-      this.voices.add(voice);
+      voice.connect(strip);
+      voice.onended = () => this.release(voice);
+      this.voices.set(voice, strip);
+      if (!this.sampling) this.meterStart = ctx.currentTime;
+      this.sampling = true;
       voice.start();
+      this.played++;
+      this.maxVoices = Math.max(this.maxVoices, this.voices.size);
     }
-    this.log.push({ timeMs, sound, freqHz: Math.round(base * rate), combo, gain, muted: gain === 0 });
+    this.log.push({
+      timeMs,
+      sound,
+      baseHz,
+      pitch,
+      freqHz: Math.round(pitch),
+      playbackRate: rate,
+      combo,
+      gain,
+      voices: this.voices.size,
+      muted: gain === 0,
+    });
     if (this.log.length > 200) this.log.shift();
+  }
+
+  // Post-limiter time-domain window (85 ms at 48 kHz). Ignore pre-mute
+  // samples still in the analyser's history when a new gesture starts.
+  sample(): number {
+    if (!this.sampling || !this.ctx || !this.meter) return 0;
+    const elapsed = Math.round((this.ctx.currentTime - this.meterStart) * this.ctx.sampleRate);
+    if (elapsed <= 0) return 0;
+    const data = this.waveform;
+    this.meter.getFloatTimeDomainData(data);
+    let peak = 0;
+    for (let i = Math.max(0, data.length - elapsed); i < data.length; i++) {
+      peak = Math.max(peak, Math.abs(data[i]));
+    }
+    this.sampleCount++;
+    this.currentPeak = peak;
+    this.busPeak = Math.max(this.busPeak, peak);
+    if (!this.voices.size && peak === 0) this.sampling = false;
+    return peak;
+  }
+
+  getMetrics() {
+    return {
+      voiceLimit: VOICE_LIMIT,
+      activeVoices: this.voices.size,
+      maxVoices: this.maxVoices,
+      played: this.played,
+      stolen: this.stolen,
+      sampleRate: this.ctx?.sampleRate ?? 0,
+      sampleCount: this.sampleCount,
+      currentPeak: this.currentPeak,
+      busPeak: this.busPeak,
+      muted: this.isMuted(),
+    };
   }
 
   getLog(): ReadonlyArray<AudioLogEntry> {

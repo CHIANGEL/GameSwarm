@@ -22,11 +22,12 @@ export interface Guide {
   phrase: string;
   skip: boolean;
   target?: number;
-  cell?: number;
   swipe?: boolean;
-  forecast?: boolean;
+  cell?: number;
+  targets?: number[];
+  feature?: 'forecast' | 'ribbon' | 'lid' | 'bonus' | 'wave';
 }
-export function header(c: C, l: Layout, sim: GameSimulation) {
+export function header(c: C, l: Layout, sim: GameSimulation, feature?: Guide['feature'], pulse = 1) {
   const { x, y } = l.gift,
     b = sim.board;
   c.save();
@@ -103,17 +104,25 @@ export function header(c: C, l: Layout, sim: GameSimulation) {
   if (b.waves > 1) {
     const cx = l.board.x + l.board.w / 2;
     const cy = l.board.y + l.board.h - (l.wide ? 12 : 7);
+    c.save();
+    if (feature === 'wave') {
+      c.translate(cx, cy);
+      c.scale(pulse, pulse);
+      c.translate(-cx, -cy);
+    }
     const size = l.wide ? 17 : 13;
     const w = l.wide ? 140 : 106;
     rr(c, cx - w / 2, cy - size * 0.73, w, size * 1.46, 14, '#703719', '#ffe197', 2);
     text(c, 'WAVE ' + b.wave + ' / ' + b.waves, cx, cy + 1, size, '#fff6d3');
+    c.restore();
   }
   const look = order(b, 1) ? 1 : 2;
   const forecast = order(b, look);
   if (forecast && b.level >= 3 && sim.active) {
     c.save();
-    c.translate(l.wide ? 369 : 59, l.wide ? 76 : l.guide.y - 26);
+    c.translate(l.forecast.x, l.forecast.y);
     if (!l.wide) c.scale(0.6, 0.6);
+    if (feature === 'forecast') c.scale(pulse, pulse);
     rr(c, -89, -19, 178, 38, 20, '#fff1c9', '#924c27', 2.5);
     rr(c, -86, -16, 64, 32, 16, '#1c6494');
     text(c, look === 1 ? 'NEXT' : 'IN 2', -54, 1, 21);
@@ -127,11 +136,11 @@ export function header(c: C, l: Layout, sim: GameSimulation) {
   }
   if (b.priority >= 0) {
     // Keep three distinct fields even with four-digit scores and a live combo.
-    const bx = l.wide ? l.board.x + l.board.w - 97 : 330;
-    const by = l.wide ? 140 : l.guide.y - 28;
+    const { x: bx, y: by } = l.bonus;
     const zoom = l.wide ? 1 : 0.68;
     c.save();
     c.translate(bx, by);
+    if (feature === 'bonus') c.scale(pulse, pulse);
     c.scale(zoom, zoom);
     rr(c, -75, -16, 150, 32, 16, '#75321c', '#ffe8a1', 2);
     toy(c, b.priority, -59, 0, 26);
@@ -200,7 +209,8 @@ export function toolsBar(
     if (l.wide && (id === 'shake' || id === 'undo'))
       text(c, b.label.toUpperCase(), x, y + 34, 16, '#fff6cb', '#7e3c1c', 4);
   }
-  const { x, y } = l.guide;
+  const { x, y: labelY } = l.guide;
+  const y = labelY + (!l.wide && (guide.feature === 'forecast' || guide.feature === 'bonus') ? 5 : 0);
   const gx = x - (guide.skip ? (l.wide ? 24 : 28) : 0);
   const max = l.wide ? 338 : 265;
   const size = l.wide ? 20 : 16;
@@ -213,11 +223,11 @@ export function toolsBar(
   text(c, guide.phrase, gx, y + 1, size, '#713615', undefined, 0, w - 24);
   if (guide.skip) {
     const b = l.button('skip');
-    rr(c, b.x - 27, b.y - 14, 54, 28, 14, '#3364af', '#fff5d9', 2);
-    text(c, 'Skip', b.x, b.y + 1, 16);
+    gloss(c, b.x, b.y, 62, 32);
+    text(c, 'SKIP', b.x, b.y + 1, 17, '#fff', '#214e94', 2);
   }
 }
-export function basket(c: C, l: Layout, sim: GameSimulation) {
+export function basket(c: C, l: Layout, sim: GameSimulation, stars: boolean) {
   const b = l.basket,
     ready = sim.hand.length === 3;
   const { x, y, w, h } = b;
@@ -246,7 +256,7 @@ export function basket(c: C, l: Layout, sim: GameSimulation) {
     '#cb7836',
     1.6,
   );
-  const recipe = sim.recipe();
+  const recipe = stars ? [0, 0, 0] : sim.recipe();
   for (let i = 0; i < 3; i++) {
     const p = l.slot(i),
       r = h * 0.33;

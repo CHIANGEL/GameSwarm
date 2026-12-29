@@ -19,6 +19,9 @@ export class Pile {
   pieces: Piece[] = [];
   private seed: number;
   private awake = 0;
+  get moving() {
+    return this.awake > 0;
+  }
   private random() {
     this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
     return this.seed / 4294967296;
@@ -41,11 +44,10 @@ export class Pile {
         y: 51 + this.random() * 118,
       };
       const kind = stock[i];
-      const bubble = glassFirst(b) && kind === wave(b).glass && this.pieces.filter((p) => p.glass).length < 3;
       this.pieces.push({
         id: i,
         kind,
-        glass: bubble,
+        glass: false,
         x: Math.max(
           24,
           Math.min(
@@ -61,6 +63,28 @@ export class Pile {
         angle: (this.random() - 0.5) * (kind === 2 ? 0.32 : 1.1),
         spin: 0,
       });
+    }
+    // Spread the opening glass set across the actual pile without changing
+    // stock, positions or the random sequence. Draw all three above the pile.
+    if (glassFirst(b)) {
+      const options = this.pieces.filter((p) => p.kind === wave(b).glass);
+      const span = (a: Piece, b: Piece) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+      let best = -1;
+      let chosen: Piece[] = [];
+      for (const [i, a] of options.entries()) {
+        for (let j = i + 1; j < options.length; j++) {
+          const other = options[j];
+          for (let k = j + 1; k < options.length; k++) {
+            const last = options[k];
+            const gap = Math.min(span(a, other), span(a, last), span(other, last));
+            if (gap > best) {
+              chosen = [a, other, last];
+              best = gap;
+            }
+          }
+        }
+      }
+      for (const p of chosen) p.glass = true;
     }
     this.pieces.sort((a, b) => Number(a.glass) - Number(b.glass) || a.y - b.y);
   }
@@ -81,6 +105,26 @@ export class Pile {
   }
   visible() {
     return this.pieces.filter((p) => this.hit(center(p)) === p);
+  }
+  // A thumb can catch the rim of a visible legal toy. Never reach through
+  // a different toy's center or dig up an invisible piece on an edge tap.
+  aim(at: Point, extra: number, legal: (p: Piece) => boolean, lit: number[] = []) {
+    const direct = this.hit(at);
+    const distance = (p: Piece) => Math.hypot(p.x - at.x, center(p).y - at.y);
+    if (direct && distance(direct) < pond.size * 0.22) return direct;
+    const litToy = this.pieces.find((p) => lit.includes(p.id) && distance(p) < pond.size * 0.54);
+    if (litToy) return litToy;
+    if (direct && distance(direct) < pond.size * 0.3) return direct;
+    let candidate = direct;
+    let best = direct && legal(direct) ? distance(direct) : pond.size * 0.47 + extra;
+    for (const p of this.pieces) {
+      const d = distance(p);
+      if (d < best && legal(p) && this.hit(center(p)) === p) {
+        candidate = p;
+        best = d;
+      }
+    }
+    return candidate;
   }
   stir(at: Point, delta: Point) {
     this.awake = 1.6;

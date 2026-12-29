@@ -1,6 +1,8 @@
 import './panel.css';
 import { ProceduralAudio } from './audio/synth';
 import { HapticsController } from './audio/haptics';
+import { selectToys } from './render/spotlight';
+import type { Piece } from './core/pile';
 import { GameSimulation } from './core/simulation';
 import { maxLevels, names, open, order } from './core/board';
 import type { Board, InteractiveTarget, Point, Move } from './core/types';
@@ -38,6 +40,7 @@ async function startGame() {
     ended = false;
   let notice = '',
     noticeUntil = 0,
+    lastBlocked = -Infinity,
     lastShake = -10;
   let firstRewardSec: number | null = null;
   const frames: number[] = [];
@@ -49,6 +52,10 @@ async function startGame() {
     last: Point;
     moved: boolean;
     touch: boolean;
+    toy?: Piece;
+    pops: number;
+    lastPop: number;
+    distance: number;
   }
   let press: Press | undefined,
     hover = -1,
@@ -124,7 +131,9 @@ async function startGame() {
     saved = undefined;
     ended = false;
     noticeUntil = 0;
+    lastBlocked = -Infinity;
     lastShake = -10;
+    previous = [];
     cachedBoard = undefined;
     draw();
   }
@@ -149,9 +158,11 @@ async function startGame() {
     view.effects = [];
     start = performance.now();
     firstRewardSec = null;
+    previous = [];
     cachedBoard = undefined;
     skipped = stirred = ended = false;
     noticeUntil = idle = 0;
+    lastBlocked = -Infinity;
     lastShake = -10;
     draw();
   }
@@ -226,8 +237,8 @@ async function startGame() {
     return cachedHint;
   }
   const firstMechanic: Record<number, string> = {
-    1: 'Swipe the pile to find stars',
-    2: 'Pick three alike. Find a matching neighbor',
+    1: 'Tap the three glowing stars',
+    2: 'Swipe to stir. Tap three alike',
     3: 'Free a spot touching all three NEXT toys',
     5: 'One scoop can ship three boxes!',
     6: 'Ship beside ribbons to unlock trays',
@@ -235,9 +246,17 @@ async function startGame() {
     10: 'Clear the table for the next wave',
     11: 'Featured toys double points. Chain up to ×5!',
     21: 'Ship beside lids to reveal toys',
-    31: 'Watch NEXT before opening hidden trays',
-    40: 'Chain two rainbow scoops in the final wave',
-    41: 'Plan two turns ahead for the parade',
+    31: 'Pop bubbles before opening hidden trays',
+    40: 'Pop bubbles first. Save room for mixed scoops',
+    41: 'Pop bubbles first. Watch the next two turns',
+  };
+  let previous: number[] = [];
+  const features: Record<number, Guide['feature']> = {
+    3: 'forecast',
+    6: 'ribbon',
+    10: 'wave',
+    11: 'bonus',
+    21: 'lid',
   };
   function guide(): Guide {
     const b = sim.board,
@@ -256,17 +275,16 @@ async function startGame() {
               : e?.type === 'fly'
                 ? 'Matching toys jump to neighbors!'
                 : 'Packing…',
-        skip: false,
+        skip: b.level === 1 && !skipped,
       };
     }
     const newWave = b.wave > 1 && b.waveStart === b.moves;
     const intro =
       !skipped &&
-      ((!!firstMechanic[b.level] && (b.moves === 0 || (b.level === 1 && b.moves === 1))) ||
-        (newWave && b.level === 10));
+      (b.level === 1 || (!!firstMechanic[b.level] && b.moves === 0 && (b.level === 2 || sim.time < 1.95)));
     const g: Guide = { phrase: 'Tap 3 matching toys', skip: intro };
     if (n === 3) {
-      const assist = b.level <= 2 || (intro && b.level !== 3) || sim.time - idle > 9;
+      const assist = (intro && b.level <= 2) || sim.time - idle > 9;
       if (!assist) {
         g.phrase =
           b.level === 3 && !b.moves
@@ -288,7 +306,10 @@ async function startGame() {
               : 'Drag to an empty tray';
     } else {
       const forced = order(b);
-      const need = sim.recipe()[n] ?? hint()?.hand[0];
+      const recipe = sim.recipe();
+      const teachToys = intro && (b.level <= 2 || !!forced || !features[b.level]);
+      const prompt = teachToys || sim.time - idle > (b.level <= 2 ? 5 : 10) || sim.glass;
+      const need = recipe[n] ?? (prompt ? hint()?.hand[0] : undefined);
       if (!n && !forced && b.level >= 3) {
         if (order(b, 1)) g.phrase = 'Make room for the NEXT scoop';
         else if (order(b, 2)) g.phrase = 'Two drops until the mixed scoop';
@@ -296,26 +317,24 @@ async function startGame() {
         else if (b.waves > b.wave) g.phrase = 'Clear every tray for the next wave';
         else g.phrase = 'Match three beside a half-full tray';
       }
-      const matching = names[need]?.toLowerCase();
+      const matching = need == null ? '' : names[need].toLowerCase();
       if (sim.glass) g.phrase = 'Tap the glass bubbles first';
       else if (forced) g.phrase = 'Match the pictures in your scoop';
       else if (n) g.phrase = 'Tap ' + (3 - n) + ' more ' + matching + (n === 1 ? 's' : '');
-      else if (b.level === 1 && intro) g.phrase = 'Tap 3 red stars';
-      if (intro && !n && !b.moves && !stirred && sim.time < 3.2) {
-        g.phrase = firstMechanic[b.level];
-        g.swipe = b.level === 1;
-        g.forecast = b.level === 3;
+      if (intro && !n && !b.moves) {
+        if (!stirred && sim.time < 1.95) {
+          g.phrase = firstMechanic[b.level];
+          g.feature = features[b.level];
+          if (b.level === 2) g.swipe = true;
+        } else if (b.level === 1) g.phrase = 'Tap three glowing stars';
       }
       if (!n && newWave && sim.glass) g.phrase = 'New wave! Pick bubbles first';
-      if (
-        !g.swipe &&
-        ((intro && (b.level !== 3 || n > 0)) || sim.time - idle > (b.level <= 2 ? 4 : 10) || sim.glass)
-      ) {
-        const l = view.layout;
-        const pieces = sim.pile.visible().filter((p) => p.kind === need && sim.canPick(p));
-        pieces.sort((a, b) => dist(l.piece(a), l.mid) - dist(l.piece(b), l.mid));
-        g.target = pieces[0]?.id;
-        if (!pieces.length) g.phrase = 'Shake to uncover more toys';
+      if (prompt && !g.feature && need != null) {
+        const wanted = intro ? (recipe.length ? recipe.slice(n) : [need, need, need]) : [need];
+        g.targets = selectToys(sim, wanted, previous);
+        previous = g.targets;
+        g.target = g.targets[0];
+        if (!g.targets.length) g.phrase = 'Swipe to uncover more toys';
       }
     }
     if (sim.time < noticeUntil) g.phrase = notice;
@@ -324,7 +343,11 @@ async function startGame() {
   function blocked(p: Point, phrase: string) {
     stats.misses++;
     message(phrase);
+    // Keep the corrective hint immediate. Merge repeated rejection sounds
+    // and rings independently of real losses and successful pickups.
+    if (performance.now() - lastBlocked < 180) return;
     audio.play('blocked');
+    lastBlocked = performance.now();
     haptics.trigger('fail');
     view.fx('blocked', p, sim.time);
   }
@@ -376,11 +399,12 @@ async function startGame() {
     audio.play('tap');
     haptics.trigger('tap');
   }
-  function tapPile(at: Point) {
+  function tapPile(at: Point, p?: Piece) {
     const l = view.layout;
-    const p = sim.pile.hit(l.world(at));
+    // A second tap can land in the hole left by the first toy. Never
+    // move the remaining targets out from under a stationary finger.
     if (!p) {
-      shake();
+      blocked(at, 'Tap a toy or swipe to stir');
       return;
     }
     if (!sim.pick(p)) {
@@ -408,7 +432,7 @@ async function startGame() {
   function hitButton(p: Point) {
     const l = view.layout;
     return l.buttons.find((b) => {
-      if (b.id === 'skip' && !guide().skip) return false;
+      if (b.id === 'skip' && (Math.abs(b.x - p.x) > 34 || !guide().skip)) return false;
       if (b.id === 'levels' || b.id === 'skip')
         return Math.abs(b.x - p.x) < b.radius * 1.16 && Math.abs(b.y - p.y) < b.radius * 0.67;
       return dist(b, p) <= b.radius + 3;
@@ -425,7 +449,23 @@ async function startGame() {
     audio.unlock();
     canvas.setPointerCapture(e.pointerId);
     const action = control?.id ?? (sim.picked.length === 3 ? 'drop' : l.inside(p, l.pool) ? 'pile' : 'other');
-    press = { action, id: e.pointerId, start: p, last: p, moved: false, touch: e.pointerType === 'touch' };
+    const touch = e.pointerType === 'touch';
+    const toy =
+      action === 'pile'
+        ? sim.pile.aim(l.world(p), touch ? 7 : 5, (piece) => sim.canPick(piece), guide().targets)
+        : undefined;
+    press = {
+      action,
+      id: e.pointerId,
+      start: p,
+      last: p,
+      moved: false,
+      touch,
+      toy,
+      pops: 0,
+      lastPop: -1,
+      distance: 0,
+    };
     if (action === 'drop') hover = l.closest(p);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -445,7 +485,7 @@ async function startGame() {
       return;
     }
     if (press.id !== e.pointerId) return;
-    if (!press.moved && dist(press.start, p) < 7) return;
+    if (!press.moved && dist(press.start, p) * l.scale < (press.touch ? 11 : 6)) return;
     if (press.action === 'pile' && l.inside(p, l.pool, 8)) {
       if (!press.moved) {
         audio.play('shake');
@@ -457,6 +497,14 @@ async function startGame() {
       const a = l.world(press.last),
         z = l.world(p);
       sim.pile.stir(z, point(z.x - a.x, z.y - a.y));
+      press.distance += dist(z, a);
+      if (press.distance >= 5 && sim.time - press.lastPop >= 0.065) {
+        press.lastPop = sim.time;
+        press.distance = 0;
+        audio.play('stir', 1 + (press.pops % 7));
+        view.fx('stir', p, sim.time);
+        if (++press.pops % 4 === 0) haptics.trigger('tap');
+      }
     }
     if (press.action === 'drop') {
       drag = point(p.x, p.y - (press.touch ? l.diameter * 0.64 : 18));
@@ -465,20 +513,21 @@ async function startGame() {
     press.moved = true;
     press.last = p;
   });
-  canvas.addEventListener('pointercancel', cancel);
-  canvas.addEventListener('lostpointercapture', () => {
-    if (press) cancel();
-  });
+  function interrupted(e: PointerEvent) {
+    if (press?.id === e.pointerId) cancel();
+  }
+  canvas.addEventListener('pointercancel', interrupted);
+  canvas.addEventListener('lostpointercapture', interrupted);
   canvas.addEventListener('pointerup', (e) => {
     if (!press || press.id !== e.pointerId || paused()) return;
     const l = view.layout,
       p = local(e),
-      { action, moved, start } = press;
+      { action, moved, start, toy, touch } = press;
     cancel();
     idle = sim.time;
     noticeUntil = 0;
     if (action === 'pile') {
-      if (!moved && dist(start, p) < 12) tapPile(p);
+      if (!moved && dist(start, p) * l.scale < (touch ? 15 : 10)) tapPile(start, toy);
     } else if (action === 'drop') {
       const cell = l.closest(p);
       if (!sim.place(cell)) {
@@ -494,11 +543,15 @@ async function startGame() {
       if (!moved && (l.inside(p, l.board) || l.inside(p, l.basket)))
         message('Fill your scoop with three toys');
     } else if (hitButton(p)?.id === action) button(action);
-    draw();
+    // Input and sound are immediate. The animation loop paints the latest
+    // state once per frame, even when several releases arrive together.
   });
   function processEvents() {
     for (const e of sim.events) {
-      if (e.type === 'pack') {
+      if (e.type === 'land') {
+        audio.play('land', e.pitch);
+        view.fx('land', view.layout.hole(e.cell, e.slot), sim.time);
+      } else if (e.type === 'pack') {
         view.fx('box', view.layout.cell(e.cell), sim.time, e.kind, sim.combo);
         audio.play('pack', sim.combo);
         haptics.trigger(sim.combo > 1 ? 'combo' : 'hit');
@@ -527,42 +580,15 @@ async function startGame() {
         recordWin(sim.board.level, sim.stars, sim.score);
         unlocked = save.get().highestUnlockedLevel;
       }
-      draw();
       page = sim.board.status;
       cancel();
       dialog.dataset.page = page;
       dialog.innerHTML = panel(page, sim, unlocked, saved?.game.board.level);
       dialog.showModal();
-      if (win) startParty();
+      if (win) partyTime = 0;
     }
   }
   let partyTime = 0;
-  let confetti: HTMLElement[] = [];
-  function startParty() {
-    partyTime = 0;
-    confetti = Array.from({ length: 76 }, (_, i) => {
-      const el = document.createElement('i');
-      el.style.background = ['#fa4565', '#ffe02f', '#18c1d7', '#9e5afb', '#87d228'][i % 5];
-      dialog.append(el);
-      return el;
-    });
-    celebrate(0);
-  }
-  function celebrate(dt: number) {
-    if (partyTime > 2.2) return;
-    partyTime += dt;
-    confetti.forEach((el, i) => {
-      const t = partyTime - (i % 9) * 0.042;
-      const x = 50 + Math.sin(i * 7.54) * t * 100;
-      const y = 84 - (164 + (i % 11) * 12) * t + 159 * t * t;
-      el.style.transform = 'translate(' + x + 'vw,' + y + 'vh) rotate(' + (i * 53 + t * 495) + 'deg)';
-      el.style.opacity = t < 0 ? '0' : String(Math.min(1, Math.max(0, 2 - t)));
-    });
-    dialog.querySelectorAll<SVGElement>('.medals svg').forEach((el, i) => {
-      const t = Math.min(1, Math.max(0, (partyTime - i * 0.115) / 0.35));
-      el.style.scale = String(0.55 + 0.45 * t + 0.27 * Math.sin(Math.PI * t));
-    });
-  }
   function draw() {
     if (!fontsReady) return;
     view.render(sim, {
@@ -573,6 +599,7 @@ async function startGame() {
       muted,
       vibe: haptics.isEnabled(),
     });
+    if (page === 'won') view.showWin(dialog, sim.stars, partyTime);
   }
   function targets(): InteractiveTarget[] {
     if (page)
@@ -627,7 +654,7 @@ async function startGame() {
     return items.map((b) => ({ ...b, ...l.px(b), radius: b.radius * l.scale }));
   }
   attachDebugBridge({
-    version: '2.0.0',
+    version: '3.0.0',
     save: saveDebug((restart) => {
       const data = save.get();
       muted = !data.soundEnabled;
@@ -655,7 +682,7 @@ async function startGame() {
           comboTime: sim.comboTime,
           hand: sim.hand,
           order: sim.recipe(),
-          tutorial: guide(),
+          tutorial: { ...guide(), spotlight: view.light },
           paused: paused(),
           panel: page ?? null,
           busy: !!sim.settling,
@@ -693,6 +720,9 @@ async function startGame() {
         firstRewardSec,
         frameMs: { p50: p(0.5), p95: p(0.95) },
         samples: frames.length,
+        audio: audio.getMetrics(),
+        impact: view.impact,
+        requiredActionButtons: 0,
         muted: audio.isMuted(),
         hapticsEnabled: haptics.isEnabled(),
         paused: paused(),
@@ -703,8 +733,10 @@ async function startGame() {
     const raw = Math.max(0, now - last);
     last = now;
     if (!away && page === 'won') {
-      celebrate(Math.min(0.05, raw / 1000));
+      partyTime += Math.min(0.05, raw / 1000);
+      view.celebrate?.(partyTime);
     }
+    if (!paused() || (!away && (page === 'won' || page === 'lost'))) audio.sample();
     if (!paused()) {
       if (raw > 0) {
         frames.push(raw);

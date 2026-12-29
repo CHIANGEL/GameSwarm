@@ -7,7 +7,11 @@ import { chromium } from 'playwright';
 const root = 'https://offline.invalid/catalog/toys/pinwheel/';
 const prefix = new URL(root).pathname;
 const issues = [];
-const browser = await chromium.launch({ headless: true });
+const swift = process.argv.includes('--swiftshader');
+const browser = await chromium.launch({
+  headless: true,
+  args: swift ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
+});
 try {
   for (const touch of [false, true]) {
     const viewport = touch ? { width: 390, height: 844 } : { width: 1280, height: 720 };
@@ -81,8 +85,18 @@ try {
       await page.waitForTimeout(250);
       assert.deepEqual(await snapshot(), before);
     }
+    const first = (await state()).tutorial.spotlight;
+    assert(first.dim && first.trail && first.hand);
+    assert.equal(first.targets.length, 3);
+    await page.waitForFunction((first) => {
+      const spot = window.__GAME_DEBUG__.getState().tutorial.spotlight;
+      return spot && Math.abs(spot.scale - first.scale) > 0.035 && Math.abs(spot.hand.x - first.hand.x) > 5;
+    }, first);
     await tap('skip');
     assert(!(await state()).tutorial.skip);
+    await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().tutorial.spotlight, null, {
+      timeout: 500,
+    });
     await tap('help');
     assert.equal(await page.locator('article svg').count(), 4);
     await tap('tutorial');
@@ -92,8 +106,51 @@ try {
     await frozen();
     await page.evaluate(() => dispatchEvent(new Event('focus')));
     await page.evaluate(() => window.__GAME_DEBUG__.resetLevel());
-    for (const k of [0, 0, 0]) await tap(null, k);
+    // One continuous pointer stirs the pile and produces recurring impacts.
+    const finger = touch ? await page.context().newCDPSession(page) : null;
+    for (let i = 0; i <= 24; i++) {
+      const x = (touch ? 74 : 170) + i * (touch ? 10 : 16),
+        y = touch ? 290 : 380;
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x, y }],
+        });
+      else {
+        await page.mouse.move(x, y);
+        if (!i) await page.mouse.down();
+      }
+      await page.waitForTimeout(22);
+    }
+    if (finger) {
+      await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await finger.detach();
+    } else await page.mouse.up();
+    assert.deepEqual((await state()).hand, []);
+    const stir = (await snapshot())[1].filter((e) => e.sound === 'stir');
+    assert(stir.length >= 4 && stir[1].pitch > stir[0].pitch);
+    console.log('Swipe', stir.length, 'pops');
+    await page.evaluate(() => window.__GAME_DEBUG__.resetLevel());
+    for (let n = 3; n; n--) {
+      await page.waitForFunction(
+        (count) => window.__GAME_DEBUG__.getState().tutorial.spotlight?.targets.length === count,
+        n,
+        { timeout: 500 },
+      );
+      const g = (await state()).tutorial;
+      assert.equal(g.spotlight.targets.length, n);
+      await tap('toy-' + g.target);
+    }
     assert.deepEqual((await state()).hand, [0, 0, 0]);
+    await page.evaluate(() => {
+      window.impacts = [];
+      function observe() {
+        const d = window.__GAME_DEBUG__;
+        window.impacts.push(d.getTelemetry().impact);
+        if (!d.getState().packed) requestAnimationFrame(observe);
+      }
+      requestAnimationFrame(observe);
+    });
     await tap('cell-4');
     await page.waitForFunction(() => window.__GAME_DEBUG__.getState().stage?.type === 'fly');
     await tap('help');
@@ -102,12 +159,48 @@ try {
     await tap('resume');
     await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().busy);
     assert.equal((await state()).packed, 1);
+    const hits = await page.evaluate(() => window.impacts.filter((f) => f.particles >= 84));
+    assert(
+      hits.some((f) => f.flash > 0 && (f.shakeX || f.shakeY)) && hits.some((f) => Math.abs(f.squash) > 0.04),
+    );
+    const { audio: meter, requiredActionButtons } = await page.evaluate(() =>
+      window.__GAME_DEBUG__.getTelemetry(),
+    );
+    assert.equal(requiredActionButtons, 0);
+    assert.equal(meter.voiceLimit, 16);
+    assert(meter.busPeak > 0 && meter.busPeak < 0.92);
+    const arrivals = await page.evaluate(() =>
+      window.__GAME_DEBUG__.getAudioLog().filter((e) => e.sound === 'land'),
+    );
+    assert.deepEqual(
+      arrivals.map((e) => e.combo),
+      [1, 2, 3, 4, 5, 6],
+    );
+    assert(arrivals.every((e, i) => !i || arrivals[i - 1].pitch < e.pitch));
     for (const k of [1, 2, 1]) await tap(null, k);
     assert.equal((await target('cell-4')).packs, 2);
     await tap('cell-4');
     await page.waitForFunction(() => window.__GAME_DEBUG__.getState().status === 'won');
     const [won, audio, haptics, pulses] = await snapshot();
     assert.equal(won.packed, 3);
+    // This second scoop runs without intervening pauses. Guard wall-clock
+    // pacing too, since fixed-step event order alone cannot detect stalls.
+    const start = audio.findLastIndex((e) => e.sound === 'drop');
+    assert(start >= 0);
+    const window2s = audio.slice(start).filter((e) => e.timeMs - audio[start].timeMs <= 2000 && !e.muted);
+    const clicks = window2s.filter((e) => e.sound === 'land');
+    assert.equal(clicks.length, 6);
+    assert(window2s.some((e) => e.sound === 'pack'));
+    assert(window2s.some((e) => e.voices > 1));
+    console.log(
+      '2s burst',
+      window2s.length,
+      'events, landing Hz',
+      clicks.map((e) => e.freqHz),
+      'first pack ms',
+      window2s.find((e) => e.sound === 'pack').timeMs - audio[start].timeMs,
+    );
+
     const [low, mid, high] = audio.filter((e) => e.sound === 'pick').map((e) => e.freqHz);
     assert(low < mid && mid < high);
     assert(audio.every((e) => e.gain <= 0.85));
@@ -117,6 +210,28 @@ try {
     }
     await tap('next');
     assert.equal((await state()).level, 2);
+    assert.equal((await state()).tutorial.spotlight.focus, 'swipe');
+    for (const [level, focus] of [
+      [3, 'forecast'],
+      [5, 'toys'],
+      [6, 'ribbon'],
+      [9, 'toys'],
+      [10, 'wave'],
+      [11, 'bonus'],
+      [21, 'lid'],
+      [31, 'toys'],
+    ]) {
+      await page.evaluate((level) => window.__GAME_DEBUG__.loadLevel(level), level);
+      const spot = (await state()).tutorial.spotlight;
+      assert(spot.dim && spot.trail && spot.hand);
+      assert.equal(spot.focus, focus);
+      if (level === 31) assert.equal(spot.targets.length, 3);
+      await tap('skip');
+      assert(!(await state()).tutorial.skip);
+      await page.waitForFunction(() => !window.__GAME_DEBUG__.getState().tutorial.spotlight?.dim, null, {
+        timeout: 500,
+      });
+    }
     // The same tap must not open Help on the canvas and hit Close on the dialog.
     if (touch) {
       await page.setViewportSize({ width: 360, height: 640 });

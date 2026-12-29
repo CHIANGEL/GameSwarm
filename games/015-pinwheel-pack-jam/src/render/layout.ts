@@ -62,6 +62,13 @@ export class Layout {
     this.diameter = Math.min(this.board.w * 0.286, this.board.h * 0.345);
     this.unit = (this.pool.w * 0.875) / pond.w;
   }
+  // Reserve room for the outermost arc of each HUD spotlight.
+  get forecast() {
+    return this.wide ? point(369, 76) : point(68, this.guide.y - 26);
+  }
+  get bonus() {
+    return this.wide ? point(this.board.x + this.board.w - 97, 140) : point(322, this.guide.y - 28);
+  }
   get hand() {
     return point(this.basket.x + this.basket.w * 0.5, this.basket.y + this.basket.h * 0.5);
   }
@@ -112,7 +119,7 @@ export class Layout {
       nearest = Infinity;
     for (let i = 0; i < 9; i++) {
       const distance = dist(p, this.cell(i));
-      if (distance < 0.66 * this.diameter && distance < nearest) {
+      if (distance < 0.78 * this.diameter && distance < nearest) {
         nearest = distance;
         id = i;
       }

@@ -338,7 +338,7 @@ const painters = [
 function surface(width: number) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = width;
-  return canvas.getContext('2d')!;
+  return canvas.getContext('2d', { willReadFrequently: true })!;
 }
 
 function bake(kind: number) {

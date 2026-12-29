@@ -75,10 +75,22 @@ function replay(level, solution, hz) {
       advance(sim, hz, 0.2);
     }
     assert.deepEqual(sim.preview(move.cell), expected);
+    const before = sim.events.length;
     assert(sim.place(move.cell));
     assert.equal(sim.place(move.cell), false);
     for (let frame = 0; sim.settling && frame < hz * 8; frame++) sim.tick(1 / hz);
     assert.equal(sim.settling, null);
+    const arrivals = sim.events.slice(before).filter((e) => e.type === 'land');
+    const transfers = expected.events.filter((e) => e.type === 'fly');
+    assert.deepEqual(
+      arrivals.map((e) => e.cell),
+      [...Array(3).fill(move.cell), ...transfers.flatMap((e) => Array(e.count).fill(e.to))],
+    );
+    assert.deepEqual(
+      arrivals.slice(0, 3).map((e) => e.pitch),
+      [1, 2, 3],
+    );
+    assert(arrivals.every((e) => e.slot >= 0 && e.slot < 6));
     assert.deepEqual(sim.board, expected.next);
     assert.equal(
       sim.pile.pieces.length,
@@ -86,7 +98,13 @@ function replay(level, solution, hz) {
     );
   }
   assert.equal(sim.board.status, 'won');
-  const result = { shakes, score: sim.score, afterSwipe, finalPile: sim.pile.pieces };
+  const result = {
+    landings: sim.events.filter((e) => e.type === 'land'),
+    shakes,
+    score: sim.score,
+    afterSwipe,
+    finalPile: sim.pile.pieces,
+  };
   for (let n = 0; n < solution.length; n++) assert(sim.undo());
   assert.deepEqual(sim.board, levelBoard(level));
   assert(!sim.undo());
@@ -153,6 +171,7 @@ function audit(level) {
     chains,
     alternatePickOrders,
     replayShakes: proof.shakes,
+    replayLandings: proof.landings.length,
     replayScore: proof.score,
     replayHz: [30, 60, 120],
     searchedStates: seen.size,
@@ -310,11 +329,12 @@ const report = {
   smart:
     'Chase shipments, compare greedy continuations with a 3-turn horizon 65% of the time, 2 turns 28%, immediate 7%. Stop planning at a fresh wave. Policy is identical on every level.',
   physicalReplay:
-    'Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score and every resolved table.',
+    'Each witness through live pick, preview, place, settle and undo at 30, 60, 120 Hz. Fixed 1/120 second physics. Compare post-stir positions, end pile, shake count, score, every resolved table and every drop/transfer landing (tray, slot and semitone).',
   randomSeed: '0x15ca11 + level, LCG 1664525/1013904223',
   deadlockDefinition:
     'A playing state without a legal move or progress. Finite inventory bounds every trace. Explicit turn, space and supply losses are recoverable via undo or retry.',
   levelsSolved: levels.length,
+  landingCuesPerReplay: levels.reduce((n, l) => n + l.replayLandings, 0),
   runs: levels.reduce((n, l) => n + l.runs, 0),
   deadlocks: levels.reduce((n, l) => n + l.deadlocks, 0),
   bands,

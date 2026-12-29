@@ -29,8 +29,7 @@ export class HapticsController {
   private enabled = true;
   private autoMuted = false;
   private log: HapticEvent[] = [];
-  private lastKind?: HapticEvent['kind'];
-  private nextPulseMs = 0;
+  private nextPulseMs: Partial<Record<HapticEvent['kind'], number>> = {};
   private hasPulse = false;
   private pendingTap?: AbortController;
 
@@ -46,10 +45,11 @@ export class HapticsController {
 
   private cancel(): void {
     this.pendingTap?.abort();
+    this.pendingTap = undefined;
     // Even vibrate(0) can raise a browser policy error before the first gesture.
     if (this.hasPulse) vibrate(0);
     this.hasPulse = false;
-    this.nextPulseMs = 0;
+    this.nextPulseMs = {};
   }
 
   // Pausing must not alter the player's switch in settings.
@@ -68,8 +68,9 @@ export class HapticsController {
   trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
     if (!this.enabled || this.autoMuted) return;
     const timeMs = Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now());
-    // Repeated drag/collision events must not keep restarting the same pulse.
-    if (!pattern && kind === this.lastKind && timeMs < this.nextPulseMs) return;
+    // Wrong picks use the same double pulse as a loss. Intervening taps
+    // must neither re-arm that warning nor wait for its longer cooldown.
+    if (!pattern && timeMs < (this.nextPulseMs[kind] ?? 0)) return;
     const pulse = [...(pattern ?? patterns[kind])];
     this.pendingTap?.abort();
     this.pendingTap = undefined;
@@ -92,8 +93,8 @@ export class HapticsController {
       );
       return;
     }
-    this.lastKind = kind;
-    this.nextPulseMs = timeMs + Math.max(45, pulse.reduce((sum, ms) => sum + ms, 0) + 16);
+    const duration = pulse.reduce((sum, ms) => sum + ms, 0);
+    this.nextPulseMs[kind] = timeMs + Math.max(kind === 'fail' ? 480 : 45, duration + 16);
     if (supported) this.hasPulse = true;
     this.log.push({ timeMs, kind, pattern: pulse, supported: !!supported });
     if (this.log.length > 120) this.log.shift();

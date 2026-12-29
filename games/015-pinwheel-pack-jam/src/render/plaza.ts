@@ -140,8 +140,8 @@ function grain(c: Context, w: number, h: number) {
   const size = 256;
   const ctx =
     typeof OffscreenCanvas !== 'undefined'
-      ? new OffscreenCanvas(size, size).getContext('2d')
-      : document.createElement('canvas').getContext('2d');
+      ? new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })
+      : document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
   const tile = ctx.canvas;
   tile.width = tile.height = size;

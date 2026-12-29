@@ -300,15 +300,31 @@ button.close {
   }
 }
 
-dialog i {
-  display: block;
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 6px;
-  height: 12px;
-  border-radius: 2px;
-  pointer-events: none;
+/* The canvas paints this card using the modal's exact button bounds.
+   Retain native keyboard, pointer and screen-reader interaction. */
+dialog[data-page='won'],
+dialog[data-page='won']::backdrop {
+  opacity: 0;
+}
+dialog[data-page='won'] button:active {
+  transform: none;
+}
+dialog[data-page='won'] button {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  dialog[data-page='won'] button {
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 430px) {
+  dialog[data-page='won'] .score {
+    margin: 6px auto;
+    padding: 6px;
+  }
+  dialog[data-page='won'] .medals {
+    width: min(64%, 54dvh);
+  }
 }
 
 .note {

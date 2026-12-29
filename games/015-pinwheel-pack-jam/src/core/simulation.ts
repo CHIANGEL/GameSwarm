@@ -9,6 +9,12 @@ interface Turn {
   last: number;
   combo: number;
 }
+// The renderer and the sound cues use the same staggered flight clock.
+export const flight = 0.224;
+export const stagger = 0.064;
+const arrival = (i: number) => flight + stagger * i;
+const flightDuration = (count: number) => arrival(count - 1) + 0.05;
+type Landing = { type: 'land'; cell: number; slot: number; pitch: number };
 type Stage = Change | { type: 'drop'; cell: number };
 export interface Resolution {
   action: Outcome;
@@ -28,7 +34,7 @@ export class GameSimulation {
   lastPack = -100;
   combo = 0;
   settling: Resolution | null = null;
-  events: Stage[] = [];
+  events: (Stage | Landing)[] = [];
   private remainder = 0;
   private start: Turn;
   constructor(level = 1) {
@@ -117,7 +123,13 @@ export class GameSimulation {
     };
     this.board.cells[cell] = (order(b) ?? this.hand).slice();
     this.picked = [];
-    this.settling = { action, stage: { type: 'drop', cell }, index: -1, elapsed: 0, duration: 0.17 };
+    this.settling = {
+      action,
+      stage: { type: 'drop', cell },
+      index: -1,
+      elapsed: 0,
+      duration: flightDuration(3),
+    };
     this.events.push(this.settling.stage);
     return true;
   }
@@ -159,9 +171,9 @@ export class GameSimulation {
       next.type === 'refill'
         ? 0.86
         : next.type === 'fly'
-          ? 0.32 + next.count * 0.065
+          ? flightDuration(next.count)
           : next.type === 'pack'
-            ? 0.48
+            ? 0.4
             : 0.14;
     r.stage = next;
   }
@@ -175,7 +187,26 @@ export class GameSimulation {
       this.elapsedSec += step;
       this.pile.step(step);
       const r = this.settling;
-      if (r && (r.elapsed += step) >= r.duration) this.settle(r);
+      if (!r) continue;
+      const stage = r.stage;
+      const before = r.elapsed;
+      r.elapsed += step;
+      if (stage.type === 'drop' || stage.type === 'fly') {
+        const drop = stage.type === 'drop';
+        const cell = drop ? stage.cell : stage.to;
+        for (let i = 0; i < (drop ? 3 : stage.count); i++) {
+          if (before < arrival(i) && r.elapsed >= arrival(i)) {
+            const slot = (drop ? 0 : this.board.cells[cell].length) + i;
+            this.events.push({
+              type: 'land',
+              cell,
+              slot,
+              pitch: drop ? i + 1 : 4 + i + (this.comboTime ? this.combo : 0),
+            });
+          }
+        }
+      }
+      if (r.elapsed >= r.duration) this.settle(r);
     }
   }
 }

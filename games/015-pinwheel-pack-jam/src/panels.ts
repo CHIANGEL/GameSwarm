@@ -29,7 +29,7 @@ const rules = [
       star(100, 33, 16) +
       '<path d="M28 51 Q62 64 96 51 L84 49 M96 51 L90 59" fill="none" stroke="#3388e2" stroke-width="4" stroke-linecap="round"/>',
     '1. Find three',
-    'Swipe or shake the pile. Tap three alike or match your scoop. Pick bubbles first.',
+    'Tap three alike or match your scoop. Swipe to stir. Pick bubbles first.',
   ],
   [
     tray(30, 3) + tray(96, 3) + arrow,
@@ -179,7 +179,9 @@ export function panel(
       '<div class="medals">' +
       medals +
       '</div>' +
-      `<p class="score">Level ${b.level} · ${b.packed} boxes · ${s.score} pts</p><nav>` +
+      `<p class="score">Level ${b.level} · ${b.packed} boxes · ${s.score} pts</p>` +
+      (s.stars < 3 ? '<p>For three stars, save a turn or finish with a combo.</p>' : '') +
+      '<nav>' +
       button('retry', 'Replay') +
       (resumeLevel
         ? button('return', 'Resume Level ' + resumeLevel, 'ok')
