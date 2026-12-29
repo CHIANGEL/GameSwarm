@@ -832,3 +832,121 @@ em {
     bottom: 23%;
   }
 }
+
+/* Keep the entire challenge in one screenshot, including the game and stage. */
+.result h1 {
+  margin: 0 0 12px;
+}
+.trophy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 3px solid #ffe988;
+  border-radius: 21px;
+  box-shadow: 0 4px #0c2556;
+  height: clamp(172px, 31vh, 244px);
+  background:
+    repeating-conic-gradient(from 4deg at 26% 52%, #ffffff23 0 7deg, transparent 7deg 19deg),
+    radial-gradient(ellipse at 25% 50%, #fff98d 0%, #38e6fa 32%, #1682e9 58%, #3a35b2);
+}
+.trophy svg {
+  position: absolute;
+  left: 4%;
+  top: 0;
+  width: 44%;
+  height: 85%;
+  animation: fly-in 2s ease-out both;
+}
+@keyframes fly-in {
+  0% {
+    transform: translate(-36%, 30%) rotate(-17deg) scale(0.54);
+  }
+  17% {
+    transform: translate(3%, -4%) rotate(4deg) scale(1.06);
+  }
+  35%,
+  100% {
+    transform: none;
+  }
+  66% {
+    transform: translateY(4%) rotate(-3deg);
+  }
+}
+.medal {
+  position: absolute;
+  inset: 1% 4% 34% 43%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  font-size: clamp(17px, 4.9vw, 25px);
+  line-height: 1;
+  transform: rotate(-5deg);
+  text-transform: uppercase;
+}
+.medal strong {
+  font-weight: 400;
+  font-size: min(16vw, 11vh, 90px);
+  line-height: 0.98;
+  color: #ffeb55;
+  text-shadow:
+    0 4px #b64124,
+    0 6px #201748;
+}
+.medal small {
+  font-size: 0.42em;
+}
+.medal em {
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 0.8em;
+  color: #fffcbb;
+}
+.rival {
+  position: absolute;
+  bottom: 16%;
+  width: 98%;
+  left: 1%;
+  border-radius: 6px;
+  text-shadow: 0 2px #921942;
+  font-size: clamp(16px, 5vw, 27px);
+  line-height: 1.6;
+  background: linear-gradient(#ff547a, #ce1152);
+  box-shadow:
+    0 3px #8c1841,
+    inset 0 2px #ffabad;
+  transform: rotate(-2deg);
+}
+.stamp {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 14%;
+  display: grid;
+  place-content: center;
+  font-size: clamp(12px, 3.6vw, 16px);
+  background: #112664;
+}
+.result .score-line {
+  margin: 12px 0 8px;
+}
+@media (max-height: 630px) {
+  .result:has(.trophy) {
+    padding: 12px;
+  }
+  .trophy {
+    height: 159px;
+  }
+  .result .menu {
+    margin-top: 9px;
+  }
+  .result .menu button {
+    min-height: 44px;
+  }
+  .medal strong {
+    font-size: 53px;
+  }
+  .medal,
+  .rival {
+    font-size: 19px;
+  }
+}

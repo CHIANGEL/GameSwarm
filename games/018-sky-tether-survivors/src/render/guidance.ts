@@ -60,7 +60,7 @@ export class Guidance {
     const drag = step <= 1,
       lift = step === 2
     const bar = step === 3 || step === 4
-    const dim = step === 0 ? 0.62 : step < 3 ? 0.47 : 0.32
+    const dim = step === 0 ? 0.5 : step < 3 ? 0.35 : bar ? 0.13 : 0.32
     let target = pilot
     if (drag) target = anchor
     else if (bar) target = { x: w / 2, y: step === 3 ? (w <= 730 ? 64 : 46) : w <= 730 ? 96 : 91 }
@@ -77,7 +77,7 @@ export class Guidance {
     const ringAlpha = 0.56 + 0.44 * glow
     const u = Math.max(0.74, Math.min(1.3, k))
     c.save()
-    spotlight(c, lift ? anchor : pilot, target, k, dim, Math.hypot(w, h) * 1.3)
+    spotlight(c, lift ? anchor : pilot, target, drag || lift ? k * 1.34 : k, dim, Math.hypot(w, h) * 1.3)
     c.lineCap = 'round'
     c.lineJoin = 'round'
     // A travelling outer wave and two opposing pin lights make the grab range explicit.
@@ -110,14 +110,14 @@ export class Guidance {
     const length = lift || step >= 5 ? 238 * k : Math.hypot(target.x - cx, target.y - cy)
     const dx = Math.cos(angle),
       dy = Math.sin(angle)
-    const begin = Math.min(length * 0.36, 63 * k),
+    const begin = bar ? length * 0.64 : Math.min(length * 0.39, 82 * k),
       end = Math.max(begin, length - (lift || step >= 5 ? 0 : 44 * k))
     const point = (p: number) => ({ x: cx + dx * p, y: cy + dy * p })
     const start = point(begin),
       tip = point(end)
     const trailOffset = -((t * 90) % 27) * u
     // The tether already paints the real tangent while the pilot is swinging.
-    if (!lift && end > begin + 20 * k) {
+    if (!lift && !bar && end > begin + 20 * k) {
       c.save()
       c.setLineDash([14 * u, 13 * u])
       c.lineDashOffset = trailOffset
@@ -152,12 +152,14 @@ export class Guidance {
       ? { x: cx + 76 * k, y: cy + 72 * k - 74 * u * slide }
       : point(begin + (end - begin) * slide)
     if (!lift) {
-      hand.x += (bar ? 32 : 9) * u
+      hand.x += (bar ? 32 : 17) * u
       hand.y += 12 * u
     }
     const press = lift ? 1 - slide : slide
-    circle(c, hand, (10 + 9 * press) * u, 3 * u, '#fff')
-    sprite(c, 'hand', hand.x + 6 * u, hand.y + 32 * u, (123 - 19 * press) * u)
+    if (!bar) {
+      circle(c, hand, (10 + 9 * press) * u, 3 * u, '#fff')
+      sprite(c, 'hand', hand.x + 6 * u, hand.y + 32 * u, (105 - 16 * press) * u)
+    }
     if (step === 3)
       for (let i = 0; i < 3; i++) {
         const star = point(begin + (end - begin) * ((t * 1.4 + i / 3) % 1))

@@ -1,0 +1,1364 @@
+{
+  "build": "assets/index-n5tp5I37.js",
+  "sha256": "c90a510472d3263ece923e0b295eb19875caa28ac7285ee469d355c50f89dfc8",
+  "coverSHA256": "50afd927d8e905547db81abd0041d8b871d2247f2fb9c96ff753fa6899b166c8",
+  "recordedAt": "2026-12-29T18:07:52.139Z",
+  "clock": "Milliseconds from performance.timeOrigin at navigation, including boot. Fresh context per clip, normal speed, no cuts. Video starts on page creation, before navigation. Playwright WebM has no audio track. Its encoder rounds each frame interval to at least one 40 ms tick. Compare PTS with elapsedWallMs, not frame count with the page clock.",
+  "method": "First interactive = first animation frame observing the rendered tutorial. Input = trusted game-canvas pointerdown. Hit = the first rendered Sun Sweep with at least five kills and eight stars earned since launch in the trailing second, plus post-launch pop and pickup cues. Time reflects rendered game state, not the instant of a button press.",
+  "bins": "Index i is [i, i+1) seconds. eventsPerSecond counts emitted Web Audio cues once, including shots, hits, pops and pickups. audioPeakPerSecond is the maximum post-limiter masterPeak on those cues grouped by onset. All clips use wall time. Full-round bins include the final partial second.",
+  "desktop": {
+    "file": "first_15s_desktop.webm",
+    "sha256": "1bc23cac75ed56e3ea860ac02779edcc03c200c718c48944e60eeadd4912832a",
+    "width": 1280,
+    "height": 720,
+    "input": "mouse",
+    "durationMs": 18080,
+    "timeToInteractiveMs": 314,
+    "timeToFirstInputMs": 1386,
+    "timeToFirstDopamineHitMs": 2669,
+    "eventsPerSecond": [
+      0,
+      18,
+      80,
+      47,
+      39,
+      24,
+      21,
+      4,
+      25,
+      38,
+      27,
+      31,
+      32,
+      28,
+      41,
+      26
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.528676,
+      0.64188,
+      0.411173,
+      0.635846,
+      0.503493,
+      0.548195,
+      0.413169,
+      0.507936,
+      0.602448,
+      0.590752,
+      0.529029,
+      0.488152,
+      0.537293,
+      0.529576,
+      0.558677
+    ],
+    "killsPerSecond": [
+      0,
+      1,
+      22,
+      6,
+      10,
+      5,
+      6,
+      0,
+      7,
+      13,
+      7,
+      6,
+      5,
+      5,
+      9,
+      4
+    ],
+    "starsPerSecond": [
+      0,
+      5,
+      36,
+      21,
+      8,
+      1,
+      5,
+      1,
+      1,
+      7,
+      1,
+      5,
+      4,
+      0,
+      7,
+      4
+    ],
+    "moments": [
+      {
+        "ms": 314,
+        "stage": 1,
+        "name": "ready",
+        "linkTarget": 2
+      },
+      {
+        "ms": 1461,
+        "stage": 1,
+        "name": "first-shot"
+      },
+      {
+        "ms": 1572,
+        "stage": 1,
+        "name": "first-pop"
+      },
+      {
+        "ms": 2145,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 2626,
+        "stage": 1,
+        "name": "launch",
+        "chain": 1
+      },
+      {
+        "ms": 2669,
+        "stage": 1,
+        "name": "sweep",
+        "kills": 5,
+        "stars": 9,
+        "combo": 14,
+        "particles": 199,
+        "flashesSoFar": 29
+      },
+      {
+        "ms": 4137,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 4701,
+        "stage": 1,
+        "name": "launch",
+        "chain": 2
+      },
+      {
+        "ms": 5430,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 6051,
+        "stage": 1,
+        "name": "launch",
+        "chain": 3
+      },
+      {
+        "ms": 6471,
+        "stage": 1,
+        "name": "choice",
+        "kills": 50,
+        "stars": 76,
+        "bestChain": 3
+      },
+      {
+        "ms": 7863,
+        "stage": 1,
+        "name": "resume",
+        "kills": 50,
+        "stars": 76,
+        "bestChain": 3
+      },
+      {
+        "ms": 8699,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 9209,
+        "stage": 1,
+        "name": "launch",
+        "chain": 4
+      },
+      {
+        "ms": 10925,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 11297,
+        "stage": 1,
+        "name": "launch",
+        "chain": 5
+      },
+      {
+        "ms": 11988,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 12434,
+        "stage": 1,
+        "name": "launch",
+        "chain": 6
+      },
+      {
+        "ms": 13505,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 14023,
+        "stage": 1,
+        "name": "launch",
+        "chain": 7
+      },
+      {
+        "ms": 14822,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 15270,
+        "stage": 1,
+        "name": "launch",
+        "chain": 8
+      },
+      {
+        "ms": 15689,
+        "stage": 1,
+        "name": "choice",
+        "kills": 106,
+        "stars": 106,
+        "bestChain": 8
+      }
+    ],
+    "peakVoices": 16,
+    "masterPeak": 0.64188,
+    "elapsedWallMs": 15845,
+    "sunSweep": {
+      "kills": 27,
+      "stars": 48,
+      "lastFrameMs": 4701
+    }
+  },
+  "mobile": {
+    "file": "first_15s_mobile.webm",
+    "sha256": "ad80574a232a5e6a5ec6311da0bb7c9dbee43009ed61c93819bd978369af2766",
+    "width": 390,
+    "height": 844,
+    "input": "single touch",
+    "durationMs": 18240,
+    "timeToInteractiveMs": 270,
+    "timeToFirstInputMs": 1297,
+    "timeToFirstDopamineHitMs": 2507,
+    "eventsPerSecond": [
+      0,
+      24,
+      90,
+      36,
+      39,
+      36,
+      21,
+      2,
+      34,
+      31,
+      25,
+      30,
+      33,
+      34,
+      27,
+      33,
+      0
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.653921,
+      0.653921,
+      0.513795,
+      0.525698,
+      0.511343,
+      0.502199,
+      0.338149,
+      0.368708,
+      0.428986,
+      0.58054,
+      0.453126,
+      0.581175,
+      0.453563,
+      0.502645,
+      0.509555,
+      0
+    ],
+    "killsPerSecond": [
+      0,
+      1,
+      22,
+      5,
+      10,
+      12,
+      6,
+      0,
+      7,
+      7,
+      3,
+      7,
+      8,
+      6,
+      4,
+      6,
+      0
+    ],
+    "starsPerSecond": [
+      0,
+      5,
+      44,
+      12,
+      9,
+      5,
+      5,
+      0,
+      7,
+      2,
+      4,
+      2,
+      3,
+      3,
+      2,
+      5,
+      0
+    ],
+    "moments": [
+      {
+        "ms": 270,
+        "stage": 1,
+        "name": "ready",
+        "linkTarget": 2
+      },
+      {
+        "ms": 1344,
+        "stage": 1,
+        "name": "first-shot"
+      },
+      {
+        "ms": 1454,
+        "stage": 1,
+        "name": "first-pop"
+      },
+      {
+        "ms": 1929,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 2399,
+        "stage": 1,
+        "name": "launch",
+        "chain": 1
+      },
+      {
+        "ms": 2507,
+        "stage": 1,
+        "name": "sweep",
+        "kills": 8,
+        "stars": 10,
+        "combo": 16,
+        "particles": 240,
+        "flashesSoFar": 32
+      },
+      {
+        "ms": 3846,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 4379,
+        "stage": 1,
+        "name": "launch",
+        "chain": 2
+      },
+      {
+        "ms": 5650,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 6112,
+        "stage": 1,
+        "name": "launch",
+        "chain": 3
+      },
+      {
+        "ms": 6532,
+        "stage": 1,
+        "name": "choice",
+        "kills": 56,
+        "stars": 80,
+        "bestChain": 3
+      },
+      {
+        "ms": 7946,
+        "stage": 1,
+        "name": "resume",
+        "kills": 56,
+        "stars": 80,
+        "bestChain": 3
+      },
+      {
+        "ms": 8698,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 9162,
+        "stage": 1,
+        "name": "launch",
+        "chain": 4
+      },
+      {
+        "ms": 9765,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 10312,
+        "stage": 1,
+        "name": "launch",
+        "chain": 5
+      },
+      {
+        "ms": 10946,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 11362,
+        "stage": 1,
+        "name": "launch",
+        "chain": 6
+      },
+      {
+        "ms": 12263,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 12779,
+        "stage": 1,
+        "name": "launch",
+        "chain": 7
+      },
+      {
+        "ms": 13529,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 14045,
+        "stage": 1,
+        "name": "launch",
+        "chain": 8
+      },
+      {
+        "ms": 15029,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 15462,
+        "stage": 1,
+        "name": "launch",
+        "chain": 9
+      },
+      {
+        "ms": 15881,
+        "stage": 1,
+        "name": "choice",
+        "kills": 104,
+        "stars": 108,
+        "bestChain": 9
+      }
+    ],
+    "peakVoices": 16,
+    "masterPeak": 0.653921,
+    "elapsedWallMs": 16039,
+    "sunSweep": {
+      "kills": 25,
+      "stars": 44,
+      "lastFrameMs": 4529
+    }
+  },
+  "full": {
+    "file": "full_round_climax.webm",
+    "sha256": "52889982afcb40b624dc39ac1b11529cb96afc9ddbefc3695f83496683daff9a",
+    "width": 390,
+    "height": 844,
+    "input": "single touch",
+    "durationMs": 77160,
+    "timeToInteractiveMs": 297,
+    "timeToFirstInputMs": 1288,
+    "timeToFirstDopamineHitMs": 2519,
+    "eventsPerSecond": [
+      0,
+      26,
+      82,
+      40,
+      36,
+      28,
+      31,
+      5,
+      26,
+      33,
+      23,
+      25,
+      34,
+      11,
+      23,
+      35,
+      34,
+      28,
+      38,
+      33,
+      48,
+      41,
+      40,
+      2,
+      34,
+      60,
+      35,
+      0,
+      0,
+      0,
+      13,
+      88,
+      47,
+      32,
+      19,
+      11,
+      44,
+      29,
+      32,
+      27,
+      28,
+      5,
+      28,
+      30,
+      42,
+      26,
+      33,
+      37,
+      32,
+      32,
+      36,
+      36,
+      10,
+      14,
+      43,
+      48,
+      41,
+      29,
+      38,
+      0,
+      37,
+      44,
+      0,
+      0,
+      0,
+      36,
+      45,
+      42,
+      8
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.549165,
+      0.580153,
+      0.458595,
+      0.512719,
+      0.380988,
+      0.627104,
+      0.445171,
+      0.442085,
+      0.479411,
+      0.390236,
+      0.549123,
+      0.499126,
+      0.386352,
+      0.402956,
+      0.541099,
+      0.481795,
+      0.482323,
+      0.446822,
+      0.498077,
+      0.627866,
+      0.695468,
+      0.571786,
+      0.307819,
+      0.707686,
+      0.531669,
+      0.536966,
+      0,
+      0,
+      0,
+      0.422225,
+      0.628254,
+      0.442298,
+      0.589763,
+      0.589763,
+      0.352475,
+      0.538337,
+      0.460555,
+      0.57478,
+      0.397412,
+      0.516987,
+      0.323493,
+      0.553039,
+      0.553039,
+      0.452472,
+      0.388922,
+      0.468051,
+      0.592549,
+      0.557343,
+      0.513978,
+      0.522204,
+      0.522204,
+      0.318488,
+      0.395135,
+      0.667645,
+      0.587141,
+      0.646077,
+      0.389471,
+      0.541484,
+      0,
+      0.749843,
+      0.592427,
+      0,
+      0,
+      0,
+      0.581906,
+      0.519805,
+      0.627448,
+      0.412838
+    ],
+    "killsPerSecond": [
+      0,
+      2,
+      22,
+      4,
+      10,
+      8,
+      9,
+      1,
+      6,
+      6,
+      4,
+      3,
+      6,
+      1,
+      3,
+      5,
+      7,
+      4,
+      9,
+      5,
+      7,
+      7,
+      3,
+      0,
+      7,
+      9,
+      6,
+      0,
+      0,
+      0,
+      1,
+      25,
+      6,
+      9,
+      7,
+      2,
+      12,
+      7,
+      9,
+      8,
+      3,
+      1,
+      5,
+      8,
+      12,
+      3,
+      9,
+      2,
+      6,
+      7,
+      5,
+      6,
+      0,
+      2,
+      4,
+      10,
+      8,
+      5,
+      6,
+      0,
+      8,
+      8,
+      0,
+      0,
+      0,
+      5,
+      7,
+      9,
+      2
+    ],
+    "starsPerSecond": [
+      0,
+      6,
+      42,
+      14,
+      8,
+      2,
+      9,
+      0,
+      3,
+      9,
+      1,
+      4,
+      5,
+      1,
+      3,
+      2,
+      3,
+      4,
+      8,
+      4,
+      9,
+      3,
+      2,
+      0,
+      1,
+      10,
+      1,
+      0,
+      0,
+      0,
+      4,
+      39,
+      22,
+      6,
+      2,
+      2,
+      15,
+      5,
+      3,
+      2,
+      4,
+      0,
+      1,
+      4,
+      8,
+      3,
+      2,
+      2,
+      2,
+      4,
+      7,
+      3,
+      2,
+      1,
+      16,
+      12,
+      8,
+      1,
+      7,
+      0,
+      1,
+      9,
+      0,
+      0,
+      0,
+      6,
+      21,
+      5,
+      2
+    ],
+    "moments": [
+      {
+        "ms": 297,
+        "stage": 1,
+        "name": "ready",
+        "linkTarget": 2
+      },
+      {
+        "ms": 1309,
+        "stage": 1,
+        "name": "first-shot"
+      },
+      {
+        "ms": 1442,
+        "stage": 1,
+        "name": "first-pop"
+      },
+      {
+        "ms": 1913,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 2427,
+        "stage": 1,
+        "name": "launch",
+        "chain": 1
+      },
+      {
+        "ms": 2519,
+        "stage": 1,
+        "name": "sweep",
+        "kills": 7,
+        "stars": 8,
+        "combo": 16,
+        "particles": 235,
+        "flashesSoFar": 32
+      },
+      {
+        "ms": 3575,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 4092,
+        "stage": 1,
+        "name": "launch",
+        "chain": 2
+      },
+      {
+        "ms": 5742,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 6208,
+        "stage": 1,
+        "name": "launch",
+        "chain": 3
+      },
+      {
+        "ms": 6627,
+        "stage": 1,
+        "name": "choice",
+        "kills": 55,
+        "stars": 81,
+        "bestChain": 3
+      },
+      {
+        "ms": 7892,
+        "stage": 1,
+        "name": "resume",
+        "kills": 55,
+        "stars": 81,
+        "bestChain": 3
+      },
+      {
+        "ms": 8891,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 9408,
+        "stage": 1,
+        "name": "launch",
+        "chain": 4
+      },
+      {
+        "ms": 10791,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 11241,
+        "stage": 1,
+        "name": "launch",
+        "chain": 5
+      },
+      {
+        "ms": 11958,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 12458,
+        "stage": 1,
+        "name": "launch",
+        "chain": 6
+      },
+      {
+        "ms": 13325,
+        "stage": 1,
+        "name": "choice",
+        "kills": 82,
+        "stars": 104,
+        "bestChain": 6
+      },
+      {
+        "ms": 14275,
+        "stage": 1,
+        "name": "resume",
+        "kills": 82,
+        "stars": 104,
+        "bestChain": 6
+      },
+      {
+        "ms": 14875,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 15274,
+        "stage": 1,
+        "name": "launch",
+        "chain": 7
+      },
+      {
+        "ms": 15924,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 16441,
+        "stage": 1,
+        "name": "launch",
+        "chain": 8
+      },
+      {
+        "ms": 17591,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 18125,
+        "stage": 1,
+        "name": "launch",
+        "chain": 9
+      },
+      {
+        "ms": 19924,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 20391,
+        "stage": 1,
+        "name": "launch",
+        "chain": 10
+      },
+      {
+        "ms": 21024,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 21524,
+        "stage": 1,
+        "name": "launch",
+        "chain": 11
+      },
+      {
+        "ms": 21558,
+        "stage": 1,
+        "name": "boss"
+      },
+      {
+        "ms": 22207,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 22678,
+        "stage": 1,
+        "name": "launch",
+        "chain": 12
+      },
+      {
+        "ms": 23092,
+        "stage": 1,
+        "name": "choice",
+        "kills": 132,
+        "stars": 142,
+        "bestChain": 12
+      },
+      {
+        "ms": 24291,
+        "stage": 1,
+        "name": "resume",
+        "kills": 138,
+        "stars": 142,
+        "bestChain": 12
+      },
+      {
+        "ms": 25124,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 25593,
+        "stage": 1,
+        "name": "launch",
+        "chain": 13
+      },
+      {
+        "ms": 26507,
+        "stage": 1,
+        "name": "hook"
+      },
+      {
+        "ms": 26667,
+        "stage": 1,
+        "name": "king-ko",
+        "bestChain": 13
+      },
+      {
+        "ms": 27711,
+        "stage": 1,
+        "name": "result",
+        "kills": 154,
+        "stars": 154,
+        "bestChain": 13
+      },
+      {
+        "ms": 29677,
+        "stage": 2,
+        "name": "ready",
+        "linkTarget": 14
+      },
+      {
+        "ms": 30607,
+        "stage": 2,
+        "name": "first-shot"
+      },
+      {
+        "ms": 30940,
+        "stage": 2,
+        "name": "first-pop"
+      },
+      {
+        "ms": 31174,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 31599,
+        "stage": 2,
+        "name": "launch",
+        "chain": 1
+      },
+      {
+        "ms": 32957,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 33424,
+        "stage": 2,
+        "name": "launch",
+        "chain": 2
+      },
+      {
+        "ms": 34474,
+        "stage": 2,
+        "name": "choice",
+        "kills": 48,
+        "stars": 73,
+        "bestChain": 2
+      },
+      {
+        "ms": 35657,
+        "stage": 2,
+        "name": "resume",
+        "kills": 48,
+        "stars": 73,
+        "bestChain": 2
+      },
+      {
+        "ms": 36258,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 36640,
+        "stage": 2,
+        "name": "launch",
+        "chain": 3
+      },
+      {
+        "ms": 37274,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 37774,
+        "stage": 2,
+        "name": "launch",
+        "chain": 4
+      },
+      {
+        "ms": 38474,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 38990,
+        "stage": 2,
+        "name": "launch",
+        "chain": 5
+      },
+      {
+        "ms": 40290,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 40740,
+        "stage": 2,
+        "name": "launch",
+        "chain": 6
+      },
+      {
+        "ms": 41157,
+        "stage": 2,
+        "name": "choice",
+        "kills": 90,
+        "stars": 104,
+        "bestChain": 6
+      },
+      {
+        "ms": 42007,
+        "stage": 2,
+        "name": "resume",
+        "kills": 90,
+        "stars": 104,
+        "bestChain": 6
+      },
+      {
+        "ms": 42473,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 42990,
+        "stage": 2,
+        "name": "launch",
+        "chain": 7
+      },
+      {
+        "ms": 44157,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 44740,
+        "stage": 2,
+        "name": "launch",
+        "chain": 8
+      },
+      {
+        "ms": 45857,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 46290,
+        "stage": 2,
+        "name": "launch",
+        "chain": 9
+      },
+      {
+        "ms": 47290,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 47723,
+        "stage": 2,
+        "name": "launch",
+        "chain": 10
+      },
+      {
+        "ms": 48506,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 49023,
+        "stage": 2,
+        "name": "launch",
+        "chain": 11
+      },
+      {
+        "ms": 50323,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 50740,
+        "stage": 2,
+        "name": "launch",
+        "chain": 12
+      },
+      {
+        "ms": 51440,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 51924,
+        "stage": 2,
+        "name": "launch",
+        "chain": 13
+      },
+      {
+        "ms": 52340,
+        "stage": 2,
+        "name": "choice",
+        "kills": 153,
+        "stars": 142,
+        "bestChain": 13
+      },
+      {
+        "ms": 53540,
+        "stage": 2,
+        "name": "resume",
+        "kills": 153,
+        "stars": 142,
+        "bestChain": 13
+      },
+      {
+        "ms": 54756,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 55323,
+        "stage": 2,
+        "name": "launch",
+        "chain": 14
+      },
+      {
+        "ms": 56239,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 56623,
+        "stage": 2,
+        "name": "launch",
+        "chain": 15
+      },
+      {
+        "ms": 58056,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 58540,
+        "stage": 2,
+        "name": "launch",
+        "chain": 16
+      },
+      {
+        "ms": 58956,
+        "stage": 2,
+        "name": "choice",
+        "kills": 188,
+        "stars": 187,
+        "bestChain": 16
+      },
+      {
+        "ms": 60040,
+        "stage": 2,
+        "name": "resume",
+        "kills": 194,
+        "stars": 187,
+        "bestChain": 16
+      },
+      {
+        "ms": 60423,
+        "stage": 2,
+        "name": "hook"
+      },
+      {
+        "ms": 60973,
+        "stage": 2,
+        "name": "boss"
+      },
+      {
+        "ms": 61023,
+        "stage": 2,
+        "name": "launch",
+        "chain": 17
+      },
+      {
+        "ms": 61356,
+        "stage": 2,
+        "name": "king-ko",
+        "bestChain": 17
+      },
+      {
+        "ms": 62411,
+        "stage": 2,
+        "name": "result",
+        "kills": 204,
+        "stars": 197,
+        "bestChain": 17
+      },
+      {
+        "ms": 64359,
+        "stage": 3,
+        "name": "ready",
+        "linkTarget": 2
+      },
+      {
+        "ms": 65272,
+        "stage": 3,
+        "name": "first-shot"
+      },
+      {
+        "ms": 65389,
+        "stage": 3,
+        "name": "first-pop"
+      },
+      {
+        "ms": 65856,
+        "stage": 3,
+        "name": "hook"
+      },
+      {
+        "ms": 66306,
+        "stage": 3,
+        "name": "launch",
+        "chain": 1
+      },
+      {
+        "ms": 67306,
+        "stage": 3,
+        "name": "hook"
+      },
+      {
+        "ms": 67789,
+        "stage": 3,
+        "name": "launch",
+        "chain": 2
+      },
+      {
+        "ms": 68206,
+        "stage": 3,
+        "name": "choice",
+        "kills": 23,
+        "stars": 34,
+        "bestChain": 2
+      }
+    ],
+    "peakVoices": 16,
+    "masterPeak": 0.749843,
+    "elapsedWallMs": 68349,
+    "sunSweep": {
+      "kills": 26,
+      "stars": 48,
+      "lastFrameMs": 4558
+    }
+  }
+}

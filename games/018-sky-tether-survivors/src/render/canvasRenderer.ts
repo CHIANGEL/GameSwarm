@@ -5,6 +5,7 @@ import { Guidance, pulse } from './guidance'
 import { paintSky } from './sky'
 import { king, prepareRegalia } from './regalia'
 
+export const FINALE_SECONDS = 1.04
 type Brush = CanvasRenderingContext2D
 // Reserve separate slots for silhouettes and shock waves so that a room clear
 // cannot starve the next hit. Only the active prefix of each pool is iterated.
@@ -318,6 +319,8 @@ export class CanvasRenderer {
   private textAt = -1
   private clock = 0
   private starTick = 0
+  private readonly catches: { id: number; start: number }[] = []
+  private credited = 0
   private lastTrail = -1
   w = 0
   h = 0
@@ -343,6 +346,8 @@ export class CanvasRenderer {
   }
   reset() {
     this.trail.length = 0
+    this.catches.length = 0
+    this.credited = 0
     for (const pool of this.layers) pool.count = 0
     this.stats = this.counters()
     this.danger = false
@@ -350,6 +355,7 @@ export class CanvasRenderer {
     this.bossPulse = -1
     this.textAt = this.lastTrail = -1
     this.facing = 1
+    this.lastKing = undefined
   }
   screen(s: GameSimulation, p: Point) {
     return { x: this.cx + (p.x - s.x) * this.scale, y: this.cy + (p.y - s.y) * this.scale }
@@ -734,6 +740,7 @@ export class CanvasRenderer {
     c.restore()
   }
   readonly guidance = new Guidance()
+  private lastKing?: Point
   // Paint the active danger boundary after particles, shield, flashes and stick.
   // The callout tracks the pilot, leaving the anchor and the cub's face clear.
   private warning(s: GameSimulation) {
@@ -761,7 +768,253 @@ export class CanvasRenderer {
     label(c, 'MOVE!', 0, 1, 26, 'white', '#851035')
     c.restore()
   }
-  render(s: GameSimulation, dt: number, guide: number, stick?: Stick) {
+  // The comet tips ride the actual cutting radius. The tails cross the
+  // outer ring first and wind back into the pilot with the captured stars.
+  private sunSweep(s: GameSimulation) {
+    const t = s.surgeAge
+    if (t >= 1.12) return
+    const c = this.c
+    const r = s.surgeRadius
+    c.save()
+    c.translate(s.x, s.y)
+    const rays = c.createRadialGradient(0, 0, 80, 0, 0, r)
+    rays.addColorStop(0, '#fff56900')
+    rays.addColorStop(0.84, '#ffae1536')
+    rays.addColorStop(1, '#fff971ab')
+    c.globalAlpha = Math.min(1, (1.12 - t) / 0.5)
+    circle(c, 0, 0, r, rays)
+    c.rotate(t * 3.8)
+    for (let i = 0; i < 9; i++) {
+      c.rotate(TAU / 9)
+      c.save()
+      c.translate(0, -r)
+      c.scale(r / 310, r / 310)
+      path(c, 'M-203 75 Q-125 -9 3 -14 L20 4 Q-103 -2 -203 75Z', '#ff9215')
+      path(c, 'M-179 59 Q-101 -6 8 -9 L3 0 Q-96 0 -179 59Z', '#ffffcf')
+      path(c, 'M-206 59 Q-142 0 -36 -14 Q-137 4 -206 59Z', '#95ffff')
+      c.restore()
+      sprite(c, 'blade', 0, -r, 120)
+      sprite(c, 'glint', 32, -r + 7, 72)
+    }
+    c.restore()
+  }
+  // Each ticket is issued by a real pickup, then flies from the blades to
+  // the XP bar in screen space, even while the camera follows a second launch.
+  private bankStars(s: GameSimulation) {
+    const t = s.surgeAge
+    if (t >= 2.15) return
+    const c = this.c
+    const k = Math.max(0.7, Math.min(1.2, this.scale))
+    if (t < 1.3) {
+      while (this.credited < s.surgeStars) {
+        const i = this.credited++
+        if (i % 2 === 0 && this.catches.length < 26) this.catches.push({ id: i, start: t })
+      }
+    }
+    for (let j = this.catches.length - 1; j >= 0; j--) {
+      const { id, start } = this.catches[j]
+      const p = (t - start) / 0.8
+      if (p >= 1) {
+        this.catches.splice(j, 1)
+        continue
+      }
+      const sign = id % 4 ? 1 : -1
+      const arc = Math.sin(Math.PI * p) * (1.35 + Math.sin(id * 11) * 0.24)
+      const x =
+        this.cx +
+        (this.w / 2 - this.cx) * p +
+        sign * (70 * k * (1 - p) + arc * Math.min(194, this.w * 0.216))
+      const y = this.cy - (this.cy - (this.w <= 730 ? 64 : 44)) * p
+      c.save()
+      c.translate(x, y)
+      c.rotate(Math.atan2(-this.cy, sign * Math.cos(Math.PI * p) * Math.min(780, this.w * 0.86)))
+      sprite(c, 'streak', -30 * k, 0, 74 * k, 54 * k)
+      c.rotate(p * TAU)
+      sprite(c, 'star', 0, 0, (42 + 14 * Math.sin(id * 8)) * k)
+      c.restore()
+    }
+  }
+  private catchBadge(s: GameSimulation) {
+    const t = s.surgeAge
+    if (s.slings > 1 || t >= 2.15 || s.hook || !s.surgePops || this.h < 430) return
+    const c = this.c
+    const p = Math.min(1, t * 6, (2.15 - t) * 4)
+    const k = Math.min(this.w / 420, this.h / 700, 1.2) * (1 + Math.sin(p * Math.PI) * 0.16)
+    c.save()
+    c.translate(
+      this.w / 2,
+      Math.max(this.h * (this.h > this.w ? 0.246 : 0.222), this.w <= 730 ? 208 : 133),
+    )
+    c.globalAlpha = p
+    c.scale(k, k)
+    c.rotate(-0.065)
+    for (let i = 0; i < 2; i++) {
+      c.scale(-1, 1)
+      path(
+        c,
+        'M80 -15 L177 -39 Q171 -14 145 -11 L158 -8 Q143 11 117 10 L134 16 L107 25 L80 20Z',
+        '#ffb517',
+        '#522147',
+        6,
+      )
+      path(c, 'M97 -14 L171 -34 Q159 -12 97 -6Z M106 0 L151 -5 Q133 7 108 7Z', '#fffbbb')
+      sprite(c, 'glint', 163, -29, 34 + Math.sin(t * 15) * 9)
+    }
+    path(
+      c,
+      'M-119 -22L-77 -24L-84 -34L51 -29L65 -33L122 -26L111 -8L129 12L70 20L58 29L-122 26L-111 1Z',
+      '#ef315d',
+      '#401d48',
+      7,
+    )
+    path(c, 'M-119 -22L-77 -24L-84 -34L51 -29L65 -33L122 -26L115 -15L-109 -12Z', '#ff755b')
+    label(c, s.surgePops + ' POPS!', 0, -2, 47, '#fff29d', '#591738')
+    if (s.surgeStars) {
+      sprite(c, 'star', -39, 45, 44)
+      label(c, '+' + s.surgeStars, 16, 45, 37, 'white', '#07306c')
+    }
+    c.restore()
+  }
+  private whaleMarker(s: GameSimulation) {
+    if (!s.boss) return
+    const { x, y } = this.screen(s, s.boss)
+    if (x > 0 && x < this.w && y > 0 && y < this.h) return
+    const c = this.c
+    const dx = x - this.cx,
+      dy = y - this.cy
+    const reach = Math.min(
+      (dx > 0 ? this.w - this.cx - 38 : this.cx - 38) / Math.abs(dx),
+      (dy > 0 ? this.h - this.cy - 38 : this.cy - Math.min(this.h * 0.32, 192)) / Math.abs(dy),
+    )
+    c.save()
+    c.translate(this.cx + dx * reach, this.cy + dy * reach)
+    c.lineWidth = 3
+    c.strokeStyle = '#fff293'
+    circle(c, 0, 0, 24, '#123063')
+    circle(c, 0, 0, 24)
+    sprite(c, 'whale' + s.theme, 0, 1, 53)
+    c.rotate(Math.atan2(dy, dx))
+    path(c, 'M23 -10L36 0L23 10Z', '#ffda39', '#733045', 2)
+    c.restore()
+  }
+  // Projectiles can finish a fleeing king outside the phone viewport.
+  // Reprise the actual whale and final phase in a short post-fight knockout.
+  private finale(s: GameSimulation, remaining: number) {
+    const t = FINALE_SECONDS - remaining
+    const c = this.c
+    c.save()
+    c.globalAlpha = Math.min(1, t * 6, remaining * 5)
+    c.fillStyle = '#1810516b'
+    c.fillRect(0, 0, this.w, this.h)
+    const travel = Math.max(0, 1 - t * 4) ** 2
+    const x = this.w / 2,
+      y = this.h / 2
+    const origin = this.lastKing ?? { x, y }
+    c.translate(x + (origin.x - x) * travel, y + (origin.y - y) * travel)
+    const k = Math.min(this.w / 460, this.h / 560, 1.36)
+    c.scale(k, k)
+    sprite(c, 'halo', 0, 0, 720)
+    c.save()
+    c.rotate(t * 0.37)
+    for (let i = 0; i < 18; i++) {
+      c.rotate(TAU / 18)
+      path(c, 'M0 0L-60 -660L65 -660Z', i % 2 ? '#fff27536' : '#ffffff32')
+    }
+    c.restore()
+    const burst = Math.max(0, t - 0.25)
+    c.save()
+    c.translate(-28 * Math.sin(t * 6), -25 - 115 * burst + 160 * burst * burst)
+    c.rotate(-0.22 + t * 0.53)
+    const zoom = Math.min(1, 0.64 + t * 2.3) + 0.15 * Math.sin(t * 7)
+    c.scale(zoom, zoom)
+    c.globalAlpha *= Math.max(0, 1 - burst * 3.5)
+    king(c, sprite, s.theme, s.phase, s.plan.crown, t)
+    if (t < 0.19) {
+      c.globalAlpha *= Math.sin(t * 16) * 0.65
+      king(c, flashArt, s.theme, s.phase, s.plan.crown, t)
+    }
+    c.restore()
+    if (burst > 0) {
+      // Break the crown into two spinning halves and return the star arc to the pilot.
+      const back = Math.min(1, burst * 1.42) ** 2
+      for (const side of [-1, 1]) {
+        c.save()
+        c.translate(side * (32 + burst * 300), -98 - 305 * burst + 525 * burst * burst)
+        c.rotate(side * burst * 6)
+        c.globalAlpha *= 1 - back
+        c.beginPath()
+        c.rect(side < 0 ? -100 : 0, -90, 100, 180)
+        c.clip()
+        sprite(c, 'diadem', 0, 0, 170)
+        c.restore()
+      }
+      for (let i = 0; i < 18; i++) {
+        const a = (i * TAU) / 18 + burst
+        const radius = (98 + 330 * burst) * (1 - back)
+        const px = Math.cos(a) * radius + ((this.cx - x) * back) / k
+        const py = Math.sin(a) * radius + ((this.cy - y) * back) / k
+        sprite(c, 'star', px, py, 42 * (1 - back))
+      }
+    }
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4 + t * 0.57,
+        r = 85 + (i % 5) * 23 + burst * (210 + 17 * (i % 9))
+      sprite(c, i % 3 ? 'glint' : 'star', Math.cos(a) * r, Math.sin(a) * r, 26 + (i % 5) * 9)
+    }
+    c.rotate(-0.12)
+    const scale = Math.min(1, Math.max(0, (t - 0.13) * 7))
+    if (scale > 0) {
+      c.scale(scale, scale)
+      path(
+        c,
+        'M-165 25L-97 38L-76 16L-26 39L91 17L84 36L181 20L140 66L178 94L83 101L96 122L-69 105L-125 121L-113 101L-183 106L-136 62Z',
+        '#fe3258',
+        '#4c1648',
+        7,
+      )
+      label(c, 'KING KO!', 0, 69, 70, '#ffeb5f', '#481337')
+    }
+    c.restore()
+    c.restore()
+  }
+  render(s: GameSimulation, dt: number, guide: number, stick?: Stick, celebration = 0) {
+    if (!celebration) this.frameFlight(s)
+    if (s.boss) this.lastKing = this.screen(s, s.boss)
+    pixels = this.scale * this.dpr
+    this.paint(s, dt, guide, stick, celebration)
+  }
+  private frameFlight(s: GameSimulation) {
+    const intro = s.plan.warmup
+      ? Math.max(0, Math.min(1, (3.2 - s.time) / 1.8, s.slings ? 1 - s.surgeAge * 1.75 : 1))
+      : 0
+    this.scale =
+      Math.min(this.w / 610, this.h / 760) * (1 + intro * intro * (this.w < this.h ? 0.155 : 0.35))
+    this.cx = this.w * (this.w < this.h ? 0.436 : 0.475)
+    this.cy = this.h * 0.548
+    if (s.boss && s.plan.warmup) {
+      // Ease into a two-subject shot. A long dash can put the king more than
+      // one screen away. Leave room for both silhouettes below the boss HUD.
+      const dx = s.boss.x - s.x,
+        dy = s.boss.y - s.y
+      const top = Math.min(this.h * 0.32, this.w <= 730 ? 174 : 148)
+      const k = Math.min(
+        this.scale,
+        this.w / (Math.abs(dx) + 290),
+        (this.h - top) / (Math.abs(dy) + 290),
+      )
+      const p = 1 - Math.max(0, 1 - s.bossAge * 2) ** 2
+      this.scale += (k - this.scale) * p
+      this.cx += ((this.w - dx * k) / 2 - this.cx) * p
+      this.cy += ((this.h + top - dy * k) / 2 - this.cy) * p
+    }
+  }
+  private paint(
+    s: GameSimulation,
+    dt: number,
+    guide: number,
+    stick: Stick | undefined,
+    celebration: number,
+  ) {
     const c = this.c,
       w = this.w,
       h = this.h,
@@ -878,17 +1131,18 @@ export class CanvasRenderer {
       }
       c.restore()
     }
+    this.sunSweep(s)
     let i = 0
     for (const d of s.drops) {
       if (!visible(d, 25) || (s.status === 'ready' && this.screen(s, d).y < 116)) continue
-      const size = (d.value > 1 ? 48 : 28) + 3 * Math.sin(t * 4 + i++)
+      const size = (d.value > 1 ? 48 : s.surgeAge < 1.65 ? 44 : 28) + 3 * Math.sin(t * 4 + i++)
       if (d.pull && this.stats.starTrails < 56) {
         this.stats.starTrails++
         c.save()
         c.translate(d.x, d.y)
         c.rotate(Math.atan2(s.y - d.y, s.x - d.x))
         c.globalAlpha = this.danger ? 0.36 : 0.85
-        const len = s.dash > 0 ? 94 : 63
+        const len = s.surgeAge < 1.65 ? 138 : s.dash > 0 ? 94 : 63
         sprite(c, 'streak', -len / 2, 0, len, size * 1.4)
         sprite(c, 'glint', -len * 0.64, 0, size * 0.44)
         c.restore()
@@ -1010,6 +1264,8 @@ export class CanvasRenderer {
       c.fillRect(0, 0, w, h)
     }
     this.guidance.paint(c, s, guide, t, this, sprite)
+    this.bankStars(s)
+    this.catchBadge(s)
     if (stick) {
       c.save()
       const { x, y, dx, dy } = stick
@@ -1022,6 +1278,8 @@ export class CanvasRenderer {
       circle(c, x + dx, y + dy, 20)
       c.restore()
     }
+    this.whaleMarker(s)
     this.warning(s)
+    if (celebration > 0) this.finale(s, celebration)
   }
 }

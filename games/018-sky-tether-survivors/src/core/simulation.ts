@@ -95,6 +95,24 @@ export class GameSimulation {
   combo = 0
   moves = 0
   slings = 0
+  // The warm-up's first launch carries a cutting wave and a star magnet.
+  // Keep its age and counters in simulation time so pause and replays agree.
+  private launchedAt = -100
+  private startKills = 0
+  private startStars = 0
+  get surgeAge() {
+    return this.time - this.launchedAt
+  }
+  get surgeRadius() {
+    const t = Math.min(1, this.surgeAge / 0.76)
+    return 110 + 320 * (2 * t - t * t)
+  }
+  get surgePops() {
+    return this.kills - this.startKills
+  }
+  get surgeStars() {
+    return this.stars - this.startStars
+  }
   firstKill = -1
   firstRank = -1
   firstEvo = -1
@@ -171,7 +189,7 @@ export class GameSimulation {
     this.theme = themeFor(this.stage)
     this.plan = flightPlan(this.stage)
     this.difficulty = this.plan.pressure
-    if (this.plan.warmup) this.goal = 51
+    if (this.plan.warmup) this.goal = 73
     this.bossAt = this.plan.bossAt
     this.nextElite = this.plan.warmup ? 14 : 8.5
     this.nextStorm = this.plan.warmup ? 16 : 10
@@ -456,6 +474,14 @@ export class GameSimulation {
         this.angle = Math.atan2(this.y - a.y, this.x - a.x)
         this.swingRadius = Math.sqrt(r2)
         this.spin = (this.x - a.x) * input.y - (this.y - a.y) * input.x > 0.001 ? 1 : -1
+        if (this.plan.warmup && !this.slings && this.rank === 1) {
+          // Close two staggered rows around the first buoy, leaving the swing lane free.
+          for (let i = 0; i < 20; i++) {
+            const angle = (i * TAU) / 20
+            const r = i % 2 ? 365 : 294
+            this.spawn(i % 3 ? 'pink' : 'small', a.x + Math.cos(angle) * r, a.y + Math.sin(angle) * r)
+          }
+        }
         this.emit('hook', a)
         break
       }
@@ -477,6 +503,11 @@ export class GameSimulation {
         this.chain = this.time - this.lastDash < 4 ? this.chain + 1 : 1
         this.hook = null
         this.slings++
+        if (this.plan.warmup && this.slings === 1 && this.rank === 1) {
+          this.launchedAt = this.time
+          this.startKills = this.kills
+          this.startStars = this.stars
+        }
         this.maxChain = Math.max(this.maxChain, this.chain)
         this.lastDash = this.time
         if (a.fast) this.doubleStars = this.time + 1.8
@@ -674,6 +705,10 @@ export class GameSimulation {
         this.lastAim = Math.atan2(-dy, -dx)
       }
       if (r < 530 || boss) this.targetCount++
+      if (!heavy && this.surgeAge < 0.76 && r < this.surgeRadius + m.radius) {
+        this.damageMob(m, 200)
+        continue
+      }
       if (r < reach + m.radius + 10) {
         if (this.dash > 0) this.damageMob(m, boss ? power * 1.1 : 200)
         else if (m.hit <= 0 && Math.abs(r - reach) < m.radius + 15)
@@ -804,7 +839,7 @@ export class GameSimulation {
       const dx = this.x - s.x,
         dy = this.y - s.y,
         d2 = dx * dx + dy * dy
-      if (d2 < mag * mag) s.pull = true
+      if (d2 < mag * mag || this.surgeAge < 1.45) s.pull = true
       if (s.pull) {
         if (d2 < 35 ** 2) {
           const reward = s.value * (this.time < this.doubleStars ? 2 : 1)
@@ -813,13 +848,17 @@ export class GameSimulation {
           this.emit('star', s, reward)
           remove(this.drops, i, this.dropPool)
         } else {
-          const k = Math.min(1, ((this.dash > 0 ? 1680 : 800) * STEP) / Math.sqrt(d2))
+          const k = Math.min(
+            1,
+            ((this.surgeAge < 1.65 ? 1350 : this.dash > 0 ? 1680 : 800) * STEP) / Math.sqrt(d2),
+          )
           s.x += dx * k
           s.y += dy * k
         }
       } else if (d2 > 1200 ** 2 || s.age > 30) remove(this.drops, i, this.dropPool)
     }
     // Never interrupt a swing or its launch with a modal.
+    if (this.surgeAge < 2.35) return
     if (this.status === 'playing' && this.xp >= this.goal && !this.hook && this.dash <= 0) this.upgrade()
   }
   private upgrade() {

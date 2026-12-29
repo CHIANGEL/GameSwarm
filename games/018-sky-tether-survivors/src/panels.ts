@@ -61,7 +61,12 @@ export function guidePanel(s: GameSimulation) {
         : 'Link dashes to break tough shields.'
       : 'Dash within 4s to break shields.'
   const rules = [
-    ['Glide & fire', 'Drag anywhere. Blades fire nonstop. Dodge bubbles and red zones.'],
+    [
+      'Glide & fire',
+      s.plan.warmup
+        ? 'Drag anywhere. Auto-fire! Your first launch sweeps up stars.'
+        : 'Drag anywhere. Blades fire nonstop. Dodge bubbles and red zones.',
+    ],
     ['Link anchors', 'Drag into gold to latch. Lift to dash. Link two in 4s for ×3 damage.'],
     ['Power up', `Collect stars for upgrades. At ${clock(s.plan.evolveAt)}, tier 3 weapons can evolve.`],
     s.endless
@@ -153,6 +158,35 @@ function panorama(theme: number, page: number) {
       ${illustration(lion, 50, 20, 127)}
       ${[0, 1, 2].map((i) => `<path d="${paths.star}" fill="#ffdf36" stroke="#fff8a5" stroke-width="3" transform="translate(${13 + i * 25} ${108 - i * (31 - i * 3)}) scale(.48)"/>`).join('')}
     </svg></div>`
+}
+export function trophy(s: GameSimulation, record: number) {
+  const n = s.maxChain
+  const personal = n > record
+  const header =
+    n < 2
+      ? 'Rookie pilot'
+      : n < 6
+        ? 'Star rider'
+        : n < 12
+          ? 'Sky ace'
+          : n < 20
+            ? 'Sun chaser'
+            : 'Storm legend'
+  const challenge =
+    n < 2 ? 'Link two launches in 4s!' : 'Can you hit ' + (Math.max(n, record) + 1) + ' links?'
+  return `<div class="trophy">
+    <svg viewBox="0 0 200 194" aria-hidden="true">
+      <path d="M0 178Q46 91 140 25L129 82Q58 113 0 200" fill="#fffcae" opacity=".55"/>
+      <path d="M-10 174Q78 105 184 34" stroke="#ffe43d" stroke-width="8" fill="none"/>
+      <path d="M-10 174Q78 105 184 34" stroke="white" stroke-width="3" fill="none"/>
+      ${illustration(anchor, 149, 5, 49)}${illustration(lion, 12, 24, 157)}
+      ${[0, 1, 2].map((i) => `<path d="${paths.star}" fill="#ffe735" stroke="#964029" stroke-width="3" transform="translate(${8 + i * 25} ${80 - i * 28}) scale(.47)"/>`).join('')}
+    </svg>
+    <div class="medal ink"><span>${header}</span><strong>${n}<small> ${n === 1 ? 'link' : 'links'}</small></strong>
+    <em>${personal ? 'New best!' : 'Best · ' + record}</em></div>
+    <div class="rival">${challenge}</div>
+    <div class="stamp">Sky Tether Survivors · ${s.stage ? 'Stage ' + s.stage : 'Endless'} · ${clock(s.time)}</div>
+  </div>`
 }
 export function stages(save: Save, page = 0) {
   const first = page * 10 + 1

@@ -3,12 +3,12 @@ import titleFace from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.
 import bodyFace from '@fontsource/nunito/files/nunito-latin-800-normal.woff2?inline'
 import { GameSimulation, MAX_STAGE, RING, weapons } from './core/simulation'
 import { flightPlan } from './core/flights'
-import { CanvasRenderer, prepare, type Stick } from './render/canvasRenderer'
+import { CanvasRenderer, prepare, type Stick, FINALE_SECONDS } from './render/canvasRenderer'
 import { ProceduralAudio } from './audio/synth'
 import { HapticsController } from './audio/haptics'
 import { attachDebugBridge } from './debug/debugBridge'
-import { cards, clock, cost, flight, guidePanel, icon, shop, stages } from './panels'
-import { save as manager, saveBridge, readProfile, persistProfile } from './profile'
+import { cards, clock, cost, flight, guidePanel, icon, shop, stages, trophy } from './panels'
+import { save as manager, saveBridge, readProfile, persistProfile, chainRecord } from './profile'
 
 // Decode the bundled font bytes without relying on the host's font service.
 function installFont(family: string, url: string, weight: string) {
@@ -34,8 +34,14 @@ async function boot() {
   let chapter = s.theme
   let showTips = true
   let breaks = 0
+  let previousRecord = chainRecord(s.stage)
+  let chase = linkGoal()
+  function linkGoal() {
+    // The second flight challenges the best of the two warm-ups.
+    return 1 + Math.max(1, previousRecord, s.stage === 2 ? chainRecord(1) : 0)
+  }
   function persist() {
-    persistProfile(save, s.stage, s.score)
+    persistProfile(save, s.stage, s.score, s.status === 'won' || s.status === 'lost' ? s.maxChain : 0)
   }
   let tutorial = save.tutorial || s.stage !== 1 ? -1 : 0
   let teaching = tutorial >= 0
@@ -147,7 +153,7 @@ async function boot() {
           : s.endless
             ? 'Flight complete'
             : 'So close!'
-        body = `<p>${flight(s.stage)} · ${clock(s.time)}</p>
+        body = `${win || s.endless ? trophy(s, previousRecord) : `<p>${flight(s.stage)} · ${clock(s.time)}</p>`}
     <div class="score-line">${icon('star', '#ffe33b')} ${s.stars} · ${s.kills} pops · +${s.coins} coins</div>
     <p>${win ? icon('star', '#ffdc31').repeat(s.rating) + (s.rating === 1 ? ' · Chain dashes for two stars!' : s.rating === 2 ? ' · Evolve for three stars!' : ' · Perfect flight!') : s.tip}</p>
     <div class="menu">${button('stages', 'Stages')}${button('shop', 'Talents')}</div>
@@ -167,6 +173,8 @@ async function boot() {
   }
   function reset(n: number, replay = false, seed = Math.floor(Math.random() * 4294967295)) {
     s = new GameSimulation(n, seed, save.talents)
+    previousRecord = chainRecord(s.stage)
+    chase = linkGoal()
     tutorial = n === 1 && (replay || !save.tutorial) ? 0 : -1
     teaching = tutorial >= 0
     tutorialEnd = 0
@@ -183,7 +191,7 @@ async function boot() {
     lastVitals = lastSlots = ''
     open('')
     hud()
-    if (ready) renderer.render(s, 0, guideStep())
+    if (ready) renderer.render(s, 0, guideStep(), undefined, celebration)
   }
   function graduate() {
     tutorial = -1
@@ -240,9 +248,10 @@ async function boot() {
           haptics.trigger('combo')
           if (tutorial === 2) {
             tutorial = 3
-            tutorialEnd = s.time + 2
+            tutorialEnd = s.time + 3.3
           }
-          announce(s.chain > 1 ? 'CHAIN ×3!' : 'TAILWIND ×2!', 1.06)
+          if (s.chain === chase && chase > 2) announce(chase + ' LINKS · TARGET HIT!', 1.4)
+          else announce(s.chain > 1 ? s.chain + ' LINKS · ×3 POWER' : '×2 POWER!', 1.06)
           break
         case 'hit':
           haptics.trigger('fail')
@@ -267,7 +276,9 @@ async function boot() {
           if (e.type === 'lost') haptics.trigger('fail')
           save.gold += s.coins
           if (e.type === 'won') {
-            celebration = 0.42
+            celebration = FINALE_SECONDS
+            noticeEnd = -1
+            resetControls()
             if (!save.medals.includes(s.stage)) save.medals.push(s.stage)
             save.ratings[s.stage] = Math.max(s.rating, save.ratings[s.stage])
           }
@@ -531,11 +542,12 @@ async function boot() {
   function guideStep() {
     if (!showTips || celebration > 0) return -1
     if (s.stage === 1 && !teaching) return -1
+    if (s.stage === 1 && tutorial >= 0 && s.hook) return 2
     if (s.stage === 1 && s.storm && s.time < 17.5) return 6
     if ((s.stage === 1 || s.plan.crown) && s.boss && s.bossAge < 1.65) return 5
     if (s.stage === 1 && tutorial >= 0) {
       // After the first sweep let players find more stars without covering the sky.
-      return tutorial === 3 && s.time >= tutorialEnd ? -1 : tutorial
+      return tutorial === 3 && (s.surgeAge < 2.15 || s.time >= tutorialEnd) ? -1 : tutorial
     }
     if (
       s.time < spotlightUntil &&
@@ -598,7 +610,13 @@ async function boot() {
     el('flight').className = s.plan.hard ? 'hard' : s.plan.reward ? 'bonus' : ''
     const windowLeft = s.time - s.lastDash
     el('link').hidden = windowLeft >= 4
-    if (windowLeft < 4) update('link', 'LINK · ' + (4 - windowLeft).toFixed(1) + 's')
+    if (windowLeft < 4) {
+      const progress = chase > 2 && s.maxChain < chase ? s.chain + '/' + chase : String(s.chain)
+      update(
+        'link',
+        progress + (progress === '1' ? ' LINK · ' : ' LINKS · ') + (4 - windowLeft).toFixed(1) + 's',
+      )
+    }
     const progress = Math.min(1, s.xp / s.goal)
     el('xp').style.transform = 'scaleX(' + progress + ')'
     el('spark').style.left = progress * 99 + '%'
@@ -620,14 +638,16 @@ async function boot() {
     el('coach').hidden = !!panel || (!coaching && !idle)
     el('skip').hidden = !!panel || celebration > 0 || (!coaching && tutorial < 0)
     el('loadout').hidden = coaching || tutorial >= 0
-    if (coaching) el('notice').hidden = true
+    if (coaching || (s.surgeAge < 2.15 && s.slings === 1 && !s.hook)) el('notice').hidden = true
     if (el('coach').hidden) return
     if (coaching) {
       const lines =
         cue === 1 && tutorial < 0
           ? gateHelp()
             ? shieldTips[+s.chainGate]
-            : intros[s.stage]
+            : s.stage === 2 && chase > 2
+              ? ['Chase ' + chase + ' links!', 'Launch again within 4 seconds']
+              : intros[s.stage]
           : lessons[cue]
       update('hint', lines[0])
       update('goal', lines[1])
@@ -683,10 +703,10 @@ async function boot() {
         if (!celebration) open('result')
       } else for (let i = 0; i < speed && !freeze() && !celebration; i++) step(dt)
       hud()
-      renderer.render(s, dt, guideStep(), stick)
+      renderer.render(s, dt, guideStep(), stick, celebration)
       stale = false
     } else if (stale) {
-      renderer.render(s, 0, guideStep())
+      renderer.render(s, 0, guideStep(), undefined, celebration)
       stale = false
     }
     requestAnimationFrame(loop)
@@ -722,11 +742,15 @@ async function boot() {
     return items
   }
   attachDebugBridge({
-    version: '3.0',
+    version: '3.1',
     save: saveBridge((restart) => {
       save = readProfile()
       if (restart) reset(manager.get().currentLevel)
       else {
+        if (s.status === 'ready') {
+          previousRecord = chainRecord(s.stage)
+          chase = linkGoal()
+        }
         soundState()
         if (panel === 'pause' || panel === 'shop' || panel === 'stages') open(panel)
         hud()
@@ -747,6 +771,9 @@ async function boot() {
       chainGate: s.chainGate,
       shieldsBroken: s.breaks,
       bestChain: s.maxChain,
+      priorBest: previousRecord,
+      linkTarget: chase,
+      surge: s.surgeAge < 2.15 ? { age: s.surgeAge, kills: s.surgePops, stars: s.surgeStars } : null,
       tip: s.tip,
       rating: s.rating,
       rank: s.rank,

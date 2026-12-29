@@ -127,9 +127,13 @@ try {
     await p.waitForFunction(() => window.__GAME_DEBUG__.getState().slings === 1)
     assert.equal((await state()).tutorialStep, 3)
     await p.waitForFunction(() => window.__GAME_DEBUG__.getState().ticks >= 120)
-    const volley = await state(),
-      juice = await telemetry(),
-      [fx] = await logs()
+    // Sample both shot counters in the same frame, even under a busy CDP transport.
+    const [volley, juice, fx] = await p.evaluate(() => {
+      const game = window.__GAME_DEBUG__
+      return [game.getState(), game.getTelemetry(), game.getAudioLog()]
+    })
+    assert(volley.surge && volley.surge.stars >= 8 && volley.surge.kills >= 5)
+    assert(volley.surge.stars <= volley.stars && volley.surge.kills <= volley.kills)
     assert(volley.shots >= 20 && volley.shots === juice.impact.shots)
     assert(juice.impact.hitFlashes > 0 && juice.impact.ghostFlashes > 0 && juice.impact.peakShake > 0)
     assert(juice.impact.peakParticles >= 12 && juice.impact.peakParticles <= juice.impact.particleLimit)
@@ -247,6 +251,13 @@ try {
       assert(await p.locator('#skip').isVisible())
     }
     if (!mobile) {
+      const clean = await p.evaluate(() => {
+        const save = window.__GAME_DEBUG__.save
+        save.reset()
+        return save.get()
+      })
+      await p.reload({ waitUntil: 'networkidle' })
+      assert.deepEqual(await p.evaluate(() => window.__GAME_DEBUG__.save.get()), clean)
       // Load a genuine pre-SDK profile and check every field, then reset.
       const legacy = {
         medals: Array.from({ length: 20 }, (_, i) => i + 1),
@@ -299,6 +310,33 @@ try {
       }
       const victory = await state()
       assert.equal(victory.status, 'won')
+      assert.equal(
+        await p
+          .locator('.trophy strong')
+          .innerText()
+          .then((v) => parseInt(v)),
+        victory.bestChain,
+      )
+      assert.match(await p.locator('.trophy .stamp').textContent(), /Sky Tether Survivors · Stage 1/)
+      for (const [width, height] of [
+        [390, 844],
+        [320, 568],
+        [844, 390],
+        [1280, 720],
+      ]) {
+        await p.setViewportSize({ width, height })
+        const next = await p.locator('[data-action=next]').boundingBox()
+        assert(next.y + next.height <= height && next.x + next.width <= width)
+        assert(
+          await p
+            .locator('.result')
+            .evaluate((p) =>
+              [p, ...p.querySelectorAll('.menu, .trophy, .medal, .rival, .stamp')].every(
+                (el) => el.scrollWidth <= el.clientWidth + 1,
+              ),
+            ),
+        )
+      }
       assert(victory.rating >= 1 && victory.save.gold >= 40)
       await click('[data-action=shop]')
       await click('[data-action=buy][data-index="0"]')
@@ -309,9 +347,14 @@ try {
       await p.reload({ waitUntil: 'networkidle' })
       const after = await state()
       assert.equal(after.level, 2)
+      assert.equal(after.linkTarget, Math.max(2, victory.bestChain + 1))
       assert.equal(after.maxHp, 7)
       assert.equal(after.save.gold, victory.save.gold - 40)
       assert.equal(after.save.ratings[1], victory.rating)
+      assert.equal(
+        await p.evaluate(() => Number(window.__GAME_DEBUG__.save.get().chains.split(',')[1])),
+        victory.bestChain,
+      )
       await click('#pause')
       await click('[data-action=stages]')
       assert.match(
