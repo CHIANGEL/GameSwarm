@@ -1,0 +1,1538 @@
+{
+  "method": "Exact legal-move DFS with replay witness per level. All colors accessible by free stirring. 500 seeded runs per level: 73% greedy with random tie break, 27% uniform legal placement. No undo or retries.",
+  "physicalReplay": "All DFS witnesses played with center hit tests and preview/resolve equality at 30, 60 and 120 Hz, including a swipe, free shakes as needed, fixed 1/120 s physics, and full undo to the initial board.",
+  "randomSeed": "0x15ca11 + level",
+  "deadlockDefinition": "Playing without a legal move or progress. Explicit losses (full, budget or no triple) allow undo and retry. Win rates describe the policy, not human players.",
+  "levelsSolved": 20,
+  "runs": 10000,
+  "deadlocks": 0,
+  "bands": [
+    {
+      "start": 1,
+      "end": 4,
+      "winPercent": 99.95
+    },
+    {
+      "start": 5,
+      "end": 12,
+      "winPercent": 66.35
+    },
+    {
+      "start": 13,
+      "end": 20,
+      "winPercent": 44.05
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "goal": 3,
+      "maxMoves": null,
+      "counts": [
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 300,
+      "searchedStates": 2,
+      "runs": 500,
+      "wins": 500,
+      "winPercent": 100,
+      "meanWinningMoves": 2.54,
+      "losses": {
+        "full": 0,
+        "budget": 0,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 2,
+      "goal": 3,
+      "maxMoves": null,
+      "counts": [
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 300,
+      "searchedStates": 3,
+      "runs": 500,
+      "wins": 500,
+      "winPercent": 100,
+      "meanWinningMoves": 3.69,
+      "losses": {
+        "full": 0,
+        "budget": 0,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 3,
+      "goal": 4,
+      "maxMoves": null,
+      "counts": [
+        18,
+        18,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 400,
+      "searchedStates": 4,
+      "runs": 500,
+      "wins": 499,
+      "winPercent": 99.8,
+      "meanWinningMoves": 4.87,
+      "losses": {
+        "full": 1,
+        "budget": 0,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 4,
+      "goal": 4,
+      "maxMoves": null,
+      "counts": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 400,
+      "searchedStates": 4,
+      "runs": 500,
+      "wins": 500,
+      "winPercent": 100,
+      "meanWinningMoves": 5.01,
+      "losses": {
+        "full": 0,
+        "budget": 0,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 5,
+      "goal": 4,
+      "maxMoves": 5,
+      "counts": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 400,
+      "searchedStates": 4,
+      "runs": 500,
+      "wins": 436,
+      "winPercent": 87.2,
+      "meanWinningMoves": 4.24,
+      "losses": {
+        "full": 0,
+        "budget": 64,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 6,
+      "goal": 5,
+      "maxMoves": 6,
+      "counts": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 500,
+      "searchedStates": 5,
+      "runs": 500,
+      "wins": 406,
+      "winPercent": 81.2,
+      "meanWinningMoves": 5.26,
+      "losses": {
+        "full": 0,
+        "budget": 94,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 7,
+      "goal": 5,
+      "maxMoves": 5,
+      "counts": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 500,
+      "searchedStates": 5,
+      "runs": 500,
+      "wins": 294,
+      "winPercent": 58.8,
+      "meanWinningMoves": 5,
+      "losses": {
+        "full": 0,
+        "budget": 206,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 8,
+      "goal": 5,
+      "maxMoves": 5,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 500,
+      "searchedStates": 5,
+      "runs": 500,
+      "wins": 315,
+      "winPercent": 63,
+      "meanWinningMoves": 5,
+      "losses": {
+        "full": 0,
+        "budget": 185,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 9,
+      "goal": 5,
+      "maxMoves": 5,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 500,
+      "searchedStates": 5,
+      "runs": 500,
+      "wins": 277,
+      "winPercent": 55.4,
+      "meanWinningMoves": 5,
+      "losses": {
+        "full": 0,
+        "budget": 223,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 10,
+      "goal": 6,
+      "maxMoves": 7,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 600,
+      "searchedStates": 7,
+      "runs": 500,
+      "wins": 290,
+      "winPercent": 58,
+      "meanWinningMoves": 7,
+      "losses": {
+        "full": 0,
+        "budget": 210,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 11,
+      "goal": 6,
+      "maxMoves": 7,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 600,
+      "searchedStates": 6,
+      "runs": 500,
+      "wins": 392,
+      "winPercent": 78.4,
+      "meanWinningMoves": 6.33,
+      "losses": {
+        "full": 1,
+        "budget": 107,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 12,
+      "goal": 6,
+      "maxMoves": 6,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 600,
+      "searchedStates": 6,
+      "runs": 500,
+      "wins": 244,
+      "winPercent": 48.8,
+      "meanWinningMoves": 6,
+      "losses": {
+        "full": 0,
+        "budget": 256,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 13,
+      "goal": 6,
+      "maxMoves": 6,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 3000,
+      "searchedStates": 6,
+      "runs": 500,
+      "wins": 272,
+      "winPercent": 54.4,
+      "meanWinningMoves": 6,
+      "losses": {
+        "full": 0,
+        "budget": 228,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 14,
+      "goal": 6,
+      "maxMoves": 6,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 2300,
+      "searchedStates": 6,
+      "runs": 500,
+      "wins": 265,
+      "winPercent": 53,
+      "meanWinningMoves": 6,
+      "losses": {
+        "full": 0,
+        "budget": 235,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 15,
+      "goal": 7,
+      "maxMoves": 7,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 2700,
+      "searchedStates": 7,
+      "runs": 500,
+      "wins": 230,
+      "winPercent": 46,
+      "meanWinningMoves": 7,
+      "losses": {
+        "full": 2,
+        "budget": 268,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 16,
+      "goal": 7,
+      "maxMoves": 7,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 2800,
+      "searchedStates": 7,
+      "runs": 500,
+      "wins": 230,
+      "winPercent": 46,
+      "meanWinningMoves": 7,
+      "losses": {
+        "full": 0,
+        "budget": 270,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 17,
+      "goal": 8,
+      "maxMoves": 9,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 4600,
+      "searchedStates": 9,
+      "runs": 500,
+      "wins": 262,
+      "winPercent": 52.4,
+      "meanWinningMoves": 9,
+      "losses": {
+        "full": 8,
+        "budget": 230,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 18,
+      "goal": 10,
+      "maxMoves": 11,
+      "counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 6400,
+      "searchedStates": 9,
+      "runs": 500,
+      "wins": 128,
+      "winPercent": 25.6,
+      "meanWinningMoves": 9.76,
+      "losses": {
+        "full": 7,
+        "budget": 365,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 19,
+      "goal": 11,
+      "maxMoves": 11,
+      "counts": [
+        12,
+        12,
+        18,
+        12,
+        18,
+        12
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 5300,
+      "searchedStates": 9,
+      "runs": 500,
+      "wins": 193,
+      "winPercent": 38.6,
+      "meanWinningMoves": 9.94,
+      "losses": {
+        "full": 2,
+        "budget": 305,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    },
+    {
+      "level": 20,
+      "goal": 13,
+      "maxMoves": 12,
+      "counts": [
+        18,
+        18,
+        12,
+        18,
+        12,
+        18
+      ],
+      "solved": true,
+      "solution": [
+        {
+          "cell": 4,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "hand": [
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 3,
+          "hand": [
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "hand": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "hand": [
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "replayShakes": 0,
+      "replayScore": 7900,
+      "searchedStates": 10,
+      "runs": 500,
+      "wins": 182,
+      "winPercent": 36.4,
+      "meanWinningMoves": 11.19,
+      "losses": {
+        "full": 11,
+        "budget": 307,
+        "depleted": 0
+      },
+      "deadlocks": 0
+    }
+  ]
+}

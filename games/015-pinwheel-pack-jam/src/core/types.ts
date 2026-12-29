@@ -1,27 +1,41 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
-
-export interface InteractiveTarget {
-  id: string;
-  label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
+export interface Point {
   x: number;
   y: number;
+}
+export interface InteractiveTarget extends Point {
+  id: string;
+  label: string;
   radius: number;
+  kind?: number;
+  legal?: boolean;
+  packs?: number;
 }
-
-export interface CoreState {
+export type Order = number[];
+export type Status = 'playing' | 'won' | 'lost';
+export interface Board {
   level: number;
-  maxLevels: number;
-  status: GameStatus;
-  score: number;
+  goal: number;
+  packed: number;
   moves: number;
-  combo: number;
-  elapsedSec: number;
+  limit: number;
+  cells: Order[];
+  locks: number[];
+  hidden: number[];
+  stock: number[];
+  reserve: Order[];
+  wave: number;
+  waveStart?: number;
+  priority: number;
+  status: Status;
 }
-
-export interface CoreActionResult {
-  accepted: boolean;
-  clearedCount: number;
-  combo: number;
-  status: GameStatus;
+export type Move = { cell: number; hand: Order };
+export type Change =
+  | { type: 'fly'; from: number; to: number; kind: number; count: number }
+  | { type: 'pack'; cell: number; kind: number; bonus: boolean }
+  | { type: 'unlock'; cell: number }
+  | { type: 'refill' };
+export interface Outcome {
+  next: Board;
+  events: Change[];
+  move: Move;
 }

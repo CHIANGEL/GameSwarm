@@ -7,10 +7,19 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "solve": "node scripts/solve_levels.mjs",
+    "smoke": "node --input-type=module - --dir dist --out test-results/smoke --steps 8 < ../../qa/run_playtest.mjs",
+    "verify": "node scripts/check_runtime.mjs",
+    "campaign": "node scripts/play_campaign.mjs"
   },
   "devDependencies": {
+    "playwright": "^1.49.1",
     "typescript": "^5.7.2",
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/nunito": "^6.0.1"
   }
 }

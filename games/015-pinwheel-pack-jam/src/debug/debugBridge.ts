@@ -1,32 +1,23 @@
 import type { HapticEvent } from '../audio/haptics';
-import type { CoreState, InteractiveTarget } from '../core/types';
+import type { AudioLogEntry } from '../audio/synth';
+import type { Board, InteractiveTarget, Move } from '../core/types';
 
-export interface AudioLogEntry {
-  timeMs: number;
-  sound: string;
-  freqHz?: number;
-  combo?: number;
-  gain?: number;
-  muted: boolean;
-}
-
-export interface GameDebugBridge {
+interface GameDebugBridge {
   version: string;
-  getState: () => Readonly<CoreState>;
+  getState: () => Board & { elapsedSec: number; paused: boolean };
   getInteractiveTargets: () => InteractiveTarget[];
   loadLevel: (level: number) => void;
   resetLevel: () => void;
-  getAudioLog?: () => ReadonlyArray<AudioLogEntry>;
-  getHapticsLog?: () => ReadonlyArray<HapticEvent>;
-  getTelemetry?: () => Record<string, unknown>;
+  getAudioLog: () => readonly AudioLogEntry[];
+  getHapticsLog: () => readonly HapticEvent[];
+  getTelemetry: () => Record<string, unknown>;
+  getHint: () => Move | undefined;
 }
-
 declare global {
   interface Window {
-    __GAME_DEBUG__?: GameDebugBridge;
+    __GAME_DEBUG__: GameDebugBridge;
   }
 }
-
-export function attachDebugBridge(bridge: GameDebugBridge): void {
+export function attachDebugBridge(bridge: GameDebugBridge) {
   window.__GAME_DEBUG__ = bridge;
 }

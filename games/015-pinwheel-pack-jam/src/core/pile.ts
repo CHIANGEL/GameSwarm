@@ -1,0 +1,160 @@
+import { glassFirst, glass } from './board';
+import type { Board, Point } from './types';
+
+export interface Piece extends Point {
+  id: number;
+  kind: number;
+  vx: number;
+  vy: number;
+  z: number;
+  vz: number;
+  angle: number;
+  spin: number;
+  glass: boolean;
+}
+export const pond = { w: 360, h: 218, size: 48 };
+export const center = (p: Piece) => ({ x: p.x, y: p.y - p.z * 0.38 });
+
+export class Pile {
+  pieces: Piece[] = [];
+  private seed: number;
+  private awake = 0;
+  private random() {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 4294967296;
+  }
+  constructor(b: Board) {
+    this.seed = b.level * 4634;
+    const stock = b.stock.flatMap((n, k) => Array<number>(n).fill(k));
+    for (let i = stock.length - 1; i > 0; i--) {
+      const j = Math.floor(this.random() * (i + 1));
+      [stock[j], stock[i]] = [stock[i], stock[j]];
+    }
+    // Staggered rows under a second, freely displaceable layer.
+    const spots = Array.from({ length: 45 }, (_, i) => ({
+      x: 20 + (i % 9) * 39 + (Math.floor(i / 9) % 2) * 9,
+      y: 26 + Math.floor(i / 9) * 41,
+    }));
+    for (let i = 0; i < stock.length; i++) {
+      const pos = spots.splice(Math.floor(this.random() * spots.length), 1)[0] ?? {
+        x: 52 + this.random() * 251,
+        y: 51 + this.random() * 118,
+      };
+      const kind = stock[i];
+      const bubble =
+        glassFirst(b.level) && kind === glass(b.level) && this.pieces.filter((p) => p.glass).length < 3;
+      this.pieces.push({
+        id: i,
+        kind,
+        glass: bubble,
+        x: Math.max(
+          24,
+          Math.min(
+            336,
+            180 + (pos.x - 180) * (0.93 - Math.abs(pos.y - 109) * 0.0016) + this.random() * 15 - 7,
+          ),
+        ),
+        y: Math.max(24, Math.min(194, 109 + (pos.y - 109) * 0.9 + this.random() * 14 - 7)),
+        z: 0,
+        vz: 0,
+        vx: 0,
+        vy: 0,
+        angle: (this.random() - 0.5) * (kind === 2 ? 0.32 : 1.1),
+        spin: 0,
+      });
+    }
+    this.pieces.sort((a, b) => Number(a.glass) - Number(b.glass) || a.y - b.y);
+  }
+  hit(at: Point) {
+    for (let i = this.pieces.length - 1; i >= 0; i--) {
+      const p = this.pieces[i],
+        q = center(p);
+      if (Math.hypot(at.x - q.x, at.y - q.y) <= pond.size * 0.47) return p;
+    }
+  }
+  visible() {
+    return this.pieces.filter((p) => this.hit(center(p)) === p);
+  }
+  stir(at: Point, delta: Point) {
+    this.awake = 1.6;
+    const speed = Math.hypot(delta.x, delta.y);
+    for (const p of this.pieces) {
+      const d = Math.hypot(p.x - at.x, p.y - at.y);
+      const power = Math.min(1, speed / 12) * Math.max(0, 1 - d / 94);
+      if (!power) continue;
+      const force = (power * 300) / Math.max(speed, 1);
+      p.vx = p.vx * 0.58 + delta.x * force;
+      p.vy = p.vy * 0.58 + delta.y * force;
+      p.spin = (this.random() - 0.5) * 14 * power;
+      p.vz = Math.max(p.vz, power * 260);
+    }
+    this.pieces.sort((a, b) => a.vz - b.vz);
+  }
+  shake(want: number) {
+    this.awake = 2;
+    for (const p of this.pieces) {
+      p.vx = (this.random() - 0.5) * 950;
+      p.vy = (this.random() - 0.5) * 740;
+      p.vz = 90 + this.random() * 220;
+      p.spin = (this.random() - 0.5) * 19;
+    }
+    // Free shake always surfaces at least one copy of the requested kind.
+    const priority = (p: Piece) => Number(p.glass) * 1000 + Number(p.kind === want) * 400 + p.vz;
+    this.pieces.sort((a, b) => priority(a) - priority(b));
+  }
+  step(dt: number) {
+    if (this.awake <= 0) return;
+    this.awake -= dt;
+    const drag = Math.exp(-4.6 * dt);
+    for (const p of this.pieces) {
+      p.x += dt * p.vx;
+      p.y += dt * p.vy;
+      p.z += dt * p.vz;
+      p.vz -= dt * 1010;
+      if (p.z < 0) {
+        p.z = 0;
+        p.vz = p.vz < -90 ? -p.vz * 0.32 : 0;
+      }
+      p.angle += dt * p.spin;
+      if (p.kind === 2 || p.glass) p.angle *= drag;
+      p.spin *= drag;
+      p.vx *= drag;
+      p.vy *= drag;
+    }
+    // Equal mass circles in shallow layers. Pieces that jump clear can pass over
+    // one another, so the player can actually dig into the pile.
+    for (let i = 0; i < this.pieces.length; i++) {
+      const a = this.pieces[i];
+      for (let j = 0; j < i; j++) {
+        const b = this.pieces[j],
+          dx = b.x - a.x,
+          dy = b.y - a.y;
+        const r2 = dx * dx + dy * dy;
+        if (r2 > 32 * 32 || r2 < 1e-9 || Math.abs(a.z - b.z) > 10) continue;
+        const d = Math.sqrt(r2),
+          nx = dx / d,
+          ny = dy / d;
+        const impulse = Math.max(0, ((a.vx - b.vx) * nx + (a.vy - b.vy) * ny) * 0.78);
+        const shift = 0.36 * (32 - d);
+        a.x -= nx * shift;
+        a.y -= ny * shift;
+        b.x += nx * shift;
+        b.y += ny * shift;
+        a.vx -= impulse * nx;
+        a.vy -= impulse * ny;
+        b.vx += impulse * nx;
+        b.vy += impulse * ny;
+      }
+    }
+    for (const p of this.pieces) {
+      if (p.x < 22 || p.x > 338) {
+        p.x = Math.max(22, Math.min(338, p.x));
+        p.vx *= -0.67;
+      }
+      if (p.y < 22 || p.y > 196) {
+        p.y = Math.max(22, Math.min(196, p.y));
+        p.vy *= -0.67;
+      }
+    }
+  }
+}

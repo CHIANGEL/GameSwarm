@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T05:58:11Z",
+  "updated_at": "2026-12-29T06:05:42Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1136,8 +1136,8 @@
       "path": "games/015-pinwheel-pack-jam",
       "brief": "ideation/pitches/015-pinwheel-pack-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:32Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
@@ -1147,7 +1147,11 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/015-pinwheel-pack-jam",
       "lead_session_id": "orca_session_id:fa37bc6f-3af9-4fe0-a2ca-bd0f9d5593b6",
       "lead_surface": "chat",
-      "lead_effort": "ultra"
+      "lead_effort": "ultra",
+      "playtest_score": 8.86,
+      "bundle_bytes": 105979,
+      "live_url": "https://linjianghao.com/games/015-pinwheel-pack-jam/",
+      "certified_at": "2026-12-29T06:05:42Z"
     },
     {
       "slug": "016-amber-sand-gulp",
