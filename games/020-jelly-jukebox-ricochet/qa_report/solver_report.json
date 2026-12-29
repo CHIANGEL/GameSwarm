@@ -1,0 +1,310 @@
+{
+  "method": "Swept-circle witnesses replayed from clean state at 30/60/120 Hz. Degrees clockwise from vertical. Spare is unused shots or extra drops available to the lowest surviving key before the final shot. The ordered impact log and settled board must match at all three rates.",
+  "trials": "Seeded aim at live objectives or keys with jitter, occasional banks and refresh attempts. No search assistance. Losses count separately from stuck simulations.",
+  "margin": "Best of up to 32 winning sequences. Successful replays out of 20 with ±0.8° aim jitter and spare shots at surviving objectives.",
+  "deadlockDefinition": "No winning witness for a level, rejected legal input, non-finite trajectory, wall escape, or unresolved simulation at timeout fails the run.",
+  "seed": 20261229,
+  "solved": 20,
+  "trialsPerLevel": 500,
+  "simulations": 10000,
+  "deadlocks": 0,
+  "bands": [
+    {
+      "from": 1,
+      "to": 5,
+      "winRate": 1
+    },
+    {
+      "from": 6,
+      "to": 14,
+      "winRate": 0.698
+    },
+    {
+      "from": 15,
+      "to": 20,
+      "winRate": 0.5273333333333333
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "wins": 500,
+      "losses": 0,
+      "winRate": 1,
+      "avgWinningMoves": 3.32,
+      "witness": [
+        36.6,
+        3.8
+      ],
+      "score": 7000,
+      "spare": 40,
+      "marginWins": 20
+    },
+    {
+      "level": 2,
+      "wins": 500,
+      "losses": 0,
+      "winRate": 1,
+      "avgWinningMoves": 3.37,
+      "witness": [
+        36.8,
+        36.6
+      ],
+      "score": 9075,
+      "spare": 33,
+      "marginWins": 20
+    },
+    {
+      "level": 3,
+      "wins": 500,
+      "losses": 0,
+      "winRate": 1,
+      "avgWinningMoves": 3.6,
+      "witness": [
+        -2.5,
+        -11.6
+      ],
+      "score": 9480,
+      "spare": 28,
+      "marginWins": 20
+    },
+    {
+      "level": 4,
+      "wins": 500,
+      "losses": 0,
+      "winRate": 1,
+      "avgWinningMoves": 3.7,
+      "witness": [
+        40.4,
+        36.6
+      ],
+      "score": 13155,
+      "spare": 24,
+      "marginWins": 20
+    },
+    {
+      "level": 5,
+      "wins": 500,
+      "losses": 0,
+      "winRate": 1,
+      "avgWinningMoves": 4.33,
+      "witness": [
+        -36,
+        -66
+      ],
+      "score": 17375,
+      "spare": 21,
+      "marginWins": 20
+    },
+    {
+      "level": 6,
+      "wins": 419,
+      "losses": 81,
+      "winRate": 0.838,
+      "avgWinningMoves": 3.52,
+      "witness": [
+        -36
+      ],
+      "score": 19885,
+      "spare": 4,
+      "marginWins": 20
+    },
+    {
+      "level": 7,
+      "wins": 341,
+      "losses": 159,
+      "winRate": 0.682,
+      "avgWinningMoves": 3.99,
+      "witness": [
+        41.1,
+        -8.1
+      ],
+      "score": 26825,
+      "spare": 3,
+      "marginWins": 20
+    },
+    {
+      "level": 8,
+      "wins": 310,
+      "losses": 190,
+      "winRate": 0.62,
+      "avgWinningMoves": 4.62,
+      "witness": [
+        -3.7,
+        55.3,
+        59.4
+      ],
+      "score": 34620,
+      "spare": 3,
+      "marginWins": 19
+    },
+    {
+      "level": 9,
+      "wins": 338,
+      "losses": 162,
+      "winRate": 0.676,
+      "avgWinningMoves": 4.94,
+      "witness": [
+        11.9,
+        12.3
+      ],
+      "score": 34055,
+      "spare": 4,
+      "marginWins": 20
+    },
+    {
+      "level": 10,
+      "wins": 261,
+      "losses": 239,
+      "winRate": 0.522,
+      "avgWinningMoves": 5.1,
+      "witness": [
+        -14.2,
+        35.7,
+        37.4
+      ],
+      "score": 34995,
+      "spare": 3,
+      "marginWins": 20
+    },
+    {
+      "level": 11,
+      "wins": 340,
+      "losses": 160,
+      "winRate": 0.68,
+      "avgWinningMoves": 3.63,
+      "witness": [
+        2.2
+      ],
+      "score": 29965,
+      "spare": 4,
+      "marginWins": 20
+    },
+    {
+      "level": 12,
+      "wins": 424,
+      "losses": 76,
+      "winRate": 0.848,
+      "avgWinningMoves": 3.82,
+      "witness": [
+        8.8,
+        -10.9
+      ],
+      "score": 37675,
+      "spare": 3,
+      "marginWins": 20
+    },
+    {
+      "level": 13,
+      "wins": 370,
+      "losses": 130,
+      "winRate": 0.74,
+      "avgWinningMoves": 3.84,
+      "witness": [
+        3.4,
+        -11.1
+      ],
+      "score": 26880,
+      "spare": 3,
+      "marginWins": 20
+    },
+    {
+      "level": 14,
+      "wins": 338,
+      "losses": 162,
+      "winRate": 0.676,
+      "avgWinningMoves": 3.75,
+      "witness": [
+        -2.3,
+        -11
+      ],
+      "score": 64610,
+      "spare": 3,
+      "marginWins": 17
+    },
+    {
+      "level": 15,
+      "wins": 259,
+      "losses": 241,
+      "winRate": 0.518,
+      "avgWinningMoves": 3.38,
+      "witness": [
+        3.7,
+        2.4
+      ],
+      "score": 17795,
+      "spare": 2,
+      "marginWins": 13
+    },
+    {
+      "level": 16,
+      "wins": 254,
+      "losses": 246,
+      "winRate": 0.508,
+      "avgWinningMoves": 3.46,
+      "witness": [
+        4.1,
+        2.7
+      ],
+      "score": 28075,
+      "spare": 2,
+      "marginWins": 18
+    },
+    {
+      "level": 17,
+      "wins": 231,
+      "losses": 269,
+      "winRate": 0.462,
+      "avgWinningMoves": 3.36,
+      "witness": [
+        3.6,
+        2.8
+      ],
+      "score": 34020,
+      "spare": 2,
+      "marginWins": 14
+    },
+    {
+      "level": 18,
+      "wins": 305,
+      "losses": 195,
+      "winRate": 0.61,
+      "avgWinningMoves": 3.31,
+      "witness": [
+        7.8,
+        -8
+      ],
+      "score": 79970,
+      "spare": 2,
+      "marginWins": 19
+    },
+    {
+      "level": 19,
+      "wins": 259,
+      "losses": 241,
+      "winRate": 0.518,
+      "avgWinningMoves": 3.42,
+      "witness": [
+        14.4,
+        -57
+      ],
+      "score": 46270,
+      "spare": 2,
+      "marginWins": 20
+    },
+    {
+      "level": 20,
+      "wins": 274,
+      "losses": 226,
+      "winRate": 0.548,
+      "avgWinningMoves": 3.33,
+      "witness": [
+        6.9,
+        13.7
+      ],
+      "score": 62535,
+      "spare": 2,
+      "marginWins": 20
+    }
+  ]
+}
