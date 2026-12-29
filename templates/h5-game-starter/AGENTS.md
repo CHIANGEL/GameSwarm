@@ -10,8 +10,8 @@
 
 ## 必须死守的 6 条工程硬规则
 1. **文件边界**：只修改本游戏子目录内的文件，禁止改动其他游戏目录或 HQ 文件。
-2. **相对路径与离线构建**：`vite.config.ts` 保持 `base: './'`；零外部 CDN；首包目标 `< 5MB`。
+2. **相对路径与离线构建**：`vite.config.ts` 保持 `base: './'`，首包目标 `< 5MB`。`dist/` 零外链，仅 `dist-crazygames/` 允许插件注入官方 SDK v3。
 3. **帧率无关**：所有动画/物理严格绑定 `deltaTime`（`Math.min(dt, 0.05)`）。
 4. **核心逻辑解耦**：`src/core/` 严禁引用 `window`/`document`/`Canvas`，必须支持纯 Node.js 跑 500x 无头求解器校验关卡 100% 可解。
-5. **调试桥在线**：完整维护 `window.__GAME_DEBUG__`（暴露状态、关卡、胜负态及可点击目标的屏幕坐标），供 `../../qa/run_playtest.mjs` 自动化试玩。
+5. **调试桥与存档**：先 `await save.init()` 再初始化对局。保留派发时的 `gameId` 和 `window.__GAME_DEBUG__`（状态、关卡、胜负态、可点击目标坐标及 `save` 接口），按 `../../docs/SAVE_SYSTEM_GUIDE.md` 验收两个构建，并用 `../../qa/run_playtest.mjs` 自动化试玩。
 6. **切后台自动静音 & 10 秒进局**：监听 `visibilitychange`/`blur` 自动静音；打开即玩，无长文教程，同时兼容 1280×720 横屏与 390×844 竖屏触屏。
