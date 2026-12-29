@@ -32,13 +32,13 @@ function barrel(z: number, x: number, hp: number, reward: BarrelReward): LevelBa
 
 // First Fizz inserts these only after a miss. Keep the retry out of the center lane.
 export const RESCUE_GATE: LevelGateDef = {
-  z: 35, kind: 'single', panels: [
+  z: 31, kind: 'single', panels: [
     { side: 'single', op: 'add', value: -2, shotsPerIncrement: 1.5, minX: -3.3, maxX: -0.4 },
   ],
 };
 
 export function rescueBarrel(playerX: number): LevelBarrelDef {
-  return { ...barrel(56, playerX >= 0 ? -1.8 : 1.8, 7, 'weapon_tier_2'), rollSpeed: 2.5 };
+  return { ...barrel(50, playerX >= 0 ? -1.8 : 1.8, 7, 'weapon_tier_2'), rollSpeed: 2.5 };
 }
 
 function wall(z: number, pattern: LevelWallDef['pattern'], cols: number, rows: number,
@@ -79,13 +79,14 @@ function stage(level: number, name: string, subtitle: string, runSpeed: number, 
 
 export const CAMPAIGN_LEVELS: LevelDef[] = [
   // Citrus Skyway • Win the gun, then spend its extra shots on red.
-  stage(1, 'First Fizz', 'Flip red, blast gold, sweep the bot!', 7.6, 7,
-    [{ z: 22, kind: 'single', panels: [
-      { side: 'single', op: 'add', value: -4, shotsPerIncrement: 1.8, minX: -3.2, maxX: 0.6 },
+  stage(1, 'First Fizz', 'Flip red, blast gold, sweep the bot!', 10.5, 10,
+    [{ z: 20, kind: 'pair', splitX: 0.4, panels: [
+      { side: 'left', op: 'add', value: -3, shotsPerIncrement: 1.5, maxValue: 10 },
+      { side: 'right', op: 'add', value: 2, shotsPerIncrement: 8, maxValue: 5 },
     ] }],
-    [barrel(44, 1.6, 10, 'weapon_tier_2')],
-    [wall(64, 'rainbow', 11, 4, 2, 0.5)],
-    boss('Pop Jr.', 86, 1.05, 1.55)),
+    [barrel(38, 1.6, 9, 'weapon_tier_2')],
+    [wall(55, 'rainbow', 11, 4, 2, 0.5)],
+    boss('Pop Jr.', 78, 2.2, 1.55)),
 
   stage(2, 'Cherry Fork', 'Take blue, then swing left for gold.', 7.9, 8,
     [pair(22, -6, 4, 0.45, 3), pair(62, 5, -7, 0.65, 14)],

@@ -27,7 +27,7 @@
       "from": 1,
       "to": 2,
       "runsPerStrategy": 500,
-      "weakWinRatePct": 98.2,
+      "weakWinRatePct": 98.4,
       "smartWinRatePct": 100,
       "targetsPct": {
         "weakMin": 70,
@@ -97,44 +97,44 @@
       "bossName": "Pop Jr.",
       "bossVoxels": 128,
       "optimal": "won",
-      "marginPct": 73.77,
+      "marginPct": 53.14,
       "afk": "lost",
       "badPath": "lost",
       "parity": [
         {
           "hz": 30,
           "status": "won",
-          "marginPct": 73.97,
+          "marginPct": 53.14,
           "afk": "lost",
           "badPath": "lost"
         },
         {
           "hz": 60,
           "status": "won",
-          "marginPct": 73.77,
+          "marginPct": 53.14,
           "afk": "lost",
           "badPath": "lost"
         },
         {
           "hz": 120,
           "status": "won",
-          "marginPct": 75.37,
+          "marginPct": 53.04,
           "afk": "lost",
           "badPath": "lost"
         }
       ],
       "passed": true,
-      "power": 15,
+      "power": 20,
       "weaponTier": 2,
       "gatesFlipped": 1,
       "barrelsDestroyed": 1,
-      "steering": "0:-1.3 44:1.6 58:0.48 67:0 126:0.48 151:-0.48 155:-0.96 157:-0.48 162:0.48 172:1.05 173:1.63 174:2.2 175:2.78 176:3.35 177:2.68 178:2.01 179:1.34 180:0.67 181:0 182:-0.67 183:-1.34 184:-2.01 185:-2.68 186:-3.35",
+      "steering": "0:-1.8 29:1.6 40:0 115:-0.48 120:0 126:0.96 133:-0.96 135:-1.44 137:-1.92 142:0.96 148:1.56 149:2.16 150:2.75 151:3.35 152:2.68 153:2.01 154:1.34 155:0.67 156:0 157:-0.67 158:-1.34 159:-2.01 160:-2.68 161:-3.35",
       "monteCarlo": {
         "runs": 500,
         "runsPerStrategy": 250,
-        "weakWins": 241,
+        "weakWins": 242,
         "smartWins": 250,
-        "weakWinRatePct": 96.4,
+        "weakWinRatePct": 96.8,
         "smartWinRatePct": 100,
         "softlocks": 0,
         "errors": 0,

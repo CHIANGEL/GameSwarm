@@ -633,7 +633,7 @@ export class ThreeRenderer {
   private readonly cylinder = new CylinderGeometry(.5, .5, 1, 12);
   private readonly plane = new PlaneGeometry(1, 1);
   private readonly lit = new MeshLambertMaterial();
-  private readonly enamel = new MeshLambertMaterial({ map: bevelMap() });
+  private readonly enamel = new MeshLambertMaterial({ map: bevelMap(), fog: false });
   private readonly unlit = new MeshBasicMaterial();
   private readonly deck = deckMap();
   private readonly rails = makeRails(this.box, this.lit);
@@ -788,29 +788,29 @@ export class ThreeRenderer {
     for (const mesh of culled) mesh.frustumCulled = true;
 
     // Software WebGL shares its queue with the first HUD and rulebook paint.
-    // Let both reach the compositor before checking completion of the title draw.
+    // Let the initial title draw reach the compositor, then fence completion.
     if (this.software) {
       const gl = this.renderer.getContext() as WebGL2RenderingContext;
       const app = this.canvas.parentElement;
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
         const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         gl.flush();
         const deadline = performance.now() + 4000;
         const check = () => {
           if (fence && performance.now() < deadline && !gl.isContextLost() &&
               gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED) {
-            requestAnimationFrame(check);
+            setTimeout(check, 12);
             return;
           }
           if (fence) gl.deleteSync(fence);
           app?.dispatchEvent(new Event('play-ready'));
           // Include the Play button's own raster pass in the settling period.
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            setTimeout(() => app?.dispatchEvent(new Event('stage-ready')), 220);
-          }));
+          requestAnimationFrame(() => {
+            setTimeout(() => app?.dispatchEvent(new Event('stage-ready')), 50);
+          });
         };
-        requestAnimationFrame(check);
-      }));
+        setTimeout(check, 12);
+      });
     }
   }
 
@@ -998,12 +998,16 @@ export class ThreeRenderer {
 
   private structure(s: Readonly<CoreState>, structure: VoxelStructure, column?: number) {
     const dz = s.playerZ - structure.z;
-    if (structure.passed || !structure.aliveCount || dz < -77 || dz > 2) return;
     const bot = structure.kind === 'boss';
-    const size = structure.voxelSize * .96;
+    if (structure.passed || !structure.aliveCount || dz < (bot ? -115 : -77) || dz > 2) return;
+    // Keep the opening silhouette readable above the wall, especially in
+    // the wider portrait FOV. Return to collision scale before firing range.
+    const distant = bot && s.level === 1 ? Math.max(0, -dz - BULLET_MAX_RANGE) : 0;
+    const scale = 1 + distant * (.019 + .026 * this.portrait);
+    const size = structure.voxelSize * .96 * scale;
     const bob = bot ? .18 + .14 * Math.sin(this.time * 3.9) : 0;
     const recoil = bot ? structure.hitFlashTimer * 2.4 : 0;
-    const wave = Math.sin(this.time * 4.7) * .14;
+    const wave = Math.sin(this.time * 4.7) * (.14 + distant * .014);
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
     this.shade(structure.centerX - .18, dz, structure.width * 1.28, structure.depth + 1.8);
     for (let i = 0; i < structure.voxels.length; ++i) {
@@ -1011,9 +1015,9 @@ export class ThreeRenderer {
       if (!v.alive) continue;
       const arm = bot && Math.abs(v.localX) > structure.width * .26 && v.localY > structure.height * .32;
       const rise = arm ? wave * Math.sign(v.localX) * (v.localY / structure.height) : 0;
-      const x = v.worldX;
-      const y = v.worldY + bob + rise;
-      const z = s.playerZ - v.worldZ - recoil;
+      const x = structure.centerX + v.localX * scale;
+      const y = (v.worldY + rise) * scale + bob;
+      const z = dz - v.localZ * scale - recoil;
       this.voxels.put(v.hitFlash > 0 ? white : VOXEL_COLORS[v.colorId], x, y, z, size, size, size);
       if (column !== undefined && Math.abs(v.gx - column) <= 1) {
         // Project the animated cubes, including the inner column of the arm.

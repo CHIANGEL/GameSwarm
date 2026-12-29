@@ -132,6 +132,8 @@ async function boot(): Promise<void> {
   applySettings(p);
 
   let choosing = false;
+  let previousBest = p.bestScore;
+  let finaleUntil = 0;
   let autoMuted = false;
   let firstRewardSec: number | null = null;
   let lastTime = performance.now();
@@ -173,7 +175,7 @@ async function boot(): Promise<void> {
     hud.setPlaying(s.status === 'playing');
     guideRoot.inert = s.status !== 'playing' || !guideRoot.classList.contains('active');
     if (choosing) drawLevelSelect(screen, save.get());
-    else drawScreen(screen, s);
+    else if (!finaleUntil) drawScreen(screen, s, previousBest);
     if (s.status !== 'playing') stopInput();
   }
 
@@ -198,6 +200,7 @@ async function boot(): Promise<void> {
     if (rules.open) closeRules();
     stopInput();
     choosing = false;
+    finaleUntil = 0;
     setup();
     renderer.clearEffects();
     hud.reset();
@@ -269,7 +272,22 @@ async function boot(): Promise<void> {
     flush: () => save.flush(),
   };
 
+  async function copyChallenge(): Promise<void> {
+    const s = sim.getState();
+    const button = screen.querySelector<HTMLButtonElement>('[data-ui-id=share-challenge]');
+    if (!button || s.status !== 'won') return;
+    const text = `⚡ Voxel Gate Blitz · LVL ${s.level} ${'★'.repeat(s.stars)} · ${s.score} PTS · ${s.maxCombo} COMBO — Beat my run!`;
+    try {
+      if (!navigator.clipboard?.writeText) return;
+      await navigator.clipboard.writeText(text);
+      button.textContent = 'COPIED!';
+    } catch {
+      // Some portal iframes deny clipboard access. Leave the challenge visible.
+    }
+  }
+
   const actions = {
+    'share-challenge': copyChallenge,
     play: () => startCampaign(),
     endless: startEndless,
     next: () => loadLevel(sim.getState().level + 1),
@@ -496,7 +514,7 @@ async function boot(): Promise<void> {
     const s = sim.getState();
     // On software the initial, transition and resize paints suffice for menus.
     if (document.hidden || s.rulesModalOpen || s.status === 'paused' ||
-        (isSoftwareWebGL && s.status !== 'playing')) {
+        (isSoftwareWebGL && s.status !== 'playing' && !finaleUntil)) {
       lastTime = now;
       return;
     }
@@ -507,6 +525,16 @@ async function boot(): Promise<void> {
     lastTime = now;
     frameTimes[frameCount++ % 240] = ms;
     const dt = Math.min(ms / 1000, .05);
+    // Keep animating the burst on software WebGL too. A restart or level
+    // change clears the deadline so a late card cannot cover a new run.
+    if (finaleUntil) {
+      paint(dt, []);
+      if (performance.now() >= finaleUntil) {
+        finaleUntil = 0;
+        syncScreen();
+      }
+      return;
+    }
     const direction = Number(held.has('ArrowRight') || held.has('KeyD')) - Number(held.has('ArrowLeft') || held.has('KeyA'));
     if (direction) {
       const dx = direction * dt * 10;
@@ -518,6 +546,10 @@ async function boot(): Promise<void> {
     if (current !== s) renderer.clearEffects();
     if (events.length) {
       // On wave clear, s still holds the finished wave's score while current is the next wave.
+      if (s.status === 'won' && s.mode === 'campaign') {
+        previousBest = save.get().bestScore;
+        finaleUntil = performance.now() + 420;
+      }
       if (s.status === 'won' || s.status === 'lost') saveResult(s);
       if (firstRewardSec === null && events.some(rewarded)) firstRewardSec = s.elapsedSec;
       renderer.handleEvents(events, current);
@@ -541,4 +573,6 @@ async function boot(): Promise<void> {
   requestAnimationFrame(loop);
 }
 
-void boot();
+// Give the inline skyway a paint before the synchronous WebGL warmup.
+if (document.hidden) void boot();
+else requestAnimationFrame(() => setTimeout(boot, 0));

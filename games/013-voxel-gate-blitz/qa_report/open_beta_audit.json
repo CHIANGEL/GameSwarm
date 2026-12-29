@@ -1,0 +1,1685 @@
+{
+  "game": "013-voxel-gate-blitz",
+  "round": 5,
+  "date": "2026-12-29",
+  "verdict": "OPEN_BETA_CERTIFIED",
+  "scores": {
+    "first_3s_hook": 8.6,
+    "ten_second_dopamine_hit": 9.2,
+    "zero_friction_flow": 8.9,
+    "one_more_try_pull": 8.9,
+    "ctr_promise_delivery": 8.7,
+    "viral_ua_clipability": 8.8
+  },
+  "issueCounts": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 2
+  },
+  "certification": {
+    "minimumPerDimension": 8.5,
+    "passingDimensions": 6,
+    "totalDimensions": 6,
+    "failedDimensions": [],
+    "hitDeadlineMs": 10000,
+    "bothWithinDeadline": true,
+    "openBlockingFindings": [],
+    "allP1UpgradesClosed": true,
+    "certified": true,
+    "reason": "All six scores pass, both first hits are within 10 s and no P0 or P1 remains under the final brief and Section 4. Two follow-ups remain at P2."
+  },
+  "round1": {
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": {
+      "first_3s_hook": 7.4,
+      "ten_second_dopamine_hit": 8.6,
+      "zero_friction_flow": 7.2,
+      "one_more_try_pull": 8.2,
+      "ctr_promise_delivery": 6.5,
+      "viral_ua_clipability": 6.8
+    },
+    "issueCounts": {
+      "P0": 0,
+      "P1": 2,
+      "P2": 1
+    },
+    "timeToFirstDopamineHitMs": {
+      "desktop": 2467,
+      "mobile": 2171
+    }
+  },
+  "round2": {
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": {
+      "first_3s_hook": 8.2,
+      "ten_second_dopamine_hit": 9.2,
+      "zero_friction_flow": 9.0,
+      "one_more_try_pull": 8.9,
+      "ctr_promise_delivery": 8.6,
+      "viral_ua_clipability": 8.7
+    },
+    "issueCounts": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 0
+    },
+    "timeToInteractiveMs": {
+      "desktop": 1214,
+      "mobile": 1068
+    },
+    "timeToFirstInputMs": {
+      "desktop": 1550,
+      "mobile": 1385
+    },
+    "timeToFirstDopamineHitMs": {
+      "desktop": 2184,
+      "mobile": 2023
+    },
+    "firstContentfulPaintMs": {
+      "desktop": 1261.6,
+      "mobile": 1098.6
+    }
+  },
+  "round3": {
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": {
+      "first_3s_hook": 8.8,
+      "ten_second_dopamine_hit": 9.3,
+      "zero_friction_flow": 9.0,
+      "one_more_try_pull": 9.0,
+      "ctr_promise_delivery": 8.7,
+      "viral_ua_clipability": 8.8
+    },
+    "issueCounts": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 0
+    },
+    "firstContentfulPaintMs": {
+      "desktop": 59.7,
+      "mobile": 52
+    },
+    "timeToInteractiveMs": {
+      "desktop": 937,
+      "mobile": 946
+    },
+    "timeToFirstInputMs": {
+      "desktop": 1232,
+      "mobile": 1250
+    },
+    "timeToFirstDopamineHitMs": {
+      "desktop": 1856,
+      "mobile": 1845
+    }
+  },
+  "round4": {
+    "verdict": "REJECTED_NEEDS_POLISH",
+    "scores": {
+      "first_3s_hook": 8.6,
+      "ten_second_dopamine_hit": 9.1,
+      "zero_friction_flow": 8.8,
+      "one_more_try_pull": 8.8,
+      "ctr_promise_delivery": 8.5,
+      "viral_ua_clipability": 8.7
+    },
+    "issueCounts": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 0
+    },
+    "firstContentfulPaintMs": {
+      "desktop": 74.0,
+      "mobile": 61.0
+    },
+    "timeToInteractiveMs": {
+      "desktop": 1213.7,
+      "mobile": 1125.4
+    },
+    "timeToFirstInputMs": {
+      "desktop": 1523.3,
+      "mobile": 1446.7
+    },
+    "timeToFirstDopamineHitMs": {
+      "desktop": 2374,
+      "mobile": 2117
+    }
+  },
+  "build": {
+    "root": "dist/",
+    "entry": "assets/index-BLGXBpmY.js",
+    "sha256": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df",
+    "verifiedCopies": {
+      "dist": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df",
+      "dist-crazygames": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df"
+    },
+    "baseCommit": "9c792c44955e09ce42e8a1b18def8f1eaf8116fc",
+    "htmlSha256": "04b21a41249dafe6236711ec057d1119382fdeb7e12cb6106d3e0df52f0f7a8f",
+    "sourceHtmlSha256": "89a7bf455cab1bd702cbeec5a0ece73cd6a9915ed0afd40eb235c822bf5c7211",
+    "htmlMatch": "Committed HTML with the Vite script and stylesheet substitutions only",
+    "bootSplashSectionSha256": "fc1f6244199327fe3b940948b597a2fb80a1850851a1ea93abb6ad4b01ca6cc9",
+    "bootSplashMatchesCommittedSection": true,
+    "servedAssets": [
+      {
+        "file": "/index.html",
+        "sha256": "04b21a41249dafe6236711ec057d1119382fdeb7e12cb6106d3e0df52f0f7a8f"
+      },
+      {
+        "file": "/assets/index-BLGXBpmY.js",
+        "sha256": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df"
+      },
+      {
+        "file": "/assets/index-rhIHoC_O.css",
+        "sha256": "e2535fc72478fb811a62fa84734d6fbb69949d2599318608712bdf564b3f1ca8"
+      }
+    ],
+    "cover": "cover.jpg",
+    "coverSha256": "5f8b1177b8a63c90b90eda5590cd45cd6f79994cb1fdc2a1964f5d0d8ce6e6f2",
+    "browser": "131.0.6778.33",
+    "softwareWebGL": true,
+    "rebuilt": false
+  },
+  "methodology": {
+    "sample": "Independent simulated review of dist/ over no-store loopback HTTP. Fresh Chromium processes and contexts. Trusted Playwright mouse input or single touch via CDP. Held left until the right cue, then aimed at gold and swept. Later lanes were scripted for this scenario. No game clock changes, Skip, reload, direct state writes or debug actions.",
+    "recording": "Playwright recordVideo, 25 fps VP8. An in-memory recorder adapter bins compositor swaps by elapsed time on a 40 ms grid, retaining the latest per tick to avoid drift from per-gap rounding. No files in the game or Playwright installation were modified. Raw recordings are uncut. FFmpeg 1010 decoded the video. Canvas added type and encoded JPEG because this FFmpeg build lacks drawtext, tile and JPEG encoding.",
+    "clock": "Default unit is ms since browser navigation. Paint comes from Performance entries. TTI is enabled, center-hit-testable PLAY after loading. First input is its trusted click. First hit is the unmuted gate_flip onset confirmed by the blue flash, 100 points, shake and debris. It precedes the pickup. State milestones use first observed samples. UI-to-state intervals are rounded to integer ms. Video timestamps have 40 ms resolution.",
+    "sheets": "First actual game frame at raw 0.04 s in all three takes. Inspected consecutive opening frames and confirmed both sheet anchors against sequential decode. Frames 1+25i retain all game loading and title time. FCP, raw video and PLAY click are separate origins.",
+    "bins": "Each entry i = 0 through 15 spans [i,i+1) seconds. eventsPerSecond counts unmuted sound cues including UI. Same-sound voices within 8 ms of onset count once. Raw entries also included. Navigation bins are primary. fromFirstPaint bins align with the sheets. Level 1 cumulative voxel counts stop at the win.",
+    "audio": "Playwright WebMs are silent. A passive analyser branch on the Web Audio master gain measured absolute 44.1 kHz sample peaks, binned by sample age at poll. No samples dropped on the three recordings. Tails may cross bins. No speaker listening test.",
+    "scope": "Shared host with software WebGL and emulated touch. CrazyGames checked on disk. No physical handset, portal, measured CTR or retention cohort. Open Beta only."
+  },
+  "telemetry": {
+    "desktop": {
+      "timeToInteractiveMs": 1111,
+      "timeToFirstInputMs": 1423,
+      "playClickMs": 1423,
+      "reactionMs": 312,
+      "timeToFirstDopamineHitMs": 2204,
+      "hostGotoApproxMs": {
+        "interactive": 1114,
+        "firstInput": 1426,
+        "firstHit": 2207
+      },
+      "firstPaintMs": 97.6,
+      "firstContentfulPaintMs": 97.6,
+      "whiteVideoFrameAtZero": true,
+      "firstInlineSvgVideoMs": 40,
+      "firstVideoFrame": "white before first paint",
+      "videoAtOneSecond": "Inline SVG and three loading dots",
+      "firstPaintHasArtwork": true,
+      "splitAndBossVideoMs": 2040,
+      "playTarget": [
+        294,
+        440
+      ],
+      "firstPlayPointerDownMs": 1340.8,
+      "firstPlayingSampleMs": 1429,
+      "firstCanvasDownMs": 2042.3,
+      "timeToFirstDragMs": 2201.9,
+      "firstDragAcceptedSampleMs": 2203,
+      "inputKind": "mouse",
+      "allInputsTrusted": true,
+      "level1CanvasPresses": 1,
+      "level1PointerCancels": 0,
+      "level1DragBounds": [
+        473,
+        576,
+        843,
+        582
+      ],
+      "firstBlueFrameInVideoMs": 2280,
+      "gateFlipEvidence": {
+        "sampleMs": 2288,
+        "activeDebris": 69,
+        "shakeMagnitude": 0.16,
+        "sfx": "gate_flip",
+        "score": 100
+      },
+      "gate": {
+        "openingValues": [
+          -3,
+          2
+        ],
+        "holdCue": "1/3 Hold LEFT — collect BLUE +⚡! SKIP",
+        "firstPlusTenSampleMs": 2956,
+        "positivePassMs": 3628,
+        "atGatePlaneSampleMs": 3676,
+        "lane": "gate-0-left",
+        "power": [
+          10,
+          20
+        ],
+        "drones": [
+          2,
+          4
+        ],
+        "rightCue": "2/3 Slide RIGHT — blast GOLD barrel! SKIP",
+        "rightCueSampleMs": 3676,
+        "firstRightMoveMs": 4062,
+        "rescueUsed": false,
+        "heldUntilPickup": true,
+        "rightCueToFirstTurnMs": 386,
+        "lastHoldSampleMs": 3627
+      },
+      "spotlightFirstZeroMsByStep": [
+        2153,
+        4127,
+        4913
+      ],
+      "weaponEvolveMs": 4861,
+      "firstWallBreakMs": 4644,
+      "weaponAtSample": "TRIPLE SPREAD",
+      "upgradeSampleMs": 4913,
+      "upgradePlayerZ": 31.89,
+      "barrelZ": 38,
+      "wallPlaneSampleMs": 7273,
+      "fromPlayMs": {
+        "weapon": 3438,
+        "wallBreak": 3221,
+        "firstDopamineHit": 781
+      },
+      "firstBossBreakMs": 7181,
+      "bossPhaseMs": 7997,
+      "winMs": 13816,
+      "victoryButtonMs": 14272,
+      "victoryCard": {
+        "winMs": 13816,
+        "victoryButtonMs": 14272,
+        "delayMs": 456,
+        "previousCampaignBest": 0,
+        "newBestDelta": 4110,
+        "rank": "S+ BLITZ",
+        "comboMatchesObservedMaximum": true,
+        "challenge": "BEAT MY 231 COMBO!",
+        "nextRectCenterAndSize": [
+          640,
+          430,
+          372,
+          61
+        ]
+      },
+      "result": {
+        "level": 1,
+        "atMs": 13861,
+        "status": "won",
+        "stars": 3,
+        "score": 4110,
+        "power": 20,
+        "drones": 4,
+        "combo": 231,
+        "maxCombo": 231,
+        "voxelsShattered": 216,
+        "gatesFlipped": 1,
+        "activeDebris": 337
+      },
+      "nextClickMs": 15517,
+      "level2PlayingSampleMs": 15523,
+      "nextToPlayingMs": 6,
+      "level2WeaponMs": 19084,
+      "eventsPerSecond": [
+        0,
+        4,
+        14,
+        7,
+        13,
+        15,
+        15,
+        16,
+        14,
+        13,
+        16,
+        14,
+        14,
+        10,
+        0,
+        4
+      ],
+      "rawUnmutedAudioEntriesPerSecond": [
+        0,
+        7,
+        20,
+        13,
+        19,
+        21,
+        21,
+        22,
+        20,
+        20,
+        23,
+        20,
+        21,
+        15,
+        0,
+        7
+      ],
+      "audioPeakPerSecond": [
+        0,
+        0.134984,
+        0.305702,
+        0.308474,
+        0.29981,
+        0.340903,
+        0.295538,
+        0.33734,
+        0.361232,
+        0.31882,
+        0.312433,
+        0.264517,
+        0.291089,
+        0.342321,
+        0.332272,
+        0.134984
+      ],
+      "cumulativeVoxelsAtBinEnd": [
+        0,
+        0,
+        0,
+        0,
+        15,
+        55,
+        88,
+        109,
+        132,
+        153,
+        172,
+        194,
+        208,
+        216,
+        216,
+        216
+      ],
+      "masterTap": {
+        "node": "GainNode",
+        "connectedMs": 1377,
+        "rate": 44100,
+        "dropped": 0,
+        "nSamples": 797312,
+        "maxPollGap": 208
+      },
+      "firstSweepSampleMs": 4913,
+      "firstLeftMoveMs": 2202,
+      "flipToPassMs": 1424,
+      "voxelsAtFiveSeconds": 15,
+      "voxelsAtTenSeconds": 153,
+      "level1FunnelMs": {
+        "readyToClick": 312,
+        "clickToFlip": 781,
+        "rightCueToRightMove": 386,
+        "clickToTripleSpread": 3438
+      },
+      "firstTripleSpreadVideoMs": 4880,
+      "firstPlayVideoMs": 1120,
+      "firstLiveTitleVideoMs": 1120,
+      "playVisibleAtSheetSecond1": false,
+      "spreadVisibleAtSheetSecond5": true,
+      "firstWallVoxelsSampleMs": 4704,
+      "firstRightPromptAfterPickup": true,
+      "firstDragBeforeFlip": true,
+      "level1ShotDimAtStart": 0.28,
+      "maxPlayingFrameSampleGapMs": 127,
+      "level1AfterFlipGuideDurationMs": 1388,
+      "level1VoicesMuted": false,
+      "fromFirstPaint": {
+        "firstPlayVideoMs": 1080,
+        "firstLiveTitleVideoMs": 1080,
+        "firstBlueVideoMs": 2240,
+        "firstSpreadVideoMs": 4840,
+        "eventsPerSecond": [
+          0,
+          4,
+          14,
+          7,
+          14,
+          16,
+          14,
+          17,
+          13,
+          15,
+          14,
+          14,
+          13,
+          10,
+          0,
+          5
+        ],
+        "audioPeakPerSecond": [
+          0,
+          0.134984,
+          0.305702,
+          0.308474,
+          0.340903,
+          0.313912,
+          0.295538,
+          0.348524,
+          0.361232,
+          0.31882,
+          0.278897,
+          0.264517,
+          0.291089,
+          0.342321,
+          0.332272,
+          0.134984
+        ],
+        "cumulativeVoxelsAtBinEnd": [
+          0,
+          0,
+          0,
+          0,
+          19,
+          56,
+          88,
+          113,
+          135,
+          156,
+          172,
+          194,
+          211,
+          216,
+          216,
+          216
+        ],
+        "timeToInteractiveMs": 1013.4,
+        "timeToFirstDopamineHitMs": 2106.4,
+        "weaponEvolveMs": 4763.4,
+        "firstWallBreakMs": 4546.4
+      },
+      "firstPaintSwapNavigationMs": 97.48,
+      "priorBlankSwapNavigationMs": 43.9,
+      "firstDragVsFlipMs": -2.1,
+      "dimAfterFirstBossHit": [
+        "0"
+      ],
+      "samplesWithCancellation": 0
+    },
+    "mobile": {
+      "timeToInteractiveMs": 1165.6,
+      "timeToFirstInputMs": 1477,
+      "playClickMs": 1477,
+      "reactionMs": 311.4,
+      "timeToFirstDopamineHitMs": 2262,
+      "hostGotoApproxMs": {
+        "interactive": 1170,
+        "firstInput": 1480,
+        "firstHit": 2266
+      },
+      "firstPaintMs": 56.1,
+      "firstContentfulPaintMs": 56.1,
+      "whiteVideoFrameAtZero": true,
+      "firstInlineSvgVideoMs": 40,
+      "firstVideoFrame": "white before first paint",
+      "videoAtOneSecond": "Inline SVG and three loading dots",
+      "firstPaintHasArtwork": true,
+      "splitAndBossVideoMs": 2040,
+      "playTarget": [
+        195,
+        667
+      ],
+      "firstPlayPointerDownMs": 1436.6,
+      "firstPlayingSampleMs": 1485,
+      "firstCanvasDownMs": 2130.1,
+      "timeToFirstDragMs": 2304.8,
+      "firstDragAcceptedSampleMs": 2306,
+      "inputKind": "touch",
+      "allInputsTrusted": true,
+      "level1CanvasPresses": 1,
+      "level1PointerCancels": 0,
+      "level1DragBounds": [
+        167,
+        676,
+        271,
+        682
+      ],
+      "firstBlueFrameInVideoMs": 2320,
+      "gateFlipEvidence": {
+        "sampleMs": 2306,
+        "activeDebris": 67,
+        "shakeMagnitude": 0.16,
+        "sfx": "gate_flip",
+        "score": 100
+      },
+      "gate": {
+        "openingValues": [
+          -3,
+          2
+        ],
+        "holdCue": "1/3 Hold LEFT — collect BLUE +⚡! SKIP",
+        "firstPlusTenSampleMs": 2894,
+        "positivePassMs": 3555,
+        "atGatePlaneSampleMs": 3594,
+        "lane": "gate-0-left",
+        "power": [
+          10,
+          20
+        ],
+        "drones": [
+          2,
+          4
+        ],
+        "rightCue": "2/3 Slide RIGHT — blast GOLD barrel! SKIP",
+        "rightCueSampleMs": 3594,
+        "firstRightMoveMs": 3957,
+        "rescueUsed": false,
+        "heldUntilPickup": true,
+        "rightCueToFirstTurnMs": 363,
+        "lastHoldSampleMs": 3554
+      },
+      "spotlightFirstZeroMsByStep": [
+        2176,
+        4184,
+        4704
+      ],
+      "weaponEvolveMs": 4659,
+      "firstWallBreakMs": 4490,
+      "weaponAtSample": "TRIPLE SPREAD",
+      "upgradeSampleMs": 4704,
+      "upgradePlayerZ": 31.55,
+      "barrelZ": 38,
+      "wallPlaneSampleMs": 7009,
+      "fromPlayMs": {
+        "weapon": 3182,
+        "wallBreak": 3013,
+        "firstDopamineHit": 785
+      },
+      "firstBossBreakMs": 6861,
+      "bossPhaseMs": 7647,
+      "winMs": 13335,
+      "victoryButtonMs": 13796,
+      "victoryCard": {
+        "winMs": 13335,
+        "victoryButtonMs": 13796,
+        "delayMs": 461,
+        "previousCampaignBest": 0,
+        "newBestDelta": 4110,
+        "rank": "S+ BLITZ",
+        "comboMatchesObservedMaximum": true,
+        "challenge": "BEAT MY 231 COMBO!",
+        "nextRectCenterAndSize": [
+          195,
+          478,
+          336,
+          61
+        ]
+      },
+      "result": {
+        "level": 1,
+        "atMs": 13383,
+        "status": "won",
+        "stars": 3,
+        "score": 4110,
+        "power": 20,
+        "drones": 4,
+        "combo": 231,
+        "maxCombo": 231,
+        "voxelsShattered": 216,
+        "gatesFlipped": 1,
+        "activeDebris": 345
+      },
+      "nextClickMs": 14904,
+      "level2PlayingSampleMs": 14919,
+      "nextToPlayingMs": 15,
+      "level2WeaponMs": 18660,
+      "eventsPerSecond": [
+        0,
+        4,
+        14,
+        7,
+        15,
+        16,
+        14,
+        16,
+        14,
+        13,
+        15,
+        13,
+        13,
+        5,
+        2,
+        9
+      ],
+      "rawUnmutedAudioEntriesPerSecond": [
+        0,
+        7,
+        20,
+        13,
+        22,
+        22,
+        21,
+        22,
+        21,
+        19,
+        22,
+        20,
+        19,
+        8,
+        3,
+        15
+      ],
+      "audioPeakPerSecond": [
+        0,
+        0.134984,
+        0.317882,
+        0.317977,
+        0.360389,
+        0.273604,
+        0.323923,
+        0.342892,
+        0.3317,
+        0.330767,
+        0.275161,
+        0.278889,
+        0.33103,
+        0.364023,
+        0.131516,
+        0.202147
+      ],
+      "cumulativeVoxelsAtBinEnd": [
+        0,
+        0,
+        0,
+        0,
+        20,
+        69,
+        92,
+        116,
+        141,
+        160,
+        178,
+        198,
+        215,
+        216,
+        216,
+        216
+      ],
+      "masterTap": {
+        "node": "GainNode",
+        "connectedMs": 1473,
+        "rate": 44100,
+        "dropped": 0,
+        "nSamples": 797312,
+        "maxPollGap": 253
+      },
+      "firstSweepSampleMs": 4704,
+      "firstLeftMoveMs": 2305,
+      "flipToPassMs": 1293,
+      "voxelsAtFiveSeconds": 20,
+      "voxelsAtTenSeconds": 160,
+      "level1FunnelMs": {
+        "readyToClick": 311.4,
+        "clickToFlip": 785,
+        "rightCueToRightMove": 363,
+        "clickToTripleSpread": 3182
+      },
+      "firstTripleSpreadVideoMs": 4720,
+      "firstPlayVideoMs": 1200,
+      "firstLiveTitleVideoMs": 1160,
+      "playVisibleAtSheetSecond1": false,
+      "spreadVisibleAtSheetSecond5": true,
+      "firstWallVoxelsSampleMs": 4530,
+      "firstRightPromptAfterPickup": true,
+      "firstDragBeforeFlip": false,
+      "level1ShotDimAtStart": 0.28,
+      "maxPlayingFrameSampleGapMs": 132,
+      "level1AfterFlipGuideDurationMs": 1288,
+      "level1VoicesMuted": false,
+      "fromFirstPaint": {
+        "firstPlayVideoMs": 1160,
+        "firstLiveTitleVideoMs": 1120,
+        "firstBlueVideoMs": 2280,
+        "firstSpreadVideoMs": 4680,
+        "eventsPerSecond": [
+          0,
+          4,
+          14,
+          8,
+          14,
+          18,
+          13,
+          17,
+          12,
+          14,
+          14,
+          14,
+          13,
+          4,
+          2,
+          10
+        ],
+        "audioPeakPerSecond": [
+          0,
+          0.134984,
+          0.317882,
+          0.317977,
+          0.360389,
+          0.273604,
+          0.323923,
+          0.342892,
+          0.3317,
+          0.330767,
+          0.275161,
+          0.278889,
+          0.33103,
+          0.364023,
+          0.131516,
+          0.202147
+        ],
+        "cumulativeVoxelsAtBinEnd": [
+          0,
+          0,
+          0,
+          0,
+          23,
+          69,
+          93,
+          122,
+          141,
+          162,
+          180,
+          198,
+          215,
+          216,
+          216,
+          216
+        ],
+        "timeToInteractiveMs": 1109.5,
+        "timeToFirstDopamineHitMs": 2205.9,
+        "weaponEvolveMs": 4602.9,
+        "firstWallBreakMs": 4433.9
+      },
+      "firstPaintSwapNavigationMs": 56.17,
+      "priorBlankSwapNavigationMs": 3.8,
+      "firstDragVsFlipMs": 42.8,
+      "dimAfterFirstBossHit": [
+        "0"
+      ],
+      "samplesWithCancellation": 0
+    }
+  },
+  "fullRound": {
+    "firstContentfulPaintMs": 66.5,
+    "timeToInteractiveMs": 1136,
+    "timeToFirstInputMs": 1456.9,
+    "timeToFirstDopamineHitMs": 2332,
+    "weaponEvolveMs": 5695,
+    "playToWeaponMs": 4238.1,
+    "timeToFirstPlayVideoMs": 1200,
+    "firstWallBreakMs": 5403,
+    "spotlightFirstZeroMsByStep": [
+      2268,
+      4999,
+      5833
+    ],
+    "results": [
+      {
+        "level": 1,
+        "atMs": 15223,
+        "status": "won",
+        "stars": 3,
+        "score": 4110,
+        "power": 20,
+        "drones": 4,
+        "combo": 231,
+        "maxCombo": 231,
+        "voxelsShattered": 216,
+        "gatesFlipped": 1,
+        "activeDebris": 345
+      },
+      {
+        "level": 2,
+        "atMs": 33088,
+        "status": "won",
+        "stars": 3,
+        "score": 4190,
+        "power": 28,
+        "drones": 6,
+        "combo": 255,
+        "maxCombo": 255,
+        "voxelsShattered": 232,
+        "gatesFlipped": 1,
+        "activeDebris": 357
+      },
+      {
+        "level": 3,
+        "atMs": 42057,
+        "status": "lost",
+        "stars": 0,
+        "score": 0,
+        "power": 0,
+        "drones": 0,
+        "combo": 0,
+        "maxCombo": 3,
+        "voxelsShattered": 0,
+        "gatesFlipped": 0,
+        "activeDebris": 7
+      }
+    ],
+    "timelineMs": {
+      "firstGatePickup": 4089,
+      "firstWeapon": 5695,
+      "firstWin": 15169,
+      "firstCard": 15622,
+      "firstNext": 17432,
+      "level2Playing": 17443,
+      "level2FirstGate": 20382,
+      "level2Weapon": 21495,
+      "level2SecondGate": 25871,
+      "secondWin": 33048,
+      "secondCard": 33490,
+      "copyClick": 34528,
+      "secondNext": 36000,
+      "level3Playing": 36009,
+      "missedBarrelSample": 38907,
+      "negativeGate": 42006,
+      "fail": 42006,
+      "retry": 44203,
+      "playingAgain": 44209
+    },
+    "winCards": [
+      {
+        "winMs": 15169,
+        "victoryButtonMs": 15622,
+        "delayMs": 453,
+        "previousCampaignBest": 0,
+        "newBestDelta": 4110,
+        "rank": "S+ BLITZ",
+        "comboMatchesObservedMaximum": true,
+        "challenge": "BEAT MY 231 COMBO!",
+        "nextRectCenterAndSize": [
+          640,
+          430,
+          372,
+          61
+        ]
+      },
+      {
+        "winMs": 33048,
+        "victoryButtonMs": 33490,
+        "delayMs": 442,
+        "previousCampaignBest": 4110,
+        "newBestDelta": 80,
+        "rank": "S+ BLITZ",
+        "comboMatchesObservedMaximum": true,
+        "challenge": "BEAT MY 255 COMBO!",
+        "nextRectCenterAndSize": [
+          640,
+          430,
+          372,
+          61
+        ]
+      }
+    ],
+    "nextToPlayingMs": [
+      11,
+      9
+    ],
+    "retryToPlayingMs": 6,
+    "burstVideoMs": [
+      {
+        "level": 1,
+        "firstUnobscured": 15200,
+        "lastUnobscured": 15640,
+        "firstPanelFade": 15680,
+        "clearDurationMs": 480,
+        "clearFrames": 12
+      },
+      {
+        "level": 2,
+        "firstUnobscured": 33080,
+        "lastUnobscured": 33480,
+        "firstPanelFade": 33520,
+        "clearDurationMs": 440,
+        "clearFrames": 11
+      }
+    ],
+    "level2Power": [
+      8,
+      16,
+      28
+    ],
+    "level2Drones": [
+      1,
+      3,
+      6
+    ],
+    "level2GatesAtCollection": [
+      [
+        8,
+        4
+      ],
+      [
+        12,
+        -7
+      ]
+    ],
+    "copy": {
+      "permissions": "Read and write granted to this loopback origin before clicking Copy Challenge",
+      "label": "COPIED!",
+      "clipboardReadback": "⚡ Voxel Gate Blitz · LVL 2 ★★★ · 4190 PTS · 255 COMBO — Beat my run!",
+      "beforeVideoMs": 34320,
+      "confirmedVideoMs": 34760
+    },
+    "level3": {
+      "missedBarrelHpLeft": 1,
+      "side": "right",
+      "power": [
+        6,
+        3,
+        0
+      ],
+      "lastPowerLossSource": "gate",
+      "lossReason": "power_depleted",
+      "gateValue": -3,
+      "weapon": "SODA BLASTER",
+      "retryTip": "Gold barrel was only 1 hit short — aim right sooner!",
+      "oneHitRemainingVideoMs": [
+        38800,
+        38840,
+        38880
+      ],
+      "retryPower": 6,
+      "retryBarrelHp": 17,
+      "firstRestoredVideoMs": 44240
+    },
+    "retryMessage": "LEVEL 3\nGO AGAIN!\n\nGold barrel was only 1 hit short — aim right sooner!\n\nSCORE · 0\nRETRY\nLEVELS\nHOW TO PLAY\nMAIN MENU",
+    "eventsPerSecond": [
+      0,
+      3,
+      12,
+      6,
+      6,
+      12,
+      12,
+      11,
+      15,
+      15,
+      14,
+      13,
+      14,
+      14,
+      11,
+      4
+    ],
+    "rawUnmutedAudioEntriesPerSecond": [
+      0,
+      5,
+      17,
+      11,
+      11,
+      16,
+      17,
+      17,
+      21,
+      21,
+      21,
+      19,
+      20,
+      21,
+      17,
+      6
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.232655,
+      0.31097,
+      0.189161,
+      0.303779,
+      0.373105,
+      0.267656,
+      0.263344,
+      0.329197,
+      0.335386,
+      0.330642,
+      0.337997,
+      0.265304,
+      0.275553,
+      0.325972,
+      0.348081
+    ],
+    "cumulativeVoxelsAtBinEnd": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      19,
+      56,
+      86,
+      103,
+      125,
+      146,
+      166,
+      185,
+      200,
+      214,
+      216
+    ],
+    "masterTap": {
+      "node": "GainNode",
+      "connectedMs": 1410,
+      "rate": 44100,
+      "dropped": 0,
+      "nSamples": 1958912,
+      "maxPollGap": 338
+    }
+  },
+  "supplementaryObservation": {
+    "oneStar": {
+      "result": {
+        "level": 1,
+        "atMs": 15158,
+        "status": "won",
+        "stars": 1,
+        "score": 3110,
+        "power": 15,
+        "drones": 3,
+        "combo": 226,
+        "maxCombo": 226,
+        "voxelsShattered": 216,
+        "gatesFlipped": 1,
+        "activeDebris": 343
+      },
+      "card": {
+        "winMs": 15106,
+        "victoryButtonMs": 15579,
+        "delayMs": 473,
+        "previousCampaignBest": 0,
+        "newBestDelta": 3110,
+        "rank": "B-RANK",
+        "comboMatchesObservedMaximum": true,
+        "challenge": "BEAT MY 226 COMBO!",
+        "nextRectCenterAndSize": [
+          640,
+          413,
+          372,
+          61
+        ]
+      },
+      "tip": "Collect flipped BLUE gates & clear faster for ★★★!",
+      "copyLabel": "COPIED!",
+      "offlineClipboardReadback": "⚡ Voxel Gate Blitz · LVL 1 ★ · 3110 PTS · 226 COMBO — Beat my run!"
+    },
+    "twoStar": {
+      "result": {
+        "level": 1,
+        "atMs": 13916,
+        "status": "won",
+        "stars": 2,
+        "score": 3415,
+        "power": 15,
+        "drones": 3,
+        "combo": 187,
+        "maxCombo": 187,
+        "voxelsShattered": 177,
+        "gatesFlipped": 1,
+        "activeDebris": 349
+      },
+      "card": {
+        "winMs": 13859,
+        "victoryButtonMs": 14288,
+        "delayMs": 429,
+        "previousCampaignBest": 0,
+        "newBestDelta": 3415,
+        "rank": "A-RANK",
+        "comboMatchesObservedMaximum": true,
+        "challenge": "BEAT MY 187 COMBO!",
+        "nextRectCenterAndSize": [
+          640,
+          413,
+          372,
+          61
+        ]
+      },
+      "tip": "Collect flipped BLUE gates & clear faster for ★★★!",
+      "copyLabel": "COPIED!",
+      "offlineClipboardReadback": "⚡ Voxel Gate Blitz · LVL 1 ★★ · 3415 PTS · 187 COMBO — Beat my run!"
+    },
+    "method": "Two separate right +5 routes varied sweep timing. Both copied offline with permission. These live checks and the two short timing repeats ran without video.",
+    "permissionCheck": {
+      "calls": [
+        {
+          "text": "⚡ Voxel Gate Blitz · LVL 1 ★★★ · 4110 PTS · 231 COMBO — Beat my run!",
+          "active": true,
+          "focus": true,
+          "online": true,
+          "time": 17759.89999771118,
+          "result": "NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied."
+        },
+        {
+          "text": "⚡ Voxel Gate Blitz · LVL 1 ★★★ · 4110 PTS · 231 COMBO — Beat my run!",
+          "active": true,
+          "focus": true,
+          "online": false,
+          "time": 19809.70000076294,
+          "result": "NotAllowedError: Failed to execute 'writeText' on 'Clipboard': Write permission denied."
+        },
+        {
+          "text": "⚡ Voxel Gate Blitz · LVL 1 ★★★ · 4110 PTS · 231 COMBO — Beat my run!",
+          "active": true,
+          "focus": true,
+          "online": false,
+          "time": 21835.89999771118,
+          "result": "resolved"
+        }
+      ],
+      "labels": [
+        "COPY CHALLENGE",
+        "COPY CHALLENGE",
+        "COPIED!"
+      ],
+      "grantedReadback": "⚡ Voxel Gate Blitz · LVL 1 ★★★ · 4110 PTS · 231 COMBO — Beat my run!",
+      "errors": [],
+      "opening": {
+        "firstContentfulPaintMs": 2919.3,
+        "timeToInteractiveMs": 3983,
+        "timeToFirstInputMs": 4301,
+        "timeToFirstDopamineHitMs": 5053,
+        "weaponEvolveMs": 7977,
+        "playToWeaponMs": 3676
+      },
+      "context": "This auxiliary launch overlapped frame extraction and was unusually slow. Its clipboard results are separate from both scored first visits."
+    },
+    "repeatColdStarts": {
+      "desktop": {
+        "firstContentfulPaintMs": 55.9,
+        "timeToInteractiveMs": 1054.9,
+        "timeToFirstInputMs": 1373.6,
+        "timeToFirstDopamineHitMs": 2073,
+        "weaponEvolveMs": 4487,
+        "playToWeaponMs": 3113.4
+      },
+      "mobile": {
+        "firstContentfulPaintMs": 46.4,
+        "timeToInteractiveMs": 1025.2,
+        "timeToFirstInputMs": 1324.9,
+        "timeToFirstDopamineHitMs": 1938,
+        "weaponEvolveMs": 4369,
+        "playToWeaponMs": 3044.1
+      }
+    },
+    "otherClimaxTake": {
+      "opening": {
+        "firstContentfulPaintMs": 115.6,
+        "timeToInteractiveMs": 1030.8,
+        "timeToFirstInputMs": 1340.2,
+        "timeToFirstDopamineHitMs": 2081,
+        "weaponEvolveMs": 4469,
+        "playToWeaponMs": 3128.8
+      },
+      "retryMessage": "LEVEL 3\nGO AGAIN!\n\nArmored wall drained your power to ⚡0! Upgrade weapon & target weak lanes!\n\nSCORE · 650\nRETRY\nLEVELS\nHOW TO PLAY\nMAIN MENU",
+      "note": "An earlier uncut attempt broke the barrel and lost at the wall. The retained run was recorded in full from a new launch to show the requested one-hit miss. Both cold videos are the first takes."
+    }
+  },
+  "evidence": {
+    "temporaryDirectory": "/tmp/open_beta_013-voxel-gate-blitz/",
+    "videos": {
+      "first_15s_desktop": {
+        "file": "first_15s_desktop.webm",
+        "durationMs": 19400,
+        "wallMs": 19469,
+        "telemetryEndMs": 19447,
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "isMobile": false,
+        "hasTouch": false,
+        "url": "http://127.0.0.1:39753/",
+        "sha256": "8f62d8f7de3ca5d3271dada67a20e76208a4fb9b7b8d2dceb36ea2018b428158",
+        "bytes": 2897066,
+        "recordedUTC": "2026-12-29T19:22:33Z",
+        "navigationOriginAfterGotoMs": 3.3,
+        "firstSwapAfterGotoMs": 47.2,
+        "initialSwapsAfterGotoMs": [
+          47.2,
+          100.8,
+          1168.3,
+          1205.9
+        ],
+        "firstEncodedTick": 0,
+        "firstPaintMs": 97.6,
+        "firstContentfulPaintMs": 97.6,
+        "servedHtmlSha256": "04b21a41249dafe6236711ec057d1119382fdeb7e12cb6106d3e0df52f0f7a8f",
+        "receivedSwaps": 426,
+        "pageErrors": [],
+        "servedScriptSha256": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df",
+        "fps": 25,
+        "audioTrack": false,
+        "firstGameFrameVideoMs": 40
+      },
+      "first_15s_mobile": {
+        "file": "first_15s_mobile.webm",
+        "durationMs": 19560,
+        "wallMs": 19561,
+        "telemetryEndMs": 19541,
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "isMobile": true,
+        "hasTouch": true,
+        "url": "http://127.0.0.1:39753/",
+        "sha256": "2f0ea57882116e126d7f34cfe14b99ffe6ef38182d2fec78781a8b5490b3a326",
+        "bytes": 2433045,
+        "recordedUTC": "2026-12-29T19:22:55Z",
+        "navigationOriginAfterGotoMs": 3.5,
+        "firstSwapAfterGotoMs": 7.3,
+        "initialSwapsAfterGotoMs": [
+          7.3,
+          59.7,
+          1206.5,
+          1223.0
+        ],
+        "firstEncodedTick": 0,
+        "firstPaintMs": 56.1,
+        "firstContentfulPaintMs": 56.1,
+        "servedHtmlSha256": "04b21a41249dafe6236711ec057d1119382fdeb7e12cb6106d3e0df52f0f7a8f",
+        "receivedSwaps": 461,
+        "pageErrors": [],
+        "servedScriptSha256": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df",
+        "fps": 25,
+        "audioTrack": false,
+        "firstGameFrameVideoMs": 40
+      },
+      "full_round_climax": {
+        "file": "full_round_climax.webm",
+        "durationMs": 45920,
+        "wallMs": 45854,
+        "telemetryEndMs": 45812,
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "isMobile": false,
+        "hasTouch": false,
+        "url": "http://127.0.0.1:34873/",
+        "sha256": "5457ce106d6ae4ff9ee8a01fe00bd1c65f10764a7b471e11854942323d667eff",
+        "bytes": 6177190,
+        "recordedUTC": "2026-12-29T19:24:24Z",
+        "navigationOriginAfterGotoMs": 2.3,
+        "firstSwapAfterGotoMs": 14.7,
+        "initialSwapsAfterGotoMs": [
+          14.7,
+          67.7,
+          1199.6,
+          1225.7
+        ],
+        "firstEncodedTick": 0,
+        "firstPaintMs": 66.5,
+        "firstContentfulPaintMs": 66.5,
+        "servedHtmlSha256": "04b21a41249dafe6236711ec057d1119382fdeb7e12cb6106d3e0df52f0f7a8f",
+        "receivedSwaps": 879,
+        "pageErrors": [],
+        "servedScriptSha256": "86739e88c22e913ff4935373402e4e4461f5751a6224d1ddde50509996c1a5df",
+        "fps": 25,
+        "audioTrack": false,
+        "firstGameFrameVideoMs": 40
+      }
+    },
+    "sheets": {
+      "desktop": {
+        "file": "open_beta_10s_desktop.jpg",
+        "bytes": 387055,
+        "sha256": "2eba74bda442238cf5170b77daf100a2ee7fb3b56c6baeb0c1895abea3ac92c3",
+        "tiles": 16,
+        "grid": "4x4",
+        "timestampsSeconds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "visualInspection": true,
+        "sourceVideo": "first_15s_desktop.webm",
+        "anchor": "First decoded game frame at FCP",
+        "anchorVideoMs": 40,
+        "anchorNavigationMs": 97.6,
+        "rawFrameNumbersZeroBased": [
+          1,
+          26,
+          51,
+          76,
+          101,
+          126,
+          151,
+          176,
+          201,
+          226,
+          251,
+          276,
+          301,
+          326,
+          351,
+          376
+        ],
+        "rawVideoMs": [
+          40,
+          1040,
+          2040,
+          3040,
+          4040,
+          5040,
+          6040,
+          7040,
+          8040,
+          9040,
+          10040,
+          11040,
+          12040,
+          13040,
+          14040,
+          15040
+        ],
+        "width": 1960,
+        "height": 1264
+      },
+      "mobile": {
+        "file": "open_beta_10s_mobile.jpg",
+        "bytes": 391610,
+        "sha256": "7e71414fc9884e1c05bb2be66dd67275dbfeb5f5f948605ca8821add497164eb",
+        "tiles": 16,
+        "grid": "4x4",
+        "timestampsSeconds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "visualInspection": true,
+        "sourceVideo": "first_15s_mobile.webm",
+        "anchor": "First decoded game frame at FCP",
+        "anchorVideoMs": 40,
+        "anchorNavigationMs": 56.1,
+        "rawFrameNumbersZeroBased": [
+          1,
+          26,
+          51,
+          76,
+          101,
+          126,
+          151,
+          176,
+          201,
+          226,
+          251,
+          276,
+          301,
+          326,
+          351,
+          376
+        ],
+        "rawVideoMs": [
+          40,
+          1040,
+          2040,
+          3040,
+          4040,
+          5040,
+          6040,
+          7040,
+          8040,
+          9040,
+          10040,
+          11040,
+          12040,
+          13040,
+          14040,
+          15040
+        ],
+        "width": 1112,
+        "height": 2504
+      }
+    },
+    "climaxDirectory": "/tmp/open_beta_013-voxel-gate-blitz/final_9c792c4/climax_frames/",
+    "climaxFrames": [
+      {
+        "file": "15.52.png",
+        "videoMs": 15520,
+        "sha256": "0f7733ca090ed544001dc79482bddf23884da4575a50f79f81d693907700176d"
+      },
+      {
+        "file": "16.48.png",
+        "videoMs": 16480,
+        "sha256": "cc94ae7f1654fb7cb86ec8d4efb39bfd728360c5384c91f141c5fa71045eb284"
+      },
+      {
+        "file": "25.12.png",
+        "videoMs": 25120,
+        "sha256": "8fa6baa8368127f21cb5fa95429b2d44a7c981f5f89b08c2f22de23b29490a95"
+      },
+      {
+        "file": "33.44.png",
+        "videoMs": 33440,
+        "sha256": "b1e240a30ed3abf0457a63a1fcf160e1efa80b8b93bc8308997049657c1063a6"
+      },
+      {
+        "file": "33.48.png",
+        "videoMs": 33480,
+        "sha256": "2752df08c837d8830a5e4a751a968b89909e142c2d0c351bb1a9bd0e60783592"
+      },
+      {
+        "file": "33.52.png",
+        "videoMs": 33520,
+        "sha256": "48bbc308f9c1a328fd5c67ae54586820fa390d16e1fa7937e797f1d906fc2d81"
+      },
+      {
+        "file": "34.32.png",
+        "videoMs": 34320,
+        "sha256": "cdb1414dd599dfc2e4b242814a062e02744b0c96c934f99f97d7be147097281a"
+      },
+      {
+        "file": "34.76.png",
+        "videoMs": 34760,
+        "sha256": "9b84884ecb9497592d078d069cbe9c2b79a65b2c3fd5acb19cf1133e147b60a6"
+      },
+      {
+        "file": "38.84.png",
+        "videoMs": 38840,
+        "sha256": "aa15bd300fd9f746d89e78dbd9eafb21fdf2a847e71cfcec60528db1ddb00fa3"
+      },
+      {
+        "file": "42.96.png",
+        "videoMs": 42960,
+        "sha256": "132bb4091989db5c7bd9bc54d3d2798e82088f9563fee66e270ce2f99ac2399b"
+      },
+      {
+        "file": "44.48.png",
+        "videoMs": 44480,
+        "sha256": "d60c9a4c87a604f260f5e8a93b3991ef22688757d1408fa61305e6f61d648256"
+      }
+    ],
+    "coverAndFramesInspected": true,
+    "videoReview": "Inspected both 4×4 sheets, cold tails, consecutive startup, flip and weapon frames, cover, full-run overviews, every 40 ms around both card fades and missed barrel, the challenge, loss, Retry and auxiliary scorecards."
+  },
+  "roles": {
+    "A": {
+      "role": "TikTok / Poki 10-second scroller",
+      "intervals": [
+        {
+          "seconds": "0–3",
+          "review": "The horned robot and unequal gates pose a question at first paint. The dots cost a second, but the left gate flashes blue in both takes before three seconds."
+        },
+        {
+          "seconds": "3–6",
+          "review": "The plus-ten pickup doubles power and adds two escorts. The gold barrel turns into a red gun while the first blocks fly."
+        },
+        {
+          "seconds": "6–10",
+          "review": "The wall opens where I steer. By ten seconds from paint, 156 / 162 blocks are gone and the bot has gaps in its torso."
+        },
+        {
+          "seconds": "10–20",
+          "review": "The final few cubes take another sweep. A bright burst and one gold action carry me into another fork before either clip ends."
+        }
+      ]
+    },
+    "B": {
+      "role": "Mobile one-thumb commuter",
+      "intervals": [
+        {
+          "seconds": "0–3",
+          "review": "PLAY sits low at (195, 667). The first drag is clear of the target. Auto-fire beats my first lateral move by 42.8 ms, so the first flip feels automatic."
+        },
+        {
+          "seconds": "3–6",
+          "review": "The hand keeps me left through pickup. The rightward move follows the cue by 363 ms and hits the original barrel."
+        },
+        {
+          "seconds": "6–10",
+          "review": "The bracket stays visible above my thumb. The entire first-level drag fits x 167–271 and y 676–682. The small HUD competes with the target."
+        },
+        {
+          "seconds": "10–20",
+          "review": "The card fills most of the lane. Next is a generous 336 × 61 px target about 200 px above my drag. One tap reaches Level 2."
+        }
+      ]
+    },
+    "C": {
+      "role": "Core retention player",
+      "intervals": [
+        {
+          "seconds": "0–3",
+          "review": "Turning a penalty into a bonus is the first skill to try. The wide opening lane is forgiving."
+        },
+        {
+          "seconds": "3–6",
+          "review": "Waiting for the pickup before sliding right pays twice. Missing the left lane in a separate run cost stars."
+        },
+        {
+          "seconds": "6–10",
+          "review": "The new spread lets me cut a moving gap, then sweep the bot. The remaining outer pieces make aim matter."
+        },
+        {
+          "seconds": "10–20",
+          "review": "The 231 combo is a target. The continuous run reaches Level 2 after one Next and tests a second gate. The same yellow boss repeats."
+        },
+        {
+          "seconds": "20–end",
+          "review": "Power reaches 28 and six escorts. A 255 combo and +80 best gain set a higher target. A right barrel left at one hit gives me a precise correction and an immediate Retry."
+        }
+      ]
+    },
+    "D": {
+      "role": "Viral UA and growth marketing director",
+      "intervals": [
+        {
+          "seconds": "0–3",
+          "review": "The logo and purple bot match the cover. Start paid footage on the red left lane to show the reversal before a viewer scrolls."
+        },
+        {
+          "seconds": "3–6",
+          "review": "The plus-ten gate, four escorts and gold burst read without sound. The smaller yellow bot and reversed opening colors temper the cover match."
+        },
+        {
+          "seconds": "6–10",
+          "review": "A 3–8 s cut sells destruction but hides the risky choice. Raw mobile 1.96–6.96 s shows the penalty, flip and wall in five seconds."
+        },
+        {
+          "seconds": "10–20",
+          "review": "The burst makes a strong end frame. A portrait result prioritizes the combo but hides most of the spectacle."
+        },
+        {
+          "seconds": "20–end",
+          "review": "Raw full 32.96–34.76 s links the last hit to a copyable 255. At 38.80–43.80 s the missed shot invites a viewer to explain the loss."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "OB1",
+      "priority": "P1",
+      "status": "CLOSED",
+      "title": "Collect before turning",
+      "evidence": "Hold LEFT persisted to the last pre-crossing sample. Both earned +10, 10 → 20 power and 2 → 4 drones with the first right cue. Each collected the original barrel upgrade before reaching the wall and earned three stars without rescue."
+    },
+    {
+      "id": "OB2",
+      "priority": "P1",
+      "status": "CLOSED",
+      "title": "First paint and first five playable seconds",
+      "evidence": "Inline art at first paint. By the five-second tile both cold runs show the split choice already resolved, four drones, Triple Spread and wall damage. The veil lifts during play. Spread onset after PLAY was 3438 / 3182 ms, and 4238.1 ms in the continuous take.",
+      "subchecks": {
+        "inlineSvgAtFirstPaint": {
+          "desktop": true,
+          "mobile": true
+        },
+        "emptyHoldEliminated": true,
+        "live3DTitleAndPlayAtOneSecond": {
+          "desktop": false,
+          "mobile": false
+        },
+        "splitEscortsAndBossInPlay": true,
+        "wallDamageAtFiveSeconds": {
+          "desktop": true,
+          "mobile": true
+        },
+        "spreadAtFiveSeconds": {
+          "desktop": true,
+          "mobile": true
+        },
+        "veilLiftsOnEngagement": true
+      },
+      "scope": "The final brief asks for recognizable first paint and the promise within five playable seconds. The prior one-second PLAY target was missed on both sheets. It is tracked separately as a nonblocking timing concern."
+    },
+    {
+      "id": "OB3",
+      "priority": "P2",
+      "status": "CLOSED",
+      "title": "Shatter, challenge and one-hit hint",
+      "evidence": "Two clear bursts of 12 and 11 frames. S+ cards match the 231 and 255 peaks. Copied text verified with permission. The one-hit right-barrel tip matched the visible counter. Both Next and Retry advanced with one click."
+    },
+    {
+      "id": "OBS-A",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "PLAY still trails the one-second tile",
+      "evidence": "The SVG remains recognizable. PLAY appears at +1.08 / +1.16 s from first game frame. Both flips are visible by +2.28 s."
+    },
+    {
+      "id": "OBS-B",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "Silent clipboard denial",
+      "evidence": "Default browser permissions denied online and offline writes without an explanation. The label stayed unchanged. Offline copy succeeded once permission was granted."
+    }
+  ],
+  "top3Upgrades": [
+    {
+      "priority": "P2",
+      "title": "Lead with the red gate",
+      "action": "Compare the uninterrupted mobile 1.96–6.96 s clip with a title-led cut. Keep the yellow boss and actual gate values in the thumbnail. Compare three-second holds and starts reaching the first pickup."
+    },
+    {
+      "priority": "P2",
+      "title": "Keep the challenge usable when copying fails",
+      "action": "On denied write, expose selectable challenge text without moving Next. Test at 390 px offline and compare successful shares and Next taps."
+    },
+    {
+      "priority": "P2",
+      "title": "Shorten the wait behind the dots",
+      "action": "Profile first paint to visible PLAY across repeated cold launches under varying load. Defer nonessential menu work and track the 90th percentile alongside first-drag response."
+    }
+  ]
+}

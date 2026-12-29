@@ -1,4 +1,4 @@
-import type { CoreState } from '../core/types';
+import type { CoreState, GatePanel, VoxelStructure, WeaponBarrel } from '../core/types';
 import type { ThreeRenderer } from '../render/threeRenderer';
 
 export interface OnboardingTelemetry {
@@ -38,7 +38,7 @@ const steps = [
   },
   {
     symbol: barrel,
-    text: 'Slide RIGHT — blast the <em>GOLD</em> barrel to upgrade!',
+    text: 'Slide RIGHT — blast <em>GOLD</em> barrel!',
     retry: 'Missed! Slide &amp; smash the rescue <em>GOLD</em> barrel!',
   },
   {
@@ -65,6 +65,9 @@ export class Onboarding {
   private readonly cue: HTMLElement;
   private readonly skip: HTMLButtonElement;
   private previous = '';
+  private subject?: GatePanel | WeaponBarrel | VoxelStructure;
+  private introducedAt = 0;
+  private startX = 0;
 
   constructor(private root: HTMLElement, private renderer: ThreeRenderer) {
     root.innerHTML = `
@@ -145,7 +148,8 @@ export class Onboarding {
     }
     const active = s.mode === 'campaign' && !s.onboardingSkipped && (first || !!tip);
     if (!active && !this.previous) return;
-    const panel = red ?? row?.panels.find(p => p.isPositive) ?? row?.panels[0];
+    // Keep the same lane through the flip. The other panel starts blue.
+    const panel = first ? row?.panels[0] : red ?? row?.panels.find(p => p.isPositive) ?? row?.panels[0];
     const b = upgrade ?? s.barrels.find(barrel => !barrel.destroyed && !barrel.passed);
     const x = target === 1 ? b?.x ?? 0 : panel ? (panel.minX + panel.maxX) / 2 : 0;
     const tone = target === 1 ? 'gold' : target === 0 && !panel?.isPositive ? 'red' : 'blue';
@@ -157,6 +161,7 @@ export class Onboarding {
       this.root.dataset.cue = active ? s.onboardingCue : 'default';
       this.previous = key;
       this.root.classList.toggle('active', !!key);
+      this.root.classList.toggle('tutorial', first);
       this.root.classList.toggle('retry', retry);
       this.skip.disabled = !key;
       this.root.inert = !key;
@@ -166,7 +171,10 @@ export class Onboarding {
         this.root.classList.toggle('tip', !first);
         let symbol = steps[target].symbol;
         let text = first ? steps[step][retry ? 'retry' : 'text'] : tip;
-        if (s.onboardingCue === 'boss_sweep_left' || s.onboardingCue === 'boss_sweep_right') {
+        if (s.onboardingCue === 'collect_flipped_gate') {
+          symbol = singleArrow;
+          text = 'Hold <strong>LEFT</strong> — collect <strong>BLUE +<span class="bolt">⚡</span>!</strong>';
+        } else if (s.onboardingCue === 'boss_sweep_left' || s.onboardingCue === 'boss_sweep_right') {
           const left = s.onboardingCue === 'boss_sweep_left';
           symbol = singleArrow;
           const arrow = `<span class="sweep-arrow">${left ? '←' : '→'}</span>`;
@@ -177,15 +185,37 @@ export class Onboarding {
     }
     if (!active) return;
     if (target === 0 && row && panel) {
+      this.updateDim(s, panel, x);
       this.highlight(s, x, row.z, panel.maxX - panel.minX, 2.3);
     } else if (target === 1 && b) {
+      this.updateDim(s, b, b.x);
       // Include the floating HP and reward badge at its actual camera scale.
       const scale = this.renderer.barrelBadgeScale(b.z - s.playerZ);
       this.highlight(s, b.x, b.z, Math.max(1.9, 1.5 * scale), b.radius * 2 + .1 + scale);
     } else if (target === 2 && s.boss) {
       const structure = s.walls.find(w => !w.passed && w.aliveCount && w.z > s.playerZ + 2) ?? s.boss;
+      // Wall, Boss and final arm brackets are one continuous sweep lesson.
+      this.updateDim(s, s.boss, undefined, structure.hitFlashTimer > 0 || s.boss.remainingHp < s.boss.maxHp);
       this.highlight(s, structure.centerX, structure.z, structure.width, structure.height);
     } else this.focus.hidden = true;
+  }
+
+  private updateDim(s: Readonly<CoreState>, subject: GatePanel | WeaponBarrel | VoxelStructure,
+                    x?: number, hit = subject.hitFlashTimer > 0): void {
+    // Object identity resets the cutout on retries/replays, never on a color
+    // change or a last-cube arrow reversal. The game clock pauses in Help.
+    if (subject !== this.subject) {
+      this.subject = subject;
+      this.introducedAt = s.elapsedSec;
+      this.startX = s.playerX;
+      this.root.classList.remove('engaged');
+    }
+    if (this.root.classList.contains('engaged')) return;
+    const movement = x === undefined ? Math.abs(s.playerX - this.startX) :
+      Math.abs(this.startX - x) - Math.abs(s.playerX - x);
+    if (hit || movement > .1 || s.elapsedSec - this.introducedAt >= .75) {
+      this.root.classList.add('engaged');
+    }
   }
 
   private highlight(s: Readonly<CoreState>, x: number, z: number, w: number, h: number): void {

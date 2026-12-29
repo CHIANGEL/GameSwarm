@@ -28,6 +28,7 @@ export type LossReason = 'none' | 'power_depleted' | 'boss_survived';
 
 export type OnboardingCueReason =
   | 'default'
+  | 'collect_flipped_gate'
   | 'missed_gate_retry'
   | 'missed_barrel_retry'
   | 'boss_sweep'
@@ -175,6 +176,7 @@ export interface LevelGateDef {
     op: GateOp;
     value: number;
     shotsPerIncrement?: number;
+    maxValue?: number;
     minX?: number;
     maxX?: number;
   }>;
@@ -236,11 +238,15 @@ export interface CoreState {
   status: GameStatus;
   phase: RunPhase;
   lossReason: LossReason;
+  missedBarrelHpLeft: number | null;
+  missedBarrelSide: 'left' | 'right' | null;
+  lastPowerLossSource: 'gate' | 'wall' | 'barrel' | null;
   levelName: string;
   score: number;
   bestScore: number;
   moves: number;
   combo: number;
+  maxCombo: number;
   stars: number;
   elapsedSec: number;
 
@@ -270,7 +276,7 @@ export interface CoreState {
   gatesFlipped: number;
   barrelsDestroyed: number;
   bossRemainingPct: number;
-  /** 0: flip red gate, 1: blast gold barrel, 2: shatter voxel wall & boss, 3: done */
+  /** 0: flip and collect red gate, 1: blast gold barrel, 2: shatter voxel wall & boss, 3: done */
   onboardingStep: 0 | 1 | 2 | 3;
   onboardingCue: OnboardingCueReason;
   onboardingAchieved: {

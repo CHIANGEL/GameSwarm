@@ -27,7 +27,6 @@ body, html, #app {
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: none;
-  background: #83ceff;
 }
 #app { position: relative; isolation: isolate; }
 canvas { display: block; width: 100%; height: 100%; cursor: grab; }
@@ -307,6 +306,7 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
   background: currentColor;
   clip-path: polygon(0 37%, 55% 37%, 55% 0, 100% 50%, 55% 100%, 55% 63%, 0 63%);
 }
+[data-cue="collect_flipped_gate"] .cue svg,
 [data-cue="boss_sweep_left"] .cue :is(svg, .sweep-arrow) { scale: -1 1; }
 #guide.active { opacity: 1; }
 #guide.finishing { transition: opacity 1.15s cubic-bezier(.75,0,1,.4); }
@@ -316,6 +316,7 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
 .cue svg { width: 34px; animation: pop .24s; }
 .cue b { color: #d82945; }
 .cue strong { color: #1261d1; }
+[data-cue="collect_flipped_gate"] .cue strong { white-space: nowrap; }
 .cue em { color: #a15300; font-style: normal; }
 .retry .hint {
   background: linear-gradient(#fff5cc, #ffcf65);
@@ -335,19 +336,21 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
   font-weight: 950;
 }
 .hint button:active { background: #adcdf5; }
-/* The cutout tracks projected bounds. Only the two rings breathe, so the
-   surrounding mask never changes opacity or scales with the pulse. */
-#guide { --dim: .38; --glow: #39faff; --rim: #206fe3; }
-#guide.tip { --dim: .22; }
+/* Start each target with a crisp cutout. Fade only the four mask tiles,
+   leaving the pulse, gesture and instruction at full brightness. */
+#guide { --dim: .28; --glow: #39faff; --rim: #206fe3; }
+#guide.engaged { --dim: 0; }
 #guide[data-tone=red] { --glow: #ff8061; --rim: #ed3152; }
 #guide[data-tone=gold] { --glow: #ffe444; --rim: #ff890b; }
 .focus, .gesture { pointer-events: none; position: absolute; }
 .focus { top: 0; left: 0; will-change: transform; }
 .spotlight i {
   position: absolute;
-  background: rgba(7, 20, 52, var(--dim));
+  background: #071434;
+  opacity: var(--dim);
   will-change: transform;
 }
+#guide.engaged .spotlight i { transition: opacity .2s ease-out; }
 .spotlight i:nth-child(-n+2) { left: -100vw; width: 200vw; height: 100vh; }
 .spotlight i:first-child { bottom: 100%; }
 .spotlight i:nth-child(2) { top: 100%; }
@@ -427,6 +430,11 @@ button:focus-visible, .cards:focus-visible { outline: 3px solid white; outline-o
   animation: swipe 1.14s ease-in-out infinite;
 }
 [data-direction=sweep] .hand { animation: sweep .9s ease-in-out infinite alternate; }
+[data-cue="collect_flipped_gate"] .hand { animation: hold-left .48s ease-in-out infinite alternate; }
+@keyframes hold-left {
+  from { transform: translateX(calc(.14 * var(--travel))) rotate(var(--tilt)) scale(.91); }
+  to { transform: translateX(calc(.09 * var(--travel))) rotate(var(--tilt)) scale(1.05); }
+}
 @keyframes swipe {
   0%, 100% { transform: translateX(calc(.94 * var(--travel))) rotate(var(--tilt)) scale(.86); opacity: .65; }
   12% { transform: translateX(calc(.94 * var(--travel))) rotate(var(--tilt)); opacity: 1; }
@@ -623,13 +631,84 @@ h2 {
   background: #ed9200;
   clip-path: polygon(54% 0, 88% 0, 63% 39%, 100% 39%, 24% 100%, 38% 59%, 0 59%);
 }
-.stars { display: flex; gap: 5px; justify-content: center; }
-.stars svg { width: clamp(42px, 8vh, 62px); animation: pop .35s ease-out both; filter: drop-shadow(0 3px #e6a02d); }
+.score { color: #195ec4; font-size: 20px; font-weight: 950; }
+
+/* Keep the shatter fully visible until the card mounts. Fade without moving tap targets. */
+#screen:has(.victory) {
+  background: #09235f42;
+  overflow-y: auto;
+  touch-action: pan-y;
+  align-items: safe center;
+  animation: reveal .16s ease-out;
+}
+@keyframes reveal { from { opacity: 0; } }
+.panel.victory {
+  width: min(418px, 100%);
+  padding: clamp(10px, 2vh, 18px) clamp(10px, 3.6vw, 20px) clamp(18px, 3vh, 24px);
+  gap: clamp(11px, 2vh, 16px);
+}
+.victory header { display: grid; gap: 7px; }
+.victory :is(small, h2, .badges, dd) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .44em;
+}
+.victory small { font-size: clamp(12px, 3.5vw, 15px); letter-spacing: .035em; }
+.victory small svg { width: 1.7em; }
+.victory h2 { font-size: clamp(28px, 8.5vw, 38px); color: var(--ink); }
+.stars { display: flex; gap: 3px; }
+.stars svg { width: 1.1em; animation: pop .35s ease-out both; filter: drop-shadow(0 3px #e6a02d); }
 .stars svg:nth-child(2) { animation-delay: .1s; }
 .stars svg:nth-child(3) { animation-delay: .2s; }
-dl { display: grid; gap: 6px; font-size: 16px; }
-dl div { display: flex; justify-content: space-between; }
-dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
+.badges b {
+  padding: .33em .84em;
+  border-radius: 99px;
+  font-size: clamp(12px, 3.6vw, 15px);
+  color: white;
+  background: linear-gradient(#9547e9, #5625bd);
+}
+.badges .record { color: #683000; background: linear-gradient(#ffed70, #ffb826); }
+.victory dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #3969a2;
+  color: white;
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+.victory dl div { background: #153b76; padding: .55em 0; }
+.victory dt { color: #cdeaff; }
+.victory dd { font-size: 1.5em; font-weight: 1000; margin-top: .08em; gap: .15em; }
+.victory dl div:nth-child(-n+2) dd { font-size: 2.2em; }
+.victory .combo { background: linear-gradient(115deg, #123b84, #1153b9); }
+.victory .combo dt { color: white; }
+.victory .combo dd { color: #ffea61; }
+.combo svg { width: .93em; }
+.victory .primary { font-size: clamp(21px, 6vw, 26px); }
+.victory p { font-size: clamp(9px, 2.88vw, 12.5px); letter-spacing: -.025em; }
+.victory .mini-stars { display: inline-flex; gap: 0; vertical-align: -.1em; }
+.victory .mini-stars i { width: 1em; font-size: inherit; color: transparent; }
+.challenge, .victory footer { display: grid; gap: 8px; }
+.challenge {
+  grid-template-columns: 1fr max(116px, 44%);
+  align-items: center;
+  border-radius: 18px;
+  background: #cdeaff;
+  color: #124eac;
+  padding: 5px 6px 9px;
+  font-size: clamp(12px, 3.3vw, 14px);
+}
+.victory footer { grid-template-columns: 1fr 1fr 1.15fr; }
+.victory .toy:not(.primary) {
+  min-height: 43px;
+  border-radius: 13px;
+  gap: .3em;
+  font-size: clamp(11px, 3.1vw, 13px);
+}
+.victory footer .milk svg { color: #175ac5; }
 .selector {
   width: min(580px, 100%);
   padding: clamp(12px, 3vw, 26px);
@@ -850,6 +929,10 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
 @media (max-height: 640px) {
   .title { gap: 2.6vh; }
   .launch, .panel { gap: 11px; }
+  .victory header { gap: 4px; }
+  .victory h2 { font-size: 27px; }
+  .victory dl div { padding: 4px 0; }
+  .victory .primary { height: 49px; }
   .launch .toy, .launch .toy:not(.primary) { min-height: 38px; height: 40px; }
   .launch .primary { height: 50px; }
   .launch .pair .toy { font-size: 12px; }
@@ -875,10 +958,10 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
   .rail strong { font-size: 12px; top: 6px; }
   .brand { width: min(100%, 67vh); }
   .launch { width: 94%; }
-  .panel:not(.selector) { grid-template-columns: 1fr 1fr; width: min(87%, 510px); padding: 10px 16px 18px; }
-  .panel :is(.pair, p, dl, .stars, .score) { grid-column: span 2; }
+  .panel:not(.selector, .victory) { grid-template-columns: 1fr 1fr; width: min(87%, 510px); padding: 10px 16px 18px; }
+  .panel:not(.victory) :is(.pair, p, .score) { grid-column: span 2; }
   .panel small { align-self: center; }
-  .panel .toy { min-height: 36px; height: 38px; font-size: 14px; }
+  .panel:where(:not(.victory)) .toy { min-height: 36px; height: 38px; font-size: 14px; }
   .selector { gap: 7px; width: min(75%, 500px); padding: 6px 14px 14px; }
   .selector h2 { font-size: 22px; }
   .selector header .star-count { font-size: 13px; }
@@ -892,6 +975,25 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
   .cards { grid-template-columns: repeat(4, 1fr); }
   .cards h3 { font-size: 13px; }
   .cards p { font-size: 12px; }
+}
+@media (max-height: 510px) and (min-width: 568px) {
+  .panel.victory {
+    width: min(760px, 100%);
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr 1fr;
+    align-items: center;
+    padding-inline: 10px;
+    gap: 8px 14px;
+  }
+  .victory header, .victory dl { grid-column: 1; }
+  .victory dl { grid-row: 2 / 4; font-size: 12px; }
+  .victory small, .victory .badges b { font-size: 12px; }
+  .victory .primary { grid-row: 1; font-size: clamp(17px, 2.6vw, 22px); }
+  .victory p { grid-column: span 2; }
+  .victory :is(.primary, .challenge, footer) { grid-column: 2; }
+  .victory .challenge { grid-row: 2; }
+  .victory footer { grid-row: 3; }
+  .victory .toy:not(.primary) { font-size: clamp(10px, 1.5vw, 12px); }
 }
 @media (max-aspect-ratio: 11/10) and (min-aspect-ratio: 13/25) {
   .title { bottom: var(--bottom); }
@@ -908,6 +1010,20 @@ dl div:last-child, .score { color: #195ec4; font-size: 20px; font-weight: 950; }
   .launch .blue { font-size: 13px; }
   .launch .pair { grid-column: span 2; }
   .brand { width: 31vh; }
+}
+/* Leave the far end of the bridge in view above the first split gate. */
+@media (min-width: 841px) and (min-height: 511px) {
+  #guide.tutorial .hint {
+    left: var(--left);
+    top: calc(var(--top) + 2 * var(--unit) + 26px);
+    transform: none;
+    max-width: 36vw;
+  }
+  #hud:has(+ #guide.tutorial) .toast { left: 73%; top: calc(var(--top) + var(--unit) + 20px); }
+}
+@media (max-width: 840px) and (min-height: 670px) {
+  #guide.tutorial .hint { top: calc(var(--top) + 95px); }
+  #hud:has(+ #guide.tutorial) .toast { top: auto; bottom: 24%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

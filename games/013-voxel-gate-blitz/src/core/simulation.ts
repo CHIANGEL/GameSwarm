@@ -19,7 +19,8 @@ function createRow(def: LevelGateDef, index: number | 'rescue'): GateRow {
   const splitX = def.splitX ?? 0;
   const panels = def.panels.map((p): GatePanel => ({
     id: id + '-' + p.side, side: p.side, op: p.op, value: p.value,
-    minValue: p.value, maxValue: p.op === 'mul' ? 3 : def.kind === 'single' ? 8 : p.value < 0 ? 16 : 12,
+    minValue: p.value,
+    maxValue: p.maxValue ?? (p.op === 'mul' ? 3 : def.kind === 'single' ? 8 : p.value < 0 ? 16 : 12),
     shotsPerIncrement: p.op === 'mul' ? 12 : p.shotsPerIncrement ?? 2,
     shotProgress: 0, isPositive: p.op !== 'div' && p.value >= 0,
     hitFlashTimer: 0, flipAnimTimer: 0,
@@ -130,7 +131,8 @@ export class GameSimulation {
       chapter: def.chapter, chapterName: def.chapterName, levelTag: def.tag,
       mode: wave ? 'endless' : 'campaign', endlessWave: wave,
       status: autoStart ? 'playing' : 'title', phase: 'corridor', lossReason: 'none',
-      score: 0, bestScore: previous?.bestScore ?? 0, moves: 0, combo: 0, stars: 0, elapsedSec: 0,
+      missedBarrelHpLeft: null, missedBarrelSide: null, lastPowerLossSource: null,
+      score: 0, bestScore: previous?.bestScore ?? 0, moves: 0, combo: 0, maxCombo: 0, stars: 0, elapsedSec: 0,
       playerX: 0, targetX: 0, playerZ: 0, trackLength: def.trackLength, progress: 0,
       power: def.startPower, drones: computeDroneCount(def.startPower, 0),
       weaponTier: weapon.tier, weaponId: weapon.id, weaponLabel: weapon.label,
@@ -229,19 +231,27 @@ export class GameSimulation {
     achieved.gateFlipped = s.gatesFlipped > 0;
     achieved.barrelBroken = s.barrelsDestroyed > 0;
     switch (s.onboardingStep) {
-      case 0:
-        if (achieved.gateFlipped || this.gateRetry?.consumed) {
-          s.onboardingStep = 1;
-          s.onboardingCue = 'default';
-        } else if (s.gateRows[0].consumed && !this.gateRetry) {
+      case 0: {
+        const row = this.gateRetry ?? s.gateRows[0];
+        const target = row.panels[0];
+        if (!row.consumed) {
+          // The first gate can flip before the player's first swipe. Keep
+          // pointing at the current reward all the way to the crossing.
+          if (target.isPositive) s.onboardingCue = 'collect_flipped_gate';
+        } else if (!this.gateRetry && (!achieved.gateFlipped || row.consumedPanelId !== target.id)) {
           this.gateRetry = createRow(RESCUE_GATE, 'rescue');
           s.gateRows.push(this.gateRetry);
           this.planes = collisionPlanes(s);
           s.onboardingCue = 'missed_gate_retry';
+        } else {
+          // Skipping the rescue can leave a clear shot at gold before crossing.
+          s.onboardingStep = achieved.barrelBroken ? 2 : 1;
+          s.onboardingCue = achieved.barrelBroken ? 'boss_sweep' : 'default';
         }
         break;
+      }
       case 1:
-        if (achieved.barrelBroken || (this.barrelRetry && s.playerZ >= this.barrelRetry.z)) {
+        if (achieved.barrelBroken || this.barrelRetry?.passed) {
           s.onboardingStep = 2;
           s.onboardingCue = achieved.barrelBroken ? 'boss_sweep' : 'missed_barrel_retry';
         } else if (s.barrels[0].passed && !this.barrelRetry) {
@@ -360,7 +370,10 @@ export class GameSimulation {
           bolt.pierceLeft = 0;
         } else if ('barrel' in plane) {
           const b = plane.barrel;
-          if (b.destroyed || b.passed || Math.abs(b.x - x) > b.radius + width) continue;
+          // In First Fizz the outer wingman needs a direct hit. Extra aim
+          // padding would auto-collect the barrel even on the far right rail.
+          const padding = bolt.fromDrone && s.mode === 'campaign' && s.level === 1 ? 0 : width;
+          if (b.destroyed || b.passed || Math.abs(b.x - x) > b.radius + padding) continue;
           this.hitBarrel(b, bolt.damage, events);
           bolt.pierceLeft = 0;
         } else {
@@ -397,6 +410,12 @@ export class GameSimulation {
     s.projectiles.length = count;
   }
 
+  private addCombo(): void {
+    const s = this.state;
+    s.combo++;
+    s.maxCombo = Math.max(s.maxCombo, s.combo);
+  }
+
   private hitGate(row: GateRow, p: GatePanel, damage: number, x: number, events: GameEvent[]): void {
     if (row.dynamicSplit) {
       setDivider(row, row.splitX + (p.side === 'left' ? 1 : -1) * damage * row.splitPushPerDmg);
@@ -417,11 +436,11 @@ export class GameSimulation {
         p.isPositive = true;
         p.flipAnimTimer = 0.55;
         this.state.gatesFlipped++;
-        this.state.combo++;
+        this.addCombo();
         this.state.score += 100;
         events.push({ type: 'gate_flipped', gateId: p.id, x, z: row.z, newValue: p.value });
       }
-      this.state.combo++;
+      this.addCombo();
       events.push({
         type: 'gate_tick', gateId: p.id, x, z: row.z, newValue: p.value,
         isPositive: p.isPositive, delta: p.value - before,
@@ -438,7 +457,7 @@ export class GameSimulation {
     if (b.hp > 0) return;
     b.destroyed = true;
     s.barrelsDestroyed++;
-    s.combo++;
+    this.addCombo();
     s.score += 150;
     const prev = s.weaponTier;
     switch (b.reward) {
@@ -481,7 +500,7 @@ export class GameSimulation {
         if (v.localX >= 1.2 && s.playerX >= 0.8) this.bossOuterRightHit = true;
       }
       s.score += w.kind === 'boss' ? 15 : 5;
-      s.combo++;
+      this.addCombo();
     } else {
       if (!v.hitFlash) this.flashing.push(v);
       v.hitFlash = 0.08;
@@ -492,9 +511,12 @@ export class GameSimulation {
     });
   }
 
-  private changePower(power: number, events: GameEvent[]): void {
+  private changePower(power: number, source: NonNullable<CoreState['lastPowerLossSource']>, events: GameEvent[]): void {
     const s = this.state;
-    if (power < s.power) s.combo = 0;
+    if (power < s.power) {
+      s.combo = 0;
+      s.lastPowerLossSource = source;
+    }
     s.power = Math.max(0, power);
     s.drones = computeDroneCount(s.power, this.bonusDrones);
     if (!s.power) this.lose('power_depleted', events);
@@ -514,17 +536,27 @@ export class GameSimulation {
         type: 'gate_passed', gateId: p.id, x: s.playerX, z: row.z,
         isPositive: p.isPositive, op: p.op, value: p.value, powerAfter: Math.max(0, power),
       });
-      this.changePower(power, events);
+      this.changePower(power, 'gate', events);
       if (!s.power) return;
     }
     for (const b of s.barrels) {
       if (b.passed || b.z - s.playerZ >= 0.75) continue;
-      if (!b.destroyed && Math.abs(b.z - s.playerZ) < 0.75 && Math.abs(b.x - s.playerX) < b.radius + 0.45) {
-        b.passed = b.destroyed = true;
+      const collided = Math.abs(b.z - s.playerZ) < 0.75 && Math.abs(b.x - s.playerX) < b.radius + 0.45;
+      if (s.playerZ < b.z && (b.destroyed || !collided)) continue;
+      b.passed = true;
+      if (b.destroyed) continue;
+      // A collision consumes the can without awarding it. Remember HP before impact.
+      const hitsLeft = Math.ceil(b.hp);
+      if (s.missedBarrelHpLeft === null || hitsLeft < s.missedBarrelHpLeft) {
+        s.missedBarrelHpLeft = hitsLeft;
+        s.missedBarrelSide = b.x >= 0 ? 'right' : 'left';
+      }
+      if (collided) {
+        b.destroyed = true;
         b.hp = 0;
-        this.changePower(s.power - 3, events);
+        this.changePower(s.power - 3, 'barrel', events);
         if (!s.power) return;
-      } else if (s.playerZ >= b.z) b.passed = true;
+      }
     }
     for (const w of s.walls) {
       if (w.passed || s.playerZ < w.z - 0.45) continue;
@@ -538,7 +570,7 @@ export class GameSimulation {
       if (!blocked) continue;
       const cost = Math.min(s.power, Math.max(2, Math.ceil(blocked * 0.6)));
       events.push({ type: 'wall_impact', structureId: w.id, x: s.playerX, z: w.z, powerLost: cost });
-      this.changePower(s.power - cost, events);
+      this.changePower(s.power - cost, 'wall', events);
       if (!s.power) return;
     }
   }
@@ -564,6 +596,7 @@ export class GameSimulation {
       const wave = s.endlessWave + 1;
       this.setup(generateEndlessWave(wave, endlessSeed), true, wave);
       this.state.score = s.score;
+      this.state.maxCombo = s.maxCombo;
       this.state.bestScore = Math.max(s.bestScore, s.score);
       this.state.elapsedSec = s.elapsedSec;
       this.state.playerX = this.state.targetX = this.inputX = s.playerX;

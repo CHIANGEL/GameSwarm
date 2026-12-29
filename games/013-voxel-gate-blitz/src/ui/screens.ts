@@ -113,7 +113,17 @@ export function drawLevelSelect(root: HTMLElement, progress: Readonly<Progress>,
 }
 
 function defeatHint(s: Readonly<CoreState>): string {
+  const hits = s.missedBarrelHpLeft;
+  if (hits !== null && hits <= 5 && s.weaponTier === 1) {
+    return `Gold barrel was only ${hits} hit${hits === 1 ? '' : 's'} short — aim ${s.missedBarrelSide ?? 'there'} sooner!`;
+  }
   if (s.lossReason === 'power_depleted') {
+    if (s.lastPowerLossSource === 'gate') {
+      return 'Power hit <span class="bolt">⚡</span>0 on a RED gate! Flip red gates blue or take blue first!';
+    }
+    if (s.lastPowerLossSource === 'wall') {
+      return 'Armored wall drained your power to <span class="bolt">⚡</span>0! Upgrade weapon &amp; target weak lanes!';
+    }
     return 'Squad power hit <span class="bolt">⚡</span>0! Flip red gates blue &amp; clear armored walls!';
   }
   // The core awards three stars for finishing with at least 18 power.
@@ -133,6 +143,43 @@ function defeatHint(s: Readonly<CoreState>): string {
   return `So close — ${pct}% left! Sweep left &amp; right across Soda-Bot<span class="apostrophe">'</span>s outer arms!`;
 }
 
+// Draw the combo flame even on WebViews without emoji fonts.
+const flame = `<svg aria-hidden="true" viewBox="0 0 24 28"><title>🔥</title>
+  <path fill="#ff6430" stroke="#ffd333" stroke-linejoin="round" stroke-width="1.6"
+    d="M11 1Q18 5 17 13L20 9Q27 26 12 27Q-4 25 5 9L8 14Q12 9 11 1Z"/>
+  <path fill="#ffeb61" d="M13 12Q13 15 8 20Q5 26 12 27Q22 26 13 12Z"/>
+</svg>`;
+
+function victory(s: Readonly<CoreState>, previousBest: number): string {
+  const rank = s.stars === 3 ? (s.maxCombo >= 200 ? 'S+ BLITZ' : 'S-RANK')
+    : s.stars === 2 ? 'A-RANK' : 'B-RANK';
+  const delta = s.score - previousBest;
+  const next = s.level < s.maxLevels
+    ? button('next', 'NEXT LEVEL', 'gold primary', 'next')
+    : button('endless', 'ENDLESS BLITZ', 'gold primary', 'endless');
+  return `<header>
+      <small>${icon('bot')}VOXEL GATE BLITZ · LEVEL ${s.level}</small>
+      <h2>VICTORY!<span class="stars" aria-label="${s.stars} stars">${icon('star').repeat(s.stars)}</span></h2>
+      <div class="badges">
+        <b>${rank}</b>
+        ${delta > 0 ? `<b class="record">NEW BEST! +${delta}</b>` : ''}
+      </div>
+    </header>
+    <dl>
+      <div class="combo"><dt>MAX COMBO</dt><dd>${flame}${s.maxCombo}</dd></div>
+      <div><dt>Score</dt><dd>${s.score}</dd></div>
+      <div><dt>Voxels Shattered</dt><dd>${s.voxelsShattered}</dd></div>
+      <div><dt>Gates Flipped</dt><dd>${s.gatesFlipped}</dd></div>
+    </dl>
+    ${next}
+    ${s.stars < 3 ? `<p>Collect flipped BLUE gates &amp; clear faster for <span class="mini-stars">${'<i class="earned">★</i>'.repeat(3)}</span>!</p>` : ''}
+    <div class="challenge">
+      <strong>BEAT MY ${s.maxCombo} COMBO!</strong>
+      ${button('share-challenge', 'COPY CHALLENGE', 'blue')}
+    </div>
+    <footer>${button('replay', 'REPLAY', 'blue', 'restart')}${levels}${home}</footer>`;
+}
+
 function panel(s: Readonly<CoreState>): string {
   const stage = s.mode === 'endless' ? `WAVE ${s.endlessWave}` : `LEVEL ${s.level}`;
   const tag = `<small>${stage}</small>`;
@@ -140,20 +187,6 @@ function panel(s: Readonly<CoreState>): string {
     ${button('resume', 'RESUME', 'gold primary', 'play')}
     ${button('reset', 'RESTART', 'blue', 'restart')}
     <div class="pair">${levels}${help}</div>${home}`;
-  if (s.status === 'won') {
-    const stars = icon('star').repeat(s.stars);
-    const next = s.level < s.maxLevels
-      ? button('next', 'NEXT LEVEL', 'gold primary', 'next')
-      : button('endless', 'ENDLESS BLITZ', 'gold primary', 'endless');
-    return `${tag}<h2>VICTORY!</h2>
-      <div class="stars" aria-label="${s.stars} stars">${stars}</div>
-      <dl>
-        <div><dt>Voxels Shattered</dt><dd>${s.voxelsShattered}</dd></div>
-        <div><dt>Gates Flipped</dt><dd>${s.gatesFlipped}</dd></div>
-        <div><dt>Score</dt><dd>${s.score}</dd></div>
-      </dl>
-      ${next}<div class="pair">${button('replay', 'REPLAY', 'blue', 'restart')}${levels}</div>${home}`;
-  }
   return `${tag}<h2>GO AGAIN!</h2>
     <p>${defeatHint(s)}</p>
     <strong class="score">SCORE · ${s.score}</strong>
@@ -161,7 +194,7 @@ function panel(s: Readonly<CoreState>): string {
     <div class="pair">${levels}${help}</div>${home}`;
 }
 
-export function drawScreen(root: HTMLElement, s: Readonly<CoreState>): void {
+export function drawScreen(root: HTMLElement, s: Readonly<CoreState>, previousBest: number): void {
   if (s.status === 'title') {
     root.innerHTML = `<section class="title">
       <div class="brand">${logo}<p>Flip gates. Blast Soda-Bot!</p></div>
@@ -173,6 +206,8 @@ export function drawScreen(root: HTMLElement, s: Readonly<CoreState>): void {
     </section>`;
   } else if (s.status === 'playing') {
     root.replaceChildren();
+  } else if (s.status === 'won') {
+    root.innerHTML = `<section class="panel victory">${victory(s, previousBest)}</section>`;
   } else {
     root.innerHTML = `<section class="panel">${panel(s)}</section>`;
   }
