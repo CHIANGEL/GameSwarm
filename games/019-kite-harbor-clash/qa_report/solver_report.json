@@ -1,0 +1,1234 @@
+{
+  "solved": 20,
+  "total": 20,
+  "hz": 60,
+  "seed": 1901229,
+  "runsPerStage": 500,
+  "runs": 10000,
+  "deadlocks": 0,
+  "exactPolicy": "Search 0..96 ticks in steps of 12 after each shift. Replay accepted [tick, zero-based lane] pairs in the production engine. Existence witnesses, no shortest-path claim.",
+  "monteCarlo": "No gusts. First drag at t=0. Each run draws a base reaction uniformly from 25 to 230 ticks. Follow gold after each wind shift with 0.75–1.25x jitter and an independent 8% chance of missing another 2s. Synthetic, not human pass rates.",
+  "strategies": "Additional deterministic trials from stage 2 with 45 ticks of reaction time. Hold all gusts, spend on the current wind lane, or sweep the lane with the largest proximity-weighted red formation. Not part of MC.",
+  "deadlockCheck": "No terminal state in 150s or a missing live wind target. A destroyed harbor is a loss, not a deadlock.",
+  "bands": [
+    {
+      "from": 1,
+      "to": 4,
+      "winPct": 100
+    },
+    {
+      "from": 5,
+      "to": 12,
+      "winPct": 76.9
+    },
+    {
+      "from": 13,
+      "to": 20,
+      "winPct": 46.15
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "exact": {
+        "status": "won",
+        "ticks": 737,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 65,
+        "score": 1157,
+        "gusts": 0,
+        "peak": 114,
+        "actions": [
+          [
+            0,
+            1
+          ],
+          [
+            256,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "medianSec": 15.05,
+        "peak": 114
+      },
+      "strategies": {}
+    },
+    {
+      "level": 2,
+      "exact": {
+        "status": "won",
+        "ticks": 822,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 62,
+        "score": 1282,
+        "gusts": 0,
+        "peak": 114,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            302,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "medianSec": 15.93,
+        "peak": 114
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 867,
+          "hull": 62,
+          "gusts": 0,
+          "score": 1292
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 766,
+          "hull": 62,
+          "gusts": 4,
+          "score": 1272
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 750,
+          "hull": 62,
+          "gusts": 4,
+          "score": 1272
+        }
+      }
+    },
+    {
+      "level": 3,
+      "exact": {
+        "status": "won",
+        "ticks": 884,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 60,
+        "score": 1378,
+        "gusts": 0,
+        "peak": 114,
+        "actions": [
+          [
+            0,
+            1
+          ],
+          [
+            325,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "medianSec": 17.5,
+        "peak": 114
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 929,
+          "hull": 60,
+          "gusts": 0,
+          "score": 1388
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 828,
+          "hull": 60,
+          "gusts": 4,
+          "score": 1378
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 773,
+          "hull": 60,
+          "gusts": 4,
+          "score": 1368
+        }
+      }
+    },
+    {
+      "level": 4,
+      "exact": {
+        "status": "won",
+        "ticks": 1079,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 58,
+        "score": 1661,
+        "gusts": 0,
+        "peak": 114,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            442,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "medianSec": 22.22,
+        "peak": 114
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1163,
+          "hull": 58,
+          "gusts": 0,
+          "score": 1673
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 930,
+          "hull": 58,
+          "gusts": 5,
+          "score": 1631
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 960,
+          "hull": 58,
+          "gusts": 5,
+          "score": 1637
+        }
+      }
+    },
+    {
+      "level": 5,
+      "exact": {
+        "status": "won",
+        "ticks": 997,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 58,
+        "score": 1704,
+        "gusts": 0,
+        "peak": 114,
+        "actions": [
+          [
+            0,
+            1
+          ],
+          [
+            360,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "medianSec": 20.83,
+        "peak": 114
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1081,
+          "hull": 58,
+          "gusts": 0,
+          "score": 1728
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 964,
+          "hull": 58,
+          "gusts": 5,
+          "score": 1698
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 886,
+          "hull": 58,
+          "gusts": 5,
+          "score": 1680
+        }
+      }
+    },
+    {
+      "level": 6,
+      "exact": {
+        "status": "won",
+        "ticks": 1402,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 52,
+        "score": 2121,
+        "gusts": 0,
+        "peak": 131,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            360,
+            1
+          ],
+          [
+            720,
+            0
+          ],
+          [
+            999,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 359,
+        "losses": 141,
+        "deadlocks": 0,
+        "winPct": 71.8,
+        "medianSec": 33.67,
+        "peak": 142
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1632,
+          "hull": 48,
+          "gusts": 0,
+          "score": 2177
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1003,
+          "hull": 48,
+          "gusts": 5,
+          "score": 1935
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1230,
+          "hull": 55,
+          "gusts": 6,
+          "score": 2077
+        }
+      }
+    },
+    {
+      "level": 7,
+      "exact": {
+        "status": "won",
+        "ticks": 1503,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 52,
+        "score": 2296,
+        "gusts": 0,
+        "peak": 131,
+        "actions": [
+          [
+            0,
+            1
+          ],
+          [
+            360,
+            0
+          ],
+          [
+            720,
+            1
+          ],
+          [
+            1022,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 270,
+        "losses": 230,
+        "deadlocks": 0,
+        "winPct": 54,
+        "medianSec": 37.55,
+        "peak": 134
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1762,
+          "hull": 48,
+          "gusts": 0,
+          "score": 2366
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1081,
+          "hull": 48,
+          "gusts": 5,
+          "score": 2088
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1299,
+          "hull": 55,
+          "gusts": 6,
+          "score": 2238
+        }
+      }
+    },
+    {
+      "level": 8,
+      "exact": {
+        "status": "won",
+        "ticks": 1036,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 53,
+        "score": 2218,
+        "gusts": 0,
+        "peak": 161,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            360,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "medianSec": 20.97,
+        "peak": 161
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1081,
+          "hull": 49,
+          "gusts": 0,
+          "score": 2210
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 964,
+          "hull": 49,
+          "gusts": 5,
+          "score": 2182
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 886,
+          "hull": 56,
+          "gusts": 5,
+          "score": 2182
+        }
+      }
+    },
+    {
+      "level": 9,
+      "exact": {
+        "status": "won",
+        "ticks": 1312,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 45,
+        "score": 2668,
+        "gusts": 0,
+        "peak": 161,
+        "actions": [
+          [
+            0,
+            1
+          ],
+          [
+            480,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 410,
+        "losses": 90,
+        "deadlocks": 0,
+        "winPct": 82,
+        "medianSec": 25.17,
+        "peak": 161
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1357,
+          "hull": 41,
+          "gusts": 0,
+          "score": 2676
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1202,
+          "hull": 45,
+          "gusts": 6,
+          "score": 2628
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1084,
+          "hull": 56,
+          "gusts": 6,
+          "score": 2626
+        }
+      }
+    },
+    {
+      "level": 10,
+      "exact": {
+        "status": "won",
+        "ticks": 1252,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 46,
+        "score": 2776,
+        "gusts": 0,
+        "peak": 161,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            420,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 361,
+        "losses": 139,
+        "deadlocks": 0,
+        "winPct": 72.2,
+        "medianSec": 25.85,
+        "peak": 161
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1297,
+          "hull": 42,
+          "gusts": 0,
+          "score": 2784
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1180,
+          "hull": 42,
+          "gusts": 5,
+          "score": 2728
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1024,
+          "hull": 53,
+          "gusts": 5,
+          "score": 2710
+        }
+      }
+    },
+    {
+      "level": 11,
+      "exact": {
+        "status": "won",
+        "ticks": 1291,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 46,
+        "score": 2910,
+        "gusts": 0,
+        "peak": 161,
+        "actions": [
+          [
+            0,
+            1
+          ],
+          [
+            420,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 310,
+        "losses": 190,
+        "deadlocks": 0,
+        "winPct": 62,
+        "medianSec": 26.83,
+        "peak": 161
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1336,
+          "hull": 42,
+          "gusts": 0,
+          "score": 2918
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1219,
+          "hull": 42,
+          "gusts": 6,
+          "score": 2886
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1024,
+          "hull": 53,
+          "gusts": 5,
+          "score": 2844
+        }
+      }
+    },
+    {
+      "level": 12,
+      "exact": {
+        "status": "won",
+        "ticks": 1390,
+        "hp": [
+          0,
+          0
+        ],
+        "hull": 44,
+        "score": 3093,
+        "gusts": 0,
+        "peak": 161,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            480,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 366,
+        "losses": 134,
+        "deadlocks": 0,
+        "winPct": 73.2,
+        "medianSec": 27.07,
+        "peak": 161
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1435,
+          "hull": 40,
+          "gusts": 0,
+          "score": 3085
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1435,
+          "hull": 40,
+          "gusts": 7,
+          "score": 3085
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1162,
+          "hull": 55,
+          "gusts": 6,
+          "score": 3035
+        }
+      }
+    },
+    {
+      "level": 13,
+      "exact": {
+        "status": "won",
+        "ticks": 1102,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 58,
+        "score": 2266,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            2
+          ],
+          [
+            279,
+            1
+          ],
+          [
+            699,
+            0
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 340,
+        "losses": 160,
+        "deadlocks": 0,
+        "winPct": 68,
+        "medianSec": 28.17,
+        "peak": 185
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1420,
+          "hull": 51,
+          "gusts": 0,
+          "score": 2392
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1386,
+          "hull": 51,
+          "gusts": 6,
+          "score": 2370
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1046,
+          "hull": 72,
+          "gusts": 5,
+          "score": 2272
+        }
+      }
+    },
+    {
+      "level": 14,
+      "exact": {
+        "status": "won",
+        "ticks": 1125,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 50,
+        "score": 2382,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            302,
+            1
+          ],
+          [
+            722,
+            2
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 333,
+        "losses": 167,
+        "deadlocks": 0,
+        "winPct": 66.6,
+        "medianSec": 28.28,
+        "peak": 181
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1455,
+          "hull": 42,
+          "gusts": 0,
+          "score": 2512
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1411,
+          "hull": 50,
+          "gusts": 6,
+          "score": 2514
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1046,
+          "hull": 71,
+          "gusts": 5,
+          "score": 2402
+        }
+      }
+    },
+    {
+      "level": 15,
+      "exact": {
+        "status": "won",
+        "ticks": 1324,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 56,
+        "score": 2658,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            2
+          ],
+          [
+            279,
+            1
+          ],
+          [
+            639,
+            0
+          ],
+          [
+            999,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 265,
+        "losses": 235,
+        "deadlocks": 0,
+        "winPct": 53,
+        "medianSec": 35.97,
+        "peak": 192
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1961,
+          "hull": 53,
+          "gusts": 0,
+          "score": 2930
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1346,
+          "hull": 53,
+          "gusts": 5,
+          "score": 2660
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1218,
+          "hull": 70,
+          "gusts": 6,
+          "score": 2628
+        }
+      }
+    },
+    {
+      "level": 16,
+      "exact": {
+        "status": "won",
+        "ticks": 1386,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 51,
+        "score": 2764,
+        "gusts": 0,
+        "peak": 182,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            302,
+            1
+          ],
+          [
+            662,
+            2
+          ],
+          [
+            1022,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 213,
+        "losses": 287,
+        "deadlocks": 0,
+        "winPct": 42.6,
+        "medianSec": 32.38,
+        "peak": 182
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 2030,
+          "hull": 43,
+          "gusts": 0,
+          "score": 3048
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1408,
+          "hull": 47,
+          "gusts": 5,
+          "score": 2762
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1241,
+          "hull": 68,
+          "gusts": 6,
+          "score": 2740
+        }
+      }
+    },
+    {
+      "level": 17,
+      "exact": {
+        "status": "won",
+        "ticks": 1409,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 51,
+        "score": 2887,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            2
+          ],
+          [
+            325,
+            1
+          ],
+          [
+            685,
+            0
+          ],
+          [
+            1045,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 227,
+        "losses": 273,
+        "deadlocks": 0,
+        "winPct": 45.4,
+        "medianSec": 34.58,
+        "peak": 182
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 2076,
+          "hull": 43,
+          "gusts": 0,
+          "score": 3175
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1369,
+          "hull": 43,
+          "gusts": 6,
+          "score": 2847
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1300,
+          "hull": 68,
+          "gusts": 7,
+          "score": 2873
+        }
+      }
+    },
+    {
+      "level": 18,
+      "exact": {
+        "status": "won",
+        "ticks": 1894,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 49,
+        "score": 3309,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            325,
+            1
+          ],
+          [
+            685,
+            2
+          ],
+          [
+            1045,
+            1
+          ],
+          [
+            1405,
+            2
+          ],
+          [
+            1684,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 183,
+        "losses": 317,
+        "deadlocks": 0,
+        "winPct": 36.6,
+        "medianSec": 31.07,
+        "peak": 190
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 2135,
+          "hull": 41,
+          "gusts": 0,
+          "score": 3389
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1660,
+          "hull": 41,
+          "gusts": 7,
+          "score": 3173
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1323,
+          "hull": 66,
+          "gusts": 7,
+          "score": 3071
+        }
+      }
+    },
+    {
+      "level": 19,
+      "exact": {
+        "status": "won",
+        "ticks": 1689,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 52,
+        "score": 3305,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            2
+          ],
+          [
+            300,
+            1
+          ],
+          [
+            600,
+            0
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1200,
+            0
+          ],
+          [
+            1479,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 153,
+        "losses": 347,
+        "deadlocks": 0,
+        "winPct": 30.6,
+        "medianSec": 31.15,
+        "peak": 194
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1847,
+          "hull": 44,
+          "gusts": 0,
+          "score": 3361
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1478,
+          "hull": 44,
+          "gusts": 7,
+          "score": 3193
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1224,
+          "hull": 65,
+          "gusts": 6,
+          "score": 3099
+        }
+      }
+    },
+    {
+      "level": 20,
+      "exact": {
+        "status": "won",
+        "ticks": 1735,
+        "hp": [
+          0,
+          0,
+          0
+        ],
+        "hull": 52,
+        "score": 3638,
+        "gusts": 0,
+        "peak": 181,
+        "actions": [
+          [
+            0,
+            0
+          ],
+          [
+            300,
+            1
+          ],
+          [
+            600,
+            2
+          ],
+          [
+            900,
+            1
+          ],
+          [
+            1200,
+            2
+          ],
+          [
+            1479,
+            1
+          ]
+        ]
+      },
+      "mc": {
+        "wins": 132,
+        "losses": 368,
+        "deadlocks": 0,
+        "winPct": 26.4,
+        "medianSec": 27.22,
+        "peak": 191
+      },
+      "strategies": {
+        "hold": {
+          "status": "won",
+          "ticks": 1870,
+          "hull": 44,
+          "gusts": 0,
+          "score": 3686
+        },
+        "attack": {
+          "status": "won",
+          "ticks": 1778,
+          "hull": 44,
+          "gusts": 8,
+          "score": 3646
+        },
+        "defend": {
+          "status": "won",
+          "ticks": 1224,
+          "hull": 65,
+          "gusts": 7,
+          "score": 3400
+        }
+      }
+    }
+  ]
+}

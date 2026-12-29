@@ -1,16 +1,27 @@
 {
   "name": "gameswarm-019-kite-harbor-clash",
-  "version": "0.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/core.test.mjs",
+    "solve": "node scripts/solve_levels.mjs",
+    "test:dist": "node scripts/playtest.mjs",
+    "test:qa": "node --import ./scripts/shared-playwright.mjs ../../qa/run_playtest.mjs --dir dist --out test-results/preflight --steps 3",
+    "test:stress": "node scripts/render_stress.mjs",
+    "test:iframe": "node scripts/iframe.test.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "typescript": "^5.7.2",
     "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/nunito": "^6.0.1"
   }
 }
