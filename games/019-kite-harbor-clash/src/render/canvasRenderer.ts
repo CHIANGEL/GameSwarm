@@ -76,6 +76,12 @@ export class CanvasRenderer {
     this.reset(game)
   }
   reset(game: GameSimulation) {
+    const sameBoard =
+      this.bg &&
+      this.game.level === game.level &&
+      this.w === innerWidth &&
+      this.h === innerHeight &&
+      this.density === clamp(devicePixelRatio, 1, 2)
     this.game = game
     this.drag = this.retreat = undefined
     this.selected = false
@@ -84,7 +90,12 @@ export class CanvasRenderer {
     this.burstStart = 0
     this.swap = 1
     this.lastWind = game.wind
-    this.resize()
+    // A retry only needs to replace live state. Keep the static harbor,
+    // cached flight poses and all geometry at this viewport size.
+    if (sameBoard) {
+      this.hitFlash.fill(0)
+      this.gateFlash.fill(0)
+    } else this.resize()
   }
   resize() {
     const w = (this.w = innerWidth),
@@ -108,7 +119,7 @@ export class CanvasRenderer {
     )
     this.hitFlash = this.xs.map(() => 0)
     this.gateFlash = this.xs.map(() => 0)
-    this.bg = sprite(w, h, dpr, (c) => paintHarbor(c, w, h, this.xs, s))
+    this.bg = sprite(w, h, dpr, (c) => paintHarbor(c, w, h, this.xs, s, this.game.chapter))
     const r = Math.max(1, s * dpr * 1.28)
     this.sprites = [0, 1, 2].map((i) =>
       sprite(60, 98, i === 2 ? r * 1.7 : r, (c) => {
@@ -156,7 +167,7 @@ export class CanvasRenderer {
       const p = this.slot(i)
       list.push({
         id: 'slot-' + i,
-        label: g.wind === i ? 'Gold socket ×3' : 'Socket ' + (i + 1),
+        label: g.forecast === i ? 'NEXT socket' : g.route === i ? 'Gold socket ×3' : 'Socket ' + (i + 1),
         ...p,
         radius,
       })
@@ -175,7 +186,7 @@ export class CanvasRenderer {
     return list
   }
   towerAt(x: number, y: number) {
-    if (!this.game.gustReady || y < this.h * 0.34 - this.s * 210 || y > this.h * 0.34 + this.s * 14) return -1
+    if (!this.game.gustReady || y < this.h * 0.34 - this.s * 210 || y > this.h * 0.34 + this.s * 38) return -1
     return this.xs.findIndex((cx, i) => this.game.hp[i] > 0 && Math.abs(x - cx) < Math.max(32, 82 * this.s))
   }
   pick(x: number, y: number) {
@@ -290,7 +301,7 @@ export class CanvasRenderer {
   private drawForts() {
     const { game: g, c, h, s, now: t } = this
     this.xs.forEach((x, i) => {
-      const boss = i === 1 && g.level >= 13
+      const boss = i === 1 && g.badge === 'BOSS'
       const scale = s * (boss ? 0.9 : 1)
       const hit = this.hitFlash[i]
       if (!g.hp[i]) {
@@ -453,9 +464,15 @@ export class CanvasRenderer {
   private boardArt() {
     const { game: g, c, h, w, ps: s, now: t } = this
     const hover = this.drag ? this.pick(this.drag.x, this.drag.y) : -1
-    const showGuide = this.tutorial && g.crossed && !this.drag && !this.selected && this.back === 0
+    const showGuide =
+      this.tutorial &&
+      !(g.moving && g.gustReady && !g.started) &&
+      g.crossed &&
+      !this.drag &&
+      !this.selected &&
+      this.back === 0
     const blue = this.slot(g.lane),
-      gold = this.slot(g.wind)
+      gold = this.slot(g.route)
     const dest = this.drag
       ? point(this.drag.x, this.drag.y - 23 * s)
       : this.back && this.retreat
@@ -476,7 +493,7 @@ export class CanvasRenderer {
     }
     this.targets.forEach(({ x, y }, j) => {
       const lane = g.slots.indexOf(j)
-      const lit = lane === g.wind && g.crossed
+      const lit = lane === g.route && g.crossed
       const near = hover === lane && lane !== -1
       at(c, x, y, s * (near ? 1.18 : 1))
       if (lit) glow(c, 0, 0, 89, '#ffd324')
@@ -496,7 +513,7 @@ export class CanvasRenderer {
       c.drawImage(this.posts[kind], a.x - 62 * s, a.y - 78 * s, 124 * s, 108 * s)
       return point(a.x, a.y - 18 * s)
     }
-    const top = source(mix(this.lastWind, g.wind, ease(this.swap)), 3)
+    const top = source(g.route, 3)
     const redLinks: { a: XY; b: XY }[] = []
     let k = 0
     for (let j = 0; j < g.anchors.length; j++) {
@@ -504,7 +521,7 @@ export class CanvasRenderer {
       if (!color) continue
       const p = this.targets[j]
       if (color === 'red') {
-        const a = source(mix(k + (k >= this.lastWind ? 1 : 0), k + (k >= g.wind ? 1 : 0), ease(this.swap)), 1)
+        const a = source(k + (k >= g.route ? 1 : 0), 1)
         k++
         redLinks.push({ a, b: point(p.x, p.y - 24 * s) })
         rope(c, a, redLinks[k - 1].b, false, s, 2)
@@ -546,6 +563,12 @@ export class CanvasRenderer {
       s * (this.drag || this.selected ? 1.14 : 1 + this.dropped * 0.19 * Math.sin(this.dropped * 8))
     glow(c, dest.x, dest.y - scale * 39, 67 * scale, '#c5faff', 0.88)
     c.drawImage(this.posts[0], dest.x - 70 * scale, dest.y - 90 * scale, 140 * scale, 122 * scale)
+    if (g.forecast >= 0) {
+      at(c, gold.x, gold.y + 47 * s, s)
+      box(c, -52, -17, 104, 34, 14, '#087c91', '#affff6', 3)
+      text(c, 'NEXT', 0, 1, 27, '#ffffe0', '#035b75', 4)
+      c.restore()
+    }
     if (showGuide) {
       const phase = clamp((((t * 0.58) % 1) - 0.14) / 0.64)
       const u = ease(phase)
@@ -578,10 +601,21 @@ export class CanvasRenderer {
     }
     chip(-1, g.gustReady ? 'GUST READY' : 'GUST ' + g.gustCharge + '/5', g.gustCharge, 5, '#ffe457')
     if (g.rings) chip(1, 'WHALE ' + g.whaleCharge + '/3', g.whaleCharge, 3, '#85fff1')
+    const raids = g.danger()
+    for (const [i, n] of raids.entries()) {
+      if (!n) continue
+      at(c, this.xs[i], h * 0.34 + 14 * s, s)
+      glow(c, 0, 0, 72, '#f42135', 0.45 + 0.14 * Math.sin(t * 7))
+      box(c, -70, -17, 140, 34, 11, v(c, -17, 17, '#ff6f42', '#d51639'), '#fff2ab', 3)
+      text(c, 'RAID ' + n, 0, 2, 28, '#fff', '#941a29', 3)
+      c.restore()
+    }
     if (!g.gustReady) return
     const crowded = g.hp.map(() => 0)
     for (const f of g.flights) if (f.red) crowded[f.lane] += f.count * (1 - f.p)
-    const focus = crowded.indexOf(Math.max(...crowded))
+    const focus = raids.some(Boolean)
+      ? raids.indexOf(Math.max(...raids))
+      : crowded.indexOf(Math.max(...crowded))
     this.xs.forEach((x, i) => {
       if (!g.hp[i]) return
       const y = h * 0.34 - s * 83
@@ -591,7 +625,7 @@ export class CanvasRenderer {
       oval(c, 0, 0, 29, 29, undefined, '#fffbaf', 2)
       path(c, 'M-1 -24 L-19 4 H-4 L-9 25 L18 -5 H3 L10 -24Z', '#ffda34', '#fffaac', 2)
       c.restore()
-      if (this.tutorial && !g.crossed && !g.gusts && i === focus && !this.drag) {
+      if (this.tutorial && (!g.crossed || !g.started) && !g.gusts && i === focus && !this.drag) {
         at(c, x + 6 * s, y + (8 + 7 * Math.sin(t * 6)) * s, s * 0.65)
         if (x > w * 0.52) c.scale(-1, 1)
         hand(c)
@@ -697,7 +731,7 @@ export class CanvasRenderer {
         c.restore()
       }
     }
-    if (!g.started) {
+    if (!g.started && !g.moving) {
       const x = this.w * 0.5,
         y = this.h * 0.449
       at(c, x, y, s * (1 + Math.sin(t * 4) * 0.09), -0.08)
@@ -765,6 +799,7 @@ export class CanvasRenderer {
       g.hull / g.maxHull,
       g.hull,
       this.homeHit,
+      g.badge,
     )
   }
 }

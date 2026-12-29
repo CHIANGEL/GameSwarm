@@ -11,6 +11,7 @@ export function paintHarbor(
   h: number,
   xs: number[],
   s: number,
+  chapter = 1,
 ): void {
   if (s <= 0 || w <= 0 || h <= 0) return
   c.save()
@@ -23,6 +24,23 @@ export function paintHarbor(
     deck = 0.747 * H
   const towers = xs.map((x) => x / s).sort((a, b) => a - b)
   const wide = Math.min(1, (W - 720) / 1000)
+  // Keep Sunfish Bay's original palette, geometry and random sequence intact.
+  const coral = chapter === 2, // Coral Keys
+    jade = chapter === 3, // Jade Isles
+    frost = chapter === 4, // Frost Fjord
+    ember = chapter === 5 // Ember Strait
+  const bay = !(coral || jade || frost || ember)
+  const sunX = W * (bay ? 0.5 : frost ? 0.35 : 0.655)
+  const skyColors = coral ? ['#309bf8', '#87d9ff', '#ffc1d6', '#fff0c1']
+    : jade ? ['#149de0', '#53def4', '#cbffee', '#fffaca']
+    : frost ? ['#446ad8', '#3aa4ee', '#9cdeff', '#ffe2fa']
+    : ember ? ['#3979dd', '#927ad2', '#ff8893', '#ffba68', '#ffe890']
+    : ['#28a6f7', '#3cb4fa', '#65cbff', '#aff0ff']
+  const waterColors = coral ? ['#ffa6c2', '#fa94b5', '#7ddae7', '#51e4db', '#22c6d2', '#159ccc', '#306ebe', '#3950a3', '#293e8d']
+    : jade ? ['#c3ffcd', '#6fdbb2', '#25cdab', '#19c7a4', '#0ab39a', '#028f8f', '#046380', '#104a6b', '#133f60']
+    : frost ? ['#c3faff', '#85c5fc', '#70c9fd', '#52c6f3', '#369ce2', '#387acf', '#3457b5', '#1d418b', '#253575']
+    : ember ? ['#ffed86', '#ffac60', '#f9817a', '#be6292', '#975aab', '#6949a4', '#433a89', '#293377', '#33245e']
+    : ['#67d5fa', '#2faee8', '#26bcea', '#3fcedd', '#2cbad8', '#1d99cf', '#1578b8', '#105898', '#0f5285']
   let seed = 19
   function rand(a = 0, b = 1) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -47,6 +65,9 @@ export function paintHarbor(
       c.strokeStyle = stroke
       c.stroke(p)
     }
+  }
+  function shape(d: string, fill: Ink | null, stroke?: Ink, width?: number) {
+    draw(new Path2D(d), fill, stroke, width)
   }
   function poly(pts: Point[], fill: Ink | null, stroke?: Ink, width = 1) {
     const p = new Path2D()
@@ -87,8 +108,11 @@ export function paintHarbor(
     const bank = new Path2D(
       'M-207 0 Q-211 -14 -182 -18 C-182 -42 -151 -56 -127 -47 C-118 -83 -90 -106 -54 -94 C-27 -175 78 -144 75 -71 C100 -88 132 -68 128 -45 Q157 -48 161 -25 C200 -27 224 5 182 6 Q143 6 99 13 Q67 18 20 12 C-37 19 -104 9 -134 8 Q-206 14 -207 0Z',
     )
-    draw(bank, vert(-138, 14, '#fff', '#e5f7ff', '#bce7fc'))
+    draw(bank, ember ? vert(-138, 14, '#fff598', '#ffa788', '#d972a1')
+      : coral ? vert(-138, 14, '#fff', '#ffe3d6', '#f49ec4')
+      : vert(-138, 14, '#fff', '#e5f7ff', '#bce7fc'))
     c.clip(bank)
+    if (ember) c.globalAlpha *= 0.34
     for (const [cx, cy, r] of [
       [-78, -44, 54],
       [8, -76, 66],
@@ -190,9 +214,27 @@ export function paintHarbor(
   }
 
   function sky() {
-    rect(0, 0, W, H, vert(0, horizon, '#28a6f7', '#3cb4fa', '#65cbff', '#aff0ff'))
-    glow(W * 0.51, horizon, W * 0.49, horizon * 0.8, '#e6ffff6b')
+    rect(0, 0, W, H, vert(0, horizon, ...skyColors))
+    glow(W * 0.51, horizon, W * 0.49, horizon * 0.8, ember ? '#ffbf5975' : '#e6ffff6b')
     const z = horizon / 325
+    if (frost) {
+      // Delicate folds of aurora, high above the mountains.
+      place(0, 0, W / 1000, horizon / 300)
+      for (const y of [0, 42]) {
+        c.translate(0, y)
+        shape('M-4 -70H1010V16Q835 157 627 95T251 111Q101 197 -4 91Z',
+          vert(0, 138, '#87ffd300', '#6effcf38', '#89ffdbcc'))
+      }
+      c.restore()
+      for (let i = 0; i < W / 16; i++) {
+        const x = rand(0, W), y = rand(0, horizon * 0.75)
+        oval(x, y, 1.35, 1.35, '#ffffffc7')
+        if (i % 7 === 0) {
+          oval(x, y, 5, 0.75, '#fff')
+          oval(x, y, 0.75, 7, '#fff')
+        }
+      }
+    }
     const n = Math.ceil(W / (350 * z))
     for (let i = 0; i < n; i++) {
       const x = (W * (i + 0.5)) / n
@@ -200,8 +242,8 @@ export function paintHarbor(
     }
     cloud(168 * z, horizon * 0.974, 0.42 * z, 1, 0.9)
     cloud(W - 168 * z, horizon * 0.977, 0.49 * z, -1, 0.94)
-    cloud(31 * z, horizon * 0.96, 0.87 * z, 1, 0.96)
-    cloud(W - 15 * z, horizon * 0.95, 1.13 * z, -1, 0.96)
+    cloud(31 * z, horizon * 0.96, (bay ? 0.87 : 0.55) * z, 1, 0.96)
+    cloud(W - 15 * z, horizon * 0.95, (bay ? 1.13 : 0.69) * z, -1, 0.96)
     cloud(50 * z, horizon * 0.407, 0.595 * z, 1, 0.97)
     if (W > 1030) {
       cloud(W * 0.81, horizon * 0.55, 0.49 * z, -1, 0.92)
@@ -211,11 +253,19 @@ export function paintHarbor(
       }
     }
     // Leave a gap for the reflected sun and keep the far shore low.
-    island(26, 277, 40)
-    island(W - 11, 230, 33)
-    if (W > 1060) {
-      island(W * 0.28, W * 0.16, 34)
-      island(W * 0.76, W * 0.195, 52)
+    if (bay) {
+      island(26, 277, 40)
+      island(W - 11, 230, 33)
+      if (W > 1060) {
+        island(W * 0.28, W * 0.16, 34)
+        island(W * 0.76, W * 0.195, 52)
+      }
+    } else {
+      const r = Math.min(W * 0.053, horizon * (ember ? 0.18 : 0.115))
+      const y = horizon * (ember ? 0.82 : 0.735)
+      glow(sunX, y, 3.4 * r, 3.4 * r, ember ? '#ffd851' : '#ffffc4ed')
+      oval(sunX, y, r, r, vert(y - r, y + r, '#fffff7', ember ? '#ffec69' : '#fffbcd'))
+      for (const i of [-1, 1, 2]) ripple(sunX + i * r, y + 0.38 * i * r, r * 1.22, 3, '#fff9deb3')
     }
     for (const side of [1, -1]) {
       const x = side > 0 ? 0.118 * W : 0.9 * W
@@ -242,25 +292,21 @@ export function paintHarbor(
 
   function sea() {
     const water = c.createLinearGradient(0, horizon, 0, H)
-    for (const [level, color] of [
-      [0.239, '#67d5fa'],
-      [0.293, '#2faee8'],
-      [0.346, '#26bcea'],
-      [0.411, '#3fcedd'],
-      [0.485, '#2cbad8'],
-      [0.57, '#1d99cf'],
-      [0.69, '#1578b8'],
-      [0.79, '#105898'],
-      [1, '#0f5285'],
-    ] as const)
-      water.addColorStop((level - 0.239) / 0.761, color)
+    const levels = [0.239, 0.293, 0.346, 0.411, 0.485, 0.57, 0.69, 0.79, 1]
+    levels.forEach((level, i) => water.addColorStop((level - 0.239) / 0.761, waterColors[i]))
     rect(0, horizon, W, H - horizon, water)
-    glow(W * 0.49, horizon, W * 0.35, 145, '#d0ffff8d')
-    glow(W * 0.5, quay + 58, W * 0.28, 155, '#159fce87')
-    glow(0, quay + 100, W * 0.25, 165, '#88f6ca8c')
-    glow(W, quay + 100, W * 0.25, 165, '#88f6ca8c')
-    glow(W * 0.5, H * 0.51, Math.min(W * 0.57, 630), H * 0.24, '#63e4ef59')
-    glow(W * 0.51, H * 0.34, Math.min(W * 0.19, 390), H * 0.119, '#7fe4ff66')
+    if (bay) {
+      glow(W * 0.49, horizon, W * 0.35, 145, '#d0ffff8d')
+      glow(W * 0.5, quay + 58, W * 0.28, 155, '#159fce87')
+      glow(0, quay + 100, W * 0.25, 165, '#88f6ca8c')
+      glow(W, quay + 100, W * 0.25, 165, '#88f6ca8c')
+      glow(W * 0.5, H * 0.51, Math.min(W * 0.57, 630), H * 0.24, '#63e4ef59')
+      glow(W * 0.51, H * 0.34, Math.min(W * 0.19, 390), H * 0.119, '#7fe4ff66')
+    } else {
+      glow(sunX, horizon, W * 0.117, H * 0.196, ember ? '#ffeb48' : '#fffbd398')
+      for (const x of [0, W])
+        glow(x, H * 0.45, W * 0.28, H * 0.28, ember ? '#ff855c9c' : frost ? '#a0ffffc4' : '#a5ffbfaa')
+    }
     rect(0, horizon, W, 2, vert(horizon, horizon + 2, '#d3faffaf', '#d3faff00'))
     // Perspective compresses both the wave spacing and the facets near the horizon.
     const colors = ['#0a568613', '#d5ffff14', '#d5fff819', '#79e9ed1c', '#05568511', '#dbffff14']
@@ -302,9 +348,9 @@ export function paintHarbor(
     for (let i = 0; i < 265; i++) {
       const t = rand() ** 2
       const y = horizon + 3 + t * (quay - horizon) * 0.67
-      const x = W * 0.5 + (rand() + rand() - 1) * (W * 0.28 + 98) * (1 - 0.62 * t)
+      const x = sunX + (rand() + rand() - 1) * (bay ? W * 0.28 + 98 : W * 0.16) * (1 - 0.62 * t)
       const a = rand(1, 10) * (0.88 + t)
-      ripple(x, y, a, rand(0.38, 1.75), i % 4 ? '#dcffff83' : '#ffffffde')
+      ripple(x, y, a, rand(0.38, 1.75), i % 4 ? (ember ? '#ffed7da6' : '#dcffff83') : '#ffffffde')
       if (i % 37 === 4) {
         glow(x, y, 20, 7, '#fefffdbf')
         oval(x, y, 0.75, 2.1, '#fff')
@@ -313,6 +359,138 @@ export function paintHarbor(
     }
     for (let i = 0; i < W / 22; i++) {
       ripple(rand(0, W), rand(H * 0.968, H), rand(9, 42), rand(1.8, 5.5), i % 2 ? '#73cced27' : '#022d581c')
+    }
+  }
+
+  // The distant headlands are drawn in local coordinates at the waterline.
+  // Reverse the smaller headland to frame the bay without mirroring the whole scene.
+  function palm(x: number, y: number, z: number) {
+    place(x, y, z)
+    shape('M-6 1Q8 -31 -1 -61Q16 -34 3 1Z', '#b96756', '#99425b', 1.6)
+    shape('M-3 -1Q9 -28 1 -56', null, '#ffd288', 2.7)
+    for (const angle of [-1.96, 1.72, -1.05, 0.87, -0.24]) {
+      place(0, -57)
+      c.rotate(angle)
+      shape('M0 3Q-12 -23 10 -43L9 -26L6 -23L9 -23Q12 -10 0 3',
+        horiz(-6, 10, '#167e83', '#42bf87', '#95dc68'), '#278b7c', 1)
+      shape('M0 0Q-2 -18 8 -38', null, '#ceee7c', 1.3)
+      c.restore()
+    }
+    for (const u of [-4, 3]) oval(u, -53, 4, 5, '#b95347')
+    c.restore()
+  }
+
+  function canopy(x: number, y: number, z: number) {
+    place(x, y, z)
+    shape('M-43 4Q-47 -8 -30 -11Q-26 -25 -10 -21Q5 -38 23 -18Q40 -21 40 -6Q56 1 39 5Q14 13 -43 4',
+      vert(-28, 9, '#edfb80', '#77d742', '#149867', '#107978'))
+    shape('M-39 -5Q-37 -12 -27 -10Q-25 -24 -10 -20Q7 -37 22 -17Q8 -23 1 -14Q-7 -16 -15 -9Q-26 -13 -39 -5', '#e2ff8a')
+    for (let i = 0; i < 8; i++) oval(rand(-29, 31), rand(-12, 1), rand(2, 6), 2.8, '#bcf35877')
+    c.restore()
+  }
+
+  function headland() {
+    if (coral) {
+      // A naturally eroded arch with a scalloped pink limestone roof.
+      shape('M-164 1L-141 -11L-116 -13L-110 -44L-88 -56L-79 -84Q-36 -108 1 -90L26 -92L56 -75L61 -55L86 -40L95 -14L129 -10L155 2H33L27 -10C44 -56 -29 -78 -40 -31L-35 -14L-41 2Z',
+        vert(-91, 1, '#ffddae', '#ff8d89', '#d96085', '#b86892'), '#db6d87', 2)
+      shape('M-140 -9L-97 -15L-92 -51L-66 -66L-71 -46L-60 -32L-74 -21L-64 -2Z M34 -4Q62 -46 23 -59L57 -51L68 -25L55 0Z', '#983d7766')
+      shape('M-110 -40L-89 -57L-81 -84Q-40 -111 1 -91L24 -93L57 -75L35 -76L20 -68L-9 -78L-49 -70L-65 -52Z', '#ffcd9b')
+      shape('M-104 -38L-84 -49L-88 -25M-25 -69L-4 -70L10 -62M69 -39L81 -34L87 -15', null, '#ffc799', 3)
+      for (const x of [-68, -36, -8, 14]) canopy(x, -86 - 8 * Math.cos(x * 0.052), 0.45)
+      palm(8, -90, 0.67)
+      palm(-101, -16, 0.56)
+      shape('M-181 2Q-143 -14 -106 -9Q-84 -19 -60 -9L-23 2M22 2Q54 -12 89 -7Q134 -16 164 2', '#ffdd9e')
+    } else if (jade) {
+      shape('M-174 2L-144 -11L-124 -59L-94 -69L-85 -120L-58 -137L-16 -146L16 -126L29 -75L56 -83L80 -60L89 -25L128 -14L150 2Z',
+        horiz(-135, 94, '#239490', '#15756c', '#34ae78', '#5fce75'), '#229481', 2)
+      shape('M-101 -20L-83 -97L-61 -127L-73 -71L-66 -43L-49 -132L-32 -126L-47 -2Z M1 -132L21 -90L16 -49L34 -69L51 -46L48 -2H-7Z', '#10647194')
+      shape('M-30 -130L-20 -132L-30 -30L-40 -5ZM64 -64L75 -54L85 -20L63 -41Z', '#bdff827d')
+      for (const [x, y, z] of [[-114,-56,0.54],[-76,-118,0.59],[-39,-133,0.9],[-6,-126,0.72],[50,-72,0.78],[-62,-61,0.56],[28,-49,0.62]]) canopy(x,y,z)
+      shape('M-26 -125Q-8 -113 -15 -63L-23 1H15Q10 -47 6 -72Q2 -123 -12 -126Z M45 -69L41 -3H58L54 -69Z',
+        vert(-126, 0, '#ffffff', '#5be6e7', '#e1ffff'))
+      shape('M-21 -123Q-5 -110 -18 -7M-9 -122Q-1 -111 -1 -59M50 -65L47 -24', null, '#fff', 3)
+      for (let i = 0; i < 15; i++) oval(rand(-28, 53), rand(-9, 0), rand(7, 18), rand(4, 10), '#ceffffb3')
+      for (const x of [-119,-81,-58,84,117]) canopy(x, -4, 0.8)
+    } else if (frost) {
+      shape('M-182 1L-132 -39L-113 -57L-98 -54L-66 -96L-58 -93L-12 -151L9 -129L17 -109L33 -117L67 -70L81 -75L106 -40L126 -32L159 1Z',
+        vert(-148, 0, '#adceff', '#639be8', '#437cd0', '#75ceea'))
+      shape('M-122 -16L-65 -94L-69 -67L-19 -127L-55 -32L-79 -24L-75 -41ZM-28 -6L0 -106L35 -57L20 -52L74 -5Z M64 -66L84 -63L107 -18Z', '#3749a26e')
+      shape('M-130 -39L-113 -57L-98 -55L-66 -96L-58 -93L-12 -151L9 -129L17 -109L33 -117L68 -70L81 -75L113 -30L74 -58L68 -42L32 -92L39 -60L0 -108L-7 -84L-15 -93L-50 -53L-36 -90L-76 -58L-71 -75Z',
+        vert(-152, -44, '#fffdfc', '#f8ffff', '#b4faff'))
+      shape('M-12 -151L-47 -86L-29 -95L-59 -53L-21 -80L-26 -62L0 -108L-12 -123Z M32 -117L17 -109L39 -60L32 -92L62 -49Z', '#96c0f6')
+      shape('M-170 1L-81 -20L-49 -11L-3 -31L23 -16L42 -17L71 -7L103 -19L169 2Z', '#b8f0ff')
+      for (let i = 0; i < 17; i++) pine(rand(-132, 141), 0, rand(0.14, 0.37))
+    } else {
+      // The rim, lava channels and reflected light all follow the cone.
+      glow(0, -106, 128, 99, '#ffab28')
+      for (let i = 0; i < 8; i++) {
+        const r = 12 + i * 2
+        oval(-i * i * 1.76, -109 - i * 8, r * 1.5, r, vert(-112-i*8-r,-107-i*8+r,'#a45b9688','#ffab8bc9'))
+      }
+      shape('M-202 2L-118 -27L-77 -55L-54 -76L-33 -108L27 -108L61 -71L72 -68L89 -46L128 -22L196 2Z',
+        vert(-106, 0, '#893555', '#883670', '#5c4280'))
+      shape('M-176 0L-97 -33L-132 -6L-46 -63L-64 -22L-21 -52L-12 -101L19 -50L37 -13L27 -46L104 -10L56 -57L123 -18L172 0', '#41285d7d')
+      shape('M29 -105L57 -73L70 -67L85 -47L143 -14L90 -33L60 -58L53 -54Z', '#ff9574bb')
+      const streams = 'M-33 -106L-53 -73L-61 -68L-66 -49L-99 -27L-107 -12L-145 2M-15 -104L-23 -71L-11 -63L-30 -43L-26 -29L-65 1M13 -103L38 -61L58 -50L67 -23L108 1'
+      for (const [width, color] of [[17,'#ff480d5e'],[9,'#ff7131'],[3.5,'#ffe17b']] as const)
+        shape(streams,null,color,width)
+      oval(-2, -106, 34, 7, '#fff583', '#ff7320', 4)
+      glow(-2, -106, 73, 40, '#ffef65')
+      for (let i = 0; i < 23; i++) {
+        const x = rand(-46, 51)
+        oval(x, -115 - rand(3, 54) + Math.abs(x) * 0.23, rand(1, 3), rand(2, 5), i%2 ? '#ffe673' : '#ff873a')
+      }
+    }
+    oval(-4, 2, 172, 3, ember ? '#ffe383' : '#cdffff')
+  }
+
+  function pine(x: number, y: number, z: number) {
+    place(x, y, z)
+    rect(-5, -21, 10, 22, '#535585')
+    for (let i = 0; i < 3; i++) {
+      place(0, -16 - i * 21, 1 - i * 0.16)
+      shape('M-33 0Q-15 -15 0 -50Q16 -17 33 0Q20 12 -33 0', '#257499', '#2e5e8d', 1.7)
+      shape('M-28 -6Q-12 -26 -2 -51Q1 -55 5 -43L26 -9L15 -12L17 -6L1 -11L-14 -4L-13 -10Z',
+        horiz(-24, 22, '#a5d9ff', '#e2fcff', '#fff'))
+      c.restore()
+    }
+    c.restore()
+  }
+
+  function skyline() {
+    // Hazy silhouettes behind the two nearer islands. Keep a gap for the sun.
+    const mist = coral ? '#cb70a5' : jade ? '#299d8c' : frost ? '#6a89d7' : '#a45280'
+    const n = Math.ceil(W / 115)
+    for (let i = 0; i <= n; i++) {
+      const x = i * W / n
+      if (Math.abs(x - sunX) < 0.09 * W) continue
+      const ht = rand(28, 91) * (coral ? 0.53 : 1)
+      place(x, horizon, rand(0.7, 1.4), ht / 100)
+      shape(jade ? 'M-91 0L-40 -26L-30 -84Q-21 -109 13 -92L32 -81L42 -24L99 1'
+        : 'M-131 0L-64 -39L-53 -34L-6 -100L37 -57L52 -65L95 -24L151 1',
+        vert(-96, 0, mist + '99', mist + '35'))
+      c.restore()
+    }
+    const edge = towers[0] ?? W * 0.19
+    const open = edge > 340
+    // On phones a tall silhouette reads best in the space between two flags.
+    const gap = (edge + W * 0.5) / 2
+    const hero = open ? edge * 0.45 : gap
+    const size = Math.min(horizon / (ember ? 426 : 366), W / 818, 1.12)
+    for (const side of [-1, 1]) {
+      const a = side === 1 ? size : size * (open ? 0.7 : 0.59)
+      const u = side === 1 ? hero : W - (open ? edge * 0.35 : 14)
+      const x = frost ? W - u : u
+      const y = horizon + a * 11
+      for (let i = 0; i < 52; i++) {
+        const v = rand(-127, 132)
+        ripple(x + v * a, y + a * rand(3, 43), rand(7, 36) * a, rand(0.9, 4.7),
+          ember && i % 4 === 1 ? '#ffdf78aa' : mist + '47')
+      }
+      place(x, y, a * side, a)
+      headland()
+      c.restore()
     }
   }
 
@@ -601,12 +779,277 @@ export function paintHarbor(
     }
   }
 
+  // A low shelf at the water's edge. Stretch the rock, never the props on it.
+  function shelf(x: number, y: number, radius: number, z: number) {
+    const rim = coral ? '#b24e78' : jade ? '#176d62' : frost ? '#448ecd' : '#502950'
+    const cap = coral ? ['#ffab96', '#ffd1af', '#fff2cb']
+      : jade ? ['#3aab58', '#80cd45', '#b7ed70']
+      : frost ? ['#bee8ff', '#ffffff', '#daffff'] : ['#9c4763', '#6f3b58', '#55344e']
+    const face = coral ? ['#e38489', '#fa988d', '#ffbe9b']
+      : jade ? ['#244f59', '#478775', '#84ae7b']
+      : frost ? ['#4f88d9', '#62eaff', '#a4faff'] : ['#382549', '#43305c', '#8e385b']
+    place(x, y, radius / 100, z)
+    glow(0, 6, 155, 43, ember ? '#fd6531c4' : coral ? '#7bffdec4' : '#56f2e880')
+    oval(0, 3, 103, 15, '#05275945')
+    oval(0, 2, 104, 13, null, '#edffffbc', 2)
+    for (let i = 0; i < 21; i++) {
+      ripple(rand(-106, 106), rand(12, 32), rand(4, 23), rand(1, 4), i % 3 ? rim + '66' : '#ffffff80')
+    }
+    const side = 'M-98 -25L99 -26L96 -12L81 -4L55 -1L41 8L-9 11L-24 7L-43 9L-80 4L-97 -6Z'
+    shape(side, vert(-26, 11, ...face), rim, 1.5)
+    shape('M-96 -22L-77 -18L-80 3L-96 -6ZM-35 -12L-23 7L-43 8ZM52 -24L81 -19L81 -5L55 -1L41 7Z', rim + '87')
+    shape('M-66 -21L-49 -16L-57 1ZM-16 -15L6 -10L-1 9ZM21 -17L37 -22L18 6Z', '#ffffff3d')
+    shape('M-98 -25L-75 -38L-27 -41L7 -49L68 -44L99 -26L87 -19L55 -16L43 -10L-7 -8L-23 -12L-40 -9L-77 -14Z',
+      vert(-46, -9, ...cap), frost ? '#fdffff' : rim, 1.5)
+    if (coral) {
+      shape('M-104 -18Q-82 -8 -42 -8Q-33 -12 -17 -8Q32 -3 52 -12Q97 -19 98 -26Q106 -10 87 -4Q61 -2 41 8Q8 16 -38 10Q-109 10 -104 -18',
+        vert(-20, 10, '#ffac90', '#ffa1a5', '#ffd5c6'), '#fff7eb', 3.5)
+    } else if (ember) {
+      const cracks = 'M-100 -21L-82 -13L-41 -7L-26 -12L-6 -7L41 -10L54 -16L86 -19L98 -25M-27 -11L-22 7M41 -9L39 8'
+      shape(cracks, null, '#ff622e', 5)
+      shape(cracks, null, '#ffdb5c', 2)
+    } else shape('M-76 -16L-41 -11L-23 -14L-7 -10L42 -12L54 -18L83 -20', null, frost ? '#fff' : '#e3ff83', 3)
+    for (let i = 0; i < 23; i++) {
+      oval(rand(-77, 76), rand(-34, -18), rand(0.8, 3), rand(0.7, 1.6), i % 2 ? rim + '35' : '#fffdd052')
+    }
+    c.restore()
+  }
+
+  function seaFan(x: number, y: number, z: number) {
+    place(x, y, z)
+    const branches = 'M0 0Q5 -18 -4 -32T-4 -80M-6 -25Q-36 -28 -33 -61M-30 -37Q-52 -36 -53 -57M-12 -52Q-21 -64 -19 -75M1 -13Q27 -20 23 -43Q18 -57 30 -70M24 -33Q48 -33 44 -56M24 -44Q10 -50 12 -67'
+    shape(branches, null, '#ab3968', 12)
+    shape(branches, null, vert(-78, 0, '#ffa88f', '#ff636b', '#df3f75'), 8.7)
+    for (const [u, v] of [[-4,-80],[-33,-61],[-53,-57],[-19,-75],[30,-70],[44,-56],[12,-67]]) {
+      oval(u, v, 4.6, 5.1, '#ffb895')
+      oval(u, v - 2, 2.9, 1.7, '#fff2be')
+    }
+    for (const u of [-17, 10, 29]) {
+      const v = u === 10 ? -35 : -20
+      place(u, -2)
+      c.rotate(u / 66)
+      shape(`M-9 2L-11 ${v}H11L9 2Q0 9 -9 2`, horiz(-10,10,'#e37232','#ffc74c','#ffec80'), '#c05646', 2)
+      oval(0, v, 10, 5, '#c45943', '#ffe996', 3)
+      c.restore()
+    }
+    c.restore()
+  }
+
+  function pearl(x: number, y: number, z: number) {
+    place(x, y, z)
+    oval(0, 0, 47, 6, '#943c6869')
+    for (let i = -3; i <= 3; i++) {
+      place(0, -5)
+      c.rotate(i * 0.31)
+      shape('M-6 0L-13 -42Q-12 -66 3 -62Q15 -62 13 -43L7 0Z',
+        vert(-64, 0, '#ffe798', '#ff91ac', '#de5e96', '#993779'), '#ad4f88', 2)
+      shape('M-10 -44Q-9 -65 7 -57', null, '#fff6c7', 3)
+      c.restore()
+    }
+    oval(0, -10, 43, 12, '#9f4185', '#ef749c', 3)
+    const lustre = c.createRadialGradient(-6, -33, 1, 0, -25, 22)
+    oval(0, -25, 20, 20, stops(lustre, ['#fff', '#fffbe6', '#aedaff', '#c495dc']), '#fff0e3', 1.7)
+    oval(6, -34, 3, 3, '#fff')
+    shape('M-45 -13Q-7 1 45 -13Q36 7 0 6Q-36 6 -45 -13',
+      vert(-11, 7, '#fffcbd', '#ffa580', '#e96088'), '#c75473', 2)
+    c.restore()
+  }
+
+  function lotus(x: number, y: number, z: number, flower: boolean) {
+    place(x, y, z)
+    oval(0, 4, 52, 16, '#064f6080')
+    oval(0, 2, 53, 16, null, '#bcfff18a', 2)
+    shape('M0 0L-47 4C-75 -21 46 -25 49 -4Q50 14 3 14Q-18 16 -34 10Z',
+      vert(-13, 15, '#2cb258', '#6ed54e', '#b0e865'), '#176e56', 2)
+    shape('M-27 10Q32 21 45 2M-4 0L20 -9M3 2L27 7', null, '#deff94', 1.5)
+    oval(-22, -4, 4, 2, '#e6fff5')
+    if (flower) {
+      for (const i of [0, -1, 1, -2, 2]) {
+        place(0, 0, 1, i === 0 ? 1 : 0.88)
+        c.rotate(i * 0.57)
+        shape('M0 0Q-21 -17 0 -43Q21 -17 0 0',
+          vert(-42, 0, '#ff4687', '#ff9eae', '#fff8cc'), '#d54d80', 1.7)
+        shape('M-6 -17Q-7 -25 -1 -35', null, '#ffedde', 2)
+        c.restore()
+      }
+      oval(0, -4, 10, 5, '#ffdd5d', '#fff3a9', 2)
+    }
+    c.restore()
+  }
+
+  function pavilion(x: number, y: number, z: number) {
+    place(x, y, z)
+    oval(0, 0, 54, 9, '#144c4a66')
+    rect(-42, -7, 84, 7, '#fdc46e')
+    for (let i = 0; i < 2; i++) {
+      place(0, -6 - i * 43, 1 - i * 0.25)
+      rect(-33, -41, 66, 40, '#723947')
+      rect(-27, -32, 54, 29, '#ffaf54')
+      for (const u of [-35, -14, 9, 29]) {
+        rect(u, -38, 6, 37, '#b8462b')
+        rect(u, -38, 2, 37, '#ff8261')
+        rect(u - 1, -6, 8, 4, '#ffdd66')
+      }
+      shape('M-62 -47Q-38 -38 -8 -70H8Q38 -38 62 -47L47 -34L0 -30L-47 -34Z',
+        vert(-70,-33,'#133753','#1f7978','#46b996'), '#154f56', 2.4)
+      shape('M-61 -46Q-45 -30 0 -32Q45 -30 61 -46', null, '#ffcf53', 3)
+      for (const u of [-43, 43]) oval(u, -28, 4, 6, '#ff6447', '#fec641', 1.6)
+      c.restore()
+    }
+    shape('M-6 -101L0 -124L6 -101Z', '#ffcf54', '#ad5b25', 1.5)
+    oval(0, -105, 5.7, 6, '#ffec70')
+    c.restore()
+  }
+
+  function penguin(x: number, y: number, z: number, flip: number) {
+    place(x, y, flip * z, z)
+    oval(0, 0, 28, 6, '#4e8fda80')
+    for (const u of [-11, 11]) oval(u, 0, 10, 4, '#ffa332', '#bb6738', 1.5)
+    shape('M-22 -32C-21 -76 18 -76 20 -39Q34 -18 31 -14Q28 -11 22 -16Q18 3 -3 -1Q-22 -1 -22 -19Q-32 -10 -32 -18Z',
+      horiz(-23, 20, '#1b3573', '#33579c', '#172e63'), '#172e63', 2)
+    shape('M-11 -33C-14 -57 5 -54 6 -45C12 -54 21 -49 17 -32Q28 -3 4 -3Q-24 -3 -11 -33', '#f9ffff')
+    for (const u of [0, 14]) oval(u, -39, 2.3, 3.5, '#132555')
+    shape('M1 -32Q8 -39 16 -32L8 -27Z', '#ffab2a', '#b76737', 1.3)
+    oval(-7, -32, 4.4, 2.4, '#ffadac')
+    c.restore()
+  }
+
+  function spire(x: number, y: number, z: number) {
+    place(x, y, z)
+    const line = frost ? '#538bd1' : '#48254a'
+    const edge = frost ? '#d6feff' : '#ff8c55'
+    shape('M-25 -3L-22 -80L-6 -100L19 -94L27 -16L20 -6L1 2Z',
+      vert(-96, 0, ...(frost ? ['#e3ffff','#6bdffa','#4783de'] : ['#9a4162','#452754','#793255'])), line, 2)
+    shape('M-25 -3L-22 -80L1 -72L1 2Z', frost ? '#5699e4' : '#311d46')
+    shape('M-22 -80L-6 -100L19 -94L1 -72Z', frost ? '#f7ffff' : '#be5a58', edge, 2)
+    if (frost) {
+      shape('M-21 -76L2 -68L15 -83L-1 -29ZM6 -28L17 -67L18 -54Z', '#a8eeff')
+      shape('M-7 -99L9 -40L17 -92M-23 -75L-15 -20L-24 -2Z', '#ffffffb0')
+    } else {
+      shape('M-22 -80L2 -71L6 -54L2 -34L7 -20', null, '#f96337', 3.5)
+      shape('M-20 -81L2 -73L5 -53', null, '#ffcd57', 1.8)
+    }
+    c.restore()
+  }
+
+  function basalt(x: number, y: number, z: number) {
+    place(x, y, z)
+    for (const [u, v, a] of [[-30, -9, 0.79], [0, -7, 1.07], [25, -4, 0.63], [-19, 1, 0.42]]) spire(u, v, a)
+    shape('M-7 -40L8 -55L22 -35L23 -14L42 -1L82 11L69 17L24 16L10 4Z',
+      vert(-54, 14, '#ff5026', '#ffe051', '#ff6c34'), '#ff7430', 2)
+    shape('M7 -49L14 -30L13 -12L28 5L57 12', null, '#fff59e', 4)
+    glow(38, 9, 77, 36, '#ff882796')
+    for (let i = 0; i < 16; i++) {
+      const v = rand(-41, 4)
+      oval(47 - v * 0.4 + rand(-14, 9), v, rand(5, 14), rand(5, 12), '#ffdfc338')
+    }
+    for (let i = 0; i < 15; i++) oval(rand(-43, 48), rand(-147, -52), 1.6, rand(1, 4), '#ffcf56')
+    c.restore()
+  }
+
+  function chapterShore(len: number, near: number, right: boolean) {
+    const room = Math.max(52, Math.min(near - 85, len - 16))
+    const z = Math.min(1.25, room / 78)
+    const x = Math.min(room * 0.46, 115)
+    const y = 40 - z * 20
+    shelf(len * 0.31, 54, len * 0.68, z * 1.45)
+    if (coral) {
+      palm(x * 0.65, y - 14, z * 1.41)
+      if (room > 110) {
+        palm(x * 1.21, y - 8, z * 0.84)
+        seaFan(x + 98, 27, 0.67)
+      }
+      if (right) pearl(x, y + 14, z * 0.65)
+      else seaFan(x, y + 15, z * 0.78)
+    } else if (jade) {
+      for (let u = 0; u < room; u += 46) canopy(u, -rand(19, 49), 1.38)
+      if (!right || room < 182) pavilion(x, y, z)
+      else {
+        canopy(x + 94, y - 65, 1.2)
+        for (let i = 0; i < 4; i++) canopy(x + i * 35, y - 22, rand(1.1, 1.8))
+      }
+      for (let u = -9; u < room - 27; u += 49) canopy(u, y + rand(6, 19), z * rand(0.49, 0.86))
+    } else if (frost) {
+      for (let u = 0; u < room - 10; u += 33) pine(u, y - rand(4, 21), rand(0.71, 1.29))
+      if (right) {
+        spire(x + 13, y + 8, z * 0.64)
+        spire(x - 11, y + 15, z * 0.46)
+      } else penguin(x, y + 11, z * 0.7, 1)
+    } else {
+      if (room > 180) {
+        for (let i = 0; i < 7; i++) spire(i * 45, y - 10, rand(0.51, 1.08))
+      }
+      basalt(x * (right ? 1.4 : 0.8), y + 20, z * (right ? 0.7 : 1))
+    }
+    if (room > 343) {
+      crate(room - 88, 13, 32)
+      barrel(room - 59, 17, 0.89)
+      pier(room * 0.63, 24, 38, 76, 55)
+    }
+  }
+
+  // Keep all solid foreground decoration outside the three flight lanes.
+  // At phone widths the two closest clusters deliberately run off the edges.
+  function shallows(right: boolean) {
+    place(right ? W : 0, 0, right ? -1 : 1, 1)
+    const extra = Math.max(0, W - 720)
+    const x = 37 + extra * 0.048
+    const y = (right ? 0.519 : 0.626) * H
+    const z = 0.74 + 0.55 * wide
+    if (coral) {
+      shelf(x - 23, y, 92 * z, z)
+      seaFan(x - 36, y - z * 24, z * 1.22)
+      if (right) seaFan(x, y - z * 18, z * 0.6)
+      else pearl(x + 9, y - z * 18, z)
+    } else if (jade) {
+      for (const [u,v,a] of [[-23,26,0.9],[28,21,0.54],[-49,-22,0.84],[32,-54,0.55]])
+        lotus(x + u * z, y + v * z, a * z, v < -50)
+      lotus(x, y, z * 1.14, true)
+    } else if (frost) {
+      shelf(x - 28, y, z * 87, z)
+      if (right) {
+        spire(x - 22, y - z * 23, 0.95 * z)
+        spire(x + 8, y - z * 17, 0.57 * z)
+      } else {
+        penguin(x - 20, y - z * 25, 1.13 * z, 1)
+        penguin(x + 20, y - z * 19, 0.75 * z, -1)
+      }
+    } else {
+      shelf(x - 43, y, z * 102, z)
+      basalt(x - 29, y - z * 17, z)
+    }
+    const inner = x * 1.72
+    const v = H * (right ? 0.626 : 0.491)
+    if (wide > 0.49) {
+      if (frost) {
+        shelf(inner + 126, v - 28, 62, 0.58)
+        spire(inner + 118, v - 39, 0.41)
+      } else if (jade) {
+        lotus(inner + 126, v - 12, 0.87, right)
+        lotus(inner + 76, v - 3, 0.45, false)
+      } else if (coral) {
+        shelf(inner + 130, v - 7, 57, 0.76)
+        seaFan(inner + 134, v - 24, 0.71)
+      } else {
+        shelf(inner + 130, v - 20, 56, 0.72)
+        spire(inner + 129, v - 29, 0.53)
+      }
+    }
+    skiff(inner - 19, v, 0.65 + 0.18 * wide, -0.29, 1)
+    c.restore()
+  }
+
   function shore(right: boolean) {
     place(right ? W : 0, quay, right ? -1 : 1, 1)
     const near = right ? W - towers[towers.length - 1] : towers[0]
     // Join an island to the shore if its outside edge nearly touches the quay.
     const coast = 127 + (W - 720) * 0.232
     const len = near > coast && near < coast + 175 ? near + 2 : coast
+    if (!bay) {
+      chapterShore(len, near, right)
+      c.restore()
+      return
+    }
     beach(len, right)
     const end = -23,
       top = -41,
@@ -1396,6 +1839,7 @@ export function paintHarbor(
 
   sky()
   sea()
+  if (!bay) skyline()
   const ships = W > 1200 ? [0.082, 0.215, 0.394, 0.64, 0.86, 0.956] : [0.068, 0.328, 0.93]
   for (const [i, f] of ships.entries()) {
     const z = [0.71, 0.46, 0.8, 0.59, 0.69, 0.89][i]
@@ -1405,7 +1849,11 @@ export function paintHarbor(
   shore(false)
   shore(true)
   towers.forEach(foundation)
-  boats()
+  if (bay) boats()
+  else {
+    shallows(false)
+    shallows(true)
+  }
   platform()
   c.restore()
 }

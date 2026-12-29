@@ -1,3 +1,4 @@
+import { choose } from './policies.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { GameSimulation, LEVELS, HZ, GATE } from '../src/core/simulation.ts'
@@ -40,11 +41,20 @@ test('new route gets double speed, old flight keeps its speed and lane', () => {
 test('identical state and event sequence across frame rates, all stages', () => {
   function play(level, fps) {
     const game = new GameSimulation(level)
-    for (let second = 0; second < 60 && game.status === 'playing'; second++) {
-      if (game.crossed) assert(game.move(game.wind))
-      for (let i = 0; i < fps; i++) game.tick(1 / fps)
+    let clock = 0
+    for (let beat = 0; beat < 240 && game.status === 'playing'; beat++) {
+      const action = choose(game, true)
+      if (action) assert(game[action[0]](action[1]))
+      // Split a display interval at each half-second input boundary (165 Hz).
+      let target = (beat + 1) * 0.5
+      while (clock < target - 1e-9) {
+        const next = Math.min(clock + 1 / fps, target)
+        game.tick(next - clock)
+        clock = next
+      }
     }
     assert.equal(game.status, 'won', 'stage ' + level + ' at ' + fps + 'Hz')
+    assert.equal(game.stars, 3)
     const final = game.getState()
     assert(!game.move(0))
     advance(game, 60)
@@ -60,10 +70,13 @@ test('identical state and event sequence across frame rates, all stages', () => 
 test('wind shifts, double gate whale, storm, missed defenses and fresh retry', () => {
   const kinds = new Set()
   let storm = false
-  for (const level of [6, 8, 13, 20]) {
+  for (const level of [5, 8, 21, 40, 50]) {
     const game = new GameSimulation(level)
     for (let i = 0; i < 90 * HZ && game.status === 'playing'; i++) {
-      if (game.crossed) game.move(game.wind)
+      if (!(i % 30)) {
+        const action = choose(game, true)
+        if (action) game[action[0]](action[1])
+      }
       storm ||= game.storm
       game.tick(1 / HZ)
     }
@@ -87,7 +100,7 @@ test('wind shifts, double gate whale, storm, missed defenses and fresh retry', (
 })
 
 test('gust spends five passes once and clears only the chosen lane', () => {
-  const game = new GameSimulation(18)
+  const game = new GameSimulation(2)
   assert(!game.gust(1))
   assert(game.move(game.wind))
   for (let i = 0; i < 5 * HZ && !game.gustReady; i++) game.tick(1 / HZ)
@@ -107,4 +120,117 @@ test('gust spends five passes once and clears only the chosen lane', () => {
   )
   assert(!game.flights.some((f) => f.lane === 1 && f.red))
   assert.equal(game.effects.at(-1).kind, 'gust')
+})
+
+test('all five chapters carry two hard peaks, a bonus and a flagship', () => {
+  assert.equal(LEVELS, 50)
+  for (let chapter = 1; chapter <= 5; chapter++) {
+    for (let slot = 1; slot <= 10; slot++) {
+      const g = new GameSimulation((chapter - 1) * 10 + slot)
+      assert.equal(g.chapter, chapter)
+      assert.equal(g.badge, slot === 10 ? 'BOSS' : slot === 5 ? 'BONUS' : slot % 5 === 4 ? 'HARD' : '')
+      if (g.level >= 3) {
+        assert(g.anchors.includes('iron'))
+        assert.equal(g.anchors.filter((a) => a === 'red').length, 2)
+        assert.equal(g.hp.length, 3)
+        assert(g.danger().some((n) => n > 0))
+        assert.equal(g.gate(g.nextWind), -5)
+      }
+    }
+  }
+})
+test('double knots slow launches, NEXT blocks counter and arrives after swap', () => {
+  const fast = new GameSimulation(4),
+    late = new GameSimulation(4)
+  for (const g of [fast, late]) {
+    assert.equal(g.knots, 2)
+    assert(g.gust(g.nextWind)) // Clear the birds that would intercept the advance party.
+    const slow = g.flights.find((f) => !f.red && f.lane === g.lane)
+    assert(g.move(g.wind))
+    advance(g, 1)
+    assert(Math.abs(g.flights.at(-1).speed - 3 * slow.speed) < 1e-9)
+    advance(g, g.remaining - 60)
+    assert.equal(g.forecast, g.nextWind)
+  }
+  const next = fast.forecast
+  assert.equal(fast.gate(next), -5)
+  assert(fast.move(next))
+  advance(fast, 1)
+  const launched = fast.flights.at(-1)
+  advance(fast, 70)
+  advance(late, 71)
+  assert.equal(fast.wind, next)
+  assert.equal(launched.gate, 3)
+  assert.equal(fast.counters, 0)
+  assert.equal(late.counters, 1)
+})
+test('a pre-launch sweep cannot advance combat or charge twice', () => {
+  const g = new GameSimulation(49)
+  const lane = g.danger().indexOf(Math.max(...g.danger()))
+  assert(g.gust(lane))
+  assert(!g.gust(lane))
+  advance(g, 60)
+  assert.equal(g.ticks, 0)
+  assert.equal(g.intercepted, 1)
+  assert.equal(g.danger().filter(Boolean).length, 1)
+})
+
+test('a misrouted peg exposes the open lane, an invalid drop does not', () => {
+  const g = new GameSimulation(3)
+  const before = g.danger()
+  assert(!g.move(-1))
+  assert(!g.move(g.lane))
+  assert.deepEqual(g.danger(), before)
+  assert(g.move(1))
+  assert.equal(g.danger()[g.wind], before[g.wind] + 6)
+  advance(g, 9)
+  const afterInterception = g.danger()[g.wind]
+  assert.equal(afterInterception, 0) // The blue formation already in flight absorbed the first 6.
+  assert(g.move(0))
+  assert.equal(g.danger()[g.wind], afterInterception + 16)
+  assert.equal(g.flights.at(-1).p, GATE)
+  assert.equal(g.badDrops, 2)
+  assert(g.gust(g.wind))
+  assert.equal(g.danger()[g.wind], 0)
+})
+
+test('victory rewards clean, quick finishes and cannot farm reinforcements for score', () => {
+  const game = new GameSimulation(3)
+  assert(game.gust(1))
+  assert(game.kills > 0)
+  assert.equal(game.score, 0)
+  assert(game.move(1))
+  assert.equal(game.speedBonus, 1160)
+  advance(game, 30)
+  assert.equal(game.speedBonus, 1150)
+  const planner = new GameSimulation(3)
+  while (planner.status === 'playing' && planner.ticks < 120 * HZ) {
+    const action = choose(planner, true)
+    if (action) assert(planner[action[0]](action[1]))
+    advance(planner, 30)
+  }
+  assert.equal(planner.status, 'won')
+  const damage = planner.maxHp.reduce((a, b) => a + b)
+  assert.equal(planner.score, damage * 5 + planner.hull * 4 + planner.speedBonus)
+  assert.equal(planner.getState().speedBonus, planner.speedBonus)
+})
+
+test('repeated knots double the raid outside bonus stages and reset on restart', () => {
+  for (const level of [3, 5, 7, 11, 19, 25, 39, 50]) {
+    const g = new GameSimulation(level)
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const target = g.hp.findIndex((hp, lane) => hp && lane !== g.lane && lane !== g.route)
+      assert(g.move(target))
+      const incoming = g.flights.at(-1)
+      const doubled = attempt > 1 && g.badge !== 'BONUS'
+      assert.equal(incoming.count, (4 + 2 * g.knots) * (doubled ? 2 : 1))
+      assert.equal(incoming.p, doubled ? GATE : 0.55)
+      assert(g.move(g.route) === false)
+      assert.equal(g.badDrops, attempt)
+      advance(g, 10)
+      assert(g.move(g.route))
+      advance(g, 10)
+    }
+    assert.equal(new GameSimulation(level).badDrops, 0)
+  }
 })

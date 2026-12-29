@@ -1,0 +1,226 @@
+#atlas {
+  width: min(680px, 96vw);
+  --pad: clamp(8px, 2.5vw, 20px);
+  --gap: clamp(6px, 1.7vw, 15px);
+  --edge: #06488f;
+}
+#atlas article {
+  padding: 0;
+  max-height: calc(100vh - 42px);
+  max-height: calc(100dvh - 42px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+#atlas article, #atlas article * {
+  touch-action: pan-y;
+}
+#atlas header {
+  position: relative;
+  height: clamp(126px, 26vw, 174px);
+  display: grid;
+  place-items: center;
+  border-bottom: 3px solid #ab6438;
+  background: radial-gradient(circle at 70% 43%, #fffbaf 6%, #fff8cd77 6.5%, transparent 25%),
+    linear-gradient(var(--sky), #c8faff 64%);
+}
+#atlas header > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+#atlas .close {
+  top: 5px;
+  right: 6px;
+}
+#atlas header div {
+  position: relative;
+  font-size: clamp(14px, 3.5vw, 19px);
+  letter-spacing: .08em;
+  color: #fffbe3;
+  text-shadow: 0 2px #0f518a;
+  -webkit-text-stroke: 3px #134c80;
+  paint-order: stroke;
+}
+#atlas h1 {
+  letter-spacing: normal;
+  font-size: clamp(23px, 7.6vw, 48px);
+  margin: 2px 0 8px;
+  -webkit-text-stroke: .14em #104372;
+  text-shadow: 0 .1em #104372;
+}
+#atlas span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: .2em;
+  font-size: clamp(15px, 3.9vw, 21px);
+  padding: .12em .6em;
+  border-radius: 2em;
+  color: white;
+  background: #104372;
+  border: 2px solid #fff6c4;
+  letter-spacing: normal;
+  -webkit-text-stroke: 0;
+}
+#atlas span svg {
+  width: 1.15em;
+}
+#atlas nav, #atlas section {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  margin-inline: var(--pad);
+  gap: var(--gap);
+}
+#atlas nav {
+  margin-top: clamp(10px, 2.3vw, 16px);
+  grid-template-columns: auto repeat(5, minmax(0,1fr)) auto;
+  gap: clamp(3px, .8vw, 8px);
+}
+#atlas nav button {
+  border: 2px solid #bd763f;
+  border-radius: 12px;
+  height: clamp(39px, 7vw, 47px);
+  box-shadow: inset 0 0 0 2px #fff9, 0 2px #965029;
+}
+#atlas nav [value] {
+  font-size: clamp(12px, 3.55vw, 20px);
+  background: linear-gradient(#fffef5, #ffdfa1);
+  color: #813c20;
+  text-shadow: 0 1px #fff;
+  white-space: nowrap;
+}
+#atlas nav [aria-pressed=true] {
+  background: linear-gradient(#fff662, #ffae12);
+  border-color: #994512;
+  color: #5f280f;
+}
+#atlas nav .secondary {
+  width: clamp(34px, 8vw, 52px);
+  border-color: var(--edge);
+  box-shadow: inset 0 0 0 2px #fff9, 0 2px var(--edge);
+}
+#atlas nav .secondary::before {
+  content: '';
+  display: inline-block;
+  border: solid white;
+  border-width: 0 4px 4px 0;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-15%) rotate(-45deg);
+}
+#atlas #atlas-prev::before {
+  transform: translateX(15%) rotate(135deg);
+}
+#atlas section {
+  margin-top: clamp(23px, 5vw, 31px);
+  row-gap: clamp(22px, 4vw, 28px);
+}
+#atlas section button {
+  height: clamp(70px, 16vw, 96px);
+  font-size: clamp(27px, 7.8vw, 43px);
+  line-height: 1.1;
+  border-radius: clamp(11px, 3vw, 19px);
+  border: 2px solid var(--edge);
+  background: linear-gradient(#74ebff, #27aaff 44%, #168aed 45%, #195bcc);
+  box-shadow: inset 0 0 0 2px #c8fbffb0, 0 4px var(--edge), 0 7px #98532038;
+  -webkit-text-stroke: .1em var(--edge);
+  paint-order: stroke;
+  text-shadow: 0 .07em var(--edge);
+}
+#atlas section [aria-current] {
+  --edge: #9d4209;
+  background: linear-gradient(#fff885, #ffd126 44%, #ffad12 45%, #ff7900);
+  box-shadow: inset 0 0 0 3px #fff9b7, 0 4px var(--edge), 0 7px #98532038;
+}
+#atlas [aria-current] use {
+  stroke-width: 2.4;
+}
+#atlas section button div {
+  display: flex;
+  justify-content: center;
+  margin-top: .08em;
+}
+#atlas section svg {
+  width: min(29%, 26px);
+  height: auto;
+}
+#atlas small {
+  --ink: #912312;
+  position: absolute;
+  left: 50%;
+  top: -.9em;
+  transform: translateX(-50%);
+  border-radius: 1em;
+  font-size: clamp(11px, 3vw, 16px);
+  padding: .06em .54em;
+  background: linear-gradient(#ff8151, #e8351a);
+  -webkit-text-stroke: 0;
+  border: 2px solid var(--ink);
+  text-shadow: 0 1px var(--ink);
+  box-shadow: inset 0 1px #fffc, 0 2px #08294655;
+}
+#atlas .BONUS {
+  --ink: #14612c;
+  background: linear-gradient(#5cca32, #05844e);
+}
+#atlas .BOSS {
+  --ink: #541561;
+  background: linear-gradient(#ca62fd, #8a1ec9);
+}
+#atlas p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: clamp(16px, 3.5vw, 24px) var(--pad) 12px;
+  font-size: clamp(14px, 3.5vw, 20px);
+}
+#atlas p span:last-child {
+  font-size: 1em;
+  background: #803917;
+  white-space: nowrap;
+}
+#atlas button:focus-visible {
+  outline-color: #153d64;
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  #atlas button:hover {
+    filter: brightness(1.12);
+  }
+}
+@media (max-height: 540px), (min-width: 550px) and (max-height: 610px) {
+  #atlas { width: min(590px, 96vw); --pad: 12px; --gap: 10px }
+  #atlas header { height: clamp(79px, 24vh, 126px) }
+  #atlas header div { font-size: 13px }
+  #atlas h1 { font-size: min(7.5vw, 8vh); margin: 0 0 4px }
+  #atlas span:last-child { font-size: 14px; padding-block: 0 }
+  #atlas nav { margin-top: 7px }
+  #atlas nav button { height: 34px }
+  #atlas section { margin-top: 18px; row-gap: 18px }
+  #atlas section button { height: clamp(54px, 16vh, 76px); font-size: clamp(24px, 7vh, 33px) }
+  #atlas small { font-size: 12px; top: -1em }
+  #atlas section svg { max-width: 17px }
+  #atlas p { margin-block: 10px 5px; font-size: 15px }
+}
+
+@media (max-height: 352px) {
+  #atlas article { max-height: calc(100dvh - 34px) }
+  #atlas header { height: 72px }
+  #atlas h1 { font-size: 22px; margin: 0 0 1px }
+  #atlas nav button { height: 30px }
+  #atlas section { margin-top: 16px; row-gap: 15px }
+  #atlas section button { height: 52px; font-size: 22px }
+  #atlas small { font-size: 11px }
+  #atlas p { margin-block: 9px 4px; font-size: 14px }
+}
+@media (max-width: 360px) {
+  #atlas { --pad: 6px; --gap: 5px }
+  #atlas .close { --d: 34px }
+  #atlas section button { font-size: 7.6vw }
+  #atlas small { padding-inline: .25em }
+  #atlas p { font-size: 13px }
+}
+@media (max-width: 315px) {
+  #atlas nav [value], #atlas small { font-size: 3.5vw }
+  #atlas nav .secondary { width: 28px }
+  #atlas p { font-size: 12px }
+}

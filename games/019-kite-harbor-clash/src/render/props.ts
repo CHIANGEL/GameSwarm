@@ -93,6 +93,7 @@ export function header(
   blue: number,
   hp: number,
   flash: number,
+  badge: string,
 ) {
   at(c, x, y, s)
   const panel = new Path2D(
@@ -109,7 +110,15 @@ export function header(
   paint(c, panel, v(c, -42, 42, '#b86631', '#e89958', '#be642e'), '#914219', 3)
   c.restore()
   for (const i of [-1, 1]) oval(c, 124 * i, 0, 6, 6, v(c, -6, 6, '#fff4ad', '#dc8638'), '#91451b', 2)
-  text(c, 'STAGE ' + level, 0, 0, 54, '#fffbed', '#713416', 8, 218)
+  text(c, 'STAGE ' + level, -13, 1, 48, '#fffbed', '#713416', 7, 182)
+  path(c, 'M86 -5 L110 -5 L98 10 Z', '#ffefae', '#76371a', 4)
+  const title = badge || 'CH ' + Math.ceil(level / 10)
+  c.save()
+  c.translate(0, Math.max(-44, 18 - y / s))
+  const ribbon = badge === 'HARD' ? '#db2542' : badge === 'BOSS' ? '#8a32bc' : badge ? '#0f9856' : '#137cb0'
+  box(c, -69, -17, 138, 34, 14, ribbon, '#ffed9b', 3)
+  text(c, title, 0, 1, 27, '#fffbd6', '#392141', 3)
+  c.restore()
   c.translate(0, 89)
   box(c, -159, -16, 318, 32, 10, '#ffdb88', '#704021', 4)
   box(c, -154, -12, 308, 24, 8, '#77371f')

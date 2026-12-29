@@ -4,7 +4,7 @@ const cues = {
   tap: { hz: 440, gain: 0.14, gapMs: 70 },
   snap: { hz: 587.33, gain: 0.21, gapMs: 105 },
   gate: { hz: 392, gain: 0.105, gapMs: 470 },
-  pop: { hz: 440, gain: 0.072, gapMs: 225 },
+  pop: { hz: 440, gain: 0.064, gapMs: 305 },
   hit: { hz: 164.81, gain: 0.11, gapMs: 185 },
   whale: { hz: 196, gain: 0.2, gapMs: 620 },
   break: { hz: 130.81, gain: 0.26, gapMs: 260 },

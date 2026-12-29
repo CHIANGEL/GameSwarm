@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T09:59:11Z",
+  "updated_at": "2026-12-29T10:16:24Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1256,10 +1256,14 @@
       "lead_session_id": "orca_session_id:c34b99c0-b6a3-4ac6-8468-b979ff66a163",
       "lead_surface": "chat",
       "lead_effort": "ultra",
-      "playtest_score": 8.78,
-      "bundle_bytes": 114990,
+      "playtest_score": 8.86,
+      "bundle_bytes": 153857,
       "live_url": "https://linjianghao.com/games/019-kite-harbor-clash/",
-      "certified_at": "2026-12-29T06:35:30Z"
+      "certified_at": "2026-12-29T10:16:24Z",
+      "version": "v2.0.2",
+      "levels": 50,
+      "save_sdk": true,
+      "cover": "cover.jpg"
     },
     {
       "slug": "020-jelly-jukebox-ricochet",

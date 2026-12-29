@@ -1,1233 +1,5930 @@
 {
-  "solved": 20,
-  "total": 20,
+  "solved": 50,
+  "total": 50,
+  "seed": 190250,
   "hz": 60,
-  "seed": 1901229,
-  "runsPerStage": 500,
-  "runs": 10000,
+  "replayHz": [
+    30,
+    60,
+    120
+  ],
+  "runsPerStagePerStrategy": 500,
+  "pairedRuns": 50000,
+  "runs": 200000,
+  "variants": [
+    "weak",
+    "smart",
+    "mash",
+    "randomReady",
+    "ready84",
+    "ready117",
+    "ready150",
+    "ready190"
+  ],
+  "additionalTests": {
+    "cadenceSweep": "Repeat randomReady at minimum pin move intervals of 84, 117, 150 and 190 ticks. Poll after 15–18 ticks for 84, 18–21 for the slower intervals. Each column has its own 500 games and must pass the 75% single-stage ceiling.",
+    "mash": "Blind hits across all tower and pin positions, including invalid ones. One tap per 25, 43, 61 or 33 ticks.",
+    "randomReady": "Random live targets. Check every 15–18 ticks. Spend every available gust at once and attempt a random pin move after 59 ticks. No wind or danger information."
+  },
   "deadlocks": 0,
-  "exactPolicy": "Search 0..96 ticks in steps of 12 after each shift. Replay accepted [tick, zero-based lane] pairs in the production engine. Existence witnesses, no shortest-path claim.",
-  "monteCarlo": "No gusts. First drag at t=0. Each run draws a base reaction uniformly from 25 to 230 ticks. Follow gold after each wind shift with 0.75–1.25x jitter and an independent 8% chance of missing another 2s. Synthetic, not human pass rates.",
-  "strategies": "Additional deterministic trials from stage 2 with 45 ticks of reaction time. Hold all gusts, spend on the current wind lane, or sweep the lane with the largest proximity-weighted red formation. Not part of MC.",
-  "deadlockCheck": "No terminal state in 150s or a missing live wind target. A destroyed harbor is a loss, not a deadlock.",
+  "exactPolicy": "Search both policies at eight fixed cadences. Replay [tick, verb, zero-based lane] commands in fresh simulations and compare complete final state and event order. Existence, not shortest path.",
+  "monteCarlo": "Paired observations, identical seeded timing for both agents. First move to gold at tick 0. Base interval uniform 24–175 ticks per trial, jitter 70–130% each action. Both take at most one action per observation. No changes to production simulation.",
+  "weakPolicy": "Greedy. Follow current x3. Spend gust offensively on that tower as soon as possible.",
+  "smartPolicy": "Use visible next wind in the last 1.15 s. Prioritize gust on the highest lane risk (raid size + proximity-weighted birds, threshold 8). Save spare gust until the last tower.",
+  "deadlockCheck": "Any nonterminal game at 120 s, missing live target or rejected policy action fails validation. Running out of hull is a loss.",
   "bands": [
     {
       "from": 1,
-      "to": 4,
-      "winPct": 100
+      "to": 2,
+      "weak": 100,
+      "smart": 100,
+      "mash": 99.9,
+      "randomReady": 100,
+      "ready84": 100,
+      "ready117": 100,
+      "ready150": 100,
+      "ready190": 100,
+      "pass": true
     },
     {
-      "from": 5,
-      "to": 12,
-      "winPct": 76.9
+      "from": 3,
+      "to": 10,
+      "weak": 34.5,
+      "smart": 91.23,
+      "mash": 16.7,
+      "randomReady": 12.7,
+      "ready84": 28.68,
+      "ready117": 44.83,
+      "ready150": 49.93,
+      "ready190": 47.6,
+      "pass": true
     },
     {
-      "from": 13,
-      "to": 20,
-      "winPct": 46.15
+      "from": 11,
+      "to": 30,
+      "weak": 23.97,
+      "smart": 87.86,
+      "mash": 8.46,
+      "randomReady": 8.13,
+      "ready84": 13.65,
+      "ready117": 23.16,
+      "ready150": 27.85,
+      "ready190": 31.71,
+      "pass": true
+    },
+    {
+      "from": 31,
+      "to": 50,
+      "weak": 6.33,
+      "smart": 76.37,
+      "mash": 3.74,
+      "randomReady": 3.72,
+      "ready84": 6.17,
+      "ready117": 8.73,
+      "ready150": 10.38,
+      "ready190": 15.03,
+      "pass": true
     }
   ],
   "levels": [
     {
       "level": 1,
+      "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 737,
-        "hp": [
-          0,
-          0
-        ],
+        "ticks": 751,
         "hull": 65,
-        "score": 1157,
+        "stars": 3,
         "gusts": 0,
-        "peak": 114,
+        "early": 0,
         "actions": [
           [
             0,
+            "move",
             1
           ],
           [
-            256,
+            270,
+            "move",
             0
           ]
         ]
       },
-      "mc": {
+      "weak": {
         "wins": 500,
         "losses": 0,
         "deadlocks": 0,
         "winPct": 100,
-        "medianSec": 15.05,
-        "peak": 114
+        "avgStars": 3,
+        "medianSeconds": 13.1
       },
-      "strategies": {}
+      "smart": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 13.1
+      },
+      "mash": {
+        "wins": 499,
+        "losses": 1,
+        "deadlocks": 0,
+        "winPct": 99.8,
+        "avgStars": 2.976,
+        "medianSeconds": 13.2
+      },
+      "randomReady": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 11.9
+      },
+      "ready84": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 11.2
+      },
+      "ready117": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 12.3
+      },
+      "ready150": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 12.6
+      },
+      "ready190": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 13.2
+      }
     },
     {
       "level": 2,
+      "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 822,
-        "hp": [
-          0,
-          0
-        ],
+        "ticks": 778,
         "hull": 62,
-        "score": 1282,
-        "gusts": 0,
-        "peak": 114,
+        "stars": 3,
+        "gusts": 2,
+        "early": 0,
         "actions": [
           [
             0,
+            "move",
             0
           ],
           [
-            302,
+            336,
+            "move",
+            1
+          ],
+          [
+            420,
+            "gust",
+            1
+          ],
+          [
+            588,
+            "gust",
             1
           ]
         ]
       },
-      "mc": {
+      "weak": {
         "wins": 500,
         "losses": 0,
         "deadlocks": 0,
         "winPct": 100,
-        "medianSec": 15.93,
-        "peak": 114
+        "avgStars": 3,
+        "medianSeconds": 12.8
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 867,
-          "hull": 62,
-          "gusts": 0,
-          "score": 1292
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 766,
-          "hull": 62,
-          "gusts": 4,
-          "score": 1272
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 750,
-          "hull": 62,
-          "gusts": 4,
-          "score": 1272
-        }
+      "smart": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 13.1
+      },
+      "mash": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 2.996,
+        "medianSeconds": 14.5
+      },
+      "randomReady": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 13.1
+      },
+      "ready84": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 11.3
+      },
+      "ready117": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 11.3
+      },
+      "ready150": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 11.3
+      },
+      "ready190": {
+        "wins": 500,
+        "losses": 0,
+        "deadlocks": 0,
+        "winPct": 100,
+        "avgStars": 3,
+        "medianSeconds": 11.9
       }
     },
     {
       "level": 3,
+      "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 884,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 60,
-        "score": 1378,
-        "gusts": 0,
-        "peak": 114,
+        "ticks": 1241,
+        "hull": 40,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
         "actions": [
           [
             0,
+            "move",
+            2
+          ],
+          [
+            72,
+            "gust",
             1
           ],
           [
-            325,
+            288,
+            "gust",
+            1
+          ],
+          [
+            360,
+            "move",
+            0
+          ],
+          [
+            648,
+            "move",
+            1
+          ],
+          [
+            1008,
+            "move",
+            0
+          ],
+          [
+            1152,
+            "gust",
             0
           ]
         ]
       },
-      "mc": {
-        "wins": 500,
-        "losses": 0,
+      "weak": {
+        "wins": 246,
+        "losses": 254,
         "deadlocks": 0,
-        "winPct": 100,
-        "medianSec": 17.5,
-        "peak": 114
+        "winPct": 49.2,
+        "avgStars": 0.492,
+        "medianSeconds": 15.2
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 929,
-          "hull": 60,
-          "gusts": 0,
-          "score": 1388
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 828,
-          "hull": 60,
-          "gusts": 4,
-          "score": 1378
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 773,
-          "hull": 60,
-          "gusts": 4,
-          "score": 1368
-        }
+      "smart": {
+        "wins": 497,
+        "losses": 3,
+        "deadlocks": 0,
+        "winPct": 99.4,
+        "avgStars": 2.7,
+        "medianSeconds": 21
+      },
+      "mash": {
+        "wins": 72,
+        "losses": 428,
+        "deadlocks": 0,
+        "winPct": 14.4,
+        "avgStars": 0.278,
+        "medianSeconds": 14.2
+      },
+      "randomReady": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.042,
+        "medianSeconds": 10.9
+      },
+      "ready84": {
+        "wins": 138,
+        "losses": 362,
+        "deadlocks": 0,
+        "winPct": 27.6,
+        "avgStars": 0.62,
+        "medianSeconds": 16.2
+      },
+      "ready117": {
+        "wins": 252,
+        "losses": 248,
+        "deadlocks": 0,
+        "winPct": 50.4,
+        "avgStars": 1.222,
+        "medianSeconds": 20.6
+      },
+      "ready150": {
+        "wins": 331,
+        "losses": 169,
+        "deadlocks": 0,
+        "winPct": 66.2,
+        "avgStars": 1.7,
+        "medianSeconds": 22.8
+      },
+      "ready190": {
+        "wins": 296,
+        "losses": 204,
+        "deadlocks": 0,
+        "winPct": 59.2,
+        "avgStars": 1.362,
+        "medianSeconds": 22.1
       }
     },
     {
       "level": 4,
+      "badge": "HARD",
       "exact": {
         "status": "won",
-        "ticks": 1079,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 58,
-        "score": 1661,
-        "gusts": 0,
-        "peak": 114,
+        "ticks": 982,
+        "hull": 21,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
         "actions": [
           [
             0,
+            "move",
             0
           ],
           [
-            442,
+            30,
+            "gust",
+            2
+          ],
+          [
+            240,
+            "move",
+            2
+          ],
+          [
+            540,
+            "move",
+            1
+          ],
+          [
+            660,
+            "gust",
+            1
+          ],
+          [
+            810,
+            "gust",
             1
           ]
         ]
       },
-      "mc": {
-        "wins": 500,
-        "losses": 0,
+      "weak": {
+        "wins": 0,
+        "losses": 500,
         "deadlocks": 0,
-        "winPct": 100,
-        "medianSec": 22.22,
-        "peak": 114
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.3
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1163,
-          "hull": 58,
-          "gusts": 0,
-          "score": 1673
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 930,
-          "hull": 58,
-          "gusts": 5,
-          "score": 1631
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 960,
-          "hull": 58,
-          "gusts": 5,
-          "score": 1637
-        }
+      "smart": {
+        "wins": 454,
+        "losses": 46,
+        "deadlocks": 0,
+        "winPct": 90.8,
+        "avgStars": 2.408,
+        "medianSeconds": 16.6
+      },
+      "mash": {
+        "wins": 7,
+        "losses": 493,
+        "deadlocks": 0,
+        "winPct": 1.4,
+        "avgStars": 0.034,
+        "medianSeconds": 8.5
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8
+      },
+      "ready84": {
+        "wins": 24,
+        "losses": 476,
+        "deadlocks": 0,
+        "winPct": 4.8,
+        "avgStars": 0.098,
+        "medianSeconds": 9.7
+      },
+      "ready117": {
+        "wins": 46,
+        "losses": 454,
+        "deadlocks": 0,
+        "winPct": 9.2,
+        "avgStars": 0.176,
+        "medianSeconds": 12.5
+      },
+      "ready150": {
+        "wins": 74,
+        "losses": 426,
+        "deadlocks": 0,
+        "winPct": 14.8,
+        "avgStars": 0.286,
+        "medianSeconds": 13.4
+      },
+      "ready190": {
+        "wins": 93,
+        "losses": 407,
+        "deadlocks": 0,
+        "winPct": 18.6,
+        "avgStars": 0.39,
+        "medianSeconds": 15.1
       }
     },
     {
       "level": 5,
+      "badge": "BONUS",
       "exact": {
         "status": "won",
-        "ticks": 997,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 58,
-        "score": 1704,
-        "gusts": 0,
-        "peak": 114,
+        "ticks": 819,
+        "hull": 29,
+        "stars": 3,
+        "gusts": 3,
+        "early": 1,
         "actions": [
           [
             0,
-            1
+            "move",
+            2
+          ],
+          [
+            60,
+            "gust",
+            0
+          ],
+          [
+            300,
+            "gust",
+            0
           ],
           [
             360,
+            "move",
+            1
+          ],
+          [
+            540,
+            "move",
+            0
+          ],
+          [
+            720,
+            "gust",
             0
           ]
         ]
       },
-      "mc": {
-        "wins": 500,
-        "losses": 0,
+      "weak": {
+        "wins": 430,
+        "losses": 70,
         "deadlocks": 0,
-        "winPct": 100,
-        "medianSec": 20.83,
-        "peak": 114
+        "winPct": 86,
+        "avgStars": 0.936,
+        "medianSeconds": 14.7
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1081,
-          "hull": 58,
-          "gusts": 0,
-          "score": 1728
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 964,
-          "hull": 58,
-          "gusts": 5,
-          "score": 1698
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 886,
-          "hull": 58,
-          "gusts": 5,
-          "score": 1680
-        }
+      "smart": {
+        "wins": 478,
+        "losses": 22,
+        "deadlocks": 0,
+        "winPct": 95.6,
+        "avgStars": 2.68,
+        "medianSeconds": 14.6
+      },
+      "mash": {
+        "wins": 380,
+        "losses": 120,
+        "deadlocks": 0,
+        "winPct": 76,
+        "avgStars": 1.822,
+        "medianSeconds": 21.4
+      },
+      "randomReady": {
+        "wins": 484,
+        "losses": 16,
+        "deadlocks": 0,
+        "winPct": 96.8,
+        "avgStars": 2.712,
+        "medianSeconds": 20.3
+      },
+      "ready84": {
+        "wins": 492,
+        "losses": 8,
+        "deadlocks": 0,
+        "winPct": 98.4,
+        "avgStars": 2.776,
+        "medianSeconds": 16.6
+      },
+      "ready117": {
+        "wins": 464,
+        "losses": 36,
+        "deadlocks": 0,
+        "winPct": 92.8,
+        "avgStars": 2.518,
+        "medianSeconds": 16.2
+      },
+      "ready150": {
+        "wins": 474,
+        "losses": 26,
+        "deadlocks": 0,
+        "winPct": 94.8,
+        "avgStars": 2.564,
+        "medianSeconds": 15.9
+      },
+      "ready190": {
+        "wins": 419,
+        "losses": 81,
+        "deadlocks": 0,
+        "winPct": 83.8,
+        "avgStars": 2.126,
+        "medianSeconds": 18.5
       }
     },
     {
       "level": 6,
+      "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 1402,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 52,
-        "score": 2121,
-        "gusts": 0,
-        "peak": 131,
+        "ticks": 849,
+        "hull": 32,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
         "actions": [
           [
             0,
+            "move",
             0
           ],
           [
-            360,
+            30,
+            "gust",
             1
           ],
           [
-            720,
-            0
+            270,
+            "move",
+            1
           ],
           [
-            999,
-            1
+            300,
+            "gust",
+            2
+          ],
+          [
+            570,
+            "move",
+            2
+          ],
+          [
+            690,
+            "gust",
+            2
+          ],
+          [
+            840,
+            "gust",
+            2
           ]
         ]
       },
-      "mc": {
-        "wins": 359,
-        "losses": 141,
+      "weak": {
+        "wins": 96,
+        "losses": 404,
         "deadlocks": 0,
-        "winPct": 71.8,
-        "medianSec": 33.67,
-        "peak": 142
+        "winPct": 19.2,
+        "avgStars": 0.192,
+        "medianSeconds": 9.8
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1632,
-          "hull": 48,
-          "gusts": 0,
-          "score": 2177
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1003,
-          "hull": 48,
-          "gusts": 5,
-          "score": 1935
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1230,
-          "hull": 55,
-          "gusts": 6,
-          "score": 2077
-        }
-      }
-    },
-    {
-      "level": 7,
-      "exact": {
-        "status": "won",
-        "ticks": 1503,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 52,
-        "score": 2296,
-        "gusts": 0,
-        "peak": 131,
-        "actions": [
-          [
-            0,
-            1
-          ],
-          [
-            360,
-            0
-          ],
-          [
-            720,
-            1
-          ],
-          [
-            1022,
-            0
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 270,
-        "losses": 230,
+      "smart": {
+        "wins": 446,
+        "losses": 54,
         "deadlocks": 0,
-        "winPct": 54,
-        "medianSec": 37.55,
-        "peak": 134
+        "winPct": 89.2,
+        "avgStars": 2.456,
+        "medianSeconds": 19
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1762,
-          "hull": 48,
-          "gusts": 0,
-          "score": 2366
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1081,
-          "hull": 48,
-          "gusts": 5,
-          "score": 2088
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1299,
-          "hull": 55,
-          "gusts": 6,
-          "score": 2238
-        }
-      }
-    },
-    {
-      "level": 8,
-      "exact": {
-        "status": "won",
-        "ticks": 1036,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 53,
-        "score": 2218,
-        "gusts": 0,
-        "peak": 161,
-        "actions": [
-          [
-            0,
-            0
-          ],
-          [
-            360,
-            1
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 500,
-        "losses": 0,
+      "mash": {
+        "wins": 61,
+        "losses": 439,
         "deadlocks": 0,
-        "winPct": 100,
-        "medianSec": 20.97,
-        "peak": 161
+        "winPct": 12.2,
+        "avgStars": 0.26,
+        "medianSeconds": 11.9
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1081,
-          "hull": 49,
-          "gusts": 0,
-          "score": 2210
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 964,
-          "hull": 49,
-          "gusts": 5,
-          "score": 2182
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 886,
-          "hull": 56,
-          "gusts": 5,
-          "score": 2182
-        }
-      }
-    },
-    {
-      "level": 9,
-      "exact": {
-        "status": "won",
-        "ticks": 1312,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 45,
-        "score": 2668,
-        "gusts": 0,
-        "peak": 161,
-        "actions": [
-          [
-            0,
-            1
-          ],
-          [
-            480,
-            0
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 410,
-        "losses": 90,
+      "randomReady": {
+        "wins": 7,
+        "losses": 493,
         "deadlocks": 0,
-        "winPct": 82,
-        "medianSec": 25.17,
-        "peak": 161
+        "winPct": 1.4,
+        "avgStars": 0.024,
+        "medianSeconds": 10.4
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1357,
-          "hull": 41,
-          "gusts": 0,
-          "score": 2676
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1202,
-          "hull": 45,
-          "gusts": 6,
-          "score": 2628
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1084,
-          "hull": 56,
-          "gusts": 6,
-          "score": 2626
-        }
-      }
-    },
-    {
-      "level": 10,
-      "exact": {
-        "status": "won",
-        "ticks": 1252,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 46,
-        "score": 2776,
-        "gusts": 0,
-        "peak": 161,
-        "actions": [
-          [
-            0,
-            0
-          ],
-          [
-            420,
-            1
-          ]
-        ]
+      "ready84": {
+        "wins": 205,
+        "losses": 295,
+        "deadlocks": 0,
+        "winPct": 41,
+        "avgStars": 0.976,
+        "medianSeconds": 19.6
       },
-      "mc": {
+      "ready117": {
+        "wins": 350,
+        "losses": 150,
+        "deadlocks": 0,
+        "winPct": 70,
+        "avgStars": 1.696,
+        "medianSeconds": 24.1
+      },
+      "ready150": {
+        "wins": 358,
+        "losses": 142,
+        "deadlocks": 0,
+        "winPct": 71.6,
+        "avgStars": 1.792,
+        "medianSeconds": 24.8
+      },
+      "ready190": {
         "wins": 361,
         "losses": 139,
         "deadlocks": 0,
         "winPct": 72.2,
-        "medianSec": 25.85,
-        "peak": 161
-      },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1297,
-          "hull": 42,
-          "gusts": 0,
-          "score": 2784
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1180,
-          "hull": 42,
-          "gusts": 5,
-          "score": 2728
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1024,
-          "hull": 53,
-          "gusts": 5,
-          "score": 2710
-        }
+        "avgStars": 1.696,
+        "medianSeconds": 23.9
       }
     },
     {
-      "level": 11,
+      "level": 7,
+      "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 1291,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 46,
-        "score": 2910,
-        "gusts": 0,
-        "peak": 161,
+        "ticks": 1050,
+        "hull": 44,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
         "actions": [
           [
             0,
+            "move",
+            2
+          ],
+          [
+            84,
+            "gust",
+            1
+          ],
+          [
+            252,
+            "move",
+            0
+          ],
+          [
+            336,
+            "gust",
+            1
+          ],
+          [
+            588,
+            "move",
+            1
+          ],
+          [
+            840,
+            "move",
+            0
+          ],
+          [
+            1008,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 280,
+        "losses": 220,
+        "deadlocks": 0,
+        "winPct": 56,
+        "avgStars": 0.56,
+        "medianSeconds": 16.5
+      },
+      "smart": {
+        "wins": 482,
+        "losses": 18,
+        "deadlocks": 0,
+        "winPct": 96.4,
+        "avgStars": 2.662,
+        "medianSeconds": 19.1
+      },
+      "mash": {
+        "wins": 70,
+        "losses": 430,
+        "deadlocks": 0,
+        "winPct": 14,
+        "avgStars": 0.284,
+        "medianSeconds": 14
+      },
+      "randomReady": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.014,
+        "medianSeconds": 12.8
+      },
+      "ready84": {
+        "wins": 138,
+        "losses": 362,
+        "deadlocks": 0,
+        "winPct": 27.6,
+        "avgStars": 0.618,
+        "medianSeconds": 19
+      },
+      "ready117": {
+        "wins": 250,
+        "losses": 250,
+        "deadlocks": 0,
+        "winPct": 50,
+        "avgStars": 1.154,
+        "medianSeconds": 22
+      },
+      "ready150": {
+        "wins": 245,
+        "losses": 255,
+        "deadlocks": 0,
+        "winPct": 49,
+        "avgStars": 1.224,
+        "medianSeconds": 23.4
+      },
+      "ready190": {
+        "wins": 236,
+        "losses": 264,
+        "deadlocks": 0,
+        "winPct": 47.2,
+        "avgStars": 1.13,
+        "medianSeconds": 21.7
+      }
+    },
+    {
+      "level": 8,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 890,
+        "hull": 42,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            42,
+            "gust",
+            2
+          ],
+          [
+            294,
+            "move",
+            2
+          ],
+          [
+            336,
+            "gust",
+            1
+          ],
+          [
+            588,
+            "move",
+            1
+          ],
+          [
+            756,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 127,
+        "losses": 373,
+        "deadlocks": 0,
+        "winPct": 25.4,
+        "avgStars": 0.254,
+        "medianSeconds": 10.6
+      },
+      "smart": {
+        "wins": 430,
+        "losses": 70,
+        "deadlocks": 0,
+        "winPct": 86,
+        "avgStars": 2.506,
+        "medianSeconds": 15.4
+      },
+      "mash": {
+        "wins": 43,
+        "losses": 457,
+        "deadlocks": 0,
+        "winPct": 8.6,
+        "avgStars": 0.162,
+        "medianSeconds": 11.6
+      },
+      "randomReady": {
+        "wins": 4,
+        "losses": 496,
+        "deadlocks": 0,
+        "winPct": 0.8,
+        "avgStars": 0.016,
+        "medianSeconds": 10.8
+      },
+      "ready84": {
+        "wins": 96,
+        "losses": 404,
+        "deadlocks": 0,
+        "winPct": 19.2,
+        "avgStars": 0.46,
+        "medianSeconds": 16.3
+      },
+      "ready117": {
+        "wins": 286,
+        "losses": 214,
+        "deadlocks": 0,
+        "winPct": 57.2,
+        "avgStars": 1.39,
+        "medianSeconds": 20.9
+      },
+      "ready150": {
+        "wins": 343,
+        "losses": 157,
+        "deadlocks": 0,
+        "winPct": 68.6,
+        "avgStars": 1.73,
+        "medianSeconds": 24.9
+      },
+      "ready190": {
+        "wins": 312,
+        "losses": 188,
+        "deadlocks": 0,
+        "winPct": 62.4,
+        "avgStars": 1.53,
+        "medianSeconds": 21.2
+      }
+    },
+    {
+      "level": 9,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 874,
+        "hull": 34,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            300,
+            "gust",
+            1
+          ],
+          [
+            510,
+            "move",
+            1
+          ],
+          [
+            660,
+            "gust",
+            1
+          ],
+          [
+            810,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.3
+      },
+      "smart": {
+        "wins": 437,
+        "losses": 63,
+        "deadlocks": 0,
+        "winPct": 87.4,
+        "avgStars": 2.376,
+        "medianSeconds": 17.2
+      },
+      "mash": {
+        "wins": 15,
+        "losses": 485,
+        "deadlocks": 0,
+        "winPct": 3,
+        "avgStars": 0.068,
+        "medianSeconds": 8.5
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.5
+      },
+      "ready84": {
+        "wins": 24,
+        "losses": 476,
+        "deadlocks": 0,
+        "winPct": 4.8,
+        "avgStars": 0.092,
+        "medianSeconds": 10.3
+      },
+      "ready117": {
+        "wins": 78,
+        "losses": 422,
+        "deadlocks": 0,
+        "winPct": 15.6,
+        "avgStars": 0.304,
+        "medianSeconds": 11.6
+      },
+      "ready150": {
+        "wins": 107,
+        "losses": 393,
+        "deadlocks": 0,
+        "winPct": 21.4,
+        "avgStars": 0.448,
+        "medianSeconds": 13
+      },
+      "ready190": {
+        "wins": 83,
+        "losses": 417,
+        "deadlocks": 0,
+        "winPct": 16.6,
+        "avgStars": 0.348,
+        "medianSeconds": 13
+      }
+    },
+    {
+      "level": 10,
+      "badge": "BOSS",
+      "exact": {
+        "status": "won",
+        "ticks": 844,
+        "hull": 30,
+        "stars": 3,
+        "gusts": 4,
+        "early": 1,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            84,
+            "gust",
+            0
+          ],
+          [
+            336,
+            "gust",
             1
           ],
           [
             420,
+            "move",
             0
+          ],
+          [
+            504,
+            "gust",
+            2
+          ],
+          [
+            588,
+            "move",
+            2
+          ],
+          [
+            756,
+            "gust",
+            2
           ]
         ]
       },
-      "mc": {
-        "wins": 310,
-        "losses": 190,
+      "weak": {
+        "wins": 201,
+        "losses": 299,
         "deadlocks": 0,
-        "winPct": 62,
-        "medianSec": 26.83,
-        "peak": 161
+        "winPct": 40.2,
+        "avgStars": 0.402,
+        "medianSeconds": 14.4
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1336,
-          "hull": 42,
-          "gusts": 0,
-          "score": 2918
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1219,
-          "hull": 42,
-          "gusts": 6,
-          "score": 2886
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1024,
-          "hull": 53,
-          "gusts": 5,
-          "score": 2844
-        }
+      "smart": {
+        "wins": 425,
+        "losses": 75,
+        "deadlocks": 0,
+        "winPct": 85,
+        "avgStars": 2.334,
+        "medianSeconds": 18.1
+      },
+      "mash": {
+        "wins": 20,
+        "losses": 480,
+        "deadlocks": 0,
+        "winPct": 4,
+        "avgStars": 0.06,
+        "medianSeconds": 9.5
+      },
+      "randomReady": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.002,
+        "medianSeconds": 9
+      },
+      "ready84": {
+        "wins": 30,
+        "losses": 470,
+        "deadlocks": 0,
+        "winPct": 6,
+        "avgStars": 0.108,
+        "medianSeconds": 11.3
+      },
+      "ready117": {
+        "wins": 67,
+        "losses": 433,
+        "deadlocks": 0,
+        "winPct": 13.4,
+        "avgStars": 0.28,
+        "medianSeconds": 11.6
+      },
+      "ready150": {
+        "wins": 65,
+        "losses": 435,
+        "deadlocks": 0,
+        "winPct": 13,
+        "avgStars": 0.254,
+        "medianSeconds": 12
+      },
+      "ready190": {
+        "wins": 104,
+        "losses": 396,
+        "deadlocks": 0,
+        "winPct": 20.8,
+        "avgStars": 0.426,
+        "medianSeconds": 14.4
+      }
+    },
+    {
+      "level": 11,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 865,
+        "hull": 51,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            270,
+            "move",
+            2
+          ],
+          [
+            300,
+            "gust",
+            1
+          ],
+          [
+            540,
+            "move",
+            1
+          ],
+          [
+            690,
+            "gust",
+            1
+          ],
+          [
+            840,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 150,
+        "losses": 350,
+        "deadlocks": 0,
+        "winPct": 30,
+        "avgStars": 0.3,
+        "medianSeconds": 10.8
+      },
+      "smart": {
+        "wins": 492,
+        "losses": 8,
+        "deadlocks": 0,
+        "winPct": 98.4,
+        "avgStars": 2.634,
+        "medianSeconds": 18.5
+      },
+      "mash": {
+        "wins": 60,
+        "losses": 440,
+        "deadlocks": 0,
+        "winPct": 12,
+        "avgStars": 0.242,
+        "medianSeconds": 14.4
+      },
+      "randomReady": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.006,
+        "medianSeconds": 12.7
+      },
+      "ready84": {
+        "wins": 118,
+        "losses": 382,
+        "deadlocks": 0,
+        "winPct": 23.6,
+        "avgStars": 0.504,
+        "medianSeconds": 16.7
+      },
+      "ready117": {
+        "wins": 313,
+        "losses": 187,
+        "deadlocks": 0,
+        "winPct": 62.6,
+        "avgStars": 1.456,
+        "medianSeconds": 22.7
+      },
+      "ready150": {
+        "wins": 370,
+        "losses": 130,
+        "deadlocks": 0,
+        "winPct": 74,
+        "avgStars": 1.856,
+        "medianSeconds": 24.6
+      },
+      "ready190": {
+        "wins": 346,
+        "losses": 154,
+        "deadlocks": 0,
+        "winPct": 69.2,
+        "avgStars": 1.692,
+        "medianSeconds": 23.9
       }
     },
     {
       "level": 12,
+      "badge": "",
       "exact": {
         "status": "won",
-        "ticks": 1390,
-        "hp": [
-          0,
-          0
-        ],
-        "hull": 44,
-        "score": 3093,
-        "gusts": 0,
-        "peak": 161,
+        "ticks": 925,
+        "hull": 41,
+        "stars": 3,
+        "gusts": 3,
+        "early": 1,
         "actions": [
           [
             0,
+            "move",
+            2
+          ],
+          [
+            120,
+            "gust",
             0
           ],
           [
-            480,
+            240,
+            "move",
+            0
+          ],
+          [
+            360,
+            "gust",
+            1
+          ],
+          [
+            600,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
             1
           ]
         ]
       },
-      "mc": {
-        "wins": 366,
-        "losses": 134,
+      "weak": {
+        "wins": 121,
+        "losses": 379,
         "deadlocks": 0,
-        "winPct": 73.2,
-        "medianSec": 27.07,
-        "peak": 161
+        "winPct": 24.2,
+        "avgStars": 0.242,
+        "medianSeconds": 9.5
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1435,
-          "hull": 40,
-          "gusts": 0,
-          "score": 3085
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1435,
-          "hull": 40,
-          "gusts": 7,
-          "score": 3085
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1162,
-          "hull": 55,
-          "gusts": 6,
-          "score": 3035
-        }
-      }
-    },
-    {
-      "level": 13,
-      "exact": {
-        "status": "won",
-        "ticks": 1102,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 58,
-        "score": 2266,
-        "gusts": 0,
-        "peak": 181,
-        "actions": [
-          [
-            0,
-            2
-          ],
-          [
-            279,
-            1
-          ],
-          [
-            699,
-            0
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 340,
-        "losses": 160,
+      "smart": {
+        "wins": 428,
+        "losses": 72,
         "deadlocks": 0,
-        "winPct": 68,
-        "medianSec": 28.17,
-        "peak": 185
+        "winPct": 85.6,
+        "avgStars": 2.514,
+        "medianSeconds": 14.7
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1420,
-          "hull": 51,
-          "gusts": 0,
-          "score": 2392
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1386,
-          "hull": 51,
-          "gusts": 6,
-          "score": 2370
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1046,
-          "hull": 72,
-          "gusts": 5,
-          "score": 2272
-        }
-      }
-    },
-    {
-      "level": 14,
-      "exact": {
-        "status": "won",
-        "ticks": 1125,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 50,
-        "score": 2382,
-        "gusts": 0,
-        "peak": 181,
-        "actions": [
-          [
-            0,
-            0
-          ],
-          [
-            302,
-            1
-          ],
-          [
-            722,
-            2
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 333,
-        "losses": 167,
+      "mash": {
+        "wins": 42,
+        "losses": 458,
         "deadlocks": 0,
-        "winPct": 66.6,
-        "medianSec": 28.28,
-        "peak": 181
+        "winPct": 8.4,
+        "avgStars": 0.146,
+        "medianSeconds": 11.4
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1455,
-          "hull": 42,
-          "gusts": 0,
-          "score": 2512
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1411,
-          "hull": 50,
-          "gusts": 6,
-          "score": 2514
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1046,
-          "hull": 71,
-          "gusts": 5,
-          "score": 2402
-        }
-      }
-    },
-    {
-      "level": 15,
-      "exact": {
-        "status": "won",
-        "ticks": 1324,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 56,
-        "score": 2658,
-        "gusts": 0,
-        "peak": 181,
-        "actions": [
-          [
-            0,
-            2
-          ],
-          [
-            279,
-            1
-          ],
-          [
-            639,
-            0
-          ],
-          [
-            999,
-            1
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 265,
-        "losses": 235,
+      "randomReady": {
+        "wins": 3,
+        "losses": 497,
         "deadlocks": 0,
-        "winPct": 53,
-        "medianSec": 35.97,
-        "peak": 192
+        "winPct": 0.6,
+        "avgStars": 0.012,
+        "medianSeconds": 10.1
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1961,
-          "hull": 53,
-          "gusts": 0,
-          "score": 2930
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1346,
-          "hull": 53,
-          "gusts": 5,
-          "score": 2660
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1218,
-          "hull": 70,
-          "gusts": 6,
-          "score": 2628
-        }
-      }
-    },
-    {
-      "level": 16,
-      "exact": {
-        "status": "won",
-        "ticks": 1386,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 51,
-        "score": 2764,
-        "gusts": 0,
-        "peak": 182,
-        "actions": [
-          [
-            0,
-            0
-          ],
-          [
-            302,
-            1
-          ],
-          [
-            662,
-            2
-          ],
-          [
-            1022,
-            1
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 213,
-        "losses": 287,
+      "ready84": {
+        "wins": 99,
+        "losses": 401,
         "deadlocks": 0,
-        "winPct": 42.6,
-        "medianSec": 32.38,
-        "peak": 182
+        "winPct": 19.8,
+        "avgStars": 0.464,
+        "medianSeconds": 14.2
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 2030,
-          "hull": 43,
-          "gusts": 0,
-          "score": 3048
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1408,
-          "hull": 47,
-          "gusts": 5,
-          "score": 2762
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1241,
-          "hull": 68,
-          "gusts": 6,
-          "score": 2740
-        }
-      }
-    },
-    {
-      "level": 17,
-      "exact": {
-        "status": "won",
-        "ticks": 1409,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 51,
-        "score": 2887,
-        "gusts": 0,
-        "peak": 181,
-        "actions": [
-          [
-            0,
-            2
-          ],
-          [
-            325,
-            1
-          ],
-          [
-            685,
-            0
-          ],
-          [
-            1045,
-            1
-          ]
-        ]
-      },
-      "mc": {
-        "wins": 227,
-        "losses": 273,
-        "deadlocks": 0,
-        "winPct": 45.4,
-        "medianSec": 34.58,
-        "peak": 182
-      },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 2076,
-          "hull": 43,
-          "gusts": 0,
-          "score": 3175
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1369,
-          "hull": 43,
-          "gusts": 6,
-          "score": 2847
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1300,
-          "hull": 68,
-          "gusts": 7,
-          "score": 2873
-        }
-      }
-    },
-    {
-      "level": 18,
-      "exact": {
-        "status": "won",
-        "ticks": 1894,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 49,
-        "score": 3309,
-        "gusts": 0,
-        "peak": 181,
-        "actions": [
-          [
-            0,
-            0
-          ],
-          [
-            325,
-            1
-          ],
-          [
-            685,
-            2
-          ],
-          [
-            1045,
-            1
-          ],
-          [
-            1405,
-            2
-          ],
-          [
-            1684,
-            1
-          ]
-        ]
-      },
-      "mc": {
+      "ready117": {
         "wins": 183,
         "losses": 317,
         "deadlocks": 0,
         "winPct": 36.6,
-        "medianSec": 31.07,
-        "peak": 190
+        "avgStars": 0.804,
+        "medianSeconds": 17.9
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 2135,
-          "hull": 41,
-          "gusts": 0,
-          "score": 3389
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1660,
-          "hull": 41,
-          "gusts": 7,
-          "score": 3173
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1323,
-          "hull": 66,
-          "gusts": 7,
-          "score": 3071
-        }
+      "ready150": {
+        "wins": 198,
+        "losses": 302,
+        "deadlocks": 0,
+        "winPct": 39.6,
+        "avgStars": 0.91,
+        "medianSeconds": 18.1
+      },
+      "ready190": {
+        "wins": 164,
+        "losses": 336,
+        "deadlocks": 0,
+        "winPct": 32.8,
+        "avgStars": 0.744,
+        "medianSeconds": 17.7
+      }
+    },
+    {
+      "level": 13,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 789,
+        "hull": 53,
+        "stars": 3,
+        "gusts": 5,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            30,
+            "gust",
+            0
+          ],
+          [
+            210,
+            "gust",
+            2
+          ],
+          [
+            240,
+            "move",
+            2
+          ],
+          [
+            360,
+            "gust",
+            0
+          ],
+          [
+            510,
+            "move",
+            0
+          ],
+          [
+            570,
+            "gust",
+            0
+          ],
+          [
+            690,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.002,
+        "medianSeconds": 9.4
+      },
+      "smart": {
+        "wins": 483,
+        "losses": 17,
+        "deadlocks": 0,
+        "winPct": 96.6,
+        "avgStars": 2.41,
+        "medianSeconds": 17.7
+      },
+      "mash": {
+        "wins": 28,
+        "losses": 472,
+        "deadlocks": 0,
+        "winPct": 5.6,
+        "avgStars": 0.092,
+        "medianSeconds": 12.5
+      },
+      "randomReady": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 11.5
+      },
+      "ready84": {
+        "wins": 38,
+        "losses": 462,
+        "deadlocks": 0,
+        "winPct": 7.6,
+        "avgStars": 0.152,
+        "medianSeconds": 13.9
+      },
+      "ready117": {
+        "wins": 139,
+        "losses": 361,
+        "deadlocks": 0,
+        "winPct": 27.8,
+        "avgStars": 0.604,
+        "medianSeconds": 17.8
+      },
+      "ready150": {
+        "wins": 228,
+        "losses": 272,
+        "deadlocks": 0,
+        "winPct": 45.6,
+        "avgStars": 1.058,
+        "medianSeconds": 22.2
+      },
+      "ready190": {
+        "wins": 230,
+        "losses": 270,
+        "deadlocks": 0,
+        "winPct": 46,
+        "avgStars": 1.138,
+        "medianSeconds": 18.8
+      }
+    },
+    {
+      "level": 14,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 883,
+        "hull": 29,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            120,
+            "gust",
+            2
+          ],
+          [
+            240,
+            "move",
+            2
+          ],
+          [
+            360,
+            "gust",
+            1
+          ],
+          [
+            480,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8
+      },
+      "smart": {
+        "wins": 441,
+        "losses": 59,
+        "deadlocks": 0,
+        "winPct": 88.2,
+        "avgStars": 2.406,
+        "medianSeconds": 15
+      },
+      "mash": {
+        "wins": 4,
+        "losses": 496,
+        "deadlocks": 0,
+        "winPct": 0.8,
+        "avgStars": 0.018,
+        "medianSeconds": 8.4
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.4
+      },
+      "ready84": {
+        "wins": 10,
+        "losses": 490,
+        "deadlocks": 0,
+        "winPct": 2,
+        "avgStars": 0.03,
+        "medianSeconds": 10
+      },
+      "ready117": {
+        "wins": 48,
+        "losses": 452,
+        "deadlocks": 0,
+        "winPct": 9.6,
+        "avgStars": 0.174,
+        "medianSeconds": 11.9
+      },
+      "ready150": {
+        "wins": 57,
+        "losses": 443,
+        "deadlocks": 0,
+        "winPct": 11.4,
+        "avgStars": 0.228,
+        "medianSeconds": 12.4
+      },
+      "ready190": {
+        "wins": 159,
+        "losses": 341,
+        "deadlocks": 0,
+        "winPct": 31.8,
+        "avgStars": 0.7,
+        "medianSeconds": 13.9
+      }
+    },
+    {
+      "level": 15,
+      "badge": "BONUS",
+      "exact": {
+        "status": "won",
+        "ticks": 855,
+        "hull": 51,
+        "stars": 3,
+        "gusts": 4,
+        "early": 1,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            72,
+            "gust",
+            0
+          ],
+          [
+            216,
+            "gust",
+            1
+          ],
+          [
+            288,
+            "gust",
+            0
+          ],
+          [
+            360,
+            "move",
+            1
+          ],
+          [
+            576,
+            "move",
+            0
+          ],
+          [
+            720,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 369,
+        "losses": 131,
+        "deadlocks": 0,
+        "winPct": 73.8,
+        "avgStars": 0.738,
+        "medianSeconds": 15.4
+      },
+      "smart": {
+        "wins": 481,
+        "losses": 19,
+        "deadlocks": 0,
+        "winPct": 96.2,
+        "avgStars": 2.52,
+        "medianSeconds": 19
+      },
+      "mash": {
+        "wins": 320,
+        "losses": 180,
+        "deadlocks": 0,
+        "winPct": 64,
+        "avgStars": 1.516,
+        "medianSeconds": 22.9
+      },
+      "randomReady": {
+        "wins": 435,
+        "losses": 65,
+        "deadlocks": 0,
+        "winPct": 87,
+        "avgStars": 2.296,
+        "medianSeconds": 24.9
+      },
+      "ready84": {
+        "wins": 471,
+        "losses": 29,
+        "deadlocks": 0,
+        "winPct": 94.2,
+        "avgStars": 2.526,
+        "medianSeconds": 20.6
+      },
+      "ready117": {
+        "wins": 445,
+        "losses": 55,
+        "deadlocks": 0,
+        "winPct": 89,
+        "avgStars": 2.406,
+        "medianSeconds": 19.4
+      },
+      "ready150": {
+        "wins": 436,
+        "losses": 64,
+        "deadlocks": 0,
+        "winPct": 87.2,
+        "avgStars": 2.298,
+        "medianSeconds": 19.2
+      },
+      "ready190": {
+        "wins": 415,
+        "losses": 85,
+        "deadlocks": 0,
+        "winPct": 83,
+        "avgStars": 2.048,
+        "medianSeconds": 20.4
+      }
+    },
+    {
+      "level": 16,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 913,
+        "hull": 42,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            42,
+            "gust",
+            1
+          ],
+          [
+            252,
+            "move",
+            1
+          ],
+          [
+            546,
+            "gust",
+            2
+          ],
+          [
+            588,
+            "move",
+            2
+          ],
+          [
+            756,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 235,
+        "losses": 265,
+        "deadlocks": 0,
+        "winPct": 47,
+        "avgStars": 0.688,
+        "medianSeconds": 22.8
+      },
+      "smart": {
+        "wins": 489,
+        "losses": 11,
+        "deadlocks": 0,
+        "winPct": 97.8,
+        "avgStars": 2.732,
+        "medianSeconds": 17.2
+      },
+      "mash": {
+        "wins": 44,
+        "losses": 456,
+        "deadlocks": 0,
+        "winPct": 8.8,
+        "avgStars": 0.166,
+        "medianSeconds": 11.8
+      },
+      "randomReady": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.006,
+        "medianSeconds": 10.4
+      },
+      "ready84": {
+        "wins": 42,
+        "losses": 458,
+        "deadlocks": 0,
+        "winPct": 8.4,
+        "avgStars": 0.194,
+        "medianSeconds": 13.2
+      },
+      "ready117": {
+        "wins": 190,
+        "losses": 310,
+        "deadlocks": 0,
+        "winPct": 38,
+        "avgStars": 0.878,
+        "medianSeconds": 18.8
+      },
+      "ready150": {
+        "wins": 290,
+        "losses": 210,
+        "deadlocks": 0,
+        "winPct": 58,
+        "avgStars": 1.428,
+        "medianSeconds": 23.5
+      },
+      "ready190": {
+        "wins": 269,
+        "losses": 231,
+        "deadlocks": 0,
+        "winPct": 53.8,
+        "avgStars": 1.234,
+        "medianSeconds": 22.3
+      }
+    },
+    {
+      "level": 17,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1036,
+        "hull": 55,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            60,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            300,
+            "gust",
+            1
+          ],
+          [
+            540,
+            "move",
+            1
+          ],
+          [
+            780,
+            "move",
+            0
+          ],
+          [
+            960,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 28,
+        "losses": 472,
+        "deadlocks": 0,
+        "winPct": 5.6,
+        "avgStars": 0.056,
+        "medianSeconds": 9.5
+      },
+      "smart": {
+        "wins": 480,
+        "losses": 20,
+        "deadlocks": 0,
+        "winPct": 96,
+        "avgStars": 2.666,
+        "medianSeconds": 18
+      },
+      "mash": {
+        "wins": 21,
+        "losses": 479,
+        "deadlocks": 0,
+        "winPct": 4.2,
+        "avgStars": 0.072,
+        "medianSeconds": 12.8
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 12.4
+      },
+      "ready84": {
+        "wins": 23,
+        "losses": 477,
+        "deadlocks": 0,
+        "winPct": 4.6,
+        "avgStars": 0.082,
+        "medianSeconds": 13.2
+      },
+      "ready117": {
+        "wins": 88,
+        "losses": 412,
+        "deadlocks": 0,
+        "winPct": 17.6,
+        "avgStars": 0.364,
+        "medianSeconds": 16.3
+      },
+      "ready150": {
+        "wins": 131,
+        "losses": 369,
+        "deadlocks": 0,
+        "winPct": 26.2,
+        "avgStars": 0.536,
+        "medianSeconds": 17.7
+      },
+      "ready190": {
+        "wins": 120,
+        "losses": 380,
+        "deadlocks": 0,
+        "winPct": 24,
+        "avgStars": 0.522,
+        "medianSeconds": 17.7
+      }
+    },
+    {
+      "level": 18,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 943,
+        "hull": 24,
+        "stars": 3,
+        "gusts": 3,
+        "early": 1,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            108,
+            "gust",
+            0
+          ],
+          [
+            216,
+            "move",
+            0
+          ],
+          [
+            432,
+            "gust",
+            2
+          ],
+          [
+            540,
+            "move",
+            2
+          ],
+          [
+            756,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 167,
+        "losses": 333,
+        "deadlocks": 0,
+        "winPct": 33.4,
+        "avgStars": 0.334,
+        "medianSeconds": 9.4
+      },
+      "smart": {
+        "wins": 451,
+        "losses": 49,
+        "deadlocks": 0,
+        "winPct": 90.2,
+        "avgStars": 2.582,
+        "medianSeconds": 15.1
+      },
+      "mash": {
+        "wins": 14,
+        "losses": 486,
+        "deadlocks": 0,
+        "winPct": 2.8,
+        "avgStars": 0.06,
+        "medianSeconds": 8.1
+      },
+      "randomReady": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.002,
+        "medianSeconds": 8.1
+      },
+      "ready84": {
+        "wins": 7,
+        "losses": 493,
+        "deadlocks": 0,
+        "winPct": 1.4,
+        "avgStars": 0.032,
+        "medianSeconds": 10.3
+      },
+      "ready117": {
+        "wins": 23,
+        "losses": 477,
+        "deadlocks": 0,
+        "winPct": 4.6,
+        "avgStars": 0.102,
+        "medianSeconds": 11.3
+      },
+      "ready150": {
+        "wins": 39,
+        "losses": 461,
+        "deadlocks": 0,
+        "winPct": 7.8,
+        "avgStars": 0.152,
+        "medianSeconds": 12.1
+      },
+      "ready190": {
+        "wins": 150,
+        "losses": 350,
+        "deadlocks": 0,
+        "winPct": 30,
+        "avgStars": 0.674,
+        "medianSeconds": 14
       }
     },
     {
       "level": 19,
+      "badge": "HARD",
       "exact": {
         "status": "won",
-        "ticks": 1689,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 52,
-        "score": 3305,
-        "gusts": 0,
-        "peak": 181,
+        "ticks": 976,
+        "hull": 37,
+        "stars": 3,
+        "gusts": 4,
+        "early": 3,
         "actions": [
           [
             0,
+            "move",
+            0
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            210,
+            "move",
             2
           ],
           [
-            300,
+            270,
+            "gust",
             1
           ],
           [
-            600,
-            0
+            450,
+            "move",
+            1
+          ],
+          [
+            720,
+            "move",
+            2
+          ],
+          [
+            780,
+            "gust",
+            1
           ],
           [
             900,
-            1
-          ],
-          [
-            1200,
-            0
-          ],
-          [
-            1479,
-            1
+            "gust",
+            2
           ]
         ]
       },
-      "mc": {
-        "wins": 153,
-        "losses": 347,
+      "weak": {
+        "wins": 0,
+        "losses": 500,
         "deadlocks": 0,
-        "winPct": 30.6,
-        "medianSec": 31.15,
-        "peak": 194
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.9
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1847,
-          "hull": 44,
-          "gusts": 0,
-          "score": 3361
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1478,
-          "hull": 44,
-          "gusts": 7,
-          "score": 3193
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1224,
-          "hull": 65,
-          "gusts": 6,
-          "score": 3099
-        }
+      "smart": {
+        "wins": 402,
+        "losses": 98,
+        "deadlocks": 0,
+        "winPct": 80.4,
+        "avgStars": 2.134,
+        "medianSeconds": 20.5
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.2
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.4
+      },
+      "ready84": {
+        "wins": 8,
+        "losses": 492,
+        "deadlocks": 0,
+        "winPct": 1.6,
+        "avgStars": 0.03,
+        "medianSeconds": 10.6
+      },
+      "ready117": {
+        "wins": 39,
+        "losses": 461,
+        "deadlocks": 0,
+        "winPct": 7.8,
+        "avgStars": 0.134,
+        "medianSeconds": 11.7
+      },
+      "ready150": {
+        "wins": 42,
+        "losses": 458,
+        "deadlocks": 0,
+        "winPct": 8.4,
+        "avgStars": 0.146,
+        "medianSeconds": 13.3
+      },
+      "ready190": {
+        "wins": 84,
+        "losses": 416,
+        "deadlocks": 0,
+        "winPct": 16.8,
+        "avgStars": 0.348,
+        "medianSeconds": 12.7
       }
     },
     {
       "level": 20,
+      "badge": "BOSS",
       "exact": {
         "status": "won",
-        "ticks": 1735,
-        "hp": [
-          0,
-          0,
-          0
-        ],
-        "hull": 52,
-        "score": 3638,
-        "gusts": 0,
-        "peak": 181,
+        "ticks": 1073,
+        "hull": 42,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
         "actions": [
           [
             0,
+            "move",
+            1
+          ],
+          [
+            60,
+            "gust",
+            2
+          ],
+          [
+            240,
+            "move",
+            2
+          ],
+          [
+            540,
+            "gust",
             0
           ],
           [
-            300,
-            1
-          ],
-          [
             600,
-            2
+            "move",
+            0
           ],
           [
-            900,
+            660,
+            "gust",
             1
           ],
           [
-            1200,
-            2
+            840,
+            "move",
+            1
           ],
           [
-            1479,
+            960,
+            "gust",
             1
           ]
         ]
       },
-      "mc": {
-        "wins": 132,
-        "losses": 368,
+      "weak": {
+        "wins": 56,
+        "losses": 444,
         "deadlocks": 0,
-        "winPct": 26.4,
-        "medianSec": 27.22,
-        "peak": 191
+        "winPct": 11.2,
+        "avgStars": 0.118,
+        "medianSeconds": 20.8
       },
-      "strategies": {
-        "hold": {
-          "status": "won",
-          "ticks": 1870,
-          "hull": 44,
-          "gusts": 0,
-          "score": 3686
-        },
-        "attack": {
-          "status": "won",
-          "ticks": 1778,
-          "hull": 44,
-          "gusts": 8,
-          "score": 3646
-        },
-        "defend": {
-          "status": "won",
-          "ticks": 1224,
-          "hull": 65,
-          "gusts": 7,
-          "score": 3400
-        }
+      "smart": {
+        "wins": 428,
+        "losses": 72,
+        "deadlocks": 0,
+        "winPct": 85.6,
+        "avgStars": 2.132,
+        "medianSeconds": 22
+      },
+      "mash": {
+        "wins": 4,
+        "losses": 496,
+        "deadlocks": 0,
+        "winPct": 0.8,
+        "avgStars": 0.012,
+        "medianSeconds": 9.6
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.5
+      },
+      "ready84": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.03,
+        "medianSeconds": 11.9
+      },
+      "ready117": {
+        "wins": 22,
+        "losses": 478,
+        "deadlocks": 0,
+        "winPct": 4.4,
+        "avgStars": 0.076,
+        "medianSeconds": 13.2
+      },
+      "ready150": {
+        "wins": 30,
+        "losses": 470,
+        "deadlocks": 0,
+        "winPct": 6,
+        "avgStars": 0.106,
+        "medianSeconds": 13.7
+      },
+      "ready190": {
+        "wins": 39,
+        "losses": 461,
+        "deadlocks": 0,
+        "winPct": 7.8,
+        "avgStars": 0.15,
+        "medianSeconds": 13.4
+      }
+    },
+    {
+      "level": 21,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1020,
+        "hull": 55,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            300,
+            "gust",
+            1
+          ],
+          [
+            510,
+            "move",
+            1
+          ],
+          [
+            810,
+            "move",
+            0
+          ],
+          [
+            900,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 181,
+        "losses": 319,
+        "deadlocks": 0,
+        "winPct": 36.2,
+        "avgStars": 0.362,
+        "medianSeconds": 10.3
+      },
+      "smart": {
+        "wins": 471,
+        "losses": 29,
+        "deadlocks": 0,
+        "winPct": 94.2,
+        "avgStars": 2.5,
+        "medianSeconds": 18.4
+      },
+      "mash": {
+        "wins": 26,
+        "losses": 474,
+        "deadlocks": 0,
+        "winPct": 5.2,
+        "avgStars": 0.1,
+        "medianSeconds": 12.8
+      },
+      "randomReady": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.002,
+        "medianSeconds": 11.7
+      },
+      "ready84": {
+        "wins": 52,
+        "losses": 448,
+        "deadlocks": 0,
+        "winPct": 10.4,
+        "avgStars": 0.22,
+        "medianSeconds": 13.4
+      },
+      "ready117": {
+        "wins": 136,
+        "losses": 364,
+        "deadlocks": 0,
+        "winPct": 27.2,
+        "avgStars": 0.534,
+        "medianSeconds": 16.2
+      },
+      "ready150": {
+        "wins": 160,
+        "losses": 340,
+        "deadlocks": 0,
+        "winPct": 32,
+        "avgStars": 0.614,
+        "medianSeconds": 17.9
+      },
+      "ready190": {
+        "wins": 141,
+        "losses": 359,
+        "deadlocks": 0,
+        "winPct": 28.2,
+        "avgStars": 0.554,
+        "medianSeconds": 17.8
+      }
+    },
+    {
+      "level": 22,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 871,
+        "hull": 25,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            42,
+            "gust",
+            1
+          ],
+          [
+            210,
+            "move",
+            1
+          ],
+          [
+            504,
+            "gust",
+            2
+          ],
+          [
+            546,
+            "move",
+            2
+          ],
+          [
+            714,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 66,
+        "losses": 434,
+        "deadlocks": 0,
+        "winPct": 13.2,
+        "avgStars": 0.132,
+        "medianSeconds": 9.3
+      },
+      "smart": {
+        "wins": 443,
+        "losses": 57,
+        "deadlocks": 0,
+        "winPct": 88.6,
+        "avgStars": 2.226,
+        "medianSeconds": 19.7
+      },
+      "mash": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.028,
+        "medianSeconds": 8.2
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.1
+      },
+      "ready84": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.022,
+        "medianSeconds": 8.8
+      },
+      "ready117": {
+        "wins": 27,
+        "losses": 473,
+        "deadlocks": 0,
+        "winPct": 5.4,
+        "avgStars": 0.084,
+        "medianSeconds": 12.3
+      },
+      "ready150": {
+        "wins": 43,
+        "losses": 457,
+        "deadlocks": 0,
+        "winPct": 8.6,
+        "avgStars": 0.164,
+        "medianSeconds": 12.3
+      },
+      "ready190": {
+        "wins": 99,
+        "losses": 401,
+        "deadlocks": 0,
+        "winPct": 19.8,
+        "avgStars": 0.366,
+        "medianSeconds": 12.8
+      }
+    },
+    {
+      "level": 23,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1142,
+        "hull": 54,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            120,
+            "gust",
+            0
+          ],
+          [
+            240,
+            "move",
+            1
+          ],
+          [
+            360,
+            "gust",
+            0
+          ],
+          [
+            480,
+            "move",
+            0
+          ],
+          [
+            840,
+            "move",
+            1
+          ],
+          [
+            960,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 163,
+        "losses": 337,
+        "deadlocks": 0,
+        "winPct": 32.6,
+        "avgStars": 0.326,
+        "medianSeconds": 9.2
+      },
+      "smart": {
+        "wins": 419,
+        "losses": 81,
+        "deadlocks": 0,
+        "winPct": 83.8,
+        "avgStars": 1.952,
+        "medianSeconds": 18.9
+      },
+      "mash": {
+        "wins": 15,
+        "losses": 485,
+        "deadlocks": 0,
+        "winPct": 3,
+        "avgStars": 0.064,
+        "medianSeconds": 11.9
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "ready84": {
+        "wins": 14,
+        "losses": 486,
+        "deadlocks": 0,
+        "winPct": 2.8,
+        "avgStars": 0.048,
+        "medianSeconds": 12.4
+      },
+      "ready117": {
+        "wins": 72,
+        "losses": 428,
+        "deadlocks": 0,
+        "winPct": 14.4,
+        "avgStars": 0.256,
+        "medianSeconds": 13.6
+      },
+      "ready150": {
+        "wins": 101,
+        "losses": 399,
+        "deadlocks": 0,
+        "winPct": 20.2,
+        "avgStars": 0.374,
+        "medianSeconds": 15
+      },
+      "ready190": {
+        "wins": 85,
+        "losses": 415,
+        "deadlocks": 0,
+        "winPct": 17,
+        "avgStars": 0.326,
+        "medianSeconds": 14.2
+      }
+    },
+    {
+      "level": 24,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 1193,
+        "hull": 30,
+        "stars": 3,
+        "gusts": 3,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            120,
+            "gust",
+            0
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            360,
+            "gust",
+            2
+          ],
+          [
+            480,
+            "move",
+            2
+          ],
+          [
+            720,
+            "move",
+            0
+          ],
+          [
+            960,
+            "move",
+            2
+          ],
+          [
+            1080,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 177,
+        "losses": 323,
+        "deadlocks": 0,
+        "winPct": 35.4,
+        "avgStars": 0.354,
+        "medianSeconds": 11.3
+      },
+      "smart": {
+        "wins": 370,
+        "losses": 130,
+        "deadlocks": 0,
+        "winPct": 74,
+        "avgStars": 1.778,
+        "medianSeconds": 20.4
+      },
+      "mash": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.01,
+        "medianSeconds": 7.7
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.7
+      },
+      "ready84": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.01,
+        "medianSeconds": 10.1
+      },
+      "ready117": {
+        "wins": 11,
+        "losses": 489,
+        "deadlocks": 0,
+        "winPct": 2.2,
+        "avgStars": 0.042,
+        "medianSeconds": 11.3
+      },
+      "ready150": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.034,
+        "medianSeconds": 11.6
+      },
+      "ready190": {
+        "wins": 50,
+        "losses": 450,
+        "deadlocks": 0,
+        "winPct": 10,
+        "avgStars": 0.22,
+        "medianSeconds": 11.3
+      }
+    },
+    {
+      "level": 25,
+      "badge": "BONUS",
+      "exact": {
+        "status": "won",
+        "ticks": 930,
+        "hull": 63,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            270,
+            "move",
+            2
+          ],
+          [
+            330,
+            "gust",
+            1
+          ],
+          [
+            570,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
+            1
+          ],
+          [
+            870,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 410,
+        "losses": 90,
+        "deadlocks": 0,
+        "winPct": 82,
+        "avgStars": 0.82,
+        "medianSeconds": 18
+      },
+      "smart": {
+        "wins": 485,
+        "losses": 15,
+        "deadlocks": 0,
+        "winPct": 97,
+        "avgStars": 2.626,
+        "medianSeconds": 19.5
+      },
+      "mash": {
+        "wins": 238,
+        "losses": 262,
+        "deadlocks": 0,
+        "winPct": 47.6,
+        "avgStars": 1.034,
+        "medianSeconds": 25.2
+      },
+      "randomReady": {
+        "wins": 369,
+        "losses": 131,
+        "deadlocks": 0,
+        "winPct": 73.8,
+        "avgStars": 1.768,
+        "medianSeconds": 29.6
+      },
+      "ready84": {
+        "wins": 447,
+        "losses": 53,
+        "deadlocks": 0,
+        "winPct": 89.4,
+        "avgStars": 2.298,
+        "medianSeconds": 25.2
+      },
+      "ready117": {
+        "wins": 456,
+        "losses": 44,
+        "deadlocks": 0,
+        "winPct": 91.2,
+        "avgStars": 2.466,
+        "medianSeconds": 23.1
+      },
+      "ready150": {
+        "wins": 469,
+        "losses": 31,
+        "deadlocks": 0,
+        "winPct": 93.8,
+        "avgStars": 2.678,
+        "medianSeconds": 23
+      },
+      "ready190": {
+        "wins": 456,
+        "losses": 44,
+        "deadlocks": 0,
+        "winPct": 91.2,
+        "avgStars": 2.544,
+        "medianSeconds": 24.3
+      }
+    },
+    {
+      "level": 26,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 990,
+        "hull": 26,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            210,
+            "move",
+            1
+          ],
+          [
+            510,
+            "gust",
+            0
+          ],
+          [
+            540,
+            "move",
+            0
+          ],
+          [
+            780,
+            "move",
+            1
+          ],
+          [
+            930,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 43,
+        "losses": 457,
+        "deadlocks": 0,
+        "winPct": 8.6,
+        "avgStars": 0.086,
+        "medianSeconds": 9.3
+      },
+      "smart": {
+        "wins": 450,
+        "losses": 50,
+        "deadlocks": 0,
+        "winPct": 90,
+        "avgStars": 2.314,
+        "medianSeconds": 20.9
+      },
+      "mash": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.018,
+        "medianSeconds": 8.2
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.7
+      },
+      "ready84": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.008,
+        "medianSeconds": 8.2
+      },
+      "ready117": {
+        "wins": 23,
+        "losses": 477,
+        "deadlocks": 0,
+        "winPct": 4.6,
+        "avgStars": 0.082,
+        "medianSeconds": 11.9
+      },
+      "ready150": {
+        "wins": 53,
+        "losses": 447,
+        "deadlocks": 0,
+        "winPct": 10.6,
+        "avgStars": 0.204,
+        "medianSeconds": 12.3
+      },
+      "ready190": {
+        "wins": 79,
+        "losses": 421,
+        "deadlocks": 0,
+        "winPct": 15.8,
+        "avgStars": 0.272,
+        "medianSeconds": 11.9
+      }
+    },
+    {
+      "level": 27,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1045,
+        "hull": 52,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            120,
+            "gust",
+            2
+          ],
+          [
+            240,
+            "move",
+            1
+          ],
+          [
+            360,
+            "gust",
+            2
+          ],
+          [
+            480,
+            "move",
+            2
+          ],
+          [
+            720,
+            "move",
+            1
+          ],
+          [
+            960,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 74,
+        "losses": 426,
+        "deadlocks": 0,
+        "winPct": 14.8,
+        "avgStars": 0.148,
+        "medianSeconds": 8.3
+      },
+      "smart": {
+        "wins": 409,
+        "losses": 91,
+        "deadlocks": 0,
+        "winPct": 81.8,
+        "avgStars": 1.978,
+        "medianSeconds": 18.1
+      },
+      "mash": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.026,
+        "medianSeconds": 10.9
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.7
+      },
+      "ready84": {
+        "wins": 7,
+        "losses": 493,
+        "deadlocks": 0,
+        "winPct": 1.4,
+        "avgStars": 0.022,
+        "medianSeconds": 12.5
+      },
+      "ready117": {
+        "wins": 55,
+        "losses": 445,
+        "deadlocks": 0,
+        "winPct": 11,
+        "avgStars": 0.188,
+        "medianSeconds": 15
+      },
+      "ready150": {
+        "wins": 87,
+        "losses": 413,
+        "deadlocks": 0,
+        "winPct": 17.4,
+        "avgStars": 0.328,
+        "medianSeconds": 16.5
+      },
+      "ready190": {
+        "wins": 131,
+        "losses": 369,
+        "deadlocks": 0,
+        "winPct": 26.2,
+        "avgStars": 0.522,
+        "medianSeconds": 16.5
+      }
+    },
+    {
+      "level": 28,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 946,
+        "hull": 28,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            30,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "move",
+            2
+          ],
+          [
+            420,
+            "gust",
+            0
+          ],
+          [
+            450,
+            "move",
+            0
+          ],
+          [
+            690,
+            "move",
+            2
+          ],
+          [
+            870,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 110,
+        "losses": 390,
+        "deadlocks": 0,
+        "winPct": 22,
+        "avgStars": 0.22,
+        "medianSeconds": 8.4
+      },
+      "smart": {
+        "wins": 423,
+        "losses": 77,
+        "deadlocks": 0,
+        "winPct": 84.6,
+        "avgStars": 2.152,
+        "medianSeconds": 20.6
+      },
+      "mash": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.012,
+        "medianSeconds": 7.8
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.5
+      },
+      "ready84": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.012,
+        "medianSeconds": 8
+      },
+      "ready117": {
+        "wins": 14,
+        "losses": 486,
+        "deadlocks": 0,
+        "winPct": 2.8,
+        "avgStars": 0.052,
+        "medianSeconds": 10.4
+      },
+      "ready150": {
+        "wins": 13,
+        "losses": 487,
+        "deadlocks": 0,
+        "winPct": 2.6,
+        "avgStars": 0.042,
+        "medianSeconds": 11.5
+      },
+      "ready190": {
+        "wins": 104,
+        "losses": 396,
+        "deadlocks": 0,
+        "winPct": 20.8,
+        "avgStars": 0.418,
+        "medianSeconds": 12
+      }
+    },
+    {
+      "level": 29,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 1431,
+        "hull": 61,
+        "stars": 3,
+        "gusts": 4,
+        "early": 5,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            72,
+            "gust",
+            1
+          ],
+          [
+            216,
+            "move",
+            0
+          ],
+          [
+            432,
+            "move",
+            2
+          ],
+          [
+            576,
+            "gust",
+            1
+          ],
+          [
+            648,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
+            0
+          ],
+          [
+            864,
+            "move",
+            0
+          ],
+          [
+            1152,
+            "move",
+            1
+          ],
+          [
+            1296,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.4
+      },
+      "smart": {
+        "wins": 337,
+        "losses": 163,
+        "deadlocks": 0,
+        "winPct": 67.4,
+        "avgStars": 1.724,
+        "medianSeconds": 23
+      },
+      "mash": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 10.9
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.4
+      },
+      "ready117": {
+        "wins": 8,
+        "losses": 492,
+        "deadlocks": 0,
+        "winPct": 1.6,
+        "avgStars": 0.024,
+        "medianSeconds": 11.4
+      },
+      "ready150": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.024,
+        "medianSeconds": 11.4
+      },
+      "ready190": {
+        "wins": 21,
+        "losses": 479,
+        "deadlocks": 0,
+        "winPct": 4.2,
+        "avgStars": 0.086,
+        "medianSeconds": 11.9
+      }
+    },
+    {
+      "level": 30,
+      "badge": "BOSS",
+      "exact": {
+        "status": "won",
+        "ticks": 1059,
+        "hull": 46,
+        "stars": 3,
+        "gusts": 4,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            60,
+            "gust",
+            0
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            360,
+            "gust",
+            2
+          ],
+          [
+            540,
+            "move",
+            2
+          ],
+          [
+            600,
+            "gust",
+            1
+          ],
+          [
+            780,
+            "move",
+            1
+          ],
+          [
+            960,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 46,
+        "losses": 454,
+        "deadlocks": 0,
+        "winPct": 9.2,
+        "avgStars": 0.094,
+        "medianSeconds": 19.9
+      },
+      "smart": {
+        "wins": 404,
+        "losses": 96,
+        "deadlocks": 0,
+        "winPct": 80.8,
+        "avgStars": 2.234,
+        "medianSeconds": 18.4
+      },
+      "mash": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 9.6
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.3
+      },
+      "ready84": {
+        "wins": 7,
+        "losses": 493,
+        "deadlocks": 0,
+        "winPct": 1.4,
+        "avgStars": 0.026,
+        "medianSeconds": 12.3
+      },
+      "ready117": {
+        "wins": 24,
+        "losses": 476,
+        "deadlocks": 0,
+        "winPct": 4.8,
+        "avgStars": 0.082,
+        "medianSeconds": 12.8
+      },
+      "ready150": {
+        "wins": 23,
+        "losses": 477,
+        "deadlocks": 0,
+        "winPct": 4.6,
+        "avgStars": 0.086,
+        "medianSeconds": 12.8
+      },
+      "ready190": {
+        "wins": 29,
+        "losses": 471,
+        "deadlocks": 0,
+        "winPct": 5.8,
+        "avgStars": 0.092,
+        "medianSeconds": 12.8
+      }
+    },
+    {
+      "level": 31,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1020,
+        "hull": 65,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            2
+          ],
+          [
+            300,
+            "gust",
+            1
+          ],
+          [
+            510,
+            "move",
+            1
+          ],
+          [
+            810,
+            "move",
+            2
+          ],
+          [
+            930,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.4
+      },
+      "smart": {
+        "wins": 467,
+        "losses": 33,
+        "deadlocks": 0,
+        "winPct": 93.4,
+        "avgStars": 2.424,
+        "medianSeconds": 18.8
+      },
+      "mash": {
+        "wins": 11,
+        "losses": 489,
+        "deadlocks": 0,
+        "winPct": 2.2,
+        "avgStars": 0.032,
+        "medianSeconds": 11.2
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.3
+      },
+      "ready84": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.006,
+        "medianSeconds": 12.7
+      },
+      "ready117": {
+        "wins": 46,
+        "losses": 454,
+        "deadlocks": 0,
+        "winPct": 9.2,
+        "avgStars": 0.158,
+        "medianSeconds": 13.2
+      },
+      "ready150": {
+        "wins": 137,
+        "losses": 363,
+        "deadlocks": 0,
+        "winPct": 27.4,
+        "avgStars": 0.506,
+        "medianSeconds": 16.6
+      },
+      "ready190": {
+        "wins": 177,
+        "losses": 323,
+        "deadlocks": 0,
+        "winPct": 35.4,
+        "avgStars": 0.644,
+        "medianSeconds": 18
+      }
+    },
+    {
+      "level": 32,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1290,
+        "hull": 44,
+        "stars": 3,
+        "gusts": 4,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            72,
+            "gust",
+            1
+          ],
+          [
+            216,
+            "move",
+            1
+          ],
+          [
+            288,
+            "gust",
+            0
+          ],
+          [
+            504,
+            "move",
+            0
+          ],
+          [
+            648,
+            "gust",
+            2
+          ],
+          [
+            792,
+            "move",
+            1
+          ],
+          [
+            1008,
+            "gust",
+            2
+          ],
+          [
+            1080,
+            "move",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 27,
+        "losses": 473,
+        "deadlocks": 0,
+        "winPct": 5.4,
+        "avgStars": 0.054,
+        "medianSeconds": 9.2
+      },
+      "smart": {
+        "wins": 353,
+        "losses": 147,
+        "deadlocks": 0,
+        "winPct": 70.6,
+        "avgStars": 1.874,
+        "medianSeconds": 21.5
+      },
+      "mash": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.002,
+        "medianSeconds": 8.5
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.2
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.1
+      },
+      "ready117": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.006,
+        "medianSeconds": 11.9
+      },
+      "ready150": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.024,
+        "medianSeconds": 12.3
+      },
+      "ready190": {
+        "wins": 20,
+        "losses": 480,
+        "deadlocks": 0,
+        "winPct": 4,
+        "avgStars": 0.086,
+        "medianSeconds": 11
+      }
+    },
+    {
+      "level": 33,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1081,
+        "hull": 68,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            84,
+            "gust",
+            2
+          ],
+          [
+            252,
+            "move",
+            0
+          ],
+          [
+            336,
+            "gust",
+            2
+          ],
+          [
+            504,
+            "move",
+            2
+          ],
+          [
+            756,
+            "move",
+            0
+          ],
+          [
+            924,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8
+      },
+      "smart": {
+        "wins": 430,
+        "losses": 70,
+        "deadlocks": 0,
+        "winPct": 86,
+        "avgStars": 2.254,
+        "medianSeconds": 17.7
+      },
+      "mash": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.018,
+        "medianSeconds": 9.5
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.4
+      },
+      "ready84": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.01,
+        "medianSeconds": 10.9
+      },
+      "ready117": {
+        "wins": 10,
+        "losses": 490,
+        "deadlocks": 0,
+        "winPct": 2,
+        "avgStars": 0.03,
+        "medianSeconds": 11.9
+      },
+      "ready150": {
+        "wins": 15,
+        "losses": 485,
+        "deadlocks": 0,
+        "winPct": 3,
+        "avgStars": 0.05,
+        "medianSeconds": 12.4
+      },
+      "ready190": {
+        "wins": 79,
+        "losses": 421,
+        "deadlocks": 0,
+        "winPct": 15.8,
+        "avgStars": 0.304,
+        "medianSeconds": 14.6
+      }
+    },
+    {
+      "level": 34,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 1362,
+        "hull": 76,
+        "stars": 3,
+        "gusts": 7,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            42,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "gust",
+            1
+          ],
+          [
+            252,
+            "move",
+            2
+          ],
+          [
+            420,
+            "move",
+            1
+          ],
+          [
+            588,
+            "gust",
+            0
+          ],
+          [
+            672,
+            "move",
+            2
+          ],
+          [
+            756,
+            "gust",
+            0
+          ],
+          [
+            924,
+            "move",
+            1
+          ],
+          [
+            966,
+            "gust",
+            0
+          ],
+          [
+            1134,
+            "move",
+            0
+          ],
+          [
+            1176,
+            "gust",
+            0
+          ],
+          [
+            1302,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "smart": {
+        "wins": 307,
+        "losses": 193,
+        "deadlocks": 0,
+        "winPct": 61.4,
+        "avgStars": 1.526,
+        "medianSeconds": 22.9
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.7
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.9
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "ready117": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.008,
+        "medianSeconds": 11.6
+      },
+      "ready150": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 11.6
+      },
+      "ready190": {
+        "wins": 14,
+        "losses": 486,
+        "deadlocks": 0,
+        "winPct": 2.8,
+        "avgStars": 0.056,
+        "medianSeconds": 13.4
+      }
+    },
+    {
+      "level": 35,
+      "badge": "BONUS",
+      "exact": {
+        "status": "won",
+        "ticks": 865,
+        "hull": 69,
+        "stars": 3,
+        "gusts": 3,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            60,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            300,
+            "gust",
+            1
+          ],
+          [
+            540,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 324,
+        "losses": 176,
+        "deadlocks": 0,
+        "winPct": 64.8,
+        "avgStars": 0.648,
+        "medianSeconds": 15.9
+      },
+      "smart": {
+        "wins": 478,
+        "losses": 22,
+        "deadlocks": 0,
+        "winPct": 95.6,
+        "avgStars": 2.62,
+        "medianSeconds": 17.2
+      },
+      "mash": {
+        "wins": 148,
+        "losses": 352,
+        "deadlocks": 0,
+        "winPct": 29.6,
+        "avgStars": 0.578,
+        "medianSeconds": 19.8
+      },
+      "randomReady": {
+        "wins": 117,
+        "losses": 383,
+        "deadlocks": 0,
+        "winPct": 23.4,
+        "avgStars": 0.506,
+        "medianSeconds": 23.2
+      },
+      "ready84": {
+        "wins": 250,
+        "losses": 250,
+        "deadlocks": 0,
+        "winPct": 50,
+        "avgStars": 1.106,
+        "medianSeconds": 24.1
+      },
+      "ready117": {
+        "wins": 298,
+        "losses": 202,
+        "deadlocks": 0,
+        "winPct": 59.6,
+        "avgStars": 1.368,
+        "medianSeconds": 22.3
+      },
+      "ready150": {
+        "wins": 275,
+        "losses": 225,
+        "deadlocks": 0,
+        "winPct": 55,
+        "avgStars": 1.304,
+        "medianSeconds": 22.3
+      },
+      "ready190": {
+        "wins": 217,
+        "losses": 283,
+        "deadlocks": 0,
+        "winPct": 43.4,
+        "avgStars": 1.118,
+        "medianSeconds": 19.1
+      }
+    },
+    {
+      "level": 36,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 966,
+        "hull": 46,
+        "stars": 3,
+        "gusts": 5,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            42,
+            "gust",
+            1
+          ],
+          [
+            210,
+            "move",
+            1
+          ],
+          [
+            294,
+            "gust",
+            2
+          ],
+          [
+            504,
+            "move",
+            2
+          ],
+          [
+            546,
+            "gust",
+            1
+          ],
+          [
+            672,
+            "gust",
+            0
+          ],
+          [
+            756,
+            "move",
+            0
+          ],
+          [
+            924,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 30,
+        "losses": 470,
+        "deadlocks": 0,
+        "winPct": 6,
+        "avgStars": 0.06,
+        "medianSeconds": 11.9
+      },
+      "smart": {
+        "wins": 342,
+        "losses": 158,
+        "deadlocks": 0,
+        "winPct": 68.4,
+        "avgStars": 1.826,
+        "medianSeconds": 21.1
+      },
+      "mash": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 9.2
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.9
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.2
+      },
+      "ready117": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.008,
+        "medianSeconds": 12.6
+      },
+      "ready150": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.018,
+        "medianSeconds": 12.6
+      },
+      "ready190": {
+        "wins": 53,
+        "losses": 447,
+        "deadlocks": 0,
+        "winPct": 10.6,
+        "avgStars": 0.238,
+        "medianSeconds": 12.6
+      }
+    },
+    {
+      "level": 37,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 976,
+        "hull": 65,
+        "stars": 3,
+        "gusts": 4,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            210,
+            "move",
+            0
+          ],
+          [
+            270,
+            "gust",
+            1
+          ],
+          [
+            450,
+            "move",
+            1
+          ],
+          [
+            720,
+            "move",
+            0
+          ],
+          [
+            780,
+            "gust",
+            1
+          ],
+          [
+            900,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.9
+      },
+      "smart": {
+        "wins": 337,
+        "losses": 163,
+        "deadlocks": 0,
+        "winPct": 67.4,
+        "avgStars": 1.866,
+        "medianSeconds": 20.1
+      },
+      "mash": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 10.1
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.3
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.2
+      },
+      "ready117": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.004,
+        "medianSeconds": 11.1
+      },
+      "ready150": {
+        "wins": 11,
+        "losses": 489,
+        "deadlocks": 0,
+        "winPct": 2.2,
+        "avgStars": 0.036,
+        "medianSeconds": 11.7
+      },
+      "ready190": {
+        "wins": 48,
+        "losses": 452,
+        "deadlocks": 0,
+        "winPct": 9.6,
+        "avgStars": 0.202,
+        "medianSeconds": 12.2
+      }
+    },
+    {
+      "level": 38,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1367,
+        "hull": 82,
+        "stars": 3,
+        "gusts": 6,
+        "early": 5,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            42,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "move",
+            2
+          ],
+          [
+            252,
+            "gust",
+            0
+          ],
+          [
+            462,
+            "move",
+            0
+          ],
+          [
+            588,
+            "gust",
+            1
+          ],
+          [
+            672,
+            "move",
+            2
+          ],
+          [
+            882,
+            "gust",
+            1
+          ],
+          [
+            924,
+            "move",
+            1
+          ],
+          [
+            1092,
+            "gust",
+            0
+          ],
+          [
+            1134,
+            "move",
+            0
+          ],
+          [
+            1260,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.8
+      },
+      "smart": {
+        "wins": 333,
+        "losses": 167,
+        "deadlocks": 0,
+        "winPct": 66.6,
+        "avgStars": 1.66,
+        "medianSeconds": 25.3
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.9
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.3
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.8
+      },
+      "ready117": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.8
+      },
+      "ready150": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.018,
+        "medianSeconds": 11.8
+      },
+      "ready190": {
+        "wins": 11,
+        "losses": 489,
+        "deadlocks": 0,
+        "winPct": 2.2,
+        "avgStars": 0.038,
+        "medianSeconds": 11.8
+      }
+    },
+    {
+      "level": 39,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 1382,
+        "hull": 115,
+        "stars": 3,
+        "gusts": 5,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            60,
+            "gust",
+            1
+          ],
+          [
+            180,
+            "move",
+            2
+          ],
+          [
+            420,
+            "gust",
+            1
+          ],
+          [
+            480,
+            "move",
+            0
+          ],
+          [
+            660,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
+            2
+          ],
+          [
+            900,
+            "move",
+            2
+          ],
+          [
+            1080,
+            "move",
+            1
+          ],
+          [
+            1140,
+            "gust",
+            2
+          ],
+          [
+            1260,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 11,
+        "losses": 489,
+        "deadlocks": 0,
+        "winPct": 2.2,
+        "avgStars": 0.022,
+        "medianSeconds": 14.9
+      },
+      "smart": {
+        "wins": 329,
+        "losses": 171,
+        "deadlocks": 0,
+        "winPct": 65.8,
+        "avgStars": 1.624,
+        "medianSeconds": 23.7
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.8
+      },
+      "ready84": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.006,
+        "medianSeconds": 14.9
+      },
+      "ready117": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.02,
+        "medianSeconds": 15
+      },
+      "ready150": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.01,
+        "medianSeconds": 15
+      },
+      "ready190": {
+        "wins": 37,
+        "losses": 463,
+        "deadlocks": 0,
+        "winPct": 7.4,
+        "avgStars": 0.15,
+        "medianSeconds": 16.6
+      }
+    },
+    {
+      "level": 40,
+      "badge": "BOSS",
+      "exact": {
+        "status": "won",
+        "ticks": 1165,
+        "hull": 94,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            120,
+            "gust",
+            0
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            360,
+            "gust",
+            2
+          ],
+          [
+            480,
+            "move",
+            2
+          ],
+          [
+            600,
+            "gust",
+            1
+          ],
+          [
+            840,
+            "move",
+            1
+          ],
+          [
+            960,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.01,
+        "medianSeconds": 17
+      },
+      "smart": {
+        "wins": 370,
+        "losses": 130,
+        "deadlocks": 0,
+        "winPct": 74,
+        "avgStars": 1.874,
+        "medianSeconds": 25.4
+      },
+      "mash": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.002,
+        "medianSeconds": 12.6
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 12.1
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 12.7
+      },
+      "ready117": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.008,
+        "medianSeconds": 14.4
+      },
+      "ready150": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.008,
+        "medianSeconds": 15.3
+      },
+      "ready190": {
+        "wins": 14,
+        "losses": 486,
+        "deadlocks": 0,
+        "winPct": 2.8,
+        "avgStars": 0.048,
+        "medianSeconds": 15.3
+      }
+    },
+    {
+      "level": 41,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 829,
+        "hull": 58,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            84,
+            "gust",
+            1
+          ],
+          [
+            168,
+            "gust",
+            0
+          ],
+          [
+            252,
+            "move",
+            0
+          ],
+          [
+            420,
+            "gust",
+            1
+          ],
+          [
+            504,
+            "move",
+            1
+          ],
+          [
+            672,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.3
+      },
+      "smart": {
+        "wins": 459,
+        "losses": 41,
+        "deadlocks": 0,
+        "winPct": 91.8,
+        "avgStars": 2.26,
+        "medianSeconds": 19.7
+      },
+      "mash": {
+        "wins": 10,
+        "losses": 490,
+        "deadlocks": 0,
+        "winPct": 2,
+        "avgStars": 0.034,
+        "medianSeconds": 10.5
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.3
+      },
+      "ready84": {
+        "wins": 4,
+        "losses": 496,
+        "deadlocks": 0,
+        "winPct": 0.8,
+        "avgStars": 0.012,
+        "medianSeconds": 12.2
+      },
+      "ready117": {
+        "wins": 38,
+        "losses": 462,
+        "deadlocks": 0,
+        "winPct": 7.6,
+        "avgStars": 0.128,
+        "medianSeconds": 13
+      },
+      "ready150": {
+        "wins": 45,
+        "losses": 455,
+        "deadlocks": 0,
+        "winPct": 9,
+        "avgStars": 0.14,
+        "medianSeconds": 13
+      },
+      "ready190": {
+        "wins": 74,
+        "losses": 426,
+        "deadlocks": 0,
+        "winPct": 14.8,
+        "avgStars": 0.244,
+        "medianSeconds": 13.1
+      }
+    },
+    {
+      "level": 42,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1027,
+        "hull": 44,
+        "stars": 3,
+        "gusts": 4,
+        "early": 2,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            120,
+            "gust",
+            2
+          ],
+          [
+            240,
+            "move",
+            2
+          ],
+          [
+            360,
+            "gust",
+            1
+          ],
+          [
+            480,
+            "move",
+            1
+          ],
+          [
+            600,
+            "gust",
+            0
+          ],
+          [
+            840,
+            "move",
+            0
+          ],
+          [
+            960,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 26,
+        "losses": 474,
+        "deadlocks": 0,
+        "winPct": 5.2,
+        "avgStars": 0.052,
+        "medianSeconds": 8.4
+      },
+      "smart": {
+        "wins": 404,
+        "losses": 96,
+        "deadlocks": 0,
+        "winPct": 80.8,
+        "avgStars": 2.022,
+        "medianSeconds": 20.1
+      },
+      "mash": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.014,
+        "medianSeconds": 9.5
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.4
+      },
+      "ready84": {
+        "wins": 2,
+        "losses": 498,
+        "deadlocks": 0,
+        "winPct": 0.4,
+        "avgStars": 0.004,
+        "medianSeconds": 11.9
+      },
+      "ready117": {
+        "wins": 16,
+        "losses": 484,
+        "deadlocks": 0,
+        "winPct": 3.2,
+        "avgStars": 0.054,
+        "medianSeconds": 12.4
+      },
+      "ready150": {
+        "wins": 30,
+        "losses": 470,
+        "deadlocks": 0,
+        "winPct": 6,
+        "avgStars": 0.106,
+        "medianSeconds": 12.5
+      },
+      "ready190": {
+        "wins": 104,
+        "losses": 396,
+        "deadlocks": 0,
+        "winPct": 20.8,
+        "avgStars": 0.464,
+        "medianSeconds": 14.4
+      }
+    },
+    {
+      "level": 43,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 923,
+        "hull": 62,
+        "stars": 3,
+        "gusts": 4,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            30,
+            "gust",
+            0
+          ],
+          [
+            120,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "move",
+            2
+          ],
+          [
+            270,
+            "gust",
+            0
+          ],
+          [
+            450,
+            "move",
+            0
+          ],
+          [
+            690,
+            "move",
+            2
+          ],
+          [
+            870,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.8
+      },
+      "smart": {
+        "wins": 422,
+        "losses": 78,
+        "deadlocks": 0,
+        "winPct": 84.4,
+        "avgStars": 2.142,
+        "medianSeconds": 19.7
+      },
+      "mash": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.022,
+        "medianSeconds": 9.3
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.6
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.5
+      },
+      "ready117": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.024,
+        "medianSeconds": 11.9
+      },
+      "ready150": {
+        "wins": 15,
+        "losses": 485,
+        "deadlocks": 0,
+        "winPct": 3,
+        "avgStars": 0.052,
+        "medianSeconds": 12
+      },
+      "ready190": {
+        "wins": 86,
+        "losses": 414,
+        "deadlocks": 0,
+        "winPct": 17.2,
+        "avgStars": 0.392,
+        "medianSeconds": 12
+      }
+    },
+    {
+      "level": 44,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 1396,
+        "hull": 65,
+        "stars": 3,
+        "gusts": 7,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            60,
+            "gust",
+            0
+          ],
+          [
+            180,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            0
+          ],
+          [
+            360,
+            "gust",
+            1
+          ],
+          [
+            420,
+            "move",
+            2
+          ],
+          [
+            540,
+            "gust",
+            1
+          ],
+          [
+            660,
+            "move",
+            1
+          ],
+          [
+            720,
+            "gust",
+            0
+          ],
+          [
+            900,
+            "move",
+            0
+          ],
+          [
+            1140,
+            "move",
+            1
+          ],
+          [
+            1200,
+            "gust",
+            1
+          ],
+          [
+            1320,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 7.5
+      },
+      "smart": {
+        "wins": 322,
+        "losses": 178,
+        "deadlocks": 0,
+        "winPct": 64.4,
+        "avgStars": 1.522,
+        "medianSeconds": 22.8
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.9
+      },
+      "ready117": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 11.4
+      },
+      "ready150": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.024,
+        "medianSeconds": 11.5
+      },
+      "ready190": {
+        "wins": 19,
+        "losses": 481,
+        "deadlocks": 0,
+        "winPct": 3.8,
+        "avgStars": 0.072,
+        "medianSeconds": 11.4
+      }
+    },
+    {
+      "level": 45,
+      "badge": "BONUS",
+      "exact": {
+        "status": "won",
+        "ticks": 964,
+        "hull": 59,
+        "stars": 3,
+        "gusts": 4,
+        "early": 1,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            120,
+            "gust",
+            1
+          ],
+          [
+            240,
+            "move",
+            1
+          ],
+          [
+            360,
+            "gust",
+            2
+          ],
+          [
+            600,
+            "move",
+            2
+          ],
+          [
+            720,
+            "gust",
+            2
+          ],
+          [
+            960,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 205,
+        "losses": 295,
+        "deadlocks": 0,
+        "winPct": 41,
+        "avgStars": 0.41,
+        "medianSeconds": 10.3
+      },
+      "smart": {
+        "wins": 486,
+        "losses": 14,
+        "deadlocks": 0,
+        "winPct": 97.2,
+        "avgStars": 2.712,
+        "medianSeconds": 15.3
+      },
+      "mash": {
+        "wins": 180,
+        "losses": 320,
+        "deadlocks": 0,
+        "winPct": 36,
+        "avgStars": 0.752,
+        "medianSeconds": 21.6
+      },
+      "randomReady": {
+        "wins": 255,
+        "losses": 245,
+        "deadlocks": 0,
+        "winPct": 51,
+        "avgStars": 1.136,
+        "medianSeconds": 27
+      },
+      "ready84": {
+        "wins": 353,
+        "losses": 147,
+        "deadlocks": 0,
+        "winPct": 70.6,
+        "avgStars": 1.652,
+        "medianSeconds": 26.1
+      },
+      "ready117": {
+        "wins": 410,
+        "losses": 90,
+        "deadlocks": 0,
+        "winPct": 82,
+        "avgStars": 2.07,
+        "medianSeconds": 23.1
+      },
+      "ready150": {
+        "wins": 431,
+        "losses": 69,
+        "deadlocks": 0,
+        "winPct": 86.2,
+        "avgStars": 2.346,
+        "medianSeconds": 22.1
+      },
+      "ready190": {
+        "wins": 427,
+        "losses": 73,
+        "deadlocks": 0,
+        "winPct": 85.4,
+        "avgStars": 2.252,
+        "medianSeconds": 22.5
+      }
+    },
+    {
+      "level": 46,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1012,
+        "hull": 52,
+        "stars": 3,
+        "gusts": 3,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            84,
+            "gust",
+            1
+          ],
+          [
+            252,
+            "move",
+            1
+          ],
+          [
+            336,
+            "gust",
+            0
+          ],
+          [
+            504,
+            "move",
+            0
+          ],
+          [
+            756,
+            "move",
+            1
+          ],
+          [
+            924,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 8.1
+      },
+      "smart": {
+        "wins": 402,
+        "losses": 98,
+        "deadlocks": 0,
+        "winPct": 80.4,
+        "avgStars": 2.184,
+        "medianSeconds": 20.2
+      },
+      "mash": {
+        "wins": 4,
+        "losses": 496,
+        "deadlocks": 0,
+        "winPct": 0.8,
+        "avgStars": 0.012,
+        "medianSeconds": 9
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 9.4
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.1
+      },
+      "ready117": {
+        "wins": 3,
+        "losses": 497,
+        "deadlocks": 0,
+        "winPct": 0.6,
+        "avgStars": 0.012,
+        "medianSeconds": 11.9
+      },
+      "ready150": {
+        "wins": 12,
+        "losses": 488,
+        "deadlocks": 0,
+        "winPct": 2.4,
+        "avgStars": 0.038,
+        "medianSeconds": 11.9
+      },
+      "ready190": {
+        "wins": 45,
+        "losses": 455,
+        "deadlocks": 0,
+        "winPct": 9,
+        "avgStars": 0.182,
+        "medianSeconds": 11.2
+      }
+    },
+    {
+      "level": 47,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1396,
+        "hull": 79,
+        "stars": 3,
+        "gusts": 7,
+        "early": 3,
+        "actions": [
+          [
+            0,
+            "move",
+            0
+          ],
+          [
+            30,
+            "gust",
+            1
+          ],
+          [
+            120,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "move",
+            2
+          ],
+          [
+            270,
+            "gust",
+            1
+          ],
+          [
+            450,
+            "move",
+            0
+          ],
+          [
+            510,
+            "gust",
+            1
+          ],
+          [
+            690,
+            "gust",
+            2
+          ],
+          [
+            720,
+            "move",
+            1
+          ],
+          [
+            870,
+            "move",
+            2
+          ],
+          [
+            1140,
+            "move",
+            1
+          ],
+          [
+            1170,
+            "gust",
+            1
+          ],
+          [
+            1320,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11
+      },
+      "smart": {
+        "wins": 337,
+        "losses": 163,
+        "deadlocks": 0,
+        "winPct": 67.4,
+        "avgStars": 1.63,
+        "medianSeconds": 23.7
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.2
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 12
+      },
+      "ready117": {
+        "wins": 13,
+        "losses": 487,
+        "deadlocks": 0,
+        "winPct": 2.6,
+        "avgStars": 0.042,
+        "medianSeconds": 12.1
+      },
+      "ready150": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.03,
+        "medianSeconds": 12.1
+      },
+      "ready190": {
+        "wins": 19,
+        "losses": 481,
+        "deadlocks": 0,
+        "winPct": 3.8,
+        "avgStars": 0.068,
+        "medianSeconds": 15.3
+      }
+    },
+    {
+      "level": 48,
+      "badge": "",
+      "exact": {
+        "status": "won",
+        "ticks": 1157,
+        "hull": 106,
+        "stars": 3,
+        "gusts": 6,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            42,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "move",
+            2
+          ],
+          [
+            252,
+            "gust",
+            0
+          ],
+          [
+            420,
+            "move",
+            0
+          ],
+          [
+            504,
+            "gust",
+            1
+          ],
+          [
+            672,
+            "move",
+            2
+          ],
+          [
+            756,
+            "gust",
+            1
+          ],
+          [
+            924,
+            "move",
+            1
+          ],
+          [
+            966,
+            "gust",
+            1
+          ],
+          [
+            1092,
+            "gust",
+            1
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 15.6
+      },
+      "smart": {
+        "wins": 376,
+        "losses": 124,
+        "deadlocks": 0,
+        "winPct": 75.2,
+        "avgStars": 1.86,
+        "medianSeconds": 23.4
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 15.1
+      },
+      "ready117": {
+        "wins": 6,
+        "losses": 494,
+        "deadlocks": 0,
+        "winPct": 1.2,
+        "avgStars": 0.018,
+        "medianSeconds": 15.6
+      },
+      "ready150": {
+        "wins": 13,
+        "losses": 487,
+        "deadlocks": 0,
+        "winPct": 2.6,
+        "avgStars": 0.04,
+        "medianSeconds": 15.6
+      },
+      "ready190": {
+        "wins": 15,
+        "losses": 485,
+        "deadlocks": 0,
+        "winPct": 3,
+        "avgStars": 0.062,
+        "medianSeconds": 15.6
+      }
+    },
+    {
+      "level": 49,
+      "badge": "HARD",
+      "exact": {
+        "status": "won",
+        "ticks": 1073,
+        "hull": 96,
+        "stars": 3,
+        "gusts": 6,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            2
+          ],
+          [
+            42,
+            "gust",
+            1
+          ],
+          [
+            126,
+            "gust",
+            0
+          ],
+          [
+            168,
+            "move",
+            0
+          ],
+          [
+            252,
+            "gust",
+            1
+          ],
+          [
+            378,
+            "move",
+            1
+          ],
+          [
+            462,
+            "gust",
+            2
+          ],
+          [
+            630,
+            "move",
+            0
+          ],
+          [
+            672,
+            "gust",
+            2
+          ],
+          [
+            840,
+            "move",
+            2
+          ],
+          [
+            966,
+            "gust",
+            2
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.1
+      },
+      "smart": {
+        "wins": 301,
+        "losses": 199,
+        "deadlocks": 0,
+        "winPct": 60.2,
+        "avgStars": 1.506,
+        "medianSeconds": 21.3
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.8
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 10.8
+      },
+      "ready84": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.5
+      },
+      "ready117": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 11.6
+      },
+      "ready150": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.03,
+        "medianSeconds": 12.2
+      },
+      "ready190": {
+        "wins": 39,
+        "losses": 461,
+        "deadlocks": 0,
+        "winPct": 7.8,
+        "avgStars": 0.172,
+        "medianSeconds": 12.4
+      }
+    },
+    {
+      "level": 50,
+      "badge": "BOSS",
+      "exact": {
+        "status": "won",
+        "ticks": 1223,
+        "hull": 105,
+        "stars": 3,
+        "gusts": 6,
+        "early": 4,
+        "actions": [
+          [
+            0,
+            "move",
+            1
+          ],
+          [
+            30,
+            "gust",
+            0
+          ],
+          [
+            120,
+            "gust",
+            2
+          ],
+          [
+            210,
+            "move",
+            0
+          ],
+          [
+            270,
+            "gust",
+            2
+          ],
+          [
+            480,
+            "move",
+            2
+          ],
+          [
+            540,
+            "gust",
+            1
+          ],
+          [
+            750,
+            "move",
+            1
+          ],
+          [
+            810,
+            "gust",
+            0
+          ],
+          [
+            990,
+            "move",
+            0
+          ],
+          [
+            1170,
+            "gust",
+            0
+          ]
+        ]
+      },
+      "weak": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.012,
+        "medianSeconds": 21.1
+      },
+      "smart": {
+        "wins": 382,
+        "losses": 118,
+        "deadlocks": 0,
+        "winPct": 76.4,
+        "avgStars": 1.836,
+        "medianSeconds": 25.5
+      },
+      "mash": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 12.4
+      },
+      "randomReady": {
+        "wins": 0,
+        "losses": 500,
+        "deadlocks": 0,
+        "winPct": 0,
+        "avgStars": 0,
+        "medianSeconds": 12.4
+      },
+      "ready84": {
+        "wins": 1,
+        "losses": 499,
+        "deadlocks": 0,
+        "winPct": 0.2,
+        "avgStars": 0.004,
+        "medianSeconds": 14.2
+      },
+      "ready117": {
+        "wins": 9,
+        "losses": 491,
+        "deadlocks": 0,
+        "winPct": 1.8,
+        "avgStars": 0.028,
+        "medianSeconds": 15.1
+      },
+      "ready150": {
+        "wins": 4,
+        "losses": 496,
+        "deadlocks": 0,
+        "winPct": 0.8,
+        "avgStars": 0.016,
+        "medianSeconds": 16
+      },
+      "ready190": {
+        "wins": 5,
+        "losses": 495,
+        "deadlocks": 0,
+        "winPct": 1,
+        "avgStars": 0.018,
+        "medianSeconds": 15.1
       }
     }
   ]

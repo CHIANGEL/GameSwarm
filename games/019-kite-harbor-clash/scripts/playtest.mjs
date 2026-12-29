@@ -138,7 +138,7 @@ try {
     const after = await state()
     const restartMs = Date.now() - start
     assert(after.status === 'playing' && !after.started && after.level === 20)
-    assert(restartMs < 500)
+    assert(restartMs < 300)
     assert.deepEqual(errors, [])
     console.log({ width, restartMs, errors })
     await context.close()

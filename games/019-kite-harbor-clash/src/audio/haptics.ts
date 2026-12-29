@@ -67,6 +67,9 @@ export class HapticsController {
     const { pattern: defaults, priority, gapMs } = feedback[kind]
     const now = typeof performance === 'undefined' ? Date.now() : performance.now()
     if (now < this.nextMs && priority <= this.priority) return
+    const previous = this.log.at(-1)
+    if (priority < 3 && previous && now - previous.timeMs < previous.pattern.reduce((a, b) => a + b, 0))
+      return
 
     const pulse = (pattern ?? defaults).slice()
     this.priority = priority
