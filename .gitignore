@@ -12,6 +12,8 @@ test-results/
 playwright-report/
 *.png
 *.webm
+*.mp4
+qa_report/open_beta_videos/
 !library/**/*.png
 !docs/**/*.png
 !games/*/cover.png
