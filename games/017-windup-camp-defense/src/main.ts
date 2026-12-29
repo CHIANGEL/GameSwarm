@@ -1,69 +1,548 @@
-import { ProceduralAudio } from './audio/synth';
-import { GameSimulation } from './core/simulation';
-import { attachDebugBridge } from './debug/debugBridge';
-import { CanvasRenderer } from './render/canvasRenderer';
+import './style.css'
+import { ProceduralAudio } from './audio/synth'
+import { HapticsController } from './audio/haptics'
+import { GameSimulation, PRICE, cells } from './core/simulation'
+import type { GameEvent, InteractiveTarget, Point } from './core/types'
+import { attachDebugBridge } from './debug/debugBridge'
+import { CanvasRenderer } from './render/canvasRenderer'
+import type { View } from './render/bench'
+import { cell, guide, suggested, snap, unit, left, TOP } from './render/layout'
 
-const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
-const sim = new GameSimulation(1, 15);
-const renderer = new CanvasRenderer(canvas);
-const audio = new ProceduralAudio();
-
-// Safe localStorage wrapper (never crash inside strict third-party iframes)
-function safeSaveBest(score: number): void {
+const canvas = document.querySelector('canvas')!
+const rules = document.querySelector('dialog')!
+const renderer = new CanvasRenderer(canvas),
+  audio = new ProceduralAudio(),
+  buzz = new HapticsController()
+const storage = 'windup-camp-v1'
+const history: string[] = []
+const fresh = (level: number) => new GameSimulation(level, Math.floor(Math.random() * 0xffffffff))
+const v: View = {
+  sim: fresh(1),
+  t: 0,
+  roll: 1,
+  undo: false,
+  speed: 1,
+  muted: false,
+  haptics: true,
+  flash: {},
+  note: '',
+  noteLife: 0,
+}
+let hidden = document.hidden,
+  blurred = !document.hasFocus(),
+  skipped = false,
+  practice: GameSimulation | undefined
+let returnState: { skipped: boolean; speed: number; history: string[] } | undefined
+let last = performance.now(),
+  boot = last,
+  firstRewardSec: number | null = null,
+  firstInput = 0
+let blockedActions = 0,
+  invalidDrops = 0,
+  undos = 0,
+  cancelled = 0,
+  placements = 0,
+  merges = 0,
+  won = 0,
+  lost = 0
+const frames: number[] = []
+let button: { id: string; pointer: number } | undefined
+const paused = () => rules.open || hidden || blurred
+function save() {
+  if (practice) return
   try {
-    const prev = Number(window.localStorage.getItem('gameswarm_best') || '0');
-    if (score > prev) {
-      window.localStorage.setItem('gameswarm_best', String(score));
+    const game =
+      v.sim.s.status === 'prep' ? v.sim.snapshot() : JSON.parse(localStorage.getItem(storage) || 'null')?.game
+    if (game) localStorage.setItem(storage, JSON.stringify({ game, skipped, muted: v.muted, haptics: v.haptics }))
+  } catch {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(storage) || 'null')
+  if (saved) {
+    v.sim.restore(saved.game)
+    skipped = !!saved.skipped
+    v.muted = !!saved.muted
+    v.haptics = saved.haptics !== false
+    buzz.setEnabled(v.haptics)
+    audio.setUserMuted(v.muted)
+  }
+} catch {
+  v.sim = fresh(1)
+}
+function show(text: string, duration = 1.25) {
+  v.note = text
+  v.noteLife = duration
+}
+function reward() {
+  if (firstRewardSec === null) firstRewardSec = (performance.now() - boot) / 1000
+}
+function block(reason: string) {
+  blockedActions++
+  show(reason)
+  audio.play('blocked')
+  buzz.trigger('fail')
+}
+function sync() {
+  v.help = guide(v.sim, skipped)
+  v.undo = history.length > 0
+  v.sim.onEvent = event
+}
+function refresh() {
+  v.drag = undefined
+  button = undefined
+  history.length = 0
+  v.flash = {}
+  v.noteLife = 0
+  v.roll = 1
+  renderer.clear()
+  sync()
+  last = performance.now()
+}
+function endPractice() {
+  if (!practice || !returnState) return
+  v.sim = practice
+  skipped = returnState.skipped
+  v.speed = returnState.speed
+  practice = undefined
+  refresh()
+  history.push(...returnState.history)
+  returnState = undefined
+  sync()
+  save()
+}
+function level(n: number) {
+  if (!Number.isFinite(n)) return
+  practice = undefined
+  skipped = false
+  v.sim = fresh(Math.max(1, Math.floor(n)))
+  v.speed = 1
+  refresh()
+}
+function record(snapshot: string) {
+  history.push(snapshot)
+  if (history.length > 48) history.shift()
+  sync()
+  save()
+}
+function event(e: GameEvent) {
+  const s = v.sim.s
+  renderer.event(e, s)
+  switch (e.type) {
+    case 'shoot': {
+      v.flash[e.id] = 1
+      const kind = s.items.find((i) => i.id === e.id)?.kind
+      audio.play(kind === 'cannon' ? 'shot' : kind === 'fan' ? 'whirr' : 'zap')
+      break
     }
-  } catch {
-    // Ignore restricted storage environments
+    case 'hit':
+      audio.play(e.crit ? 'crit' : 'hit', e.combo)
+      if (e.crit) buzz.trigger('combo')
+      break
+    case 'kill':
+      reward()
+      audio.play('coin', e.combo)
+      if (!e.crit && e.combo % 3 === 1) buzz.trigger('hit')
+      break
+    case 'hurt':
+      audio.play('hurt')
+      buzz.trigger('fail')
+      break
+    case 'block':
+      audio.play('snap')
+      buzz.trigger('hit')
+      break
+    case 'win':
+      audio.play('win')
+      buzz.trigger('win')
+      won++
+      reward()
+      break
+    case 'fail':
+      audio.play('fail')
+      buzz.trigger('fail')
+      lost++
+      break
   }
 }
-
-// Mandatory CrazyGames / Poki auto-mute on background / blur
-function syncAutoMute(): void {
-  audio.setAutoMuted(document.hidden || !document.hasFocus());
-}
-document.addEventListener('visibilitychange', syncAutoMute);
-window.addEventListener('blur', () => audio.setAutoMuted(true));
-window.addEventListener('focus', () => audio.setAutoMuted(document.hidden));
-window.addEventListener('pagehide', () => audio.setAutoMuted(true));
-window.addEventListener('resize', () => renderer.resize());
-
-canvas.addEventListener('pointerdown', (ev) => {
-  audio.unlock();
-  const rect = canvas.getBoundingClientRect();
-  const px = ev.clientX - rect.left;
-  const py = ev.clientY - rect.top;
-
-  for (const target of renderer.getInteractiveTargets()) {
-    const dist = Math.hypot(px - target.x, py - target.y);
-    if (dist <= target.radius) {
-      const res = sim.applyAction(target.id);
-      if (res.accepted) {
-        audio.playPop(res.combo);
-        safeSaveBest(sim.getState().score);
-      }
-      break;
-    }
+function drop(id: string, p?: Point) {
+  const sim = v.sim,
+    s = sim.s,
+    prev = sim.snapshot()
+  if (!p) {
+    block('Make space or merge matching toys')
+    return
   }
-});
+  const item = s.items.find((i) => i.id === id)
+  const action = sim.place(id, p.x, p.y)
+  if (action === 'bad') {
+    invalidDrops++
+    block('Try an open slot')
+    return
+  }
+  v.noteLife = 0
+  const match = sim.itemAt(p.x, p.y)
+  const linked = !item && s.items.some((i) => sim.links(i).some((d) => d.id === id))
+  if (action === 'merge') {
+    merges++
+    audio.play('merge', match!.rank)
+    buzz.trigger('combo')
+  } else {
+    audio.play(linked ? 'link' : 'snap', linked ? 3 : 1)
+    buzz.trigger(linked ? 'charge' : 'hit')
+    if (!item && !linked && action === 'put') show('Aim arrows at toys for a boost')
+  }
+  if (action !== 'return') {
+    reward()
+    placements++
+    renderer.burst(cell(s, p.x, p.y), action === 'merge')
+    v.flash[match?.id ?? id] = 1
+  }
+  record(prev)
+}
+function auto(id: string) {
+  const s = v.sim.s
+  const i = s.items.find((o) => o.id === id),
+    d = s.dice.find((o) => o.id === id)
+  if (i && i.x >= 0) {
+    if (s.items.filter((j) => j.x < 0).length >= 3) {
+      block('Tray full. Drag to move')
+      return
+    }
+    drop(id, { x: -1, y: -1 })
+    return
+  }
+  if (d && d.x >= 0) {
+    drop(id, { x: -1, y: -1 })
+    return
+  }
+  drop(id, suggested(v.sim, id))
+}
+const restart = document.getElementById('restart')!
+function resume() {
+  rules.close()
+  syncPause()
+}
+function open() {
+  restart.textContent = practice ? 'End practice' : 'Restart level'
 
+  if (!rules.open) rules.showModal()
+  syncPause()
+}
+function handle(id: string) {
+  const sim = v.sim,
+    s = sim.s
+  v.noteLife = 0
+  if (id === 'rules') {
+    open()
+    return
+  }
+  if (id === 'sound') {
+    v.muted = !v.muted
+    audio.setUserMuted(v.muted)
+    audio.play('tap')
+    save()
+    return
+  }
+  if (id === 'haptics') {
+    v.haptics = !v.haptics
+    buzz.setEnabled(v.haptics)
+    buzz.trigger('tap')
+    audio.play('tap')
+    save()
+    return
+  }
+  if (id === 'skip') {
+    skipped = true
+    audio.play('tap')
+    buzz.trigger('tap')
+    sync()
+    save()
+    return
+  }
+  if (id === 'buy') {
+    const prev = sim.snapshot()
+    if (!sim.buy()) {
+      block(
+        s.buys >= 2
+          ? 'Shop restocks next wave'
+          : s.coins < PRICE
+            ? 'Earn coins by defeating bugs'
+            : 'Pack a toy to clear the tray',
+      )
+      return
+    }
+    audio.play('coin')
+    buzz.trigger('charge')
+    record(prev)
+    return
+  }
+  if (id === 'undo') {
+    const prev = history.pop()
+    if (!prev) {
+      show('Pack a toy before undoing')
+      return
+    }
+    sim.restore(prev)
+    undos++
+    v.flash = {}
+    renderer.clear()
+    audio.play('wind')
+    buzz.trigger('tap')
+    sync()
+    save()
+    return
+  }
+  if (id === 'fight') {
+    save()
+    if (!sim.start()) {
+      block('Pack a weapon first')
+      return
+    }
+    v.help = undefined
+    audio.play('fight')
+    buzz.trigger('charge')
+    return
+  }
+  if (id === 'speed') {
+    v.speed = v.speed === 1 ? 2 : v.speed === 2 ? 4 : 1
+    audio.play('tap')
+    buzz.trigger('tap')
+    return
+  }
+  if (id === 'retry') {
+    sim.retry()
+    v.flash = {}
+    renderer.clear()
+    sync()
+    audio.play('roll')
+    buzz.trigger('tap')
+    save()
+    return
+  }
+  if (id === 'next') {
+    if (practice && s.wave === 2) {
+      endPractice()
+      return
+    }
+    if (s.wave === 8) skipped = false
+    sim.next()
+    refresh()
+    audio.play('roll')
+    buzz.trigger('charge')
+    save()
+    return
+  }
+}
+function targets() {
+  if (!rules.open) return renderer.layout.targets(v.sim.s, v.help)
+  return ['resume', 'close', 'replay', 'restart'].map((id) => {
+    const el = document.getElementById(id)!,
+      r = el.getBoundingClientRect()
+    return {
+      id,
+      label: el.innerText,
+      x: r.x + r.width / 2,
+      y: r.y + r.height / 2,
+      w: r.width,
+      h: r.height,
+      radius: r.height / 2,
+    }
+  })
+}
+const pick = (p: Point): InteractiveTarget | undefined =>
+  targets().find((a) => Math.abs(a.x - p.x) <= a.w / 2 && Math.abs(a.y - p.y) <= a.h / 2)
+const screen = (e: PointerEvent) => ({ x: e.clientX, y: e.clientY })
+function cancel() {
+  if (v.drag?.active) cancelled++
+  v.drag = undefined
+  button = undefined
+}
+function syncPause() {
+  if (paused()) cancel()
+  audio.setAutoMuted(paused())
+  buzz.setAutoMuted(paused())
+  last = performance.now()
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !e.isPrimary || v.drag || button || paused()) return
+  audio.unlock()
+  firstInput ||= performance.now()
+  const point = screen(e),
+    a = pick(point),
+    s = v.sim.s
+  if (!a || a.id.startsWith('cell-')) return
+  canvas.setPointerCapture(e.pointerId)
+  const p = renderer.layout.local(point)
+  const i = s.items.find((i) => i.id === a.id),
+    d = s.dice.find((d) => d.id === a.id)
+  if (i || d) {
+    const on = i && i.x >= 0
+    const dx = on ? i.x + 0.5 - (p.x - left(s)) / unit(s) : 0,
+      dy = on ? i.y + 0.5 - (p.y - TOP) / unit(s) : 0
+    v.drag = { id: a.id, start: p, ...p, dx, dy, active: false, pointer: e.pointerId }
+    v.noteLife = 0
+    audio.play('wind')
+    buzz.trigger('tap')
+  } else button = { id: a.id, pointer: e.pointerId }
+})
+canvas.addEventListener('pointermove', (e) => {
+  const d = v.drag
+  if (!d || d.pointer !== e.pointerId) return
+  const p = renderer.layout.local(screen(e))
+  d.x = p.x
+  d.y = p.y
+  if (!d.active && Math.hypot(p.x - d.start.x, p.y - d.start.y) > 9) {
+    d.active = true
+    audio.play('tap')
+    buzz.trigger('charge')
+  }
+})
+canvas.addEventListener('pointerup', (e) => {
+  if (paused()) return
+  if (button?.pointer === e.pointerId) {
+    const { id } = button
+    button = undefined
+    if (pick(screen(e))?.id === id) handle(id)
+  }
+  const d = v.drag
+  if (!d || d.pointer !== e.pointerId) return
+  v.drag = undefined
+  const p = renderer.layout.local(screen(e))
+  if (!d.active && Math.hypot(p.x - d.start.x, p.y - d.start.y) < 10) auto(d.id)
+  else {
+    const q = snap(v.sim, { ...d, ...p })
+    if (p.x < 0 || p.x > 600 || p.y < 64 || p.y > 623) {
+      invalidDrops++
+      block('Drop inside the pack')
+    } else drop(d.id, q)
+  }
+})
+canvas.addEventListener('pointercancel', (e) => {
+  if (e.isPrimary) cancel()
+})
+canvas.oncontextmenu = (e) => e.preventDefault()
+window.addEventListener('blur', () => {
+  blurred = true
+  syncPause()
+})
+window.addEventListener('focus', () => {
+  blurred = false
+  syncPause()
+})
+document.addEventListener('visibilitychange', () => {
+  hidden = document.hidden
+  syncPause()
+})
+window.addEventListener('pagehide', () => {
+  hidden = true
+  syncPause()
+})
+window.addEventListener('pageshow', () => {
+  hidden = document.hidden
+  syncPause()
+})
+window.addEventListener('resize', () => {
+  cancel()
+  renderer.resize()
+  renderer.render(v, 0)
+})
+window.addEventListener('keydown', (e) => {
+  if (e.repeat) return
+  if (e.key === 'h' || e.key === '?') rules.open ? resume() : open()
+})
+rules.addEventListener('cancel', (e) => {
+  e.preventDefault()
+  resume()
+})
+document.getElementById('resume')!.onclick = resume
+document.getElementById('close')!.onclick = resume
+restart.onclick = () => {
+  if (practice) {
+    endPractice()
+    resume()
+    return
+  }
+  if (restart.textContent !== 'Confirm?') {
+    restart.textContent = 'Confirm?'
+    return
+  }
+  level(v.sim.s.level)
+  save()
+  resume()
+  audio.unlock()
+  audio.play('roll')
+}
+document.getElementById('replay')!.onclick = () => {
+  const original = practice ?? v.sim
+  if (!practice) returnState = { skipped, speed: v.speed, history: history.slice() }
+  level(1)
+  practice = original
+  resume()
+  audio.unlock()
+  audio.play('roll')
+}
 attachDebugBridge({
-  version: '1.0',
-  getState: () => sim.getState(),
-  getInteractiveTargets: () => renderer.getInteractiveTargets(),
-  loadLevel: (level: number) => sim.reset(level),
-  resetLevel: () => sim.reset(),
-});
-
-// DeltaTime-clamped main loop (frame-rate independent for 60Hz/120Hz/165Hz displays)
-let lastTime = performance.now();
-function loop(now: number): void {
-  const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
-  lastTime = now;
-  sim.tick(dt);
-  renderer.render(sim.getState(), dt);
-  requestAnimationFrame(loop);
+  version: '1.0.0',
+  getState: () => ({
+    ...JSON.parse(JSON.stringify(v.sim.s)),
+    paused: paused(),
+    rulesOpen: rules.open,
+    speed: v.speed,
+    practice: !!practice,
+    tutorial: v.help ?? null,
+    muted: audio.isMuted(),
+    haptics: v.haptics,
+    historyDepth: history.length,
+    links: v.sim.s.items.map((i) => ({ id: i.id, cells: cells(i), dice: v.sim.links(i).map((d) => d.id) })),
+  }),
+  getInteractiveTargets: targets,
+  loadLevel: level,
+  resetLevel: () => level(v.sim.s.level),
+  getAudioLog: () => audio.getLog(),
+  getHapticsLog: () => buzz.getLog(),
+  getTelemetry: () => {
+    const f = frames.slice().sort((a, b) => a - b)
+    const pct = (p: number) => Number((f[Math.floor(f.length * p)] ?? 0).toFixed(2))
+    return {
+      frameMs: { p50: pct(0.5), p95: pct(0.95), samples: f.length },
+      invalidDrops,
+      blockedActions,
+      undos,
+      cancelled,
+      placements,
+      merges,
+      won,
+      lost,
+      firstRewardSec,
+      feedbackMs:
+        firstInput && firstRewardSec !== null ? Math.round(boot + 1000 * firstRewardSec - firstInput) : null,
+      paused: paused(),
+      muted: audio.isMuted(),
+    }
+  },
+})
+function loop(now: number) {
+  const ms = Math.max(0, now - last),
+    dt = Math.min(0.05, ms / 1000)
+  last = now
+  if (!paused()) {
+    if (ms > 0) {
+      frames.push(ms)
+      if (frames.length > 600) frames.shift()
+    }
+    v.t += dt
+    v.roll = Math.max(0, v.roll - 2.8 * dt)
+    v.noteLife = Math.max(0, v.noteLife - dt)
+    for (const id in v.flash) v.flash[id] = Math.max(0, v.flash[id] - dt * 5)
+    for (let n = 0; n < v.speed; n++) v.sim.tick(dt)
+    renderer.render(v, dt)
+  }
+  requestAnimationFrame(loop)
 }
-requestAnimationFrame(loop);
+refresh()
+syncPause()
+Promise.allSettled([document.fonts.load('24px "Lilita One"'), document.fonts.load('900 14px Nunito')]).then(() => {
+  last = performance.now()
+  renderer.render(v, 0)
+  requestAnimationFrame(loop)
+})

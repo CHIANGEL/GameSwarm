@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T04:59:37Z",
+  "updated_at": "2026-12-29T05:50:04Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1155,8 +1155,8 @@
       "path": "games/016-amber-sand-gulp",
       "brief": "ideation/pitches/016-amber-sand-gulp/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:33Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
@@ -1166,7 +1166,11 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/016-amber-sand-gulp",
       "lead_session_id": "orca_session_id:ed6dced0-9bc5-439b-89b0-e5e81fbcf6ca",
       "lead_surface": "chat",
-      "lead_effort": "ultra"
+      "lead_effort": "ultra",
+      "playtest_score": 8.79,
+      "bundle_bytes": 115624,
+      "live_url": "https://linjianghao.com/games/016-amber-sand-gulp/",
+      "certified_at": "2026-12-29T05:50:04Z"
     },
     {
       "slug": "017-windup-camp-defense",
@@ -1174,8 +1178,8 @@
       "path": "games/017-windup-camp-defense",
       "brief": "ideation/pitches/017-windup-camp-defense/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:34Z",
       "lead_agent": "codex",
       "lead_model": "gpt-6.3-astra",
@@ -1185,7 +1189,11 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/017-windup-camp-defense",
       "lead_session_id": "orca_session_id:d65197c6-db6a-4302-b6c6-8dc466c472b6",
       "lead_surface": "chat",
-      "lead_effort": "ultra"
+      "lead_effort": "ultra",
+      "playtest_score": 8.7,
+      "bundle_bytes": 134880,
+      "live_url": "https://linjianghao.com/games/017-windup-camp-defense/",
+      "certified_at": "2026-12-29T05:50:04Z"
     },
     {
       "slug": "018-sky-tether-survivors",

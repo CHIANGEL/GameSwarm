@@ -1,72 +1,450 @@
-import type { CoreState, InteractiveTarget } from '../core/types';
+import type { GameSimulation } from '../core/simulation'
+import { clamp, type Point, type Circle, type Pulse, type Kind } from '../core/types'
+import { arc, colors, down, fill, gem, glow, label, layer, oval, spark, TAU, type C } from './art'
+import { backdrop, Grooves } from './sand'
+import { drawPtero } from './ptero'
+
+interface Particle extends Point {
+  vx: number
+  vy: number
+  size: number
+  age: number
+  life: number
+  color: string
+  kind?: Kind
+  type: 'star' | 'grit' | 'confetti' | 'spill' | 'ring' | 'caption'
+  text?: string
+}
+function hand(c: C, p: Point) {
+  c.save()
+  c.translate(p.x, p.y)
+  c.rotate(-0.45)
+  c.scale(0.87, 0.87)
+  const glove =
+    'M-4 20 L-4 2 C-4 -5 5 -5 5 2 L5 14 Q9 10 13 15 Q18 12 21 18 Q29 16 28 25 Q29 37 21 44 L3 44 Q-3 40 -13 26 C-19 18 -11 14 -4 20Z'
+  c.lineJoin = 'round'
+  c.shadowBlur = 6
+  c.shadowColor = '#8c450d88'
+  c.shadowOffsetY = 3
+  fill(c, glove, down(c, 8, 42, '#fff', '#fff6e5', '#ffc47f'), '#783a23', 2.8)
+  c.shadowColor = 'transparent'
+  fill(c, 'M5 13 L5 23 Q8 20 5 13 M13 15 L13 24 Q16 22 13 15 M21 17 L21 25 Q24 22 21 17', '#b76a35')
+  fill(
+    c,
+    'M3 40 Q12 42 22 40 Q26 41 23 48 Q15 51 2 48 Q-1 43 3 40',
+    down(c, 40, 48, '#fff8dd', '#ffd786'),
+    '#783a23',
+    2.3,
+  )
+  c.restore()
+}
+
+function guide(c: C, sim: GameSimulation, time: number, dragging: boolean) {
+  const path = sim.map.paths[sim.route]
+  const origin = path[0],
+    end = path[path.length - 1]
+  const phase = (time * 0.47) % 1
+  const pos = Math.min(1, phase * 1.22) * (path.length - 1)
+  const index = Math.min(path.length - 2, Math.floor(pos))
+  const t = pos - index,
+    a = path[index],
+    b = path[index + 1]
+  const at = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+  const pulse = Math.sin(time * 5)
+  c.save()
+  c.lineCap = c.lineJoin = 'round'
+  c.globalAlpha = dragging ? 0.52 : 1
+  c.beginPath()
+  c.moveTo(origin.x, origin.y)
+  for (let j = 1; j < path.length - 1; j++) {
+    const p = path[j],
+      next = path[j + 1]
+    c.quadraticCurveTo(p.x, p.y, (p.x + next.x) / 2, (p.y + next.y) / 2)
+  }
+  c.lineTo(end.x, end.y)
+  c.strokeStyle = '#ffed9661'
+  c.lineWidth = 17
+  c.stroke()
+  c.setLineDash([3, 10])
+  c.lineDashOffset = -time * 26
+  c.lineWidth = 6.2
+  c.strokeStyle = '#9c591982'
+  c.stroke()
+  c.lineWidth = 3.7
+  c.strokeStyle = '#fffce4'
+  c.stroke()
+  c.setLineDash([])
+  const spread = sim.route === 'amber' ? 54 : sim.route === 'medium' ? 44 : 29
+  const x = sim.route === 'egg' ? origin.x : sim.map.sources[sim.route].x
+  const y = sim.route === 'egg' ? 141 : origin.y
+  const g = c.createRadialGradient(x, y, spread * 0.55, x, y, spread + 25)
+  g.addColorStop(0, '#fff77800')
+  g.addColorStop(0.51, '#ffff8196')
+  g.addColorStop(1, '#ffb93600')
+  oval(c, x, y, spread + 25, spread + 25, g)
+  arc(c, x, y, spread + 4 + pulse * 3, 2.3, '#fffce2de')
+  if (!dragging) {
+    arc(c, end.x, end.y, 24 + pulse * 4, 2, '#ffffdcde')
+    glow(c, at.x, at.y, 24, '#ffff93', '#ffac2700')
+    arc(c, at.x, at.y, 10, 3, '#fffeec')
+    hand(c, at)
+  }
+  c.restore()
+}
+
+function pit(c: C, p: Circle, danger: boolean, time: number) {
+  const { x, y, r } = p
+  arc(c, x, y, r, 5, '#ffd68b')
+  arc(c, x, y, r - 1, 3, danger ? '#9f2529' : '#026580')
+  oval(
+    c,
+    x,
+    y,
+    r - 2,
+    r - 2,
+    down(
+      c,
+      y - r,
+      y + r,
+      ...(danger ? ['#4d1826', '#ba302b', '#ff6e1a'] : ['#03346f', '#087fca', '#42f3fa']),
+    ),
+  )
+  if (danger) {
+    for (let j = -1; j <= 1; j++) {
+      const bx = x + j * 10,
+        by = y + 10 - Math.abs(j) * 4
+      fill(
+        c,
+        'M' + (bx - 6) + ' ' + by + ' l6 -21 l6 21Z',
+        down(c, by - 21, by, '#fff8d9', '#ff8057'),
+        '#8c2128',
+        1.4,
+      )
+    }
+  } else {
+    arc(c, x, y + 5, r * 0.55, 2.5, '#9dfeff', time * 2, time * 2 + 4.4)
+    arc(c, x, y + 5, r * 0.31, 2.7, '#fff', time * 2 + 2, time * 2 + 6.5)
+  }
+}
 
 export class CanvasRenderer {
-  private ctx: CanvasRenderingContext2D;
-  private width = 1;
-  private height = 1;
-  private pulseTime = 0;
-
+  private c: C
+  private bg!: HTMLCanvasElement
+  private grooves = new Grooves()
+  private dpr = 1
+  private scale = 1
+  private x0 = 0
+  private y0 = 0
+  private time = 0
+  private gulp = 0
+  private shake = 0
+  private effects: Particle[] = []
+  private lastDouble = 0
+  private birth = 0
+  private lastStage = ''
+  private lastScore = 0
+  private drawing = false
+  private lastGulp = 0
   constructor(private canvas: HTMLCanvasElement) {
-    const context = canvas.getContext('2d');
-    if (!context) {
-      throw new Error('2D Canvas context unavailable');
+    this.c = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!
+    this.resize()
+  }
+
+  resize() {
+    const w = innerWidth,
+      h = innerHeight
+    const d = (this.dpr = Math.min(devicePixelRatio || 1, 2, 2200 / Math.max(w, h)))
+    const s = (this.scale = Math.min(w / 400, h / 720))
+    this.x0 = (w - 400 * s) / 2
+    this.y0 = (h - 720 * s) / 2
+    this.canvas.width = Math.ceil(w * d)
+    this.canvas.height = Math.ceil(h * d)
+    const bg = layer(w * d, h * d)
+    this.bg = bg.canvas
+    bg.setTransform(d * s, 0, 0, d * s, this.x0 * d, this.y0 * d)
+    backdrop(bg, -this.x0 / s, 400 + this.x0 / s, this.y0 / s)
+    const style = document.documentElement.style
+    style.setProperty('--scene', s.toString())
+    style.setProperty('--pad', this.y0 + 'px')
+    style.setProperty('--left', this.x0 + 'px')
+  }
+
+  screen(p: Point) {
+    return { x: p.x * this.scale + this.x0, y: p.y * this.scale + this.y0 }
+  }
+  world(x: number, y: number) {
+    return { x: (x - this.x0) / this.scale, y: (y - this.y0) / this.scale }
+  }
+  reset() {
+    this.effects = []
+    this.shake = this.gulp = this.lastDouble = this.lastGulp = this.lastScore = 0
+    this.lastStage = ''
+  }
+
+  private burst(p: Point, type: Particle['type'], n: number, r: number) {
+    const sand = type === 'grit',
+      win = type === 'confetti'
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU,
+        v = Math.random() * (win ? 290 : 120) + 45
+      const h = win
+        ? ['#ff7083', '#ffe44d', '#83ffff', '#cfa2ff', '#fff']
+        : sand
+          ? ['#ffde8c', '#ffae30', '#cb6b14', '#fff3bc']
+          : ['#fff48b', '#fff', '#ffe347']
+      this.effects.push({
+        x: p.x + Math.cos(a) * r,
+        y: p.y + Math.sin(a) * r,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - (win ? 470 : sand ? 32 : 60),
+        size: Math.random() * (sand ? 2 : 6) + (sand ? 1 : 3),
+        age: 0,
+        life: (win ? 1.5 : sand ? 0.21 : 0.39) + Math.random() * 0.14,
+        color: h[i % h.length],
+        type,
+      })
     }
-    this.ctx = context;
-    this.resize();
+    if (this.effects.length > 320) this.effects.splice(0, this.effects.length - 320)
+  }
+  gravel(p: Point, r: number) {
+    this.burst(p, 'grit', 6, r * 0.8)
+  }
+  private caption(p: Point, text: string) {
+    this.effects.push({
+      x: clamp(p.x, 68, 332),
+      y: p.y - 28,
+      vx: 0,
+      vy: -65,
+      size: 20,
+      age: 0,
+      life: 0.85,
+      color: '#fff6ad',
+      type: 'caption',
+      text,
+    })
+  }
+  react(e: Pulse) {
+    switch (e.type) {
+      case 'win':
+        this.burst(e, 'confetti', 82, 45)
+        break
+      case 'gulp':
+        this.gulp = 1
+        this.lastGulp = this.time
+        this.burst(e, 'star', e.kind === 'egg' ? 15 : 4, 19)
+        if (e.kind === 'egg') this.shake = 2.9
+        break
+      case 'grow':
+        this.shake = 4
+        this.caption({ x: e.x + 61, y: 532 }, 'SIZE UP!')
+        this.burst(e, 'star', 28, 39)
+        this.effects.push({
+          ...e,
+          vx: 0,
+          vy: 0,
+          size: 55,
+          age: 0,
+          life: 0.6,
+          color: '#ffff8f',
+          type: 'ring',
+        })
+        break
+      case 'light':
+        this.burst(e, 'star', 5, 7)
+        break
+      case 'double':
+        if (this.time - this.lastDouble > 0.43) {
+          this.lastDouble = this.time
+          this.caption(e, '×2!')
+        }
+        this.burst(e, 'star', 3, 15)
+        break
+      case 'open':
+        this.caption(e, 'OPEN!')
+        break
+      case 'plug':
+        this.caption(e, 'SAFE!')
+        this.burst(e, 'grit', 20, 15)
+        break
+      case 'bounce':
+        this.gravel(e, 10)
+        break
+      case 'spill':
+        this.effects.push({
+          ...e,
+          vx: 290,
+          vy: -320,
+          size: e.kind === 'egg' ? 22 : 10,
+          age: 0,
+          life: 0.51,
+          color: '#ff6b49',
+          type: 'spill',
+        })
+        break
+      case 'reject':
+        this.caption(e, 'Too big!')
+        this.shake = 4
+    }
   }
 
-  resize(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
-    this.canvas.width = Math.max(1, Math.floor(this.width * dpr));
-    this.canvas.height = Math.max(1, Math.floor(this.height * dpr));
-    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  private fx(dt: number) {
+    const c = this.c
+    for (const p of this.effects) {
+      p.age += dt
+      const life = 1 - p.age / p.life
+      if (life <= 0) continue
+      p.x += dt * p.vx
+      p.y += dt * p.vy
+      c.globalAlpha = Math.min(1, life * 3)
+      switch (p.type) {
+        case 'star':
+          spark(c, p.x, p.y, p.size * life, p.color)
+          break
+        case 'grit':
+          p.vy += dt * 680
+          oval(c, p.x, p.y, p.size * life, p.size * life, p.color)
+          break
+        case 'confetti':
+          p.vy += dt * 740
+          oval(c, p.x, p.y, p.size * 0.48, p.size * 0.87, p.color, p.age * 8 + p.x)
+          break
+        case 'spill':
+          p.vy += dt * 1200
+          gem(c, p.kind!, p.x, p.y, p.size, p.age * 11)
+          break
+        case 'caption':
+          label(c, p.text!, p.x, p.y, p.size * (1 + 0.2 * Math.sin(Math.min(1, p.age * 5) * Math.PI)))
+          break
+        case 'ring':
+          arc(c, p.x, p.y, p.size * (2 - life), life * 7, p.color)
+          break
+      }
+    }
+    c.globalAlpha = 1
+    this.effects = this.effects.filter((p) => p.age < p.life)
   }
 
-  getInteractiveTargets(): InteractiveTarget[] {
-    const r = Math.min(this.width, this.height) * 0.14;
-    return [
-      {
-        id: 'primary_action',
-        label: 'Tap Target',
-        x: this.width * 0.5,
-        y: this.height * 0.54,
-        radius: r,
-      },
-    ];
-  }
+  render(sim: GameSimulation, dt: number, showGuide: boolean, pointer: Point | null) {
+    const c = this.c,
+      d = this.dpr,
+      k = d * this.scale,
+      s = sim.state,
+      m = sim.map
+    const time = (this.time += dt),
+      { x, y, r } = s.mouth
+    c.resetTransform()
+    c.drawImage(this.bg, 0, 0)
+    const shake = this.shake * Math.sin(time * 85)
+    this.shake = Math.max(0, this.shake - dt * 19)
+    c.setTransform(k, 0, 0, k, d * this.x0, d * this.y0 + shake * k)
+    this.grooves.draw(c, sim.terrain)
+    for (const p of m.pits) pit(c, p, m.lava, time)
+    if (m.plug) {
+      if (sim.plugged) {
+        gem(c, 'stone', m.plug.x, m.plug.y, 24)
+        label(c, 'OK', m.plug.x, m.plug.y, 15, '#d8ff7a', '#28562d')
+      } else pit(c, m.plug, true, time)
+    }
+    for (const [i, p] of m.rocks.entries()) {
+      oval(c, p.x + 5, p.y + 9, p.r, p.r * 0.92, '#7d2b1765', i % 2 ? 0.13 : -0.6)
+      gem(c, 'rock', p.x, p.y, p.r * 0.91, i % 2 ? 0.18 : -0.62)
+    }
+    if (m.ring) {
+      const { x, y, r } = m.ring
+      for (let j = 0; j < 6; j++)
+        arc(
+          c,
+          x,
+          y,
+          r - j * 1.45,
+          2,
+          ['#e14b64', '#ff8f2f', '#ffea42', '#50ef93', '#49d5ff', '#9e5eff'][j],
+        )
+      spark(c, x + Math.sin(time * 2) * r, y + Math.cos(time * 2) * r, 9)
+      label(c, '×2', x, y, 18)
+    }
+    if (m.gate && s.size === 1) {
+      const p = m.sources.egg
+      const w = m.eggs * 24
+      fill(
+        c,
+        'M' + (p.x - w) + ' 158 h' + 2 * w + ' v13 h-' + 2 * w + 'Z',
+        down(c, 158, 171, '#fff4ad', '#e37f22', '#873713'),
+        '#964921',
+        1.7,
+      )
+      c.save()
+      c.translate(p.x, 167)
+      c.rotate(time * 1.6)
+      for (let i = 0; i < 4; i++) {
+        c.rotate(Math.PI / 2)
+        fill(c, 'M0 0 L-7 -21 L3 -23 L5 -8Z', '#fa6152', '#9c251a', 1.5)
+      }
+      oval(c, 0, 0, 6, 6, '#ffdc57')
+      c.restore()
+    }
+    this.gulp = Math.max(0, this.gulp - dt * 5)
+    drawPtero(c, x, y, time, this.gulp, s.status === 'won')
+    for (const b of sim.balls) {
+      if (b.gone) continue
+      const kind =
+        b.kind === 'medium'
+          ? 'medium'
+          : b.kind === 'egg'
+            ? 'egg'
+            : b.kind === 'stone'
+              ? 'stone'
+              : !b.lit
+                ? 'pearl'
+                : b.id % 2
+                  ? 'amber'
+                  : 'rose'
+      const stationary = b.kind === 'egg' && b.y < 147
+      if (stationary) {
+        oval(c, b.x + 8, b.y + 23, b.r * 1.25, 5, '#91331254', -0.04)
+        if (sim.route === 'egg') {
+          glow(c, b.x, b.y, 36, '#fffcef', '#ffed5e00')
+          spark(c, b.x - 15, b.y - 16, 6 + 3 * Math.sin(time * 6 + b.id))
+        }
+      } else oval(c, b.x + b.r * 0.25, b.y + b.r * 0.4, b.r, b.r * 0.91, '#79280364')
+      gem(c, kind, b.x, b.y, b.r, b.angle + ((b.id % 3) - 1) * 0.36)
+    }
 
-  render(state: Readonly<CoreState>, dt: number): void {
-    this.pulseTime += dt;
-    const ctx = this.ctx;
-
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, this.width, this.height);
-
-    // HUD Header
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '700 20px system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(`LVL ${state.level}/${state.maxLevels}`, 20, 36);
-    ctx.textAlign = 'right';
-    ctx.fillText(`SCORE ${state.score}`, this.width - 20, 36);
-
-    // Placeholder procedural interactive orb
-    const [target] = this.getInteractiveTargets();
-    const scale = 1 + Math.sin(this.pulseTime * 4) * 0.04;
-    ctx.save();
-    ctx.translate(target.x, target.y);
-    ctx.scale(scale, scale);
-    ctx.beginPath();
-    ctx.arc(0, 0, target.radius, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fill();
-    ctx.fillStyle = '#0f172a';
-    ctx.font = '700 18px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('TAP', 0, 0);
-    ctx.restore();
+    c.save()
+    c.translate(x, y)
+    const halo = colors(
+      c.createRadialGradient(0, 0, r * 0.36, 0, 0, r + 18),
+      '#fff75f00',
+      '#ffff9569',
+      '#ffe94300',
+    )
+    oval(c, 0, 0, r + 18, r + 18, halo)
+    arc(c, 0, 0, r, 10, '#fff23a52')
+    arc(c, 0, 0, r, 5, '#ffe84e')
+    arc(c, 0, 0, r, 2.8, '#ffffdd')
+    const spin = time * 2.9
+    for (let i = 0; i < 3; i++)
+      arc(c, 0, 0, r + 6, 1.8, '#82ffff', spin + (TAU / 3) * i, spin + (TAU / 3) * i + 1.54)
+    spark(c, Math.cos(spin) * r, Math.sin(spin) * r, 8)
+    label(c, 'SIZE', r + 36, -7, 12)
+    label(c, 'Lv.' + s.size, r + 36, 8, 15)
+    if (time - this.lastGulp < 0.75 && s.combo >= 4) label(c, '×' + s.combo, x > 220 ? -74 : 69, -58, 20)
+    c.restore()
+    if (this.lastStage !== sim.route || this.lastScore !== s.score || this.drawing !== !!pointer) {
+      this.drawing = !!pointer
+      this.lastStage = sim.route
+      this.lastScore = s.score
+      this.birth = time
+    }
+    if (
+      showGuide &&
+      s.status === 'playing' &&
+      !s.reason &&
+      (pointer || time - this.birth > (s.moves ? 0.96 : 0))
+    )
+      guide(c, sim, time - this.birth, !!pointer)
+    if (pointer && s.status === 'playing')
+      arc(c, pointer.x, pointer.y, sim.brushRadius - 2, 2, '#fff7d9b0')
+    this.fx(dt)
   }
 }

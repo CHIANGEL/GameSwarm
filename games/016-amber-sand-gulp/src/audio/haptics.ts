@@ -1,61 +1,47 @@
-/**
- * Tiered mobile haptic feedback controller with debug telemetry logging.
- * Safe on desktop browsers (gracefully no-ops when navigator.vibrate is absent)
- * while always recording pattern events for automated internal playtest audits.
- */
-export interface HapticEvent {
-  timeMs: number;
-  kind: 'tap' | 'charge' | 'hit' | 'combo' | 'win' | 'fail';
-  pattern: number[];
-  supported: boolean;
+const pulses = {
+  tap: [10],
+  charge: [12, 24, 14],
+  hit: [16],
+  combo: [22],
+  grow: [24, 26, 32],
+  win: [25, 45, 55],
+  fail: [40, 30, 40],
 }
-
+export interface HapticEvent {
+  timeMs: number
+  kind: keyof typeof pulses
+  pattern: number[]
+  supported: boolean
+}
 export class HapticsController {
-  private enabled = true;
-  private log: HapticEvent[] = [];
-
-  setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
+  enabled = true
+  paused = false
+  private log: HapticEvent[] = []
+  private next = 0
+  getLog() {
+    return this.log.slice()
   }
-
-  isEnabled(): boolean {
-    return this.enabled;
-  }
-
-  getLog(): ReadonlyArray<HapticEvent> {
-    return this.log.slice(-120);
-  }
-
-  clearLog(): void {
-    this.log = [];
-  }
-
-  trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
-    if (!this.enabled) return;
-    const defaultPatterns: Record<HapticEvent['kind'], number[]> = {
-      tap: [10],
-      charge: [12, 22, 14],
-      hit: [16],
-      combo: [18, 20, 24],
-      win: [25, 45, 55],
-      fail: [40, 30, 40],
-    };
-    const pat = pattern ?? defaultPatterns[kind];
-    let supported = false;
+  cancel() {
+    this.next = 0
     try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        supported = true;
-        navigator.vibrate(pat);
-      }
+      if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(0)
     } catch {
-      // Ignore restricted environments
+      /* restricted embed */
     }
-    this.log.push({
-      timeMs: Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now()),
-      kind,
-      pattern: pat,
-      supported,
-    });
-    if (this.log.length > 200) this.log.shift();
+  }
+  trigger(kind: HapticEvent['kind']) {
+    if (!this.enabled || this.paused || document.hidden) return
+    const timeMs = Math.round(performance.now())
+    if (timeMs < this.next && !['grow', 'fail', 'win'].includes(kind)) return
+    this.next = timeMs + (kind === 'tap' ? 65 : kind === 'charge' ? 240 : kind === 'grow' ? 180 : 125)
+    const pattern = pulses[kind]
+    let supported = false
+    try {
+      supported = navigator.vibrate?.(pattern) === true
+    } catch {
+      /* hardware is optional */
+    }
+    this.log.push({ timeMs, kind, pattern, supported })
+    if (this.log.length > 320) this.log.shift()
   }
 }

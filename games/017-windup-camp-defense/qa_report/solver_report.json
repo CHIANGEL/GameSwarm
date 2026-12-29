@@ -1,0 +1,3502 @@
+{
+  "game": "Windup Camp",
+  "coreSHA256": "881521196e648674826af3d9fe24d2b70d3fd4508920cd3a06500b1c56378001",
+  "levelsTested": 20,
+  "wavesPerLevel": 8,
+  "trialsPerLevel": 500,
+  "dt": 0.03333333333333333,
+  "totalRuns": 10000,
+  "wins": 6680,
+  "losses": 3320,
+  "levelsSolvedAndReplayed": 20,
+  "alternativeWinsReplayed": 3320,
+  "deadlocks": 0,
+  "allChaptersInTarget": true,
+  "allLevelsInTarget": true,
+  "method": {
+    "win": "Win wave 8 from a fresh game. Stop on first lost wave. No retries or discarded trials.",
+    "policy": "Tutorial opening. Thereafter buy one item with probability 0.6 if affordable. Shuffle shelf items, merge when possible, otherwise pick a uniform legal placement. For each die slot sample uniformly among unused die and free cell pairs linking at least one weapon. No board rearrangement.",
+    "seeds": "i = 0..499, k = 1000 * level + i. Game seed mix(2*k), policy seed mix(2*k+1). See scripts/solve_levels.mjs.",
+    "outcomes": "One digit per trial in index order. 0 = win, 1..8 = first wave lost. lossesByWave starts at wave 1.",
+    "solver": "Buy when affordable, search shuffled layouts, chain merges and rank dice by linked weapon power and resonance. Accept only actual wins replayed in fresh simulations.",
+    "proof": "A legal win exists for each level at seed 1 and for each sampled (level, seed). For losses, search other layouts on that same seed and replay a win independently. These extra runs never change the sample. Scope excludes untested seeds and arbitrary intermediate positions.",
+    "replay": "Each wave lists [id, x, y, put|merge] or [buy] in order. Call start, tick(dt) until won, then next except after wave 8. Verify with node scripts/solve_levels.mjs --replay."
+  },
+  "chapters": [
+    {
+      "chapter": 1,
+      "first": 1,
+      "last": 5,
+      "targetPct": [90,100],
+      "runs": 2500,
+      "wins": 2452,
+      "losses": 48,
+      "winRate": 0.9808,
+      "winRatePct": 98.08,
+      "inTarget": true,
+      "lossesByWave": [0,17,0,0,0,25,0,6]
+    },
+    {
+      "chapter": 2,
+      "first": 6,
+      "last": 12,
+      "targetPct": [65,80],
+      "runs": 3500,
+      "wins": 2414,
+      "losses": 1086,
+      "winRate": 0.6897142857142857,
+      "winRatePct": 68.9714,
+      "inTarget": true,
+      "lossesByWave": [0,182,46,0,255,100,487,16]
+    },
+    {
+      "chapter": 3,
+      "first": 13,
+      "last": 20,
+      "targetPct": [35,55],
+      "runs": 4000,
+      "wins": 1814,
+      "losses": 2186,
+      "winRate": 0.4535,
+      "winRatePct": 45.35,
+      "inTarget": true,
+      "lossesByWave": [0,41,14,0,259,116,592,1164]
+    }
+  ],
+  "levels": [
+    {
+      "level": 1,
+      "difficulty": 3.2,
+      "runs": 500,
+      "wins": 500,
+      "losses": 0,
+      "winRate": 1,
+      "winRatePct": 100,
+      "inTarget": true,
+      "lossesByWave": [0,0,0,0,0,0,0,0],
+      "outcomes": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "alternativeWinsReplayed": 0,
+      "maxSearchAttempts": 0,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 270,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",3,2,"merge"],
+              ["extra4-0",0,1,"put"],
+              ["buy"],
+              ["extra4-1",3,3,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 541,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,1,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,1,"merge"],
+              ["buy"],
+              ["extra5-1",3,3,"merge"],
+              ["extra4-1",3,2,"merge"],
+              ["die1",4,1,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 542,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 24
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",2,3,"put"],
+              ["gear6-1",2,3,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["buy"],
+              ["extra6-1",4,2,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 557,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 30
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",2,0,"put"],
+              ["extra7-0",0,4,"put"],
+              ["gear7-1",3,3,"put"],
+              ["buy"],
+              ["extra7-1",4,2,"merge"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 547,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 35
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra8-0",0,4,"merge"],
+              ["extra7-0",2,0,"merge"],
+              ["gear8-1",2,4,"put"],
+              ["gear8-0",3,4,"put"],
+              ["buy"],
+              ["extra8-1",2,4,"merge"],
+              ["gear8-1",4,2,"merge"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 549,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 42
+          }
+        ]
+      }
+    },
+    {
+      "level": 2,
+      "difficulty": 3.32,
+      "runs": 500,
+      "wins": 499,
+      "losses": 1,
+      "winRate": 0.998,
+      "winRatePct": 99.8,
+      "inTarget": true,
+      "lossesByWave": [0,0,0,0,0,1,0,0],
+      "outcomes": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "alternativeWinsReplayed": 1,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 270,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",3,2,"merge"],
+              ["extra4-0",0,1,"put"],
+              ["buy"],
+              ["extra4-1",3,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,1,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",3,3,"merge"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 532,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 24
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",2,3,"put"],
+              ["buy"],
+              ["extra6-1",4,2,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 570,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",0,1,"merge"],
+              ["extra7-0",2,3,"merge"],
+              ["gear7-1",2,0,"put"],
+              ["buy"],
+              ["extra7-1",4,2,"merge"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 551,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",2,4,"put"],
+              ["gear8-0",2,3,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["buy"],
+              ["extra8-1",2,4,"merge"],
+              ["gear8-1",4,2,"merge"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 567,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 40
+          }
+        ]
+      }
+    },
+    {
+      "level": 3,
+      "difficulty": 3.44,
+      "runs": 500,
+      "wins": 490,
+      "losses": 10,
+      "winRate": 0.98,
+      "winRatePct": 98,
+      "inTarget": true,
+      "lossesByWave": [0,3,0,0,0,6,0,1],
+      "outcomes": "00000000000000000000000200000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000006000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000600000002000000000000000000000000000000000000008000000000000000000",
+      "alternativeWinsReplayed": 10,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 279,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",3,2,"merge"],
+              ["extra4-0",0,1,"put"],
+              ["buy"],
+              ["extra4-1",3,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,1,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",3,3,"merge"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 532,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 24
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",2,3,"put"],
+              ["buy"],
+              ["extra6-1",4,2,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 566,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",0,1,"merge"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",2,3,"merge"],
+              ["buy"],
+              ["extra7-1",4,2,"merge"],
+              ["die2",4,1,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 564,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",2,4,"put"],
+              ["gear8-0",0,4,"put"],
+              ["extra8-0",2,0,"merge"],
+              ["extra7-0",0,4,"merge"],
+              ["buy"],
+              ["extra8-1",2,4,"merge"],
+              ["gear8-1",4,2,"merge"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 585,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 41
+          }
+        ]
+      }
+    },
+    {
+      "level": 4,
+      "difficulty": 3.56,
+      "runs": 500,
+      "wins": 488,
+      "losses": 12,
+      "winRate": 0.976,
+      "winRatePct": 97.6,
+      "inTarget": true,
+      "lossesByWave": [0,5,0,0,0,6,0,1],
+      "outcomes": "00000000000000000000000000000000000002000000000000000000006000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000060000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000002000000000000000000000000080000000000000000020000000200000000000000000000000000000000000000000000000000000000060000000000000000000",
+      "alternativeWinsReplayed": 12,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 279,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 528,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",3,2,"merge"],
+              ["extra4-0",0,1,"put"],
+              ["buy"],
+              ["extra4-1",3,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,1,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",3,3,"merge"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 532,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 24
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",2,3,"put"],
+              ["buy"],
+              ["extra6-1",4,2,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 600,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",0,1,"merge"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",2,3,"merge"],
+              ["buy"],
+              ["extra7-1",4,2,"merge"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 555,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",2,4,"put"],
+              ["gear8-0",0,4,"put"],
+              ["extra8-0",2,0,"merge"],
+              ["extra7-0",0,4,"merge"],
+              ["buy"],
+              ["extra8-1",2,4,"merge"],
+              ["gear8-1",4,2,"merge"],
+              ["die2",4,1,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 568,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 41
+          }
+        ]
+      }
+    },
+    {
+      "level": 5,
+      "difficulty": 3.68,
+      "runs": 500,
+      "wins": 475,
+      "losses": 25,
+      "winRate": 0.95,
+      "winRatePct": 95,
+      "inTarget": true,
+      "lossesByWave": [0,9,0,0,0,12,0,4],
+      "outcomes": "00000000000060020000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000600000080000080000000000000000000200000000060008000000000000000600000000002000000000000000000000000600000000000000000000000000000000002000000000000600000000000000000000000000000000002000000000000000000000020000028000000000000000600060000000000002000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000060000000000060000000",
+      "alternativeWinsReplayed": 25,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 270,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 448,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",3,2,"merge"],
+              ["extra4-0",0,1,"put"],
+              ["buy"],
+              ["extra4-1",3,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,1,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",3,3,"merge"],
+              ["extra4-1",3,2,"merge"],
+              ["die1",4,1,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 552,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 24
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",4,4,"put"],
+              ["buy"],
+              ["extra6-1",4,4,"merge"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 592,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,3,"put"],
+              ["gear7-0",0,1,"merge"],
+              ["gear7-1",2,0,"put"],
+              ["buy"],
+              ["extra7-1",4,0,"put"],
+              ["die1",4,1,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 564,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra8-0",2,3,"merge"],
+              ["gear8-0",2,3,"merge"],
+              ["gear8-1",2,0,"merge"],
+              ["buy"],
+              ["extra8-1",4,0,"merge"],
+              ["extra7-1",4,4,"merge"],
+              ["die0",4,3,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 599,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 40
+          }
+        ]
+      }
+    },
+    {
+      "level": 6,
+      "difficulty": 3.85,
+      "runs": 500,
+      "wins": 345,
+      "losses": 155,
+      "winRate": 0.69,
+      "winRatePct": 69,
+      "inTarget": true,
+      "lossesByWave": [0,29,4,0,28,22,70,2],
+      "outcomes": "00767000500000000500000706752070027000000070007000006000005000067200076300005050000570000000007070070700000000030000520500000000660007002765000060000500000500500200702007000000000000700007057000000000000000000000037000002000000600700560000020677070707077000070026050505707720600070200700000602072007000020000707000070070000707000002007007777000500000200007700567620085000260056022220070700007050770000070007007000070000000070000000062002570700000070372200000005000700800005000027606700020000055000000",
+      "alternativeWinsReplayed": 155,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 279,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 467,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 485,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",3,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die2",2,3,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 539,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 94,
+            "score": 1520,
+            "moves": 23
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["buy"],
+              ["extra6-1",2,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 579,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 120,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",3,3,"put"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",4,0,"merge"],
+              ["gear4-0",3,3,"merge"],
+              ["buy"],
+              ["extra7-1",2,3,"merge"],
+              ["die0",4,2,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 560,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 152,
+            "score": 2280,
+            "moves": 35
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",4,2,"put"],
+              ["buy"],
+              ["extra8-1",2,4,"put"],
+              ["die0",4,1,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 600,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 190,
+            "score": 2690,
+            "moves": 40
+          }
+        ]
+      }
+    },
+    {
+      "level": 7,
+      "difficulty": 3.862,
+      "runs": 500,
+      "wins": 350,
+      "losses": 150,
+      "winRate": 0.7,
+      "winRatePct": 70,
+      "inTarget": true,
+      "lossesByWave": [0,28,5,0,33,10,72,2],
+      "outcomes": "70700200070707327000050000000000050200007700200020000700307000000700070502707076000000000060002000700702500070500000000000250000000202025000007000700000506020000000000070000700075000200000705000000005050070606550000780000700072000570007700003507300050000220600050007000000077780000000007067020000007000000000000007200550070050700500002070000007707270007000000000070000077007000020700000500000002050070000000000002000007000507077007020020000070650005750255707000057030000076000777000570570000607020007",
+      "alternativeWinsReplayed": 150,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 279,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 449,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 503,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",1,4,"merge"],
+              ["gear5-1",3,2,"merge"],
+              ["die0",2,3,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 545,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 24
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",4,3,"put"],
+              ["gear6-0",0,0,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["die2",2,3,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 570,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",4,4,"put"],
+              ["gear7-0",2,3,"put"],
+              ["buy"],
+              ["extra7-1",4,4,"merge"],
+              ["gear7-1",4,3,"merge"],
+              ["die0",3,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 554,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 35
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",1,4,"put"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["buy"],
+              ["extra8-1",1,4,"merge"],
+              ["die0",3,3,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 567,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 40
+          }
+        ]
+      }
+    },
+    {
+      "level": 8,
+      "difficulty": 3.874,
+      "runs": 500,
+      "wins": 362,
+      "losses": 138,
+      "winRate": 0.724,
+      "winRatePct": 72.4,
+      "inTarget": true,
+      "lossesByWave": [0,18,5,0,39,11,63,2],
+      "outcomes": "02007770700070000270000000000000000002007005003750007200000003000770670602050000002060000070000225500000050000070057000050070000070000000000000000500020502000505002000706005005070500002060500076000067700080700770560500700070000006000000000050007077257070000000007000000000000007070700005707000000000060050000770000005007000000077007050000000002050020007000007008707007070000700000005702700007003506000000000000000002007005070075507000000000050500000000000002050500000000770000070750005000705003035005",
+      "alternativeWinsReplayed": 138,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 488,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",1,4,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 531,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 23
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",1,4,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["gear6-0",0,0,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 561,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",3,4,"put"],
+              ["gear7-0",2,3,"put"],
+              ["buy"],
+              ["extra7-1",4,3,"merge"],
+              ["die2",3,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 571,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",1,4,"put"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["buy"],
+              ["extra8-1",1,4,"merge"],
+              ["gear8-1",4,3,"merge"],
+              ["die2",3,3,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 592,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 40
+          }
+        ]
+      }
+    },
+    {
+      "level": 9,
+      "difficulty": 3.886,
+      "runs": 500,
+      "wins": 350,
+      "losses": 150,
+      "winRate": 0.7,
+      "winRatePct": 70,
+      "inTarget": true,
+      "lossesByWave": [0,24,8,0,33,10,73,2],
+      "outcomes": "00070007500200057070270000000000300002077007000770000700075070000007030000000000000020075000007020000560600050500000707005000700002773002000002070200500005770070050000500002000002000008700070007000000600300350700370000000072000072072007200070707000000007050000060000700700050050070700600270007000500070775007000050770000005070000000070070000000700002570000700702700007070700006000008020500005000070600070700000027000705070000065050270000770000020006200700050000000505003577050650300000020050000000000",
+      "alternativeWinsReplayed": 150,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 449,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 498,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,1,"merge"],
+              ["buy"],
+              ["extra5-1",1,4,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 561,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 23
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra6-0",2,4,"put"],
+              ["gear6-1",1,4,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["gear6-0",0,0,"merge"],
+              ["buy"],
+              ["extra6-1",2,3,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 575,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-1",3,3,"put"],
+              ["extra7-0",2,4,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["buy"],
+              ["extra7-1",2,3,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 561,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",0,2,"merge"],
+              ["gear8-0",1,4,"put"],
+              ["extra8-0",3,4,"put"],
+              ["buy"],
+              ["extra8-1",0,4,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 592,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 39
+          }
+        ]
+      }
+    },
+    {
+      "level": 10,
+      "difficulty": 3.898,
+      "runs": 500,
+      "wins": 340,
+      "losses": 160,
+      "winRate": 0.68,
+      "winRatePct": 68,
+      "inTarget": true,
+      "lossesByWave": [0,22,6,0,37,16,77,2],
+      "outcomes": "50006707000200500070070085070006700020020060570737000200800077570560732000700000000000070200050500002607720000077020070707005006700070007000070000007720000003003070705300000000077000070070005077000000070000202060050000607020505007070700000000775070205750000005000002505000007070600700550075007707705077000050000200007700000000000000300006000070050000000000070005700700700000000000527000007000005050700020005570507500006000000676000007000500620000000670000777005700000000200000500070000006200700700002",
+      "alternativeWinsReplayed": 160,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 279,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 447,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,1,"merge"],
+              ["buy"],
+              ["extra5-1",1,4,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 533,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 23
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra6-0",2,4,"put"],
+              ["gear6-1",2,4,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-0",0,0,"merge"],
+              ["buy"],
+              ["extra6-1",1,4,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 575,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 30
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",3,4,"put"],
+              ["gear7-0",2,3,"put"],
+              ["buy"],
+              ["extra7-1",4,2,"put"],
+              ["die0",3,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 548,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 35
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",0,2,"merge"],
+              ["gear8-0",0,4,"put"],
+              ["extra8-0",2,0,"merge"],
+              ["extra7-0",0,4,"merge"],
+              ["buy"],
+              ["extra8-1",4,2,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 588,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 41
+          }
+        ]
+      }
+    },
+    {
+      "level": 11,
+      "difficulty": 3.91,
+      "runs": 500,
+      "wins": 340,
+      "losses": 160,
+      "winRate": 0.68,
+      "winRatePct": 68,
+      "inTarget": true,
+      "lossesByWave": [0,25,10,0,39,16,67,3],
+      "outcomes": "28002205000600000075003700505070000000000503500000777000000052000575070006037500000000000070000200000770600700707000000000007000600002050700003000007000350000007060000770000050077020007020070707250050000000000006000600705750605705053005075057002007870050607500006060052007002020070005000207008005607720700730507700000005000007050000000000777000000002000000000207500307000507000000000200700000650000020005000000370000050000200220000050070000007005500000067000777070770000707000000002000200360000772670",
+      "alternativeWinsReplayed": 160,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 447,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 498,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 560,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 23
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",2,3,"put"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 570,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",4,2,"put"],
+              ["extra7-0",2,3,"merge"],
+              ["gear6-1",0,1,"merge"],
+              ["gear7-1",1,4,"merge"],
+              ["buy"],
+              ["extra7-1",4,4,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 547,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 35
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",2,0,"put"],
+              ["extra8-0",2,3,"put"],
+              ["gear8-1",4,4,"merge"],
+              ["buy"],
+              ["extra8-1",0,4,"put"],
+              ["die0",3,4,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 599,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 40
+          }
+        ]
+      }
+    },
+    {
+      "level": 12,
+      "difficulty": 3.922,
+      "runs": 500,
+      "wins": 327,
+      "losses": 173,
+      "winRate": 0.654,
+      "winRatePct": 65.4,
+      "inTarget": true,
+      "lossesByWave": [0,36,8,0,46,15,65,3],
+      "outcomes": "00202555707000000607760005070002700005070070023000002007072600000020750700006050750000000000002030200000000000260070070052000007500500000250707005720050770700080050000000500000502077050507072300200500200703000000370000550000200707005270002005006200700730072000000007700260007030055607700055050772030000000500000202050000700000077000007000002000007020025060500007006000006006000000607070507075080000600005000050000500707000000500075000000777002507700002075000700070000005008007000002050502007227260500",
+      "alternativeWinsReplayed": 173,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 447,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 8
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 498,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 12
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 17
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die0",2,3,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 532,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 23
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",1,4,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,3,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 568,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 29
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-0",3,3,"put"],
+              ["buy"],
+              ["extra7-1",0,4,"put"],
+              ["die0",2,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 554,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 33
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",0,4,"merge"],
+              ["buy"],
+              ["extra8-1",4,2,"put"],
+              ["die0",2,3,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 585,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 38
+          }
+        ]
+      }
+    },
+    {
+      "level": 13,
+      "difficulty": 4.31,
+      "runs": 500,
+      "wins": 248,
+      "losses": 252,
+      "winRate": 0.496,
+      "winRatePct": 49.6,
+      "inTarget": true,
+      "lossesByWave": [0,4,2,0,34,11,69,132],
+      "outcomes": "07050700075008680007005800085700000600088007070770570000078000800700888000088870700700705800007000852880807600875807085080088882080000857707007000878888007888870870088200888680088800075880800500008070588755007808500507800807880878770080800008850688085008580807070086880500070307007880800078880707880000000808800778070000887800885080008020000880600006778700858880577080800700007038888800775000858870500808006085750006800808088600700088800500070870708000800080800858700800050800800050700075000000070700",
+      "alternativeWinsReplayed": 252,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"],
+              ["die2",3,2,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die1",4,2,"put"],
+              ["die2",2,3,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 527,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 74,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",2,3,"put"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,0,"put"],
+              ["die2",4,2,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 560,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 100,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",4,2,"put"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",2,3,"merge"],
+              ["buy"],
+              ["extra7-1",3,4,"put"],
+              ["die0",2,4,"put"],
+              ["die2",4,4,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 587,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 156,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",3,4,"merge"],
+              ["buy"],
+              ["extra8-1",4,4,"put"],
+              ["die0",2,4,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 699,
+            "kills": 26,
+            "hearts": 1,
+            "coins": 220,
+            "score": 2640,
+            "moves": 45
+          }
+        ]
+      }
+    },
+    {
+      "level": 14,
+      "difficulty": 4.321,
+      "runs": 500,
+      "wins": 242,
+      "losses": 258,
+      "winRate": 0.484,
+      "winRatePct": 48.4,
+      "inTarget": true,
+      "lossesByWave": [0,3,1,0,31,16,70,137],
+      "outcomes": "80606880057076788808000008808088058080700000870000008800607077088000788008888780870808500808080087005808800080080887770080660700875088750006808885000008770878870000788070008000005080087082700060000080000088007708008800000080808520500050888888700008755008700700778808788580000870080780887086700880700880800000800870808080050708000828700706058807870878878860680070788677587088008008508708078080800858078075070780000050807700800700078000000800650807000055077005080800050087800603050570560000850770008058",
+      "alternativeWinsReplayed": 258,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",3,0,"put"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 477,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",3,0,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die0",2,0,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 536,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 74,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",1,4,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 554,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 144,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-0",2,3,"put"],
+              ["gear7-1",3,4,"put"],
+              ["buy"],
+              ["extra7-1",0,4,"put"],
+              ["die0",3,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 574,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 224,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",0,4,"merge"],
+              ["buy"],
+              ["extra8-1",4,2,"put"],
+              ["die0",3,3,"put"],
+              ["die1",4,4,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 678,
+            "kills": 26,
+            "hearts": 2,
+            "coins": 392,
+            "score": 2640,
+            "moves": 46
+          }
+        ]
+      }
+    },
+    {
+      "level": 15,
+      "difficulty": 4.332,
+      "runs": 500,
+      "wins": 240,
+      "losses": 260,
+      "winRate": 0.48,
+      "winRatePct": 48,
+      "inTarget": true,
+      "lossesByWave": [0,4,2,0,32,12,57,153],
+      "outcomes": "06808880808080000060780070058005037706788088852087807007027008008807500508008008088800888008788808000080880808000506878000800708788880000080008068870800080000088702877770080200808008058507088888000800008570080800780580870000005005870500008080078800080800000807800005087080808887000000700878887550080787085000080585800007088008007707750870080070860757880305060800770088858007088880800808886850885887808080065708008700000880670000805070600880008800800580807870088870078000000608088850800050700085587808",
+      "alternativeWinsReplayed": 260,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"],
+              ["die2",3,2,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",3,0,"put"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 477,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die2",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die0",2,0,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 532,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 74,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",1,4,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,0,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 557,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 122,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-0",2,3,"put"],
+              ["gear7-1",3,4,"put"],
+              ["buy"],
+              ["extra7-1",0,4,"put"],
+              ["die2",3,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 564,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 202,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",0,4,"merge"],
+              ["buy"],
+              ["extra8-1",4,2,"put"],
+              ["die0",3,3,"put"],
+              ["die2",4,3,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 599,
+            "kills": 26,
+            "hearts": 2,
+            "coins": 344,
+            "score": 2640,
+            "moves": 46
+          }
+        ]
+      }
+    },
+    {
+      "level": 16,
+      "difficulty": 4.343,
+      "runs": 500,
+      "wins": 235,
+      "losses": 265,
+      "winRate": 0.47,
+      "winRatePct": 47,
+      "inTarget": true,
+      "lossesByWave": [0,6,1,0,36,10,66,146],
+      "outcomes": "82080000085705008807028807880800085080200000000000880005885080060885887000070050080878007758000050708580770888570800000000887708008808080887788820888000588087700700000007078000808008058800800600008200570680000858787788858800578087507008508850880750782070870087708000000800808575005500076788000080788007880688006800088006078887678078008000088008007000008877805070885000700580080777075606507800008050808707070088000808000708088700087058087888588030088888580707058880000880808888070000000870000808500077",
+      "alternativeWinsReplayed": 265,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die1",0,1,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 440,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",3,0,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die2",1,1,"put"],
+              ["die0",3,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die1",4,2,"put"],
+              ["die2",2,3,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 527,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 74,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",4,0,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["die0",2,0,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 556,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 100,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-0",4,0,"merge"],
+              ["gear7-1",2,3,"put"],
+              ["buy"],
+              ["extra7-1",3,4,"put"],
+              ["die0",4,2,"put"],
+              ["die2",3,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 550,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 132,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",3,4,"merge"],
+              ["buy"],
+              ["extra8-1",4,4,"put"],
+              ["die0",3,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 588,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 170,
+            "score": 2690,
+            "moves": 46
+          }
+        ]
+      }
+    },
+    {
+      "level": 17,
+      "difficulty": 4.354,
+      "runs": 500,
+      "wins": 220,
+      "losses": 280,
+      "winRate": 0.44,
+      "winRatePct": 44,
+      "inTarget": true,
+      "lossesByWave": [0,6,0,0,37,15,76,146],
+      "outcomes": "80770555880878088005685880880008085000080888508808080600700078087808800002885087800870000067870066000087085026807800800077708005780080800778050708085008080870878605880000070878878000788707077008880006008077560880006870707880085850060880005078708860088000080880700080500008000808007600080588080608700770088087808087700857875750507080007870880070270007000008788080708500508080587857007078258888500750750000778855788870805508200080008080588787800000000007088500880878077208000078000080868808700878780878",
+      "alternativeWinsReplayed": 280,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 279,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",3,0,"put"],
+              ["die1",1,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die2",1,1,"put"],
+              ["die0",3,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die2",2,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 527,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 94,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["buy"],
+              ["extra6-1",2,3,"put"],
+              ["die2",2,0,"put"],
+              ["die0",3,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 554,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 120,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",3,3,"put"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",4,0,"merge"],
+              ["gear4-0",3,3,"merge"],
+              ["buy"],
+              ["extra7-1",2,3,"merge"],
+              ["die1",4,2,"put"],
+              ["die0",2,4,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 571,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 176,
+            "score": 2280,
+            "moves": 41
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",4,2,"put"],
+              ["buy"],
+              ["extra8-1",2,4,"put"],
+              ["die1",4,1,"put"],
+              ["die2",4,0,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 621,
+            "kills": 26,
+            "hearts": 2,
+            "coins": 214,
+            "score": 2640,
+            "moves": 47
+          }
+        ]
+      }
+    },
+    {
+      "level": 18,
+      "difficulty": 4.365,
+      "runs": 500,
+      "wins": 204,
+      "losses": 296,
+      "winRate": 0.408,
+      "winRatePct": 40.8,
+      "inTarget": true,
+      "lossesByWave": [0,5,3,0,36,16,84,152],
+      "outcomes": "77508008368080008708578706007778800880580708000888878558080807000807880007288708808850000880007087880770878600877007687077780688557080780008800000000088008838802008807087880000700888070078008805068706850800886707858570858757000880875078080080500885500885688080080780775080807707708800703700078586087000750580888000808707807008887876580067880008008080800087750507708800770050888077070805288780808087800880878080808862000605706858850570007805868082008008807000705050007787807000705800080088707000070808",
+      "alternativeWinsReplayed": 296,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die1",0,1,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",1,4,"put"],
+              ["buy"],
+              ["extra5-1",4,3,"put"],
+              ["die2",3,0,"put"],
+              ["die0",2,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 527,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 74,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear6-0",0,0,"merge"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",4,3,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["buy"],
+              ["extra6-1",2,3,"put"],
+              ["die1",4,2,"put"],
+              ["die2",3,3,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 563,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 100,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear7-0",3,3,"put"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",2,3,"merge"],
+              ["buy"],
+              ["extra7-1",4,4,"put"],
+              ["die0",4,2,"put"],
+              ["die2",4,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 547,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 132,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["gear8-1",4,0,"merge"],
+              ["gear4-0",3,3,"merge"],
+              ["buy"],
+              ["extra8-1",4,4,"merge"],
+              ["extra7-1",2,3,"merge"],
+              ["die1",4,1,"put"],
+              ["die0",2,4,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 626,
+            "kills": 26,
+            "hearts": 2,
+            "coins": 196,
+            "score": 2640,
+            "moves": 48
+          }
+        ]
+      }
+    },
+    {
+      "level": 19,
+      "difficulty": 4.376,
+      "runs": 500,
+      "wins": 223,
+      "losses": 277,
+      "winRate": 0.446,
+      "winRatePct": 44.6,
+      "inTarget": true,
+      "lossesByWave": [0,8,3,0,28,18,80,140],
+      "outcomes": "80207870088507760080800600087506077788880808005700705808880077778688800788802608500800080878808800088085806008080068605068850508006887080085050888520067000707000885007080888705080007000780050878877878008070007087007777037070007577880028000078005800708370008780800850708708080580808076508580500878008088078800500806800000820700003880700000007288070880078077585000080800880668000008807000080800088078700077788700000707780808880880877877008700000670508808077808505008878080800067700007720608208008087808",
+      "alternativeWinsReplayed": 277,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 286,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die1",1,1,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"],
+              ["die2",2,0,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",1,4,"put"],
+              ["die0",2,0,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 532,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",1,4,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["gear6-0",0,0,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"put"],
+              ["die0",2,3,"put"],
+              ["die2",3,3,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 554,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",4,3,"merge"],
+              ["gear7-0",2,3,"put"],
+              ["buy"],
+              ["extra7-1",3,4,"put"],
+              ["die1",4,2,"put"],
+              ["die0",3,3,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 547,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",3,4,"merge"],
+              ["extra7-1",4,3,"merge"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["buy"],
+              ["extra8-1",1,4,"put"],
+              ["die0",3,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 588,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 47
+          }
+        ]
+      }
+    },
+    {
+      "level": 20,
+      "difficulty": 4.387,
+      "runs": 500,
+      "wins": 202,
+      "losses": 298,
+      "winRate": 0.404,
+      "winRatePct": 40.4,
+      "inTarget": true,
+      "lossesByWave": [0,5,2,0,25,18,90,158],
+      "outcomes": "08800880800888008788000877778000087008707800808070778288838608786805008088080078057800008878557808807878076008787207008700000508000008800877200008007587005787606870708000888700070878780806505008775887888880088088800065887082006808000778677067756800508680008860858087000888258088085880785800870570068787000880008067800778787078008808888070770077008607088777808588778808008080780000708080707080000007007808507870060707088888080000000708000000007858070700838557786877880008050080708008007887080808705808",
+      "alternativeWinsReplayed": 298,
+      "maxSearchAttempts": 1,
+      "deadlocks": 0,
+      "solution": {
+        "seed": 1,
+        "attempt": 1,
+        "waves": [
+          {
+            "actions": [
+              ["gear1-1",0,0,"put"],
+              ["gear1-0",2,1,"put"],
+              ["die0",1,1,"put"]
+            ],
+            "wave": 1,
+            "status": "won",
+            "ticks": 288,
+            "kills": 9,
+            "hearts": 3,
+            "coins": 28,
+            "score": 240,
+            "moves": 3
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear2-1",2,1,"merge"],
+              ["gear2-0",2,0,"put"],
+              ["extra2-0",2,0,"merge"],
+              ["gear2-0",2,1,"merge"],
+              ["die0",2,0,"put"],
+              ["die2",3,2,"put"]
+            ],
+            "wave": 2,
+            "status": "won",
+            "ticks": 438,
+            "kills": 14,
+            "hearts": 3,
+            "coins": 41,
+            "score": 530,
+            "moves": 9
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear3-1",0,0,"merge"],
+              ["gear3-0",3,2,"put"],
+              ["extra3-0",1,2,"put"],
+              ["die0",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 3,
+            "status": "won",
+            "ticks": 476,
+            "kills": 16,
+            "hearts": 3,
+            "coins": 58,
+            "score": 840,
+            "moves": 14
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear4-1",1,2,"merge"],
+              ["gear4-0",4,0,"put"],
+              ["extra4-0",0,4,"put"],
+              ["buy"],
+              ["extra4-1",3,2,"merge"],
+              ["die0",1,1,"put"],
+              ["die1",0,1,"put"]
+            ],
+            "wave": 4,
+            "status": "won",
+            "ticks": 505,
+            "kills": 18,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1170,
+            "moves": 20
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear5-0",0,4,"merge"],
+              ["extra4-0",1,2,"merge"],
+              ["extra5-0",0,1,"put"],
+              ["gear5-1",0,2,"merge"],
+              ["buy"],
+              ["extra5-1",1,4,"put"],
+              ["die0",2,3,"put"],
+              ["die2",3,3,"put"]
+            ],
+            "wave": 5,
+            "status": "won",
+            "ticks": 527,
+            "kills": 20,
+            "hearts": 3,
+            "coins": 54,
+            "score": 1520,
+            "moves": 27
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra6-0",0,1,"merge"],
+              ["gear6-1",1,4,"merge"],
+              ["extra5-1",3,2,"merge"],
+              ["gear6-0",0,0,"merge"],
+              ["buy"],
+              ["extra6-1",4,3,"put"],
+              ["die0",2,0,"put"],
+              ["die2",3,0,"put"]
+            ],
+            "wave": 6,
+            "status": "won",
+            "ticks": 552,
+            "kills": 22,
+            "hearts": 3,
+            "coins": 58,
+            "score": 1890,
+            "moves": 34
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["extra7-0",2,0,"put"],
+              ["gear7-1",3,4,"put"],
+              ["gear7-0",2,3,"put"],
+              ["buy"],
+              ["extra7-1",4,3,"merge"],
+              ["die0",3,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 7,
+            "status": "won",
+            "ticks": 547,
+            "kills": 24,
+            "hearts": 3,
+            "coins": 66,
+            "score": 2280,
+            "moves": 40
+          },
+          {
+            "actions": [
+              ["buy"],
+              ["gear8-1",1,4,"put"],
+              ["gear8-0",0,1,"merge"],
+              ["extra8-0",2,0,"merge"],
+              ["buy"],
+              ["extra8-1",1,4,"merge"],
+              ["gear8-1",4,3,"merge"],
+              ["die0",3,3,"put"],
+              ["die1",4,2,"put"]
+            ],
+            "wave": 8,
+            "status": "won",
+            "ticks": 565,
+            "kills": 26,
+            "hearts": 3,
+            "coins": 78,
+            "score": 2690,
+            "moves": 47
+          }
+        ]
+      }
+    }
+  ]
+}

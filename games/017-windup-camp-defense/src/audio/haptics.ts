@@ -1,61 +1,85 @@
-/**
- * Tiered mobile haptic feedback controller with debug telemetry logging.
- * Safe on desktop browsers (gracefully no-ops when navigator.vibrate is absent)
- * while always recording pattern events for automated internal playtest audits.
- */
 export interface HapticEvent {
-  timeMs: number;
-  kind: 'tap' | 'charge' | 'hit' | 'combo' | 'win' | 'fail';
-  pattern: number[];
-  supported: boolean;
+  timeMs: number
+  kind: 'tap' | 'charge' | 'hit' | 'combo' | 'win' | 'fail'
+  pattern: number[]
+  supported: boolean
+}
+
+type Kind = HapticEvent['kind']
+
+// Hits and combos share a cooldown. Input can interrupt combat, and
+// victory or defeat can interrupt either without losing its second pulse.
+const pulses: Record<Kind, { pattern: number[]; priority: number; gapMs: number }> = {
+  hit: { pattern: [16], priority: 0, gapMs: 200 },
+  combo: { pattern: [22], priority: 0, gapMs: 240 },
+  tap: { pattern: [10], priority: 1, gapMs: 65 },
+  charge: { pattern: [12, 24, 14], priority: 2, gapMs: 100 },
+  win: { pattern: [25, 45, 55], priority: 3, gapMs: 180 },
+  fail: { pattern: [40, 30, 40], priority: 3, gapMs: 180 },
+}
+
+function vibrate(pattern: number | number[]): boolean {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern)
+      return true
+    }
+  } catch {
+    // Embedded browsers may expose the API but disallow its use.
+  }
+  return false
 }
 
 export class HapticsController {
-  private enabled = true;
-  private log: HapticEvent[] = [];
+  private enabled = true
+  private autoMuted = false
+  private nextAt = 0
+  private priority = 0
+  private log: HapticEvent[] = []
 
   setEnabled(enabled: boolean): void {
-    this.enabled = enabled;
+    if (this.enabled === enabled) return
+    this.enabled = enabled
+    if (!enabled) this.cancel()
   }
 
   isEnabled(): boolean {
-    return this.enabled;
+    return this.enabled
+  }
+
+  setAutoMuted(muted: boolean): void {
+    if (this.autoMuted === muted) return
+    this.autoMuted = muted
+    if (muted) this.cancel()
+  }
+
+  private cancel(): void {
+    this.nextAt = 0
+    vibrate(0)
   }
 
   getLog(): ReadonlyArray<HapticEvent> {
-    return this.log.slice(-120);
+    return this.log.map((event) => ({ ...event, pattern: event.pattern.slice() }))
   }
 
   clearLog(): void {
-    this.log = [];
+    this.log = []
   }
 
-  trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
-    if (!this.enabled) return;
-    const defaultPatterns: Record<HapticEvent['kind'], number[]> = {
-      tap: [10],
-      charge: [12, 22, 14],
-      hit: [16],
-      combo: [18, 20, 24],
-      win: [25, 45, 55],
-      fail: [40, 30, 40],
-    };
-    const pat = pattern ?? defaultPatterns[kind];
-    let supported = false;
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        supported = true;
-        navigator.vibrate(pat);
-      }
-    } catch {
-      // Ignore restricted environments
-    }
-    this.log.push({
-      timeMs: Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now()),
-      kind,
-      pattern: pat,
-      supported,
-    });
-    if (this.log.length > 200) this.log.shift();
+  trigger(kind: Kind, pattern?: number[]): void {
+    if (!this.enabled || this.autoMuted) return
+
+    const timeMs = performance.now()
+    const pulse = pulses[kind]
+    if (timeMs < this.nextAt && pulse.priority <= this.priority) return
+
+    const pat = (pattern ?? pulse.pattern).slice()
+    const duration = pat.reduce((total, ms) => total + ms, 0)
+    this.nextAt = timeMs + Math.max(duration, pulse.gapMs)
+    this.priority = pulse.priority
+
+    // Retain the intended pattern for playtest telemetry even on desktop.
+    this.log.push({ timeMs, kind, pattern: pat, supported: vibrate(pat) })
+    if (this.log.length > 120) this.log.shift()
   }
 }

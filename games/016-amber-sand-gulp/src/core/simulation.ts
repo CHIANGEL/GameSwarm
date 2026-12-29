@@ -1,59 +1,429 @@
-import type { CoreActionResult, CoreState } from './types';
+import { LEVELS, makeLevel, type Level, type Route } from './levels'
+import { Terrain } from './terrain'
+import {
+  clamp,
+  dist2,
+  MOUTH_Y,
+  NECK,
+  point,
+  WIDTH,
+  type Ball,
+  type Circle,
+  type CoreState,
+  type EventType,
+  type Kind,
+  type Point,
+  type Pulse,
+} from './types'
 
-/**
- * Pure headless game logic container.
- * IRON RULE: Never import DOM, Canvas, Audio, or browser globals in `src/core/`.
- * This guarantees 500x Monte Carlo solvability verification can run in pure Node.js.
- */
+const STEP = 1 / 120
+const gravity = 970
+const radius = { amber: 8.5, pearl: 8.5, egg: 22.5, medium: 15, stone: 20 }
+const count = (b: Ball) => b.kind === 'amber' || b.kind === 'pearl'
+const fresh = (level: number): CoreState => ({
+  level,
+  maxLevels: LEVELS,
+  status: 'playing',
+  moves: 0,
+  combo: 0,
+  score: 0,
+  elapsedSec: 0,
+  remainingSec: null,
+  size: 1,
+  mouth: { x: 200, y: MOUTH_Y, r: 14 },
+  energy: 0,
+  goal: 0,
+  eggs: 0,
+  eggGoal: 0,
+  missed: 0,
+  stars: 0,
+  reason: '',
+})
+
 export class GameSimulation {
-  private state: CoreState;
+  readonly map: Level
+  state: CoreState
+  terrain = new Terrain()
+  balls: Ball[] = []
+  events: Pulse[] = []
+  plugged = false
+  private fraction = 0
+  private lastHit = -1
+  private nextBounce = 0
+  private brush = 0
+  private previous: Point | null = null
+  private lossDelay = 0
+  private ticks = 0
 
-  constructor(level = 1, maxLevels = 15) {
-    this.state = {
-      level,
-      maxLevels,
-      status: 'playing',
-      score: 0,
-      moves: 0,
-      combo: 0,
-      elapsedSec: 0,
-    };
+  constructor(index = 1) {
+    const m = (this.map = makeLevel(index))
+    const s = (this.state = fresh(m.level))
+    s.goal = m.quota
+    s.eggGoal = m.eggs
+    s.remainingSec = m.limit || null
+    this.pocket('amber', 6, 3)
+    this.pocket('pearl', 4, 3)
+    if (m.middle) this.pocket('medium', 3, 2)
+    if (m.stone) this.pocket('stone', 1, 1)
+    for (let i = 0; i < m.eggs; i++) this.add('egg', m.flip ? 50 + i * 48 : 350 - i * 48, 141)
+    this.terrain.resolve()
   }
 
-  getState(): Readonly<CoreState> {
-    return { ...this.state };
-  }
-
-  reset(level = this.state.level): void {
-    this.state = {
-      level: Math.max(1, Math.min(level, this.state.maxLevels)),
-      maxLevels: this.state.maxLevels,
-      status: 'playing',
-      score: 0,
-      moves: 0,
-      combo: 0,
-      elapsedSec: 0,
-    };
-  }
-
-  tick(dt: number): void {
-    if (this.state.status !== 'playing') return;
-    this.state.elapsedSec += dt;
-  }
-
-  /** Replace with game-specific discrete action handler */
-  applyAction(_actionId: string): CoreActionResult {
-    if (this.state.status !== 'playing') {
-      return { accepted: false, clearedCount: 0, combo: this.state.combo, status: this.state.status };
+  private add(kind: Kind, x: number, y: number) {
+    const ball: Ball = {
+      kind,
+      id: this.balls.length,
+      x,
+      y,
+      r: radius[kind],
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      awake: false,
+      gone: false,
+      lit: kind !== 'pearl',
+      doubled: false,
     }
-    this.state.moves += 1;
-    this.state.combo += 1;
-    this.state.score += 10 * this.state.combo;
+    this.balls.push(ball)
+    return ball
+  }
+
+  private pocket(kind: Kind, cols: number, rows: number) {
+    const r = radius[kind],
+      step = 2 * r + 1,
+      w = step * (cols - 1) * 0.5,
+      h = step * (rows - 1) * 0.5
+    const { x, y } = this.map.sources[kind]
+    for (let i = 0; i < rows; i++) {
+      const yy = y - h + i * step
+      for (let j = 0; j < cols; j++) this.add(kind, x - w + j * step, yy)
+      this.terrain.carve(point(x - w, yy), point(x + w, yy), r + 4)
+    }
+    if (cols > 1) {
+      this.terrain.carve(point(x - w, y + h), point(x, y + h + 14), r + 3)
+      this.terrain.carve(point(x + w, y + h), point(x, y + h + 14), r + 3)
+    }
+  }
+
+  get route(): Route {
+    const s = this.state
+    if (s.size === 1) return 'amber'
+    if (s.size === this.map.maxSize) return 'egg'
+    if (this.map.stone && !this.plugged) return 'stone'
+    return 'medium'
+  }
+
+  // Snapshots are taken only at pointer-down. The solver never needs history.
+  snapshot() {
     return {
-      accepted: true,
-      clearedCount: 1,
-      combo: this.state.combo,
-      status: this.state.status,
-    };
+      state: { ...this.state, mouth: { ...this.state.mouth } },
+      balls: this.balls.map((b) => ({ ...b })),
+      mask: this.terrain.mask.slice(),
+      stamps: this.terrain.stamps.length,
+      ticks: this.ticks,
+      fraction: this.fraction,
+      lastHit: this.lastHit,
+      plugged: this.plugged,
+    }
+  }
+  restore(save: ReturnType<GameSimulation['snapshot']>) {
+    this.endStroke()
+    this.state = save.state
+    this.balls = save.balls
+    this.terrain.stamps.length = save.stamps
+    this.terrain.mask.set(save.mask)
+    this.terrain.rebuild()
+    this.ticks = save.ticks
+    this.fraction = save.fraction
+    this.lastHit = save.lastHit
+    this.plugged = save.plugged
+    this.lossDelay = this.nextBounce = 0
+    this.events.length = 0
+  }
+
+  beginStroke(p: Point) {
+    const s = this.state
+    if (s.status !== 'playing' || this.lossDelay || p.y < 93 || p.y > 630 || p.x < 0 || p.x > WIDTH)
+      return false
+    s.moves++
+    this.brush = s.size === this.map.maxSize || p.y < 188 ? 42 : this.map.brush
+    this.previous = p
+    this.dig(p)
+    return true
+  }
+  dig(p: Point) {
+    if (!this.previous || this.state.status !== 'playing' || this.lossDelay) return 0
+    const a = this.previous,
+      b = point(clamp(p.x, 0, WIDTH), clamp(p.y, 98, 615))
+    this.previous = b
+    const dx = b.x - a.x,
+      dy = b.y - a.y,
+      k = 1 / (dx * dx + dy * dy || 1)
+    for (const ball of this.balls) {
+      if (ball.awake || ball.gone || !ball.lit) continue
+      const u = clamp(((ball.x - a.x) * dx + (ball.y - a.y) * dy) * k, 0, 1)
+      if ((ball.x - a.x - u * dx) ** 2 + (ball.y - a.y - u * dy) ** 2 < (this.brush + ball.r + 5) ** 2) {
+        if (ball.kind === 'egg' && this.map.gate && this.state.size === 1) continue
+        for (const other of this.balls) if (other.kind === ball.kind) other.awake = true
+      }
+    }
+    return this.terrain.carve(a, b, this.brush)
+  }
+  endStroke() {
+    this.previous = null
+  }
+  get brushRadius() {
+    return this.brush
+  }
+
+  tick(dt: number) {
+    if (this.state.status !== 'playing' || !this.state.moves) return
+    this.fraction += clamp(dt, 0, 0.05)
+    this.terrain.resolve()
+    while (this.fraction + 1e-10 >= STEP && this.state.status === 'playing') {
+      this.fraction -= STEP
+      this.step()
+    }
+  }
+
+  private emit(type: EventType, p: Point, kind?: Kind) {
+    this.events.push({ type, x: p.x, y: p.y, combo: this.state.combo, kind })
+  }
+
+  private fail(reason: string) {
+    if (this.lossDelay) return
+    this.state.reason = reason
+    this.lossDelay = 0.48
+    this.endStroke()
+  }
+
+  private step() {
+    const s = this.state,
+      m = this.map
+    if (this.lossDelay > 0) {
+      this.lossDelay -= STEP
+      if (this.lossDelay <= 0) {
+        s.status = 'lost'
+        this.emit('lose', s.mouth)
+      }
+      return
+    }
+    s.elapsedSec = ++this.ticks * STEP
+    if (m.moving) {
+      s.mouth.x = 200 + 42 * Math.sin(s.elapsedSec * (1.15 + (s.level - 17) * 0.17))
+      s.remainingSec = Math.max(0, m.limit - s.elapsedSec)
+      if (!s.remainingSec) {
+        this.fail('Time ran out')
+        return
+      }
+    }
+    for (const b of this.balls) {
+      if (b.gone || !b.awake) continue
+      b.vy = Math.min(640, b.vy + gravity * STEP)
+      b.vx *= 0.998
+      b.x += b.vx * STEP
+      b.y += b.vy * STEP
+      b.angle += (b.vx * STEP) / b.r
+      if (b.y > NECK && Math.abs(b.x - 200) < 100) {
+        this.receive(b)
+        continue
+      }
+      if (b.y > NECK + 23 || b.x < 0 || b.x > WIDTH) {
+        this.spill(b, 'Lost to the tide')
+        continue
+      }
+      if (m.plug && !this.plugged && dist2(b, m.plug) < (m.plug.r + b.r * 0.55) ** 2) {
+        if (b.kind === 'stone') {
+          this.plugged = b.gone = true
+          this.emit('plug', m.plug)
+        } else this.spill(b, 'Plug the pit first')
+        continue
+      }
+      if (m.pits.some((p) => dist2(b, p) < (p.r + b.r * 0.4) ** 2)) {
+        this.spill(b, m.lava ? 'Watch the spikes' : 'Lost to the tide')
+        continue
+      }
+      if (m.ring && !b.doubled && b.lit && count(b) && dist2(b, m.ring) < m.ring.r ** 2) {
+        b.doubled = true
+        const clone = this.add('amber', b.x, b.y - b.r * 1.65)
+        clone.awake = clone.doubled = true
+        clone.vx = b.vx - 48
+        clone.vy = b.vy * 0.5
+        b.vx += 48
+        this.emit('double', b)
+      }
+    }
+    // Position-based contacts, followed by a final wall projection.
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < this.balls.length; i++) {
+        const a = this.balls[i]
+        if (a.gone || a.y > NECK) continue
+        for (let j = i + 1; j < this.balls.length; j++) {
+          const b = this.balls[j]
+          const r = a.r + b.r
+          if (
+            b.gone ||
+            !(a.awake || b.awake) ||
+            Math.abs(b.x - a.x) > r + 1 ||
+            Math.abs(b.y - a.y) > r + 1 ||
+            b.y > NECK
+          )
+            continue
+          this.contact(a, b, r)
+        }
+      }
+      for (const b of this.balls) {
+        if (!b.awake || b.gone || b.y > NECK) continue
+        for (const rock of m.rocks) this.rock(b, rock)
+        this.wall(b)
+      }
+    }
+    if (this.lossDelay || s.status !== 'playing') return
+    if (s.size < m.maxSize) {
+      let available = 0,
+        lit = false
+      for (const b of this.balls) {
+        if (!b.gone && count(b) && b.lit) lit = true
+        if (!b.gone && (s.size === 1 ? count(b) : b.kind === 'medium'))
+          available += m.ring && !b.doubled && s.size === 1 ? 2 : 1
+      }
+      if (available + s.energy < s.goal || (!lit && s.size === 1))
+        this.fail(s.size === 1 ? 'Too few pearls left' : 'Save more big amber')
+    }
+  }
+
+  private wall(b: Ball) {
+    const t = this.terrain,
+      d = t.distance(b.x, b.y)
+    if (d >= b.r) return
+    const dx = t.distance(b.x + 3, b.y) - t.distance(b.x - 3, b.y)
+    const dy = t.distance(b.x, b.y + 3) - t.distance(b.x, b.y - 3)
+    const length = Math.sqrt(dx * dx + dy * dy)
+    if (length < 0.001) return
+    const nx = dx / length,
+      ny = dy / length
+    const push = b.r - d
+    b.x += nx * push
+    b.y += ny * push
+    const dot = b.vx * nx + b.vy * ny
+    if (dot < 0) {
+      const kick = dot * (dot < -165 ? 1.09 : 1)
+      b.vx -= nx * kick
+      b.vy -= ny * kick
+    }
+  }
+
+  private rock(b: Ball, p: Circle) {
+    const d2 = dist2(b, p),
+      r = b.r + p.r
+    if (d2 >= r * r) return
+    const d = Math.sqrt(d2) || 1
+    const nx = (b.x - p.x) / d,
+      ny = (b.y - p.y) / d
+    b.x += nx * (r - d)
+    b.y += ny * (r - d)
+    const dot = b.vx * nx + b.vy * ny
+    if (dot >= 0) return
+    const impulse = dot * (dot < -90 ? 1.56 : 1)
+    b.vx -= nx * impulse
+    b.vy -= ny * impulse
+    if (dot < -120 && this.state.elapsedSec > this.nextBounce) {
+      this.nextBounce = this.state.elapsedSec + 0.11
+      this.emit('bounce', b)
+    }
+  }
+
+  private contact(a: Ball, b: Ball, r: number) {
+    const dx = b.x - a.x,
+      dy = b.y - a.y,
+      d2 = dx * dx + dy * dy
+    if (d2 > (r + 1) ** 2) return
+    if (count(a) && count(b) && a.lit !== b.lit) {
+      const lit = a.lit ? b : a
+      lit.lit = lit.awake = true
+      this.emit('light', lit)
+    }
+    if (d2 >= r * r) return
+    // A heavy ball dislodges sleeping pearls without charging them.
+    if ((!a.awake && !a.lit && b.r > radius.pearl) || (!b.awake && !b.lit && a.r > radius.pearl)) {
+      for (const p of this.balls) if (!p.lit) p.awake = true
+    }
+    const d = Math.sqrt(d2)
+    const nx = d ? dx / d : 1,
+      ny = d ? dy / d : 0
+    const wa = !a.awake ? 0 : !b.awake ? 1 : (b.r * b.r) / (a.r * a.r + b.r * b.r)
+    const wb = 1 - wa
+    const overlap = r - d
+    a.x -= nx * overlap * wa
+    a.y -= ny * overlap * wa
+    b.x += nx * overlap * wb
+    b.y += ny * overlap * wb
+    const impulse = Math.min(0, ((b.vx - a.vx) * nx + (b.vy - a.vy) * ny) * 1.11)
+    a.vx += nx * impulse * wa
+    a.vy += ny * impulse * wa
+    b.vx -= nx * impulse * wb
+    b.vy -= ny * impulse * wb
+  }
+
+  private spill(b: Ball, reason: string) {
+    const s = this.state
+    b.gone = true
+    s.missed++
+    this.emit('spill', b, b.kind)
+    if (b.kind === 'egg' || b.kind === 'stone') this.fail(reason)
+  }
+
+  private receive(b: Ball) {
+    const s = this.state,
+      m = this.map,
+      mouth = s.mouth
+    // Inside the funnel, pull toward the physical aperture, including
+    // lateral tracking. A moving catcher can drop balls on its far side.
+    const dx = mouth.x - b.x,
+      dy = mouth.y - b.y
+    if (m.moving && Math.abs(dx) > 102) {
+      this.spill(b, 'Aim ahead of the ring')
+      return
+    }
+    const k = 1 - Math.exp(-15 * STEP)
+    b.x += dx * k
+    b.y += dy * k
+    b.vx = b.vy = 0
+    const d = Math.hypot(dx, dy)
+    if (b.r > mouth.r && d < mouth.r + b.r) {
+      this.emit('reject', b, b.kind)
+      this.spill(b, 'Grow the ring first')
+      return
+    }
+    if (d + b.r > mouth.r) return
+    b.gone = true
+    if (!b.lit || b.kind === 'stone') {
+      this.spill(b, b.kind === 'stone' ? 'Drop the stone in the pit' : 'Light the pearls')
+      return
+    }
+    s.combo = s.elapsedSec - this.lastHit < 0.58 ? s.combo + 1 : 1
+    this.lastHit = s.elapsedSec
+    s.score += b.kind === 'egg' ? 100 : b.kind === 'medium' ? 30 : 10
+    this.emit('gulp', mouth, b.kind)
+    if (b.kind === 'egg') {
+      if (++s.eggs === m.eggs) {
+        s.status = 'won'
+        s.stars = s.missed === 0 ? 3 : s.missed <= 4 ? 2 : 1
+        this.endStroke()
+        this.emit('win', mouth)
+      }
+    } else if (s.size < m.maxSize && (s.size === 1 ? count(b) : b.kind === 'medium')) {
+      if (++s.energy >= s.goal) {
+        s.size++
+        mouth.r = s.size === m.maxSize ? 39 : 20
+        s.energy = 0
+        s.goal = s.size === m.maxSize ? m.eggs : m.mediumGoal
+        this.emit('grow', mouth)
+        if (m.gate && s.size === 2) {
+          this.emit('open', m.sources.egg)
+          for (const egg of this.balls) if (egg.kind === 'egg') egg.awake = true
+        }
+      }
+    }
   }
 }

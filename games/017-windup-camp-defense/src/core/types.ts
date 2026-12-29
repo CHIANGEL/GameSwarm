@@ -1,27 +1,56 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
-
-export interface InteractiveTarget {
-  id: string;
-  label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
-  x: number;
-  y: number;
-  radius: number;
+export type Kind = 'fan' | 'cannon' | 'coil' | 'shield' | 'frost' | 'magnet'
+export type Bug = 'jelly' | 'rush' | 'armor' | 'spit' | 'boss'
+export type Point = { x: number; y: number }
+export type Item = Point & { id: string; kind: Kind; rank: number }
+export type Die = Point & {
+  id: string
+  pips: number
+  pattern: 'cross' | 'row' | 'diagonal' | 'vertical' | 'horizontal'
+  effect: 'speed' | 'crit' | 'pulse'
 }
-
+export type Enemy = {
+  id: number
+  kind: Bug
+  p: number
+  hp: number
+  maxHp: number
+  slow: number
+  hit: number
+  shot: boolean
+}
+export type GameEvent = {
+  type: 'hit' | 'kill' | 'hurt' | 'block' | 'win' | 'fail' | 'shoot'
+  p: number
+  id: string
+  damage: number
+  crit: boolean
+  combo: number
+}
+export type Move = 'put' | 'merge' | 'bad' | 'return'
 export interface CoreState {
-  level: number;
-  maxLevels: number;
-  status: GameStatus;
-  score: number;
-  moves: number;
-  combo: number;
-  elapsedSec: number;
+  level: number
+  wave: number
+  maxLevels: number
+  status: 'prep' | 'battle' | 'won' | 'lost'
+  hearts: number
+  coins: number
+  score: number
+  combo: number
+  moves: number
+  elapsedSec: number
+  rows: number
+  cols: number
+  capacity: number
+  slots: number
+  items: Item[]
+  dice: Die[]
+  enemies: Enemy[]
+  kills: number
+  count: number
+  spawned: number
+  upcoming: Bug
+  guards: number
+  seed: number
+  buys: number
 }
-
-export interface CoreActionResult {
-  accepted: boolean;
-  clearedCount: number;
-  combo: number;
-  status: GameStatus;
-}
+export type InteractiveTarget = Point & { id: string; label: string; radius: number; w: number; h: number }
