@@ -1,0 +1,9942 @@
+{
+  "comparison": [
+    {
+      "level": 1,
+      "quick": 4500,
+      "relaxed": 900
+    },
+    {
+      "level": 10,
+      "quick": 6600,
+      "relaxed": 1100
+    },
+    {
+      "level": 20,
+      "quick": 3900,
+      "relaxed": 1500
+    },
+    {
+      "level": 30,
+      "quick": 21000,
+      "relaxed": 2000
+    }
+  ],
+  "levels": 30,
+  "solved": 30,
+  "deterministicSolvable": 30,
+  "deadlocks": 0,
+  "crashes": 0,
+  "waveReversals": 24,
+  "lv2_10_weak_avg": 0.38711111111111113,
+  "weakWinRates": [
+    0.474,
+    0.208,
+    0.45,
+    0.262,
+    0.584,
+    0.208,
+    0.484,
+    0.608,
+    0.206,
+    0.482,
+    0.256,
+    0.582,
+    0.168,
+    0.436,
+    0.582,
+    0.166,
+    0.464,
+    0.178,
+    0.48,
+    0.546,
+    0.144,
+    0.452,
+    0.266,
+    0.55,
+    0.31,
+    0.464,
+    0.246,
+    0.458,
+    0.182
+  ],
+  "frameHz": [
+    30,
+    60,
+    120
+  ],
+  "speeds": [
+    1,
+    2
+  ],
+  "consistent": true,
+  "tierCounts": {
+    "intro": 1,
+    "peaked": 13,
+    "threshold": 10,
+    "breather": 6
+  },
+  "samplesPerPolicyPerLevel": 500,
+  "runs": 30000,
+  "seed": 25001,
+  "recoveredStalls": 9052,
+  "method": {
+    "shapes": "Lv2-30 each checked for an L triomino, a T tetromino and a straight bar of length three.",
+    "weak": "Take a reachable drain, preferring straight routes and large pieces. If none, choose a random legal straight translation, weight 3 toward the matching port, 1 otherwise. No lookahead.",
+    "smart": "Choose a random available drain. With none available, breadth-first search to minimize non-clearing drags. Play the first move and replan.",
+    "scoring": "Each policy stops after 7 consecutive parking slides without opening a drain. The same evaluation rule is used for every level. These are simulated policy completion rates, not human win probabilities. In play there is no limit.",
+    "proof": "Removing a drainable piece only frees cells. Commute all removals ahead of parking; BFS on remaining placements is exact. Any park can be reversed after undoing later parks of surviving pieces, since removed pieces never obstruct their old paths. Every stalled trial replays this recovery and the initial witness without restart.",
+    "paths": "Piece ids in first appearance order. Zero-based [x,y] top-left anchors, including turns. Replay through GameSimulation.begin/move/release. Compare score, best combo, trace, moves, elapsed ms and win state using identical 30 Hz pointer input at all frame rates and speeds.",
+    "reversals": "Local extrema of Lv2-30 with both adjacent differences at least 5 percentage points."
+  },
+  "rows": [
+    {
+      "level": 1,
+      "waveTier": "intro",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 9,
+      "weakWinRate": 1,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 0,
+        "drags": 4500
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 0,
+        "drags": 4500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 9,
+      "minimumParkingDrags": 0,
+      "finalDrainRun": 9,
+      "shortestDrags": 9,
+      "solution": [
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          4,
+          6,
+          7,
+          8
+        ],
+        "score": 4500,
+        "combo": 9,
+        "moves": 9,
+        "elapsedMs": 4400
+      }
+    },
+    {
+      "level": 2,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 9,
+      "weakWinRate": 0.474,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 237,
+        "recovered": 263,
+        "parks": 4222,
+        "drags": 6955
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 500,
+        "drags": 5000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 1,
+      "finalDrainRun": 8,
+      "shortestDrags": 10,
+      "solution": [
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "park",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          3,
+          0,
+          4,
+          0,
+          7,
+          5,
+          6,
+          1,
+          2,
+          8
+        ],
+        "score": 4500,
+        "combo": 9,
+        "moves": 10,
+        "elapsedMs": 9500
+      }
+    },
+    {
+      "level": 3,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 9,
+      "weakWinRate": 0.208,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 104,
+        "recovered": 396,
+        "parks": 3334,
+        "drags": 4667
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 5500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 8,
+      "shortestDrags": 11,
+      "solution": [
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "park",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "park",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          6,
+          3,
+          4,
+          5,
+          7,
+          2,
+          0,
+          4,
+          1,
+          3,
+          8
+        ],
+        "score": 4500,
+        "combo": 9,
+        "moves": 11,
+        "elapsedMs": 8600
+      }
+    },
+    {
+      "level": 4,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 10,
+      "weakWinRate": 0.45,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 225,
+        "recovered": 275,
+        "parks": 3721,
+        "drags": 6396
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 5,
+      "shortestDrags": 12,
+      "solution": [
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "park",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          4,
+          1,
+          0,
+          2,
+          3,
+          1,
+          5,
+          7,
+          5,
+          8,
+          6,
+          9
+        ],
+        "score": 5500,
+        "combo": 10,
+        "moves": 12,
+        "elapsedMs": 8000
+      }
+    },
+    {
+      "level": 5,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 11,
+      "weakWinRate": 0.262,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 131,
+        "recovered": 369,
+        "parks": 3133,
+        "drags": 4610
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 0,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 11,
+      "shortestDrags": 13,
+      "solution": [
+        {
+          "id": 3,
+          "action": "park",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "park",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          3,
+          9,
+          6,
+          9,
+          10,
+          2,
+          1,
+          7,
+          0,
+          4,
+          8,
+          5,
+          3
+        ],
+        "score": 6600,
+        "combo": 11,
+        "moves": 13,
+        "elapsedMs": 13100
+      }
+    },
+    {
+      "level": 6,
+      "waveTier": "breather",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 13,
+      "weakWinRate": 0.584,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 292,
+        "recovered": 208,
+        "parks": 4842,
+        "drags": 10173
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 500,
+        "drags": 7000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 4,
+      "minimumParkingDrags": 1,
+      "finalDrainRun": 9,
+      "shortestDrags": 14,
+      "solution": [
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          0,
+          4,
+          7,
+          1,
+          5,
+          6,
+          8,
+          9,
+          10,
+          3,
+          2,
+          5,
+          11,
+          12
+        ],
+        "score": 9100,
+        "combo": 13,
+        "moves": 14,
+        "elapsedMs": 12500
+      }
+    },
+    {
+      "level": 7,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 11,
+      "weakWinRate": 0.208,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 104,
+        "recovered": 396,
+        "parks": 4354,
+        "drags": 6552
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 4,
+      "shortestDrags": 13,
+      "solution": [
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "park",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          1,
+          10,
+          5,
+          4,
+          5,
+          7,
+          6,
+          9,
+          3,
+          2,
+          0,
+          3,
+          8
+        ],
+        "score": 6600,
+        "combo": 11,
+        "moves": 13,
+        "elapsedMs": 9800
+      }
+    },
+    {
+      "level": 8,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 12,
+      "weakWinRate": 0.484,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 242,
+        "recovered": 258,
+        "parks": 4486,
+        "drags": 8013
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 7000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 10,
+      "shortestDrags": 14,
+      "solution": [
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "park",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "park",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          11,
+          2,
+          7,
+          6,
+          5,
+          8,
+          2,
+          6,
+          10,
+          1,
+          0,
+          3,
+          9,
+          4
+        ],
+        "score": 7800,
+        "combo": 12,
+        "moves": 14,
+        "elapsedMs": 13400
+      }
+    },
+    {
+      "level": 9,
+      "waveTier": "breather",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 10,
+      "weakWinRate": 0.608,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 304,
+        "recovered": 196,
+        "parks": 3553,
+        "drags": 7047
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 8,
+      "shortestDrags": 12,
+      "solution": [
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "park",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          4,
+          9,
+          5,
+          6,
+          7,
+          8,
+          3,
+          1,
+          0,
+          2,
+          5,
+          6
+        ],
+        "score": 5500,
+        "combo": 10,
+        "moves": 12,
+        "elapsedMs": 11600
+      }
+    },
+    {
+      "level": 10,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 11,
+      "weakWinRate": 0.206,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 103,
+        "recovered": 397,
+        "parks": 5365,
+        "drags": 7123
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 0,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 10,
+      "shortestDrags": 13,
+      "solution": [
+        {
+          "id": 3,
+          "action": "park",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "park",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          3,
+          5,
+          7,
+          6,
+          9,
+          8,
+          3,
+          2,
+          1,
+          0,
+          4,
+          7,
+          10
+        ],
+        "score": 6600,
+        "combo": 11,
+        "moves": 13,
+        "elapsedMs": 15800
+      }
+    },
+    {
+      "level": 11,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 13,
+      "weakWinRate": 0.482,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 241,
+        "recovered": 259,
+        "parks": 5496,
+        "drags": 9940
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 7500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 9,
+      "shortestDrags": 15,
+      "solution": [
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "park",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "park",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          8,
+          12,
+          11,
+          9,
+          11,
+          10,
+          6,
+          5,
+          1,
+          0,
+          4,
+          7,
+          2,
+          3,
+          10
+        ],
+        "score": 9100,
+        "combo": 13,
+        "moves": 15,
+        "elapsedMs": 12800
+      }
+    },
+    {
+      "level": 12,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 10,
+      "weakWinRate": 0.256,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 128,
+        "recovered": 372,
+        "parks": 4627,
+        "drags": 7532
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 3,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 5,
+      "shortestDrags": 12,
+      "solution": [
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "park",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          3,
+          4,
+          1,
+          2,
+          0,
+          2,
+          5,
+          8,
+          7,
+          5,
+          6,
+          9
+        ],
+        "score": 5500,
+        "combo": 10,
+        "moves": 12,
+        "elapsedMs": 10400
+      }
+    },
+    {
+      "level": 13,
+      "waveTier": "breather",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 10,
+      "weakWinRate": 0.582,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 291,
+        "recovered": 209,
+        "parks": 4221,
+        "drags": 7920
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 6000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 8,
+      "shortestDrags": 12,
+      "solution": [
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "park",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "park",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          1,
+          0,
+          3,
+          6,
+          2,
+          0,
+          4,
+          5,
+          8,
+          6,
+          7,
+          9
+        ],
+        "score": 5500,
+        "combo": 10,
+        "moves": 12,
+        "elapsedMs": 10700
+      }
+    },
+    {
+      "level": 14,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        5
+      ],
+      "pieces": 12,
+      "weakWinRate": 0.168,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 84,
+        "recovered": 416,
+        "parks": 5340,
+        "drags": 7165
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 7000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 0,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 9,
+      "shortestDrags": 14,
+      "solution": [
+        {
+          "id": 1,
+          "action": "park",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "park",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          1,
+          2,
+          1,
+          5,
+          8,
+          9,
+          7,
+          4,
+          11,
+          0,
+          3,
+          8,
+          6,
+          10
+        ],
+        "score": 7800,
+        "combo": 12,
+        "moves": 14,
+        "elapsedMs": 15500
+      }
+    },
+    {
+      "level": 15,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        6
+      ],
+      "pieces": 13,
+      "weakWinRate": 0.436,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 218,
+        "recovered": 282,
+        "parks": 6653,
+        "drags": 11125
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 500,
+        "drags": 7000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 1,
+      "finalDrainRun": 11,
+      "shortestDrags": 14,
+      "solution": [
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          7,
+          10,
+          5,
+          0,
+          5,
+          8,
+          11,
+          1,
+          2,
+          4,
+          3,
+          9,
+          6,
+          12
+        ],
+        "score": 9100,
+        "combo": 13,
+        "moves": 14,
+        "elapsedMs": 13400
+      }
+    },
+    {
+      "level": 16,
+      "waveTier": "breather",
+      "grid": [
+        5,
+        6
+      ],
+      "pieces": 14,
+      "weakWinRate": 0.582,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 291,
+        "recovered": 209,
+        "parks": 3056,
+        "drags": 7643
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 500,
+        "drags": 7500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 1,
+      "finalDrainRun": 12,
+      "shortestDrags": 15,
+      "solution": [
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "park",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          1,
+          2,
+          3,
+          7,
+          10,
+          0,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          11,
+          12,
+          13
+        ],
+        "score": 10500,
+        "combo": 14,
+        "moves": 15,
+        "elapsedMs": 21200
+      }
+    },
+    {
+      "level": 17,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        6
+      ],
+      "pieces": 14,
+      "weakWinRate": 0.166,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 83,
+        "recovered": 417,
+        "parks": 5317,
+        "drags": 7674
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 8000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 13,
+      "shortestDrags": 16,
+      "solution": [
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "park",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "park",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          3,
+          12,
+          11,
+          13,
+          10,
+          8,
+          4,
+          5,
+          9,
+          11,
+          12,
+          6,
+          1,
+          2,
+          7,
+          0
+        ],
+        "score": 10500,
+        "combo": 14,
+        "moves": 16,
+        "elapsedMs": 18200
+      }
+    },
+    {
+      "level": 18,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        6
+      ],
+      "pieces": 14,
+      "weakWinRate": 0.464,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 232,
+        "recovered": 268,
+        "parks": 4170,
+        "drags": 7976
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 8000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 11,
+      "shortestDrags": 16,
+      "solution": [
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "park",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "park",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          11,
+          9,
+          13,
+          10,
+          12,
+          8,
+          0,
+          1,
+          2,
+          4,
+          5,
+          12,
+          3,
+          6,
+          7,
+          9
+        ],
+        "score": 6500,
+        "combo": 10,
+        "moves": 16,
+        "elapsedMs": 15500
+      }
+    },
+    {
+      "level": 19,
+      "waveTier": "peaked",
+      "grid": [
+        5,
+        6
+      ],
+      "pieces": 13,
+      "weakWinRate": 0.178,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 89,
+        "recovered": 411,
+        "parks": 4528,
+        "drags": 6948
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 7500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 7,
+      "shortestDrags": 15,
+      "solution": [
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "park",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "park",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          7,
+          4,
+          9,
+          3,
+          6,
+          8,
+          12,
+          10,
+          4,
+          5,
+          0,
+          1,
+          2,
+          10,
+          11
+        ],
+        "score": 9100,
+        "combo": 13,
+        "moves": 15,
+        "elapsedMs": 19100
+      }
+    },
+    {
+      "level": 20,
+      "waveTier": "threshold",
+      "grid": [
+        5,
+        6
+      ],
+      "pieces": 15,
+      "weakWinRate": 0.48,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 240,
+        "recovered": 260,
+        "parks": 5362,
+        "drags": 9945
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 8500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 11,
+      "shortestDrags": 17,
+      "solution": [
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "park",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "park",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          5,
+          6,
+          3,
+          0,
+          3,
+          1,
+          2,
+          11,
+          10,
+          9,
+          12,
+          14,
+          1,
+          7,
+          4,
+          8,
+          13
+        ],
+        "score": 3900,
+        "combo": 5,
+        "moves": 17,
+        "elapsedMs": 24800
+      }
+    },
+    {
+      "level": 21,
+      "waveTier": "breather",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 16,
+      "weakWinRate": 0.546,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 273,
+        "recovered": 227,
+        "parks": 4893,
+        "drags": 10383
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 500,
+        "drags": 8500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 3,
+      "minimumParkingDrags": 1,
+      "finalDrainRun": 13,
+      "shortestDrags": 17,
+      "solution": [
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "park",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          15,
+          9,
+          8,
+          7,
+          4,
+          0,
+          5,
+          6,
+          3,
+          2,
+          7,
+          1,
+          11,
+          14,
+          13,
+          10,
+          12
+        ],
+        "score": 9700,
+        "combo": 13,
+        "moves": 17,
+        "elapsedMs": 19700
+      }
+    },
+    {
+      "level": 22,
+      "waveTier": "peaked",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 16,
+      "weakWinRate": 0.144,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 72,
+        "recovered": 428,
+        "parks": 3853,
+        "drags": 6375
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 9000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 3,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 13,
+      "shortestDrags": 18,
+      "solution": [
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "park",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "park",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          9,
+          11,
+          15,
+          1,
+          0,
+          4,
+          5,
+          1,
+          10,
+          0,
+          2,
+          7,
+          6,
+          8,
+          12,
+          13,
+          3,
+          14
+        ],
+        "score": 13600,
+        "combo": 16,
+        "moves": 18,
+        "elapsedMs": 19100
+      }
+    },
+    {
+      "level": 23,
+      "waveTier": "threshold",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 15,
+      "weakWinRate": 0.452,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 226,
+        "recovered": 274,
+        "parks": 3998,
+        "drags": 8171
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 8500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 14,
+      "shortestDrags": 17,
+      "solution": [
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "park",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          11,
+          5,
+          10,
+          13,
+          14,
+          12,
+          7,
+          4,
+          2,
+          3,
+          0,
+          1,
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "score": 12000,
+        "combo": 15,
+        "moves": 17,
+        "elapsedMs": 15500
+      }
+    },
+    {
+      "level": 24,
+      "waveTier": "peaked",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 16,
+      "weakWinRate": 0.266,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 133,
+        "recovered": 367,
+        "parks": 5623,
+        "drags": 9429
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 9000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 13,
+      "shortestDrags": 18,
+      "solution": [
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "park",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "park",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              4
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          10,
+          9,
+          12,
+          15,
+          11,
+          9,
+          14,
+          13,
+          7,
+          1,
+          2,
+          3,
+          5,
+          4,
+          6,
+          0,
+          8,
+          11
+        ],
+        "score": 13600,
+        "combo": 16,
+        "moves": 18,
+        "elapsedMs": 21800
+      }
+    },
+    {
+      "level": 25,
+      "waveTier": "breather",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 15,
+      "weakWinRate": 0.55,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 275,
+        "recovered": 225,
+        "parks": 2922,
+        "drags": 7398
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 500,
+        "drags": 8000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 1,
+      "finalDrainRun": 14,
+      "shortestDrags": 16,
+      "solution": [
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "park",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          11,
+          10,
+          14,
+          6,
+          10,
+          4,
+          0,
+          7,
+          12,
+          1,
+          2,
+          3,
+          5,
+          8,
+          9,
+          13
+        ],
+        "score": 12000,
+        "combo": 15,
+        "moves": 16,
+        "elapsedMs": 23000
+      }
+    },
+    {
+      "level": 26,
+      "waveTier": "peaked",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 17,
+      "weakWinRate": 0.31,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 155,
+        "recovered": 345,
+        "parks": 4881,
+        "drags": 8240
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 9500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 16,
+      "shortestDrags": 19,
+      "solution": [
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "park",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "park",
+          "path": [
+            [
+              5,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 16,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          14,
+          9,
+          13,
+          15,
+          10,
+          5,
+          2,
+          1,
+          0,
+          4,
+          7,
+          9,
+          11,
+          12,
+          8,
+          3,
+          6,
+          13,
+          16
+        ],
+        "score": 15300,
+        "combo": 17,
+        "moves": 19,
+        "elapsedMs": 24200
+      }
+    },
+    {
+      "level": 27,
+      "waveTier": "threshold",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 18,
+      "weakWinRate": 0.464,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 232,
+        "recovered": 268,
+        "parks": 4540,
+        "drags": 9654
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 10000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 13,
+      "shortestDrags": 20,
+      "solution": [
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "park",
+          "path": [
+            [
+              5,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 17,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "park",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 16,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          7,
+          8,
+          14,
+          17,
+          13,
+          12,
+          11,
+          15,
+          8,
+          2,
+          1,
+          0,
+          3,
+          4,
+          6,
+          5,
+          9,
+          10,
+          11,
+          16
+        ],
+        "score": 5900,
+        "combo": 7,
+        "moves": 20,
+        "elapsedMs": 31400
+      }
+    },
+    {
+      "level": 28,
+      "waveTier": "peaked",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 20,
+      "weakWinRate": 0.246,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 123,
+        "recovered": 377,
+        "parks": 4641,
+        "drags": 8865
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 11000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 1,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 11,
+      "shortestDrags": 22,
+      "solution": [
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "park",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 16,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "park",
+          "path": [
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 17,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              4
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 18,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 19,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          10,
+          0,
+          6,
+          5,
+          7,
+          8,
+          9,
+          12,
+          15,
+          16,
+          4,
+          3,
+          1,
+          2,
+          4,
+          13,
+          14,
+          0,
+          11,
+          17,
+          18,
+          19
+        ],
+        "score": 21000,
+        "combo": 20,
+        "moves": 22,
+        "elapsedMs": 27500
+      }
+    },
+    {
+      "level": 29,
+      "waveTier": "threshold",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 19,
+      "weakWinRate": 0.458,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 229,
+        "recovered": 271,
+        "parks": 4827,
+        "drags": 11013
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 10500
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 14,
+      "shortestDrags": 21,
+      "solution": [
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "park",
+          "path": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "park",
+          "path": [
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              5,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 16,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": 17,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 18,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          1,
+          4,
+          5,
+          7,
+          8,
+          13,
+          2,
+          10,
+          12,
+          11,
+          6,
+          15,
+          5,
+          0,
+          9,
+          3,
+          2,
+          14,
+          16,
+          17,
+          18
+        ],
+        "score": 19000,
+        "combo": 19,
+        "moves": 21,
+        "elapsedMs": 27800
+      }
+    },
+    {
+      "level": 30,
+      "waveTier": "peaked",
+      "grid": [
+        6,
+        6
+      ],
+      "pieces": 20,
+      "weakWinRate": 0.182,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "wins": 91,
+        "recovered": 409,
+        "parks": 6346,
+        "drags": 10183
+      },
+      "smart": {
+        "wins": 500,
+        "recovered": 0,
+        "parks": 1000,
+        "drags": 11000
+      },
+      "deterministicSolvable": true,
+      "deadlocks": 0,
+      "crashes": 0,
+      "openingDrains": 2,
+      "minimumParkingDrags": 2,
+      "finalDrainRun": 18,
+      "shortestDrags": 22,
+      "solution": [
+        {
+          "id": 14,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 16,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "park",
+          "path": [
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              0,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 17,
+          "action": "park",
+          "path": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 18,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 13,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 9,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 6,
+          "action": "drain",
+          "path": [
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 10,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 15,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              4
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 7,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 8,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 5,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ]
+          ]
+        },
+        {
+          "id": 2,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 0,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "id": 11,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 17,
+          "action": "drain",
+          "path": [
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 1,
+          "action": "drain",
+          "path": [
+            [
+              3,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              5
+            ]
+          ]
+        },
+        {
+          "id": 4,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              1
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              4
+            ]
+          ]
+        },
+        {
+          "id": 3,
+          "action": "drain",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 12,
+          "action": "drain",
+          "path": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ]
+        },
+        {
+          "id": 19,
+          "action": "drain",
+          "path": [
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              0
+            ]
+          ]
+        }
+      ],
+      "replay": {
+        "trace": [
+          14,
+          16,
+          12,
+          17,
+          18,
+          13,
+          9,
+          6,
+          10,
+          15,
+          7,
+          8,
+          5,
+          2,
+          0,
+          11,
+          17,
+          1,
+          4,
+          3,
+          12,
+          19
+        ],
+        "score": 21000,
+        "combo": 20,
+        "moves": 22,
+        "elapsedMs": 25100
+      }
+    }
+  ]
+}

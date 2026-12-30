@@ -1550,8 +1550,8 @@
       "path": "games/025-sand-slide",
       "brief": "ideation/pitches/025-sand-slide/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:10Z",
       "wave": "wave2_pure_decompression",
       "lead_agent": "codex",
@@ -1563,7 +1563,24 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/025-sand-slide",
       "lead_session_id": "orca_session_id:44390a2e-d04e-480f-b7a9-7e75ae94bc62",
       "levels_target": 30,
-      "dual_cert_required": true
+      "dual_cert_required": true,
+      "version": "v1.1-threshold-wave",
+      "levels": 30,
+      "threshold_wave_verified": true,
+      "wave_reversals": 24,
+      "lv2_10_weak_avg": 0.3871,
+      "playtest_score": 8.81,
+      "internal_playtest_score": 8.81,
+      "open_beta_score": 9.0,
+      "open_beta_status": "OPEN_BETA_CERTIFIED",
+      "time_to_first_dopamine_ms": {
+        "desktop": 2343,
+        "mobile": 2059
+      },
+      "bundle_bytes": 97929,
+      "bundle_kb": 95.63,
+      "live_url": "https://linjianghao.com/games/025-sand-slide/",
+      "certified_at": "2026-12-30T18:03:00Z"
     },
     {
       "slug": "026-hexa-cascade",

@@ -1,0 +1,77 @@
+{
+  "sha256": "9154cac189a2c3ade6685ef25785bf55b0c6c29db763ae4aa3597d10ec1cbec6",
+  "results": [
+    {
+      "width": 390,
+      "origin": "same",
+      "before": false,
+      "after": true,
+      "cleared": 1,
+      "audio": "running",
+      "awayPaused": true,
+      "awayMuted": true,
+      "resumed": 2,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "origin": "cross-port",
+      "before": false,
+      "after": true,
+      "cleared": 1,
+      "audio": "running",
+      "awayPaused": true,
+      "awayMuted": true,
+      "resumed": 2,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "origin": "sandbox",
+      "before": false,
+      "after": true,
+      "cleared": 1,
+      "audio": "running",
+      "awayPaused": true,
+      "awayMuted": true,
+      "resumed": 2,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "origin": "same",
+      "before": false,
+      "after": true,
+      "cleared": 1,
+      "audio": "running",
+      "awayPaused": true,
+      "awayMuted": true,
+      "resumed": 2,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "origin": "cross-port",
+      "before": false,
+      "after": true,
+      "cleared": 1,
+      "audio": "running",
+      "awayPaused": true,
+      "awayMuted": true,
+      "resumed": 2,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "origin": "sandbox",
+      "before": false,
+      "after": true,
+      "cleared": 1,
+      "audio": "running",
+      "awayPaused": true,
+      "awayMuted": true,
+      "resumed": 2,
+      "errors": []
+    }
+  ]
+}

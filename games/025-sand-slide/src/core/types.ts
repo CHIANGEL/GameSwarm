@@ -1,27 +1,50 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
-
-export interface InteractiveTarget {
-  id: string;
-  label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
-  x: number;
-  y: number;
+export type Point = { x: number; y: number };
+export type Side = 'left' | 'right' | 'top' | 'bottom';
+export type Gate = { side: Side; start: number; size: number };
+export type Piece = Point & {
+  id: number;
+  color: number;
+  cells: Point[];
+  w: number;
+  h: number;
+};
+export interface Board {
+  cols: number;
+  rows: number;
+  pieces: Piece[];
+  gates: Gate[];
+}
+export interface Route {
+  park?: boolean;
+  id: number;
+  path: Point[];
+  turns: number;
+}
+export interface InteractiveTarget extends Point {
+  id: number;
   radius: number;
+  color: number;
+  path: Point[];
+  gate: Point;
+  park: boolean;
 }
-
-export interface CoreState {
+export type Pour = {
+  piece: Piece;
+  outlet: Point;
+  age: number;
+  duration: number;
+  combo: number;
+};
+export type CoreState = Board & {
   level: number;
+  waveTier: 'intro' | 'peaked' | 'threshold' | 'breather';
   maxLevels: number;
-  status: GameStatus;
-  score: number;
+  status: 'playing' | 'draining' | 'won';
   moves: number;
+  total: number;
   combo: number;
-  elapsedSec: number;
-}
-
-export interface CoreActionResult {
-  accepted: boolean;
-  clearedCount: number;
-  combo: number;
-  status: GameStatus;
-}
+  bestCombo: number;
+  elapsed: number;
+  score: number;
+  pours: Pour[];
+};

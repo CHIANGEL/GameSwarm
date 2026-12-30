@@ -1,0 +1,258 @@
+{
+  "sha256": "9154cac189a2c3ade6685ef25785bf55b0c6c29db763ae4aa3597d10ec1cbec6",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "input": "single CDP touch, 2x, first available BFS route per slide",
+  "passed": 30,
+  "errors": [],
+  "resumedAfter15": true,
+  "png": [
+    900,
+    900
+  ],
+  "wrapToFirst": true,
+  "levels": [
+    {
+      "level": 1,
+      "waveTier": "intro",
+      "parks": 0,
+      "moves": 9,
+      "bestCombo": 9,
+      "score": 4500
+    },
+    {
+      "level": 2,
+      "waveTier": "threshold",
+      "parks": 1,
+      "moves": 10,
+      "bestCombo": 9,
+      "score": 4500
+    },
+    {
+      "level": 3,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 11,
+      "bestCombo": 9,
+      "score": 4500
+    },
+    {
+      "level": 4,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 12,
+      "bestCombo": 10,
+      "score": 5500
+    },
+    {
+      "level": 5,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 13,
+      "bestCombo": 11,
+      "score": 6600
+    },
+    {
+      "level": 6,
+      "waveTier": "breather",
+      "parks": 1,
+      "moves": 14,
+      "bestCombo": 13,
+      "score": 9100
+    },
+    {
+      "level": 7,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 13,
+      "bestCombo": 11,
+      "score": 6600
+    },
+    {
+      "level": 8,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 14,
+      "bestCombo": 12,
+      "score": 7800
+    },
+    {
+      "level": 9,
+      "waveTier": "breather",
+      "parks": 2,
+      "moves": 12,
+      "bestCombo": 10,
+      "score": 5500
+    },
+    {
+      "level": 10,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 13,
+      "bestCombo": 11,
+      "score": 6600
+    },
+    {
+      "level": 11,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 15,
+      "bestCombo": 13,
+      "score": 9100
+    },
+    {
+      "level": 12,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 12,
+      "bestCombo": 10,
+      "score": 5500
+    },
+    {
+      "level": 13,
+      "waveTier": "breather",
+      "parks": 2,
+      "moves": 12,
+      "bestCombo": 10,
+      "score": 5500
+    },
+    {
+      "level": 14,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 14,
+      "bestCombo": 12,
+      "score": 7800
+    },
+    {
+      "level": 15,
+      "waveTier": "threshold",
+      "parks": 1,
+      "moves": 14,
+      "bestCombo": 13,
+      "score": 9100
+    },
+    {
+      "level": 16,
+      "waveTier": "breather",
+      "parks": 1,
+      "moves": 15,
+      "bestCombo": 14,
+      "score": 10500
+    },
+    {
+      "level": 17,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 16,
+      "bestCombo": 14,
+      "score": 10500
+    },
+    {
+      "level": 18,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 16,
+      "bestCombo": 14,
+      "score": 10500
+    },
+    {
+      "level": 19,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 15,
+      "bestCombo": 13,
+      "score": 9100
+    },
+    {
+      "level": 20,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 17,
+      "bestCombo": 15,
+      "score": 12000
+    },
+    {
+      "level": 21,
+      "waveTier": "breather",
+      "parks": 1,
+      "moves": 17,
+      "bestCombo": 16,
+      "score": 13600
+    },
+    {
+      "level": 22,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 18,
+      "bestCombo": 16,
+      "score": 13600
+    },
+    {
+      "level": 23,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 17,
+      "bestCombo": 15,
+      "score": 12000
+    },
+    {
+      "level": 24,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 18,
+      "bestCombo": 16,
+      "score": 13600
+    },
+    {
+      "level": 25,
+      "waveTier": "breather",
+      "parks": 1,
+      "moves": 16,
+      "bestCombo": 15,
+      "score": 12000
+    },
+    {
+      "level": 26,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 19,
+      "bestCombo": 17,
+      "score": 15300
+    },
+    {
+      "level": 27,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 20,
+      "bestCombo": 18,
+      "score": 17100
+    },
+    {
+      "level": 28,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 22,
+      "bestCombo": 20,
+      "score": 21000
+    },
+    {
+      "level": 29,
+      "waveTier": "threshold",
+      "parks": 2,
+      "moves": 21,
+      "bestCombo": 19,
+      "score": 19000
+    },
+    {
+      "level": 30,
+      "waveTier": "peaked",
+      "parks": 2,
+      "moves": 22,
+      "bestCombo": 20,
+      "score": 21000
+    }
+  ]
+}

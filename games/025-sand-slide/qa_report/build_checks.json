@@ -1,0 +1,68 @@
+{
+  "dist": {
+    "bytes": 97929,
+    "hashes": {
+      "assets/baloo-2-latin-700-normal-NOEvWnmm.woff2": "3ae9044d8d24b73bdddc1572035866e121a60bd605bf9c177c1a4a81723027cc",
+      "assets/index-BSmljTX7.css": "f560691afa7f91dd1f6bd3dcf783270cbe65514cdff370fcd7fd0a1b1bfc6495",
+      "assets/index-CTL7yFlS.js": "9154cac189a2c3ade6685ef25785bf55b0c6c29db763ae4aa3597d10ec1cbec6",
+      "assets/lilita-one-latin-400-normal-DJTEF1DC.woff2": "250ffbe676bc8cf5aa75f77f7fd28854fd58c4959a1be6f06502b64e8aacc020",
+      "font-licenses.txt": "1a02c3bd708d23d3be8272b5132a8efe7f94df011a1ca3076e826658a12c06e0",
+      "index.html": "8778f5b69fc968f0ed9a63aefb5affc34e220f19e122c8d4231811451075d3ec"
+    },
+    "preflight": "RESULT: PASSED (0 errors, 0 warning(s))",
+    "persistence": [
+      "PASS 1. Local level and preferences survive reload",
+      "PASS 2. Same-origin isolation and reset",
+      "PASS 3. Malformed JSON recovery",
+      "PASS 4. Sandboxed iframe uses memory on SecurityError",
+      "PASS 5. Delayed CrazyGames hydration and cloud write",
+      "PASS 6. dataModuleDisabled falls back to local"
+    ]
+  },
+  "dist-crazygames": {
+    "bytes": 98004,
+    "hashes": {
+      "assets/baloo-2-latin-700-normal-NOEvWnmm.woff2": "3ae9044d8d24b73bdddc1572035866e121a60bd605bf9c177c1a4a81723027cc",
+      "assets/index-BSmljTX7.css": "f560691afa7f91dd1f6bd3dcf783270cbe65514cdff370fcd7fd0a1b1bfc6495",
+      "assets/index-CTL7yFlS.js": "9154cac189a2c3ade6685ef25785bf55b0c6c29db763ae4aa3597d10ec1cbec6",
+      "assets/lilita-one-latin-400-normal-DJTEF1DC.woff2": "250ffbe676bc8cf5aa75f77f7fd28854fd58c4959a1be6f06502b64e8aacc020",
+      "font-licenses.txt": "1a02c3bd708d23d3be8272b5132a8efe7f94df011a1ca3076e826658a12c06e0",
+      "index.html": "f09c13d5d74e50035acee43c29ff90a2842b7e38d5aced146515dfc04583fca3"
+    },
+    "preflight": "RESULT: PASSED (0 errors, 0 warning(s))",
+    "persistence": [
+      "PASS 1. Local level and preferences survive reload",
+      "PASS 2. Same-origin isolation and reset",
+      "PASS 3. Malformed JSON recovery",
+      "PASS 4. Sandboxed iframe uses memory on SecurityError",
+      "PASS 5. Delayed CrazyGames hydration and cloud write",
+      "PASS 6. dataModuleDisabled falls back to local"
+    ]
+  },
+  "smoke": [
+    {
+      "viewport": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "passed": true,
+      "actionsTakenCount": 6,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "viewport": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "passed": true,
+      "actionsTakenCount": 6,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ]
+}
