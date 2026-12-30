@@ -1492,8 +1492,8 @@
       "path": "games/024-bolt-drop",
       "brief": "ideation/pitches/024-bolt-drop/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:10Z",
       "wave": "wave2_pure_decompression",
       "lead_agent": "codex",
@@ -1505,7 +1505,24 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/024-bolt-drop",
       "lead_session_id": "orca_session_id:6b3272b9-f696-4891-bcac-50f6d1af591b",
       "levels_target": 30,
-      "dual_cert_required": true
+      "dual_cert_required": true,
+      "version": "v1.1-threshold-wave",
+      "levels": 30,
+      "threshold_wave_verified": true,
+      "wave_reversals": 24,
+      "lv2_10_weak_avg": 0.3798,
+      "playtest_score": 8.9,
+      "internal_playtest_score": 8.9,
+      "open_beta_score": 8.93,
+      "open_beta_status": "OPEN_BETA_CERTIFIED",
+      "time_to_first_dopamine_ms": {
+        "desktop": 2155,
+        "mobile": 2167
+      },
+      "bundle_bytes": 119999,
+      "bundle_kb": 117.19,
+      "live_url": "https://linjianghao.com/games/024-bolt-drop/",
+      "certified_at": "2026-12-30T17:36:00Z"
     },
     {
       "slug": "025-sand-slide",

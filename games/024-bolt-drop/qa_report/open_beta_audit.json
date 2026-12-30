@@ -1,0 +1,1908 @@
+{
+  "build": "assets/index-Bt-eOtU5.js",
+  "sha256": "a356a5213d5e31e123fc6297ec86fa2dd611f78f849e657a3edfff8482d68860",
+  "jsSha256": {
+    "assets/index-Bt-eOtU5.js": "a356a5213d5e31e123fc6297ec86fa2dd611f78f849e657a3edfff8482d68860"
+  },
+  "recordedAt": "2026-12-30T17:11:03.554Z",
+  "playwrightVersion": "1.49.1",
+  "videoDirectory": "/tmp/open_beta_024-bolt-drop",
+  "clock": "Uncut recordVideo from fresh contexts. Page ms start at navigation and include boot. Video begins at page creation. driftMs = videoMs - durationMs.",
+  "capture": "Cumulative 25 Hz capture timestamps",
+  "method": "Trusted pointerdown log from mouse.click or touchscreen.tap. Climax uses loadLevel(26) for setup and replays the planned route. Extra mobile wave starts at level 2. Replays a filled rack in level 3, retries from the review, takes the suggested move, then clears levels 4 and 5. All next actions use the results button.",
+  "telemetry": "getTelemetry() in page time. Index i covers [i,i+1) seconds from navigation, with empty bins shown as 0. WebM is silent. Audio peaks come from the game.",
+  "desktop": {
+    "file": "first_15s_desktop.webm",
+    "width": 1280,
+    "height": 720,
+    "videoMs": 18360,
+    "driftMs": -93,
+    "bytes": 2178683,
+    "sha256": "4a9424159777db321c1244321c6cd51fc09526d20c9eaf18906c8677afe70213",
+    "durationMs": 18453,
+    "lastLevel": 2,
+    "round": {
+      "firstLevel": 1,
+      "wonMs": 15641,
+      "readyMs": 16441,
+      "nextPressMs": 17397,
+      "advancedMs": 17641
+    },
+    "inputs": [
+      {
+        "ms": 1091,
+        "type": "mouse",
+        "x": 484.65875244140625,
+        "y": 455.8908386230469,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 1936,
+        "type": "mouse",
+        "x": 795.3412475585938,
+        "y": 401.1091613769531,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 2869,
+        "type": "mouse",
+        "x": 470.7895202636719,
+        "y": 293.02093505859375,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 3614,
+        "type": "mouse",
+        "x": 600.48779296875,
+        "y": 315.8902587890625,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 4590,
+        "type": "mouse",
+        "x": 730.1860961914062,
+        "y": 338.7595520019531,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 5414,
+        "type": "mouse",
+        "x": 549.8139038085938,
+        "y": 518.240478515625,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 6288,
+        "type": "mouse",
+        "x": 679.51220703125,
+        "y": 541.1097412109375,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 6996,
+        "type": "mouse",
+        "x": 809.21044921875,
+        "y": 563.9790649414062,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 7951,
+        "type": "mouse",
+        "x": 825.4563598632812,
+        "y": 305.36676025390625,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 8707,
+        "type": "mouse",
+        "x": 857.5679931640625,
+        "y": 533.852783203125,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 9559,
+        "type": "mouse",
+        "x": 422.4320068359375,
+        "y": 323.1472473144531,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 10583,
+        "type": "mouse",
+        "x": 454.5436096191406,
+        "y": 551.6332397460938,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 11353,
+        "type": "mouse",
+        "x": 493.87060546875,
+        "y": 350.8016357421875,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 12099,
+        "type": "mouse",
+        "x": 640,
+        "y": 428.5,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 12987,
+        "type": "mouse",
+        "x": 786.12939453125,
+        "y": 506.1983642578125,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 13720,
+        "type": "mouse",
+        "x": 556.8076171875,
+        "y": 402.5085144042969,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 14706,
+        "type": "mouse",
+        "x": 647.5720825195312,
+        "y": 490.1697998046875,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 15492,
+        "type": "mouse",
+        "x": 714.4332885742188,
+        "y": 383.1545104980469,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 17397,
+        "type": "mouse",
+        "x": 639.9921875,
+        "y": 485.296875,
+        "level": 1,
+        "action": "next"
+      },
+      {
+        "ms": 18268,
+        "type": "mouse",
+        "x": 486.8875732421875,
+        "y": 300.900634765625,
+        "level": 2,
+        "action": "bolt"
+      }
+    ],
+    "timeToInteractiveMs": 247,
+    "timeToFirstInputMs": 1170,
+    "timeToFirstDopamineHitMs": 2155,
+    "eventsPerSecond": [
+      0,
+      12,
+      16,
+      12,
+      14,
+      10,
+      10,
+      15,
+      18,
+      10,
+      16,
+      16,
+      10,
+      18,
+      8,
+      20
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.2179,
+      0.2364,
+      0.223,
+      0.2236,
+      0.2285,
+      0.1967,
+      0.2476,
+      0.2243,
+      0.242,
+      0.2454,
+      0.2454,
+      0.2092,
+      0.2427,
+      0.219,
+      0.2483
+    ],
+    "p50": 33.3,
+    "p95": 50,
+    "pageErrors": [],
+    "sheet": {
+      "file": "open_beta_10s_desktop.jpg",
+      "width": 1950,
+      "height": 1238,
+      "quality": 78,
+      "bytes": 382635,
+      "sha256": "8860592853ff702b2e2bd30c37dd15ab9359dd371f0031cb91d01a817ed0efe5"
+    }
+  },
+  "mobile": {
+    "file": "first_15s_mobile.webm",
+    "width": 390,
+    "height": 844,
+    "videoMs": 18320,
+    "driftMs": -53,
+    "bytes": 2062990,
+    "sha256": "6e24256aee1a0ca5f19d4122667fc1dea79513e2be173c4fb1fab65b5e775dd1",
+    "durationMs": 18373,
+    "lastLevel": 2,
+    "round": {
+      "firstLevel": 1,
+      "wonMs": 15733,
+      "readyMs": 16676,
+      "nextPressMs": 17661,
+      "advancedMs": 17804
+    },
+    "inputs": [
+      {
+        "ms": 1129,
+        "type": "touch",
+        "x": 93.96455383300781,
+        "y": 468.9853820800781,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 1947,
+        "type": "touch",
+        "x": 296.0354309082031,
+        "y": 433.3548278808594,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 2903,
+        "type": "touch",
+        "x": 84.94386291503906,
+        "y": 363.0531921386719,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 3668,
+        "type": "touch",
+        "x": 169.30088806152344,
+        "y": 377.9276123046875,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 4691,
+        "type": "touch",
+        "x": 253.65789794921875,
+        "y": 392.8020324707031,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 5543,
+        "type": "touch",
+        "x": 136.34210205078125,
+        "y": 509.53814697265625,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 6425,
+        "type": "touch",
+        "x": 220.69911193847656,
+        "y": 524.41259765625,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 7163,
+        "type": "touch",
+        "x": 305.0561218261719,
+        "y": 539.2869873046875,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 8114,
+        "type": "touch",
+        "x": 315.62261962890625,
+        "y": 371.0830383300781,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 8872,
+        "type": "touch",
+        "x": 336.5083312988281,
+        "y": 519.6925659179688,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 9725,
+        "type": "touch",
+        "x": 53.491661071777344,
+        "y": 382.64764404296875,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 10767,
+        "type": "touch",
+        "x": 74.37736511230469,
+        "y": 531.2571411132812,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 11526,
+        "type": "touch",
+        "x": 99.9560317993164,
+        "y": 400.6343078613281,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 12303,
+        "type": "touch",
+        "x": 195,
+        "y": 451.17010498046875,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 13193,
+        "type": "touch",
+        "x": 290.0439758300781,
+        "y": 501.70587158203125,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 13940,
+        "type": "touch",
+        "x": 140.89088439941406,
+        "y": 434.2649841308594,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 14914,
+        "type": "touch",
+        "x": 199.9249725341797,
+        "y": 491.2807312011719,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 15716,
+        "type": "touch",
+        "x": 243.41212463378906,
+        "y": 421.6769714355469,
+        "level": 1,
+        "action": "bolt"
+      },
+      {
+        "ms": 17661,
+        "type": "touch",
+        "x": 194.9921875,
+        "y": 518.03125,
+        "level": 1,
+        "action": "next"
+      }
+    ],
+    "timeToInteractiveMs": 217,
+    "timeToFirstInputMs": 1135,
+    "timeToFirstDopamineHitMs": 2167,
+    "eventsPerSecond": [
+      0,
+      11,
+      17,
+      12,
+      12,
+      12,
+      8,
+      14,
+      15,
+      14,
+      11,
+      23,
+      8,
+      18,
+      10,
+      15
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.2045,
+      0.2272,
+      0.2215,
+      0.2489,
+      0.2665,
+      0.2175,
+      0.233,
+      0.2404,
+      0.2638,
+      0.2127,
+      0.26,
+      0.2177,
+      0.2453,
+      0.2047,
+      0.2492
+    ],
+    "p50": 16.7,
+    "p95": 33.4,
+    "pageErrors": [],
+    "sheet": {
+      "file": "open_beta_10s_mobile.jpg",
+      "width": 1974,
+      "height": 1120,
+      "quality": 80,
+      "bytes": 387769,
+      "sha256": "cfffeff6bba3f462c3cea5fb44edbd03e2e478bb616b8012d4a65e5369a40233"
+    }
+  },
+  "climax": {
+    "file": "full_round_climax.webm",
+    "width": 1280,
+    "height": 720,
+    "videoMs": 26800,
+    "driftMs": -90,
+    "bytes": 3129108,
+    "sha256": "64fb23289596b1c8a59a776e7cbfc0f595b07ee0820192e7a9ec839e3e341baf",
+    "durationMs": 26890,
+    "lastLevel": 27,
+    "round": {
+      "firstLevel": 26,
+      "wonMs": 22351,
+      "readyMs": 23224,
+      "nextPressMs": 25056,
+      "advancedMs": 25334
+    },
+    "inputs": [
+      {
+        "ms": 1551,
+        "type": "mouse",
+        "x": 486.8875732421875,
+        "y": 300.900634765625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 2211,
+        "type": "mouse",
+        "x": 488.72265625,
+        "y": 538.6630859375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 2876,
+        "type": "mouse",
+        "x": 818.2741088867188,
+        "y": 396.8902587890625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 3426,
+        "type": "mouse",
+        "x": 793.1124267578125,
+        "y": 300.900634765625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 4099,
+        "type": "mouse",
+        "x": 611.3563232421875,
+        "y": 556.099365234375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 4692,
+        "type": "mouse",
+        "x": 668.6436767578125,
+        "y": 556.099365234375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 5271,
+        "type": "mouse",
+        "x": 640,
+        "y": 517.4024658203125,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 5872,
+        "type": "mouse",
+        "x": 491.8150634765625,
+        "y": 294.28497314453125,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 6477,
+        "type": "mouse",
+        "x": 791.27734375,
+        "y": 496.14178466796875,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 7055,
+        "type": "mouse",
+        "x": 536.0753784179688,
+        "y": 493.5701599121094,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 7721,
+        "type": "mouse",
+        "x": 461.7259216308594,
+        "y": 396.8902587890625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 8308,
+        "type": "mouse",
+        "x": 640,
+        "y": 396.8902587890625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 8890,
+        "type": "mouse",
+        "x": 467.51446533203125,
+        "y": 386.0243835449219,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 9474,
+        "type": "mouse",
+        "x": 774.948974609375,
+        "y": 386.0243835449219,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 10100,
+        "type": "mouse",
+        "x": 677.5365600585938,
+        "y": 513.4512329101562,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 10665,
+        "type": "mouse",
+        "x": 716.6748657226562,
+        "y": 379.56268310546875,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 11306,
+        "type": "mouse",
+        "x": 818.9977416992188,
+        "y": 533.332275390625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 11856,
+        "type": "mouse",
+        "x": 500.0756530761719,
+        "y": 542.9332275390625,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 12445,
+        "type": "mouse",
+        "x": 551.211669921875,
+        "y": 408.7383117675781,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 13013,
+        "type": "mouse",
+        "x": 650.471923828125,
+        "y": 487.8893127441406,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 13648,
+        "type": "mouse",
+        "x": 713.1117553710938,
+        "y": 392.8125915527344,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 14182,
+        "type": "mouse",
+        "x": 621.231689453125,
+        "y": 386.0243835449219,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 14801,
+        "type": "mouse",
+        "x": 463.8267822265625,
+        "y": 314.0668029785156,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 15360,
+        "type": "mouse",
+        "x": 481.95123291015625,
+        "y": 428.5,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 15934,
+        "type": "mouse",
+        "x": 479.7705383300781,
+        "y": 366.143310546875,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 16494,
+        "type": "mouse",
+        "x": 762.69287109375,
+        "y": 405.90545654296875,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 17106,
+        "type": "mouse",
+        "x": 716.6748657226562,
+        "y": 379.56268310546875,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 17633,
+        "type": "mouse",
+        "x": 448.74615478515625,
+        "y": 343.54876708984375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 18272,
+        "type": "mouse",
+        "x": 551.211669921875,
+        "y": 408.7383117675781,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 18816,
+        "type": "mouse",
+        "x": 602.4634399414062,
+        "y": 343.54876708984375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 19382,
+        "type": "mouse",
+        "x": 756.1806640625,
+        "y": 343.54876708984375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 19943,
+        "type": "mouse",
+        "x": 529.3516235351562,
+        "y": 379.2361755371094,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 20553,
+        "type": "mouse",
+        "x": 726.7281494140625,
+        "y": 401.0751037597656,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 21081,
+        "type": "mouse",
+        "x": 640,
+        "y": 428.5,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 21699,
+        "type": "mouse",
+        "x": 750.6483764648438,
+        "y": 477.7638244628906,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 22251,
+        "type": "mouse",
+        "x": 559.3517456054688,
+        "y": 386.43157958984375,
+        "level": 26,
+        "action": "bolt"
+      },
+      {
+        "ms": 25056,
+        "type": "mouse",
+        "x": 639.9921875,
+        "y": 485.296875,
+        "level": 26,
+        "action": "next"
+      }
+    ],
+    "timeToInteractiveMs": 225,
+    "timeToFirstInputMs": 1571,
+    "timeToFirstDopamineHitMs": 4271,
+    "eventsPerSecond": [
+      0,
+      8,
+      14,
+      10,
+      28,
+      20,
+      18,
+      17,
+      24,
+      16,
+      16,
+      20,
+      14,
+      30,
+      19,
+      20,
+      18,
+      17,
+      24,
+      23,
+      17,
+      19,
+      19,
+      5
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.1756,
+      0.2081,
+      0.191,
+      0.2301,
+      0.2301,
+      0.2309,
+      0.2354,
+      0.2454,
+      0.2291,
+      0.2066,
+      0.2332,
+      0.2582,
+      0.2819,
+      0.2396,
+      0.2308,
+      0.2378,
+      0.239,
+      0.2351,
+      0.2799,
+      0.2271,
+      0.2394,
+      0.2749,
+      0.1789
+    ],
+    "p50": 33.3,
+    "p95": 66.6,
+    "pageErrors": []
+  },
+  "wave": {
+    "file": "wave_2_to_5.webm",
+    "width": 390,
+    "height": 844,
+    "videoMs": 71920,
+    "driftMs": -60,
+    "bytes": 8414486,
+    "sha256": "9d5ca69c592c10056356801c2e38da16acffe396e0d3048d831151f50fe9357c",
+    "durationMs": 71980,
+    "round": {
+      "firstLevel": 2
+    },
+    "lastLevel": 6,
+    "inputs": [
+      {
+        "ms": 2066,
+        "type": "touch",
+        "x": 195,
+        "y": 430.6108093261719,
+        "level": 2,
+        "action": "bolt",
+        "id": 5
+      },
+      {
+        "ms": 2834,
+        "type": "touch",
+        "x": 176.369873046875,
+        "y": 534.1619873046875,
+        "level": 2,
+        "action": "bolt",
+        "id": 1
+      },
+      {
+        "ms": 3564,
+        "type": "touch",
+        "x": 96.60774993896484,
+        "y": 522.8212280273438,
+        "level": 2,
+        "action": "bolt",
+        "id": 7
+      },
+      {
+        "ms": 4151,
+        "type": "touch",
+        "x": 293.3922424316406,
+        "y": 495.16497802734375,
+        "level": 2,
+        "action": "bolt",
+        "id": 9
+      },
+      {
+        "ms": 4796,
+        "type": "touch",
+        "x": 310.9512023925781,
+        "y": 430.6108093261719,
+        "level": 2,
+        "action": "bolt",
+        "id": 6
+      },
+      {
+        "ms": 5475,
+        "type": "touch",
+        "x": 79.0488052368164,
+        "y": 430.6108093261719,
+        "level": 2,
+        "action": "bolt",
+        "id": 4
+      },
+      {
+        "ms": 6012,
+        "type": "touch",
+        "x": 95.02080535888672,
+        "y": 451.17010498046875,
+        "level": 2,
+        "action": "bolt",
+        "id": 10
+      },
+      {
+        "ms": 6645,
+        "type": "touch",
+        "x": 95.41419219970703,
+        "y": 368.17822265625,
+        "level": 2,
+        "action": "bolt",
+        "id": 0
+      },
+      {
+        "ms": 7304,
+        "type": "touch",
+        "x": 294.5858154296875,
+        "y": 368.17822265625,
+        "level": 2,
+        "action": "bolt",
+        "id": 3
+      },
+      {
+        "ms": 8006,
+        "type": "touch",
+        "x": 213.630126953125,
+        "y": 534.1619873046875,
+        "level": 2,
+        "action": "bolt",
+        "id": 2
+      },
+      {
+        "ms": 8537,
+        "type": "touch",
+        "x": 78.57811737060547,
+        "y": 382.98614501953125,
+        "level": 2,
+        "action": "bolt",
+        "id": 12
+      },
+      {
+        "ms": 9106,
+        "type": "touch",
+        "x": 195,
+        "y": 508.99310302734375,
+        "level": 2,
+        "action": "bolt",
+        "id": 8
+      },
+      {
+        "ms": 9791,
+        "type": "touch",
+        "x": 294.97918701171875,
+        "y": 451.17010498046875,
+        "level": 2,
+        "action": "bolt",
+        "id": 11
+      },
+      {
+        "ms": 10314,
+        "type": "touch",
+        "x": 170.58584594726562,
+        "y": 395.9169921875,
+        "level": 2,
+        "action": "bolt",
+        "id": 13
+      },
+      {
+        "ms": 10922,
+        "type": "touch",
+        "x": 262.59356689453125,
+        "y": 408.84783935546875,
+        "level": 2,
+        "action": "bolt",
+        "id": 14
+      },
+      {
+        "ms": 11541,
+        "type": "touch",
+        "x": 137.25120544433594,
+        "y": 438.31689453125,
+        "level": 2,
+        "action": "bolt",
+        "id": 15
+      },
+      {
+        "ms": 12196,
+        "type": "touch",
+        "x": 201.81105041503906,
+        "y": 489.7974853515625,
+        "level": 2,
+        "action": "bolt",
+        "id": 16
+      },
+      {
+        "ms": 12712,
+        "type": "touch",
+        "x": 244.8700714111328,
+        "y": 419.3407897949219,
+        "level": 2,
+        "action": "bolt",
+        "id": 17
+      },
+      {
+        "ms": 14887,
+        "type": "touch",
+        "x": 194.9921875,
+        "y": 518.03125,
+        "level": 2,
+        "action": "next"
+      },
+      {
+        "ms": 16200,
+        "type": "touch",
+        "x": 174.2096405029297,
+        "y": 395.52374267578125,
+        "level": 3,
+        "action": "bolt",
+        "id": 1
+      },
+      {
+        "ms": 16910,
+        "type": "touch",
+        "x": 97.81592559814453,
+        "y": 413.23687744140625,
+        "level": 3,
+        "action": "bolt",
+        "id": 4
+      },
+      {
+        "ms": 17604,
+        "type": "touch",
+        "x": 292.18408203125,
+        "y": 382.4519958496094,
+        "level": 3,
+        "action": "bolt",
+        "id": 6
+      },
+      {
+        "ms": 18148,
+        "type": "touch",
+        "x": 66.7354965209961,
+        "y": 506.81646728515625,
+        "level": 3,
+        "action": "bolt",
+        "id": 0
+      },
+      {
+        "ms": 18707,
+        "type": "touch",
+        "x": 195,
+        "y": 508.99310302734375,
+        "level": 3,
+        "action": "bolt",
+        "id": 8
+      },
+      {
+        "ms": 19398,
+        "type": "touch",
+        "x": 97.81592559814453,
+        "y": 493.60064697265625,
+        "level": 3,
+        "action": "bolt",
+        "id": 7
+      },
+      {
+        "ms": 19927,
+        "type": "touch",
+        "x": 323.2644958496094,
+        "y": 506.81646728515625,
+        "level": 3,
+        "action": "bolt",
+        "id": 3
+      },
+      {
+        "ms": 20498,
+        "type": "touch",
+        "x": 215.7903594970703,
+        "y": 395.52374267578125,
+        "level": 3,
+        "action": "bolt",
+        "id": 2
+      },
+      {
+        "ms": 21200,
+        "type": "touch",
+        "x": 195,
+        "y": 397.84442138671875,
+        "level": 3,
+        "action": "bolt",
+        "id": 5
+      },
+      {
+        "ms": 21887,
+        "type": "touch",
+        "x": 289.7262878417969,
+        "y": 455.1346435546875,
+        "level": 3,
+        "action": "bolt",
+        "id": 11
+      },
+      {
+        "ms": 22393,
+        "type": "touch",
+        "x": 292.18408203125,
+        "y": 524.3855590820312,
+        "level": 3,
+        "action": "bolt",
+        "id": 9
+      },
+      {
+        "ms": 22930,
+        "type": "touch",
+        "x": 110.82616424560547,
+        "y": 391.50189208984375,
+        "level": 3,
+        "action": "bolt",
+        "id": 12
+      },
+      {
+        "ms": 23544,
+        "type": "touch",
+        "x": 124.68787384033203,
+        "y": 502.4586486816406,
+        "level": 3,
+        "action": "bolt",
+        "id": 10
+      },
+      {
+        "ms": 23993,
+        "type": "touch",
+        "x": 182.7929229736328,
+        "y": 423.5435485839844,
+        "level": 3,
+        "action": "bolt",
+        "id": 13
+      },
+      {
+        "ms": 26856,
+        "type": "touch",
+        "x": 194.9921875,
+        "y": 599.5,
+        "level": 3,
+        "action": "retry"
+      },
+      {
+        "ms": 27964,
+        "type": "touch",
+        "x": 174.2096405029297,
+        "y": 395.52374267578125,
+        "level": 3,
+        "action": "bolt",
+        "id": 1
+      },
+      {
+        "ms": 28626,
+        "type": "touch",
+        "x": 97.81592559814453,
+        "y": 413.23687744140625,
+        "level": 3,
+        "action": "bolt",
+        "id": 4
+      },
+      {
+        "ms": 29292,
+        "type": "touch",
+        "x": 292.18408203125,
+        "y": 382.4519958496094,
+        "level": 3,
+        "action": "bolt",
+        "id": 6
+      },
+      {
+        "ms": 29874,
+        "type": "touch",
+        "x": 66.7354965209961,
+        "y": 506.81646728515625,
+        "level": 3,
+        "action": "bolt",
+        "id": 0
+      },
+      {
+        "ms": 30483,
+        "type": "touch",
+        "x": 195,
+        "y": 508.99310302734375,
+        "level": 3,
+        "action": "bolt",
+        "id": 8
+      },
+      {
+        "ms": 31176,
+        "type": "touch",
+        "x": 97.81592559814453,
+        "y": 493.60064697265625,
+        "level": 3,
+        "action": "bolt",
+        "id": 7
+      },
+      {
+        "ms": 31703,
+        "type": "touch",
+        "x": 323.2644958496094,
+        "y": 506.81646728515625,
+        "level": 3,
+        "action": "bolt",
+        "id": 3
+      },
+      {
+        "ms": 32283,
+        "type": "touch",
+        "x": 215.7903594970703,
+        "y": 395.52374267578125,
+        "level": 3,
+        "action": "bolt",
+        "id": 2
+      },
+      {
+        "ms": 32922,
+        "type": "touch",
+        "x": 195,
+        "y": 397.84442138671875,
+        "level": 3,
+        "action": "bolt",
+        "id": 5
+      },
+      {
+        "ms": 33605,
+        "type": "touch",
+        "x": 289.7262878417969,
+        "y": 455.1346435546875,
+        "level": 3,
+        "action": "bolt",
+        "id": 11
+      },
+      {
+        "ms": 34108,
+        "type": "touch",
+        "x": 292.18408203125,
+        "y": 524.3855590820312,
+        "level": 3,
+        "action": "bolt",
+        "id": 9
+      },
+      {
+        "ms": 34674,
+        "type": "touch",
+        "x": 110.82616424560547,
+        "y": 391.50189208984375,
+        "level": 3,
+        "action": "bolt",
+        "id": 12
+      },
+      {
+        "ms": 35294,
+        "type": "touch",
+        "x": 124.68787384033203,
+        "y": 502.4586486816406,
+        "level": 3,
+        "action": "bolt",
+        "id": 10
+      },
+      {
+        "ms": 35754,
+        "type": "touch",
+        "x": 254.75967407226562,
+        "y": 455.585205078125,
+        "level": 3,
+        "action": "bolt",
+        "id": 14
+      },
+      {
+        "ms": 36308,
+        "type": "touch",
+        "x": 195,
+        "y": 490.39337158203125,
+        "level": 3,
+        "action": "bolt",
+        "id": 16
+      },
+      {
+        "ms": 36891,
+        "type": "touch",
+        "x": 182.7929229736328,
+        "y": 423.5435485839844,
+        "level": 3,
+        "action": "bolt",
+        "id": 13
+      },
+      {
+        "ms": 37530,
+        "type": "touch",
+        "x": 140.3604736328125,
+        "y": 428.48419189453125,
+        "level": 3,
+        "action": "bolt",
+        "id": 15
+      },
+      {
+        "ms": 38041,
+        "type": "touch",
+        "x": 249.6395263671875,
+        "y": 428.48419189453125,
+        "level": 3,
+        "action": "bolt",
+        "id": 17
+      },
+      {
+        "ms": 40691,
+        "type": "touch",
+        "x": 194.9921875,
+        "y": 518.03125,
+        "level": 3,
+        "action": "next"
+      },
+      {
+        "ms": 42040,
+        "type": "touch",
+        "x": 264.505615234375,
+        "y": 497.0459899902344,
+        "level": 4,
+        "action": "bolt",
+        "id": 5
+      },
+      {
+        "ms": 42692,
+        "type": "touch",
+        "x": 146.19866943359375,
+        "y": 428.3467102050781,
+        "level": 4,
+        "action": "bolt",
+        "id": 0
+      },
+      {
+        "ms": 43433,
+        "type": "touch",
+        "x": 79.47197723388672,
+        "y": 370.60040283203125,
+        "level": 4,
+        "action": "bolt",
+        "id": 3
+      },
+      {
+        "ms": 43997,
+        "type": "touch",
+        "x": 310.52801513671875,
+        "y": 370.60040283203125,
+        "level": 4,
+        "action": "bolt",
+        "id": 6
+      },
+      {
+        "ms": 44581,
+        "type": "touch",
+        "x": 309.58477783203125,
+        "y": 376.74163818359375,
+        "level": 4,
+        "action": "bolt",
+        "id": 12
+      },
+      {
+        "ms": 45276,
+        "type": "touch",
+        "x": 125.49440002441406,
+        "y": 497.0459899902344,
+        "level": 4,
+        "action": "bolt",
+        "id": 4
+      },
+      {
+        "ms": 45854,
+        "type": "touch",
+        "x": 243.80133056640625,
+        "y": 428.3467102050781,
+        "level": 4,
+        "action": "bolt",
+        "id": 2
+      },
+      {
+        "ms": 46453,
+        "type": "touch",
+        "x": 299.65643310546875,
+        "y": 516.7028198242188,
+        "level": 4,
+        "action": "bolt",
+        "id": 9
+      },
+      {
+        "ms": 47139,
+        "type": "touch",
+        "x": 195,
+        "y": 490.6310729980469,
+        "level": 4,
+        "action": "bolt",
+        "id": 1
+      },
+      {
+        "ms": 47829,
+        "type": "touch",
+        "x": 195,
+        "y": 516.7028198242188,
+        "level": 4,
+        "action": "bolt",
+        "id": 8
+      },
+      {
+        "ms": 48354,
+        "type": "touch",
+        "x": 90.34356689453125,
+        "y": 516.7028198242188,
+        "level": 4,
+        "action": "bolt",
+        "id": 7
+      },
+      {
+        "ms": 49013,
+        "type": "touch",
+        "x": 319.3933410644531,
+        "y": 506.4231872558594,
+        "level": 4,
+        "action": "bolt",
+        "id": 11
+      },
+      {
+        "ms": 49662,
+        "type": "touch",
+        "x": 119.43496704101562,
+        "y": 506.4231872558594,
+        "level": 4,
+        "action": "bolt",
+        "id": 10
+      },
+      {
+        "ms": 50176,
+        "type": "touch",
+        "x": 286.0081481933594,
+        "y": 525.5985717773438,
+        "level": 4,
+        "action": "bolt",
+        "id": 14
+      },
+      {
+        "ms": 50722,
+        "type": "touch",
+        "x": 201.81105041503906,
+        "y": 489.7974853515625,
+        "level": 4,
+        "action": "bolt",
+        "id": 16
+      },
+      {
+        "ms": 51406,
+        "type": "touch",
+        "x": 297.79644775390625,
+        "y": 451.17010498046875,
+        "level": 4,
+        "action": "bolt",
+        "id": 13
+      },
+      {
+        "ms": 52068,
+        "type": "touch",
+        "x": 137.25120544433594,
+        "y": 438.31689453125,
+        "level": 4,
+        "action": "bolt",
+        "id": 15
+      },
+      {
+        "ms": 52557,
+        "type": "touch",
+        "x": 244.8700714111328,
+        "y": 419.3407897949219,
+        "level": 4,
+        "action": "bolt",
+        "id": 17
+      },
+      {
+        "ms": 54718,
+        "type": "touch",
+        "x": 194.9921875,
+        "y": 518.03125,
+        "level": 4,
+        "action": "next"
+      },
+      {
+        "ms": 56074,
+        "type": "touch",
+        "x": 66.5861587524414,
+        "y": 420.9299621582031,
+        "level": 5,
+        "action": "bolt",
+        "id": 0
+      },
+      {
+        "ms": 56847,
+        "type": "touch",
+        "x": 205.1979217529297,
+        "y": 381.1836853027344,
+        "level": 5,
+        "action": "bolt",
+        "id": 1
+      },
+      {
+        "ms": 57604,
+        "type": "touch",
+        "x": 95.34243774414062,
+        "y": 412.9151306152344,
+        "level": 5,
+        "action": "bolt",
+        "id": 4
+      },
+      {
+        "ms": 58162,
+        "type": "touch",
+        "x": 195,
+        "y": 451.17010498046875,
+        "level": 5,
+        "action": "bolt",
+        "id": 5
+      },
+      {
+        "ms": 58789,
+        "type": "touch",
+        "x": 323.4138488769531,
+        "y": 481.41021728515625,
+        "level": 5,
+        "action": "bolt",
+        "id": 3
+      },
+      {
+        "ms": 59499,
+        "type": "touch",
+        "x": 184.8020782470703,
+        "y": 521.156494140625,
+        "level": 5,
+        "action": "bolt",
+        "id": 2
+      },
+      {
+        "ms": 60020,
+        "type": "touch",
+        "x": 294.6575622558594,
+        "y": 489.425048828125,
+        "level": 5,
+        "action": "bolt",
+        "id": 6
+      },
+      {
+        "ms": 60667,
+        "type": "touch",
+        "x": 187.5284881591797,
+        "y": 493.54315185546875,
+        "level": 5,
+        "action": "bolt",
+        "id": 8
+      },
+      {
+        "ms": 61306,
+        "type": "touch",
+        "x": 251.80398559570312,
+        "y": 435.9165344238281,
+        "level": 5,
+        "action": "bolt",
+        "id": 9
+      },
+      {
+        "ms": 62008,
+        "type": "touch",
+        "x": 146.83872985839844,
+        "y": 417.4083251953125,
+        "level": 5,
+        "action": "bolt",
+        "id": 7
+      },
+      {
+        "ms": 62557,
+        "type": "touch",
+        "x": 135.24032592773438,
+        "y": 446.7549743652344,
+        "level": 5,
+        "action": "bolt",
+        "id": 12
+      },
+      {
+        "ms": 63157,
+        "type": "touch",
+        "x": 279.173828125,
+        "y": 510.83831787109375,
+        "level": 5,
+        "action": "bolt",
+        "id": 14
+      },
+      {
+        "ms": 63803,
+        "type": "touch",
+        "x": 80.41522979736328,
+        "y": 376.74163818359375,
+        "level": 5,
+        "action": "bolt",
+        "id": 10
+      },
+      {
+        "ms": 64330,
+        "type": "touch",
+        "x": 103.99185180664062,
+        "y": 525.5985717773438,
+        "level": 5,
+        "action": "bolt",
+        "id": 11
+      },
+      {
+        "ms": 64935,
+        "type": "touch",
+        "x": 249.6395263671875,
+        "y": 428.48419189453125,
+        "level": 5,
+        "action": "bolt",
+        "id": 17
+      },
+      {
+        "ms": 65549,
+        "type": "touch",
+        "x": 207.2070770263672,
+        "y": 478.796630859375,
+        "level": 5,
+        "action": "bolt",
+        "id": 13
+      },
+      {
+        "ms": 66219,
+        "type": "touch",
+        "x": 195,
+        "y": 490.39337158203125,
+        "level": 5,
+        "action": "bolt",
+        "id": 16
+      },
+      {
+        "ms": 66770,
+        "type": "touch",
+        "x": 140.3604736328125,
+        "y": 428.48419189453125,
+        "level": 5,
+        "action": "bolt",
+        "id": 15
+      },
+      {
+        "ms": 67345,
+        "type": "touch",
+        "x": 142.54559326171875,
+        "y": 423.8083801269531,
+        "level": 5,
+        "action": "bolt",
+        "id": 18
+      },
+      {
+        "ms": 67978,
+        "type": "touch",
+        "x": 191.5814666748047,
+        "y": 490.2441101074219,
+        "level": 5,
+        "action": "bolt",
+        "id": 19
+      },
+      {
+        "ms": 68460,
+        "type": "touch",
+        "x": 251.4088134765625,
+        "y": 433.3326721191406,
+        "level": 5,
+        "action": "bolt",
+        "id": 20
+      },
+      {
+        "ms": 71076,
+        "type": "touch",
+        "x": 194.9921875,
+        "y": 518.03125,
+        "level": 5,
+        "action": "next"
+      }
+    ],
+    "rounds": [
+      {
+        "startMs": 2001,
+        "level": 2,
+        "removed": 18,
+        "packed": 6,
+        "drops": 7,
+        "status": "won",
+        "endMs": 13203
+      },
+      {
+        "startMs": 16154,
+        "level": 3,
+        "removed": 14,
+        "packed": 2,
+        "drops": 5,
+        "status": "full",
+        "tip": 14,
+        "endMs": 24561
+      },
+      {
+        "startMs": 27905,
+        "level": 3,
+        "removed": 18,
+        "packed": 6,
+        "drops": 7,
+        "status": "won",
+        "tip": 14,
+        "endMs": 38593
+      },
+      {
+        "startMs": 41999,
+        "level": 4,
+        "removed": 18,
+        "packed": 6,
+        "drops": 7,
+        "status": "won",
+        "endMs": 53131
+      },
+      {
+        "startMs": 56011,
+        "level": 5,
+        "removed": 21,
+        "packed": 7,
+        "drops": 8,
+        "status": "won",
+        "endMs": 68996
+      }
+    ],
+    "telemetry": {
+      "p50": 16.7,
+      "p95": 33.4,
+      "frameMs": {
+        "p50": 16.7,
+        "p95": 33.4
+      },
+      "misses": 0,
+      "blocked": 0,
+      "restarts": 1,
+      "dragRollbacks": 0,
+      "muted": false,
+      "firstRewardSec": 5.654,
+      "timeToFirstDopamineHitMs": 5654,
+      "timeToInteractiveMs": 230,
+      "timeToFirstInputMs": 2075,
+      "eventsPerSecond": [
+        0,
+        0,
+        14,
+        10,
+        14,
+        16,
+        26,
+        12,
+        25,
+        20,
+        22,
+        20,
+        19,
+        10,
+        0,
+        0,
+        14,
+        10,
+        22,
+        14,
+        20,
+        23,
+        20,
+        21,
+        6,
+        0,
+        0,
+        3,
+        13,
+        14,
+        18,
+        14,
+        24,
+        19,
+        22,
+        20,
+        22,
+        24,
+        17,
+        4,
+        0,
+        0,
+        14,
+        12,
+        22,
+        20,
+        10,
+        21,
+        24,
+        24,
+        14,
+        18,
+        24,
+        5,
+        0,
+        0,
+        14,
+        18,
+        14,
+        16,
+        22,
+        8,
+        25,
+        22,
+        22,
+        18,
+        17,
+        21,
+        25,
+        5
+      ],
+      "audioPeakPerSecond": [
+        0,
+        0,
+        0.223,
+        0.2144,
+        0.2134,
+        0.2733,
+        0.2468,
+        0.2468,
+        0.2372,
+        0.2849,
+        0.2293,
+        0.2622,
+        0.2433,
+        0.2478,
+        0.0584,
+        0,
+        0.2236,
+        0.2194,
+        0.2633,
+        0.2239,
+        0.2703,
+        0.2929,
+        0.2362,
+        0.2543,
+        0.2223,
+        0,
+        0,
+        0.0974,
+        0.2014,
+        0.2085,
+        0.2283,
+        0.209,
+        0.2471,
+        0.2713,
+        0.2392,
+        0.271,
+        0.239,
+        0.2865,
+        0.2647,
+        0.1675,
+        0,
+        0,
+        0.2083,
+        0.2316,
+        0.2248,
+        0.2439,
+        0.216,
+        0.2468,
+        0.2586,
+        0.2324,
+        0.2191,
+        0.2569,
+        0.2404,
+        0.1897,
+        0.009,
+        0,
+        0.2091,
+        0.2605,
+        0.228,
+        0.242,
+        0.2715,
+        0.2312,
+        0.245,
+        0.2607,
+        0.2628,
+        0.2566,
+        0.2425,
+        0.2755,
+        0.2822,
+        0.1969
+      ]
+    },
+    "pageErrors": []
+  }
+}
