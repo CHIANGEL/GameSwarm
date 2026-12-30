@@ -1,0 +1,249 @@
+{
+  "jsSHA256": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a",
+  "speed": 2,
+  "chapters": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "touch": true,
+      "rounds": [
+        {
+          "level": 1,
+          "taps": 15,
+          "pets": 68,
+          "vip": 4,
+          "seconds": 8.3
+        },
+        {
+          "level": 2,
+          "taps": 15,
+          "pets": 68,
+          "vip": 4,
+          "seconds": 8.28
+        },
+        {
+          "level": 3,
+          "taps": 15,
+          "pets": 68,
+          "vip": 4,
+          "seconds": 8.03
+        },
+        {
+          "level": 4,
+          "taps": 15,
+          "pets": 70,
+          "vip": 4,
+          "seconds": 8.3
+        },
+        {
+          "level": 5,
+          "taps": 16,
+          "pets": 76,
+          "vip": 4,
+          "seconds": 9.07
+        },
+        {
+          "level": 6,
+          "taps": 16,
+          "pets": 74,
+          "vip": 4,
+          "seconds": 8.93
+        },
+        {
+          "level": 7,
+          "taps": 15,
+          "pets": 74,
+          "vip": 4,
+          "seconds": 8.53
+        },
+        {
+          "level": 8,
+          "taps": 17,
+          "pets": 86,
+          "vip": 4,
+          "seconds": 10.25
+        },
+        {
+          "level": 9,
+          "taps": 16,
+          "pets": 80,
+          "vip": 4,
+          "seconds": 9.6
+        },
+        {
+          "level": 10,
+          "taps": 17,
+          "pets": 86,
+          "vip": 4,
+          "seconds": 10.18
+        }
+      ],
+      "resumed": 11,
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "touch": false,
+      "rounds": [
+        {
+          "level": 11,
+          "taps": 17,
+          "pets": 98,
+          "vip": 4,
+          "seconds": 10.52
+        },
+        {
+          "level": 12,
+          "taps": 18,
+          "pets": 102,
+          "vip": 4,
+          "seconds": 10.78
+        },
+        {
+          "level": 13,
+          "taps": 18,
+          "pets": 106,
+          "vip": 5,
+          "seconds": 10.97
+        },
+        {
+          "level": 14,
+          "taps": 19,
+          "pets": 112,
+          "vip": 5,
+          "seconds": 11.48
+        },
+        {
+          "level": 15,
+          "taps": 18,
+          "pets": 104,
+          "vip": 4,
+          "seconds": 10.82
+        },
+        {
+          "level": 16,
+          "taps": 19,
+          "pets": 118,
+          "vip": 4,
+          "seconds": 12.35
+        },
+        {
+          "level": 17,
+          "taps": 20,
+          "pets": 120,
+          "vip": 5,
+          "seconds": 12.48
+        },
+        {
+          "level": 18,
+          "taps": 19,
+          "pets": 118,
+          "vip": 5,
+          "seconds": 12.28
+        },
+        {
+          "level": 19,
+          "taps": 20,
+          "pets": 128,
+          "vip": 5,
+          "seconds": 13.28
+        },
+        {
+          "level": 20,
+          "taps": 20,
+          "pets": 124,
+          "vip": 4,
+          "seconds": 13.02
+        }
+      ],
+      "resumed": 21,
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "touch": true,
+      "rounds": [
+        {
+          "level": 21,
+          "taps": 21,
+          "pets": 132,
+          "vip": 7,
+          "seconds": 13.38
+        },
+        {
+          "level": 22,
+          "taps": 20,
+          "pets": 130,
+          "vip": 7,
+          "seconds": 12.27
+        },
+        {
+          "level": 23,
+          "taps": 22,
+          "pets": 142,
+          "vip": 8,
+          "seconds": 13.3
+        },
+        {
+          "level": 24,
+          "taps": 22,
+          "pets": 140,
+          "vip": 8,
+          "seconds": 13.18
+        },
+        {
+          "level": 25,
+          "taps": 23,
+          "pets": 152,
+          "vip": 8,
+          "seconds": 14.27
+        },
+        {
+          "level": 26,
+          "taps": 22,
+          "pets": 148,
+          "vip": 8,
+          "seconds": 13.87
+        },
+        {
+          "level": 27,
+          "taps": 24,
+          "pets": 158,
+          "vip": 8,
+          "seconds": 14.85
+        },
+        {
+          "level": 28,
+          "taps": 23,
+          "pets": 160,
+          "vip": 8,
+          "seconds": 14.97
+        },
+        {
+          "level": 29,
+          "taps": 24,
+          "pets": 168,
+          "vip": 9,
+          "seconds": 15.77
+        },
+        {
+          "level": 30,
+          "taps": 25,
+          "pets": 172,
+          "vip": 9,
+          "seconds": 16.12
+        }
+      ],
+      "resumed": 1,
+      "errors": []
+    }
+  ]
+}

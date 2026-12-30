@@ -15,6 +15,13 @@ export class HapticsController {
   private log: HapticEvent[] = [];
 
   setEnabled(enabled: boolean): void {
+    if (this.enabled && !enabled && this.log.length) {
+      try {
+        navigator.vibrate?.(0);
+      } catch {
+        /* unsupported */
+      }
+    }
     this.enabled = enabled;
   }
 
@@ -32,11 +39,13 @@ export class HapticsController {
 
   trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
     if (!this.enabled) return;
+    const last = this.log.at(-1);
+    if (last && kind !== 'win' && performance.now() - last.timeMs < (kind === 'fail' ? 400 : 90)) return;
     const defaultPatterns: Record<HapticEvent['kind'], number[]> = {
       tap: [10],
-      charge: [12, 22, 14],
+      charge: [12, 24, 14],
       hit: [16],
-      combo: [18, 20, 24],
+      combo: [22],
       win: [25, 45, 55],
       fail: [40, 30, 40],
     };

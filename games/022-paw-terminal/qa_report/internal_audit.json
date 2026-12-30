@@ -1,0 +1,4999 @@
+{
+  "utc": "2026-12-30T16:50:50.733Z",
+  "game": "022-paw-terminal",
+  "verdict": "PLAYTEST_CERTIFIED",
+  "severity": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 4
+  },
+  "bundle": {
+    "dist/assets/index-2HfMDvdg.js": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a",
+    "build/022-paw-terminal-offline.zip!/assets/index-2HfMDvdg.js": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a",
+    "dist-crazygames/assets/index-2HfMDvdg.js": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a",
+    "build/022-paw-terminal-crazygames.zip!/assets/index-2HfMDvdg.js": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a"
+  },
+  "dimensions": {
+    "desktop": [
+      1280,
+      720
+    ],
+    "phone": [
+      390,
+      844
+    ]
+  },
+  "playwright": "1.49.1",
+  "chromium": "131.0.6778.33",
+  "node": "v22.24.0",
+  "method": "Offline dist on local loopback. Blind desktop capture and subsequent bridge read. Other completed runs via trusted input only. xyTime = x,y,DOM pointerdown ms per page. Audio/haptics deltas span first aircraft pointerdown to sampled result. Timing includes screenshot overhead. No hardware motor or listener test.",
+  "scores": {
+    "criteria": [
+      "平台视觉",
+      "3 秒清晰度",
+      "操作",
+      "动效解压",
+      "音效",
+      "触觉",
+      "留存"
+    ],
+    "rows": [
+      [
+        "新客",
+        9.2,
+        9.1,
+        9.1,
+        9.2,
+        8.9,
+        8.8,
+        8.7
+      ],
+      [
+        "通勤",
+        9,
+        8.9,
+        9,
+        9,
+        8.8,
+        8.9,
+        8.7
+      ],
+      [
+        "老饕",
+        9,
+        8.9,
+        8.9,
+        9.2,
+        8.8,
+        8.7,
+        8.6
+      ],
+      [
+        "破坏者",
+        8.9,
+        8.8,
+        8.6,
+        8.9,
+        8.9,
+        8.8,
+        8.6
+      ]
+    ],
+    "rowMeans": [
+      9,
+      8.9,
+      8.87,
+      8.79
+    ],
+    "columnMeans": [
+      9.03,
+      8.93,
+      8.9,
+      9.08,
+      8.85,
+      8.8,
+      8.65
+    ],
+    "mean": 8.89,
+    "minimum": 8.6
+  },
+  "blind": {
+    "desktop": [
+      {
+        "level": 1,
+        "result": "won",
+        "seconds": 38.6,
+        "streak": 5,
+        "lanesLeftToRight1Based": "321345213544125",
+        "summary": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "taxiMs": [
+          12498,
+          21993,
+          22424,
+          28490,
+          28824,
+          29077,
+          38593,
+          39008,
+          39421,
+          39838,
+          40256,
+          46691,
+          47170,
+          47643,
+          48121
+        ],
+        "launchMs": [
+          13829,
+          24028,
+          25061,
+          30012,
+          30900,
+          32445,
+          40111,
+          41144,
+          42544,
+          44094,
+          45127,
+          48211,
+          49010,
+          49544,
+          50110
+        ],
+        "winMs": 51060,
+        "localCaptureSha256": "e5f5ff3bf9f6eb76b9ab9dd9e7f4c780eec397b7d54b2dde22d2f186e8d21685"
+      },
+      {
+        "level": 2,
+        "result": "won",
+        "seconds": 19.6,
+        "streak": 10,
+        "lanesLeftToRight1Based": "123451325413245",
+        "summary": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "taxiMs": [
+          65703,
+          66258,
+          66822,
+          67376,
+          67941,
+          73837,
+          74752,
+          75657,
+          76573,
+          77477,
+          78389,
+          79302,
+          80207,
+          81123,
+          82038
+        ],
+        "launchMs": [
+          67078,
+          68628,
+          69493,
+          70526,
+          71560,
+          75726,
+          76759,
+          77793,
+          79343,
+          80376,
+          81410,
+          82443,
+          83009,
+          83809,
+          84376
+        ],
+        "winMs": 85342,
+        "localCaptureSha256": "0cb49da77ea607388a9a7cffdc53660fd927d10ac685ba6c9afddb50f3bf6ff9"
+      },
+      {
+        "level": 3,
+        "result": "won",
+        "seconds": 17.7,
+        "streak": 15,
+        "lanesLeftToRight1Based": "213452135421345",
+        "summary": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "taxiMs": [
+          93823,
+          94889,
+          95957,
+          97024,
+          98092,
+          99155,
+          100222,
+          101294,
+          102364,
+          103427,
+          104482,
+          105550,
+          106605,
+          107670,
+          108725
+        ],
+        "launchMs": [
+          95192,
+          96410,
+          97326,
+          98542,
+          100125,
+          101009,
+          102042,
+          103604,
+          104633,
+          105658,
+          106691,
+          108243,
+          109108,
+          109958,
+          110525
+        ],
+        "winMs": 111491,
+        "localCaptureSha256": "4f693cd0f98f76fcf92efcb7903f139b20931918baa6b3958486d1b281553c08"
+      }
+    ],
+    "t": {
+      "timeToInteractiveMs": 114,
+      "timeToFirstInputMs": 12498,
+      "timeToFirstDopamineHitMs": 13829,
+      "firstRewardSec": 13.829,
+      "p50FrameMs": 16.69999999999709,
+      "p95FrameMs": 16.80000000000291,
+      "misses": 0,
+      "blocked": 0,
+      "restarts": 0,
+      "muted": false,
+      "paused": false
+    },
+    "firstEvents": [
+      {
+        "timeMs": 12498,
+        "kind": "taxi"
+      },
+      {
+        "timeMs": 12812,
+        "kind": "dock"
+      },
+      {
+        "timeMs": 12813,
+        "kind": "run"
+      },
+      {
+        "timeMs": 13078,
+        "kind": "run"
+      },
+      {
+        "timeMs": 13212,
+        "kind": "seat"
+      },
+      {
+        "timeMs": 13329,
+        "kind": "run"
+      },
+      {
+        "timeMs": 13428,
+        "kind": "run"
+      },
+      {
+        "timeMs": 13462,
+        "kind": "seat"
+      },
+      {
+        "timeMs": 13728,
+        "kind": "seat"
+      },
+      {
+        "timeMs": 13828,
+        "kind": "seat"
+      },
+      {
+        "timeMs": 13829,
+        "kind": "launch"
+      }
+    ],
+    "pauseLv4": {
+      "a": [
+        4,
+        "playing",
+        1008,
+        0.5167000000000118,
+        true,
+        true,
+        false,
+        1,
+        1,
+        0,
+        0
+      ],
+      "b": [
+        4,
+        "playing",
+        1008,
+        0.5167000000000118,
+        true,
+        true,
+        false,
+        1,
+        1,
+        0,
+        0
+      ],
+      "c": [
+        4,
+        "playing",
+        1116,
+        1.4167999992370606,
+        false,
+        false,
+        false,
+        0,
+        0,
+        4,
+        1
+      ]
+    },
+    "pauseFields": "level,status,time,seconds,paused,help,guide,apron,running,boarded,flights"
+  },
+  "campaigns": {
+    "continuous": [
+      {
+        "level": 1,
+        "status": "won",
+        "seconds": 19.149,
+        "speed": 1,
+        "pets": 68,
+        "flights": 15,
+        "streak": 14,
+        "vip": 4,
+        "capacities": {
+          "4": 11,
+          "6": 4
+        },
+        "colors": 3,
+        "inputType": "touch",
+        "trusted": 15,
+        "xyTime": [
+          [
+            197,
+            506,
+            1072
+          ],
+          [
+            115,
+            498,
+            3750
+          ],
+          [
+            276,
+            505,
+            4769
+          ],
+          [
+            43,
+            508,
+            5486
+          ],
+          [
+            348,
+            500,
+            6371
+          ],
+          [
+            123,
+            506,
+            7387
+          ],
+          [
+            263,
+            498,
+            8186
+          ],
+          [
+            202,
+            505,
+            9391
+          ],
+          [
+            341,
+            508,
+            10365
+          ],
+          [
+            50,
+            500,
+            11385
+          ],
+          [
+            346,
+            506,
+            12419
+          ],
+          [
+            189,
+            498,
+            13954
+          ],
+          [
+            53,
+            505,
+            14968
+          ],
+          [
+            266,
+            508,
+            15917
+          ],
+          [
+            125,
+            500,
+            17470
+          ]
+        ],
+        "targetRadius": 36.4,
+        "events": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1349,
+        "audio": {
+          "taxi": 30,
+          "dock": 30,
+          "run": 136,
+          "seat": 136,
+          "vip": 8,
+          "launch": 60,
+          "win": 5
+        },
+        "audioRows": 405,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624
+        ],
+        "hapticMatches": 49,
+        "hapticKinds": {
+          "tap": 8,
+          "charge": 13,
+          "hit": 12,
+          "combo": 15,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "guideFramesAfterClickMsAndGuideBoardedFlights": [
+          [
+            283,
+            true,
+            0,
+            0
+          ],
+          [
+            700,
+            true,
+            0,
+            0
+          ],
+          [
+            1165,
+            true,
+            2,
+            0
+          ],
+          [
+            1751,
+            true,
+            4,
+            1
+          ],
+          [
+            2149,
+            true,
+            4,
+            1
+          ],
+          [
+            2696,
+            true,
+            4,
+            1
+          ]
+        ],
+        "endFrameSha256": "e8a86bc056eb1ef5a141241d05a2ba587edf294d34069c37809baf234ddc1cb3"
+      },
+      {
+        "level": 2,
+        "status": "won",
+        "seconds": 17.116,
+        "speed": 1,
+        "pets": 68,
+        "flights": 15,
+        "streak": 15,
+        "vip": 4,
+        "capacities": {
+          "4": 11,
+          "6": 4
+        },
+        "colors": 3,
+        "inputType": "touch",
+        "trusted": 15,
+        "xyTime": [
+          [
+            48,
+            506,
+            22183
+          ],
+          [
+            338,
+            498,
+            22983
+          ],
+          [
+            276,
+            505,
+            24001
+          ],
+          [
+            118,
+            508,
+            24721
+          ],
+          [
+            199,
+            500,
+            25602
+          ],
+          [
+            346,
+            506,
+            26616
+          ],
+          [
+            263,
+            498,
+            27405
+          ],
+          [
+            202,
+            505,
+            28402
+          ],
+          [
+            118,
+            508,
+            29683
+          ],
+          [
+            50,
+            500,
+            30703
+          ],
+          [
+            197,
+            506,
+            31734
+          ],
+          [
+            115,
+            498,
+            32609
+          ],
+          [
+            276,
+            505,
+            34150
+          ],
+          [
+            341,
+            508,
+            35250
+          ],
+          [
+            50,
+            500,
+            36217
+          ]
+        ],
+        "targetRadius": 36.4,
+        "events": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1375,
+        "audio": {
+          "taxi": 30,
+          "dock": 30,
+          "run": 136,
+          "seat": 136,
+          "vip": 8,
+          "launch": 60,
+          "win": 5
+        },
+        "audioRows": 405,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624
+        ],
+        "hapticMatches": 49,
+        "hapticKinds": {
+          "tap": 10,
+          "charge": 15,
+          "hit": 9,
+          "combo": 14,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "d5b6cfbdf813182dde386b5718f0270b14e6195bdcc5eb751afafc82234358ff"
+      },
+      {
+        "level": 3,
+        "status": "won",
+        "seconds": 17.116,
+        "speed": 1,
+        "pets": 68,
+        "flights": 15,
+        "streak": 15,
+        "vip": 4,
+        "capacities": {
+          "4": 11,
+          "6": 4
+        },
+        "colors": 3,
+        "inputType": "touch",
+        "trusted": 15,
+        "xyTime": [
+          [
+            123,
+            506,
+            41399
+          ],
+          [
+            263,
+            498,
+            42198
+          ],
+          [
+            202,
+            505,
+            43221
+          ],
+          [
+            341,
+            508,
+            43950
+          ],
+          [
+            50,
+            500,
+            44825
+          ],
+          [
+            48,
+            506,
+            45851
+          ],
+          [
+            189,
+            498,
+            46634
+          ],
+          [
+            351,
+            505,
+            47636
+          ],
+          [
+            341,
+            508,
+            48435
+          ],
+          [
+            273,
+            500,
+            49948
+          ],
+          [
+            123,
+            506,
+            50834
+          ],
+          [
+            40,
+            498,
+            51869
+          ],
+          [
+            128,
+            505,
+            52883
+          ],
+          [
+            266,
+            508,
+            53916
+          ],
+          [
+            199,
+            500,
+            55468
+          ]
+        ],
+        "targetRadius": 36.4,
+        "events": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1376,
+        "audio": {
+          "taxi": 30,
+          "dock": 30,
+          "run": 136,
+          "seat": 136,
+          "vip": 8,
+          "launch": 60,
+          "win": 5
+        },
+        "audioRows": 405,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624
+        ],
+        "hapticMatches": 50,
+        "hapticKinds": {
+          "tap": 15,
+          "charge": 15,
+          "hit": 5,
+          "combo": 14,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "4c9d389dd898ac0533a96a005d2ad4b3c1204d00dc168f3bd3e1864ae13be652"
+      },
+      {
+        "level": 4,
+        "status": "won",
+        "seconds": 17.583,
+        "speed": 1,
+        "pets": 70,
+        "flights": 15,
+        "streak": 15,
+        "vip": 4,
+        "capacities": {
+          "4": 10,
+          "6": 5
+        },
+        "colors": 4,
+        "inputType": "touch",
+        "trusted": 15,
+        "xyTime": [
+          [
+            346,
+            506,
+            60747
+          ],
+          [
+            263,
+            498,
+            61546
+          ],
+          [
+            202,
+            505,
+            62568
+          ],
+          [
+            118,
+            508,
+            63284
+          ],
+          [
+            50,
+            500,
+            64151
+          ],
+          [
+            197,
+            506,
+            65165
+          ],
+          [
+            263,
+            498,
+            65972
+          ],
+          [
+            128,
+            505,
+            67266
+          ],
+          [
+            43,
+            508,
+            68300
+          ],
+          [
+            348,
+            500,
+            69735
+          ],
+          [
+            123,
+            506,
+            70767
+          ],
+          [
+            263,
+            498,
+            71800
+          ],
+          [
+            202,
+            505,
+            72816
+          ],
+          [
+            341,
+            508,
+            73867
+          ],
+          [
+            50,
+            500,
+            75247
+          ]
+        ],
+        "targetRadius": 36.4,
+        "events": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 70,
+          "seat": 70,
+          "launch": 15,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1377,
+        "audio": {
+          "taxi": 30,
+          "dock": 30,
+          "run": 140,
+          "seat": 140,
+          "vip": 8,
+          "launch": 60,
+          "win": 5
+        },
+        "audioRows": 413,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624
+        ],
+        "hapticMatches": 47,
+        "hapticKinds": {
+          "tap": 12,
+          "charge": 14,
+          "hit": 6,
+          "combo": 14,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "7c382760a4a5bec94234c3b332242e1851e2fd30cba7c131e26e4121805a4818"
+      },
+      {
+        "level": 5,
+        "status": "won",
+        "seconds": 18.966,
+        "speed": 1,
+        "pets": 76,
+        "flights": 16,
+        "streak": 16,
+        "vip": 4,
+        "capacities": {
+          "4": 10,
+          "6": 6
+        },
+        "colors": 4,
+        "inputType": "touch",
+        "trusted": 16,
+        "xyTime": [
+          [
+            48,
+            506,
+            80496
+          ],
+          [
+            189,
+            498,
+            81282
+          ],
+          [
+            351,
+            505,
+            82300
+          ],
+          [
+            118,
+            508,
+            83014
+          ],
+          [
+            273,
+            500,
+            83884
+          ],
+          [
+            197,
+            506,
+            84902
+          ],
+          [
+            40,
+            498,
+            85699
+          ],
+          [
+            128,
+            505,
+            87133
+          ],
+          [
+            341,
+            508,
+            88032
+          ],
+          [
+            273,
+            500,
+            89535
+          ],
+          [
+            271,
+            506,
+            90566
+          ],
+          [
+            338,
+            498,
+            91615
+          ],
+          [
+            128,
+            505,
+            93033
+          ],
+          [
+            192,
+            508,
+            94082
+          ],
+          [
+            50,
+            500,
+            95077
+          ],
+          [
+            197,
+            506,
+            96133
+          ]
+        ],
+        "targetRadius": 36.4,
+        "events": {
+          "taxi": 16,
+          "dock": 16,
+          "run": 76,
+          "seat": 76,
+          "launch": 16,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1377,
+        "audio": {
+          "taxi": 32,
+          "dock": 32,
+          "run": 152,
+          "seat": 152,
+          "vip": 8,
+          "launch": 64,
+          "win": 5
+        },
+        "audioRows": 445,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 49,
+        "hapticKinds": {
+          "tap": 11,
+          "charge": 13,
+          "hit": 9,
+          "combo": 15,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "650aff8955ebe28d0072c5f60614b196411a8045883eae45430bf328021bad03"
+      },
+      {
+        "level": 6,
+        "status": "won",
+        "seconds": 18.666,
+        "speed": 1,
+        "pets": 74,
+        "flights": 16,
+        "streak": 16,
+        "vip": 4,
+        "capacities": {
+          "4": 11,
+          "6": 5
+        },
+        "colors": 4,
+        "inputType": "touch",
+        "trusted": 16,
+        "xyTime": [
+          [
+            197,
+            506,
+            101746
+          ],
+          [
+            115,
+            498,
+            102551
+          ],
+          [
+            276,
+            505,
+            103568
+          ],
+          [
+            43,
+            508,
+            104280
+          ],
+          [
+            50,
+            500,
+            105148
+          ],
+          [
+            271,
+            506,
+            106166
+          ],
+          [
+            338,
+            498,
+            106950
+          ],
+          [
+            128,
+            505,
+            108181
+          ],
+          [
+            192,
+            508,
+            109732
+          ],
+          [
+            348,
+            500,
+            110830
+          ],
+          [
+            48,
+            506,
+            111781
+          ],
+          [
+            189,
+            498,
+            112730
+          ],
+          [
+            351,
+            505,
+            113753
+          ],
+          [
+            118,
+            508,
+            115285
+          ],
+          [
+            273,
+            500,
+            116330
+          ],
+          [
+            48,
+            506,
+            117366
+          ]
+        ],
+        "targetRadius": 36.4,
+        "events": {
+          "taxi": 16,
+          "dock": 16,
+          "run": 74,
+          "seat": 74,
+          "launch": 16,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1376,
+        "audio": {
+          "taxi": 32,
+          "dock": 32,
+          "run": 148,
+          "seat": 148,
+          "vip": 8,
+          "launch": 64,
+          "win": 5
+        },
+        "audioRows": 437,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 51,
+        "hapticKinds": {
+          "tap": 12,
+          "charge": 15,
+          "hit": 7,
+          "combo": 16,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "0ef55b2cb7605df1024352a49ac723414cfa1468daa8c802023700306582c911"
+      }
+    ],
+    "gourmet": [
+      {
+        "level": 1,
+        "status": "won",
+        "seconds": 18.699,
+        "speed": 1,
+        "pets": 68,
+        "flights": 15,
+        "streak": 14,
+        "vip": 4,
+        "capacities": {
+          "4": 11,
+          "6": 4
+        },
+        "colors": 3,
+        "inputType": "mouse",
+        "trusted": 15,
+        "xyTime": [
+          [
+            640,
+            423,
+            946
+          ],
+          [
+            470,
+            423,
+            3885
+          ],
+          [
+            810,
+            423,
+            4730
+          ],
+          [
+            980,
+            423,
+            5402
+          ],
+          [
+            300,
+            423,
+            6289
+          ],
+          [
+            470,
+            423,
+            6899
+          ],
+          [
+            640,
+            423,
+            7640
+          ],
+          [
+            810,
+            423,
+            8515
+          ],
+          [
+            980,
+            423,
+            9446
+          ],
+          [
+            300,
+            423,
+            10500
+          ],
+          [
+            300,
+            423,
+            11531
+          ],
+          [
+            980,
+            423,
+            12509
+          ],
+          [
+            640,
+            423,
+            14096
+          ],
+          [
+            810,
+            423,
+            14983
+          ],
+          [
+            470,
+            423,
+            15963
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 15,
+          "dock": 15,
+          "run": 68,
+          "seat": 68,
+          "launch": 15,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1366,
+        "audio": {
+          "taxi": 30,
+          "dock": 30,
+          "run": 136,
+          "seat": 136,
+          "vip": 8,
+          "launch": 60,
+          "win": 5
+        },
+        "audioRows": 405,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624
+        ],
+        "hapticMatches": 49,
+        "hapticKinds": {
+          "tap": 8,
+          "charge": 14,
+          "hit": 12,
+          "combo": 14,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "guideFramesAfterClickMsAndGuideBoardedFlights": [
+          [
+            218,
+            true,
+            0,
+            0
+          ],
+          [
+            651,
+            true,
+            0,
+            0
+          ],
+          [
+            1176,
+            true,
+            2,
+            0
+          ],
+          [
+            1860,
+            true,
+            4,
+            1
+          ],
+          [
+            2323,
+            true,
+            4,
+            1
+          ],
+          [
+            2941,
+            false,
+            4,
+            1
+          ]
+        ],
+        "endFrameSha256": "aacc56d3538e09c7a5a011b87a255f3528e9fe97652dff970a4dd98c4e52f76b"
+      },
+      {
+        "level": 6,
+        "status": "won",
+        "seconds": 18.433,
+        "speed": 1,
+        "pets": 74,
+        "flights": 16,
+        "streak": 16,
+        "vip": 4,
+        "capacities": {
+          "4": 11,
+          "6": 5
+        },
+        "colors": 4,
+        "inputType": "mouse",
+        "trusted": 16,
+        "xyTime": [
+          [
+            640,
+            423,
+            21160
+          ],
+          [
+            470,
+            423,
+            21881
+          ],
+          [
+            810,
+            423,
+            22732
+          ],
+          [
+            300,
+            423,
+            23420
+          ],
+          [
+            300,
+            423,
+            24297
+          ],
+          [
+            980,
+            423,
+            24893
+          ],
+          [
+            810,
+            423,
+            25628
+          ],
+          [
+            470,
+            423,
+            26568
+          ],
+          [
+            470,
+            423,
+            27576
+          ],
+          [
+            640,
+            423,
+            28628
+          ],
+          [
+            640,
+            423,
+            30135
+          ],
+          [
+            300,
+            423,
+            31228
+          ],
+          [
+            810,
+            423,
+            32643
+          ],
+          [
+            300,
+            423,
+            33612
+          ],
+          [
+            980,
+            423,
+            34660
+          ],
+          [
+            980,
+            423,
+            36247
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 16,
+          "dock": 16,
+          "run": 74,
+          "seat": 74,
+          "launch": 16,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1372,
+        "audio": {
+          "taxi": 32,
+          "dock": 32,
+          "run": 148,
+          "seat": 148,
+          "vip": 8,
+          "launch": 64,
+          "win": 5
+        },
+        "audioRows": 437,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 51,
+        "hapticKinds": {
+          "tap": 8,
+          "charge": 13,
+          "hit": 13,
+          "combo": 16,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "6c51f945ffd5ed4d2531c5be00552244aabf3807e536024efb00a89dbe4ea800"
+      },
+      {
+        "level": 12,
+        "status": "won",
+        "seconds": 21.649,
+        "speed": 1,
+        "pets": 102,
+        "flights": 18,
+        "streak": 18,
+        "vip": 4,
+        "capacities": {
+          "4": 5,
+          "6": 11,
+          "8": 2
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 18,
+        "xyTime": [
+          [
+            300,
+            423,
+            41358
+          ],
+          [
+            980,
+            423,
+            42093
+          ],
+          [
+            470,
+            423,
+            42935
+          ],
+          [
+            810,
+            423,
+            43609
+          ],
+          [
+            300,
+            423,
+            44499
+          ],
+          [
+            640,
+            423,
+            45110
+          ],
+          [
+            300,
+            423,
+            45849
+          ],
+          [
+            470,
+            423,
+            46933
+          ],
+          [
+            470,
+            423,
+            48699
+          ],
+          [
+            980,
+            423,
+            49997
+          ],
+          [
+            810,
+            423,
+            50599
+          ],
+          [
+            640,
+            423,
+            51911
+          ],
+          [
+            980,
+            423,
+            53182
+          ],
+          [
+            640,
+            423,
+            54508
+          ],
+          [
+            810,
+            423,
+            55393
+          ],
+          [
+            810,
+            423,
+            56659
+          ],
+          [
+            640,
+            423,
+            57977
+          ],
+          [
+            470,
+            423,
+            58812
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 18,
+          "dock": 18,
+          "run": 102,
+          "seat": 102,
+          "launch": 18,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1290,
+        "audio": {
+          "taxi": 36,
+          "dock": 36,
+          "run": 204,
+          "seat": 204,
+          "vip": 8,
+          "launch": 72,
+          "win": 5
+        },
+        "audioRows": 565,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 53,
+        "hapticKinds": {
+          "tap": 10,
+          "charge": 14,
+          "hit": 10,
+          "combo": 18,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "7a00de7bfe3ecaebafd253a8d4d7697338098fbb254ffe91f120dc66afb634d3"
+      },
+      {
+        "level": 18,
+        "status": "won",
+        "seconds": 24.682,
+        "speed": 1,
+        "pets": 118,
+        "flights": 19,
+        "streak": 19,
+        "vip": 5,
+        "capacities": {
+          "4": 4,
+          "6": 9,
+          "8": 6
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 19,
+        "xyTime": [
+          [
+            470,
+            423,
+            64694
+          ],
+          [
+            810,
+            423,
+            65425
+          ],
+          [
+            640,
+            423,
+            66259
+          ],
+          [
+            980,
+            423,
+            66933
+          ],
+          [
+            300,
+            423,
+            67813
+          ],
+          [
+            300,
+            423,
+            68449
+          ],
+          [
+            980,
+            423,
+            69185
+          ],
+          [
+            470,
+            423,
+            70077
+          ],
+          [
+            640,
+            423,
+            71593
+          ],
+          [
+            640,
+            423,
+            73313
+          ],
+          [
+            810,
+            423,
+            74441
+          ],
+          [
+            300,
+            423,
+            76195
+          ],
+          [
+            980,
+            423,
+            77545
+          ],
+          [
+            810,
+            423,
+            78679
+          ],
+          [
+            810,
+            423,
+            79646
+          ],
+          [
+            470,
+            423,
+            80843
+          ],
+          [
+            640,
+            423,
+            82161
+          ],
+          [
+            980,
+            423,
+            83478
+          ],
+          [
+            470,
+            423,
+            84331
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 19,
+          "dock": 19,
+          "run": 118,
+          "seat": 118,
+          "launch": 19,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1287,
+        "audio": {
+          "taxi": 38,
+          "dock": 38,
+          "run": 236,
+          "seat": 236,
+          "vip": 10,
+          "launch": 76,
+          "win": 5
+        },
+        "audioRows": 639,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 57,
+        "hapticKinds": {
+          "tap": 11,
+          "charge": 14,
+          "hit": 13,
+          "combo": 18,
+          "win": 1
+        },
+        "storageDenialsCumulative": 0,
+        "errors": [],
+        "endFrameSha256": "a0915bbd480d58059ab08a68f16a813f35be5f33c10dc06d6f57b3695d4bcc6c"
+      }
+    ],
+    "qa": [
+      {
+        "level": 15,
+        "status": "won",
+        "seconds": 10.733,
+        "speed": 2,
+        "pets": 104,
+        "flights": 18,
+        "streak": 18,
+        "vip": 4,
+        "capacities": {
+          "4": 5,
+          "6": 10,
+          "8": 3
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 18,
+        "xyTime": [
+          [
+            810,
+            423,
+            924
+          ],
+          [
+            810,
+            423,
+            1177
+          ],
+          [
+            810,
+            423,
+            1464
+          ],
+          [
+            810,
+            423,
+            1730
+          ],
+          [
+            470,
+            423,
+            1994
+          ],
+          [
+            470,
+            423,
+            2244
+          ],
+          [
+            470,
+            423,
+            2497
+          ],
+          [
+            470,
+            423,
+            3132
+          ],
+          [
+            980,
+            423,
+            3739
+          ],
+          [
+            980,
+            423,
+            4412
+          ],
+          [
+            980,
+            423,
+            4996
+          ],
+          [
+            640,
+            423,
+            5432
+          ],
+          [
+            640,
+            423,
+            6264
+          ],
+          [
+            640,
+            423,
+            6750
+          ],
+          [
+            640,
+            423,
+            7160
+          ],
+          [
+            300,
+            423,
+            7744
+          ],
+          [
+            300,
+            423,
+            8431
+          ],
+          [
+            300,
+            423,
+            8848
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 18,
+          "dock": 18,
+          "run": 104,
+          "seat": 104,
+          "launch": 18,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 850,
+        "audio": {
+          "taxi": 36,
+          "dock": 36,
+          "run": 208,
+          "seat": 208,
+          "vip": 8,
+          "launch": 72,
+          "win": 5
+        },
+        "audioRows": 573,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 50,
+        "hapticKinds": {
+          "tap": 11,
+          "charge": 8,
+          "hit": 13,
+          "combo": 17,
+          "win": 1
+        },
+        "storageDenialsCumulative": 1,
+        "errors": [],
+        "endFrameSha256": "f87da992f55650750bfe0f6cefd407adc678ffb22c03bb9ce707e3c792bb1930"
+      },
+      {
+        "level": 16,
+        "status": "won",
+        "seconds": 12.299,
+        "speed": 2,
+        "pets": 118,
+        "flights": 19,
+        "streak": 19,
+        "vip": 4,
+        "capacities": {
+          "4": 4,
+          "6": 9,
+          "8": 6
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 19,
+        "xyTime": [
+          [
+            980,
+            423,
+            12896
+          ],
+          [
+            980,
+            423,
+            13144
+          ],
+          [
+            980,
+            423,
+            13396
+          ],
+          [
+            980,
+            423,
+            13642
+          ],
+          [
+            300,
+            423,
+            13899
+          ],
+          [
+            300,
+            423,
+            14145
+          ],
+          [
+            300,
+            423,
+            14398
+          ],
+          [
+            300,
+            423,
+            14998
+          ],
+          [
+            810,
+            423,
+            15614
+          ],
+          [
+            810,
+            423,
+            16115
+          ],
+          [
+            810,
+            423,
+            16944
+          ],
+          [
+            810,
+            423,
+            17798
+          ],
+          [
+            470,
+            423,
+            18461
+          ],
+          [
+            470,
+            423,
+            19311
+          ],
+          [
+            470,
+            423,
+            20228
+          ],
+          [
+            470,
+            423,
+            20645
+          ],
+          [
+            640,
+            423,
+            21311
+          ],
+          [
+            640,
+            423,
+            21898
+          ],
+          [
+            640,
+            423,
+            22548
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 19,
+          "dock": 19,
+          "run": 118,
+          "seat": 118,
+          "launch": 19,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.8,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 803,
+        "audio": {
+          "taxi": 38,
+          "dock": 38,
+          "run": 236,
+          "seat": 236,
+          "vip": 8,
+          "launch": 76,
+          "win": 5
+        },
+        "audioRows": 637,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 47,
+        "hapticKinds": {
+          "tap": 4,
+          "charge": 7,
+          "hit": 17,
+          "combo": 18,
+          "win": 1
+        },
+        "storageDenialsCumulative": 1,
+        "errors": [],
+        "endFrameSha256": "b046e4c125b4a95d611d989f0644d31c2aa03b5054f67ea5bdd2d2d8ff9933f4"
+      },
+      {
+        "level": 17,
+        "status": "won",
+        "seconds": 12.449,
+        "speed": 2,
+        "pets": 120,
+        "flights": 20,
+        "streak": 20,
+        "vip": 5,
+        "capacities": {
+          "4": 5,
+          "6": 10,
+          "8": 5
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 20,
+        "xyTime": [
+          [
+            640,
+            423,
+            26530
+          ],
+          [
+            640,
+            423,
+            26778
+          ],
+          [
+            640,
+            423,
+            27029
+          ],
+          [
+            640,
+            423,
+            27279
+          ],
+          [
+            810,
+            423,
+            27528
+          ],
+          [
+            810,
+            423,
+            27778
+          ],
+          [
+            810,
+            423,
+            28015
+          ],
+          [
+            810,
+            423,
+            28677
+          ],
+          [
+            470,
+            423,
+            29344
+          ],
+          [
+            470,
+            423,
+            30185
+          ],
+          [
+            470,
+            423,
+            30799
+          ],
+          [
+            470,
+            423,
+            31461
+          ],
+          [
+            980,
+            423,
+            32064
+          ],
+          [
+            980,
+            423,
+            32730
+          ],
+          [
+            980,
+            423,
+            33163
+          ],
+          [
+            980,
+            423,
+            33994
+          ],
+          [
+            300,
+            423,
+            34414
+          ],
+          [
+            300,
+            423,
+            34829
+          ],
+          [
+            300,
+            423,
+            35412
+          ],
+          [
+            300,
+            423,
+            36326
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 20,
+          "dock": 20,
+          "run": 120,
+          "seat": 120,
+          "launch": 20,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 585,
+        "audio": {
+          "taxi": 40,
+          "dock": 40,
+          "run": 240,
+          "seat": 240,
+          "vip": 10,
+          "launch": 80,
+          "win": 5
+        },
+        "audioRows": 655,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 48,
+        "hapticKinds": {
+          "tap": 5,
+          "charge": 7,
+          "hit": 16,
+          "combo": 19,
+          "win": 1
+        },
+        "storageDenialsCumulative": 1,
+        "errors": [],
+        "endFrameSha256": "5f68d3182eabbf4d6693b1171c078f9156f2b971c333e8d715030a26e5cfe0cf"
+      },
+      {
+        "level": 18,
+        "status": "won",
+        "seconds": 12.266,
+        "speed": 2,
+        "pets": 118,
+        "flights": 19,
+        "streak": 19,
+        "vip": 5,
+        "capacities": {
+          "4": 4,
+          "6": 9,
+          "8": 6
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 19,
+        "xyTime": [
+          [
+            300,
+            423,
+            40407
+          ],
+          [
+            300,
+            423,
+            40710
+          ],
+          [
+            300,
+            423,
+            40961
+          ],
+          [
+            980,
+            423,
+            41220
+          ],
+          [
+            980,
+            423,
+            41460
+          ],
+          [
+            980,
+            423,
+            41714
+          ],
+          [
+            980,
+            423,
+            42396
+          ],
+          [
+            640,
+            423,
+            43000
+          ],
+          [
+            640,
+            423,
+            43659
+          ],
+          [
+            640,
+            423,
+            44247
+          ],
+          [
+            640,
+            423,
+            44907
+          ],
+          [
+            810,
+            423,
+            45746
+          ],
+          [
+            810,
+            423,
+            46159
+          ],
+          [
+            810,
+            423,
+            46795
+          ],
+          [
+            810,
+            423,
+            47461
+          ],
+          [
+            470,
+            423,
+            48129
+          ],
+          [
+            470,
+            423,
+            48957
+          ],
+          [
+            470,
+            423,
+            49375
+          ],
+          [
+            470,
+            423,
+            50029
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 19,
+          "dock": 19,
+          "run": 118,
+          "seat": 118,
+          "launch": 19,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 1024,
+        "audio": {
+          "taxi": 38,
+          "dock": 38,
+          "run": 236,
+          "seat": 236,
+          "vip": 10,
+          "launch": 76,
+          "win": 5
+        },
+        "audioRows": 639,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 47,
+        "hapticKinds": {
+          "tap": 5,
+          "charge": 6,
+          "hit": 17,
+          "combo": 18,
+          "win": 1
+        },
+        "storageDenialsCumulative": 1,
+        "errors": [],
+        "endFrameSha256": "5bc3d2b4fc016ce93dbefbfc1b5b8af4be4e9bc218c6192cf3871aed8beeb193"
+      },
+      {
+        "level": 19,
+        "status": "won",
+        "seconds": 13.249,
+        "speed": 2,
+        "pets": 128,
+        "flights": 20,
+        "streak": 20,
+        "vip": 5,
+        "capacities": {
+          "4": 4,
+          "6": 8,
+          "8": 8
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 20,
+        "xyTime": [
+          [
+            300,
+            423,
+            53991
+          ],
+          [
+            300,
+            423,
+            54243
+          ],
+          [
+            300,
+            423,
+            54493
+          ],
+          [
+            300,
+            423,
+            54743
+          ],
+          [
+            470,
+            423,
+            55002
+          ],
+          [
+            470,
+            423,
+            55245
+          ],
+          [
+            470,
+            423,
+            55498
+          ],
+          [
+            470,
+            423,
+            56182
+          ],
+          [
+            640,
+            423,
+            56764
+          ],
+          [
+            640,
+            423,
+            57195
+          ],
+          [
+            640,
+            423,
+            58027
+          ],
+          [
+            640,
+            423,
+            58463
+          ],
+          [
+            810,
+            423,
+            59213
+          ],
+          [
+            810,
+            423,
+            59928
+          ],
+          [
+            810,
+            423,
+            60775
+          ],
+          [
+            810,
+            423,
+            61697
+          ],
+          [
+            980,
+            423,
+            62526
+          ],
+          [
+            980,
+            423,
+            63194
+          ],
+          [
+            980,
+            423,
+            63829
+          ],
+          [
+            980,
+            423,
+            64396
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 20,
+          "dock": 20,
+          "run": 128,
+          "seat": 128,
+          "launch": 20,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 806,
+        "audio": {
+          "taxi": 40,
+          "dock": 40,
+          "run": 256,
+          "seat": 256,
+          "vip": 10,
+          "launch": 80,
+          "win": 5
+        },
+        "audioRows": 687,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 47,
+        "hapticKinds": {
+          "tap": 2,
+          "charge": 8,
+          "hit": 17,
+          "combo": 19,
+          "win": 1
+        },
+        "storageDenialsCumulative": 1,
+        "errors": [],
+        "endFrameSha256": "e0b9c659ddd796c070a859bae58a825bbe8182d0e97d75e5f4d07bf65400b629"
+      },
+      {
+        "level": 20,
+        "status": "won",
+        "seconds": 13.099,
+        "speed": 2,
+        "pets": 124,
+        "flights": 20,
+        "streak": 20,
+        "vip": 4,
+        "capacities": {
+          "4": 5,
+          "6": 8,
+          "8": 7
+        },
+        "colors": 5,
+        "inputType": "mouse",
+        "trusted": 20,
+        "xyTime": [
+          [
+            810,
+            423,
+            68708
+          ],
+          [
+            810,
+            423,
+            68955
+          ],
+          [
+            810,
+            423,
+            69208
+          ],
+          [
+            810,
+            423,
+            69465
+          ],
+          [
+            470,
+            423,
+            69724
+          ],
+          [
+            470,
+            423,
+            69972
+          ],
+          [
+            470,
+            423,
+            70227
+          ],
+          [
+            470,
+            423,
+            70659
+          ],
+          [
+            980,
+            423,
+            71240
+          ],
+          [
+            980,
+            423,
+            72093
+          ],
+          [
+            980,
+            423,
+            73010
+          ],
+          [
+            980,
+            423,
+            73858
+          ],
+          [
+            640,
+            423,
+            74458
+          ],
+          [
+            640,
+            423,
+            75124
+          ],
+          [
+            640,
+            423,
+            75974
+          ],
+          [
+            640,
+            423,
+            76810
+          ],
+          [
+            300,
+            423,
+            77475
+          ],
+          [
+            300,
+            423,
+            78142
+          ],
+          [
+            300,
+            423,
+            78910
+          ],
+          [
+            300,
+            423,
+            79408
+          ]
+        ],
+        "targetRadius": 54.7,
+        "events": {
+          "taxi": 20,
+          "dock": 20,
+          "run": 124,
+          "seat": 124,
+          "launch": 20,
+          "win": 1
+        },
+        "p50": 16.7,
+        "p95": 16.7,
+        "misses": 0,
+        "blocked": 0,
+        "firstLaunchAfterTaxiMs": 638,
+        "audio": {
+          "taxi": 40,
+          "dock": 40,
+          "run": 248,
+          "seat": 248,
+          "vip": 8,
+          "launch": 80,
+          "win": 5
+        },
+        "audioRows": 669,
+        "maxGain": 0.37,
+        "launchHzAtGain014": [
+          389,
+          403,
+          418,
+          434,
+          450,
+          466,
+          484,
+          501,
+          520,
+          539,
+          559,
+          580,
+          601,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624,
+          624
+        ],
+        "hapticMatches": 49,
+        "hapticKinds": {
+          "tap": 6,
+          "charge": 8,
+          "hit": 16,
+          "combo": 18,
+          "win": 1
+        },
+        "storageDenialsCumulative": 1,
+        "errors": [],
+        "endFrameSha256": "f2ad0c10fced7e756ddc305cb628ca199b1267fd4e9045550180b9d03fbd1093"
+      }
+    ]
+  },
+  "sums": {
+    "continuous": {
+      "pets": 424,
+      "flights": 92,
+      "audioRows": 2510,
+      "hapticMatches": 295,
+      "trusted": 92,
+      "blocked": 0,
+      "misses": 0
+    },
+    "gourmet": {
+      "pets": 362,
+      "flights": 68,
+      "audioRows": 2046,
+      "hapticMatches": 210,
+      "trusted": 68,
+      "blocked": 0,
+      "misses": 0
+    },
+    "qa": {
+      "pets": 712,
+      "flights": 116,
+      "audioRows": 3860,
+      "hapticMatches": 288,
+      "trusted": 116,
+      "blocked": 0,
+      "misses": 0
+    }
+  },
+  "onset": {
+    "blind": {
+      "interactive": 114,
+      "firstInput": 12498,
+      "firstRewardSec": 13.829
+    },
+    "touch": {
+      "interactive": 196,
+      "firstInput": 1111,
+      "firstRewardSec": 2.46
+    },
+    "gourmet": {
+      "interactive": 133,
+      "firstInput": 951,
+      "firstRewardSec": 2.317
+    }
+  },
+  "signals": {
+    "rangeOfGains": [
+      0.043,
+      0.37
+    ],
+    "hapticPatternCounts": {
+      "tap 10": 138,
+      "charge 12,24,14": 184,
+      "hit 16": 192,
+      "combo 16": 16,
+      "combo 22": 247,
+      "win 25,45,55": 16
+    },
+    "phone": {
+      "touchesWithNavigation": 97,
+      "trusted": 97,
+      "vibrationsWithNavigation": 300,
+      "accepted": 300,
+      "intervalExcludingNav": [
+        91,
+        357,
+        2290
+      ],
+      "pulseMs": 6032,
+      "hapticFirst": [
+        {
+          "timeMs": 1113,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 1445,
+          "kind": "charge",
+          "pattern": [
+            12,
+            24,
+            14
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 2093,
+          "kind": "hit",
+          "pattern": [
+            16
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 2460,
+          "kind": "combo",
+          "pattern": [
+            16
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 3751,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 4110,
+          "kind": "charge",
+          "pattern": [
+            12,
+            24,
+            14
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 4760,
+          "kind": "hit",
+          "pattern": [
+            16
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 5126,
+          "kind": "charge",
+          "pattern": [
+            12,
+            24,
+            14
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 5487,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        }
+      ],
+      "last": {
+        "timeMs": 20209,
+        "kind": "win",
+        "pattern": [
+          25,
+          45,
+          55
+        ],
+        "supported": true
+      },
+      "audioFirst": [
+        {
+          "timeMs": 1113,
+          "sound": "taxi",
+          "combo": 0,
+          "freqHz": 220,
+          "gain": 0.16,
+          "muted": false
+        },
+        {
+          "timeMs": 1113,
+          "sound": "taxi",
+          "combo": 0,
+          "freqHz": 290,
+          "gain": 0.24,
+          "muted": false
+        },
+        {
+          "timeMs": 1445,
+          "sound": "dock",
+          "combo": 0,
+          "freqHz": 720,
+          "gain": 0.1,
+          "muted": false
+        },
+        {
+          "timeMs": 1525,
+          "sound": "dock",
+          "combo": 0,
+          "freqHz": 548,
+          "gain": 0.08,
+          "muted": false
+        },
+        {
+          "timeMs": 1447,
+          "sound": "run",
+          "combo": 0,
+          "freqHz": 155,
+          "gain": 0.085,
+          "muted": false
+        },
+        {
+          "timeMs": 1515,
+          "sound": "run",
+          "combo": 0,
+          "freqHz": 198,
+          "gain": 0.063,
+          "muted": false
+        }
+      ],
+      "win": [
+        {
+          "timeMs": 20209,
+          "sound": "win",
+          "combo": 0,
+          "freqHz": 523,
+          "gain": 0.14,
+          "muted": false
+        },
+        {
+          "timeMs": 20293,
+          "sound": "win",
+          "combo": 0,
+          "freqHz": 659,
+          "gain": 0.14,
+          "muted": false
+        },
+        {
+          "timeMs": 20377,
+          "sound": "win",
+          "combo": 0,
+          "freqHz": 784,
+          "gain": 0.14,
+          "muted": false
+        },
+        {
+          "timeMs": 20461,
+          "sound": "win",
+          "combo": 0,
+          "freqHz": 1046,
+          "gain": 0.14,
+          "muted": false
+        },
+        {
+          "timeMs": 20545,
+          "sound": "win",
+          "combo": 0,
+          "freqHz": 1568,
+          "gain": 0.14,
+          "muted": false
+        }
+      ],
+      "web": {
+        "states": [
+          "suspended",
+          "running"
+        ],
+        "nodes": {
+          "AudioDestination": 1,
+          "Gain": 2516,
+          "DynamicsCompressor": 1,
+          "Oscillator": 2331,
+          "AudioBufferSource": 184,
+          "BiquadFilter": 184
+        }
+      }
+    },
+    "gourmetLaunch": [
+      {
+        "timeMs": 65981,
+        "sound": "launch",
+        "combo": 1,
+        "freqHz": 285,
+        "gain": 0.37,
+        "muted": false
+      },
+      {
+        "timeMs": 65991,
+        "sound": "launch",
+        "combo": 1,
+        "freqHz": 130,
+        "gain": 0.091,
+        "muted": false
+      },
+      {
+        "timeMs": 65981,
+        "sound": "launch",
+        "combo": 1,
+        "freqHz": 389,
+        "gain": 0.14,
+        "muted": false
+      },
+      {
+        "timeMs": 66093,
+        "sound": "launch",
+        "combo": 1,
+        "freqHz": 778,
+        "gain": 0.12,
+        "muted": false
+      }
+    ],
+    "meterLv20": {
+      "peak": 0.4725244343280792,
+      "frames": 1302,
+      "bus": "DynamicsCompressorNode",
+      "hz": 44100,
+      "intervals": 1093,
+      "starts": 1093,
+      "max": 14
+    },
+    "webLv20": {
+      "states": [
+        "suspended",
+        "running"
+      ],
+      "nodes": {
+        "AudioDestination": 1,
+        "Gain": 1166,
+        "DynamicsCompressor": 1,
+        "Analyser": 1,
+        "Oscillator": 1093,
+        "AudioBufferSource": 72,
+        "BiquadFilter": 72
+      }
+    },
+    "blockedAudio": {
+      "timeMs": 593,
+      "sound": "blocked",
+      "combo": 0,
+      "freqHz": 193,
+      "gain": 0.1,
+      "muted": false
+    },
+    "blockedHaptic": {
+      "timeMs": 593,
+      "kind": "fail",
+      "pattern": [
+        40,
+        30,
+        40
+      ],
+      "supported": true
+    },
+    "nativeFail": [
+      593,
+      [
+        40,
+        30,
+        40
+      ],
+      true
+    ]
+  },
+  "stress": {
+    "actions": [
+      {
+        "label": "initial",
+        "lv": 20,
+        "status": "playing",
+        "time": 24,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 0,
+        "blocked": 0,
+        "restarts": 0,
+        "toast": "",
+        "denied": 1,
+        "nA": 0,
+        "nH": 0,
+        "input": 0
+      },
+      {
+        "label": "back row",
+        "lv": 20,
+        "status": "playing",
+        "time": 42,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 0,
+        "blocked": 1,
+        "restarts": 0,
+        "toast": "Front planes first!",
+        "denied": 1,
+        "nA": 1,
+        "nH": 1,
+        "input": 1
+      },
+      {
+        "label": "blank",
+        "lv": 20,
+        "status": "playing",
+        "time": 120,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 0,
+        "toast": "Front planes first!",
+        "denied": 1,
+        "nA": 1,
+        "nH": 1,
+        "input": 5
+      },
+      {
+        "label": "drag out",
+        "lv": 20,
+        "status": "playing",
+        "time": 174,
+        "seconds": 0.417,
+        "left": 19,
+        "apron": 1,
+        "running": 1,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 0,
+        "toast": "",
+        "denied": 1,
+        "nA": 7,
+        "nH": 3,
+        "input": 6
+      },
+      {
+        "label": "reset drag",
+        "lv": 20,
+        "status": "playing",
+        "time": 12,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 1,
+        "toast": "",
+        "denied": 1,
+        "nA": 8,
+        "nH": 4,
+        "input": 7,
+        "resetMs": 112.2
+      },
+      {
+        "label": "reset1",
+        "lv": 20,
+        "status": "playing",
+        "time": 6,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 2,
+        "toast": "",
+        "denied": 1,
+        "nA": 11,
+        "nH": 6,
+        "input": 9,
+        "resetMs": 66.5
+      },
+      {
+        "label": "reset2",
+        "lv": 20,
+        "status": "playing",
+        "time": 6,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 3,
+        "toast": "",
+        "denied": 1,
+        "nA": 14,
+        "nH": 8,
+        "input": 11,
+        "resetMs": 60.7
+      },
+      {
+        "label": "reset3",
+        "lv": 20,
+        "status": "playing",
+        "time": 8,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 4,
+        "toast": "",
+        "denied": 1,
+        "nA": 17,
+        "nH": 10,
+        "input": 13,
+        "resetMs": 75
+      },
+      {
+        "label": "before spam",
+        "lv": 20,
+        "status": "playing",
+        "time": 56,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 4,
+        "toast": "",
+        "denied": 1,
+        "nA": 17,
+        "nH": 10,
+        "input": 13
+      },
+      {
+        "label": "five gates",
+        "lv": 20,
+        "status": "playing",
+        "time": 70,
+        "seconds": 0.1,
+        "left": 15,
+        "apron": 5,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 1,
+        "restarts": 4,
+        "toast": "",
+        "denied": 1,
+        "nA": 27,
+        "nH": 11,
+        "input": 18
+      },
+      {
+        "label": "55 burst",
+        "lv": 20,
+        "status": "playing",
+        "time": 144,
+        "seconds": 0.717,
+        "left": 15,
+        "apron": 5,
+        "running": 2,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 4,
+        "toast": "Boarding • Gate opens soon!",
+        "denied": 1,
+        "nA": 41,
+        "nH": 12,
+        "input": 68,
+        "duration": 733
+      },
+      {
+        "label": "burst wait",
+        "lv": 20,
+        "status": "playing",
+        "time": 328,
+        "seconds": 2.25,
+        "left": 15,
+        "apron": 4,
+        "running": 2,
+        "boarded": 8,
+        "flights": 1,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 4,
+        "toast": "",
+        "denied": 1,
+        "nA": 79,
+        "nH": 15,
+        "input": 68
+      },
+      {
+        "label": "burst recovered",
+        "lv": 20,
+        "status": "playing",
+        "time": 582,
+        "seconds": 4.366,
+        "left": 15,
+        "apron": 2,
+        "running": 2,
+        "boarded": 18,
+        "flights": 3,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 4,
+        "toast": "",
+        "denied": 1,
+        "nA": 127,
+        "nH": 18,
+        "input": 68
+      },
+      {
+        "label": "reset burst",
+        "lv": 20,
+        "status": "playing",
+        "time": 6,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 128,
+        "nH": 19,
+        "input": 69,
+        "resetMs": 63.7
+      },
+      {
+        "label": "both off",
+        "lv": 20,
+        "status": "playing",
+        "time": 84,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": false,
+        "haptics": false,
+        "fast": true,
+        "muted": true,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 128,
+        "nH": 21,
+        "input": 72
+      },
+      {
+        "label": "off flight",
+        "lv": 20,
+        "status": "playing",
+        "time": 448,
+        "seconds": 1.467,
+        "left": 19,
+        "apron": 0,
+        "running": 0,
+        "boarded": 4,
+        "flights": 1,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": false,
+        "haptics": false,
+        "fast": true,
+        "muted": true,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 128,
+        "nH": 21,
+        "input": 73
+      },
+      {
+        "label": "both on",
+        "lv": 20,
+        "status": "playing",
+        "time": 500,
+        "seconds": 1.783,
+        "left": 19,
+        "apron": 0,
+        "running": 0,
+        "boarded": 4,
+        "flights": 1,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 130,
+        "nH": 22,
+        "input": 76
+      },
+      {
+        "label": "on flight",
+        "lv": 20,
+        "status": "playing",
+        "time": 614,
+        "seconds": 2.733,
+        "left": 18,
+        "apron": 1,
+        "running": 2,
+        "boarded": 5,
+        "flights": 1,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 142,
+        "nH": 24,
+        "input": 77
+      },
+      {
+        "label": "help open",
+        "lv": 20,
+        "status": "playing",
+        "time": 620,
+        "seconds": 2.783,
+        "left": 18,
+        "apron": 1,
+        "running": 2,
+        "boarded": 5,
+        "flights": 1,
+        "help": true,
+        "paused": true,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 143,
+        "nH": 25,
+        "input": 78
+      },
+      {
+        "label": "help idle",
+        "lv": 20,
+        "status": "playing",
+        "time": 620,
+        "seconds": 2.783,
+        "left": 18,
+        "apron": 1,
+        "running": 2,
+        "boarded": 5,
+        "flights": 1,
+        "help": true,
+        "paused": true,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 143,
+        "nH": 25,
+        "input": 79
+      },
+      {
+        "label": "resume",
+        "lv": 20,
+        "status": "playing",
+        "time": 714,
+        "seconds": 3.564,
+        "left": 18,
+        "apron": 1,
+        "running": 1,
+        "boarded": 9,
+        "flights": 1,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 158,
+        "nH": 26,
+        "input": 80
+      },
+      {
+        "label": "replay",
+        "lv": 20,
+        "status": "playing",
+        "time": 3,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": true,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 160,
+        "nH": 27,
+        "input": 82
+      },
+      {
+        "label": "skipped",
+        "lv": 20,
+        "status": "playing",
+        "time": 21,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 5,
+        "toast": "",
+        "denied": 1,
+        "nA": 161,
+        "nH": 28,
+        "input": 83
+      },
+      {
+        "label": "reset tutorial",
+        "lv": 20,
+        "status": "playing",
+        "time": 6,
+        "seconds": 0,
+        "left": 20,
+        "apron": 0,
+        "running": 0,
+        "boarded": 0,
+        "flights": 0,
+        "help": false,
+        "paused": false,
+        "guide": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "muted": false,
+        "miss": 4,
+        "blocked": 51,
+        "restarts": 6,
+        "toast": "",
+        "denied": 1,
+        "nA": 162,
+        "nH": 28,
+        "input": 84,
+        "resetMs": 65
+      }
+    ],
+    "sixRestarts": [
+      112.2,
+      66.5,
+      60.7,
+      75,
+      63.7,
+      65
+    ],
+    "lateReplayFields": "level,guide,boarded,flights,time,fast",
+    "lateReplayBeforeThenGuideThenSkip": [
+      [
+        20,
+        false,
+        88,
+        14,
+        2376,
+        true
+      ],
+      [
+        20,
+        true,
+        0,
+        0,
+        28,
+        true
+      ],
+      [
+        20,
+        false,
+        0,
+        0,
+        84,
+        true
+      ]
+    ],
+    "afterReplay": {
+      "status": "won",
+      "pets": 124,
+      "flights": 20,
+      "downloadSize": 442345,
+      "retryMs": 126.3,
+      "retryLevel": 20,
+      "retryStatus": "playing",
+      "retryBoarded": 0
+    },
+    "errors": [],
+    "edges": [
+      {
+        "label": "skip",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 0,
+        "blocked": 0,
+        "toast": "",
+        "h": {
+          "timeMs": 326,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          292,
+          true,
+          "touch",
+          349,
+          418
+        ]
+      },
+      {
+        "label": "help",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": true,
+        "paused": true,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 0,
+        "blocked": 0,
+        "toast": "",
+        "h": {
+          "timeMs": 444,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          443,
+          true,
+          "touch",
+          366,
+          31
+        ]
+      },
+      {
+        "label": "x",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 0,
+        "blocked": 0,
+        "toast": "",
+        "h": {
+          "timeMs": 534,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          534,
+          true,
+          "touch",
+          338,
+          219
+        ]
+      },
+      {
+        "label": "replay",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": true,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 0,
+        "blocked": 0,
+        "toast": "",
+        "h": {
+          "timeMs": 638,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          637,
+          true,
+          "touch",
+          113,
+          627
+        ]
+      },
+      {
+        "label": "200,829",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 1,
+        "blocked": 0,
+        "toast": "",
+        "h": {
+          "timeMs": 638,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          727,
+          true,
+          "touch",
+          200,
+          829
+        ]
+      },
+      {
+        "label": "120,772",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 1,
+        "blocked": 1,
+        "toast": "Front planes first!",
+        "h": {
+          "timeMs": 1111,
+          "kind": "fail",
+          "pattern": [
+            40,
+            30,
+            40
+          ],
+          "supported": true
+        },
+        "touch": [
+          1110,
+          true,
+          "touch",
+          120,
+          772
+        ]
+      },
+      {
+        "label": "195,630",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 1,
+        "blocked": 2,
+        "toast": "Front planes first!",
+        "h": {
+          "timeMs": 1111,
+          "kind": "fail",
+          "pattern": [
+            40,
+            30,
+            40
+          ],
+          "supported": true
+        },
+        "touch": [
+          1493,
+          true,
+          "touch",
+          195,
+          630
+        ]
+      },
+      {
+        "label": "10,100",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 2,
+        "blocked": 2,
+        "toast": "Front planes first!",
+        "h": {
+          "timeMs": 1111,
+          "kind": "fail",
+          "pattern": [
+            40,
+            30,
+            40
+          ],
+          "supported": true
+        },
+        "touch": [
+          1892,
+          true,
+          "touch",
+          10,
+          100
+        ]
+      },
+      {
+        "label": "375,502",
+        "level": 1,
+        "seconds": 0.35000000000000003,
+        "left": 14,
+        "apron": 1,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 2,
+        "blocked": 2,
+        "toast": "",
+        "h": {
+          "timeMs": 2294,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          2292,
+          true,
+          "touch",
+          375,
+          502
+        ]
+      },
+      {
+        "label": "17,504",
+        "level": 1,
+        "seconds": 0.7500000000000002,
+        "left": 13,
+        "apron": 2,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 2,
+        "blocked": 2,
+        "toast": "",
+        "h": {
+          "timeMs": 2650,
+          "kind": "charge",
+          "pattern": [
+            12,
+            24,
+            14
+          ],
+          "supported": true
+        },
+        "touch": [
+          2693,
+          true,
+          "touch",
+          17,
+          504
+        ]
+      },
+      {
+        "label": "swipe out",
+        "level": 1,
+        "seconds": 0.55,
+        "left": 14,
+        "apron": 1,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 2,
+        "blocked": 2,
+        "toast": "",
+        "h": {
+          "timeMs": 3867,
+          "kind": "charge",
+          "pattern": [
+            12,
+            24,
+            14
+          ],
+          "supported": true
+        },
+        "touch": [
+          3507,
+          true,
+          "touch",
+          196,
+          504
+        ]
+      },
+      {
+        "label": "swipe recovery",
+        "level": 1,
+        "seconds": 2.1498999999999984,
+        "left": 14,
+        "apron": 0,
+        "boarded": 4,
+        "flights": 1,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": true,
+        "haptics": true,
+        "fast": false,
+        "miss": 2,
+        "blocked": 2,
+        "toast": "",
+        "h": {
+          "timeMs": 4885,
+          "kind": "combo",
+          "pattern": [
+            16
+          ],
+          "supported": true
+        },
+        "touch": [
+          3507,
+          true,
+          "touch",
+          196,
+          504
+        ]
+      },
+      {
+        "label": "switches",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": false,
+        "haptics": false,
+        "fast": true,
+        "miss": 2,
+        "blocked": 2,
+        "toast": "",
+        "h": {
+          "timeMs": 5728,
+          "kind": "tap",
+          "pattern": [
+            10
+          ],
+          "supported": true
+        },
+        "touch": [
+          5890,
+          true,
+          "touch",
+          325,
+          31
+        ]
+      },
+      {
+        "label": "reload",
+        "level": 1,
+        "seconds": 0,
+        "left": 15,
+        "apron": 0,
+        "boarded": 0,
+        "flights": 0,
+        "guide": false,
+        "help": false,
+        "paused": false,
+        "sound": false,
+        "haptics": false,
+        "fast": true,
+        "miss": 0,
+        "blocked": 0,
+        "toast": ""
+      }
+    ],
+    "tabSwitch": {
+      "rows": [
+        {
+          "name": "foreground",
+          "tick": 83,
+          "boarded": 0,
+          "audio": 6,
+          "haptics": 2,
+          "vib": [
+            1098,
+            [
+              12,
+              24,
+              14
+            ],
+            true
+          ],
+          "muted": false,
+          "paused": false,
+          "help": false,
+          "focus": [
+            true,
+            "visible"
+          ],
+          "events": [],
+          "ctx": "running"
+        },
+        {
+          "name": "background",
+          "tick": 90,
+          "boarded": 0,
+          "audio": 6,
+          "haptics": 2,
+          "vib": [
+            1214,
+            0,
+            true
+          ],
+          "muted": true,
+          "paused": true,
+          "help": false,
+          "focus": [
+            false,
+            "hidden"
+          ],
+          "events": [
+            [
+              1211.900001525879,
+              "blur",
+              "visible"
+            ],
+            [
+              1215.3000030517578,
+              "visibilitychange",
+              "hidden"
+            ]
+          ],
+          "ctx": "suspended"
+        },
+        {
+          "name": "background wait",
+          "tick": 90,
+          "boarded": 0,
+          "audio": 6,
+          "haptics": 2,
+          "vib": [
+            1214,
+            0,
+            true
+          ],
+          "muted": true,
+          "paused": true,
+          "help": false,
+          "focus": [
+            false,
+            "hidden"
+          ],
+          "events": [
+            [
+              1211.900001525879,
+              "blur",
+              "visible"
+            ],
+            [
+              1215.3000030517578,
+              "visibilitychange",
+              "hidden"
+            ]
+          ],
+          "ctx": "suspended"
+        },
+        {
+          "name": "returned",
+          "tick": 172,
+          "boarded": 2,
+          "audio": 16,
+          "haptics": 3,
+          "vib": [
+            2898,
+            [
+              16
+            ],
+            true
+          ],
+          "muted": false,
+          "paused": false,
+          "help": false,
+          "focus": [
+            true,
+            "visible"
+          ],
+          "events": [
+            [
+              2402.1000022888184,
+              "focus",
+              "hidden"
+            ],
+            [
+              2402.400001525879,
+              "visibilitychange",
+              "visible"
+            ]
+          ],
+          "ctx": "running"
+        },
+        {
+          "name": "help tab",
+          "tick": 180,
+          "boarded": 3,
+          "audio": 21,
+          "haptics": 4,
+          "vib": [
+            3208,
+            0,
+            true
+          ],
+          "muted": true,
+          "paused": true,
+          "help": true,
+          "focus": [
+            false,
+            "hidden"
+          ],
+          "events": [
+            [
+              3206.1000022888184,
+              "blur",
+              "visible"
+            ],
+            [
+              3208.900001525879,
+              "visibilitychange",
+              "hidden"
+            ]
+          ],
+          "ctx": "suspended"
+        },
+        {
+          "name": "help return",
+          "tick": 180,
+          "boarded": 3,
+          "audio": 21,
+          "haptics": 4,
+          "vib": [
+            3208,
+            0,
+            true
+          ],
+          "muted": false,
+          "paused": true,
+          "help": true,
+          "focus": [
+            true,
+            "visible"
+          ],
+          "events": [
+            [
+              3632.400001525879,
+              "focus",
+              "hidden"
+            ],
+            [
+              3632.6000022888184,
+              "visibilitychange",
+              "visible"
+            ]
+          ],
+          "ctx": "running"
+        },
+        {
+          "name": "resume",
+          "tick": 313,
+          "boarded": 4,
+          "audio": 28,
+          "haptics": 5,
+          "vib": [
+            3969,
+            [
+              10
+            ],
+            true
+          ],
+          "muted": false,
+          "paused": false,
+          "help": false,
+          "focus": [
+            true,
+            "visible"
+          ],
+          "events": [
+            [
+              3632.400001525879,
+              "focus",
+              "hidden"
+            ],
+            [
+              3632.6000022888184,
+              "visibilitychange",
+              "visible"
+            ]
+          ],
+          "ctx": "running"
+        },
+        {
+          "name": "user muted tab",
+          "tick": 319,
+          "boarded": 4,
+          "audio": 28,
+          "haptics": 6,
+          "vib": [
+            5160,
+            0,
+            true
+          ],
+          "muted": true,
+          "paused": true,
+          "help": false,
+          "focus": [
+            false,
+            "hidden"
+          ],
+          "events": [
+            [
+              5160.200000762939,
+              "blur",
+              "visible"
+            ],
+            [
+              5161.300003051758,
+              "visibilitychange",
+              "hidden"
+            ]
+          ],
+          "ctx": "suspended"
+        },
+        {
+          "name": "user muted return",
+          "tick": 347,
+          "boarded": 4,
+          "audio": 28,
+          "haptics": 6,
+          "vib": [
+            5160,
+            0,
+            true
+          ],
+          "muted": true,
+          "paused": false,
+          "help": false,
+          "focus": [
+            true,
+            "visible"
+          ],
+          "events": [
+            [
+              5498.800003051758,
+              "visibilitychange",
+              "visible"
+            ],
+            [
+              5499.100002288818,
+              "focus",
+              "visible"
+            ]
+          ],
+          "ctx": "suspended"
+        },
+        {
+          "name": "final",
+          "tick": 559,
+          "boarded": 9,
+          "audio": 57,
+          "haptics": 9,
+          "vib": [
+            6831,
+            [
+              16
+            ],
+            true
+          ],
+          "muted": false,
+          "paused": false,
+          "help": false,
+          "focus": [
+            true,
+            "visible"
+          ],
+          "events": [
+            [
+              5498.800003051758,
+              "visibilitychange",
+              "visible"
+            ],
+            [
+              5499.100002288818,
+              "focus",
+              "visible"
+            ]
+          ],
+          "ctx": "running"
+        }
+      ],
+      "web": {
+        "states": [
+          "suspended",
+          "running",
+          "suspended",
+          "running",
+          "suspended",
+          "running",
+          "suspended",
+          "running"
+        ],
+        "nodes": {
+          "AudioDestination": 1,
+          "Gain": 58,
+          "DynamicsCompressor": 1,
+          "Oscillator": 54,
+          "AudioBufferSource": 3,
+          "BiquadFilter": 3
+        }
+      },
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ],
+      "trusted": [
+        [
+          "blur",
+          true,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          true,
+          "hidden"
+        ],
+        [
+          "focus",
+          true,
+          "hidden"
+        ],
+        [
+          "visibilitychange",
+          true,
+          "visible"
+        ],
+        [
+          "blur",
+          true,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          true,
+          "hidden"
+        ],
+        [
+          "focus",
+          true,
+          "hidden"
+        ],
+        [
+          "visibilitychange",
+          true,
+          "visible"
+        ],
+        [
+          "blur",
+          true,
+          "visible"
+        ],
+        [
+          "visibilitychange",
+          true,
+          "hidden"
+        ],
+        [
+          "visibilitychange",
+          true,
+          "visible"
+        ],
+        [
+          "focus",
+          true,
+          "visible"
+        ]
+      ],
+      "resource404": "GET /favicon.ico (HTTP server log, full Chromium)"
+    }
+  },
+  "extra": {
+    "save": {
+      "offline": [
+        "PASS 1. Local level and preferences survive reload",
+        "PASS 2. Same-origin isolation and reset",
+        "PASS 3. Malformed JSON recovery",
+        "PASS 4. Sandboxed iframe uses memory on SecurityError",
+        "PASS 5. Delayed CrazyGames hydration and cloud write",
+        "PASS 6. dataModuleDisabled falls back to local",
+        "PASS 6/6"
+      ],
+      "crazy": [
+        "PASS 1. Local level and preferences survive reload",
+        "PASS 2. Same-origin isolation and reset",
+        "PASS 3. Malformed JSON recovery",
+        "PASS 4. Sandboxed iframe uses memory on SecurityError",
+        "PASS 5. Delayed CrazyGames hydration and cloud write",
+        "PASS 6. dataModuleDisabled falls back to local",
+        "PASS 6/6"
+      ]
+    },
+    "solver": {
+      "sourceSHA256": "30c19ed87f757ffcac84764192161b1d6f08b458043cd8696d6b1f3fcd05552c",
+      "seed": 22030,
+      "strategies": [
+        "ordered",
+        "reverse"
+      ],
+      "checks": [
+        "all unique passengers seated exactly once",
+        "same-color or VIP",
+        "every plane took off full",
+        "all three rates identical ordered and reverse timestamps"
+      ],
+      "ratesHz": [
+        30,
+        60,
+        120
+      ],
+      "solved": 30,
+      "randomRuns": 15000,
+      "deadlocks": 0,
+      "crashes": 0,
+      "equalTimeline": true,
+      "min": 15.708333333333334,
+      "max": 33.225
+    }
+  },
+  "screenshotReferences": {
+    "terminal.jpg": "01f9cf17e62be2e7b644be04dc9db62ac8d8ff2d1309dc110e3f5dbada55f323",
+    "phone.jpg": "03cb402a753697285ad7d4061fed654dbfd6a3c4188eb2287bdb616374df170b",
+    "rules.jpg": "a660444f16d544b1476f76da99d8f7da4a18081a57438d86e981f7ffdc07aea1",
+    "takeoff.jpg": "249ecef0148ddac4e41d32efb760d6caf5982b0f0ece131a4fcee832e9563e68",
+    "card.jpg": "f6f7fe0269b46a1b62335dce5b6baf33ce10b36b3739a29f0b768cb1723f48d3"
+  }
+}
