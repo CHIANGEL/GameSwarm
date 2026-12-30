@@ -1,3 +1,5 @@
+import { colorNames } from '../core/levels';
+import type { Review } from '../core/boarding';
 import { Pen, ink, white, jet, pal, spectrum, paints } from './art';
 import { Layout } from './airport';
 import type { CoreState } from '../core/types';
@@ -8,6 +10,8 @@ export interface UI {
   fast: boolean;
   help: boolean;
   guide: boolean;
+  guideStart: number;
+  retryTip?: Review;
   seconds: number;
   celebration: number;
   toast: string;
@@ -115,10 +119,52 @@ export function hud(g: Pen, l: Layout, s: CoreState, u: UI, buttons: Button[], h
     g.star(145, 0, 12, '#fff');
   });
   const skip = u.guide && !u.help;
-  const message = u.toast || hint || chapters[chapter];
+  const showHats = s.level > 1 && s.queue.length > 0 && s.status === 'playing';
+  const labels = { intro: '', peaked: 'Tight gates', threshold: 'Match hats', breather: 'Clear skies' };
+  const message =
+    u.toast ||
+    hint ||
+    (showHats
+      ? s.start < 0
+        ? labels[s.waveTier]
+        : 5 - s.apron.length + ' gates open'
+      : chapters[chapter]);
   const max = l.width - (skip ? 86 : 20);
-  g.box(mid - max / 2 - (skip ? 36 : 0), l.strip - 17, max, 32, 15, '#235780');
-  g.text(message, mid - (skip ? 36 : 0), l.strip, small ? 19 : 23, white, '', 1, max - 5);
+  const left = mid - max / 2 - (skip ? 36 : 0);
+  const alert = showHats && s.apron.length === 4;
+  g.box(left, l.strip - 17, max, 32, 15, alert ? '#a94723' : '#235780');
+  let used = 0;
+  if (showHats) {
+    const counts = new Map<number, number>();
+    for (const pet of s.queue.slice(0, 10)) counts.set(pet.color, (counts.get(pet.color) ?? 0) + 1);
+    const spacing = Math.min(small ? 36 : 47, (max - 125) / counts.size);
+    for (const [color, n] of counts) {
+      const x = left + 10 + used + spacing / 2;
+      g.dot(
+        x,
+        l.strip - 1,
+        Math.min(spacing * 0.41, 13),
+        color < 0 ? '#26325a' : paints[color][1],
+        12,
+        white,
+        1.6,
+      );
+      if (color < 0) g.star(x - 8, l.strip - 7, 6, '#ffe23a');
+      g.text(String(n), x, l.strip, color < 0 ? 15 : 17, color < 0 ? white : '#092646');
+      used += spacing;
+    }
+    used += 10;
+  }
+  g.text(
+    message,
+    left + used + (max - used) / 2,
+    l.strip,
+    small ? 19 : 23,
+    white,
+    '',
+    1,
+    max - used - 12,
+  );
   if (skip) {
     const x = l.left + l.width - 36;
     g.box(x - 33, l.strip - 15, 66, 28, 14, '#ffffff');
@@ -176,7 +222,7 @@ export function card(g: Pen, s: CoreState, u: UI) {
 }
 export function overlay(g: Pen, l: Layout, s: CoreState, u: UI, buttons: Button[]) {
   buttons.length = 0;
-  const win = !u.help;
+  const win = s.status === 'won';
   const mid = l.w / 2,
     y = l.h / 2;
   const k = Math.min((l.w - 22) / 390, (l.h - 24) / (win ? 610 : 530), 1.13);
@@ -216,13 +262,49 @@ export function overlay(g: Pen, l: Layout, s: CoreState, u: UI, buttons: Button[
       btn('next', s.level === 30 ? 'Fly again' : 'Next flight', 112, 250, 159, true);
       return;
     }
+    if (s.review) {
+      const { pick, before, instead, unlock, hats } = s.review;
+      const t = u.celebration;
+      const bounce = 1 - 0.06 * Math.exp(-t * 8) * Math.cos(t * 16);
+      g.at(0, -25, bounce, () => {
+        g.box(-189, -168, 378, 345, 33, '#154982');
+        g.box(-189, -175, 378, 342, 33, '#fffdf4', white, 5);
+        g.box(-180, -166, 360, 92, 25, g.grad(-166, 94, '#a6e4ff', '#dff6ff'));
+        pal(g, 0, -1, -134, -176, 77);
+        g.text('Gates full!', 0, -132, 35, ink, white, 6);
+        g.text('No matching hats at any gate.', 0, -96, 19, ink);
+        g.text('PICK ' + pick + '    •    TRY THIS SWITCH', 0, -47, 18, '#3273a0');
+        const pair = [before, instead];
+        pair.forEach((plane, i) => {
+          const x = i ? 89 : -89;
+          g.box(x - 73, -27, 146, 120, 20, i ? '#cdf7e1' : '#ffe4d5');
+          jet(g, plane.color, plane.capacity, x, 16, 114);
+          g.dot(x + 51, -8, 15, i ? '#0ba977' : '#f36a4c', 15, white, 2);
+          g.at(x + 51, -8, 1, () =>
+            g.path(i ? 'M-7 0L-2 6L8 -6' : 'M-5 -5L5 5M-5 5L5 -5', '', white, 4),
+          );
+          g.text('Lane ' + (plane.lane + 1), x, 74, 20);
+        });
+        g.path('M-16 23H14M4 13L14 23L4 33', '', ink, 6);
+        const lane = instead.lane + 1;
+        const text =
+          hats >= instead.capacity
+            ? hats + ' ' + colorNames[instead.color] + ' hats can fill lane ' + lane + '!'
+            : unlock
+              ? 'Send lane ' + lane + ' to uncover ' + colorNames[unlock.color] + '!'
+              : 'On pick ' + pick + ', try the ' + instead.capacity + '-seater in lane ' + lane + '.';
+        g.text(text, 0, 127, 21, ink, '', 1, 346);
+      });
+      btn('retry', 'Try again', 0, 186, 240, true);
+      return;
+    }
     g.box(-193, -260, 386, 520, 32, '#f5fcff', white, 5);
     g.text('How to play', -28, -221, 33);
     btn('help', '×', 149, -220, 50);
     const info = [
-      ['Tap a front plane', 'It rolls to a free gate.', 'Five busy? One opens soon.'],
-      ['Match & fly', 'Pets follow their hat color.', 'Full planes fly. Send them all!'],
-      ['VIP pups', 'Sunglasses? Any color!', 'They hop aboard faster.'],
+      ['Tap a front plane', 'Wing number = seats.', 'Fill every plane to win!'],
+      ['Match hat colors', 'Lv 2+ • Only shown pets board.', 'Five stuck gates? Retry!'],
+      ['Look ahead', 'Uncover planes behind.', 'VIP pups fit any color!'],
     ];
     info.forEach(([title, line1, line2], i) => {
       const cy = -121 + i * 120;

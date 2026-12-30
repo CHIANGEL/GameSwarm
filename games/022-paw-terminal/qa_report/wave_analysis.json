@@ -1,0 +1,1361 @@
+{
+  "solverSHA256": "24d671470499ebb0c660c22423de6f35a71dfb3f427f7434605006d0b0e21495",
+  "method": "Enumerate all reachable decisions after boarding settles. Weight each available column equally for uniform, highest-priority columns equally for planner. No sampling.",
+  "columns": "zero-based like the solver. Example prefix opens the same choice between a large and a small plane of one color.",
+  "forks": 1205816,
+  "decisionStates": 2928637,
+  "edges": 10794023,
+  "sizeForks": 50478,
+  "noActionNonterminal": 0,
+  "levels": [
+    {
+      "level": 1,
+      "waveTier": "intro",
+      "uniform": 1,
+      "planner": 1,
+      "decisionStates": 4375,
+      "edges": 15889,
+      "forks": 0,
+      "sizeForks": 0
+    },
+    {
+      "level": 2,
+      "waveTier": "threshold",
+      "uniform": 0.4780097,
+      "planner": 1,
+      "decisionStates": 6042,
+      "edges": 23412,
+      "forks": 1886,
+      "sizeForks": 28,
+      "example": {
+        "prefix": [
+          1,
+          1,
+          1,
+          4
+        ],
+        "hats": "YYYYYYYYYY",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "B",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "B",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          0,
+          3,
+          3,
+          0,
+          0,
+          4,
+          4,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "level": 3,
+      "waveTier": "peaked",
+      "uniform": 0.2515519,
+      "planner": 1,
+      "decisionStates": 10353,
+      "edges": 36603,
+      "forks": 4495,
+      "sizeForks": 352,
+      "example": {
+        "prefix": [
+          0,
+          4,
+          4
+        ],
+        "hats": "YYYYYYYYYY",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "B",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "B",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          0,
+          0,
+          3,
+          2,
+          2,
+          2,
+          1,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "level": 4,
+      "waveTier": "threshold",
+      "uniform": 0.4054687,
+      "planner": 1,
+      "decisionStates": 6028,
+      "edges": 22198,
+      "forks": 2029,
+      "sizeForks": 119,
+      "example": {
+        "prefix": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3
+        ],
+        "hats": "RRRRRGGGGR",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 3,
+          "color": "B",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "B",
+          "seats": 6
+        },
+        "finishAfterSmall": [
+          0,
+          0,
+          4,
+          4,
+          3,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "level": 5,
+      "waveTier": "peaked",
+      "uniform": 0.1631179,
+      "planner": 1,
+      "decisionStates": 16192,
+      "edges": 58389,
+      "forks": 6311,
+      "sizeForks": 463,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          4,
+          4,
+          4
+        ],
+        "hats": "BBBGYBBGBB",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "Y",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "Y",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          2,
+          0,
+          2,
+          3,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "level": 6,
+      "waveTier": "breather",
+      "uniform": 0.5855751,
+      "planner": 1,
+      "decisionStates": 16906,
+      "edges": 58139,
+      "forks": 5874,
+      "sizeForks": 243,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          1
+        ],
+        "hats": "BBBBBBBBBB",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "G",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "G",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          3,
+          3,
+          2,
+          4,
+          2,
+          4,
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "level": 7,
+      "waveTier": "peaked",
+      "uniform": 0.2744864,
+      "planner": 1,
+      "decisionStates": 6988,
+      "edges": 25111,
+      "forks": 3366,
+      "sizeForks": 234,
+      "example": {
+        "prefix": [
+          2,
+          3,
+          3,
+          4
+        ],
+        "hats": "YYYYYYRRRR",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 2,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          0,
+          2,
+          4,
+          4,
+          0,
+          0,
+          3,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "level": 8,
+      "waveTier": "threshold",
+      "uniform": 0.4237908,
+      "planner": 1,
+      "decisionStates": 8453,
+      "edges": 31479,
+      "forks": 3024,
+      "sizeForks": 84,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          0,
+          2,
+          3,
+          3,
+          3
+        ],
+        "hats": "GYYYYYYGYG",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 0,
+          "color": "R",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          1,
+          1,
+          2,
+          4,
+          0,
+          2,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "level": 9,
+      "waveTier": "breather",
+      "uniform": 0.6006783,
+      "planner": 1,
+      "decisionStates": 17385,
+      "edges": 61074,
+      "forks": 7005,
+      "sizeForks": 385,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "hats": "BBBBBBBBBR",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "R",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          3,
+          3,
+          2,
+          2,
+          2,
+          4,
+          4,
+          4,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "level": 10,
+      "waveTier": "peaked",
+      "uniform": 0.1380985,
+      "planner": 1,
+      "decisionStates": 10245,
+      "edges": 39132,
+      "forks": 5703,
+      "sizeForks": 334,
+      "example": {
+        "prefix": [
+          2,
+          2,
+          4,
+          4
+        ],
+        "hats": "BBBYYBYYBR",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          0,
+          1,
+          4,
+          3,
+          3,
+          0,
+          0,
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "level": 11,
+      "waveTier": "threshold",
+      "uniform": 0.5082262,
+      "planner": 1,
+      "decisionStates": 18243,
+      "edges": 64499,
+      "forks": 6201,
+      "sizeForks": 54,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          4
+        ],
+        "hats": "YYYYYYPPPB",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "B",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 4,
+          "color": "B",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "level": 12,
+      "waveTier": "peaked",
+      "uniform": 0.193863,
+      "planner": 1,
+      "decisionStates": 33378,
+      "edges": 116960,
+      "forks": 13871,
+      "sizeForks": 276,
+      "example": {
+        "prefix": [
+          4,
+          4,
+          1,
+          1
+        ],
+        "hats": "PPPPYYYYYG",
+        "free": 3,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "G",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 2,
+          "color": "G",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          2,
+          2,
+          2,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          3,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "level": 13,
+      "waveTier": "breather",
+      "uniform": 0.5502639,
+      "planner": 1,
+      "decisionStates": 31432,
+      "edges": 110986,
+      "forks": 9658,
+      "sizeForks": 32,
+      "example": {
+        "prefix": [
+          1,
+          2,
+          2,
+          2,
+          4,
+          4
+        ],
+        "hats": "BBBBBBBGGB",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 0,
+          "color": "G",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "G",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          3,
+          3,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "level": 14,
+      "waveTier": "peaked",
+      "uniform": 0.3002812,
+      "planner": 1,
+      "decisionStates": 44186,
+      "edges": 163366,
+      "forks": 20104,
+      "sizeForks": 861,
+      "example": {
+        "prefix": [
+          1,
+          1,
+          1,
+          3,
+          4
+        ],
+        "hats": "PPPPRRRPPP",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 3,
+          "color": "Y",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 4,
+          "color": "Y",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          4,
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2,
+          2,
+          0,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "level": 15,
+      "waveTier": "threshold",
+      "uniform": 0.425783,
+      "planner": 1,
+      "decisionStates": 34825,
+      "edges": 123550,
+      "forks": 11745,
+      "sizeForks": 202,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          3,
+          3,
+          3
+        ],
+        "hats": "GBBBBBPPPB",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 0,
+          "color": "P",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "P",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          2,
+          1,
+          1,
+          4,
+          0,
+          0,
+          4,
+          4,
+          1,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "level": 16,
+      "waveTier": "breather",
+      "uniform": 0.5705158,
+      "planner": 1,
+      "decisionStates": 40506,
+      "edges": 153480,
+      "forks": 16388,
+      "sizeForks": 561,
+      "example": {
+        "prefix": [
+          1,
+          1,
+          1,
+          1,
+          4
+        ],
+        "hats": "BGGGGGGYYB",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "P",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "P",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          3,
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          4,
+          4,
+          2
+        ]
+      }
+    },
+    {
+      "level": 17,
+      "waveTier": "peaked",
+      "uniform": 0.1513486,
+      "planner": 1,
+      "decisionStates": 40323,
+      "edges": 143294,
+      "forks": 16993,
+      "sizeForks": 495,
+      "example": {
+        "prefix": [
+          1,
+          3,
+          4,
+          4
+        ],
+        "hats": "PPPPYPPPPY",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "R",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          3,
+          0,
+          1,
+          0,
+          3,
+          1,
+          4,
+          0,
+          0,
+          3,
+          2,
+          2,
+          2,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "level": 18,
+      "waveTier": "threshold",
+      "uniform": 0.3709741,
+      "planner": 1,
+      "decisionStates": 36750,
+      "edges": 127189,
+      "forks": 12623,
+      "sizeForks": 1344,
+      "example": {
+        "prefix": [
+          0,
+          2,
+          2,
+          0,
+          2
+        ],
+        "hats": "BBGGBBBGRG",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 4,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          0,
+          1,
+          4,
+          4,
+          2,
+          3,
+          3,
+          3,
+          3,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "level": 19,
+      "waveTier": "peaked",
+      "uniform": 0.2653131,
+      "planner": 1,
+      "decisionStates": 117779,
+      "edges": 439152,
+      "forks": 54391,
+      "sizeForks": 1604,
+      "example": {
+        "prefix": [
+          0,
+          1,
+          2,
+          2
+        ],
+        "hats": "GGGGYYYYPY",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "G",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "G",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          3,
+          1,
+          0,
+          2,
+          0,
+          1,
+          1,
+          3,
+          3,
+          2,
+          4,
+          3,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "level": 20,
+      "waveTier": "threshold",
+      "uniform": 0.4313262,
+      "planner": 1,
+      "decisionStates": 96723,
+      "edges": 334492,
+      "forks": 35188,
+      "sizeForks": 492,
+      "example": {
+        "prefix": [
+          2,
+          0,
+          3,
+          3,
+          4,
+          4
+        ],
+        "hats": "RRYYRYYYRB",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "R",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          2,
+          1,
+          1,
+          1,
+          3,
+          2,
+          0,
+          0,
+          2,
+          4,
+          1,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "level": 21,
+      "waveTier": "breather",
+      "uniform": 0.5882735,
+      "planner": 1,
+      "decisionStates": 47649,
+      "edges": 181748,
+      "forks": 14574,
+      "sizeForks": 207,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "hats": "PPPPPPGGGG",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "G",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "G",
+          "seats": 6
+        },
+        "finishAfterSmall": [
+          1,
+          4,
+          2,
+          2,
+          1,
+          2,
+          2,
+          4,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "level": 22,
+      "waveTier": "peaked",
+      "uniform": 0.1444603,
+      "planner": 1,
+      "decisionStates": 86257,
+      "edges": 305412,
+      "forks": 36830,
+      "sizeForks": 781,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          0,
+          2
+        ],
+        "hats": "BBBRRBRBBP",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "Y",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 2,
+          "color": "Y",
+          "seats": 6
+        },
+        "finishAfterSmall": [
+          2,
+          1,
+          0,
+          4,
+          4,
+          1,
+          3,
+          2,
+          3,
+          4,
+          3,
+          3,
+          1,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "level": 23,
+      "waveTier": "threshold",
+      "uniform": 0.4788864,
+      "planner": 1,
+      "decisionStates": 204591,
+      "edges": 742651,
+      "forks": 72930,
+      "sizeForks": 2310,
+      "example": {
+        "prefix": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          2,
+          3
+        ],
+        "hats": "RRRPPPPPPP",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 0,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "R",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          1,
+          4,
+          3,
+          4,
+          0,
+          2,
+          2,
+          3,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "level": 24,
+      "waveTier": "peaked",
+      "uniform": 0.2187395,
+      "planner": 1,
+      "decisionStates": 185605,
+      "edges": 670837,
+      "forks": 78882,
+      "sizeForks": 1761,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          1,
+          1,
+          3
+        ],
+        "hats": "RRRRRRRBBB",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "R",
+          "seats": 6
+        },
+        "finishAfterSmall": [
+          4,
+          2,
+          2,
+          3,
+          3,
+          4,
+          0,
+          1,
+          1,
+          1,
+          0,
+          2,
+          2,
+          4,
+          4,
+          3
+        ]
+      }
+    },
+    {
+      "level": 25,
+      "waveTier": "breather",
+      "uniform": 0.5771547,
+      "planner": 0.9992284,
+      "decisionStates": 119661,
+      "edges": 429796,
+      "forks": 36492,
+      "sizeForks": 249,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          1,
+          1,
+          3,
+          4,
+          4,
+          4,
+          4
+        ],
+        "hats": "BGBBBBBGGG",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 3,
+          "color": "G",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 1,
+          "color": "G",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          2,
+          0,
+          2,
+          0,
+          2,
+          0,
+          1,
+          2,
+          2,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "level": 26,
+      "waveTier": "peaked",
+      "uniform": 0.1656707,
+      "planner": 1,
+      "decisionStates": 413296,
+      "edges": 1516035,
+      "forks": 204761,
+      "sizeForks": 17102,
+      "example": {
+        "prefix": [
+          2,
+          2,
+          2,
+          4
+        ],
+        "hats": "BRRRBRBBBR",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 4,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "R",
+          "seats": 6
+        },
+        "finishAfterSmall": [
+          0,
+          1,
+          0,
+          3,
+          4,
+          3,
+          2,
+          0,
+          0,
+          3,
+          3,
+          1,
+          1,
+          4,
+          4,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "level": 27,
+      "waveTier": "threshold",
+      "uniform": 0.3849924,
+      "planner": 1,
+      "decisionStates": 369747,
+      "edges": 1385628,
+      "forks": 161814,
+      "sizeForks": 6286,
+      "example": {
+        "prefix": [
+          0,
+          4,
+          4,
+          4,
+          4
+        ],
+        "hats": "PPPPYYPYPP",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "Y",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "Y",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          0,
+          1,
+          1,
+          2,
+          0,
+          3,
+          2,
+          1,
+          3,
+          2,
+          2,
+          0,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "level": 28,
+      "waveTier": "peaked",
+      "uniform": 0.2355203,
+      "planner": 1,
+      "decisionStates": 145298,
+      "edges": 533454,
+      "forks": 64893,
+      "sizeForks": 2354,
+      "example": {
+        "prefix": [
+          1,
+          1,
+          1,
+          1,
+          3,
+          3
+        ],
+        "hats": "GGGPPGPPPP",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "R",
+          "seats": 8
+        },
+        "canStillWin": {
+          "lane": 0,
+          "color": "R",
+          "seats": 6
+        },
+        "finishAfterSmall": [
+          2,
+          2,
+          0,
+          4,
+          3,
+          3,
+          0,
+          0,
+          4,
+          4,
+          4,
+          2,
+          1,
+          0,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "level": 29,
+      "waveTier": "threshold",
+      "uniform": 0.4667891,
+      "planner": 1,
+      "decisionStates": 511607,
+      "edges": 1939897,
+      "forks": 196113,
+      "sizeForks": 6242,
+      "example": {
+        "prefix": [
+          1,
+          1,
+          3,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "hats": "PPPPPPPPPP",
+        "free": 2,
+        "blocksEveryContinuation": {
+          "lane": 2,
+          "color": "Y",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "Y",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          0,
+          3,
+          0,
+          0,
+          4,
+          4,
+          3,
+          2,
+          3,
+          4,
+          4,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "level": 30,
+      "waveTier": "peaked",
+      "uniform": 0.1374807,
+      "planner": 0.9984568,
+      "decisionStates": 247814,
+      "edges": 940171,
+      "forks": 101672,
+      "sizeForks": 5023,
+      "example": {
+        "prefix": [
+          0,
+          0,
+          2,
+          2,
+          2,
+          3,
+          3
+        ],
+        "hats": "BBBBBBBGGG",
+        "free": 1,
+        "blocksEveryContinuation": {
+          "lane": 1,
+          "color": "G",
+          "seats": 6
+        },
+        "canStillWin": {
+          "lane": 3,
+          "color": "G",
+          "seats": 4
+        },
+        "finishAfterSmall": [
+          3,
+          3,
+          0,
+          0,
+          4,
+          1,
+          0,
+          4,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          4,
+          4,
+          4
+        ]
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { hash } from './browser.mjs';
-const dir = '/tmp/open_beta_022-paw-terminal' + (process.env.PAW_TAKE === '2' ? '/round2' : '');
+const dir = '/tmp/open_beta_022-paw-terminal';
 const ff = process.env.PLAYWRIGHT_BROWSERS_PATH + '/ffmpeg-1010/ffmpeg-linux';
 const report = 'qa_report/open_beta_audit.json';
 const audit = JSON.parse(fs.readFileSync(report, 'utf8'));

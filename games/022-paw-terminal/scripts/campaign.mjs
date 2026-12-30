@@ -1,5 +1,5 @@
 // Extra end-to-end coverage. Play each chapter via real pointer input at the game's 2× setting.
-import { test, hash, js, press, mobile, desktop } from './browser.mjs';
+import { test, routeFor, hash, js, press, mobile, desktop } from './browser.mjs';
 import { writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const result = { jsSHA256: hash(js), speed: 2, chapters: [] };
@@ -32,9 +32,11 @@ await test(async (browser, url) => {
         const initial = await state();
         assert(initial.level === level && initial.fast && initial.status === 'playing');
         let taps = 0;
+        const path = routeFor(level);
         const deadline = Date.now() + 60000;
         while (Date.now() < deadline) {
-          const sent = await press(p, undefined, touch);
+          const sent = await press(p, undefined, touch, path[taps]);
+          if (!sent) assert.notEqual((await state()).status, 'lost');
           if (sent && ++taps === initial.fleet) break;
           await p.waitForTimeout(sent ? 296 : 125);
         }

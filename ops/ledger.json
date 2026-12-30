@@ -1450,20 +1450,23 @@
       "lead_session_id": "orca_session_id:14ef0fd8-c983-4eb2-9f10-ac481c692895",
       "levels_target": 30,
       "dual_cert_required": true,
-      "version": "v1.0",
+      "version": "v1.1-threshold-wave",
       "levels": 30,
-      "playtest_score": 8.89,
-      "internal_playtest_score": 8.89,
-      "open_beta_score": 9.0,
+      "playtest_score": 8.84,
+      "internal_playtest_score": 8.84,
+      "open_beta_score": 8.9,
       "open_beta_status": "OPEN_BETA_CERTIFIED",
       "time_to_first_dopamine_ms": {
-        "desktop": 2618,
-        "mobile": 2714
+        "desktop": 2717,
+        "mobile": 2798
       },
-      "bundle_bytes": 63517,
-      "bundle_kb": 62.03,
+      "bundle_bytes": 74461,
+      "bundle_kb": 72.72,
       "live_url": "https://linjianghao.com/games/022-paw-terminal/",
-      "certified_at": "2026-12-30T16:56:00Z"
+      "certified_at": "2026-12-30T18:01:00Z",
+      "threshold_wave_verified": true,
+      "wave_reversals": 24,
+      "lv2_10_weak_avg": 0.3684
     },
     {
       "slug": "023-pixel-car-peel",

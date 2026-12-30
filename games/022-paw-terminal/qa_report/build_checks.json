@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-30T16:35:52.440Z",
-  "jsSHA256": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a",
+  "date": "2026-12-30T17:42:05.648Z",
+  "jsSHA256": "38f908a5c9b13c2e0ae0a039a8d2f6dfffc4ad061416c4534963815c34344a89",
   "targets": [
     {
       "dir": "dist",
-      "size": 63517,
+      "size": 74461,
       "files": [
         {
           "name": "Fredoka-LICENSE.txt",
@@ -17,9 +17,9 @@
           "sha256": "e449a8d6ae39f437b22d77a59823beb46ea6b83b10fa51bac58d036eb86dbcce"
         },
         {
-          "name": "assets/index-2HfMDvdg.js",
-          "bytes": 42348,
-          "sha256": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a"
+          "name": "assets/index-Bij1AbJD.js",
+          "bytes": 52758,
+          "sha256": "38f908a5c9b13c2e0ae0a039a8d2f6dfffc4ad061416c4534963815c34344a89"
         },
         {
           "name": "assets/index-Gtha7AL2.css",
@@ -28,8 +28,13 @@
         },
         {
           "name": "index.html",
-          "bytes": 1004,
-          "sha256": "d0fde0d427d2f4b484509cfbfc3d79a9dbb912139bed82931a33a58dc986e525"
+          "bytes": 1045,
+          "sha256": "b989ecdbab604e8250743e93675ff55b5d9ce9e51efbb48bdec0909eaf4f9aa7"
+        },
+        {
+          "name": "paw.svg",
+          "bytes": 493,
+          "sha256": "c4ed0113630dbdf7ec76ffd0d32c34b1080738f7b676e91db7dfc2a3005e0e72"
         }
       ],
       "preflight": "RESULT: PASSED (0 errors, 0 warning(s))",
@@ -44,7 +49,7 @@
     },
     {
       "dir": "dist-crazygames",
-      "size": 63594,
+      "size": 74538,
       "files": [
         {
           "name": "Fredoka-LICENSE.txt",
@@ -57,9 +62,9 @@
           "sha256": "e449a8d6ae39f437b22d77a59823beb46ea6b83b10fa51bac58d036eb86dbcce"
         },
         {
-          "name": "assets/index-2HfMDvdg.js",
-          "bytes": 42348,
-          "sha256": "1d450fafecacf1469c5ad8ea96fd7bf872308d1cd9a38ff1fc214e9f96778a6a"
+          "name": "assets/index-Bij1AbJD.js",
+          "bytes": 52758,
+          "sha256": "38f908a5c9b13c2e0ae0a039a8d2f6dfffc4ad061416c4534963815c34344a89"
         },
         {
           "name": "assets/index-Gtha7AL2.css",
@@ -68,8 +73,13 @@
         },
         {
           "name": "index.html",
-          "bytes": 1081,
-          "sha256": "97562d5600ce7780c6f8c4bb559b6ae0158ab6444937355d61830cddfb28bf7e"
+          "bytes": 1122,
+          "sha256": "0b41c52fe8ae26e671f6d449b3a8f50f3a4e75b9c0a4facdc0d11920102a2a56"
+        },
+        {
+          "name": "paw.svg",
+          "bytes": 493,
+          "sha256": "c4ed0113630dbdf7ec76ffd0d32c34b1080738f7b676e91db7dfc2a3005e0e72"
         }
       ],
       "preflight": "RESULT: PASSED (0 errors, 0 warning(s))",
@@ -83,7 +93,7 @@
       ]
     }
   ],
-  "solverSHA256": "2db732f2f93ba7427c78ad5d0b0279f90477b53f9c0abc5baf194ed70aa2578c",
+  "solverSHA256": "24d671470499ebb0c660c22423de6f35a71dfb3f427f7434605006d0b0e21495",
   "playtest": [
     {
       "viewport": "desktop",
@@ -92,7 +102,7 @@
         "height": 720
       },
       "actionsTakenCount": 5,
-      "boarded": 3,
+      "boarded": 2,
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": []
@@ -103,8 +113,8 @@
         "width": 390,
         "height": 844
       },
-      "actionsTakenCount": 6,
-      "boarded": 5,
+      "actionsTakenCount": 5,
+      "boarded": 3,
       "consoleErrors": [],
       "pageErrors": [],
       "failedRequests": []

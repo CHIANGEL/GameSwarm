@@ -1,0 +1,678 @@
+{
+  "jsSHA256": "38f908a5c9b13c2e0ae0a039a8d2f6dfffc4ad061416c4534963815c34344a89",
+  "sdk": "local script stub",
+  "results": [
+    {
+      "dir": "dist",
+      "kind": "same-origin",
+      "touch": false,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 22,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 24,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 24,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 72,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist",
+      "kind": "same-origin",
+      "touch": true,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 29,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 29,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 80,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist",
+      "kind": "cross-origin",
+      "touch": false,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 20,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 20,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 20,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 64,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 3,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist",
+      "kind": "cross-origin",
+      "touch": true,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 29,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 29,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 83,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist",
+      "kind": "opaque",
+      "touch": false,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 21,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 23,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 67,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 3,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist",
+      "kind": "opaque",
+      "touch": true,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 29,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 29,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 80,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist-crazygames",
+      "kind": "same-origin",
+      "touch": false,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 21,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 24,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 24,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 68,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 3,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist-crazygames",
+      "kind": "same-origin",
+      "touch": true,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 29,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 29,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 80,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist-crazygames",
+      "kind": "cross-origin",
+      "touch": false,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 21,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 23,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 66,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 3,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist-crazygames",
+      "kind": "cross-origin",
+      "touch": true,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 21,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 29,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 29,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 81,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist-crazygames",
+      "kind": "opaque",
+      "touch": false,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 22,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 24,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 24,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 70,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    },
+    {
+      "dir": "dist-crazygames",
+      "kind": "opaque",
+      "touch": true,
+      "first": {
+        "focus": false,
+        "time": 0,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 0,
+        "haptics": 0,
+        "boarded": 0
+      },
+      "opened": {
+        "focus": true,
+        "time": 23,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "paused": {
+        "focus": false,
+        "time": 31,
+        "muted": true,
+        "paused": true,
+        "help": false,
+        "sent": 1,
+        "haptics": 1,
+        "boarded": 0
+      },
+      "rules": {
+        "focus": true,
+        "time": 31,
+        "muted": false,
+        "paused": true,
+        "help": true,
+        "sent": 1,
+        "haptics": 2,
+        "boarded": 0
+      },
+      "back": {
+        "focus": true,
+        "time": 81,
+        "muted": false,
+        "paused": false,
+        "help": false,
+        "sent": 2,
+        "haptics": 4,
+        "boarded": 0
+      },
+      "errors": []
+    }
+  ]
+}

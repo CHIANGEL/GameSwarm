@@ -1,7 +1,7 @@
-import { test, desktop, mobile, press, js, hash } from './browser.mjs';
+import { test, routeFor, desktop, mobile, press, js, hash } from './browser.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const dir = '/tmp/open_beta_022-paw-terminal' + (process.env.PAW_TAKE === '2' ? '/round2' : '');
+const dir = '/tmp/open_beta_022-paw-terminal';
 fs.mkdirSync(dir, { recursive: true });
 const audit = {
   jsSHA256: hash(js),
@@ -59,6 +59,7 @@ await test(async (browser, url) => {
     if (full) await p.evaluate(() => window.__GAME_DEBUG__.loadLevel(30));
     await p.waitForTimeout(touch ? 1130 : 965);
     let steps = 0;
+    const path = routeFor(full ? 30 : 1);
     const cadence = [990, 780, 830, 620, 1030, 730, 920];
     while (true) {
       const { won, ms } = await p.evaluate(() => ({
@@ -68,7 +69,7 @@ await test(async (browser, url) => {
       assert(ms < 70000);
       if (!full && ms >= 19000) break;
       if (won) break;
-      const ok = await press(p, undefined, touch);
+      const ok = await press(p, undefined, touch, path[steps]);
       await p.waitForTimeout(ok ? cadence[steps++ % cadence.length] : 150);
     }
     const data = await p.evaluate(() => {
@@ -98,6 +99,7 @@ await test(async (browser, url) => {
     });
     assert(data.timeToFirstDopamineHitMs > 0 && data.timeToFirstDopamineHitMs <= 10000);
     assert(Math.max(...data.audioPeakPerSecond) > 0);
+    if (!full) assert(data.timeToFirstDopamineHitMs < 4000);
     if (full) {
       assert(data.won);
       await p.waitForTimeout(2700);

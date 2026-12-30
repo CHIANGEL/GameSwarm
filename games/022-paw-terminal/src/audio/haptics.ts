@@ -37,10 +37,16 @@ export class HapticsController {
     this.log = [];
   }
 
-  trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
+  trigger(kind: HapticEvent['kind'], pattern?: number[], terminal = false): void {
     if (!this.enabled) return;
     const last = this.log.at(-1);
-    if (last && kind !== 'win' && performance.now() - last.timeMs < (kind === 'fail' ? 400 : 90)) return;
+    if (
+      !terminal &&
+      last &&
+      kind !== 'win' &&
+      performance.now() - last.timeMs < (kind === 'fail' ? 400 : 90)
+    )
+      return;
     const defaultPatterns: Record<HapticEvent['kind'], number[]> = {
       tap: [10],
       charge: [12, 24, 14],

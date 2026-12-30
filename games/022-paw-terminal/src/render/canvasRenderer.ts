@@ -1,3 +1,4 @@
+import { priorities } from '../core/boarding';
 import { HZ, TAXI, RUN, ROLL, FLY } from '../core/simulation';
 import type { GameSimulation } from '../core/simulation';
 import type { CoreState, GameEvent, Plane, InteractiveTarget } from '../core/types';
@@ -93,16 +94,15 @@ export class CanvasRenderer {
     const l = this.l;
     return u.help
       ? []
-      : sim
-          .ready()
-          .map((p) => ({
-            id: p.id,
-            x: l.lane(p.lane) * l.scale,
-            y: l.y(0) * l.scale,
-            radius: Math.min(l.step, l.row) * l.scale * 0.49,
-            color: p.color,
-            lane: p.lane,
-          }));
+      : sim.ready().map((p) => ({
+          id: p.id,
+          x: l.lane(p.lane) * l.scale,
+          y: l.y(0) * l.scale,
+          radius: Math.min(l.step, l.row) * l.scale * 0.49,
+          color: p.color,
+          lane: p.lane,
+          capacity: p.capacity,
+        }));
   }
   hit(x: number, y: number, s: CoreState) {
     const l = this.l;
@@ -233,7 +233,15 @@ export class CanvasRenderer {
         g.box(x - w / 2, dy - r - 4, w, 2 * r + 8, r + 4, ink);
         for (let i = 0; i < p.capacity; i++) {
           const cx = x + (i - (p.capacity - 1) / 2) * 2.35 * r;
-          g.dot(cx, dy, r, i < p.seats ? '#ffff63' : '#739ab4', r, i < p.seats ? white : '#24567f', 1.3);
+          g.dot(
+            cx,
+            dy,
+            r,
+            i < p.seats ? '#ffff63' : '#739ab4',
+            r,
+            i < p.seats ? white : '#24567f',
+            1.3,
+          );
           if (i === p.seats - 1) g.star(cx, dy, pop * 16, white);
         }
       }
@@ -345,10 +353,14 @@ export class CanvasRenderer {
       }
     });
   }
-  private teach(s: CoreState, id: number) {
+  private teach(s: CoreState, id: number, firstFlight: number) {
     const { g, l } = this;
-    const start = s.start < 0,
-      flying = s.flights > 0;
+    const start =
+        s.start < 0 ||
+        (s.flights === firstFlight &&
+          !s.running.length &&
+          s.apron.every((p) => s.time - p.sent >= TAXI)),
+      flying = s.flights > firstFlight;
     const p = start ? s.lanes.flat().find((a) => a.id === id) : s.apron[0];
     if (flying) {
       if (id !== undefined) {
@@ -383,12 +395,19 @@ export class CanvasRenderer {
     g.fade(1 - t, () => g.dot(x, y, rx + t * 18, '', ry + t * 18, white, 5));
     if (start) {
       const a = Math.sin(t * pi) * 18;
-      g.at(x, y, 1, () => {
-        c.setLineDash([4, 8]);
-        c.lineDashOffset = -t * 90;
-        g.path('M15 16 Q46 69 87 70', '', white, 5);
-        c.setLineDash([]);
-      });
+      g.at(
+        x,
+        y,
+        p.lane === 4 ? -1 : 1,
+        () => {
+          c.setLineDash([4, 8]);
+          c.lineDashOffset = -t * 90;
+          g.path('M15 16 Q46 69 87 70', '', white, 5);
+          c.setLineDash([]);
+        },
+        0,
+        1,
+      );
       hand(g, x + (p.lane === 4 ? -32 : 6) + a, y + 10 + a, l.portrait ? 0.57 : 0.73);
     }
   }
@@ -404,15 +423,32 @@ export class CanvasRenderer {
     }
     const shake = clamp(1 - (s.time - s.lastFlight) / 29);
     g.c.drawImage(this.bg, 0, 0, l.w, l.h);
-    const first = sim.ready()[0];
-    const guide = u.guide;
+    const guide = u.guide && s.status === 'playing';
+    const choices = sim.ready();
+    const scores = guide && s.level > 1 ? priorities(s) : undefined;
+    if (scores) choices.sort((a, b) => scores[b.lane] - scores[a.lane]);
+    const first = choices[0];
+    const tip = u.retryTip;
+    const retry =
+      tip &&
+      s.history.length === tip.prefix.length &&
+      tip.prefix.every((lane, i) => s.history[i] === lane) &&
+      choices.find((p) => p.id === tip.instead.id);
+    const focus = retry || (guide && (s.start < 0 || s.level > 1) && first);
     this.effects = this.effects.filter((e) => s.time - e.born < FLY);
     g.at(shake * Math.sin(s.time * 2) * 2, shake * Math.cos(s.time) * 2, 1, () => {
-      this.parking(s, guide && s.start < 0 ? first?.id : -1);
+      this.parking(s, focus ? focus.id : -1);
       this.bridge(s);
       this.boarding(s);
       for (const e of this.effects) this.fireworks(s, e);
-      if (guide) this.teach(s, first?.id);
+      if (guide) this.teach(s, first?.id, u.guideStart);
+      if (retry) {
+        const x = l.lane(retry.lane),
+          y = l.y(0),
+          pulse = Math.sin(s.time * 0.1);
+        g.dot(x, y, l.size * 0.48, '', l.size * (l.tall ? 0.5 : 0.35), '#ffe646', 4 + pulse);
+        g.star(x + l.size * 0.32, y - l.size * 0.22, 14 + pulse * 3, '#ffe646');
+      }
     });
     const finale = s.flights + s.apron.length === s.fleet;
     if (finale && s.status !== 'won') {
@@ -443,21 +479,42 @@ export class CanvasRenderer {
       });
     }
     const waiting = s.apron.length === 5;
-    const hint = guide
-      ? s.start < 0
-        ? 'Tap a front plane!'
-        : s.flights > 0
-          ? 'Send them all!'
-          : 'Matching hats hop in!'
-      : finale
-        ? 'Last call!'
-        : waiting
-          ? 'All gates busy • Boarding!'
-          : s.combo >= 2 && s.time - s.lastFlight < 225
-            ? '×' + s.combo + '   Flight streak!'
-            : '';
+    const hint = retry
+      ? 'Try lane ' + (retry.lane + 1) + ' first!'
+      : guide && s.level > 1
+        ? s.flights > u.guideStart
+          ? 'Keep a gate free!'
+          : s.apron.length
+            ? 'Only visible hats board!'
+            : 'Match these hats!'
+        : guide
+          ? s.start < 0
+            ? 'Tap a front plane!'
+            : s.flights > 0
+              ? 'Send them all!'
+              : 'Matching hats hop in!'
+          : finale
+            ? 'Last call!'
+            : waiting
+              ? 'All gates busy • Boarding!'
+              : s.level > 1 && s.apron.length === 4
+                ? 'Last gate • Match hats!'
+                : s.level > 1 &&
+                    !s.running.length &&
+                    s.apron.every((p) => s.time - p.sent >= TAXI) &&
+                    !s.lanes.some(
+                      (row) =>
+                        row.length &&
+                        s.queue.slice(0, 10).some((t) => t.color < 0 || t.color === row[0].color),
+                    )
+                  ? 'Uncover a match!'
+                  : s.level > 1 && s.apron.length === 3 && !s.running.length
+                    ? '2 gates • Look ahead!'
+                    : s.combo >= 2 && s.time - s.lastFlight < 225
+                      ? '×' + s.combo + '   Flight streak!'
+                      : '';
     this.buttons = [];
     hud(g, l, s, u, this.buttons, hint);
-    if (u.help || s.status === 'won') overlay(g, l, s, u, this.buttons);
+    if (u.help || s.status !== 'playing') overlay(g, l, s, u, this.buttons);
   }
 }

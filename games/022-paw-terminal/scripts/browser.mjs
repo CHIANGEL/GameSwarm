@@ -22,6 +22,7 @@ export async function test(task) {
       '.html': 'text/html',
       '.js': 'text/javascript',
       '.woff2': 'font/woff2',
+      '.svg': 'image/svg+xml',
       '.css': 'text/css',
     };
     res.setHeader('Content-Type', mime[path.extname(f)]);
@@ -38,11 +39,20 @@ export async function test(task) {
 }
 export const desktop = { width: 1280, height: 720 },
   mobile = { width: 390, height: 844 };
-export async function press(page, id, touch = false) {
-  const a = await page.evaluate((id) => {
-    const d = window.__GAME_DEBUG__;
-    return id ? d.getState().buttons.find((b) => b.id === id) : d.getInteractiveTargets()[0];
-  }, id);
+export function routeFor(level) {
+  const row = JSON.parse(fs.readFileSync('qa_report/solver_report.json')).levels[level - 1];
+  return row.solution;
+}
+export async function press(page, id, touch = false, lane) {
+  const a = await page.evaluate(
+    ({ id, lane }) => {
+      const d = window.__GAME_DEBUG__;
+      if (id) return d.getState().buttons.find((b) => b.id === id);
+      const opts = d.getInteractiveTargets();
+      return lane === undefined ? opts[0] : opts.find((p) => p.lane === lane);
+    },
+    { id, lane },
+  );
   if (!a) return false;
   if (touch) await page.touchscreen.tap(a.x, a.y);
   else await page.mouse.click(a.x, a.y);

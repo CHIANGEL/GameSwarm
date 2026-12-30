@@ -1,3 +1,5 @@
+import type { Review } from './boarding.ts';
+import type { WaveTier } from './levels.ts';
 export interface Pet {
   id: number;
   color: number; // -1 is a VIP
@@ -24,7 +26,11 @@ export interface Runner {
 export interface CoreState {
   level: number;
   maxLevels: number;
-  status: 'playing' | 'won';
+  status: 'playing' | 'won' | 'lost';
+  waveTier: WaveTier;
+  history: number[];
+  spare: number[];
+  review?: Review;
   time: number;
   start: number;
   lanes: Plane[][];
@@ -42,6 +48,7 @@ export interface CoreState {
   vip: number;
 }
 export interface InteractiveTarget {
+  capacity: number;
   id: number;
   x: number;
   y: number;
@@ -55,4 +62,4 @@ export type GameEvent =
       plane: Plane;
       pet?: Pet;
     }
-  | { kind: 'win' };
+  | { kind: 'win' | 'lose' };
