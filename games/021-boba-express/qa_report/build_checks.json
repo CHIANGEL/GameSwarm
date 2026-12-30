@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-30T17:10:31.584Z",
+  "builds": [
+    {
+      "dir": "dist",
+      "bytes": 263389,
+      "manifest": [
+        {
+          "file": "dist/assets/index-8igjGB1N.js",
+          "bytes": 45051,
+          "sha256": "98fa26964bf1b9184c5469b04730ccf679d81bb002008a317fc86b2c977cdc36"
+        },
+        {
+          "file": "dist/assets/index-tCV0lZ57.css",
+          "bytes": 6208,
+          "sha256": "99309d4b4eb861893f0cb35a3dd07024a8008d43af53f94a82472552b55c27b0"
+        },
+        {
+          "file": "dist/assets/lilita-one-latin-400-normal-DJTEF1DC.woff2",
+          "bytes": 10388,
+          "sha256": "250ffbe676bc8cf5aa75f77f7fd28854fd58c4959a1be6f06502b64e8aacc020"
+        },
+        {
+          "file": "dist/assets/nunito-latin-900-normal-CPRuuAr-.woff2",
+          "bytes": 17636,
+          "sha256": "6ffe79f74681a2fb2eea201e3fbebfac701c3e0f6293a67a1cfcd971711543b8"
+        },
+        {
+          "file": "dist/assets/stand-CHK9_EqQ.webp",
+          "bytes": 171932,
+          "sha256": "a070caec5ec86cae899a941163dfa1d47aa417e551c504d27df306c9cab181cd"
+        },
+        {
+          "file": "dist/index.html",
+          "bytes": 3400,
+          "sha256": "59de38cddba66d8efd500d0404414c88f864a5f8eb0a4872687a53e4d5175ab5"
+        },
+        {
+          "file": "dist/lilita-OFL.txt",
+          "bytes": 4390,
+          "sha256": "9c14147639ea90cfa41b0645c77b4fa642494d11696e2a9f5cd2d9b5843c1a6e"
+        },
+        {
+          "file": "dist/nunito-OFL.txt",
+          "bytes": 4384,
+          "sha256": "ee9491ad3ea5d390878695bd6cce49beb3cacd5c4312f8ab574b541e9f7afa21"
+        }
+      ],
+      "preflight": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "saveSDK": "6/6"
+    },
+    {
+      "dir": "dist-crazygames",
+      "bytes": 263466,
+      "manifest": [
+        {
+          "file": "dist-crazygames/assets/index-8igjGB1N.js",
+          "bytes": 45051,
+          "sha256": "98fa26964bf1b9184c5469b04730ccf679d81bb002008a317fc86b2c977cdc36"
+        },
+        {
+          "file": "dist-crazygames/assets/index-tCV0lZ57.css",
+          "bytes": 6208,
+          "sha256": "99309d4b4eb861893f0cb35a3dd07024a8008d43af53f94a82472552b55c27b0"
+        },
+        {
+          "file": "dist-crazygames/assets/lilita-one-latin-400-normal-DJTEF1DC.woff2",
+          "bytes": 10388,
+          "sha256": "250ffbe676bc8cf5aa75f77f7fd28854fd58c4959a1be6f06502b64e8aacc020"
+        },
+        {
+          "file": "dist-crazygames/assets/nunito-latin-900-normal-CPRuuAr-.woff2",
+          "bytes": 17636,
+          "sha256": "6ffe79f74681a2fb2eea201e3fbebfac701c3e0f6293a67a1cfcd971711543b8"
+        },
+        {
+          "file": "dist-crazygames/assets/stand-CHK9_EqQ.webp",
+          "bytes": 171932,
+          "sha256": "a070caec5ec86cae899a941163dfa1d47aa417e551c504d27df306c9cab181cd"
+        },
+        {
+          "file": "dist-crazygames/index.html",
+          "bytes": 3477,
+          "sha256": "38f2b30130a046a278cb22004d03e0fc1b35e5da1e3ca6e554b0c7b75e8e147f"
+        },
+        {
+          "file": "dist-crazygames/lilita-OFL.txt",
+          "bytes": 4390,
+          "sha256": "9c14147639ea90cfa41b0645c77b4fa642494d11696e2a9f5cd2d9b5843c1a6e"
+        },
+        {
+          "file": "dist-crazygames/nunito-OFL.txt",
+          "bytes": 4384,
+          "sha256": "ee9491ad3ea5d390878695bd6cce49beb3cacd5c4312f8ab574b541e9f7afa21"
+        }
+      ],
+      "preflight": {
+        "errors": 0,
+        "warnings": 0
+      },
+      "saveSDK": "6/6"
+    }
+  ],
+  "smoke": [
+    {
+      "viewport": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "actionsTakenCount": 5,
+      "passed": true
+    },
+    {
+      "viewport": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "actionsTakenCount": 5,
+      "passed": true
+    }
+  ],
+  "chapterTransitions": [
+    {
+      "level": 10,
+      "served": 22,
+      "pearls": 96,
+      "afterReload": 11,
+      "unlocked": 11
+    },
+    {
+      "level": 20,
+      "served": 28,
+      "pearls": 188,
+      "afterReload": 21,
+      "unlocked": 21
+    },
+    {
+      "level": 30,
+      "served": 36,
+      "pearls": 240,
+      "afterReload": 1,
+      "unlocked": 30
+    }
+  ]
+}

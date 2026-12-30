@@ -1,0 +1,176 @@
+{
+  "js": "index-8igjGB1N.js",
+  "sha256": "98fa26964bf1b9184c5469b04730ccf679d81bb002008a317fc86b2c977cdc36",
+  "source": "Playwright recordVideo, normal clock, pointer input",
+  "metrics": "Navigation time origin. First hit = first completed cup seal. Events count game feedback. Audio peak is max scheduled voice gain, not microphone amplitude. Buckets [s,s+1).",
+  "desktop": {
+    "video": "first_15s_desktop.webm",
+    "size": {
+      "width": 1280,
+      "height": 720
+    },
+    "timeToInteractiveMs": 119,
+    "timeToFirstInputMs": 1270,
+    "timeToFirstDopamineHitMs": 2237,
+    "eventsPerSecond": [
+      0,
+      5,
+      14,
+      23,
+      9,
+      10,
+      8,
+      8,
+      4,
+      9,
+      5,
+      10,
+      14,
+      6,
+      5,
+      7
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.14,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.14,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34
+    ],
+    "firstRushMs": 3415,
+    "sealTimesMs": [
+      2237,
+      2873,
+      3415,
+      3630,
+      3876,
+      4570,
+      5753,
+      6537,
+      7720,
+      9153,
+      10004,
+      11370,
+      12120,
+      12986,
+      14020,
+      15220
+    ],
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8
+  },
+  "mobile": {
+    "video": "first_15s_mobile.webm",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "timeToInteractiveMs": 134,
+    "timeToFirstInputMs": 1498,
+    "timeToFirstDopamineHitMs": 2520,
+    "eventsPerSecond": [
+      0,
+      2,
+      13,
+      22,
+      14,
+      7,
+      11,
+      5,
+      5,
+      8,
+      7,
+      9,
+      9,
+      10,
+      6,
+      9
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.13,
+      0.34,
+      0.34,
+      0.34,
+      0.14,
+      0.34,
+      0.14,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34,
+      0.34
+    ],
+    "firstRushMs": 3686,
+    "sealTimesMs": [
+      2520,
+      3152,
+      3685,
+      3886,
+      4135,
+      4836,
+      6002,
+      6819,
+      8004,
+      9435,
+      10285,
+      11682,
+      12418,
+      13301,
+      14251,
+      15435
+    ],
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8
+  },
+  "climax": {
+    "video": "full_round_climax.webm",
+    "rounds": [
+      {
+        "level": 1,
+        "winMs": 15661,
+        "firstSnap": 2244
+      },
+      {
+        "level": 2,
+        "winMs": 32226,
+        "firstSnap": 19006
+      },
+      {
+        "level": 3,
+        "jamMs": 36394,
+        "tip": "Save a slot for the yellow tray in column 4.",
+        "resetMs": 14.5
+      },
+      {
+        "level": 3,
+        "winMs": 54393,
+        "firstSnap": 40907
+      },
+      {
+        "level": 4,
+        "winMs": 72660,
+        "firstSnap": 57860
+      },
+      {
+        "level": 5,
+        "winMs": 91558,
+        "firstSnap": 75926
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "sha256": "98fa26964bf1b9184c5469b04730ccf679d81bb002008a317fc86b2c977cdc36",
+  "method": "Chromium AnalyserNode, parallel tap before destination. 2048 samples per polling window, approx 16 ms interval. Quiet interval 200–700 ms after blur. No acoustic or hardware measurement.",
+  "peak": 0.5204848051071167,
+  "windows": 187,
+  "nonzero": 145,
+  "clipped": 0,
+  "rate": 44100,
+  "quietPeak": 0,
+  "level": 30,
+  "served": 12,
+  "voicesLogged": 378
+}

@@ -1398,8 +1398,8 @@
       "path": "games/021-boba-express",
       "brief": "ideation/pitches/021-boba-express/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:09Z",
       "wave": "wave2_pure_decompression",
       "lead_agent": "codex",
@@ -1411,7 +1411,24 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/021-boba-express",
       "lead_session_id": "orca_session_id:0a4241ba-cf4f-4642-9ac2-b979aa151e20",
       "levels_target": 30,
-      "dual_cert_required": true
+      "dual_cert_required": true,
+      "version": "v1.1-threshold-wave",
+      "levels": 30,
+      "threshold_wave_verified": true,
+      "wave_reversals": 24,
+      "lv2_10_weak_avg": 0.3731,
+      "playtest_score": 8.92,
+      "internal_playtest_score": 8.92,
+      "open_beta_score": 9.0,
+      "open_beta_status": "OPEN_BETA_CERTIFIED",
+      "time_to_first_dopamine_ms": {
+        "desktop": 2237,
+        "mobile": 2520
+      },
+      "bundle_bytes": 263389,
+      "bundle_kb": 257.22,
+      "live_url": "https://linjianghao.com/games/021-boba-express/",
+      "certified_at": "2026-12-30T17:32:00Z"
     },
     {
       "slug": "022-paw-terminal",

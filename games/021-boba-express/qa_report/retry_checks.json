@@ -1,0 +1,354 @@
+{
+  "sha256": "98fa26964bf1b9184c5469b04730ccf679d81bb002008a317fc86b2c977cdc36",
+  "cases": [
+    {
+      "platform": "mobile",
+      "level": 2,
+      "tip": "Save a slot for the yellow tray in column 3.",
+      "throughTwoFramesMs": 42.5
+    },
+    {
+      "platform": "mobile",
+      "level": 3,
+      "tip": "Save a slot for the yellow tray in column 4.",
+      "throughTwoFramesMs": 49.9
+    },
+    {
+      "platform": "mobile",
+      "level": 4,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 45
+    },
+    {
+      "platform": "mobile",
+      "level": 5,
+      "tip": "Save a slot for the purple tray in column 4.",
+      "throughTwoFramesMs": 41.9
+    },
+    {
+      "platform": "mobile",
+      "level": 6,
+      "tip": "Save a slot for the pink tray in column 1.",
+      "throughTwoFramesMs": 60.3
+    },
+    {
+      "platform": "mobile",
+      "level": 7,
+      "tip": "Save a slot for the pink tray in column 2.",
+      "throughTwoFramesMs": 36.2
+    },
+    {
+      "platform": "mobile",
+      "level": 8,
+      "tip": "Save a slot for the pink tray in column 3.",
+      "throughTwoFramesMs": 70.9
+    },
+    {
+      "platform": "mobile",
+      "level": 9,
+      "tip": "Save a slot for the yellow tray in column 2.",
+      "throughTwoFramesMs": 51.1
+    },
+    {
+      "platform": "mobile",
+      "level": 10,
+      "tip": "Save a slot for the pink tray in column 4.",
+      "throughTwoFramesMs": 64.9
+    },
+    {
+      "platform": "mobile",
+      "level": 11,
+      "tip": "Save a slot for the green tray in column 4.",
+      "throughTwoFramesMs": 61
+    },
+    {
+      "platform": "mobile",
+      "level": 12,
+      "tip": "Save a slot for the yellow tray in column 2.",
+      "throughTwoFramesMs": 71.2
+    },
+    {
+      "platform": "mobile",
+      "level": 13,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 38.2
+    },
+    {
+      "platform": "mobile",
+      "level": 14,
+      "tip": "Save a slot for the brown tray in column 4.",
+      "throughTwoFramesMs": 43.6
+    },
+    {
+      "platform": "mobile",
+      "level": 15,
+      "tip": "Save a slot for the purple tray in column 2.",
+      "throughTwoFramesMs": 40.4
+    },
+    {
+      "platform": "mobile",
+      "level": 16,
+      "tip": "Save a slot for the purple tray in column 1.",
+      "throughTwoFramesMs": 41.8
+    },
+    {
+      "platform": "mobile",
+      "level": 17,
+      "tip": "Save a slot for the pink tray in column 3.",
+      "throughTwoFramesMs": 56.4
+    },
+    {
+      "platform": "mobile",
+      "level": 18,
+      "tip": "Save a slot for the yellow tray in column 4.",
+      "throughTwoFramesMs": 40.6
+    },
+    {
+      "platform": "mobile",
+      "level": 19,
+      "tip": "Save a slot for the green tray in column 4.",
+      "throughTwoFramesMs": 39.2
+    },
+    {
+      "platform": "mobile",
+      "level": 20,
+      "tip": "Save a slot for the green tray in column 2.",
+      "throughTwoFramesMs": 69.9
+    },
+    {
+      "platform": "mobile",
+      "level": 21,
+      "tip": "Save a slot for the brown tray in column 2.",
+      "throughTwoFramesMs": 62.8
+    },
+    {
+      "platform": "mobile",
+      "level": 22,
+      "tip": "Save a slot for the purple tray in column 2.",
+      "throughTwoFramesMs": 58.8
+    },
+    {
+      "platform": "mobile",
+      "level": 23,
+      "tip": "Save a slot for the brown tray in column 4.",
+      "throughTwoFramesMs": 52.7
+    },
+    {
+      "platform": "mobile",
+      "level": 24,
+      "tip": "Save a slot for the purple tray in column 5.",
+      "throughTwoFramesMs": 61.2
+    },
+    {
+      "platform": "mobile",
+      "level": 25,
+      "tip": "Save a slot for the pink tray in column 2.",
+      "throughTwoFramesMs": 37.6
+    },
+    {
+      "platform": "mobile",
+      "level": 26,
+      "tip": "Save a slot for the brown tray in column 3.",
+      "throughTwoFramesMs": 46.4
+    },
+    {
+      "platform": "mobile",
+      "level": 27,
+      "tip": "Save a slot for the pink tray in column 2.",
+      "throughTwoFramesMs": 47.3
+    },
+    {
+      "platform": "mobile",
+      "level": 28,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 47.8
+    },
+    {
+      "platform": "mobile",
+      "level": 29,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 47
+    },
+    {
+      "platform": "mobile",
+      "level": 30,
+      "tip": "Save a slot for the brown tray in column 5.",
+      "throughTwoFramesMs": 36
+    },
+    {
+      "platform": "desktop",
+      "level": 2,
+      "tip": "Save a slot for the yellow tray in column 3.",
+      "throughTwoFramesMs": 64.3
+    },
+    {
+      "platform": "desktop",
+      "level": 3,
+      "tip": "Save a slot for the yellow tray in column 4.",
+      "throughTwoFramesMs": 71.3
+    },
+    {
+      "platform": "desktop",
+      "level": 4,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 82.3
+    },
+    {
+      "platform": "desktop",
+      "level": 5,
+      "tip": "Save a slot for the purple tray in column 4.",
+      "throughTwoFramesMs": 126.3
+    },
+    {
+      "platform": "desktop",
+      "level": 6,
+      "tip": "Save a slot for the pink tray in column 1.",
+      "throughTwoFramesMs": 64.1
+    },
+    {
+      "platform": "desktop",
+      "level": 7,
+      "tip": "Save a slot for the pink tray in column 2.",
+      "throughTwoFramesMs": 61.5
+    },
+    {
+      "platform": "desktop",
+      "level": 8,
+      "tip": "Save a slot for the pink tray in column 3.",
+      "throughTwoFramesMs": 65
+    },
+    {
+      "platform": "desktop",
+      "level": 9,
+      "tip": "Save a slot for the yellow tray in column 2.",
+      "throughTwoFramesMs": 30.7
+    },
+    {
+      "platform": "desktop",
+      "level": 10,
+      "tip": "Save a slot for the pink tray in column 4.",
+      "throughTwoFramesMs": 90.8
+    },
+    {
+      "platform": "desktop",
+      "level": 11,
+      "tip": "Save a slot for the green tray in column 4.",
+      "throughTwoFramesMs": 74.2
+    },
+    {
+      "platform": "desktop",
+      "level": 12,
+      "tip": "Save a slot for the yellow tray in column 2.",
+      "throughTwoFramesMs": 56.8
+    },
+    {
+      "platform": "desktop",
+      "level": 13,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 77.7
+    },
+    {
+      "platform": "desktop",
+      "level": 14,
+      "tip": "Save a slot for the brown tray in column 4.",
+      "throughTwoFramesMs": 107
+    },
+    {
+      "platform": "desktop",
+      "level": 15,
+      "tip": "Save a slot for the purple tray in column 2.",
+      "throughTwoFramesMs": 103.1
+    },
+    {
+      "platform": "desktop",
+      "level": 16,
+      "tip": "Save a slot for the purple tray in column 1.",
+      "throughTwoFramesMs": 73.8
+    },
+    {
+      "platform": "desktop",
+      "level": 17,
+      "tip": "Save a slot for the pink tray in column 3.",
+      "throughTwoFramesMs": 96.7
+    },
+    {
+      "platform": "desktop",
+      "level": 18,
+      "tip": "Save a slot for the yellow tray in column 4.",
+      "throughTwoFramesMs": 86.3
+    },
+    {
+      "platform": "desktop",
+      "level": 19,
+      "tip": "Save a slot for the green tray in column 4.",
+      "throughTwoFramesMs": 65.3
+    },
+    {
+      "platform": "desktop",
+      "level": 20,
+      "tip": "Save a slot for the green tray in column 2.",
+      "throughTwoFramesMs": 47
+    },
+    {
+      "platform": "desktop",
+      "level": 21,
+      "tip": "Save a slot for the brown tray in column 2.",
+      "throughTwoFramesMs": 105.2
+    },
+    {
+      "platform": "desktop",
+      "level": 22,
+      "tip": "Save a slot for the purple tray in column 2.",
+      "throughTwoFramesMs": 79.7
+    },
+    {
+      "platform": "desktop",
+      "level": 23,
+      "tip": "Save a slot for the brown tray in column 4.",
+      "throughTwoFramesMs": 80
+    },
+    {
+      "platform": "desktop",
+      "level": 24,
+      "tip": "Save a slot for the purple tray in column 5.",
+      "throughTwoFramesMs": 121.8
+    },
+    {
+      "platform": "desktop",
+      "level": 25,
+      "tip": "Save a slot for the pink tray in column 2.",
+      "throughTwoFramesMs": 44.6
+    },
+    {
+      "platform": "desktop",
+      "level": 26,
+      "tip": "Save a slot for the brown tray in column 3.",
+      "throughTwoFramesMs": 70.9
+    },
+    {
+      "platform": "desktop",
+      "level": 27,
+      "tip": "Save a slot for the pink tray in column 2.",
+      "throughTwoFramesMs": 100.7
+    },
+    {
+      "platform": "desktop",
+      "level": 28,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 72.5
+    },
+    {
+      "platform": "desktop",
+      "level": 29,
+      "tip": "Save a slot for the green tray in column 1.",
+      "throughTwoFramesMs": 81.2
+    },
+    {
+      "platform": "desktop",
+      "level": 30,
+      "tip": "Save a slot for the brown tray in column 5.",
+      "throughTwoFramesMs": 106.1
+    }
+  ],
+  "errors": []
+}

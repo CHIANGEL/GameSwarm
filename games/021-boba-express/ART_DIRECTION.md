@@ -1,0 +1,10 @@
+# Boba Express! 美术来源
+
+- `concept_art/key_art.jpg` 为立项包参考，保留双轨、五槽和下方杯托的视觉层级。
+- `src/art/stand.webp` 为内置 image_gen 生成的茶铺环境原画，按原尺寸转为本地 WebP。画面内杯托、珍珠、热压杯、手势、标志、规则图示与结算明信片分别由 Canvas、SVG 和 CSS 绘制。
+- `cover.jpg` 为浏览器从 1280×720 实机截取的 JPEG。运行 `node scripts/gallery.mjs` 可以在 `build/gallery` 采集另一组候选帧，操作与渲染均为实时执行。
+- Lilita One 与 Nunito 由本地 npm 包提供 Latin WOFF2，字体许可在 `public/*-OFL.txt`，随构建分发。
+
+## 环境图生成提示词
+
+Wide landscape 16:9 full-bleed environment background asset for a premium, cute, original bubble tea casual game. Sunny open-front tea stand in spring. One continuous scene, front-facing, slightly looking down. The ENTIRE LOWER 60 percent of the image is a large uninterrupted empty light peach honey-blonde wooden countertop stretching edge to edge to the bottom, with very subtle horizontal planks, delicate wood grain and patches of dappled sunlight. NO vertical front to counter, just its wide open flat tabletop. The back edge of the table is a straight horizontal line at 40 percent image height. The TOP 40 percent shows a cheerful softly defocused pastel aqua sky, fluffy white clouds, bright pale mint leafy trees and little faraway rooftops framed by a scalloped coral pink and vanilla striped fabric shop awning at the very top. ONLY at the FAR LEFT edge, a cute giant iced strawberry bubble tea with dark tapioca pearls and striped straw, and on the FAR RIGHT edge, a little green plant in a cute cream ceramic pot and a small glass jar of pink striped paper straws rest on the back edge of counter. A corner of pink gingham napkin with fresh strawberries and mint may peek in at bottom left, few soft green leaves at bottom right. Everything clustered strictly against outermost 14% left and right edges. The huge middle 72% width must be clear of objects, no focal point there, completely open for gameplay overlay. Polished, luminous hand-painted 2.5D illustrated mobile game background, big clean shapes, sweet glossy highlights, soft ambient occlusion, warm pastel colors, gentle shadows, crisp yet soft and charming. No UI, no board, no text or signs or lettering, no logos, no creatures, no people, no dark outlines.

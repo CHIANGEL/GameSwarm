@@ -1,0 +1,46 @@
+{
+  "sha256": "98fa26964bf1b9184c5469b04730ccf679d81bb002008a317fc86b2c977cdc36",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "method": "One Chromium page, sequential, 1x, 430 ms between clicks plus input overhead, telemetry from level reset through win. Shared host, no CPU reservation.",
+  "rounds": [
+    {
+      "level": 1,
+      "speed": 1,
+      "served": 16,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 33.4
+    },
+    {
+      "level": 6,
+      "speed": 1,
+      "served": 18,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 33.4
+    },
+    {
+      "level": 12,
+      "speed": 1,
+      "served": 23,
+      "p50FrameMs": 33.3,
+      "p95FrameMs": 50
+    },
+    {
+      "level": 18,
+      "speed": 1,
+      "served": 27,
+      "p50FrameMs": 16.7,
+      "p95FrameMs": 50
+    },
+    {
+      "level": 30,
+      "speed": 1,
+      "served": 36,
+      "p50FrameMs": 33.3,
+      "p95FrameMs": 50.1
+    }
+  ],
+  "errors": []
+}
