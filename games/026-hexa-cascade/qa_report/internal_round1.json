@@ -1,0 +1,185 @@
+{
+ "manifest": "77d7a4e2474ffcde577372eba1dedb227c5b66759f586060d7cbd5952e55cd62",
+ "buildJS": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+ "checkLog": "091aa621eaf0e7fa13a92b6c8776d1d3ccc3f878789cda69b088912088f3d400",
+ "solverHash": "97a21e4813b1d555934f2974b5d2ec97d36fffeb2759ea7f24261f328ef63744",
+ "desktop": [
+  [
+   1,
+   6,
+   77,
+   4,
+   79,
+   50
+  ],
+  [
+   2,
+   9,
+   85,
+   2,
+   83,
+   50
+  ],
+  [
+   3,
+   9,
+   76,
+   2,
+   78,
+   33.400000000001455
+  ]
+ ],
+ "phone": {
+  "steps": 54,
+  "flips": 494,
+  "haptics": 263,
+  "sound": 955,
+  "sources": 2865,
+  "maxGain": 0.13,
+  "maxSources": 31,
+  "medianVibrationInterval": 207.0,
+  "overlap": 1,
+  "t": {
+   "timeToInteractiveMs": 91.5,
+   "timeToFirstInputMs": 1934.1999969482422,
+   "timeToFirstDopamineHitMs": 3053.2999992370605,
+   "firstRewardSec": 2.7517999992370608,
+   "p50FrameMs": 16.69999999999709,
+   "p95FrameMs": 16.799999999995634,
+   "rollbacks": 0,
+   "misdrops": 0,
+   "muted": false,
+   "haptics": true
+  },
+  "kinds": {
+   "tap": 54,
+   "charge": 54,
+   "hit": 141,
+   "combo": 8,
+   "win": 6
+  },
+  "sounds": {
+   "tap": 54,
+   "snap": 91,
+   "place": 54,
+   "flip": 494,
+   "clear": 220,
+   "win": 42
+  }
+ },
+ "av": {
+  "steps": 38,
+  "flips": 431,
+  "haptics": 208,
+  "sound": 763,
+  "sources": 2289,
+  "maxGain": 0.13,
+  "maxSources": 21,
+  "medianVibrationInterval": 321,
+  "overlap": 0,
+  "t": {
+   "timeToInteractiveMs": 101.29999923706055,
+   "timeToFirstInputMs": 1188.8999977111816,
+   "timeToFirstDopamineHitMs": 2425.8999977111816,
+   "firstRewardSec": 1.8297999992370606,
+   "p50FrameMs": 16.69999999999709,
+   "p95FrameMs": 16.799999999995634,
+   "rollbacks": 0,
+   "misdrops": 0,
+   "muted": false,
+   "haptics": true
+  },
+  "kinds": {
+   "tap": 38,
+   "charge": 38,
+   "hit": 120,
+   "combo": 8,
+   "win": 4
+  },
+  "sounds": {
+   "tap": 38,
+   "snap": 58,
+   "place": 38,
+   "flip": 431,
+   "clear": 170,
+   "win": 28
+  }
+ },
+ "high": {
+  "steps": 80,
+  "flips": 765,
+  "haptics": 392,
+  "sound": 1382,
+  "sources": 4146,
+  "maxGain": 0.13,
+  "maxSources": 32,
+  "medianVibrationInterval": 203,
+  "overlap": 0,
+  "t": {
+   "timeToInteractiveMs": 122.20000076293945,
+   "timeToFirstInputMs": 1355.400001525879,
+   "timeToFirstDopamineHitMs": 2204.7000007629395,
+   "firstRewardSec": 1.8717000007629394,
+   "p50FrameMs": 16.69999999999709,
+   "p95FrameMs": 16.80000000000291,
+   "rollbacks": 0,
+   "misdrops": 0,
+   "muted": false,
+   "haptics": true
+  },
+  "kinds": {
+   "tap": 80,
+   "charge": 80,
+   "hit": 215,
+   "combo": 11,
+   "win": 6
+  },
+  "sounds": {
+   "tap": 80,
+   "snap": 130,
+   "place": 80,
+   "flip": 765,
+   "clear": 285,
+   "win": 42
+  }
+ },
+ "restart": {
+  "ready": [
+   42.10000228881836,
+   57.54999923706055,
+   83.19999694824219
+  ],
+  "painted": [
+   54.20000076293945,
+   75.05000114440918,
+   97.29999923706055
+  ]
+ },
+ "errors": {
+  "realFocus-errors.json": [
+   [
+    "error",
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+   ]
+  ]
+ },
+ "score": {
+  "rows": [
+   8.9,
+   8.814285714285715,
+   8.842857142857143,
+   8.757142857142858
+  ],
+  "columns": [
+   8.95,
+   8.625,
+   9.075,
+   9.025,
+   8.825000000000001,
+   8.7,
+   8.6
+  ],
+  "overall": 8.82857142857143,
+  "min": 8.5
+ }
+}

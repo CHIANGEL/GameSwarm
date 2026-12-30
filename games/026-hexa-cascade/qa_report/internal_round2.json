@@ -1,0 +1,51 @@
+{
+ "manifest": "5fbd4efba95f7bc46591ac53eb1bcf061666a9fea17ae819a453835b5bdccec1",
+ "iconHash": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
+ "http200": 24,
+ "icon200": 4,
+ "scenarios": [
+  {
+   "id": 1,
+   "visibility": "hidden",
+   "sampleMs": 933,
+   "frozenCounts": [
+    0,
+    0.7000000000000002,
+    6,
+    3,
+    18
+   ],
+   "settledScore": 45
+  },
+  {
+   "id": 2,
+   "visibility": "hidden",
+   "sampleMs": 1412,
+   "frozenCounts": [
+    12,
+    1.8998000000000004,
+    19,
+    6,
+    57
+   ],
+   "settledScore": 45
+  },
+  {
+   "id": 3,
+   "result": "no blur observed, excluded from focus verdict, favicon checked"
+  },
+  {
+   "id": 4,
+   "visibility": "visible",
+   "sampleMs": 1295,
+   "frozenCounts": [
+    0,
+    0.8166000000000002,
+    6,
+    3,
+    18
+   ],
+   "settledScore": 45
+  }
+ ]
+}

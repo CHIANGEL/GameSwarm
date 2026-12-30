@@ -1503,8 +1503,8 @@
       "path": "games/026-hexa-cascade",
       "brief": "ideation/pitches/026-hexa-cascade/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:11Z",
       "wave": "wave2_pure_decompression",
       "lead_agent": "codex",
@@ -1516,7 +1516,21 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/026-hexa-cascade",
       "lead_session_id": "orca_session_id:abc386c5-14e1-4649-80bc-cb69ba43f0a7",
       "levels_target": 30,
-      "dual_cert_required": true
+      "dual_cert_required": true,
+      "version": "v1.0",
+      "levels": 30,
+      "playtest_score": 8.83,
+      "internal_playtest_score": 8.83,
+      "open_beta_score": 9.0,
+      "open_beta_status": "OPEN_BETA_CERTIFIED",
+      "time_to_first_dopamine_ms": {
+        "desktop": 2479,
+        "mobile": 2501
+      },
+      "bundle_bytes": 84010,
+      "bundle_kb": 82.04,
+      "live_url": "https://linjianghao.com/games/026-hexa-cascade/",
+      "certified_at": "2026-12-30T16:52:00Z"
     }
   ]
 }

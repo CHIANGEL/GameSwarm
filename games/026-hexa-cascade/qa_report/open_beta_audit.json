@@ -1,0 +1,356 @@
+{
+  "file": "dist/assets/index-DApeaRKr.js",
+  "sha256": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+  "eventUnit": "Web Audio voices scheduled per second, peak is max envelope gain (not samples)",
+  "recordings": {
+    "desktop": {
+      "timeToInteractiveMs": 103.79999923706055,
+      "timeToFirstInputMs": 988.2999992370605,
+      "timeToFirstDopamineHitMs": 2478.7000007629395,
+      "firstRewardSec": 1.8862000007629394,
+      "p50FrameMs": 16.699999999999818,
+      "p95FrameMs": 33.400000000000546,
+      "rollbacks": 0,
+      "misdrops": 0,
+      "muted": false,
+      "haptics": true,
+      "eventsPerSecond": [
+        1,
+        6,
+        12,
+        13,
+        12,
+        13,
+        6,
+        4,
+        11,
+        2,
+        11,
+        8,
+        2,
+        6,
+        4,
+        5
+      ],
+      "audioPeakPerSecond": [
+        0.13,
+        0.13,
+        0.119,
+        0.119,
+        0.119,
+        0.119,
+        0.119,
+        0.13,
+        0.119,
+        0.13,
+        0.13,
+        0.119,
+        0.13,
+        0.13,
+        0.13,
+        0.119
+      ],
+      "level": 1,
+      "score": 65,
+      "elapsedMs": 17053.59999847412,
+      "hapticEvents": 35,
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "wins": 0,
+      "actions": [
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 9,
+          "ms": 1648
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 7,
+          "ms": 7897
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 5,
+          "ms": 10228
+        },
+        {
+          "level": 1,
+          "slot": 0,
+          "at": 13,
+          "ms": 13105
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 1,
+          "ms": 14839
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 8,
+          "ms": 16642
+        }
+      ],
+      "errors": [],
+      "name": "first_15s_desktop",
+      "videoSha256": "0afcb8877e520d29ba0fb0931be8a0574407861185bc94ef19ca548199daa73d"
+    },
+    "mobile": {
+      "timeToInteractiveMs": 88.69999694824219,
+      "timeToFirstInputMs": 959,
+      "timeToFirstDopamineHitMs": 2501,
+      "firstRewardSec": 1.8962999992370606,
+      "p50FrameMs": 16.699999999999818,
+      "p95FrameMs": 16.700000000000728,
+      "rollbacks": 0,
+      "misdrops": 0,
+      "muted": false,
+      "haptics": true,
+      "eventsPerSecond": [
+        1,
+        4,
+        13,
+        13,
+        12,
+        13,
+        6,
+        2,
+        9,
+        4,
+        8,
+        12,
+        3,
+        5,
+        4,
+        6
+      ],
+      "audioPeakPerSecond": [
+        0.13,
+        0.13,
+        0.119,
+        0.119,
+        0.119,
+        0.119,
+        0.119,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.119,
+        0.13,
+        0.119,
+        0.13,
+        0.13
+      ],
+      "level": 1,
+      "score": 65,
+      "elapsedMs": 16977.699996948242,
+      "hapticEvents": 35,
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "wins": 0,
+      "actions": [
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 9,
+          "ms": 1596
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 7,
+          "ms": 8154
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 5,
+          "ms": 10444
+        },
+        {
+          "level": 1,
+          "slot": 0,
+          "at": 13,
+          "ms": 12907
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 1,
+          "ms": 14708
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 8,
+          "ms": 16611
+        }
+      ],
+      "errors": [],
+      "name": "first_15s_mobile",
+      "videoSha256": "4ca39dc491594db295cb32ab94a1d52d4a78faf47601118b2182ad0f3dcbfb1c"
+    },
+    "climax": {
+      "timeToInteractiveMs": 128.5,
+      "timeToFirstInputMs": 1018,
+      "timeToFirstDopamineHitMs": 2522.7000007629395,
+      "firstRewardSec": 1.922,
+      "p50FrameMs": 16.69999999999891,
+      "p95FrameMs": 33.29999999999927,
+      "rollbacks": 0,
+      "misdrops": 0,
+      "muted": false,
+      "haptics": true,
+      "eventsPerSecond": [
+        0,
+        6,
+        12,
+        13,
+        13,
+        13,
+        6,
+        2,
+        10,
+        3,
+        8,
+        12,
+        3,
+        6,
+        8,
+        1
+      ],
+      "audioPeakPerSecond": [
+        0,
+        0.13,
+        0.119,
+        0.119,
+        0.119,
+        0.119,
+        0.119,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.119,
+        0.13,
+        0.13,
+        0.13,
+        0.13
+      ],
+      "level": 3,
+      "score": 0,
+      "elapsedMs": 44490.20000076294,
+      "hapticEvents": 81,
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "wins": 2,
+      "actions": [
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 9,
+          "ms": 1643
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 7,
+          "ms": 8128
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 5,
+          "ms": 10404
+        },
+        {
+          "level": 1,
+          "slot": 0,
+          "at": 13,
+          "ms": 12797
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 1,
+          "ms": 14445
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 8,
+          "ms": 16327
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 4,
+          "ms": 21023
+        },
+        {
+          "level": 2,
+          "slot": 2,
+          "at": 1,
+          "ms": 23518
+        },
+        {
+          "level": 2,
+          "slot": 2,
+          "at": 10,
+          "ms": 25984
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 8,
+          "ms": 27646
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 5,
+          "ms": 29394
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 4,
+          "ms": 32113
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 14,
+          "ms": 34415
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 13,
+          "ms": 36365
+        },
+        {
+          "level": 2,
+          "slot": 0,
+          "at": 9,
+          "ms": 39027
+        }
+      ],
+      "errors": [],
+      "name": "full_round_climax",
+      "videoSha256": "d3a99434f36dd5959c948730f15eb7c57d61b79658717af0874d41570118c597"
+    }
+  },
+  "coverSha256": "55f7c2c54160a6e4298a9a3813ad2bbf60903a3f4abe4dab82733673b7b76a14"
+}

@@ -1,0 +1,177 @@
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import { readFileSync,writeFileSync,mkdirSync,readdirSync,renameSync,existsSync } from 'node:fs';
+import { resolve,extname } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const {chromium}=createRequire(import.meta.url)('playwright');
+process.env.FONTCONFIG_FILE=resolve('scripts/fonts.conf');
+const tmp='/tmp/open_beta_026-hexa-cascade';
+const report='qa_report';
+mkdirSync(tmp,{recursive:true});
+mkdirSync(report,{recursive:true});
+const file='dist/assets/'+readdirSync('dist/assets').find(f=>f.endsWith('.js'));
+const sha256=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
+const mime={'.css':'text/css','.js':'text/javascript','.html':'text/html','.woff2':'font/woff2'};
+const server=createServer((req,res)=>{
+  const path=resolve('dist',req.url==='/'?'index.html':'.'+req.url);
+  if(!path.startsWith(resolve('dist')+'/')||!existsSync(path))return res.writeHead(404).end();
+  res.writeHead(200,{'Content-Type':mime[extname(path)]||'application/octet-stream'}).end(readFileSync(path));
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port+'/';
+const browser=await chromium.launch({args:['--no-sandbox']});
+const audit={file,sha256:sha256(file),eventUnit:'Web Audio voices scheduled per second, peak is max envelope gain (not samples)',recordings:{}};
+const state=page=>page.evaluate(()=>window.__GAME_DEBUG__.getState());
+async function swipe(page,session,mobile,i) {
+  const g=await state(page);
+  const a=g.slots[g.hint.slot],b=g.cells[g.hint.at];
+  const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1,radiusX:8,radiusY:8}]});
+  if(mobile) await touch('touchStart',a.x,a.y);
+  else {await page.mouse.move(a.x,a.y);await page.mouse.down();}
+  const start=Date.now(),total=i===0?440:345+(i%3)*40;
+  for(let j=1;j<=11;j++) {
+    const t=j/11;
+    await sleep(Math.max(0,t*total-(Date.now()-start)));
+    const x=a.x+(b.x-a.x)*t+Math.sin(Math.PI*t)*13,y=a.y+(b.y-a.y)*t;
+    if(mobile) await touch('touchMove',x,y);
+    else await page.mouse.move(x,y);
+  }
+  if(mobile) await touch('touchEnd');
+  else await page.mouse.up();
+  assert.equal((await state(page)).moves,g.moves+1);
+}
+async function capture(label,mobile,round){
+  const size=mobile?{width:390,height:844}:{width:1280,height:720};
+  const name=round?'full_round_climax':'first_15s_'+label;
+  const ctx=await browser.newContext({viewport:size,isMobile:mobile,hasTouch:mobile,recordVideo:{dir:tmp,size}});
+  const p=await ctx.newPage();
+  const errors=[];
+  p.on('pageerror',e=>errors.push(String(e)));
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  const session=await ctx.newCDPSession(p);
+  const video=p.video();
+  await p.goto(url,{waitUntil:'commit'});
+  await p.waitForFunction(()=>window.__GAME_DEBUG__);
+  const start=Date.now();
+  const actions=[];
+  let wins=0;
+  while (round?wins<2:Date.now()-start<16800){
+    const g=await state(p);
+    if (g.status==='won'){
+      wins++;
+      await sleep(1200);
+      await p.locator('#next').click();
+      await sleep(310);
+    } else if(!g.busy){
+      await sleep(actions.length===0?720:420+actions.length%3*100);
+      await swipe(p,session,mobile,actions.length);
+      actions.push({level:g.level,...g.hint,ms:Math.round(await p.evaluate(()=>performance.now()))});
+    } else await sleep(65);
+    assert(Date.now()-start<110000);
+  }
+  if(round)await sleep(900);
+  const data=await p.evaluate(()=>{
+    const debug=window.__GAME_DEBUG__,log=debug.getAudioLog();
+    const eventsPerSecond=[],audioPeakPerSecond=[];
+    for(let i=0;i<=15;i++){
+      const notes=log.filter(n=>Math.floor(n.timeMs/1000)===i);
+      eventsPerSecond.push(notes.length);
+      audioPeakPerSecond.push(Math.max(0,...notes.map(n=>n.gain)));
+    }
+    const {level,score}=debug.getState();
+    return {...debug.getTelemetry(),eventsPerSecond,audioPeakPerSecond,level,score,elapsedMs:performance.now(),hapticEvents:debug.getHapticsLog().length};
+  });
+  await ctx.close();
+  const dest=tmp+'/'+name+'.webm';
+  renameSync(await video.path(),dest);
+  audit.recordings[label]={...data,size,wins,actions,errors,name,videoSha256:sha256(dest)};
+  console.log(label,JSON.stringify(audit.recordings[label]));
+  writeFileSync(tmp+'/'+name+'.json',JSON.stringify(audit.recordings[label]));
+  assert.deepEqual(errors,[]);
+  assert(data.timeToFirstDopamineHitMs>0 && data.timeToFirstDopamineHitMs<=10000);
+}
+async function sheet(label){
+  const mobile=label==='mobile',width=mobile?182:368,height=mobile?394:207;
+  const name='first_15s_'+label;
+  const ffmpeg=process.env.PLAYWRIGHT_BROWSERS_PATH+'/ffmpeg-1010/ffmpeg-linux';
+  const imgs=[];
+  for(let i=0;i<=15;i++) {
+    const path=tmp+'/'+name+'-'+i+'.png';
+    execFileSync(ffmpeg,['-v','error','-y','-ss',String(i),'-i',tmp+'/'+name+'.webm','-frames:v','1','-vf','scale='+width+':'+height,path]);
+    imgs.push('data:image/png;base64,'+readFileSync(path).toString('base64'));
+  }
+  const p=await browser.newPage();await p.goto(url);
+  const jpeg=await p.evaluate(async({imgs,width,height,mobile})=>{
+    const canvas=document.createElement('canvas');
+    const cols=mobile?8:4;
+    canvas.width=cols*width;canvas.height=(height+24)*16/cols;
+    const c=canvas.getContext('2d');c.fillStyle='#14384f';c.fillRect(0,0,canvas.width,canvas.height);
+    await document.fonts.ready;
+    for(let i=0;i<16;i++){
+      const img=new Image();img.src=imgs[i];await img.decode();
+      const x=(i%cols)*width,y=Math.floor(i/cols)*(height+24);
+      c.drawImage(img,x,y+24,width-1,height);
+      c.fillStyle='white';c.font='16px Round';c.fillText('t='+String(i).padStart(2,'0')+'s',x+7,y+17);
+    }
+    for(let quality=.92;quality>.4;quality-=.04){
+      const data=canvas.toDataURL('image/jpeg',quality).split(',')[1];
+      if(data.length*.75<=399999)return data;
+    }
+  },{imgs,width,height,mobile});
+  writeFileSync(report+'/open_beta_10s_'+label+'.jpg',Buffer.from(jpeg,'base64'));
+  await p.close();
+}
+async function screens(){
+  const p=await browser.newPage({viewport:{width:1280,height:720}});
+  await p.goto(url);await p.waitForFunction(()=>window.__GAME_DEBUG__);
+  await p.evaluate(()=>document.fonts.ready);
+  const shot=name=>p.screenshot({path:report+'/'+name+'.jpg',quality:92});
+  await sleep(220);await shot('desktop');
+  await p.click('#skip');
+  await swipe(p,null,false,0);
+  await p.waitForFunction(()=>window.__GAME_DEBUG__.getState().chain===2);
+  await sleep(168);
+  await p.screenshot({path:'cover.jpg',quality:96});
+  await p.waitForFunction(()=>window.__GAME_DEBUG__.getState().chain===3);
+  await sleep(180);
+  await shot('cascade');
+  await p.click('#speed');
+  for(let i=0;i<12;i++){
+    await p.waitForFunction(()=>{const g=window.__GAME_DEBUG__.getState();return !g.busy||g.status==='won';});
+    if((await state(p)).status==='won')break;
+    await swipe(p,null,false,i);
+  }
+  assert.equal((await state(p)).status,'won');
+  await shot('victory');
+  await p.setViewportSize({width:390,height:844});
+  await p.evaluate(()=>window.__GAME_DEBUG__.save.reset());
+  await sleep(340);await shot('mobile');
+  await p.click('#help');await shot('rules');
+  await p.evaluate(()=>window.__GAME_DEBUG__.loadLevel(30));
+  await shot('reef');
+  await p.close();
+}
+try{
+  const mode=process.argv[2]||'all';
+  if(mode==='all'||mode==='screens')await screens();
+  if(mode==='all'||mode==='capture'){
+    await capture('desktop',false,false);
+    await capture('mobile',true,false);
+    await capture('climax',false,true);
+  }
+  if(mode==='all'||mode==='sheets'||mode==='capture'){
+    for(const label of ['desktop','mobile','climax']) {
+      const name=label==='climax'?'full_round_climax':'first_15s_'+label;
+      const record=JSON.parse(readFileSync(tmp+'/'+name+'.json'));
+      assert.equal(record.videoSha256,sha256(tmp+'/'+name+'.webm'));
+      audit.recordings[label]=record;
+      if(label!=='climax')await sheet(label);
+    }
+    audit.coverSha256=sha256('cover.jpg');
+    writeFileSync(report+'/open_beta_audit.json',JSON.stringify(audit,null,2)+'\n');
+  }
+} finally {await browser.close();server.close();}

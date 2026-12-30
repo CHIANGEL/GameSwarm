@@ -15,6 +15,7 @@ export class HapticsController {
   private log: HapticEvent[] = [];
 
   setEnabled(enabled: boolean): void {
+    if (!enabled && this.enabled && this.log.length && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate?.(0); } catch {} }
     this.enabled = enabled;
   }
 
@@ -31,12 +32,12 @@ export class HapticsController {
   }
 
   trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
-    if (!this.enabled) return;
+    if (!this.enabled || document.hidden || !document.hasFocus()) return;
     const defaultPatterns: Record<HapticEvent['kind'], number[]> = {
       tap: [10],
-      charge: [12, 22, 14],
+      charge: [12, 24, 14],
       hit: [16],
-      combo: [18, 20, 24],
+      combo: [22],
       win: [25, 45, 55],
       fail: [40, 30, 40],
     };
@@ -45,7 +46,7 @@ export class HapticsController {
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         supported = true;
-        navigator.vibrate(pat);
+        if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(pat);
       }
     } catch {
       // Ignore restricted environments

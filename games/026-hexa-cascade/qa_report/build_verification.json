@@ -1,0 +1,81 @@
+{
+  "checkLogSha256": "091aa621eaf0e7fa13a92b6c8776d1d3ccc3f878789cda69b088912088f3d400",
+  "solverSha256": "97a21e4813b1d555934f2974b5d2ec97d36fffeb2759ea7f24261f328ef63744",
+  "jsSha256": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+  "targets": {
+    "dist": {
+      "bytes": 84010,
+      "sha256": {
+        "assets/index-BoBhslfa.css": "f47cf700f7497a30a92d9e84f4c5f389fca6d0bd9f20a7ff91ad71f609356267",
+        "assets/index-DApeaRKr.js": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+        "assets/lilita-one-latin-400-normal-87r-Z-Re.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
+        "assets/nunito-latin-900-normal-BVB1fGs6.woff2": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
+        "favicon.ico": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
+        "index.html": "65036f9c5ca0adc1a891e88377c0263e5b780bf27f258cfdd8c80fef4b61e157",
+        "licenses/lilita-one.txt": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
+        "licenses/nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+      }
+    },
+    "dist-crazygames": {
+      "bytes": 84085,
+      "sha256": {
+        "assets/index-BoBhslfa.css": "f47cf700f7497a30a92d9e84f4c5f389fca6d0bd9f20a7ff91ad71f609356267",
+        "assets/index-DApeaRKr.js": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+        "assets/lilita-one-latin-400-normal-87r-Z-Re.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
+        "assets/nunito-latin-900-normal-BVB1fGs6.woff2": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
+        "favicon.ico": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
+        "index.html": "d303224268af99d9a0c97d253afb40ccbe4d36b311ccf8a6d1f4b90b075fe681",
+        "licenses/lilita-one.txt": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
+        "licenses/nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
+      }
+    }
+  },
+  "bundleChecks": [
+    "=== GameSwarm Preflight Check: . (offline) ===",
+    "RESULT: PASSED (0 errors, 0 warning(s))",
+    "=== GameSwarm Preflight Check: . (crazygames) ===",
+    "RESULT: PASSED (0 errors, 0 warning(s))",
+    "PASS 1. Local level and preferences survive reload",
+    "PASS 2. Same-origin isolation and reset",
+    "PASS 3. Malformed JSON recovery",
+    "PASS 4. Sandboxed iframe uses memory on SecurityError",
+    "PASS 5. Delayed CrazyGames hydration and cloud write",
+    "PASS 6. dataModuleDisabled falls back to local",
+    "PASS 6/6 ./dist",
+    "PASS 1. Local level and preferences survive reload",
+    "PASS 2. Same-origin isolation and reset",
+    "PASS 3. Malformed JSON recovery",
+    "PASS 4. Sandboxed iframe uses memory on SecurityError",
+    "PASS 5. Delayed CrazyGames hydration and cloud write",
+    "PASS 6. dataModuleDisabled falls back to local",
+    "PASS 6/6 ./dist-crazygames"
+  ],
+  "browserSmoke": [
+    {
+      "viewport": "desktop",
+      "size": {
+        "width": 1280,
+        "height": 720
+      },
+      "hasDebugBridge": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "actionsTakenCount": 2,
+      "passed": true
+    },
+    {
+      "viewport": "mobile",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "hasDebugBridge": true,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "actionsTakenCount": 2,
+      "passed": true
+    }
+  ]
+}

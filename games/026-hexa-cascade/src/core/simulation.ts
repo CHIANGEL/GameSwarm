@@ -1,59 +1,193 @@
-import type { CoreActionResult, CoreState } from './types';
+import type { CoreState, Stack, Step } from './types.ts';
 
-/**
- * Pure headless game logic container.
- * IRON RULE: Never import DOM, Canvas, Audio, or browser globals in `src/core/`.
- * This guarantees 500x Monte Carlo solvability verification can run in pure Node.js.
- */
-export class GameSimulation {
-  private state: CoreState;
-
-  constructor(level = 1, maxLevels = 15) {
-    this.state = {
-      level,
-      maxLevels,
-      status: 'playing',
-      score: 0,
-      moves: 0,
-      combo: 0,
-      elapsedSec: 0,
-    };
+function honeycomb(radius: number) {
+  const cells: {x:number,y:number}[] = [];
+  for (let r = -radius; r <= radius; r++)
+    for (let q = Math.max(-radius, -radius-r); q <= Math.min(radius, radius-r); q++)
+      cells.push({x:q+r/2, y:r});
+  const around = cells.map(a => cells.flatMap((b,i) =>
+    a !== b && Math.abs(b.y-a.y) <= 1 && Math.abs(b.x-a.x) <= (b.y===a.y ? 1 : .5) ? [i] : []));
+  return {cells, around};
+}
+const small = honeycomb(2), large = honeycomb(3);
+export const field = (level: number) => level <= 10 ? small : large;
+const offsets=[0,0,0,6,5,1,0,2,1,31, 3,79,120,534,4,202,0,0,224,3, 37,2251,441,29,265,217,90,4074,4435,216];
+export const goals = [70,70,70,80,70,80,80,80,90,90, 90,90,100,90,100,100,100,110,100,110, 110,110,110,120,110,120,120,120,120,120];
+export const top = (s: Stack) => s[s.length-1] ?? -1;
+export function run(s: Stack) {
+  let i = s.length;
+  while (i && s[i-1] === top(s)) i--;
+  return s.length-i;
+}
+const pieces = (c: number, n: number): Stack => Array(n).fill(c);
+function random(s: CoreState, n: number) {
+  s.seed = (Math.imul(1664525, s.seed) + 1013904223) >>> 0;
+  return Math.floor(s.seed / 4294967296 * n);
+}
+function shuffle(s: CoreState, a: number[]) {
+  for (let i=a.length-1; i>0; --i) {
+    const j=random(s,i+1);
+    [a[i],a[j]]=[a[j],a[i]];
   }
+  return a;
+}
+const colors = (s:CoreState) => s.level === 1 || s.level >= 11 ? 5 : 4;
 
-  getState(): Readonly<CoreState> {
-    return { ...this.state };
+// Place only separated tops. Small pockets of matching colours surround empty sockets.
+function garden(s: CoreState, count: number) {
+  const {cells,around} = field(s.level);
+  const board = s.board, k = colors(s);
+  const ring = 1 + (s.level%3);
+  const order = shuffle(s,cells.map((_,i)=>i)).sort((a,b)=>{
+    const weight=(i:number)=>Math.abs(Math.hypot(cells[i].x,cells[i].y*.866)-ring);
+    return Math.floor(weight(a))-Math.floor(weight(b));
+  });
+  for (const i of order) {
+    if (board[i].length) continue;
+    const opts = shuffle(s, pieces(0,k).map((_,j)=>j)).filter(c => !around[i].some(j=>top(board[j])===c));
+    if (!opts.length) continue;
+    const c = opts[0];
+    const under = random(s,10) < (s.level<=10 ? 4 : s.level<=20 ? 6 : 8) ? 2+random(s,2) : 0;
+    board[i]=[...pieces((c+1+random(s,k-1))%k,under), ...pieces(c,3+random(s,3))];
+    if (!--count) break;
   }
+}
 
-  reset(level = this.state.level): void {
-    this.state = {
-      level: Math.max(1, Math.min(level, this.state.maxLevels)),
-      maxLevels: this.state.maxLevels,
-      status: 'playing',
-      score: 0,
-      moves: 0,
-      combo: 0,
-      elapsedSec: 0,
-    };
+function deal(s: CoreState, slot: number) {
+  const {around} = field(s.level);
+  const available = new Set<number>();
+  const other = s.tray.map(top);
+  s.board.forEach((a,i)=>{
+    if (a.length && around[i].some(j=>!s.board[j].length)) available.add(top(a));
+  });
+  const unique = [...available].filter(c=>!other.includes(c));
+  const choices = unique.length ? unique : [...available];
+  const c = choices.length ? choices[random(s,choices.length)] : random(s,colors(s));
+  const n = 3+random(s,3);
+  const buried = random(s,10)<(s.level<11?4:7) ? 1+random(s,2) : 0;
+  return [...pieces((c+1+random(s,colors(s)-1))%colors(s),buried),...pieces(c,n-buried)];
+}
+
+export function create(level=1, zen=false): CoreState {
+  const s: CoreState={level,zen,goal:zen?0:goals[level-1],maxLevels:30,score:0,moves:0,combo:0,
+    bestChain:0,flips:0,elapsedSec:0,refills:0,shuffles:0,seed:0x2a13ff+level*7531+offsets[level-1],
+    status:'playing',board:field(level).cells.map(()=>[]),tray:[]};
+  if (level===1) {
+    s.board=[
+      [],[2,2,2,2,2],[],
+      [3,3,3,3,3],[3,3,4,4,4,4],[2,2,1,1,1,1],[2,2,2,2],
+      [],[4,4,4,0,0,0,0],[],[1,1,1,0,0,0,0],[],
+      [4,4,4,4],[],[],[1,1,1,1],
+      [1,1,1,1,1],[3,3,3,3],[4,4,4,4,4]
+    ];
+    s.tray=[[2,1,1,1,1],[3,0,0,0,0],[0,4,4,4,4]];
+  } else {
+    garden(s,level<=10?8+level%5:level<=20?15+level%5:20+level%6);
+    for(let i=0;i<3;i++) s.tray.push(deal(s,i));
   }
+  return s;
+}
 
-  tick(dt: number): void {
-    if (this.state.status !== 'playing') return;
-    this.state.elapsedSec += dt;
-  }
+export function match(s:CoreState,slot:number,at:number) {
+  const c=top(s.tray[slot]);
+  if (s.board[at].length) return 0;
+  return field(s.level).around[at].reduce((v,j)=>v+(top(s.board[j])===c?run(s.board[j]):0),0);
+}
+export function suggest(s:CoreState,slot=-1) {
+  let best = -1, pick={slot:0,at:0};
+  s.tray.forEach((a,t)=>{
+    if (slot>=0 && t!==slot) return;
+    s.board.forEach((b,i)=>{
+      if (b.length) return;
+      const n=match(s,t,i);
+      const value=n ? n+run(a) : 0;
+      if (value>best) {best=value;pick={slot:t,at:i};}
+    });
+  });
+  return pick;
+}
 
-  /** Replace with game-specific discrete action handler */
-  applyAction(_actionId: string): CoreActionResult {
-    if (this.state.status !== 'playing') {
-      return { accepted: false, clearedCount: 0, combo: this.state.combo, status: this.state.status };
+// One move is an atomic transaction. Each transfer deletes a colour run, so
+// even a chain exposing more pairs cannot cycle. Rendering consumes its trace.
+export function place(s: CoreState, slot:number, at:number): Step[] {
+  const b=s.board;
+  if (s.status!=='playing' || !s.tray[slot] || b[at]?.length!==0) return [];
+  const {around}=field(s.level);
+  b[at]=s.tray[slot];
+  const steps:Step[]=[{kind:'drop',at,stack:[...b[at]]}];
+  s.moves++; s.combo=0;
+  let focus=at;
+  for (;;) {
+    const full=b.findIndex(a=>a.length>=10 && run(a)>=10);
+    if (full!==-1) {
+      const count=run(b[full]),color=top(b[full]);
+      steps.push({kind:'clear',at:full,count,color});
+      b[full].length-=count;
+      s.score+=count;
+      s.combo++;
+      s.bestChain=Math.max(s.combo,s.bestChain);
+      continue;
     }
-    this.state.moves += 1;
-    this.state.combo += 1;
-    this.state.score += 10 * this.state.combo;
-    return {
-      accepted: true,
-      clearedCount: 1,
-      combo: this.state.combo,
-      status: this.state.status,
-    };
+    let from=-1,to=-1,weight=-1;
+    for(let i=0;i<b.length;i++) {
+      if (!b[i].length) continue;
+      for(const j of around[i]) {
+        if (top(b[i])!==top(b[j])) continue;
+        // Feed the new pile first, then prefer to uncover buried colours.
+        const w=(j===focus?100:0)+(run(b[i])<b[i].length?15:0)+run(b[i]);
+        if (w>weight) {weight=w;from=i;to=j;}
+      }
+    }
+    if (from===-1) {
+      if (b.some(a=>!a.length)) break;
+      // A packed board always has two equal tops (19+ stacks, <=5 colours).
+      // Collect one such pair, freeing space without discarding any pieces.
+      from=b.findIndex(a=>run(a)===a.length);
+      if (from<0 || !b.some((a,j)=>j!==from && top(a)===top(b[from])))
+        from=b.findIndex((a,i)=>b.some((d,j)=>j!==i && top(d)===top(a)));
+      to=b.findIndex((a,j)=>j!==from && top(a)===top(b[from]));
+      s.shuffles++;
+    }
+    const count=run(b[from]),color=top(b[from]);
+    steps.push({kind:'fly',from,at:to,count,color});
+    b[to].push(...b[from].splice(-count));
+    focus=to;
+    s.flips+=count;
+  }
+  if (!s.zen && s.score>=s.goal) s.status='won';
+  else if (b.filter(a=>a.length).length < (s.level<=10?5:10)) {
+    garden(s,s.level<=10?5:10);
+    s.refills++;
+    steps.push({kind:'deal',board:b.map(a=>[...a])});
+  }
+  s.tray[slot]=deal(s,slot);
+  // Keep at least one playable match on the rack.
+  if (s.status==='playing' && !b.some((a,i)=>!a.length && match(s,slot,i))) {
+    const frontier=b.findIndex((a,i)=>a.length && around[i].some(j=>!b[j].length));
+    if (frontier>=0) s.tray[slot]=pieces(top(b[frontier]),4);
+  }
+  return steps;
+}
+
+export const spacing = .061, flight = .235;
+export function duration(step:Step) {
+  switch(step.kind) {
+    case 'drop': return .085;
+    case 'fly': return flight+(step.count-1)*spacing;
+    case 'clear': return .19;
+    case 'deal': return .26;
+  }
+}
+export class Timeline {
+  elapsed = 0;
+  index = 0;
+  steps: Step[]; constructor(steps: Step[]) {this.steps=steps;}
+  get current():Step|undefined {return this.steps[this.index];}
+  advance(dt:number,finish:(step:Step)=>void) {
+    this.elapsed+=dt;
+    while(this.current && this.elapsed+1e-9>=duration(this.current)) {
+      this.elapsed-=duration(this.current);
+      finish(this.steps[this.index++]);
+    }
   }
 }

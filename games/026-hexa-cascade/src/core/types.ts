@@ -1,27 +1,16 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
-
 export interface InteractiveTarget {
-  id: string;
-  label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
-  x: number;
-  y: number;
-  radius: number;
+  id: string; label: string; x: number; y: number; radius: number;
 }
-
+export type Stack = number[]; // bottom to top
 export interface CoreState {
-  level: number;
-  maxLevels: number;
-  status: GameStatus;
-  score: number;
-  moves: number;
-  combo: number;
-  elapsedSec: number;
+  level: number; maxLevels: number; status: 'playing' | 'won'; zen: boolean;
+  score: number; goal: number; moves: number; combo: number; bestChain: number;
+  flips: number; elapsedSec: number; seed: number; refills: number; shuffles: number;
+  board: Stack[]; tray: Stack[];
 }
-
-export interface CoreActionResult {
-  accepted: boolean;
-  clearedCount: number;
-  combo: number;
-  status: GameStatus;
-}
+export type Step =
+  | {kind: 'drop'; at: number; stack: Stack}
+  | {kind: 'fly'; at: number; from: number; color: number; count: number}
+  | {kind: 'clear'; at: number; color: number; count: number}
+  | {kind: 'deal'; board: Stack[]}
+export type Point = {x: number; y: number}

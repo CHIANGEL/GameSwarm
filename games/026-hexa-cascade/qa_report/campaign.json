@@ -1,0 +1,248 @@
+{
+  "jsSha256": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+  "speed": 2,
+  "levels": [
+    {
+      "level": 1,
+      "moves": 6,
+      "score": 77,
+      "flips": 79,
+      "bestChain": 4,
+      "seconds": 6.03
+    },
+    {
+      "level": 2,
+      "moves": 9,
+      "score": 85,
+      "flips": 83,
+      "bestChain": 2,
+      "seconds": 6.25
+    },
+    {
+      "level": 3,
+      "moves": 9,
+      "score": 76,
+      "flips": 78,
+      "bestChain": 2,
+      "seconds": 6.07
+    },
+    {
+      "level": 4,
+      "moves": 9,
+      "score": 90,
+      "flips": 74,
+      "bestChain": 2,
+      "seconds": 6.2
+    },
+    {
+      "level": 5,
+      "moves": 12,
+      "score": 79,
+      "flips": 89,
+      "bestChain": 2,
+      "seconds": 7
+    },
+    {
+      "level": 6,
+      "moves": 9,
+      "score": 97,
+      "flips": 91,
+      "bestChain": 2,
+      "seconds": 7
+    },
+    {
+      "level": 7,
+      "moves": 14,
+      "score": 87,
+      "flips": 115,
+      "bestChain": 2,
+      "seconds": 8.3
+    },
+    {
+      "level": 8,
+      "moves": 11,
+      "score": 89,
+      "flips": 81,
+      "bestChain": 2,
+      "seconds": 6.38
+    },
+    {
+      "level": 9,
+      "moves": 13,
+      "score": 100,
+      "flips": 120,
+      "bestChain": 2,
+      "seconds": 8.78
+    },
+    {
+      "level": 10,
+      "moves": 14,
+      "score": 96,
+      "flips": 109,
+      "bestChain": 2,
+      "seconds": 8.43
+    },
+    {
+      "level": 11,
+      "moves": 15,
+      "score": 100,
+      "flips": 121,
+      "bestChain": 2,
+      "seconds": 8.95
+    },
+    {
+      "level": 12,
+      "moves": 12,
+      "score": 100,
+      "flips": 125,
+      "bestChain": 3,
+      "seconds": 8.82
+    },
+    {
+      "level": 13,
+      "moves": 13,
+      "score": 107,
+      "flips": 131,
+      "bestChain": 3,
+      "seconds": 9.37
+    },
+    {
+      "level": 14,
+      "moves": 10,
+      "score": 96,
+      "flips": 106,
+      "bestChain": 3,
+      "seconds": 7.97
+    },
+    {
+      "level": 15,
+      "moves": 9,
+      "score": 105,
+      "flips": 134,
+      "bestChain": 3,
+      "seconds": 9.18
+    },
+    {
+      "level": 16,
+      "moves": 14,
+      "score": 103,
+      "flips": 116,
+      "bestChain": 3,
+      "seconds": 8.8
+    },
+    {
+      "level": 17,
+      "moves": 14,
+      "score": 108,
+      "flips": 132,
+      "bestChain": 2,
+      "seconds": 9.72
+    },
+    {
+      "level": 18,
+      "moves": 11,
+      "score": 116,
+      "flips": 136,
+      "bestChain": 3,
+      "seconds": 9.77
+    },
+    {
+      "level": 19,
+      "moves": 14,
+      "score": 105,
+      "flips": 113,
+      "bestChain": 3,
+      "seconds": 8.92
+    },
+    {
+      "level": 20,
+      "moves": 18,
+      "score": 110,
+      "flips": 134,
+      "bestChain": 2,
+      "seconds": 10.15
+    },
+    {
+      "level": 21,
+      "moves": 9,
+      "score": 110,
+      "flips": 129,
+      "bestChain": 4,
+      "seconds": 8.85
+    },
+    {
+      "level": 22,
+      "moves": 10,
+      "score": 118,
+      "flips": 145,
+      "bestChain": 4,
+      "seconds": 9.95
+    },
+    {
+      "level": 23,
+      "moves": 13,
+      "score": 118,
+      "flips": 133,
+      "bestChain": 4,
+      "seconds": 9.68
+    },
+    {
+      "level": 24,
+      "moves": 9,
+      "score": 128,
+      "flips": 134,
+      "bestChain": 4,
+      "seconds": 9.67
+    },
+    {
+      "level": 25,
+      "moves": 10,
+      "score": 112,
+      "flips": 144,
+      "bestChain": 5,
+      "seconds": 9.82
+    },
+    {
+      "level": 26,
+      "moves": 11,
+      "score": 123,
+      "flips": 147,
+      "bestChain": 4,
+      "seconds": 9.87
+    },
+    {
+      "level": 27,
+      "moves": 8,
+      "score": 127,
+      "flips": 139,
+      "bestChain": 5,
+      "seconds": 9.67
+    },
+    {
+      "level": 28,
+      "moves": 9,
+      "score": 127,
+      "flips": 134,
+      "bestChain": 5,
+      "seconds": 9.35
+    },
+    {
+      "level": 29,
+      "moves": 7,
+      "score": 127,
+      "flips": 138,
+      "bestChain": 5,
+      "seconds": 9
+    },
+    {
+      "level": 30,
+      "moves": 9,
+      "score": 128,
+      "flips": 147,
+      "bestChain": 5,
+      "seconds": 10.15
+    }
+  ],
+  "errors": [],
+  "finalZen": true
+}
