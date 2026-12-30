@@ -1,0 +1,15 @@
+{
+  "slug": "021-boba-express",
+  "working_title": "Boba Express! (奶茶打包快递)",
+  "cn_title": "奶茶打包快递",
+  "genre": "纯解压排队装杯",
+  "tagline": "单指点托盘，啵啵满杯咔嚓封口飞走",
+  "one_line_pitch": "单指点托盘，啵啵满杯咔嚓封口飞走",
+  "greenlight_status": "APPROVED",
+  "approved_by": "owner",
+  "approved_at": "2026-12-30",
+  "design_pillar": "pure_single_core_decompression",
+  "assets": {
+    "key_art": "assets/key_art.jpg"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "023-pixel-car-peel",
+  "working_title": "Pixel Car Peel! (车车削像素)",
+  "cn_title": "车车削像素",
+  "genre": "纯解压像素流射击",
+  "tagline": "点彩色小车绕图狂射，把精致像素画层层削光",
+  "one_line_pitch": "点彩色小车绕图狂射，把精致像素画层层削光",
+  "greenlight_status": "APPROVED",
+  "approved_by": "owner",
+  "approved_at": "2026-12-30",
+  "design_pillar": "pure_single_core_decompression",
+  "assets": {
+    "key_art": "assets/key_art.jpg"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "slug": "026-hexa-cascade",
+  "working_title": "Hexa Cascade! (彩虹六角连翻)",
+  "cn_title": "彩虹六角连翻",
+  "genre": "纯解压六角叠牌",
+  "tagline": "拖一摞放手看多米诺连翻，叠满10片叮铃清零",
+  "one_line_pitch": "拖一摞放手看多米诺连翻，叠满10片叮铃清零",
+  "greenlight_status": "APPROVED",
+  "approved_by": "owner",
+  "approved_at": "2026-12-30",
+  "design_pillar": "pure_single_core_decompression",
+  "assets": {
+    "key_art": "assets/key_art.jpg"
+  }
+}

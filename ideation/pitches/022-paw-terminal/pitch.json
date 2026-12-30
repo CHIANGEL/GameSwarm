@@ -1,0 +1,15 @@
+{
+  "slug": "022-paw-terminal",
+  "working_title": "Paw Terminal! (萌宠登机口)",
+  "cn_title": "萌宠登机口",
+  "genre": "纯解压萌宠登机",
+  "tagline": "单指派小飞机，柴犬猫咪排队登机拉彩虹起飞",
+  "one_line_pitch": "单指派小飞机，柴犬猫咪排队登机拉彩虹起飞",
+  "greenlight_status": "APPROVED",
+  "approved_by": "owner",
+  "approved_at": "2026-12-30",
+  "design_pillar": "pure_single_core_decompression",
+  "assets": {
+    "key_art": "assets/key_art.jpg"
+  }
+}

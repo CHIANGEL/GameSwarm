@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>Boba Express! Greenlight Pitch</title></head>
+<body style="font-family:sans-serif;max-width:900px;margin:24px auto;padding:0 16px;">
+<h1>Boba Express!（奶茶打包快递）· APPROVED</h1>
+<p><strong>单指点托盘，啵啵满杯咔嚓封口飞走</strong> — H001 Bus Jam (纯正挪车接人 · 美食吧台换皮)</p>
+<img src="assets/key_art.jpg" style="width:100%;border-radius:12px;" alt="Boba Express!">
+<pre style="white-space:pre-wrap;background:#f8fafc;padding:16px;border-radius:8px;"># Boba Express! (奶茶打包快递) — Greenlight Design Brief
+
+> **新路线铁律（老板亲自拍板）**：彻底告别“A+B 硬揉叠加态”和“奥数式卡人难度”！本项目为 **100% 纯单核极致解压 H5 小游戏** —— 0.5 秒看懂、单指点/拖、零脑负担、强迫症极致舒爽！
+
+## 1. 立项定位与核心原型
+- **Slug / `gameId`**：`021-boba-express`
+- **英文名 / 中文名**：`Boba Express!` / `奶茶打包快递`
+- **核心对标单核**：H001 Bus Jam (纯正挪车接人 · 美食吧台换皮)
+- **一句话卖点**：单指点托盘，啵啵满杯咔嚓封口飞走
+
+## 2. 纯单核玩法循环（绝对禁止加第二套规则）
+1. 屏幕下方是阳光木纹奶茶工作台，整齐停放着带清晰方向箭头的彩色奶茶杯托（4 格中杯 / 6 格大杯 / 8 格分享桶；颜色：草莓粉、抹茶绿、香芋紫、芒果黄、黑糖棕）。
+2. 玩家唯一操作：**单指轻点任意无遮挡方向的杯托** → 杯托丝滑滑上中段 **5 个等待出餐槽**（含明确空位虚线框）。
+3. 顶部双排透明滑轨里，圆滚滚的 Q 弹彩色珍珠/水果小精灵排成可见队列：**只要队首珍珠颜色匹配任一已上台杯托，立刻“啵啵啵啵”以高频连珠弹跳自动跳进杯子**！
+4. 杯托一满，立刻触发清脆 **“咔嚓！”热压封膜动画 + 闪星光效 + 托盘呼啸飞出屏幕**，同时下方原本被挡住的杯托顺势解锁！
+5. **唯一顺滑微调（绝不增复杂度）**：顶部双排并行队列加速装杯节奏；连续封走 3 盘自动触发 5 秒 `RUSH ×2` 极速封杯狂欢，右上角常驻 `1× / 2×` 倍速按钮。
+
+## 3. 严禁触碰的反面红线
+严禁加入华容道拖块、严禁加入倒计时焦虑、严禁加入卡牌/肉鸽/技能按钮、严禁做硬核卡人奥数关！前 10 关保证无压力爽点连出。
+
+## 4. 视听解压与 ASMR 手感标准
+明亮奶油木纹甜品吧台（#FFF7EC→#FFE5C8），Q 弹果冻高光珍珠（带笑脸眨眼）、透明磨砂奶茶杯与封口膜高光；16 路防削波马林巴+水滴“啵啵啵”音阶爬升（每跳入一颗升半音）+ 封膜“咔嚓”脆响 + 出单铃铛；分级触觉震动。
+
+## 5. 关卡体量与解压心流（30 关正式版）
+30 关（3 章 × 10 关：Ch1 草莓早茶 3-4 色轻松连出、Ch2 抹茶午后 4-5 色双排快装、Ch3 夜市爆单 5 色大桶连封），每关 15–45 秒；100% 确定可解、0 不可恢复死局（无头求解器验证 30/30 + 500 局/关）。
+- **Lv 1–10**：纯放空脑爽感，极低失误率、极高频清屏/装填/掉落/连翻正反馈。
+- **Lv 11–20**：颜色与容量/图案密度温和递增，顺手解压。
+- **Lv 21–30**：大场面、强连锁、强迫症终极清理满足感。
+- **全关底线**：100% 确定可解、0 不可恢复死局、`< 300ms` 秒重开、30/60/120 Hz 完全一致。
+
+## 6. 工程与双证上线硬性要求（今晚交付，缺一不可）
+1. **单指极简操控 + 黄金前 10 秒**：打开即玩（零漫长启动页），`< 3.5s` 给出第一口强解压正反馈（`timeToFirstDopamineHitMs <= 10000 ms`），内置病毒晒图级胜利结算卡（支持本地 PNG 保存或挑战战绩展示）。
+2. **首关高亮聚光灯引导 + 常驻 `?` 图解规则弹窗（铁律 #9 & #11）**：第 1 关配有清晰呼吸脉冲与手指轨迹（不压黑发闷，支持 `SKIP`）；顶栏常驻 `?` 按钮，点开即暂停并显示 2–3 张极简纯矢量图解卡。
+3. **跨平台共享存档（`shared/save-sdk`）**：保留 `gameId: '021-boba-express'`，双目标构建（`dist/` 与 `dist-crazygames/`），均须通过 `qa/check_bundle.py`（0 错 0 警）与 `qa/test_persistence.mjs --dir ./dist` / `--dir ./dist-crazygames`（6/6 ×2）。
+4. **独立双证认证（铁律 #12 — 内测 + 模拟公测一个都不能少）**：
+   - **通行证一 `PLAYTEST_CERTIFIED`**：按 `docs/INTERNAL_PLAYTEST_PROTOCOL.md`，派发独立盲测 Codex (`gpt-6.3-astra`, `--surface chat`, `ultra`) 真机操作 `dist/`（1280×720 与 390×844），4 人群 × 7 维 `28/28 ≥ 8.5/10`，`P0=0, P1=0`。
+   - **通行证二 `OPEN_BETA_CERTIFIED`**：按 `docs/SIMULATED_OPEN_BETA_PROTOCOL.md`，录制真实连续视频（存 `/tmp` 绝不入 Git），用 Playwright 内置 `ffmpeg-linux` 切片生成 `qa_report/open_beta_10s_desktop.jpg` 与 `open_beta_10s_mobile.jpg`，交由全新独立 Codex (`gpt-6.3-astra`, `--surface chat`, `ultra`) 扮演 3 类真实休闲玩家（**重点审“是不是真的一眼看懂、不用动脑、10 秒内极度解压！”**）+ 1 名海外买量病毒营销总监评分 `6/6 ≥ 8.5/10`，`P0=0, P1=0`；若有优化迭代必须重跑内测零回归复审确保双证绑定同一最终构建！
+5. **高点击率 16:9 封面与元信息**：项目根保留高质量 `cover.jpg`（1280×720，不入 `dist/`，可直接沿用或升级为实机高光截图），`GAME_META.json` 写齐 `playtest_score`、`open_beta_score`、`open_beta_verdict: "OPEN_BETA_CERTIFIED"`、`levels: 30`、`cn_title`、`genre`、`tagline`、`cover: "cover.jpg"`。
+</pre>
+</body></html>

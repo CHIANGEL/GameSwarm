@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-29T18:44:00Z",
+  "updated_at": "2026-12-30T15:51:11Z",
   "hq": {
     "director": "Gemini Neon (antigravity)",
     "executor": "Codex (gpt-6.3-astra)",
@@ -1391,6 +1391,66 @@
       "levels": 50,
       "save_sdk": true,
       "cover": "cover.jpg"
+    },
+    {
+      "slug": "021-boba-express",
+      "title": "Boba Express!",
+      "path": "games/021-boba-express",
+      "brief": "ideation/pitches/021-boba-express/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-30T15:51:09Z"
+    },
+    {
+      "slug": "022-paw-terminal",
+      "title": "Paw Terminal!",
+      "path": "games/022-paw-terminal",
+      "brief": "ideation/pitches/022-paw-terminal/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-30T15:51:09Z"
+    },
+    {
+      "slug": "023-pixel-car-peel",
+      "title": "Pixel Car Peel!",
+      "path": "games/023-pixel-car-peel",
+      "brief": "ideation/pitches/023-pixel-car-peel/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-30T15:51:10Z"
+    },
+    {
+      "slug": "024-bolt-drop",
+      "title": "Bolt Drop!",
+      "path": "games/024-bolt-drop",
+      "brief": "ideation/pitches/024-bolt-drop/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-30T15:51:10Z"
+    },
+    {
+      "slug": "025-sand-slide",
+      "title": "Sand Slide!",
+      "path": "games/025-sand-slide",
+      "brief": "ideation/pitches/025-sand-slide/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-30T15:51:10Z"
+    },
+    {
+      "slug": "026-hexa-cascade",
+      "title": "Hexa Cascade!",
+      "path": "games/026-hexa-cascade",
+      "brief": "ideation/pitches/026-hexa-cascade/PITCH.md",
+      "workspace_mode": "worktree",
+      "status": "dispatched",
+      "verdict": "PENDING",
+      "dispatched_at": "2026-12-30T15:51:11Z"
     }
   ]
 }
