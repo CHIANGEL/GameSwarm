@@ -1,0 +1,295 @@
+export type WaveTier = 'intro' | 'peaked' | 'threshold' | 'breather';
+export interface Layout {
+  waveTier:WaveTier;
+  rows:number[];
+  goal:number;
+  seed:number;
+  // A letter stands for one layer, bottom first. Dashes are open sockets.
+  board:string;
+  tray:string;
+}
+export const levels:Layout[]=[
+  { waveTier:'intro',rows:[3,4,5,4,3],goal:70,seed:2765162,
+    board:'- YYYYY - PPPPP PPGGGG YYBBBB YYYY - GGGRRRR - BBBRRRR - GGGG - - BBBB BBBBB PPPP GGGGG', tray:'YBBBB PRRRR RGGGG' },
+  // Level 2
+  { waveTier:'threshold', rows:[3, 4, 5, 4, 3], goal:110, seed:923182634,
+    board:[
+      'BBGGBBBB YYGGGG BBBBRR',
+      'YYYGGGYYYYY PPPPRR RRRPPP RRRBBBB',
+      'YYRRR PPGGPPP YYRRRRGGGG YY -',
+      '- YYGGGGRRRR GGGBBBB PPRRRR',
+      'YYYBBBBYYY RRRPPP BBYYY',
+    ].join(' '), tray:'BPPP RYYY RRRR' },
+  // Level 3
+  { waveTier:'peaked', rows:[4, 5, 4, 5, 4], goal:100, seed:855860749,
+    board:[
+      'GGYYRRR PPPPBBB - PPPGG',
+      'BBYYYY YYYRRRRGGG YYYY GGGGRRRR BBBBPP',
+      'YYYPPPP PPPPRRRR GGGBBBBB PPPPYYYY',
+      'BBBGGG PPPGGGYYYY YYYYPPPP BBBGGG -',
+      'RRRRBB GGGGG YYYYRRR PPRRPPPP',
+    ].join(' '), tray:'PYYY RBBB PPPP' },
+  // Level 4
+  { waveTier:'threshold', rows:[4, 5, 6, 5, 4], goal:120, seed:2502780560,
+    board:[
+      'PPBBB BBBBPP RRRBBGGGG -',
+      'BBBYYYY YYYGGGRR PPRRYY YYRRR PPGGGBBBBB',
+      'PPPPBBBBB RRPPPGGGG YYYYPPPP YYYGGGBBBB BBBYYYY YYYRRR',
+      'GGYYYYPPP BBBGGGGRR GGGYY PPPRRRPPPP GGGGBBB',
+      'RRRYYYYGGG GGRRRRBBBB - GGGBBRR',
+    ].join(' '), tray:'GGG YPPPP PYYY' },
+  // Level 5
+  { waveTier:'peaked', rows:[4, 5, 6, 5, 4], goal:115, seed:776703965,
+    board:[
+      'GGGBBBBPPPP YYBB PPBBYYY GGGYYGGGG',
+      'RRRR RRYYY PPRRRRPPP BBBYYBBBB YYYYPPP',
+      'PPPGGYYYY PPYYYGGGG - RRRYYYYGG RRRBBBBRRR RRRGGGGYY',
+      'BBGGGRRRR BBBB PPPGGGYY GGPPPBBBB PPYYGG',
+      'PPPPYY YYYGGGRRR GGYYGG -',
+    ].join(' '), tray:'BBB PPPP RRRR' },
+  // Level 6
+  { waveTier:'breather', rows:[3, 4, 5, 4, 3], goal:110, seed:241706946,
+    board:[
+      '- RRYYY YYYYPPPP',
+      'YYBBYYYY PPYYYYRR PPPGGG RRRRYYY',
+      'GGGPP GGBBB BBBYYYY BBBGGGGPP BBRRR',
+      'GGGPPPRRR BBBGGGG - -',
+      'GGYYY RRYYYPPPP RRYYYBBBB',
+    ].join(' '), tray:'BRRRR YGGG GYYY' },
+  // Level 7
+  { waveTier:'peaked', rows:[5, 4, 5, 4, 5], goal:110, seed:11204877,
+    board:[
+      'YYRRR YYYBBBPPP GGPPPPRRR GGYYYBBB YYGGG',
+      'RRRGGG PPBBBYY YYRRRPPP BBBRRR',
+      '- BBBBRRRR RRRBBBBGGG RRRYYBBB PPRRRRYYYY',
+      'GGRRRGG PPRRRPPPP BBBRRYYYY BBYYPPP',
+      'YYYYBBB BBBBYYYYY - YYYPPPBBB YYYRR',
+    ].join(' '), tray:'PGGG PRRRR GYYY' },
+  // Level 8
+  { waveTier:'threshold', rows:[3, 4, 5, 4, 3], goal:90, seed:3268013339,
+    board:[
+      '- - BBYYYYBBB',
+      'GGGGBBB GGGRRR PPRRYYYYY YYYRRRPPPP',
+      'PPBBBBRRR PPPYYPPPP GGGYYYBB GGGG -',
+      'YYYBBBYY PPYYGGGG YYYPPYYY PPPRRRRPPPP',
+      '- PPPBBB YYGGGG',
+    ].join(' '), tray:'BPPPP BBB YGGG' },
+  // Level 9
+  { waveTier:'breather', rows:[4, 5, 6, 5, 4], goal:85, seed:4152090009,
+    board:[
+      'YYYPPGGGG PPPPYYYYY - RRRR',
+      'PPYYPP BBYYRR - GGGRRRPP BBBGGGBBBBB',
+      'BBGGGGBBB RRRPPYYYYY PPPYYYYGGGG BBRRR YYPPPGGG RRRYYYYRRRR',
+      'PPYYRR BBBBPP - YYYBBBPPPP GGRRRYYYY',
+      'RRRYYYGG RRGGGGYYYY BBBPPPPRRRRR YYYRRRRBBB',
+    ].join(' '), tray:'YBBB BYYY GGG' },
+  // Level 10
+  { waveTier:'peaked', rows:[3, 4, 5, 4, 3], goal:115, seed:3687747722,
+    board:[
+      'RRRPPPP PPPPRR RRRYYYYY',
+      'BBBGGGG GGGGBBBBB GGGGPPP RRGGG',
+      'PPPPYYYYY RRRRPPP RRRRGGGGG PPBBBBB GGRRR',
+      'YYRRR - RRYYY -',
+      'PPPGG PPPPP YYBB',
+    ].join(' '), tray:'YGGGG YYY BPPPP' },
+  // Level 11
+  { waveTier:'threshold', rows:[5, 4, 5, 4, 5], goal:100, seed:861977305,
+    board:[
+      'BBBYYYYY GGYYGGGG GGGGRRR GGGYYYY BBBGGGGG',
+      'GGGPPPPRRRR BBB RRPPP YYYYBBBBB',
+      'RRRGGG GGGGPPP YYYYRRRRR GGGGYYY GGGPPPPP',
+      '- GGRRRRBBBBB GGG -',
+      'PPYYYY YYGGGGRRRR GGGRRPPP RRBBBBB PPP',
+    ].join(' '), tray:'RRR GGGG GBBBB' },
+  // Level 12
+  { waveTier:'peaked', rows:[4, 5, 4, 5, 4], goal:100, seed:492615126,
+    board:[
+      'RRRPPPPP PPBBBRRR PPPPGGG PPPBBBB',
+      'YYYBBBBB BBBYYYYGG YYGGYYYYY PPPGGGGPPPP RRYYY',
+      'YYYYRRRR YYYYPPPP GGGGG -',
+      'GGGBBB RRGGYYYYY - PPPPRRR RRRRGGG',
+      'BBPPRRR RRRRBBB YYYYPPPP PPPYYYYBBBBB',
+    ].join(' '), tray:'PRRRR YBBB PYYYY' },
+  // Level 13
+  { waveTier:'breather', rows:[5, 4, 5, 4, 5], goal:115, seed:3225511193,
+    board:[
+      'YY PPPPRR BBBBYYY GGGBBBBGGG -',
+      'GGG PPYYYBB PPPBBBPPPP YYYYRRRR',
+      'PPPYYYY PPP RRRBBYYY - -',
+      'PPPBBGGGG RRRBBRRRR PPPYYYYBBB YYYRRRYYY',
+      'YYYRRR YYYYPP RRRPPGGG PPPYYYPPP YYRRRBB',
+    ].join(' '), tray:'BBB PPPP BYYYY' },
+  // Level 14
+  { waveTier:'peaked', rows:[4, 5, 6, 5, 4], goal:110, seed:252736443,
+    board:[
+      'GGBBBPPPPP RRYYYRRRR RRPPPGGGGG GGRRRRPPP',
+      'YYYYGG GGGYYYBBB YYYGGPPPP PPPPBBBB PPPPYYYYY',
+      'PPPYYYYPPPPP YYYBBBBRRRRR BBBBGG YYYRR YYYPPGGGG YYRRPP',
+      '- RRRYYYY PPPBBBBB YYYRRRPP PPPRRBBBB',
+      'GGGBBRRR GGYYYGGGGG - YYBBBRRR',
+    ].join(' '), tray:'GGGG BRRR YBBB' },
+  // Level 15
+  { waveTier:'threshold', rows:[3, 4, 5, 6, 5, 4, 3], goal:115, seed:1102332974,
+    board:[
+      'BBRRYYYYY YYRRGGGGG RRBBBBRRR',
+      'YYYRRRR RRRBBBB PPRRRRYYY RRRRGGG',
+      'RRPPPPGGGG PPYYY BBBBGGGGG GGRRPP YYYRRRRR',
+      'YYBBBB YYYYRRRRR BBYYYBBBB BBRRRRR BBBYYY BBGGG',
+      'PPGGGYY PPPRRRRGGG YY YYYYPPP -',
+      'BBBRRRPPPP RRRBBBB RR -',
+      '- YYPPPPGGGGG PPP',
+    ].join(' '), tray:'PGGGG PYYY RBBB' },
+  // Level 16
+  { waveTier:'breather', rows:[4, 5, 6, 5, 4], goal:115, seed:1490491571,
+    board:[
+      'PPPPYYYYY BBBGGGGG RRPPPRRR BBGGGGYYY',
+      '- BBBRR - GGGPP -',
+      'GGPPPP GGRRRGGGG GGGBBBYYY GGRR YYPPPGGGG YYBBBB',
+      'RRBB BBYYYPPPP RRRYYYYGGGG GGGBBBB GGGGPP',
+      'RRGGGG BBBYYY PPRRRPP PPPRRYY',
+    ].join(' '), tray:'GBBB BGGGG BPPP' },
+  // Level 17
+  { waveTier:'peaked', rows:[5, 4, 5, 4, 5], goal:100, seed:773189697,
+    board:[
+      'RRRRR RRRRPPPP RRGGGRR GGRRRRYYYY BBBPPBB',
+      'YYRRBBBB YYYYGGG BBBPPP YYYRR',
+      'RRRYYYY PP BBBBYYY YYPPPBBB GGRRRPPP',
+      '- GGGRRGGG - PPRRR',
+      'GGGBBBPPP BBBGGGRRRR YYYPPPP BBBGG PPPYYBBBB',
+    ].join(' '), tray:'YBBBB PYYYY PPPP' },
+  // Level 18
+  { waveTier:'threshold', rows:[3, 4, 5, 6, 5, 4, 3], goal:115, seed:2815719759,
+    board:[
+      'GGGRRYYYY BBGG -',
+      'YYYRRRRGG YYRRRPPP GGGGBBBB BBBPPGG',
+      '- BBBPPPPBBB RRRYYY YYYBBBRRR -',
+      'YYGGGRRR RRRRPPP PPPGGGGG BBYYYBBBB RRRPPPYYY RRRRBBB',
+      'PPGGBB - YYYPPPRRRR YYYGGGG PPRRR',
+      'GGGRRRRPPPP GGGGBBBB YYYRRRPPP BBBGGGYYY',
+      'BBBYYYY RRRBBBGGGGG BBYYYYRRR',
+    ].join(' '), tray:'BYYY YBBB PGGGG' },
+  // Level 19
+  { waveTier:'peaked', rows:[3, 4, 5, 4, 3], goal:100, seed:3557810828,
+    board:[
+      'BBGGGG GGBBBB PPPRRR',
+      'RRRBBBYYYY BBBRRR PPGGGGYYY YYYGGBBB',
+      'BBBYYYYGGGG - GGGBBBPPP PPBBGGGG YYYPPPPYYY',
+      'BBBYYYYBB RRRRYY RRRPPPBBBB -',
+      'PPYYYGGGG BBBGGPP YYGGYYY',
+    ].join(' '), tray:'RRRR YYY PPPP' },
+  // Level 20
+  { waveTier:'threshold', rows:[3, 4, 5, 6, 5, 4, 3], goal:85, seed:3451173187,
+    board:[
+      'YYGGYY PPPPRRRR -',
+      'PPRR YYBBBB PPGGGYYY YYBBB',
+      'GGGPPPYY BBBRRRRGGGGG BBBPP - PPPPGGG',
+      'YYRRRPPPP BBBB RRYYYY PPGGGG YYYYBBBB PPRRRRYY',
+      'RRRRGGG RRGGPPPP GGGGRR RRRRPPP -',
+      'BBRR PPPPBB BBBGGYYYY RRRGGBBBB',
+      'RRBBGGG RRRPPP PPPRRRR',
+    ].join(' '), tray:'GYYYY PBBB RGGGG' },
+  // Level 21
+  { waveTier:'breather', rows:[3, 4, 5, 4, 5, 4, 3], goal:110, seed:2924757447,
+    board:[
+      '- PPYYYYRR YYYBBBGGG',
+      'YYPPBBBBB PPPYYYYGGGG GGGPPBBBBB BBBBYY',
+      '- YYGGGPP GGGGYYYY RRYYYRRRR YYYPPPBB',
+      'GGRRRYYYY - RRBBBGGGG RRRPPPYYY',
+      'RRYYPPP BBGGGBBB - BBBBPPPPP PPPBBRR',
+      'RRPPPPGG RRRYYYY GGBBBRR PPGGBBBBB',
+      'PPPPBBBB PPYYYYGGG RRBBBBPPPP',
+    ].join(' '), tray:'RRRR YGGGG PBBBB' },
+  // Level 22
+  { waveTier:'peaked', rows:[3, 4, 5, 6, 5, 4, 3], goal:90, seed:4255861065,
+    board:[
+      'YYYYBBB GGYYYYPP RRRYYYGGGG',
+      'BBBGGGGYYY BBPPPRRRR - PPPBBB',
+      'PPPBBB PPP YYGG GGGBBBRR GGYYYY',
+      'RRRYYRR BBBGGG GGGBBB YYYYPPP GGRRRBB PPPPGGGG',
+      'YYYRRPPPP YYYYRR RRGGGG PPRRRR PP',
+      'YYYPPPPGG PPYYYBB YY RRRRBBBBB',
+      '- YYBBBBGGG GGGYYYPPP',
+    ].join(' '), tray:'PYYYY BBBB PGGG' },
+  // Level 23
+  { waveTier:'threshold', rows:[3, 4, 5, 4, 5, 4, 3], goal:115, seed:465323999,
+    board:[
+      'BBBBPPP RRRRBBBB GGPPPYY',
+      'RRGGGG RRYYYY YYYGGGG RRRBBBB',
+      'RRBBBB - GGBBPPP YYYYRRR PPGGGG',
+      'GGRRRRPP - PPPPGGGG RRPPP',
+      'RRRBB PPYYY PPBBBB BBYYYRR YYYGGGGG',
+      'PPPBBRRR BBGGGGG RRYY BBYYYBBB',
+      'YYBB GGGPPPRRR GGGPPP',
+    ].join(' '), tray:'BPPPP PYYY PBBBB' },
+  // Level 24
+  { waveTier:'peaked', rows:[5, 4, 5, 4, 5], goal:100, seed:3058079975,
+    board:[
+      'RRRBBBRRR RRRPP BBRRR BBBYYGG BBBBYYYY',
+      'RRYYY YYYPPPBBB GGRRRPP PPRRRR',
+      'BBBYYYRR GGYYGGGG - GGPPPPYYYY BBYYYYPPPP',
+      'RRBBBB BBPP YYYYRRR PPPBBBB',
+      'GGGPPP - BBBPPPPBBB RRGGG YYYYRRRR',
+    ].join(' '), tray:'RYYY RGGGG GBBBB' },
+  // Level 25
+  { waveTier:'breather', rows:[4, 5, 6, 5, 4], goal:110, seed:3322300837,
+    board:[
+      'GGGYYYRR RRPPPPYYYYY - -',
+      'GGGRRRRGGG - RRRGGGGBB YYYBBBYYYYY YYPPPPBBB',
+      'BBBRRRRBBBB YYYRRYYYYY YYGGGGPPP YYRR YYYYPPPP BBBPPRRRR',
+      '- RRPPPBB RRGGGYYYY YYYBB BBBGGGGYY',
+      'RRRBBPPP YYYYGGG RRYYRR PPBBGGGG',
+    ].join(' '), tray:'RRR RGGG YPPP' },
+  // Level 26
+  { waveTier:'peaked', rows:[4, 5, 6, 5, 4], goal:110, seed:4075163989,
+    board:[
+      'YYRRPP YYGGGGBBB YYPPYYY BBRRBBB',
+      'RRRGGG GGGBBBBRR YYPPPPGG RRPPRRRRR RRRGG',
+      'PPGGGGYYY BBPPBBBB GGRRRYY GGBBPPP - GGBBYY',
+      'PPYYYRRRR GGRRGG YYRRBBBBB - YYYGGGGPPP',
+      'BBBGGGGPPPP PPBBBYYYY YYYGGGGPPP GGBBRRRR',
+    ].join(' '), tray:'BRRRR RGGGG RYYYY' },
+  // Level 27
+  { waveTier:'threshold', rows:[4, 5, 6, 7, 6, 5, 4], goal:110, seed:1694916244,
+    board:[
+      'BBBPPPYY GGGPPPPGGGG PPPBBBBPPP GGGRRRYYYY',
+      'PPPPRRR PP PPPGGGGRRR GGGPPPPBB PPPBBBBRRRR',
+      'YYRRBBB - BBGGBBBB BBRRRRYYY GGYYYGG YYGGGGPPPP',
+      'YYPPPP PPGGGGYYY GGRRRPPP PPBBBGGGG BBB BBBGGRR PPBBBB',
+      'YYYRRRRBB RRRRGGGG RRYYBB - YYPP BBBBGG',
+      '- YYPPRR GGBBBBPPPP RRRPPRRR BBGGGYY',
+      'GGGRRBBBB PPYYGGG BBBRRRRYY YYRRGG',
+    ].join(' '), tray:'YRRR BGGG YYYY' },
+  // Level 28
+  { waveTier:'peaked', rows:[3, 4, 5, 4, 5, 4, 3], goal:120, seed:1910022230,
+    board:[
+      'YYYPPRR PPRRRGG GGYY',
+      'PPBB BBYYYY BBGGBB BBYYYYPP',
+      'BBBYYYYPP GGGYYRR GGGYYYYGGGG YYYRRYY YYPPPRR',
+      'YYYGGGBB YYYBBBPPP YYYYBB GGGYYYYGG',
+      'YY - YYYBBBRRR YYYYPPPP BBPPBBB',
+      'RRRYYYYBBBB GGPPP YYYBBBBYY RRGGRRR',
+      'YYYGGRR RRRRBB -',
+    ].join(' '), tray:'RRRR YGGG PPP' },
+  // Level 29
+  { waveTier:'threshold', rows:[3, 4, 5, 6, 5, 4, 3], goal:120, seed:772779886,
+    board:[
+      'YYYPPPPBB PPYYY YYGG',
+      'GGBBBBPPPP BBRRRGG BBBPPP YYYPPRRR',
+      'GGYY BBGGGGBBB - BBBYYYY -',
+      'RRYYYBBBB BBBPPP PPPRRRGGG BBBGGPP RRBBBB BBBGGGYYY',
+      'BBBRRR YYYRRRYY BBBPPRRRR RRRYY PPRRRRPP',
+      'BBBYYPP RRPPPBBBB - RRRRGG',
+      'PPGGGG YYYRRRR RRRGGGGYYYY',
+    ].join(' '), tray:'PBBB PGGG PPPP' },
+  // Level 30
+  { waveTier:'peaked', rows:[4, 5, 6, 7, 6, 5, 4], goal:120, seed:1165457029,
+    board:[
+      'PPPBB GGGPP PPPYYY BBGG',
+      '- BBRRYY BBRRR RRPPPP RRRYYYRRRR',
+      'PPPRRRBBB PPRRR RRGG RRYY RRBBB -',
+      '- BBBPPP GGYYY RRRBB GGPPP PPPPYY PPPBB',
+      'YYYYGGG RRRRBB YYYYGGGG GGPPPYYYY GGRRR YYYBBGGGG',
+      'PPYYYPPP YYRRR PPYYYYPP GGBB GGGGYYYYY',
+      'PPPGGBB YYYGGG PPPYY BBBPPPPRR',
+    ].join(' '), tray:'YYY GBBBB BGGG' },
+];

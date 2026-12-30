@@ -1,4 +1,6 @@
 import { colors, gradient, pool, star, tile, box } from './art';
+import { field, top } from '../core/simulation';
+import type { review } from '../core/planner';
 import type { CoreState } from '../core/types';
 export const $=<T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>(selector)!;
 const icons: Record<string,string>={
@@ -16,8 +18,8 @@ function stack(x:number,y:number,n:number,id:number) {
 export function rules(){
   const arrow='<path d="M44 32Q52 13 68 21M65 14L70 22L61 24" fill="none" stroke="#157497" stroke-width="4" stroke-linecap="round"/>';
   const rows=[
-    [stack(20,53,4,0)+arrow+'<path d="M94 24L111 30V42L94 48L77 42V30Z" fill="#8ad0ca" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/>','Drag a stack onto any empty hex.'],
-    [stack(21,53,2,3)+stack(21,45,3,1)+arrow+stack(94,53,5,1),'Matching tops flip together. New colors can chain!'],
+    [stack(20,53,4,0)+arrow+'<path d="M94 24L111 30V42L94 48L77 42V30Z" fill="#8ad0ca" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/>','Drag to a gap. From level 2, a full board ends your run.'],
+    [stack(21,53,2,3)+stack(21,45,3,1)+arrow+stack(94,53,5,1),'Bridge matching tops. They flip and reveal new matches!'],
     [stack(32,53,10,2)+'<path d="M80 1L86 23L109 29L86 35L80 57L74 35L51 29L74 23Z" fill="#ffb600" stroke="white" stroke-width="3"/>','10 or more of one color pop. Fill the bar to win!']
   ];
   return '<h1 id="heading">How to play</h1>'+rows.map(([art,text])=>'<div class="rule"><svg viewBox="0 0 116 68">'+art+'</svg><span>'+text+'</span></div>').join('')+
@@ -59,4 +61,26 @@ export function victory(s:CoreState,best:number) {
   text(s.score+' popped   •   '+s.flips+' flips',248,22,'#155575');
   text(s.moves+' moves    /    '+s.elapsedSec.toFixed(1)+'s    /    Best '+best+'×',276,18,'#0f8886');
   text('Can you beat my chain?',325,23,'#144e74');
+}
+
+export function recap({examples,outcome}:ReturnType<typeof review>){
+  const names=['red','blue','yellow','purple','green'];
+  const tips=examples.map(({state,move})=>{
+    const {cells,width,height}=field(state.level);
+    const color=top(state.tray[move.slot]);
+    const board=cells.map(({x,y},i)=>{
+      const id=top(state.board[i]),target=move.at===i;
+      const fill=target?colors[color][2]:id<0?'#83c8ca':colors[id][1];
+      return `<g transform="translate(${width*10+x*20} ${height*9+y*17})">
+        <path d="M0 -10L9 -5V5L0 10L-9 5V-5Z" fill="${fill}" stroke="${target?'#164361':'white'}" stroke-width="${target?2:1}" />
+        ${target?'<path d="M0-7L2-2L7 0L2 2L0 7L-2 2L-7 0L-2-2Z" fill="white"/>':''}</g>`;
+    }).join('');
+    const position=['Left','Middle','Right'][move.slot];
+    return `<div><b>Move ${state.moves+1}</b><svg viewBox="-2 -2 ${width*20+4} ${height*18+4}">${board}</svg>${position} · ${names[color]}</div>`;
+  });
+  const [a,b]=examples.map(({state,move})=>names[top(state.tray[move.slot])]);
+  const benefit=outcome.status==='won'?'finish this level':outcome.combo>1?'start a '+outcome.combo+'× cascade':'make room';
+  return `<h1 id="heading">Board full!</h1><p>Try ${a}${b?' then '+b:''} on the stars to ${benefit}.</p>
+    <div class="recap">${tips.join('')}</div>
+    <button class="action" id="retry">Try again</button><button id="all" class="secondary">Levels</button>`;
 }

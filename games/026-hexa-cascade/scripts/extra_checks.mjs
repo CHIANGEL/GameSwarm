@@ -89,6 +89,23 @@ try {
   await p.waitForFunction(()=>window.__GAME_DEBUG__);
   assert.equal((await state()).level,2);
   assert((await state()).fast);
+  // The shipped 1.0 schema stores campaign progress, not a mid-level board.
+  const returning={currentLevel:30,highestUnlockedLevel:30,completed:29,bestScore:142,bestChain:5,
+    soundEnabled:false,hapticsEnabled:false,tutorialCompleted:true,fast:true};
+  await p.evaluate(data=>localStorage.setItem('gameswarm:026-hexa-cascade:save',
+    JSON.stringify({schemaVersion:1,data})),returning);
+  await p.reload();
+  await p.waitForFunction(()=>window.__GAME_DEBUG__);
+  const resumed=await state();
+  assert.equal(resumed.level,30);
+  assert.equal(resumed.waveTier,'peaked');
+  assert(!resumed.moves && !resumed.tutorial && resumed.fast);
+  assert.deepEqual(await p.evaluate(()=>window.__GAME_DEBUG__.save.get()),returning);
+  await p.tap('#level');
+  assert.equal(await p.locator('[data-level]:enabled').count(),30);
+  await p.tap('#close');
+  await p.tap('#restart');
+  assert.deepEqual(await p.evaluate(()=>window.__GAME_DEBUG__.save.get()),returning);
   assert.deepEqual(errors,[]);
-  console.log({peak,victory:win.score,flips:win.flips,chain:win.bestChain,download:file.suggestedFilename(),bytes:png.length,zenExit:2,errors});
+  console.log({peak,victory:win.score,flips:win.flips,chain:win.bestChain,download:file.suggestedFilename(),bytes:png.length,zenExit:2,returningLevel:resumed.level,errors});
 } finally {await browser.close();}

@@ -1,0 +1,213 @@
+{
+  "jsSha256": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367",
+  "description": "Additional check on independent RNG streams after level selection. Separate from the official 500 + 500 runs.",
+  "policy": "Same weak policy as solve_levels.mjs, slot order 0..2, then increasing board index. Uniform picks consume one draw even for singletons. If no match, use one draw over the full slot-by-cell list.",
+  "seed": "8300119 + level * 961, one stream per level, LCG as in solve_levels.mjs",
+  "games": 58000,
+  "lv2_10_weak_avg": 0.384278,
+  "levels": [
+    {
+      "level": 2,
+      "waveTier": "threshold",
+      "wins": 948,
+      "runs": 2000,
+      "rate": 0.474
+    },
+    {
+      "level": 3,
+      "waveTier": "peaked",
+      "wins": 459,
+      "runs": 2000,
+      "rate": 0.2295
+    },
+    {
+      "level": 4,
+      "waveTier": "threshold",
+      "wins": 942,
+      "runs": 2000,
+      "rate": 0.471
+    },
+    {
+      "level": 5,
+      "waveTier": "peaked",
+      "wins": 497,
+      "runs": 2000,
+      "rate": 0.2485
+    },
+    {
+      "level": 6,
+      "waveTier": "breather",
+      "wins": 1050,
+      "runs": 2000,
+      "rate": 0.525
+    },
+    {
+      "level": 7,
+      "waveTier": "peaked",
+      "wins": 315,
+      "runs": 2000,
+      "rate": 0.1575
+    },
+    {
+      "level": 8,
+      "waveTier": "threshold",
+      "wins": 969,
+      "runs": 2000,
+      "rate": 0.4845
+    },
+    {
+      "level": 9,
+      "waveTier": "breather",
+      "wins": 1194,
+      "runs": 2000,
+      "rate": 0.597
+    },
+    {
+      "level": 10,
+      "waveTier": "peaked",
+      "wins": 543,
+      "runs": 2000,
+      "rate": 0.2715
+    },
+    {
+      "level": 11,
+      "waveTier": "threshold",
+      "wins": 878,
+      "runs": 2000,
+      "rate": 0.439
+    },
+    {
+      "level": 12,
+      "waveTier": "peaked",
+      "wins": 480,
+      "runs": 2000,
+      "rate": 0.24
+    },
+    {
+      "level": 13,
+      "waveTier": "breather",
+      "wins": 1080,
+      "runs": 2000,
+      "rate": 0.54
+    },
+    {
+      "level": 14,
+      "waveTier": "peaked",
+      "wins": 495,
+      "runs": 2000,
+      "rate": 0.2475
+    },
+    {
+      "level": 15,
+      "waveTier": "threshold",
+      "wins": 840,
+      "runs": 2000,
+      "rate": 0.42
+    },
+    {
+      "level": 16,
+      "waveTier": "breather",
+      "wins": 1135,
+      "runs": 2000,
+      "rate": 0.5675
+    },
+    {
+      "level": 17,
+      "waveTier": "peaked",
+      "wins": 538,
+      "runs": 2000,
+      "rate": 0.269
+    },
+    {
+      "level": 18,
+      "waveTier": "threshold",
+      "wins": 987,
+      "runs": 2000,
+      "rate": 0.4935
+    },
+    {
+      "level": 19,
+      "waveTier": "peaked",
+      "wins": 476,
+      "runs": 2000,
+      "rate": 0.238
+    },
+    {
+      "level": 20,
+      "waveTier": "threshold",
+      "wins": 803,
+      "runs": 2000,
+      "rate": 0.4015
+    },
+    {
+      "level": 21,
+      "waveTier": "breather",
+      "wins": 1149,
+      "runs": 2000,
+      "rate": 0.5745
+    },
+    {
+      "level": 22,
+      "waveTier": "peaked",
+      "wins": 365,
+      "runs": 2000,
+      "rate": 0.1825
+    },
+    {
+      "level": 23,
+      "waveTier": "threshold",
+      "wins": 866,
+      "runs": 2000,
+      "rate": 0.433
+    },
+    {
+      "level": 24,
+      "waveTier": "peaked",
+      "wins": 552,
+      "runs": 2000,
+      "rate": 0.276
+    },
+    {
+      "level": 25,
+      "waveTier": "breather",
+      "wins": 1237,
+      "runs": 2000,
+      "rate": 0.6185
+    },
+    {
+      "level": 26,
+      "waveTier": "peaked",
+      "wins": 411,
+      "runs": 2000,
+      "rate": 0.2055
+    },
+    {
+      "level": 27,
+      "waveTier": "threshold",
+      "wins": 910,
+      "runs": 2000,
+      "rate": 0.455
+    },
+    {
+      "level": 28,
+      "waveTier": "peaked",
+      "wins": 482,
+      "runs": 2000,
+      "rate": 0.241
+    },
+    {
+      "level": 29,
+      "waveTier": "threshold",
+      "wins": 947,
+      "runs": 2000,
+      "rate": 0.4735
+    },
+    {
+      "level": 30,
+      "waveTier": "peaked",
+      "wins": 408,
+      "runs": 2000,
+      "rate": 0.204
+    }
+  ]
+}

@@ -3,10 +3,11 @@ import { SaveManager } from '../../../shared/save-sdk';
 import { HapticsController } from './audio/haptics';
 import { ProceduralAudio } from './audio/synth';
 import { create, place, suggest, Timeline, flight, spacing, top } from './core/simulation';
+import { plan, review, spaces, type Move } from './core/planner';
 import type { Step, Stack } from './core/types';
 import { attachDebugBridge } from './debug/debugBridge';
 import { CanvasRenderer, type View } from './render/canvasRenderer';
-import { $, setIcons, rules, chapters, victory } from './render/panels';
+import { $, setIcons, rules, chapters, victory, recap } from './render/panels';
 
 const defaults={currentLevel:1,highestUnlockedLevel:1,completed:0,bestScore:0,bestChain:0,
   soundEnabled:true,hapticsEnabled:true,tutorialCompleted:false,fast:false};
@@ -29,10 +30,22 @@ async function start(){
   const audio=new ProceduralAudio(),haptics=new HapticsController();
   const frames:number[]=[];
   let firstMoveStarted=false;
-  let firstInput=0,firstHit=0,firstReward=0,rollbacks=0,misdrops=0;
+  let firstDrop=0,firstFourClears=0,fourthFlip=0,firstInput=0,firstHit=0,firstReward=0,rollbacks=0,misdrops=0;
   let inactive=document.hidden||!document.hasFocus();
   let s=create(save.get().currentLevel);
   let v:View;
+  let history:Move[]=[], suggestion:Move|undefined;
+  let failed:ReturnType<typeof review>|undefined;
+  let retry:typeof failed;
+  function debugHint(){
+    if(s.status!=='playing' || v.track.current)return;
+    if(s.zen || s.level===1 || v.selected>=0)return suggest(s,v.selected);
+    if(!suggestion){
+      const {slot,at}=plan(s)[0];
+      suggestion={slot,at};
+    }
+    return suggestion;
+  }
   let activePointer=-1,origin={x:0,y:0}, source=-1;
   let score=0,flips=0,played=0,finishWait=0,won=false,fast=false;
   let lastTime=performance.now();
@@ -55,8 +68,18 @@ async function start(){
     $('#levelText').textContent=s.zen?'Zen ∞':'Level '+s.level;
   }
   function coach(){
-    $('#coach').hidden=!v.tutorial;
-    $('#coach span').textContent=score?'Clear '+s.goal+' chips to win!':v.track.current?'Match tops. 10 or more pop!':'Drag to the glowing hex';
+    const wave=!s.zen && s.level>1;
+    const gaps=spaces(s);
+    $('#coach').hidden=!v.tutorial && (!wave || s.status!=='playing' || !!v.track.current);
+    $('#coach').classList.toggle('space',wave);
+    $('#coach').classList.toggle('last',wave && gaps===1);
+    $('#skip').hidden=!v.tutorial;
+    if(wave){
+      $('#coach span').textContent=gaps===1?'Last gap · Make room!':gaps+' gaps · Bridge matching tops';
+      return;
+    }
+    $('#coach span').textContent=v.track.current && s.moves===1?'Match tops. 10 or more pop!':
+      score?'Clear '+s.goal+' chips to win!':'Drag to the glowing hex';
   }
   function cancel(){
     v.selected=-1;v.hover=-1;v.drag=undefined;
@@ -66,23 +89,27 @@ async function start(){
   function close(){
     modal.close();preferences();lastTime=performance.now();
   }
-  function reset(level=s.level,zen=s.zen,tutorial=false){
+  function reset(level=s.level,zen=s.zen,tutorial=false,advice?:typeof failed){
     if (!zen) save.patch({currentLevel:level});
     s=create(level,zen);
     v={piles:copy(s.board),selected:-1,hover:-1,track:new Timeline([]),chain:0,idle:0,
       tutorial:tutorial||level===1&&!zen&&!save.get().tutorialCompleted};
+    failed=suggestion=undefined;
+    retry=advice;
+    history=[];
+    if(retry?.fork===0)v.reminder=retry.route[0];
     score=flips=finishWait=played=0;won=false;firstMoveStarted=false;
-    cancel();close();hud();coach();renderer.reset();renderer.resize(level);renderer.render(s,v,0);
+    cancel();close();hud();coach();renderer.reset();renderer.resize(level,zen);renderer.render(s,v,0);
   }
   reset();
-  function open(content:string,win=false){
+  function open(content:string,result=false){
     cancel();
-    modal.classList.toggle('win',win);
-    $('#close').hidden=win;
+    modal.classList.toggle('win',result);
+    $('#close').hidden=result;
     panel.innerHTML=content;
     modal.showModal();
     modal.scrollTop=0;
-    if(!win) preferences();
+    if(!result) preferences();
   }
   function win(){
     const replaying=won;
@@ -95,6 +122,11 @@ async function start(){
       (s.level===30?'Play Zen mode':'Next level')+'</button><div><button id="again" class="secondary">Replay</button>'+
       '<button id="download" class="secondary">Save PNG</button><button id="all" class="secondary">Levels</button></div>',true);
     victory(s,save.get().bestChain);
+  }
+  function resume(){
+    if(won)win();
+    else if(failed)open(recap(failed),true);
+    else close();
   }
   function levels(){
     open(chapters(s,save.get().highestUnlockedLevel,save.get().completed));
@@ -111,11 +143,12 @@ async function start(){
       case 'speed': save.patch({fast:!fast});preferences();break;
       case 'level': case 'all': levels();break;
       case 'zen': reset(s.zen?p.currentLevel:30,!s.zen);break;
+      case 'retry': reset(s.level,false,false,failed);break;
       case 'restart': case 'again': reset();break;
       case 'skip': v.tutorial=false;coach();save.patch({tutorialCompleted:true});break;
       case 'help': open(rules());break;
       case 'lesson': reset(1,false,true);break;
-      case 'resume': case 'close': if(won)win();else close();break;
+      case 'resume': case 'close': resume();break;
       case 'next': reset(bound(s.level+1),s.level===30);break;
       case 'download': {
         const link=document.createElement('a');
@@ -124,7 +157,7 @@ async function start(){
       }
     }
   });
-  modal.addEventListener('cancel',ev=>{ev.preventDefault();if(!won)close();else if(!modal.classList.contains('win'))win();});
+  modal.addEventListener('cancel',ev=>{ev.preventDefault();if(!modal.classList.contains('win'))resume();});
   function auto(suspended:boolean){
     inactive=suspended;
     if(inactive) cancel();
@@ -135,7 +168,7 @@ async function start(){
   window.addEventListener('pageshow',()=>auto(document.hidden||!document.hasFocus()));
   window.addEventListener('blur',()=>auto(true));
   window.addEventListener('focus',()=>auto(document.hidden));
-  window.addEventListener('resize',()=>{cancel();renderer.resize(s.level);renderer.render(s,v,0);});
+  window.addEventListener('resize',()=>{cancel();renderer.resize(s.level,s.zen);renderer.render(s,v,0);});
 
   function beginStep(){
     const step=v.track.current;
@@ -143,6 +176,11 @@ async function start(){
     if(!step){
       v.piles=copy(s.board);v.idle=0;
       if(s.status==='won') finishWait=.58;
+      if(s.status==='lost'){
+        failed=review(create(s.level),history);
+        audio.play('fail');haptics.trigger('fail');
+        open(recap(failed),true);
+      }
       if(v.tutorial && s.moves>=2 && score) {
         v.tutorial=false;save.patch({tutorialCompleted:true});
       }
@@ -158,6 +196,7 @@ async function start(){
       score+=step.count;v.chain++;
       renderer.burst(step.at,step.color,step.count,v.chain);
       audio.play('clear',v.chain);haptics.trigger(v.chain===1?'hit':'combo');
+      if(v.chain===4 && s.moves===1)firstFourClears ||= performance.now();
       firstHit ||= performance.now();hud();coach();
     }
     if(step.kind==='deal'){
@@ -169,18 +208,32 @@ async function start(){
     if(step.kind!=='fly')return;
     while(played<step.count && elapsed+1e-9>=flight+played*spacing) {
       audio.play('flip',flips++);
-      if(!played) {renderer.burst(step.at,step.color);haptics.trigger('hit');}
+      if(!played) {
+        renderer.burst(step.at,step.color);
+        // A single flying chip lands on the same tick as its clear or loss.
+        if(step.count>1 || (v.track.current?.kind!=='clear' && (v.track.current || s.status!=='lost')))
+          haptics.trigger('hit');
+      }
       firstReward ||= performance.now();
+      if(flips===4)fourthFlip ||= performance.now();
       played++;
     }
   }
   function drop(slot:number,at:number){
     const steps=place(s,slot,at);
     if(!steps.length) return;
+    firstDrop ||= performance.now();
+    suggestion=undefined;
+    if(!s.zen && s.level>1){
+      history.push({slot,at});
+      const expected=retry?.route[s.moves-1];
+      if(expected?.at!==at || expected.slot!==slot)retry=undefined;
+      v.reminder=retry && s.moves>=retry.fork ? retry.route[s.moves] : undefined;
+    }
     flips=0;v.chain=0;v.track=new Timeline(steps);
     beginStep();coach();
   }
-  function busy(){return !!v.track.current||s.status==='won'||modal.open||inactive;}
+  function busy(){return !!v.track.current||s.status!=='playing'||modal.open||inactive;}
   canvas.onpointerdown=e=>{
     if(busy()||activePointer>=0||!e.isPrimary||e.button!==0)return;
     const x=e.clientX,y=e.clientY;
@@ -225,15 +278,16 @@ async function start(){
   };
   const timeToInteractiveMs=performance.now();
   attachDebugBridge({
-    version:'2.0',
-    getState:()=>({...s,board:copy(v.piles),score,status:won?'won':'playing',busy:busy(),paused:modal.open||inactive,
+    version:'2.1',
+    getState:()=>({...s,board:copy(v.piles),score,status:won?'won':failed?'lost':'playing',busy:busy(),paused:modal.open||inactive,
       selected:v.selected,hover:v.hover,step:v.track.current?.kind,chain:v.chain,fast,tutorial:v.tutorial,
-      cells:renderer.cells,slots:renderer.slots,hint:suggest(s,v.selected)}),
+      cells:renderer.cells,slots:renderer.slots,hint:debugHint(),spaces:spaces(s),reviewMove:failed?failed.fork+1:undefined}),
     getInteractiveTargets:()=>busy()?[]:renderer.targets(s,v.selected),
     getAudioLog:()=>audio.log.slice(),getHapticsLog:()=>haptics.getLog(),
     getTelemetry:()=>{
       const values=frames.slice().sort((a,b)=>a-b);
-      return {timeToInteractiveMs,timeToFirstInputMs:firstInput||null,timeToFirstDopamineHitMs:firstHit||null,
+      return {timeToInteractiveMs,timeToFourthFlipMs:fourthFlip||null,
+        firstDropMs:firstDrop||null,firstFourClearsMs:firstFourClears||null,timeToFirstInputMs:firstInput||null,timeToFirstDopamineHitMs:firstHit||null,
         firstRewardSec:firstReward/1000||null,p50FrameMs:values[Math.floor(values.length*.5)],
         p95FrameMs:values[Math.floor(values.length*.95)],rollbacks,misdrops,muted:audio.silent,haptics:haptics.isEnabled()};
     },

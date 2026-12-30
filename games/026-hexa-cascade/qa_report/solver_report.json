@@ -1,84 +1,189 @@
 {
   "solved": 30,
-  "randomGames": 15000,
-  "randomSeed": 260331,
-  "randomPolicy": "uniform tray and empty cell",
+  "deterministicSolvable": 30,
   "deadlocks": 0,
   "crashes": 0,
-  "frameCheck": "identical move, trace and end state at 30/60/120 Hz, max one tick overshoot per move",
-  "coreRestartMaxMs": 0.9109640000024228,
-  "zenMoves": 2000,
-  "greedyBeatsRandomAt": [
-    1,
-    9,
+  "trialsPerStrategyPerLevel": 500,
+  "weakGames": 15000,
+  "smartGames": 15000,
+  "weakPolicy": "Uniform matching rack slot, then largest touching same-color group, random ties. Uniform fallback if no matches.",
+  "smartPolicy": "Two visible rack stacks, score + open spaces + chain. Random choice within 22 points of best. No solution lookup.",
+  "lossPolicy": "Packed below target is a loss. Verify exact restart for every loss. No retries counted as wins.",
+  "solutionFormat": "[zero-based rack slot, zero-based row-major socket]. null direct clear count means socket initially occupied.",
+  "tierCounts": {
+    "intro": 1,
+    "peaked": 13,
+    "threshold": 10,
+    "breather": 6
+  },
+  "lv2_10_weak_avg": 0.38978,
+  "lv2_30_weak_avg": 0.38166,
+  "lv2_30_smart_avg": 1,
+  "waveReversals": 23,
+  "turningPoints": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
     18,
-    30
+    19,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
   ],
+  "minimumSwing": 0.07,
+  "difficultyPeaks": [
+    3,
+    5,
+    7,
+    10,
+    12,
+    14,
+    17,
+    19,
+    22,
+    24,
+    26,
+    28
+  ],
+  "frameCheck": "identical move, trace and end state at 30/60/120 Hz, max one tick overshoot per move",
+  "coreRestartMaxMs": 0.6354859999992186,
+  "zenMoves": 2000,
   "levels": [
     {
       "level": 1,
+      "waveTier": "intro",
       "goal": 70,
       "seed": 2765162,
+      "weakWinRate": 1,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 268250,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 481,
+        "meanMoves": 7.176
+      },
+      "smart": {
+        "startSeed": 2268250,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 461,
+        "meanMoves": 6.438
+      },
       "solution": [
         [
           1,
           9
         ],
         [
-          2,
-          7
+          1,
+          5
         ],
         [
           2,
-          5
+          7
         ],
         [
           0,
           13
         ],
         [
-          1,
-          1
+          0,
+          14
         ],
         [
-          1,
+          0,
           8
         ]
       ],
-      "score": 77,
+      "bridge": {
+        "initialSpaces": 7,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 9,
+            "color": "R",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 10
+          },
+          {
+            "slot": 1,
+            "at": 5,
+            "color": "P",
+            "touch": 2,
+            "clears": 1,
+            "spaces": 11
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 79,
       "bestChain": 4,
       "moves": 6,
-      "estimatedSecondsAtOneSecondPerDrag": 16.05,
+      "estimatedSecondsAtOneSecondPerDrag": 15.35,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 17.52,
-      "randomMaxMoves": 28,
-      "packedPairsRecovered": 18
+      ]
     },
     {
       "level": 2,
-      "goal": 70,
-      "seed": 2227453102,
+      "waveTier": "threshold",
+      "goal": 110,
+      "seed": 923182634,
+      "weakWinRate": 0.476,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 276169,
+        "wins": 238,
+        "losses": 262,
+        "distinctPaths": 270,
+        "meanMoves": 7.696,
+        "lossPath": [
+          [
+            1,
+            12
+          ],
+          [
+            2,
+            11
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2276169,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 485,
+        "meanMoves": 10.546
+      },
       "solution": [
         [
-          0,
-          4
-        ],
-        [
           2,
-          1
-        ],
-        [
-          2,
-          10
+          12
         ],
         [
           0,
-          8
+          9
         ],
         [
           0,
@@ -86,51 +191,109 @@
         ],
         [
           0,
+          8
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
           4
         ],
         [
           0,
-          14
+          12
         ],
         [
           0,
-          13
-        ],
-        [
-          0,
-          9
+          7
         ]
       ],
-      "score": 85,
-      "bestChain": 2,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 19.12,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 12,
+            "color": "R",
+            "touch": 2,
+            "clears": 1,
+            "spaces": 3
+          },
+          {
+            "slot": 0,
+            "at": 9,
+            "color": "P",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 4
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 119,
+      "bestChain": 3,
+      "moves": 10,
+      "estimatedSecondsAtOneSecondPerDrag": 25.41,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 18.99,
-      "randomMaxMoves": 29,
-      "packedPairsRecovered": 5
+      ]
     },
     {
       "level": 3,
-      "goal": 70,
-      "seed": 898711175,
+      "waveTier": "peaked",
+      "goal": 100,
+      "seed": 855860749,
+      "weakWinRate": 0.204,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 284088,
+        "wins": 102,
+        "losses": 398,
+        "distinctPaths": 110,
+        "meanMoves": 3.568,
+        "lossPath": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            17
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2284088,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 441,
+        "meanMoves": 8.082
+      },
       "solution": [
         [
           0,
-          13
+          2
         ],
         [
           1,
-          9
+          6
         ],
         [
           0,
-          5
+          7
         ],
         [
           2,
@@ -138,191 +301,289 @@
         ],
         [
           0,
+          6
+        ],
+        [
+          0,
           9
         ],
         [
           0,
-          13
-        ],
-        [
-          1,
-          14
-        ],
-        [
-          1,
-          4
+          11
         ],
         [
           2,
-          8
+          7
         ]
       ],
-      "score": 76,
-      "bestChain": 2,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 18.64,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 2,
+            "color": "Y",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 1,
+            "at": 6,
+            "color": "B",
+            "touch": 2,
+            "clears": 5,
+            "spaces": 6
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 115,
+      "bestChain": 5,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 21.89,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 20.07,
-      "randomMaxMoves": 31,
-      "packedPairsRecovered": 6
+      ]
     },
     {
       "level": 4,
-      "goal": 80,
-      "seed": 2929482038,
+      "waveTier": "threshold",
+      "goal": 120,
+      "seed": 2502780560,
+      "weakWinRate": 0.474,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 292007,
+        "wins": 237,
+        "losses": 263,
+        "distinctPaths": 245,
+        "meanMoves": 6.044,
+        "lossPath": [
+          [
+            2,
+            22
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2292007,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 26,
+        "meanMoves": 7
+      },
       "solution": [
         [
           1,
-          4
-        ],
-        [
-          1,
-          3
-        ],
-        [
-          1,
-          10
-        ],
-        [
-          1,
-          3
+          22
         ],
         [
           2,
-          1
+          18
         ],
         [
-          1,
-          5
+          0,
+          3
         ],
         [
-          1,
-          10
+          0,
+          12
         ],
         [
-          1,
-          1
+          0,
+          6
         ],
         [
-          1,
-          5
+          2,
+          11
+        ],
+        [
+          0,
+          3
         ]
       ],
-      "score": 90,
-      "bestChain": 2,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 19.02,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 22,
+            "color": "P",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 18,
+            "color": "Y",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 127,
+      "bestChain": 4,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 23.78,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 20.72,
-      "randomMaxMoves": 29,
-      "packedPairsRecovered": 2
+      ]
     },
     {
       "level": 5,
-      "goal": 70,
-      "seed": 2099233998,
+      "waveTier": "peaked",
+      "goal": 115,
+      "seed": 776703965,
+      "weakWinRate": 0.256,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 299926,
+        "wins": 128,
+        "losses": 372,
+        "distinctPaths": 131,
+        "meanMoves": 4.774,
+        "lossPath": [
+          [
+            0,
+            23
+          ],
+          [
+            1,
+            11
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2299926,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 212,
+        "meanMoves": 8.816
+      },
       "solution": [
         [
-          2,
-          14
+          0,
+          11
         ],
         [
           2,
+          16
+        ],
+        [
+          1,
           4
         ],
         [
-          0,
-          2
-        ],
-        [
-          0,
+          2,
           10
         ],
         [
           0,
-          1
+          11
         ],
         [
           0,
-          5
-        ],
-        [
-          2,
-          4
-        ],
-        [
-          2,
-          1
-        ],
-        [
-          0,
-          1
-        ],
-        [
-          1,
-          0
+          6
         ],
         [
           1,
           13
-        ],
-        [
-          1,
-          12
         ]
       ],
-      "score": 79,
-      "bestChain": 2,
-      "moves": 12,
-      "estimatedSecondsAtOneSecondPerDrag": 23,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 11,
+            "color": "B",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 16,
+            "color": "R",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 3
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 130,
+      "bestChain": 3,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 25.76,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 23.69,
-      "randomMaxMoves": 35,
-      "packedPairsRecovered": 1
+      ]
     },
     {
       "level": 6,
-      "goal": 80,
-      "seed": 1576511467,
+      "waveTier": "breather",
+      "goal": 110,
+      "seed": 241706946,
+      "weakWinRate": 0.572,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 307845,
+        "wins": 286,
+        "losses": 214,
+        "distinctPaths": 297,
+        "meanMoves": 8.368,
+        "lossPath": [
+          [
+            1,
+            14
+          ],
+          [
+            0,
+            15
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2307845,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 462,
+        "meanMoves": 10.056
+      },
       "solution": [
         [
-          0,
+          2,
+          14
+        ],
+        [
+          1,
           9
         ],
         [
           2,
-          4
-        ],
-        [
-          0,
           8
-        ],
-        [
-          0,
-          13
-        ],
-        [
-          1,
-          11
-        ],
-        [
-          0,
-          6
         ],
         [
           0,
@@ -330,67 +591,101 @@
         ],
         [
           2,
+          13
+        ],
+        [
+          2,
           9
         ],
         [
+          0,
+          14
+        ],
+        [
           1,
-          13
+          15
+        ],
+        [
+          2,
+          10
         ]
       ],
-      "score": 97,
-      "bestChain": 2,
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 14,
+            "color": "Y",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 3
+          },
+          {
+            "slot": 1,
+            "at": 9,
+            "color": "G",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 8
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 119,
+      "bestChain": 4,
       "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 20.58,
+      "estimatedSecondsAtOneSecondPerDrag": 26.17,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 22.73,
-      "randomMaxMoves": 31,
-      "packedPairsRecovered": 4
+      ]
     },
     {
       "level": 7,
-      "goal": 80,
-      "seed": 1791031777,
+      "waveTier": "peaked",
+      "goal": 110,
+      "seed": 11204877,
+      "weakWinRate": 0.166,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 315764,
+        "wins": 83,
+        "losses": 417,
+        "distinctPaths": 93,
+        "meanMoves": 3.984,
+        "lossPath": [
+          [
+            1,
+            9
+          ],
+          [
+            1,
+            20
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2315764,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 77,
+        "meanMoves": 6
+      },
       "solution": [
         [
-          2,
-          13
+          0,
+          9
         ],
         [
           2,
-          4
-        ],
-        [
-          1,
-          13
-        ],
-        [
-          1,
           5
         ],
         [
-          2,
-          4
-        ],
-        [
-          2,
-          8
-        ],
-        [
           0,
-          0
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          1
+          20
         ],
         [
           0,
@@ -398,991 +693,191 @@
         ],
         [
           0,
-          10
+          12
         ],
         [
-          0,
-          5
-        ],
-        [
-          0,
-          10
-        ],
-        [
-          0,
-          4
+          2,
+          11
         ]
       ],
-      "score": 87,
-      "bestChain": 2,
-      "moves": 14,
-      "estimatedSecondsAtOneSecondPerDrag": 27.38,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 9,
+            "color": "G",
+            "touch": 2,
+            "clears": 1,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 5,
+            "color": "Y",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 113,
+      "bestChain": 3,
+      "moves": 6,
+      "estimatedSecondsAtOneSecondPerDrag": 23.3,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 24.64,
-      "randomMaxMoves": 35,
-      "packedPairsRecovered": 13
+      ]
     },
     {
       "level": 8,
-      "goal": 80,
-      "seed": 3732167224,
+      "waveTier": "threshold",
+      "goal": 90,
+      "seed": 3268013339,
+      "weakWinRate": 0.516,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 323683,
+        "wins": 258,
+        "losses": 242,
+        "distinctPaths": 357,
+        "meanMoves": 8.076,
+        "lossPath": [
+          [
+            1,
+            16
+          ],
+          [
+            0,
+            11
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2323683,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 367,
+        "meanMoves": 8.904
+      },
       "solution": [
         [
           2,
-          14
-        ],
-        [
-          2,
-          12
+          11
         ],
         [
           0,
-          4
+          10
         ],
         [
           2,
-          1
+          9
         ],
         [
           1,
-          10
-        ],
-        [
-          2,
-          1
-        ],
-        [
-          2,
-          5
+          14
         ],
         [
           0,
           10
         ],
         [
+          1,
+          6
+        ],
+        [
           0,
+          10
+        ],
+        [
+          1,
           13
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          9
         ]
       ],
-      "score": 89,
-      "bestChain": 2,
-      "moves": 11,
-      "estimatedSecondsAtOneSecondPerDrag": 21.01,
+      "bridge": {
+        "initialSpaces": 4,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 11,
+            "color": "G",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 4
+          },
+          {
+            "slot": 0,
+            "at": 10,
+            "color": "P",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 102,
+      "bestChain": 3,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 22.14,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 20.85,
-      "randomMaxMoves": 29,
-      "packedPairsRecovered": 1
+      ]
     },
     {
       "level": 9,
-      "goal": 90,
-      "seed": 2213203609,
-      "solution": [
-        [
-          0,
-          9
-        ],
-        [
-          1,
-          9
-        ],
-        [
-          1,
-          4
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          1,
-          0
-        ],
-        [
-          2,
-          13
-        ],
-        [
-          2,
-          1
-        ],
-        [
-          2,
-          8
-        ],
-        [
-          2,
-          0
-        ],
-        [
-          0,
-          10
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          2,
-          6
+      "waveTier": "breather",
+      "goal": 85,
+      "seed": 4152090009,
+      "weakWinRate": 0.584,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 331602,
+        "wins": 292,
+        "losses": 208,
+        "distinctPaths": 343,
+        "meanMoves": 8.216,
+        "lossPath": [
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            17
+          ],
+          [
+            2,
+            2
+          ]
         ]
-      ],
-      "score": 100,
-      "bestChain": 2,
-      "moves": 13,
-      "estimatedSecondsAtOneSecondPerDrag": 27.48,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 24.23,
-      "randomMaxMoves": 34,
-      "packedPairsRecovered": 15
-    },
-    {
-      "level": 10,
-      "goal": 90,
-      "seed": 2361592272,
+      },
+      "smart": {
+        "startSeed": 2331602,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 329,
+        "meanMoves": 6.776
+      },
       "solution": [
         [
           1,
-          13
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          10
-        ],
-        [
-          0,
-          8
-        ],
-        [
-          2,
-          6
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          2,
-          0
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          1,
-          13
-        ],
-        [
-          1,
-          2
-        ],
-        [
-          2,
-          2
-        ]
-      ],
-      "score": 96,
-      "bestChain": 2,
-      "moves": 14,
-      "estimatedSecondsAtOneSecondPerDrag": 27.64,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 28.89,
-      "randomMaxMoves": 40,
-      "packedPairsRecovered": 8
-    },
-    {
-      "level": 11,
-      "goal": 90,
-      "seed": 1308841457,
-      "solution": [
-        [
-          1,
-          5
-        ],
-        [
-          2,
-          1
-        ],
-        [
-          2,
-          4
-        ],
-        [
-          0,
-          13
-        ],
-        [
-          0,
-          14
-        ],
-        [
-          0,
-          0
-        ],
-        [
-          1,
-          14
-        ],
-        [
-          1,
-          26
-        ],
-        [
-          1,
-          8
-        ],
-        [
-          1,
-          29
-        ],
-        [
-          1,
-          16
-        ],
-        [
-          1,
-          30
-        ],
-        [
-          1,
-          31
-        ],
-        [
-          1,
-          19
-        ],
-        [
-          1,
-          25
-        ]
-      ],
-      "score": 100,
-      "bestChain": 2,
-      "moves": 15,
-      "estimatedSecondsAtOneSecondPerDrag": 29.54,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 37.61,
-      "randomMaxMoves": 55,
-      "packedPairsRecovered": 13
-    },
-    {
-      "level": 12,
-      "goal": 90,
-      "seed": 693141654,
-      "solution": [
-        [
-          2,
-          18
-        ],
-        [
-          0,
-          25
-        ],
-        [
-          0,
-          10
-        ],
-        [
-          0,
-          28
-        ],
-        [
-          0,
-          11
-        ],
-        [
-          0,
-          22
-        ],
-        [
-          1,
-          12
-        ],
-        [
-          1,
-          18
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          30
-        ],
-        [
-          1,
-          11
-        ],
-        [
-          1,
-          25
-        ]
-      ],
-      "score": 100,
-      "bestChain": 3,
-      "moves": 12,
-      "estimatedSecondsAtOneSecondPerDrag": 26.71,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 33.23,
-      "randomMaxMoves": 48,
-      "packedPairsRecovered": 6
-    },
-    {
-      "level": 13,
-      "goal": 100,
-      "seed": 1599747071,
-      "solution": [
-        [
-          1,
-          7
-        ],
-        [
-          1,
-          4
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          2,
-          1
-        ],
-        [
-          2,
-          0
-        ],
-        [
-          2,
-          26
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          1,
-          8
-        ],
-        [
-          0,
-          1
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          0
-        ]
-      ],
-      "score": 107,
-      "bestChain": 3,
-      "moves": 13,
-      "estimatedSecondsAtOneSecondPerDrag": 28.69,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 38.02,
-      "randomMaxMoves": 52,
-      "packedPairsRecovered": 16
-    },
-    {
-      "level": 14,
-      "goal": 90,
-      "seed": 3513533636,
-      "solution": [
-        [
-          1,
-          20
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          31
-        ],
-        [
-          0,
-          16
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          10
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          1,
-          4
-        ],
-        [
-          1,
-          0
-        ]
-      ],
-      "score": 96,
-      "bestChain": 3,
-      "moves": 10,
-      "estimatedSecondsAtOneSecondPerDrag": 23.38,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 34.24,
-      "randomMaxMoves": 49,
-      "packedPairsRecovered": 10
-    },
-    {
-      "level": 15,
-      "goal": 100,
-      "seed": 47904284,
-      "solution": [
-        [
-          1,
-          18
-        ],
-        [
-          1,
-          25
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          2,
-          6
-        ],
-        [
-          2,
-          0
-        ],
-        [
-          2,
-          5
-        ],
-        [
-          2,
-          12
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          2,
-          11
-        ]
-      ],
-      "score": 105,
-      "bestChain": 3,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 24.95,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 38.86,
-      "randomMaxMoves": 55,
-      "packedPairsRecovered": 6
-    },
-    {
-      "level": 16,
-      "goal": 100,
-      "seed": 1160736287,
-      "solution": [
-        [
-          1,
-          34
-        ],
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          35
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          0,
-          3
-        ],
-        [
-          0,
-          15
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          8
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          1,
-          16
-        ],
-        [
-          0,
-          9
-        ],
-        [
-          0,
-          10
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          4
-        ]
-      ],
-      "score": 103,
-      "bestChain": 3,
-      "moves": 14,
-      "estimatedSecondsAtOneSecondPerDrag": 28.33,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 38.84,
-      "randomMaxMoves": 59,
-      "packedPairsRecovered": 14
-    },
-    {
-      "level": 17,
-      "goal": 100,
-      "seed": 1656803259,
-      "solution": [
-        [
-          2,
-          5
-        ],
-        [
-          0,
-          16
-        ],
-        [
-          2,
-          29
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          1,
-          31
-        ],
-        [
-          1,
-          0
-        ],
-        [
-          1,
-          30
-        ],
-        [
-          0,
-          1
-        ],
-        [
-          1,
-          7
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          0,
-          23
-        ],
-        [
-          0,
-          12
-        ],
-        [
-          0,
-          7
-        ]
-      ],
-      "score": 108,
-      "bestChain": 2,
-      "moves": 14,
-      "estimatedSecondsAtOneSecondPerDrag": 30.26,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 37.63,
-      "randomMaxMoves": 53,
-      "packedPairsRecovered": 7
-    },
-    {
-      "level": 18,
-      "goal": 110,
-      "seed": 1176231166,
-      "solution": [
-        [
-          2,
-          18
-        ],
-        [
-          0,
-          12
-        ],
-        [
-          2,
-          24
-        ],
-        [
-          1,
-          18
-        ],
-        [
-          0,
-          19
-        ],
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          30
-        ],
-        [
-          0,
-          12
-        ],
-        [
-          1,
-          20
-        ],
-        [
-          2,
-          25
-        ],
-        [
-          2,
-          1
-        ]
-      ],
-      "score": 116,
-      "bestChain": 3,
-      "moves": 11,
-      "estimatedSecondsAtOneSecondPerDrag": 27.79,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 34.56,
-      "randomMaxMoves": 51,
-      "packedPairsRecovered": 11
-    },
-    {
-      "level": 19,
-      "goal": 100,
-      "seed": 3623839161,
-      "solution": [
-        [
-          1,
-          31
-        ],
-        [
-          2,
-          29
-        ],
-        [
-          0,
-          22
-        ],
-        [
-          2,
-          16
-        ],
-        [
-          1,
-          13
-        ],
-        [
-          1,
-          15
-        ],
-        [
-          1,
-          19
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          5
-        ],
-        [
-          1,
-          16
-        ],
-        [
-          2,
-          2
-        ],
-        [
-          2,
-          13
-        ],
-        [
-          1,
-          8
-        ],
-        [
-          1,
-          7
-        ]
-      ],
-      "score": 105,
-      "bestChain": 3,
-      "moves": 14,
-      "estimatedSecondsAtOneSecondPerDrag": 28.68,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 38.61,
-      "randomMaxMoves": 52,
-      "packedPairsRecovered": 38
-    },
-    {
-      "level": 20,
-      "goal": 110,
-      "seed": 1885279890,
-      "solution": [
-        [
-          0,
-          26
-        ],
-        [
-          1,
-          26
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          0,
-          32
-        ],
-        [
-          0,
-          20
-        ],
-        [
-          2,
-          13
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          1,
-          9
-        ],
-        [
-          0,
-          0
-        ],
-        [
-          1,
-          22
-        ],
-        [
-          1,
-          29
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          1,
-          23
-        ],
-        [
-          2,
-          6
-        ],
-        [
-          2,
-          30
-        ],
-        [
-          2,
-          15
-        ],
-        [
-          0,
-          31
-        ],
-        [
-          0,
-          2
-        ]
-      ],
-      "score": 110,
-      "bestChain": 2,
-      "moves": 18,
-      "estimatedSecondsAtOneSecondPerDrag": 34.48,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 45.11,
-      "randomMaxMoves": 60,
-      "packedPairsRecovered": 31
-    },
-    {
-      "level": 21,
-      "goal": 110,
-      "seed": 2799454486,
-      "solution": [
-        [
-          2,
-          1
-        ],
-        [
-          2,
-          12
-        ],
-        [
-          0,
-          4
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          8
+          17
         ],
         [
           0,
@@ -1390,183 +885,117 @@
         ],
         [
           0,
-          7
-        ],
-        [
-          0,
-          11
-        ],
-        [
-          0,
-          2
-        ]
-      ],
-      "score": 110,
-      "bestChain": 4,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 24.22,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 27.31,
-      "randomMaxMoves": 43,
-      "packedPairsRecovered": 8
-    },
-    {
-      "level": 22,
-      "goal": 110,
-      "seed": 3007252983,
-      "solution": [
-        [
-          2,
-          34
-        ],
-        [
-          0,
-          16
-        ],
-        [
-          0,
-          25
-        ],
-        [
-          2,
-          32
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          0,
-          11
+          6
         ],
         [
           0,
           2
         ],
-        [
-          1,
-          2
-        ],
-        [
-          0,
-          14
-        ],
-        [
-          0,
-          5
-        ]
-      ],
-      "score": 118,
-      "bestChain": 4,
-      "moves": 10,
-      "estimatedSecondsAtOneSecondPerDrag": 27.35,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 29.89,
-      "randomMaxMoves": 47,
-      "packedPairsRecovered": 16
-    },
-    {
-      "level": 23,
-      "goal": 110,
-      "seed": 3962210708,
-      "solution": [
         [
           2,
           17
         ],
         [
-          2,
-          6
-        ],
-        [
           0,
-          22
-        ],
-        [
-          0,
-          26
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          1,
-          2
-        ],
-        [
-          1,
-          23
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          2,
-          3
-        ],
-        [
-          1,
-          31
-        ],
-        [
-          1,
           13
         ],
         [
-          1,
-          25
+          2,
+          8
         ]
       ],
-      "score": 118,
-      "bestChain": 4,
-      "moves": 13,
-      "estimatedSecondsAtOneSecondPerDrag": 29.35,
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 17,
+            "color": "Y",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 3
+          },
+          {
+            "slot": 0,
+            "at": 18,
+            "color": "B",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 95,
+      "bestChain": 3,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 22.12,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 29.84,
-      "randomMaxMoves": 43,
-      "packedPairsRecovered": 13
+      ]
     },
     {
-      "level": 24,
-      "goal": 120,
-      "seed": 1259607085,
+      "level": 10,
+      "waveTier": "peaked",
+      "goal": 115,
+      "seed": 3687747722,
+      "weakWinRate": 0.26,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 339521,
+        "wins": 130,
+        "losses": 370,
+        "distinctPaths": 219,
+        "meanMoves": 6.992,
+        "lossPath": [
+          [
+            1,
+            13
+          ],
+          [
+            0,
+            15
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2339521,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 495,
+        "meanMoves": 11.738
+      },
       "solution": [
         [
-          1,
-          18
+          0,
+          13
+        ],
+        [
+          2,
+          9
         ],
         [
           1,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
           2
         ],
         [
-          1,
-          27
-        ],
-        [
-          1,
-          6
+          2,
+          5
         ],
         [
           2,
@@ -1578,211 +1007,183 @@
         ],
         [
           0,
-          25
+          3
         ],
         [
           0,
-          13
-        ],
-        [
-          1,
-          18
+          9
         ]
       ],
-      "score": 128,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 13,
+            "color": "G",
+            "touch": 2,
+            "clears": 1,
+            "spaces": 3
+          },
+          {
+            "slot": 2,
+            "at": 9,
+            "color": "P",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 7
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 121,
       "bestChain": 4,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 25.86,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 36.56,
-      "randomMaxMoves": 50,
-      "packedPairsRecovered": 6
-    },
-    {
-      "level": 25,
-      "goal": 110,
-      "seed": 2623070776,
-      "solution": [
-        [
-          2,
-          31
-        ],
-        [
-          2,
-          11
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          16
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          0,
-          6
-        ],
-        [
-          1,
-          19
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          1,
-          15
-        ],
-        [
-          0,
-          4
-        ]
-      ],
-      "score": 112,
-      "bestChain": 5,
-      "moves": 10,
+      "moves": 11,
       "estimatedSecondsAtOneSecondPerDrag": 27.1,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 28.12,
-      "randomMaxMoves": 44,
-      "packedPairsRecovered": 1
+      ]
     },
     {
-      "level": 26,
-      "goal": 120,
-      "seed": 1436617028,
-      "solution": [
-        [
-          2,
-          13
-        ],
-        [
-          0,
-          5
-        ],
-        [
-          1,
-          4
-        ],
-        [
-          0,
-          7
-        ],
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          26
-        ],
-        [
-          2,
-          23
-        ],
-        [
-          2,
-          1
-        ],
-        [
-          2,
-          29
-        ],
-        [
-          1,
-          28
-        ],
-        [
-          2,
-          19
+      "level": 11,
+      "waveTier": "threshold",
+      "goal": 100,
+      "seed": 861977305,
+      "weakWinRate": 0.402,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 347440,
+        "wins": 201,
+        "losses": 299,
+        "distinctPaths": 210,
+        "meanMoves": 5.904,
+        "lossPath": [
+          [
+            0,
+            14
+          ],
+          [
+            2,
+            17
+          ]
         ]
-      ],
-      "score": 123,
-      "bestChain": 4,
-      "moves": 11,
-      "estimatedSecondsAtOneSecondPerDrag": 28.04,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 33.42,
-      "randomMaxMoves": 45,
-      "packedPairsRecovered": 14
-    },
-    {
-      "level": 27,
-      "goal": 120,
-      "seed": 2530272321,
+      },
+      "smart": {
+        "startSeed": 2347440,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 456,
+        "meanMoves": 9.546
+      },
       "solution": [
         [
-          2,
-          2
+          1,
+          17
         ],
         [
           2,
-          18
+          16
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          2,
+          14
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          15
+        ],
+        [
+          0,
+          16
         ],
         [
           0,
           17
         ],
         [
-          0,
-          1
-        ],
-        [
-          0,
-          18
-        ],
-        [
-          0,
-          18
-        ],
-        [
           1,
-          4
+          12
         ],
         [
-          1,
-          25
+          0,
+          11
         ]
       ],
-      "score": 127,
-      "bestChain": 5,
-      "moves": 8,
-      "estimatedSecondsAtOneSecondPerDrag": 24.99,
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 17,
+            "color": "G",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 16,
+            "color": "B",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 4
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 107,
+      "bestChain": 3,
+      "moves": 10,
+      "estimatedSecondsAtOneSecondPerDrag": 24.89,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 30.88,
-      "randomMaxMoves": 47,
-      "packedPairsRecovered": 11
+      ]
     },
     {
-      "level": 28,
-      "goal": 120,
-      "seed": 1177028877,
+      "level": 12,
+      "waveTier": "peaked",
+      "goal": 100,
+      "seed": 492615126,
+      "weakWinRate": 0.276,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 355359,
+        "wins": 138,
+        "losses": 362,
+        "distinctPaths": 140,
+        "meanMoves": 3.762,
+        "lossPath": [
+          [
+            0,
+            12
+          ],
+          [
+            1,
+            15
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2355359,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 174,
+        "meanMoves": 6.106
+      },
       "solution": [
         [
           0,
@@ -1790,63 +1191,325 @@
         ],
         [
           2,
-          6
-        ],
-        [
-          2,
-          30
-        ],
-        [
-          2,
-          4
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          1,
-          31
-        ],
-        [
-          0,
-          2
-        ],
-        [
-          2,
-          24
-        ],
-        [
-          2,
-          1
-        ]
-      ],
-      "score": 127,
-      "bestChain": 5,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 25.25,
-      "hz": [
-        30,
-        60,
-        120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 31.15,
-      "randomMaxMoves": 42,
-      "packedPairsRecovered": 27
-    },
-    {
-      "level": 29,
-      "goal": 120,
-      "seed": 451767977,
-      "solution": [
-        [
-          0,
-          31
+          15
         ],
         [
           1,
           20
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          0,
+          9
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 12,
+            "color": "R",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 1
+          },
+          {
+            "slot": 2,
+            "at": 15,
+            "color": "Y",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 6
+          }
+        ],
+        "secondPlayedFirstClears": 0
+      },
+      "score": 109,
+      "bestChain": 4,
+      "moves": 6,
+      "estimatedSecondsAtOneSecondPerDrag": 19.77,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 13,
+      "waveTier": "breather",
+      "goal": 115,
+      "seed": 3225511193,
+      "weakWinRate": 0.58,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 363278,
+        "wins": 290,
+        "losses": 210,
+        "distinctPaths": 297,
+        "meanMoves": 9.02,
+        "lossPath": [
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            2,
+            13
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2363278,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 459,
+        "meanMoves": 10.108
+      },
+      "solution": [
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          2,
+          10
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 12,
+            "color": "P",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 4
+          },
+          {
+            "slot": 2,
+            "at": 7,
+            "color": "Y",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 6
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 121,
+      "bestChain": 3,
+      "moves": 10,
+      "estimatedSecondsAtOneSecondPerDrag": 27.2,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 14,
+      "waveTier": "peaked",
+      "goal": 110,
+      "seed": 252736443,
+      "weakWinRate": 0.258,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 371197,
+        "wins": 129,
+        "losses": 371,
+        "distinctPaths": 134,
+        "meanMoves": 4.87,
+        "lossPath": [
+          [
+            1,
+            15
+          ],
+          [
+            2,
+            22
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2371197,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 115,
+        "meanMoves": 7.768
+      },
+      "solution": [
+        [
+          0,
+          22
+        ],
+        [
+          2,
+          16
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          17
+        ],
+        [
+          1,
+          18
+        ],
+        [
+          1,
+          12
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 22,
+            "color": "G",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 16,
+            "color": "B",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 126,
+      "bestChain": 3,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 23.41,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 15,
+      "waveTier": "threshold",
+      "goal": 115,
+      "seed": 1102332974,
+      "weakWinRate": 0.418,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 379116,
+        "wins": 209,
+        "losses": 291,
+        "distinctPaths": 234,
+        "meanMoves": 7.954,
+        "lossPath": [
+          [
+            0,
+            27
+          ],
+          [
+            1,
+            22
+          ],
+          [
+            0,
+            26
+          ],
+          [
+            1,
+            25
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2379116,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 381,
+        "meanMoves": 9.138
+      },
+      "solution": [
+        [
+          2,
+          27
+        ],
+        [
+          0,
+          24
+        ],
+        [
+          1,
+          24
+        ],
+        [
+          2,
+          20
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          14
         ],
         [
           0,
@@ -1854,7 +1517,975 @@
         ],
         [
           1,
+          13
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 27,
+            "color": "B",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 3
+          },
+          {
+            "slot": 0,
+            "at": 24,
+            "color": "G",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 133,
+      "bestChain": 4,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 26.54,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 16,
+      "waveTier": "breather",
+      "goal": 115,
+      "seed": 1490491571,
+      "weakWinRate": 0.604,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 387035,
+        "wins": 302,
+        "losses": 198,
+        "distinctPaths": 383,
+        "meanMoves": 11.44,
+        "lossPath": [
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2387035,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 43,
+        "meanMoves": 7
+      },
+      "solution": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          0,
+          13
+        ],
+        [
+          0,
+          11
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          1,
+          6
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 4,
+            "color": "G",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 3
+          },
+          {
+            "slot": 2,
+            "at": 10,
+            "color": "P",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 8
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 118,
+      "bestChain": 4,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 23.13,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 17,
+      "waveTier": "peaked",
+      "goal": 100,
+      "seed": 773189697,
+      "weakWinRate": 0.27,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 394954,
+        "wins": 135,
+        "losses": 365,
+        "distinctPaths": 165,
+        "meanMoves": 5.004,
+        "lossPath": [
+          [
+            1,
+            14
+          ],
+          [
+            2,
+            16
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2394954,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 211,
+        "meanMoves": 7.674
+      },
+      "solution": [
+        [
+          2,
+          14
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 14,
+            "color": "P",
+            "touch": 2,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 1,
+            "at": 10,
+            "color": "Y",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 109,
+      "bestChain": 3,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 21.94,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 18,
+      "waveTier": "threshold",
+      "goal": 115,
+      "seed": 2815719759,
+      "weakWinRate": 0.5,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 402873,
+        "wins": 250,
+        "losses": 250,
+        "distinctPaths": 330,
+        "meanMoves": 9.036,
+        "lossPath": [
+          [
+            1,
+            19
+          ],
+          [
+            0,
+            11
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2402873,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 171,
+        "meanMoves": 8.734
+      },
+      "solution": [
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          19
+        ],
+        [
+          0,
+          19
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 4,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 11,
+            "color": "B",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 3
+          },
+          {
+            "slot": 2,
+            "at": 2,
+            "color": "G",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 8
+          }
+        ],
+        "secondPlayedFirstClears": 1
+      },
+      "score": 124,
+      "bestChain": 4,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 24.52,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 19,
+      "waveTier": "peaked",
+      "goal": 100,
+      "seed": 3557810828,
+      "weakWinRate": 0.26,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 410792,
+        "wins": 130,
+        "losses": 370,
+        "distinctPaths": 142,
+        "meanMoves": 4.73,
+        "lossPath": [
+          [
+            1,
+            15
+          ],
+          [
+            1,
+            8
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2410792,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 471,
+        "meanMoves": 9.77
+      },
+      "solution": [
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          2,
+          13
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 8,
+            "color": "R",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 1,
+            "at": 4,
+            "color": "Y",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 6
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 106,
+      "bestChain": 4,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 22.79,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 20,
+      "waveTier": "threshold",
+      "goal": 85,
+      "seed": 3451173187,
+      "weakWinRate": 0.388,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 418711,
+        "wins": 194,
+        "losses": 306,
+        "distinctPaths": 207,
+        "meanMoves": 5.512,
+        "lossPath": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            22
+          ],
+          [
+            2,
+            10
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2418711,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 149,
+        "meanMoves": 7.278
+      },
+      "solution": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          22
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          2,
+          22
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          0,
+          20
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 10,
+            "color": "Y",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 1,
+            "at": 22,
+            "color": "B",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 3
+          }
+        ],
+        "secondPlayedFirstClears": 1
+      },
+      "score": 104,
+      "bestChain": 3,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 21.6,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 21,
+      "waveTier": "breather",
+      "goal": 110,
+      "seed": 2924757447,
+      "weakWinRate": 0.558,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 426630,
+        "wins": 279,
+        "losses": 221,
+        "distinctPaths": 388,
+        "meanMoves": 7.79,
+        "lossPath": [
+          [
+            0,
+            18
+          ],
+          [
+            1,
+            13
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2426630,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 433,
+        "meanMoves": 8.332
+      },
+      "solution": [
+        [
+          1,
+          18
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          14
+        ],
+        [
+          0,
+          19
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          19
+        ],
+        [
+          2,
+          8
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 4,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 18,
+            "color": "G",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 3
+          },
+          {
+            "slot": 2,
+            "at": 13,
+            "color": "B",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 4
+          }
+        ],
+        "secondPlayedFirstClears": 0
+      },
+      "score": 116,
+      "bestChain": 4,
+      "moves": 9,
+      "estimatedSecondsAtOneSecondPerDrag": 27.59,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 22,
+      "waveTier": "peaked",
+      "goal": 90,
+      "seed": 4255861065,
+      "weakWinRate": 0.162,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 434549,
+        "wins": 81,
+        "losses": 419,
+        "distinctPaths": 95,
+        "meanMoves": 4.498,
+        "lossPath": [
+          [
+            2,
+            5
+          ],
+          [
+            1,
+            27
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2434549,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 312,
+        "meanMoves": 7.984
+      },
+      "solution": [
+        [
+          2,
+          27
+        ],
+        [
+          1,
+          25
+        ],
+        [
+          1,
+          19
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          1,
+          7
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 27,
+            "color": "G",
+            "touch": 2,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 1,
+            "at": 25,
+            "color": "B",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 101,
+      "bestChain": 3,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 25.44,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 23,
+      "waveTier": "threshold",
+      "goal": 115,
+      "seed": 465323999,
+      "weakWinRate": 0.454,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 442468,
+        "wins": 227,
+        "losses": 273,
+        "distinctPaths": 233,
+        "meanMoves": 6.238,
+        "lossPath": [
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            13
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2442468,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 334,
+        "meanMoves": 7.514
+      },
+      "solution": [
+        [
+          0,
+          8
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          2,
+          22
+        ],
+        [
+          2,
+          19
+        ],
+        [
+          1,
           23
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          0,
+          18
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 8,
+            "color": "P",
+            "touch": 2,
+            "clears": 0,
+            "spaces": 1
+          },
+          {
+            "slot": 2,
+            "at": 13,
+            "color": "B",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": 0
+      },
+      "score": 117,
+      "bestChain": 4,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 26.73,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 24,
+      "waveTier": "peaked",
+      "goal": 100,
+      "seed": 3058079975,
+      "weakWinRate": 0.256,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 450387,
+        "wins": 128,
+        "losses": 372,
+        "distinctPaths": 131,
+        "meanMoves": 3.922,
+        "lossPath": [
+          [
+            2,
+            19
+          ],
+          [
+            1,
+            11
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2450387,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 159,
+        "meanMoves": 5.97
+      },
+      "solution": [
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          16
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 11,
+            "color": "G",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 10,
+            "color": "B",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 4
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 106,
+      "bestChain": 4,
+      "moves": 6,
+      "estimatedSecondsAtOneSecondPerDrag": 22.2,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 25,
+      "waveTier": "breather",
+      "goal": 110,
+      "seed": 3322300837,
+      "weakWinRate": 0.584,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 458306,
+        "wins": 292,
+        "losses": 208,
+        "distinctPaths": 384,
+        "meanMoves": 9.784,
+        "lossPath": [
+          [
+            2,
+            5
+          ],
+          [
+            0,
+            15
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2458306,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 231,
+        "meanMoves": 7.74
+      },
+      "solution": [
+        [
+          2,
+          15
         ],
         [
           1,
@@ -1862,39 +2493,419 @@
         ],
         [
           1,
-          30
+          10
         ],
         [
           2,
-          24
+          16
+        ],
+        [
+          1,
+          15
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          1,
+          4
         ]
       ],
-      "score": 127,
-      "bestChain": 5,
+      "bridge": {
+        "initialSpaces": 4,
+        "moves": [
+          {
+            "slot": 2,
+            "at": 15,
+            "color": "P",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 4
+          },
+          {
+            "slot": 1,
+            "at": 5,
+            "color": "G",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 9
+          }
+        ],
+        "secondPlayedFirstClears": 0
+      },
+      "score": 113,
+      "bestChain": 4,
       "moves": 7,
-      "estimatedSecondsAtOneSecondPerDrag": 22.8,
+      "estimatedSecondsAtOneSecondPerDrag": 24.27,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 26.01,
-      "randomMaxMoves": 45,
-      "packedPairsRecovered": 16
+      ]
     },
     {
-      "level": 30,
-      "goal": 120,
-      "seed": 2706486952,
+      "level": 26,
+      "waveTier": "peaked",
+      "goal": 110,
+      "seed": 4075163989,
+      "weakWinRate": 0.21,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 466225,
+        "wins": 105,
+        "losses": 395,
+        "distinctPaths": 112,
+        "meanMoves": 3.792,
+        "lossPath": [
+          [
+            2,
+            13
+          ],
+          [
+            0,
+            18
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2466225,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 249,
+        "meanMoves": 6.826
+      },
       "solution": [
+        [
+          1,
+          13
+        ],
         [
           0,
           18
         ],
         [
+          1,
+          12
+        ],
+        [
+          1,
+          18
+        ],
+        [
+          1,
+          7
+        ],
+        [
           2,
-          29
+          6
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 13,
+            "color": "G",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 1
+          },
+          {
+            "slot": 0,
+            "at": 18,
+            "color": "R",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 4
+          }
+        ],
+        "secondPlayedFirstClears": 0
+      },
+      "score": 130,
+      "bestChain": 4,
+      "moves": 7,
+      "estimatedSecondsAtOneSecondPerDrag": 26.73,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 27,
+      "waveTier": "threshold",
+      "goal": 110,
+      "seed": 1694916244,
+      "weakWinRate": 0.478,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 474144,
+        "wins": 239,
+        "losses": 261,
+        "distinctPaths": 282,
+        "meanMoves": 7.038,
+        "lossPath": [
+          [
+            1,
+            28
+          ],
+          [
+            2,
+            10
+          ],
+          [
+            0,
+            25
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2474144,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 411,
+        "meanMoves": 8.836
+      },
+      "solution": [
+        [
+          0,
+          28
+        ],
+        [
+          1,
+          25
+        ],
+        [
+          2,
+          23
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          30
+        ],
+        [
+          2,
+          25
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          0,
+          32
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          0,
+          24
+        ],
+        [
+          0,
+          27
+        ],
+        [
+          0,
+          17
+        ],
+        [
+          0,
+          17
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 28,
+            "color": "R",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 1,
+            "at": 25,
+            "color": "G",
+            "touch": 2,
+            "clears": 3,
+            "spaces": 6
+          }
+        ],
+        "secondPlayedFirstClears": 1
+      },
+      "score": 121,
+      "bestChain": 3,
+      "moves": 13,
+      "estimatedSecondsAtOneSecondPerDrag": 35.31,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 28,
+      "waveTier": "peaked",
+      "goal": 120,
+      "seed": 1910022230,
+      "weakWinRate": 0.246,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 482063,
+        "wins": 123,
+        "losses": 377,
+        "distinctPaths": 125,
+        "meanMoves": 4.614,
+        "lossPath": [
+          [
+            2,
+            17
+          ],
+          [
+            0,
+            27
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2482063,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 484,
+        "meanMoves": 11.132
+      },
+      "solution": [
+        [
+          0,
+          17
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          1,
+          14
+        ],
+        [
+          2,
+          19
+        ],
+        [
+          1,
+          23
+        ],
+        [
+          0,
+          13
+        ],
+        [
+          0,
+          14
+        ],
+        [
+          2,
+          18
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          2,
+          13
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 2,
+        "moves": [
+          {
+            "slot": 0,
+            "at": 17,
+            "color": "R",
+            "touch": 1,
+            "clears": 0,
+            "spaces": 2
+          },
+          {
+            "slot": 2,
+            "at": 18,
+            "color": "P",
+            "touch": 3,
+            "clears": 3,
+            "spaces": 5
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 125,
+      "bestChain": 3,
+      "moves": 10,
+      "estimatedSecondsAtOneSecondPerDrag": 28.44,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 29,
+      "waveTier": "threshold",
+      "goal": 120,
+      "seed": 772779886,
+      "weakWinRate": 0.45,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 489982,
+        "wins": 225,
+        "losses": 275,
+        "distinctPaths": 242,
+        "meanMoves": 7.11,
+        "lossPath": [
+          [
+            1,
+            9
+          ],
+          [
+            1,
+            25
+          ],
+          [
+            1,
+            11
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2489982,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 345,
+        "meanMoves": 9.23
+      },
+      "solution": [
+        [
+          1,
+          9
         ],
         [
           0,
@@ -1902,42 +2913,166 @@
         ],
         [
           0,
-          0
-        ],
-        [
-          0,
-          5
+          9
         ],
         [
           1,
-          6
+          13
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          1,
+          19
+        ]
+      ],
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 9,
+            "color": "G",
+            "touch": 2,
+            "clears": 1,
+            "spaces": 2
+          },
+          {
+            "slot": 0,
+            "at": 25,
+            "color": "B",
+            "touch": 1,
+            "clears": 5,
+            "spaces": 7
+          }
+        ],
+        "secondPlayedFirstClears": 1
+      },
+      "score": 125,
+      "bestChain": 5,
+      "moves": 9,
+      "estimatedSecondsAtOneSecondPerDrag": 31.64,
+      "hz": [
+        30,
+        60,
+        120
+      ]
+    },
+    {
+      "level": 30,
+      "waveTier": "peaked",
+      "goal": 120,
+      "seed": 1165457029,
+      "weakWinRate": 0.206,
+      "smartWinRate": 1,
+      "inBand": true,
+      "weak": {
+        "startSeed": 497901,
+        "wins": 103,
+        "losses": 397,
+        "distinctPaths": 134,
+        "meanMoves": 5.16,
+        "lossPath": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            15
+          ],
+          [
+            1,
+            14
+          ]
+        ]
+      },
+      "smart": {
+        "startSeed": 2497901,
+        "wins": 500,
+        "losses": 0,
+        "distinctPaths": 440,
+        "meanMoves": 9.234
+      },
+      "solution": [
+        [
+          1,
+          15
+        ],
+        [
+          0,
+          16
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          0,
+          17
         ],
         [
           1,
           30
         ],
         [
-          1,
-          18
+          0,
+          29
         ],
         [
-          2,
-          20
+          0,
+          14
+        ],
+        [
+          0,
+          19
         ]
       ],
-      "score": 128,
-      "bestChain": 5,
-      "moves": 9,
-      "estimatedSecondsAtOneSecondPerDrag": 26.84,
+      "bridge": {
+        "initialSpaces": 3,
+        "moves": [
+          {
+            "slot": 1,
+            "at": 15,
+            "color": "B",
+            "touch": 1,
+            "clears": 1,
+            "spaces": 3
+          },
+          {
+            "slot": 0,
+            "at": 16,
+            "color": "Y",
+            "touch": 2,
+            "clears": 4,
+            "spaces": 9
+          }
+        ],
+        "secondPlayedFirstClears": null
+      },
+      "score": 121,
+      "bestChain": 4,
+      "moves": 8,
+      "estimatedSecondsAtOneSecondPerDrag": 25.32,
       "hz": [
         30,
         60,
         120
-      ],
-      "randomWins": 500,
-      "randomMeanMoves": 39.28,
-      "randomMaxMoves": 53,
-      "packedPairsRecovered": 15
+      ]
     }
   ]
 }

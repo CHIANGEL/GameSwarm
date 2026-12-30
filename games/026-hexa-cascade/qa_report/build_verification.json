@@ -1,30 +1,30 @@
 {
-  "checkLogSha256": "091aa621eaf0e7fa13a92b6c8776d1d3ccc3f878789cda69b088912088f3d400",
-  "solverSha256": "97a21e4813b1d555934f2974b5d2ec97d36fffeb2759ea7f24261f328ef63744",
-  "jsSha256": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+  "checkLogSha256": "8543f829413b7d37508d0c4cf2f8f86f25a700af7df0a9b9c6808be9b7333abc",
+  "solverSha256": "c0c6b69e248e3809944a4c797e64f083328c84ec2054d08f9c093353ea3e991f",
+  "jsSha256": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367",
   "targets": {
     "dist": {
-      "bytes": 84010,
+      "bytes": 98216,
       "sha256": {
-        "assets/index-BoBhslfa.css": "f47cf700f7497a30a92d9e84f4c5f389fca6d0bd9f20a7ff91ad71f609356267",
-        "assets/index-DApeaRKr.js": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+        "assets/index-C93IZBeH.js": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367",
+        "assets/index-ye9ztwLb.css": "e1d2f1808c49ad4065100db736e8298aecf260e9791c243dc187b0cb24d9353d",
         "assets/lilita-one-latin-400-normal-87r-Z-Re.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
         "assets/nunito-latin-900-normal-BVB1fGs6.woff2": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
         "favicon.ico": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
-        "index.html": "65036f9c5ca0adc1a891e88377c0263e5b780bf27f258cfdd8c80fef4b61e157",
+        "index.html": "a4a00c7d0aff41f64a18a41e1ab1bdbb0a2513be5e2bf18293850318ed0f9683",
         "licenses/lilita-one.txt": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
         "licenses/nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
       }
     },
     "dist-crazygames": {
-      "bytes": 84085,
+      "bytes": 98291,
       "sha256": {
-        "assets/index-BoBhslfa.css": "f47cf700f7497a30a92d9e84f4c5f389fca6d0bd9f20a7ff91ad71f609356267",
-        "assets/index-DApeaRKr.js": "82ff7e0a88075ebe95ef1be9b99a37d0cdaced89d5f55783026fa5468f2fbb6c",
+        "assets/index-C93IZBeH.js": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367",
+        "assets/index-ye9ztwLb.css": "e1d2f1808c49ad4065100db736e8298aecf260e9791c243dc187b0cb24d9353d",
         "assets/lilita-one-latin-400-normal-87r-Z-Re.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
         "assets/nunito-latin-900-normal-BVB1fGs6.woff2": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
         "favicon.ico": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
-        "index.html": "d303224268af99d9a0c97d253afb40ccbe4d36b311ccf8a6d1f4b90b075fe681",
+        "index.html": "04a2190e444f2e990873be3bd172b90c7bb91bf62528ff93c4ae69da29428cbf",
         "licenses/lilita-one.txt": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
         "licenses/nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
       }
@@ -77,5 +77,24 @@
       "actionsTakenCount": 2,
       "passed": true
     }
-  ]
+  ],
+  "browserTime": "2026-12-30T17:16:20.396Z",
+  "extraChecks": {
+    "peak": 0.26789799332618713,
+    "victory": 79.0,
+    "flips": 75.0,
+    "chain": 4.0,
+    "bytes": 392583.0,
+    "zenExit": 2.0,
+    "savePng": "840x684",
+    "pauseAndResume": true,
+    "consoleErrors": []
+  },
+  "returningPlayerCheck": {
+    "fixture": "v1.0 schemaVersion 1, 29 clears, Lv30 unlocked, muted, haptics disabled, 2x",
+    "onReload": "Lv30 peaked, all preferences and records unchanged",
+    "afterRestart": "same progress and preferences",
+    "consoleErrors": [],
+    "masterPeak": 0.25520047545433044
+  }
 }

@@ -15,6 +15,7 @@ function surface(w:number,h:number,scale:number) {
 }
 export interface View {
   piles: Stack[]; drag?:Point; selected:number; hover:number; track:Timeline;
+  reminder?:{at:number,slot:number};
   tutorial:boolean; idle:number; chain:number;
 }
 
@@ -38,13 +39,12 @@ export class CanvasRenderer {
   reset(){
     this.bits=[];this.bumps.clear();this.labels=[];this.shake=0;
   }
-  resize(level:number){
+  resize(level:number,zen=false){
     const {canvas,ctx:c}=this, w=this.w=canvas.clientWidth,h=this.h=canvas.clientHeight;
     const dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=w*dpr;canvas.height=h*dpr;
     c.setTransform(dpr,0,0,dpr,0,0);
-    const {cells}=field(level);
-    const cols=level<=10?5:7;
+    const {cells,width:cols,height:rows}=field(level,zen);
     const portrait=w/h<1.4 && h>520;
     const upper=document.querySelector('header')!.getBoundingClientRect().bottom;
     const hint=h>520?52:38;
@@ -54,9 +54,11 @@ export class CanvasRenderer {
     const bottom=h-hint-rack*1.48-lowerMargin;
     const topEdge=upper+Math.min(24,h*.04);
     const vertical=bottom-topEdge;
-    const u=this.u=Math.min(w/(cols+.44),vertical/((cols-1)*.716+1.55));
+    // A little extra row separation makes the next colour legible in deep stacks.
+    const pitch=level===1 || zen ? .716 : portrait ? .905 : .849;
+    const u=this.u=Math.min(w/(cols+.44),vertical/((rows-1)*pitch+1.55));
     const center=topEdge+vertical*(portrait?.52:.5)+u*.052;
-    this.cells=cells.map(p=>({x:w*.5+p.x*u,y:center+p.y*.716*u}));
+    this.cells=cells.map(p=>({x:w*.5+p.x*u,y:center+p.y*pitch*u}));
     this.slots=[-1,0,1].map(i=>({x:w*.5+i*1.29*rack,y:h-hint-.616*rack-lowerMargin}));
     document.documentElement.style.setProperty('--hint',this.slots[0].y+rack*.6+(h>520?21:16)+'px');
     const bg=surface(w,h,dpr);
@@ -64,7 +66,7 @@ export class CanvasRenderer {
     bg.save();bg.translate(w*.5,center);bg.scale(u,u);
     // One continuous bevel around the outside of the honeycomb.
     const shell=(width:number,dy:number,paint:string|CanvasGradient)=>{
-      for (const p of cells) hex(bg,p.x,p.y*.716+dy,width,width*.948,paint,undefined,0,.29);
+      for (const p of cells) hex(bg,p.x,p.y*pitch+dy,width,width*.948,paint,undefined,0,.29);
     };
     bg.shadowColor='#00688b55';bg.shadowBlur=.18*u;bg.shadowOffsetY=.16*u;
     shell(1.202,.11,'#2597a8');
@@ -75,7 +77,7 @@ export class CanvasRenderer {
     shell(1.22,-.01,'#ffffff');
     shell(1.155,-.012,gradient(bg,0,-2,0,2,'#f5fffd','#c3f6ef','#ebfff6'));
     for(const p of cells) {
-      const x=p.x,y=p.y*.716;
+      const x=p.x,y=p.y*pitch;
       hex(bg,x,y+.02,.961,.914,'#ffffff');
       hex(bg,x,y-.003,.944,.896,gradient(bg,x,y-.34,x,y+.36,'#5bb4b8','#79ced0','#b5eee3'));
       hex(bg,x,y+.032,.91,.821,gradient(bg,x,y-.35,x,y+.39,'#81cfcd','#b5ebe0'));
@@ -186,8 +188,10 @@ export class CanvasRenderer {
     c.translate(this.shake*9*Math.sin(85*time),this.shake*12*Math.cos(98*time));
     c.drawImage(this.back,0,0,w,h);
     const guide=!step && !v.drag && v.selected<0 && v.tutorial;
-    const hint=!step && (guide || v.idle>1.65 || v.selected>=0);
-    const best=hint?suggest(s,v.selected):undefined;
+    const assisted=s.zen||s.level===1;
+    const hint=assisted && (guide || v.idle>1.65 || v.selected>=0);
+    const retry=v.reminder && (v.selected<0 || v.selected===v.reminder.slot) ? v.reminder : undefined;
+    const best=step?undefined:hint?suggest(s,v.selected):retry;
     const slot=v.selected<0?best?.slot:v.selected;
     const pulse=.5+.5*Math.sin(time*7);
     const from=step?.kind==='fly'?step:undefined;
@@ -200,8 +204,8 @@ export class CanvasRenderer {
         if(from.at===i && landed) a=a.concat(Array(landed).fill(from.color));
       }
       if(!a.length){
-        if(v.hover===i||best?.at===i&&v.hover<0) this.ring(p,u,true,v.hover===i);
-        else if(v.selected>=0 && match(s,v.selected,i)) this.ring(p,u);
+        if(assisted && (v.hover===i||best?.at===i&&v.hover<0)) this.ring(p,u,true,v.hover===i);
+        else if(assisted && v.selected>=0 && match(s,v.selected,i)) this.ring(p,u);
         continue;
       }
       const bump=this.bumps.get(i)||0;
@@ -215,6 +219,14 @@ export class CanvasRenderer {
         hex(c,p.x,p.y-u*lift(a.length),.89*u,.813*u,'white');c.restore();
       }
     }
+    // On dense boards keep marked sockets visible above the front row.
+    if(!assisted && !step) this.cells.forEach((p,i)=>{
+      if(v.piles[i].length)return;
+      const active=v.hover===i||best?.at===i&&v.hover<0;
+      const matches=v.selected>=0 && match(s,v.selected,i)>0;
+      this.ring({x:p.x,y:p.y-.11*u},u*(active ? .93 : matches ? .85 : .67),active,v.hover===i);
+      if(matches || active) star(c,p.x,p.y-.11*u,.105*u,active?'#fff45c':'white');
+    });
     this.slots.forEach((p,i)=>{
       if(i===v.selected && v.drag) return;
       const active=slot===i;

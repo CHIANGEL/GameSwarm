@@ -1,6 +1,6 @@
 // Play the solver paths through the built UI in one browser session.
 import { createRequire } from 'node:module';
-import { readFileSync,writeFileSync } from 'node:fs';
+import { readFileSync,writeFileSync,readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 process.env.FONTCONFIG_FILE=resolve('scripts/fonts.conf');
 const {chromium}=createRequire(import.meta.url)('playwright');
 const browser=await chromium.launch({args:['--no-sandbox']});
-const path=JSON.parse(readFileSync('qa_report/open_beta_audit.json')).file;
+const path='dist/assets/'+readdirSync('dist/assets').find(f=>f.endsWith('.js'));
 const hash=()=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const result={jsSha256:hash(),speed:2,levels:[],errors:[]};
 try {

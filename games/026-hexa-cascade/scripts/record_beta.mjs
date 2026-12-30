@@ -26,9 +26,10 @@ const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({args:['--no-sandbox']});
 const audit={file,sha256:sha256(file),eventUnit:'Web Audio voices scheduled per second, peak is max envelope gain (not samples)',recordings:{}};
 const state=page=>page.evaluate(()=>window.__GAME_DEBUG__.getState());
-async function swipe(page,session,mobile,i) {
+async function swipe(page,session,mobile,i,move) {
   const g=await state(page);
-  const a=g.slots[g.hint.slot],b=g.cells[g.hint.at];
+  const {slot,at}=move||g.hint;
+  const a=g.slots[slot],b=g.cells[at];
   const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1,radiusX:8,radiusY:8}]});
   if(mobile) await touch('touchStart',a.x,a.y);
   else {await page.mouse.move(a.x,a.y);await page.mouse.down();}
@@ -44,10 +45,11 @@ async function swipe(page,session,mobile,i) {
   else await page.mouse.up();
   assert.equal((await state(page)).moves,g.moves+1);
 }
-async function capture(label,mobile,round){
+const names={desktop:'first_15s_desktop',mobile:'first_15s_mobile',climax:'full_round_climax',wave:'wave_2_5'};
+async function capture(label,mobile,round,audioOnly=false){
   const size=mobile?{width:390,height:844}:{width:1280,height:720};
-  const name=round?'full_round_climax':'first_15s_'+label;
-  const ctx=await browser.newContext({viewport:size,isMobile:mobile,hasTouch:mobile,recordVideo:{dir:tmp,size}});
+  const name=names[label],wave=label==='wave';
+  const ctx=await browser.newContext({viewport:size,isMobile:mobile,hasTouch:mobile,recordVideo:audioOnly?undefined:{dir:tmp,size}});
   const p=await ctx.newPage();
   const errors=[];
   p.on('pageerror',e=>errors.push(String(e)));
@@ -56,26 +58,56 @@ async function capture(label,mobile,round){
   const video=p.video();
   await p.goto(url,{waitUntil:'commit'});
   await p.waitForFunction(()=>window.__GAME_DEBUG__);
+  if(wave)await p.evaluate(()=>window.__GAME_DEBUG__.loadLevel(2));
   const start=Date.now();
-  const actions=[];
+  const actions=[],results=[];
+  // Deliberately fill the board once to capture the review and replay in context.
+  const wrong=JSON.parse(readFileSync(report+'/solver_report.json')).levels[2].weak.lossPath;
+  // The debug log is a ring buffer. Read the first 16 seconds before the
+  // rest of a long campaign can evict them, without pausing recording.
+  let earlyLog;
+  let retryMs=0;
   let wins=0;
-  while (round?wins<2:Date.now()-start<16800){
+  while (round?wins<(wave?4:2):Date.now()-start<16800){
+    if(!earlyLog && Date.now()-start>=16000){
+      earlyLog=await p.evaluate(()=>window.__GAME_DEBUG__.getAudioLog());
+      console.log(label,'early audio snapshot',earlyLog.length,earlyLog[0]);
+    }
     const g=await state(p);
-    if (g.status==='won'){
+    if(!g.busy && actions.length && !actions.at(-1).resolved){
+      Object.assign(actions.at(-1),{resolved:true,chain:g.chain,spaces:g.spaces,score:g.score});
+    }
+    if(g.status!=='playing'){
+      results.push({level:g.level,status:g.status,score:g.score,bestChain:g.bestChain,moves:g.moves,ms:Math.round(await p.evaluate(()=>performance.now()))});
+      if(actions.length)Object.assign(actions.at(-1),{resolved:true,chain:g.chain,spaces:g.spaces,score:g.score});
+    }
+    if(g.status==='lost'){
+      assert(wave && g.level===3 && !retryMs);
+      await sleep(890);
+      if(!audioOnly)await p.screenshot({path:report+'/review.jpg',quality:91});
+      await sleep(1550);
+      const now=Date.now();
+      await p.locator('#retry').click();
+      const fresh=await state(p);
+      assert(!fresh.busy && !fresh.moves && fresh.level===3);
+      retryMs=Date.now()-now;
+    } else if (g.status==='won'){
       wins++;
       await sleep(1200);
       await p.locator('#next').click();
       await sleep(310);
     } else if(!g.busy){
       await sleep(actions.length===0?720:420+actions.length%3*100);
-      await swipe(p,session,mobile,actions.length);
-      actions.push({level:g.level,...g.hint,ms:Math.round(await p.evaluate(()=>performance.now()))});
+      const mistake=wave && g.level===3 && !retryMs;
+      const move=mistake?{slot:wrong[g.moves][0],at:wrong[g.moves][1]}:g.hint;
+      await swipe(p,session,mobile,actions.length,move);
+      actions.push({level:g.level,...move,mistake,ms:Math.round(await p.evaluate(()=>performance.now()))});
     } else await sleep(65);
-    assert(Date.now()-start<110000);
+    assert(Date.now()-start<(wave?205000:110000));
   }
   if(round)await sleep(900);
-  const data=await p.evaluate(()=>{
-    const debug=window.__GAME_DEBUG__,log=debug.getAudioLog();
+  const data=await p.evaluate(earlyLog=>{
+    const debug=window.__GAME_DEBUG__,tail=debug.getAudioLog(),log=earlyLog||tail;
     const eventsPerSecond=[],audioPeakPerSecond=[];
     for(let i=0;i<=15;i++){
       const notes=log.filter(n=>Math.floor(n.timeMs/1000)===i);
@@ -83,16 +115,36 @@ async function capture(label,mobile,round){
       audioPeakPerSecond.push(Math.max(0,...notes.map(n=>n.gain)));
     }
     const {level,score}=debug.getState();
-    return {...debug.getTelemetry(),eventsPerSecond,audioPeakPerSecond,level,score,elapsedMs:performance.now(),hapticEvents:debug.getHapticsLog().length};
-  });
+    return {...debug.getTelemetry(),eventsPerSecond,audioPeakPerSecond,level,score,elapsedMs:performance.now(),hapticEvents:debug.getHapticsLog().length,
+      logSizeAtEnd:tail.length,oldestRetainedMs:tail[0]?.timeMs,firstNoteMs:log[0]?.timeMs};
+  },earlyLog);
   await ctx.close();
+  console.log(label,'first audio/input/clear, oldest still retained',data.firstNoteMs,data.timeToFirstInputMs,data.timeToFirstDopamineHitMs,data.oldestRetainedMs);
+  assert(data.firstNoteMs>0 && data.firstNoteMs<=data.timeToFirstDopamineHitMs);
+  assert.equal(sha256(file),audit.sha256);
+  if(audioOnly){
+    assert.deepEqual(errors,[]);
+    assert.equal(wins,4);
+    const recheck={jsSha256:audit.sha256,description:'Separate Lv2-5 audio telemetry run. No video. Navigation clock, early snapshot taken before log eviction.',
+      eventUnit:audit.eventUnit,...data,results,errors};
+    writeFileSync(report+'/wave_audio_check.json',JSON.stringify(recheck,null,2)+'\n');
+    console.log(recheck);
+    return;
+  }
   const dest=tmp+'/'+name+'.webm';
   renameSync(await video.path(),dest);
-  audit.recordings[label]={...data,size,wins,actions,errors,name,videoSha256:sha256(dest)};
+  audit.recordings[label]={...data,size,wins,results,retryMs,actions,errors,name,videoSha256:sha256(dest)};
   console.log(label,JSON.stringify(audit.recordings[label]));
   writeFileSync(tmp+'/'+name+'.json',JSON.stringify(audit.recordings[label]));
   assert.deepEqual(errors,[]);
-  assert(data.timeToFirstDopamineHitMs>0 && data.timeToFirstDopamineHitMs<=10000);
+  assert(data.timeToFirstDopamineHitMs>0 && data.timeToFirstDopamineHitMs<4000);
+  if(!wave){
+    assert(data.timeToFourthFlipMs>0 && data.timeToFourthFlipMs<4000);
+    assert(data.firstFourClearsMs>data.firstDropMs);
+  } else {
+    assert(retryMs && retryMs<300);
+    assert.equal(wins,4);
+  }
 }
 async function sheet(label){
   const mobile=label==='mobile',width=mobile?182:368,height=mobile?394:207;
@@ -130,7 +182,7 @@ async function screens(){
   await p.goto(url);await p.waitForFunction(()=>window.__GAME_DEBUG__);
   await p.evaluate(()=>document.fonts.ready);
   const shot=name=>p.screenshot({path:report+'/'+name+'.jpg',quality:92});
-  await sleep(220);await shot('desktop');
+  await sleep(220);
   await p.click('#skip');
   await swipe(p,null,false,0);
   await p.waitForFunction(()=>window.__GAME_DEBUG__.getState().chain===2);
@@ -157,19 +209,21 @@ async function screens(){
 }
 try{
   const mode=process.argv[2]||'all';
+  if(mode==='wave-audio')await capture('wave',false,true,true);
+  if(mode in names)await capture(mode,mode==='mobile',mode==='wave'||mode==='climax');
   if(mode==='all'||mode==='screens')await screens();
   if(mode==='all'||mode==='capture'){
     await capture('desktop',false,false);
     await capture('mobile',true,false);
     await capture('climax',false,true);
+    await capture('wave',false,true);
   }
   if(mode==='all'||mode==='sheets'||mode==='capture'){
-    for(const label of ['desktop','mobile','climax']) {
-      const name=label==='climax'?'full_round_climax':'first_15s_'+label;
+    for(const [label,name] of Object.entries(names)) {
       const record=JSON.parse(readFileSync(tmp+'/'+name+'.json'));
       assert.equal(record.videoSha256,sha256(tmp+'/'+name+'.webm'));
       audit.recordings[label]=record;
-      if(label!=='climax')await sheet(label);
+      if(label==='desktop'||label==='mobile')await sheet(label);
     }
     audit.coverSha256=sha256('cover.jpg');
     writeFileSync(report+'/open_beta_audit.json',JSON.stringify(audit,null,2)+'\n');

@@ -77,3 +77,10 @@ dialog.win{padding:12px 12px 19px}
 }
 @media(max-width:380px){.win .secondary{font-size:15px;padding:0 9px}#logo{left:1%}}
 @media(max-height:620px){.rule{padding:7px;margin:6px 0}.grid{margin:4px 0 12px}.grid button{height:32px}dialog{padding:16px 14px}}
+#coach.space{font-size:clamp(13px,2.15vh,18px);padding:4px 14px}
+#coach.last{background:#994726}
+.recap{display:flex;justify-content:center;gap:8px;margin:14px 0 3px}
+.recap>div{width:46%;border-radius:21px;background:#dcf7f3;padding:8px 4px;font-size:clamp(13px,4vw,17px)}
+.recap svg{display:block;width:95%;height:clamp(90px,21vh,155px);margin:7px auto}
+.recap b{font:20px Bubble}
+@media(max-height:520px){dialog:has(#retry){padding:5px 10px 9px}#heading:has(~.recap){font-size:23px;margin:0}.recap{margin:4px auto 0;max-width:320px}.recap>div{font-size:13px;padding:2px}.recap b{font-size:16px}.recap svg{height:clamp(58px,20vh,95px);margin:1px auto}#retry{height:36px;font-size:19px;margin:6px 5px 0}#retry~.secondary{display:inline-flex;margin:6px 5px 0;height:36px}}

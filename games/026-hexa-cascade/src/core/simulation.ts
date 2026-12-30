@@ -1,18 +1,22 @@
 import type { CoreState, Stack, Step } from './types.ts';
 
-function honeycomb(radius: number) {
+import { levels } from './levels.ts';
+
+function honeycomb(rows: number[]) {
   const cells: {x:number,y:number}[] = [];
-  for (let r = -radius; r <= radius; r++)
-    for (let q = Math.max(-radius, -radius-r); q <= Math.min(radius, radius-r); q++)
-      cells.push({x:q+r/2, y:r});
+  rows.forEach((n,r)=>{
+    for(let i=0;i<n;i++) cells.push({x:i-(n-1)/2,y:r-(rows.length-1)/2});
+  });
   const around = cells.map(a => cells.flatMap((b,i) =>
     a !== b && Math.abs(b.y-a.y) <= 1 && Math.abs(b.x-a.x) <= (b.y===a.y ? 1 : .5) ? [i] : []));
-  return {cells, around};
+  return {cells, around, width:Math.max(...rows), height:rows.length};
 }
-const small = honeycomb(2), large = honeycomb(3);
-export const field = (level: number) => level <= 10 ? small : large;
-const offsets=[0,0,0,6,5,1,0,2,1,31, 3,79,120,534,4,202,0,0,224,3, 37,2251,441,29,265,217,90,4074,4435,216];
-export const goals = [70,70,70,80,70,80,80,80,90,90, 90,90,100,90,100,100,100,110,100,110, 110,110,110,120,110,120,120,120,120,120];
+const large = honeycomb([4,5,6,7,6,5,4]);
+const fields=levels.map(layout=>honeycomb(layout.rows));
+export function field(level:number,zen=false) {
+  if(zen) return large;
+  return fields[level-1];
+}
 export const top = (s: Stack) => s[s.length-1] ?? -1;
 export function run(s: Stack) {
   let i = s.length;
@@ -31,12 +35,12 @@ function shuffle(s: CoreState, a: number[]) {
   }
   return a;
 }
-const colors = (s:CoreState) => s.level === 1 || s.level >= 11 ? 5 : 4;
+const colors = () => 5;
 
 // Place only separated tops. Small pockets of matching colours surround empty sockets.
 function garden(s: CoreState, count: number) {
-  const {cells,around} = field(s.level);
-  const board = s.board, k = colors(s);
+  const {cells,around} = field(s.level,s.zen);
+  const board = s.board, k = colors();
   const ring = 1 + (s.level%3);
   const order = shuffle(s,cells.map((_,i)=>i)).sort((a,b)=>{
     const weight=(i:number)=>Math.abs(Math.hypot(cells[i].x,cells[i].y*.866)-ring);
@@ -53,8 +57,8 @@ function garden(s: CoreState, count: number) {
   }
 }
 
-function deal(s: CoreState, slot: number) {
-  const {around} = field(s.level);
+function deal(s: CoreState) {
+  const {around} = field(s.level,s.zen);
   const available = new Set<number>();
   const other = s.tray.map(top);
   s.board.forEach((a,i)=>{
@@ -62,28 +66,26 @@ function deal(s: CoreState, slot: number) {
   });
   const unique = [...available].filter(c=>!other.includes(c));
   const choices = unique.length ? unique : [...available];
-  const c = choices.length ? choices[random(s,choices.length)] : random(s,colors(s));
+  const c = choices.length ? choices[random(s,choices.length)] : random(s,colors());
   const n = 3+random(s,3);
   const buried = random(s,10)<(s.level<11?4:7) ? 1+random(s,2) : 0;
-  return [...pieces((c+1+random(s,colors(s)-1))%colors(s),buried),...pieces(c,n-buried)];
+  return [...pieces((c+1+random(s,colors()-1))%colors(),buried),...pieces(c,n-buried)];
 }
 
+function parseStacks(code:string) {
+  return code.split(' ').map(word=>word==='-' ? [] : Array.from(word,c=>'RBYPG'.indexOf(c)));
+}
 export function create(level=1, zen=false): CoreState {
-  const s: CoreState={level,zen,goal:zen?0:goals[level-1],maxLevels:30,score:0,moves:0,combo:0,
-    bestChain:0,flips:0,elapsedSec:0,refills:0,shuffles:0,seed:0x2a13ff+level*7531+offsets[level-1],
-    status:'playing',board:field(level).cells.map(()=>[]),tray:[]};
-  if (level===1) {
-    s.board=[
-      [],[2,2,2,2,2],[],
-      [3,3,3,3,3],[3,3,4,4,4,4],[2,2,1,1,1,1],[2,2,2,2],
-      [],[4,4,4,0,0,0,0],[],[1,1,1,0,0,0,0],[],
-      [4,4,4,4],[],[],[1,1,1,1],
-      [1,1,1,1,1],[3,3,3,3],[4,4,4,4,4]
-    ];
-    s.tray=[[2,1,1,1,1],[3,0,0,0,0],[0,4,4,4,4]];
+  const spec=levels[level-1];
+  const s: CoreState={level,zen,waveTier:zen?'zen':spec.waveTier,goal:zen?0:spec.goal,maxLevels:levels.length,score:0,moves:0,combo:0,
+    bestChain:0,flips:0,elapsedSec:0,refills:0,shuffles:0,seed:zen?0x2a13ff+30*7531+216:spec.seed,
+    status:'playing',board:field(level,zen).cells.map(()=>[]),tray:[]};
+  if (!zen) {
+    s.board=parseStacks(spec.board);
+    s.tray=parseStacks(spec.tray);
   } else {
-    garden(s,level<=10?8+level%5:level<=20?15+level%5:20+level%6);
-    for(let i=0;i<3;i++) s.tray.push(deal(s,i));
+    garden(s,20+level%6);
+    for(let i=0;i<3;i++) s.tray.push(deal(s));
   }
   return s;
 }
@@ -91,7 +93,7 @@ export function create(level=1, zen=false): CoreState {
 export function match(s:CoreState,slot:number,at:number) {
   const c=top(s.tray[slot]);
   if (s.board[at].length) return 0;
-  return field(s.level).around[at].reduce((v,j)=>v+(top(s.board[j])===c?run(s.board[j]):0),0);
+  return field(s.level,s.zen).around[at].reduce((v,j)=>v+(top(s.board[j])===c?run(s.board[j]):0),0);
 }
 export function suggest(s:CoreState,slot=-1) {
   let best = -1, pick={slot:0,at:0};
@@ -107,13 +109,19 @@ export function suggest(s:CoreState,slot=-1) {
   return pick;
 }
 
-// One move is an atomic transaction. Each transfer deletes a colour run, so
-// even a chain exposing more pairs cannot cycle. Rendering consumes its trace.
+// The next stack depends only on the level seed and move number.
+function nextStack(s:CoreState) {
+  const color=random(s,5), size=3+random(s,3);
+  const below=random(s,10)<6?1+random(s,2):0;
+  return [...pieces((color+1+random(s,4))%5,below),...pieces(color,size-below)];
+}
+
+// Each transfer deletes a colour run. Rendering consumes the finite trace.
 export function place(s: CoreState, slot:number, at:number): Step[] {
   const b=s.board;
   if (s.status!=='playing' || !s.tray[slot] || b[at]?.length!==0) return [];
-  const {around}=field(s.level);
-  b[at]=s.tray[slot];
+  const {around}=field(s.level,s.zen);
+  b[at]=s.tray[slot].slice();
   const steps:Step[]=[{kind:'drop',at,stack:[...b[at]]}];
   s.moves++; s.combo=0;
   let focus=at;
@@ -139,7 +147,7 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
       }
     }
     if (from===-1) {
-      if (b.some(a=>!a.length)) break;
+      if ((!s.zen && s.level>1) || b.some(a=>!a.length)) break;
       // A packed board always has two equal tops (19+ stacks, <=5 colours).
       // Collect one such pair, freeing space without discarding any pieces.
       from=b.findIndex(a=>run(a)===a.length);
@@ -155,12 +163,18 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
     s.flips+=count;
   }
   if (!s.zen && s.score>=s.goal) s.status='won';
-  else if (b.filter(a=>a.length).length < (s.level<=10?5:10)) {
+  if (!s.zen && s.level>1) {
+    // No free space is a normal, retryable outcome after the last flip.
+    if (s.status!=='won' && b.every(a=>a.length)) s.status='lost';
+    s.tray[slot]=nextStack(s);
+    return steps;
+  }
+  if (s.status==='playing' && b.filter(a=>a.length).length < (s.level<=10?5:10)) {
     garden(s,s.level<=10?5:10);
     s.refills++;
     steps.push({kind:'deal',board:b.map(a=>[...a])});
   }
-  s.tray[slot]=deal(s,slot);
+  s.tray[slot]=deal(s);
   // Keep at least one playable match on the rack.
   if (s.status==='playing' && !b.some((a,i)=>!a.length && match(s,slot,i))) {
     const frontier=b.findIndex((a,i)=>a.length && around[i].some(j=>!b[j].length));
@@ -174,7 +188,7 @@ export function duration(step:Step) {
   switch(step.kind) {
     case 'drop': return .085;
     case 'fly': return flight+(step.count-1)*spacing;
-    case 'clear': return .19;
+    case 'clear': return .15;
     case 'deal': return .26;
   }
 }
