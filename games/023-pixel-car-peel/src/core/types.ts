@@ -1,27 +1,15 @@
-export type GameStatus = 'title' | 'playing' | 'won' | 'lost';
+import type {Hue} from './art.ts'
 
-export interface InteractiveTarget {
-  id: string;
-  label: string;
-  /** Normalized board coordinates or screen pixel coordinates mapped by renderer */
-  x: number;
-  y: number;
-  radius: number;
+export interface InteractiveTarget {id:string; label:string; x:number; y:number; radius:number}
+export interface Car {id:number; hue:Hue; ammo:number}
+export interface Runner extends Car {
+  lane:number; slot:number; start:number; next:number; phase:number; last:number
 }
-
 export interface CoreState {
-  level: number;
-  maxLevels: number;
-  status: GameStatus;
-  score: number;
-  moves: number;
-  combo: number;
-  elapsedSec: number;
+  level:number; maxLevels:number; status:'playing'|'won'|'lost'; score:number
+  moves:number; combo:number; peak:number; elapsedSec:number; total:number
 }
-
-export interface CoreActionResult {
-  accepted: boolean;
-  clearedCount: number;
-  combo: number;
-  status: GameStatus;
-}
+export type Effect =
+  | {type:'shoot'|'finish'|'park'|'resume'|'launch'; car:Runner; at:number; cell:number}
+  | {type:'hit'; at:number; cell:number; combo:number}
+  | {type:'win'|'lost'|'breach'; at:number}

@@ -1,0 +1,3147 @@
+{
+  "seed": 230731,
+  "runsPerPolicyPerLevel": 500,
+  "hz": [
+    30,
+    60,
+    120
+  ],
+  "weak": "Uniform choice among nonempty fronts. No hints or lookahead.",
+  "smart": "Prefer a full volley, then a partial match. If blocked, look one car behind each front. Random ties within each match class.",
+  "paths": "Lane IDs 0–3, left to right. Tested every 0.9 s and also as a burst. Random trials vary pauses from one frame to 1.4 s.",
+  "levels": [
+    {
+      "level": 1,
+      "name": "Cherry Chill",
+      "waveTier": "intro",
+      "pixels": 463,
+      "colors": 6,
+      "cars": 18,
+      "layers": [],
+      "weakWinRate": 1,
+      "smartWinRate": 1,
+      "weakWins": 500,
+      "smartWins": 500,
+      "distinctSmartPaths": 485,
+      "seconds": 16.658333333333335,
+      "solution": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        0,
+        0,
+        2,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3
+      ],
+      "ticksByHz": [
+        1999,
+        1999,
+        1999
+      ],
+      "peakBays": 1,
+      "pass": true
+    },
+    {
+      "level": 2,
+      "name": "Berry Swirl",
+      "waveTier": "threshold",
+      "pixels": 484,
+      "colors": 6,
+      "cars": 22,
+      "layers": [
+        {
+          "v": 109,
+          "w": 8,
+          "k": 9,
+          "p": 21,
+          "y": 27,
+          "r": 72
+        },
+        {
+          "y": 14,
+          "p": 60,
+          "r": 20,
+          "w": 99,
+          "v": 25,
+          "k": 8
+        },
+        {
+          "w": 2,
+          "k": 3,
+          "p": 3,
+          "y": 2,
+          "r": 2
+        }
+      ],
+      "weakWinRate": 0.394,
+      "smartWinRate": 1,
+      "weakWins": 197,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 19.95,
+      "solution": [
+        3,
+        2,
+        2,
+        3,
+        3,
+        0,
+        0,
+        3,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        0
+      ],
+      "ticksByHz": [
+        2394,
+        2394,
+        2394
+      ],
+      "peakBays": 4,
+      "failurePath": [
+        2,
+        3,
+        0,
+        2,
+        1,
+        2,
+        2,
+        3,
+        3,
+        1
+      ],
+      "correction": {
+        "move": 10,
+        "lane": 1,
+        "car": {
+          "id": 4,
+          "hue": "r",
+          "ammo": 27
+        },
+        "avoid": 2,
+        "prefix": [
+          2,
+          3,
+          0,
+          2,
+          1,
+          2,
+          2,
+          3,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        1030,
+        1030,
+        1030
+      ],
+      "pass": true
+    },
+    {
+      "level": 3,
+      "name": "Shortcake",
+      "waveTier": "peaked",
+      "pixels": 472,
+      "colors": 6,
+      "cars": 22,
+      "layers": [
+        {
+          "w": 36,
+          "r": 24,
+          "y": 62,
+          "g": 24
+        },
+        {
+          "w": 155,
+          "r": 84,
+          "y": 37
+        },
+        {
+          "k": 11,
+          "y": 31,
+          "p": 6
+        },
+        {
+          "k": 2
+        }
+      ],
+      "weakWinRate": 0.264,
+      "smartWinRate": 1,
+      "weakWins": 132,
+      "smartWins": 500,
+      "distinctSmartPaths": 488,
+      "seconds": 19.675,
+      "solution": [
+        1,
+        0,
+        1,
+        2,
+        3,
+        0,
+        0,
+        0,
+        1,
+        1,
+        3,
+        2,
+        0,
+        2,
+        2,
+        0,
+        2,
+        1,
+        3,
+        3,
+        3,
+        1
+      ],
+      "ticksByHz": [
+        2361,
+        2361,
+        2361
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        2,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3
+      ],
+      "correction": {
+        "move": 4,
+        "lane": 4,
+        "car": {
+          "id": 3,
+          "hue": "w",
+          "ammo": 19
+        },
+        "avoid": 3,
+        "prefix": [
+          2,
+          2,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 4,
+      "name": "Lucky Paws",
+      "waveTier": "threshold",
+      "pixels": 544,
+      "colors": 5,
+      "cars": 26,
+      "layers": [
+        {
+          "w": 175,
+          "r": 17,
+          "y": 60,
+          "k": 7
+        },
+        {
+          "w": 167,
+          "r": 11,
+          "y": 72,
+          "p": 15,
+          "k": 2
+        },
+        {
+          "k": 12,
+          "p": 6
+        }
+      ],
+      "weakWinRate": 0.462,
+      "smartWinRate": 1,
+      "weakWins": 231,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 23.841666666666665,
+      "solution": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        1,
+        3,
+        2
+      ],
+      "ticksByHz": [
+        2861,
+        2861,
+        2861
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        3,
+        3,
+        0,
+        3,
+        2,
+        1,
+        3,
+        2,
+        0,
+        3
+      ],
+      "correction": {
+        "move": 10,
+        "lane": 3,
+        "car": {
+          "id": 10,
+          "hue": "w",
+          "ammo": 24
+        },
+        "avoid": 4,
+        "prefix": [
+          3,
+          3,
+          0,
+          3,
+          2,
+          1,
+          3,
+          2,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        1023,
+        1023,
+        1023
+      ],
+      "pass": true
+    },
+    {
+      "level": 5,
+      "name": "Double Deluxe",
+      "waveTier": "peaked",
+      "pixels": 540,
+      "colors": 6,
+      "cars": 26,
+      "layers": [
+        {
+          "c": 8,
+          "y": 59,
+          "g": 8,
+          "r": 2
+        },
+        {
+          "c": 99,
+          "g": 42,
+          "y": 279,
+          "r": 8
+        },
+        {
+          "y": 1,
+          "g": 3,
+          "r": 6,
+          "k": 13,
+          "w": 12
+        }
+      ],
+      "weakWinRate": 0.254,
+      "smartWinRate": 1,
+      "weakWins": 127,
+      "smartWins": 500,
+      "distinctSmartPaths": 499,
+      "seconds": 23.4,
+      "solution": [
+        1,
+        2,
+        2,
+        0,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        1,
+        1,
+        0,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "ticksByHz": [
+        2808,
+        2808,
+        2808
+      ],
+      "peakBays": 3,
+      "failurePath": [
+        0,
+        0,
+        0,
+        3,
+        3,
+        0
+      ],
+      "correction": {
+        "move": 5,
+        "lane": 2,
+        "car": {
+          "id": 1,
+          "hue": "y",
+          "ammo": 30
+        },
+        "avoid": 4,
+        "prefix": [
+          0,
+          0,
+          0,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        591,
+        591,
+        591
+      ],
+      "pass": true
+    },
+    {
+      "level": 6,
+      "name": "Bubble Tea",
+      "waveTier": "breather",
+      "pixels": 442,
+      "colors": 5,
+      "cars": 22,
+      "layers": [
+        {
+          "v": 70,
+          "c": 57,
+          "w": 16,
+          "k": 4
+        },
+        {
+          "v": 79,
+          "w": 152,
+          "c": 9,
+          "p": 3,
+          "k": 26
+        },
+        {
+          "k": 23,
+          "p": 3
+        }
+      ],
+      "weakWinRate": 0.556,
+      "smartWinRate": 1,
+      "weakWins": 278,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 20.425,
+      "solution": [
+        0,
+        0,
+        2,
+        1,
+        3,
+        3,
+        3,
+        2,
+        1,
+        1,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        0,
+        0,
+        0,
+        1
+      ],
+      "ticksByHz": [
+        2451,
+        2451,
+        2451
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        2,
+        2,
+        3,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "correction": {
+        "move": 8,
+        "lane": 1,
+        "car": {
+          "id": 0,
+          "hue": "c",
+          "ammo": 21
+        },
+        "avoid": 2,
+        "prefix": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          2,
+          1
+        ]
+      },
+      "lossTicksByHz": [
+        807,
+        807,
+        807
+      ],
+      "pass": true
+    },
+    {
+      "level": 7,
+      "name": "Shiba Smile",
+      "waveTier": "peaked",
+      "pixels": 466,
+      "colors": 5,
+      "cars": 21,
+      "layers": [
+        {
+          "y": 164,
+          "w": 87
+        },
+        {
+          "r": 20,
+          "w": 108,
+          "y": 52,
+          "p": 3
+        },
+        {
+          "w": 2,
+          "k": 21,
+          "p": 9
+        }
+      ],
+      "weakWinRate": 0.244,
+      "smartWinRate": 1,
+      "weakWins": 122,
+      "smartWins": 500,
+      "distinctSmartPaths": 496,
+      "seconds": 19.925,
+      "solution": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        3,
+        3,
+        1,
+        2,
+        0,
+        3,
+        3,
+        3
+      ],
+      "ticksByHz": [
+        2391,
+        2391,
+        2391
+      ],
+      "peakBays": 4,
+      "failurePath": [
+        3,
+        1,
+        3,
+        1,
+        1,
+        3,
+        3,
+        1,
+        1,
+        0
+      ],
+      "correction": {
+        "move": 8,
+        "lane": 3,
+        "car": {
+          "id": 2,
+          "hue": "y",
+          "ammo": 24
+        },
+        "avoid": 2,
+        "prefix": [
+          3,
+          1,
+          3,
+          1,
+          1,
+          3,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        1023,
+        1023,
+        1023
+      ],
+      "pass": true
+    },
+    {
+      "level": 8,
+      "name": "Melon Pop",
+      "waveTier": "threshold",
+      "pixels": 512,
+      "colors": 5,
+      "cars": 23,
+      "layers": [
+        {
+          "g": 90,
+          "r": 36
+        },
+        {
+          "r": 252,
+          "w": 58,
+          "g": 52
+        },
+        {
+          "k": 17,
+          "w": 1,
+          "p": 6
+        }
+      ],
+      "weakWinRate": 0.466,
+      "smartWinRate": 1,
+      "weakWins": 233,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 20.283333333333335,
+      "solution": [
+        1,
+        0,
+        0,
+        0,
+        2,
+        3,
+        0,
+        3,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        1,
+        3,
+        2,
+        0,
+        2,
+        3
+      ],
+      "ticksByHz": [
+        2434,
+        2434,
+        2434
+      ],
+      "peakBays": 1,
+      "failurePath": [
+        2,
+        2,
+        2,
+        3,
+        1,
+        2,
+        3
+      ],
+      "correction": {
+        "move": 7,
+        "lane": 1,
+        "car": {
+          "id": 0,
+          "hue": "g",
+          "ammo": 24
+        },
+        "avoid": 4,
+        "prefix": [
+          2,
+          2,
+          2,
+          3,
+          1,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 9,
+      "name": "Sprinkle Ring",
+      "waveTier": "breather",
+      "pixels": 449,
+      "colors": 6,
+      "cars": 21,
+      "layers": [
+        {
+          "k": 20,
+          "p": 37,
+          "y": 31
+        },
+        {
+          "p": 259,
+          "w": 2,
+          "k": 4,
+          "y": 50
+        },
+        {
+          "b": 8,
+          "r": 14,
+          "y": 4,
+          "w": 7,
+          "k": 13
+        }
+      ],
+      "weakWinRate": 0.598,
+      "smartWinRate": 1,
+      "weakWins": 299,
+      "smartWins": 500,
+      "distinctSmartPaths": 499,
+      "seconds": 18.566666666666666,
+      "solution": [
+        3,
+        2,
+        0,
+        2,
+        2,
+        3,
+        3,
+        1,
+        1,
+        1,
+        1,
+        0,
+        2,
+        0,
+        0,
+        0,
+        3,
+        3,
+        2,
+        0,
+        1
+      ],
+      "ticksByHz": [
+        2228,
+        2228,
+        2228
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        2,
+        2,
+        0,
+        2,
+        2,
+        0
+      ],
+      "correction": {
+        "move": 6,
+        "lane": 4,
+        "car": {
+          "id": 3,
+          "hue": "y",
+          "ammo": 31
+        },
+        "avoid": 1,
+        "prefix": [
+          2,
+          2,
+          0,
+          2,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        591,
+        591,
+        591
+      ],
+      "pass": true
+    },
+    {
+      "level": 10,
+      "name": "Dino Dash",
+      "waveTier": "peaked",
+      "pixels": 554,
+      "colors": 6,
+      "cars": 30,
+      "layers": [
+        {
+          "g": 214,
+          "r": 37,
+          "y": 37,
+          "k": 7,
+          "w": 1
+        },
+        {
+          "g": 183,
+          "r": 8,
+          "k": 3,
+          "y": 47,
+          "w": 1
+        },
+        {
+          "w": 1,
+          "k": 11,
+          "p": 4
+        }
+      ],
+      "weakWinRate": 0.242,
+      "smartWinRate": 1,
+      "weakWins": 121,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 26.5,
+      "solution": [
+        0,
+        1,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        1,
+        2,
+        0,
+        3,
+        3,
+        1
+      ],
+      "ticksByHz": [
+        3180,
+        3180,
+        3180
+      ],
+      "peakBays": 3,
+      "failurePath": [
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        1
+      ],
+      "correction": {
+        "move": 8,
+        "lane": 4,
+        "car": {
+          "id": 7,
+          "hue": "g",
+          "ammo": 19
+        },
+        "avoid": 1,
+        "prefix": [
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        1131,
+        1131,
+        1131
+      ],
+      "pass": true
+    },
+    {
+      "level": 11,
+      "name": "Rocket Rush",
+      "waveTier": "threshold",
+      "pixels": 450,
+      "colors": 5,
+      "cars": 22,
+      "layers": [
+        {
+          "r": 140,
+          "w": 83,
+          "y": 26
+        },
+        {
+          "w": 64,
+          "r": 40,
+          "k": 25
+        },
+        {
+          "b": 58,
+          "k": 9
+        },
+        {
+          "w": 5
+        }
+      ],
+      "weakWinRate": 0.412,
+      "smartWinRate": 1,
+      "weakWins": 206,
+      "smartWins": 500,
+      "distinctSmartPaths": 499,
+      "seconds": 19.825,
+      "solution": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        3,
+        3,
+        3,
+        1,
+        3,
+        2,
+        2,
+        0,
+        3,
+        1
+      ],
+      "ticksByHz": [
+        2379,
+        2379,
+        2379
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        3,
+        0,
+        0,
+        0,
+        2,
+        3,
+        3,
+        0,
+        3,
+        3,
+        2
+      ],
+      "correction": {
+        "move": 11,
+        "lane": 2,
+        "car": {
+          "id": 1,
+          "hue": "r",
+          "ammo": 20
+        },
+        "avoid": 3,
+        "prefix": [
+          3,
+          0,
+          0,
+          0,
+          2,
+          3,
+          3,
+          0,
+          3,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        1131,
+        1131,
+        1131
+      ],
+      "pass": true
+    },
+    {
+      "level": 12,
+      "name": "Panda Roll",
+      "waveTier": "peaked",
+      "pixels": 549,
+      "colors": 5,
+      "cars": 27,
+      "layers": [
+        {
+          "k": 56,
+          "w": 74,
+          "g": 36
+        },
+        {
+          "k": 46,
+          "w": 174,
+          "g": 21
+        },
+        {
+          "k": 115,
+          "p": 15,
+          "r": 4
+        },
+        {
+          "w": 8
+        }
+      ],
+      "weakWinRate": 0.184,
+      "smartWinRate": 1,
+      "weakWins": 92,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 24.7,
+      "solution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        1,
+        2,
+        2,
+        0,
+        3,
+        1,
+        1,
+        3,
+        2,
+        2,
+        2,
+        1,
+        2,
+        3,
+        3,
+        2,
+        0,
+        3,
+        1,
+        1,
+        1
+      ],
+      "ticksByHz": [
+        2964,
+        2964,
+        2964
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        0,
+        0,
+        1,
+        0,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "correction": {
+        "move": 10,
+        "lane": 4,
+        "car": {
+          "id": 3,
+          "hue": "g",
+          "ammo": 19
+        },
+        "avoid": 1,
+        "prefix": [
+          0,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        1023,
+        1023,
+        1023
+      ],
+      "pass": true
+    },
+    {
+      "level": 13,
+      "name": "Pizza Party",
+      "waveTier": "breather",
+      "pixels": 478,
+      "colors": 6,
+      "cars": 25,
+      "layers": [
+        {
+          "y": 134,
+          "c": 15
+        },
+        {
+          "c": 46,
+          "y": 135,
+          "r": 64,
+          "g": 10
+        },
+        {
+          "g": 20,
+          "y": 1,
+          "w": 2,
+          "k": 13,
+          "r": 38
+        }
+      ],
+      "weakWinRate": 0.588,
+      "smartWinRate": 1,
+      "weakWins": 294,
+      "smartWins": 500,
+      "distinctSmartPaths": 498,
+      "seconds": 21.916666666666668,
+      "solution": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        1,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        0,
+        2
+      ],
+      "ticksByHz": [
+        2630,
+        2630,
+        2630
+      ],
+      "peakBays": 1,
+      "failurePath": [
+        2,
+        2,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "correction": {
+        "move": 7,
+        "lane": 1,
+        "car": {
+          "id": 0,
+          "hue": "y",
+          "ammo": 21
+        },
+        "avoid": 3,
+        "prefix": [
+          2,
+          2,
+          3,
+          2,
+          2,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 14,
+      "name": "Sea Jelly",
+      "waveTier": "peaked",
+      "pixels": 551,
+      "colors": 6,
+      "cars": 26,
+      "layers": [
+        {
+          "p": 29,
+          "v": 75,
+          "b": 27,
+          "y": 7
+        },
+        {
+          "v": 365,
+          "p": 12,
+          "b": 10,
+          "w": 3,
+          "y": 2
+        },
+        {
+          "w": 2,
+          "k": 13,
+          "p": 6
+        }
+      ],
+      "weakWinRate": 0.236,
+      "smartWinRate": 1,
+      "weakWins": 118,
+      "smartWins": 500,
+      "distinctSmartPaths": 498,
+      "seconds": 24.466666666666665,
+      "solution": [
+        0,
+        0,
+        2,
+        2,
+        3,
+        1,
+        3,
+        3,
+        1,
+        2,
+        3,
+        0,
+        0,
+        0,
+        0,
+        3,
+        2,
+        3,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "ticksByHz": [
+        2936,
+        2936,
+        2936
+      ],
+      "peakBays": 3,
+      "failurePath": [
+        1,
+        1,
+        1,
+        0,
+        2,
+        1,
+        1
+      ],
+      "correction": {
+        "move": 6,
+        "lane": 1,
+        "car": {
+          "id": 4,
+          "hue": "b",
+          "ammo": 27
+        },
+        "avoid": 2,
+        "prefix": [
+          1,
+          1,
+          1,
+          0,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 15,
+      "name": "Arcade Ghost",
+      "waveTier": "threshold",
+      "pixels": 512,
+      "colors": 6,
+      "cars": 25,
+      "layers": [
+        {
+          "b": 156,
+          "y": 12
+        },
+        {
+          "b": 204,
+          "w": 6,
+          "p": 16
+        },
+        {
+          "w": 80,
+          "k": 16
+        },
+        {
+          "v": 22
+        }
+      ],
+      "weakWinRate": 0.456,
+      "smartWinRate": 1,
+      "weakWins": 228,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 22.75,
+      "solution": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        0,
+        2,
+        2,
+        3,
+        3,
+        3,
+        0,
+        0
+      ],
+      "ticksByHz": [
+        2730,
+        2730,
+        2730
+      ],
+      "peakBays": 1,
+      "failurePath": [
+        1,
+        3,
+        1,
+        3,
+        1,
+        0,
+        1,
+        3,
+        1,
+        3,
+        0,
+        0
+      ],
+      "correction": {
+        "move": 12,
+        "lane": 3,
+        "car": {
+          "id": 2,
+          "hue": "y",
+          "ammo": 12
+        },
+        "avoid": 1,
+        "prefix": [
+          1,
+          3,
+          1,
+          3,
+          1,
+          0,
+          1,
+          3,
+          1,
+          3,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        1239,
+        1239,
+        1239
+      ],
+      "pass": true
+    },
+    {
+      "level": 16,
+      "name": "Gummy Bear",
+      "waveTier": "breather",
+      "pixels": 536,
+      "colors": 4,
+      "cars": 25,
+      "layers": [
+        {
+          "r": 88
+        },
+        {
+          "p": 84,
+          "r": 285
+        },
+        {
+          "w": 59,
+          "k": 10,
+          "p": 6
+        },
+        {
+          "k": 4
+        }
+      ],
+      "weakWinRate": 0.576,
+      "smartWinRate": 1,
+      "weakWins": 288,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 22.9,
+      "solution": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        0,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        0,
+        0
+      ],
+      "ticksByHz": [
+        2748,
+        2748,
+        2748
+      ],
+      "peakBays": 4,
+      "failurePath": [
+        3,
+        0,
+        0,
+        3,
+        2,
+        0,
+        2,
+        2,
+        0,
+        2,
+        2,
+        0,
+        3,
+        0,
+        0,
+        2,
+        3,
+        3
+      ],
+      "correction": {
+        "move": 16,
+        "lane": 2,
+        "car": {
+          "id": 1,
+          "hue": "r",
+          "ammo": 25
+        },
+        "avoid": 3,
+        "prefix": [
+          3,
+          0,
+          0,
+          3,
+          2,
+          0,
+          2,
+          2,
+          0,
+          2,
+          2,
+          0,
+          3,
+          0,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        1902,
+        1902,
+        1902
+      ],
+      "pass": true
+    },
+    {
+      "level": 17,
+      "name": "Blue Lagoon",
+      "waveTier": "peaked",
+      "pixels": 449,
+      "colors": 5,
+      "cars": 22,
+      "layers": [
+        {
+          "y": 18,
+          "b": 60,
+          "r": 1
+        },
+        {
+          "y": 110,
+          "b": 220,
+          "k": 20,
+          "r": 2,
+          "w": 1
+        },
+        {
+          "w": 17
+        }
+      ],
+      "weakWinRate": 0.228,
+      "smartWinRate": 0.962,
+      "weakWins": 114,
+      "smartWins": 481,
+      "distinctSmartPaths": 481,
+      "seconds": 20.95,
+      "solution": [
+        1,
+        0,
+        2,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        1,
+        2,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "ticksByHz": [
+        2514,
+        2514,
+        2514
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        2,
+        0,
+        1,
+        3,
+        2,
+        0,
+        2
+      ],
+      "correction": {
+        "move": 6,
+        "lane": 2,
+        "car": {
+          "id": 5,
+          "hue": "b",
+          "ammo": 19
+        },
+        "avoid": 1,
+        "prefix": [
+          2,
+          0,
+          1,
+          3,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 18,
+      "name": "Sweet Bunny",
+      "waveTier": "threshold",
+      "pixels": 536,
+      "colors": 6,
+      "cars": 25,
+      "layers": [
+        {
+          "w": 174,
+          "y": 30,
+          "g": 17
+        },
+        {
+          "p": 46,
+          "w": 233,
+          "g": 2,
+          "y": 13
+        },
+        {
+          "k": 12,
+          "r": 3,
+          "p": 6
+        }
+      ],
+      "weakWinRate": 0.424,
+      "smartWinRate": 1,
+      "weakWins": 212,
+      "smartWins": 500,
+      "distinctSmartPaths": 391,
+      "seconds": 22.5,
+      "solution": [
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2,
+        2,
+        2,
+        3
+      ],
+      "ticksByHz": [
+        2700,
+        2700,
+        2700
+      ],
+      "peakBays": 3,
+      "failurePath": [
+        1,
+        2,
+        2,
+        2,
+        1,
+        0,
+        2,
+        1
+      ],
+      "correction": {
+        "move": 8,
+        "lane": 4,
+        "car": {
+          "id": 3,
+          "hue": "w",
+          "ammo": 28
+        },
+        "avoid": 2,
+        "prefix": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          0,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        892,
+        892,
+        892
+      ],
+      "pass": true
+    },
+    {
+      "level": 19,
+      "name": "Game Pad",
+      "waveTier": "peaked",
+      "pixels": 539,
+      "colors": 6,
+      "cars": 30,
+      "layers": [
+        {
+          "v": 88
+        },
+        {
+          "v": 352,
+          "b": 12
+        },
+        {
+          "k": 45,
+          "r": 20,
+          "y": 20
+        },
+        {
+          "w": 2
+        }
+      ],
+      "weakWinRate": 0.202,
+      "smartWinRate": 1,
+      "weakWins": 101,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 27.608333333333334,
+      "solution": [
+        0,
+        3,
+        3,
+        3,
+        0,
+        0,
+        3,
+        3,
+        1,
+        1,
+        2,
+        2,
+        0,
+        3,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "ticksByHz": [
+        3313,
+        3313,
+        3313
+      ],
+      "peakBays": 4,
+      "failurePath": [
+        0,
+        1,
+        0,
+        3,
+        3,
+        2,
+        2,
+        0,
+        2,
+        3,
+        2,
+        1,
+        2,
+        3,
+        1,
+        3,
+        3,
+        3,
+        0,
+        1,
+        2,
+        0
+      ],
+      "correction": {
+        "move": 18,
+        "lane": 1,
+        "car": {
+          "id": 12,
+          "hue": "v",
+          "ammo": 20
+        },
+        "avoid": 4,
+        "prefix": [
+          0,
+          1,
+          0,
+          3,
+          3,
+          2,
+          2,
+          0,
+          2,
+          3,
+          2,
+          1,
+          2,
+          3,
+          1,
+          3,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        2319,
+        2319,
+        2319
+      ],
+      "pass": true
+    },
+    {
+      "level": 20,
+      "name": "Peachy Puff",
+      "waveTier": "threshold",
+      "pixels": 534,
+      "colors": 6,
+      "cars": 28,
+      "layers": [
+        {
+          "g": 80,
+          "p": 141,
+          "y": 12
+        },
+        {
+          "p": 250,
+          "g": 31,
+          "w": 3
+        },
+        {
+          "w": 4,
+          "k": 8,
+          "r": 5
+        }
+      ],
+      "weakWinRate": 0.438,
+      "smartWinRate": 1,
+      "weakWins": 219,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 24.991666666666667,
+      "solution": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        3,
+        0,
+        2,
+        3,
+        0,
+        3,
+        1,
+        3,
+        3,
+        3,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "ticksByHz": [
+        2999,
+        2999,
+        2999
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        3,
+        2,
+        2,
+        2,
+        3,
+        2,
+        3,
+        2,
+        2,
+        3,
+        3,
+        2,
+        0
+      ],
+      "correction": {
+        "move": 11,
+        "lane": 2,
+        "car": {
+          "id": 1,
+          "hue": "g",
+          "ammo": 18
+        },
+        "avoid": 4,
+        "prefix": [
+          3,
+          2,
+          2,
+          2,
+          3,
+          2,
+          3,
+          2,
+          2,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        1347,
+        1347,
+        1347
+      ],
+      "pass": true
+    },
+    {
+      "level": 21,
+      "name": "Donut Planet",
+      "waveTier": "breather",
+      "pixels": 515,
+      "colors": 6,
+      "cars": 27,
+      "layers": [
+        {
+          "v": 68,
+          "y": 87,
+          "p": 107,
+          "k": 21
+        },
+        {
+          "v": 27,
+          "p": 178,
+          "y": 8,
+          "w": 6,
+          "b": 4
+        },
+        {
+          "y": 3,
+          "b": 4,
+          "w": 2
+        }
+      ],
+      "weakWinRate": 0.562,
+      "smartWinRate": 1,
+      "weakWins": 281,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 23.841666666666665,
+      "solution": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        2,
+        1,
+        0,
+        0,
+        2,
+        3,
+        3,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2
+      ],
+      "ticksByHz": [
+        2861,
+        2861,
+        2861
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        2,
+        1,
+        1,
+        2,
+        3,
+        3,
+        1,
+        2,
+        2,
+        1,
+        1,
+        2,
+        0,
+        2,
+        1
+      ],
+      "correction": {
+        "move": 15,
+        "lane": 1,
+        "car": {
+          "id": 4,
+          "hue": "y",
+          "ammo": 22
+        },
+        "avoid": 2,
+        "prefix": [
+          2,
+          1,
+          1,
+          2,
+          3,
+          3,
+          1,
+          2,
+          2,
+          1,
+          1,
+          2,
+          0,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        1563,
+        1563,
+        1563
+      ],
+      "pass": true
+    },
+    {
+      "level": 22,
+      "name": "Star Pilot",
+      "waveTier": "peaked",
+      "pixels": 538,
+      "colors": 6,
+      "cars": 23,
+      "layers": [
+        {
+          "w": 76,
+          "r": 54,
+          "b": 14,
+          "y": 12
+        },
+        {
+          "w": 32,
+          "k": 32,
+          "r": 23,
+          "b": 7
+        },
+        {
+          "k": 26,
+          "v": 244
+        },
+        {
+          "y": 12,
+          "w": 5
+        },
+        {
+          "w": 1
+        }
+      ],
+      "weakWinRate": 0.26,
+      "smartWinRate": 1,
+      "weakWins": 130,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 20.283333333333335,
+      "solution": [
+        2,
+        2,
+        0,
+        2,
+        3,
+        1,
+        0,
+        1,
+        0,
+        3,
+        1,
+        0,
+        0,
+        2,
+        3,
+        1,
+        1,
+        1,
+        2,
+        0,
+        3,
+        3,
+        2
+      ],
+      "ticksByHz": [
+        2434,
+        2434,
+        2434
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2
+      ],
+      "correction": {
+        "move": 8,
+        "lane": 2,
+        "car": {
+          "id": 5,
+          "hue": "r",
+          "ammo": 29
+        },
+        "avoid": 3,
+        "prefix": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        922,
+        922,
+        922
+      ],
+      "pass": true
+    },
+    {
+      "level": 23,
+      "name": "Tiger Cub",
+      "waveTier": "threshold",
+      "pixels": 555,
+      "colors": 5,
+      "cars": 27,
+      "layers": [
+        {
+          "y": 74,
+          "k": 8
+        },
+        {
+          "y": 207,
+          "k": 65,
+          "w": 117
+        },
+        {
+          "p": 50,
+          "w": 3,
+          "k": 27,
+          "y": 1,
+          "r": 3
+        }
+      ],
+      "weakWinRate": 0.402,
+      "smartWinRate": 1,
+      "weakWins": 201,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 23.758333333333333,
+      "solution": [
+        0,
+        3,
+        3,
+        1,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        3,
+        0,
+        0,
+        3,
+        3,
+        2,
+        1,
+        1,
+        0,
+        3,
+        2,
+        2,
+        1,
+        1,
+        0
+      ],
+      "ticksByHz": [
+        2851,
+        2851,
+        2851
+      ],
+      "peakBays": 1,
+      "failurePath": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "correction": {
+        "move": 7,
+        "lane": 1,
+        "car": {
+          "id": 0,
+          "hue": "y",
+          "ammo": 28
+        },
+        "avoid": 3,
+        "prefix": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 24,
+      "name": "Frosty Pop",
+      "waveTier": "peaked",
+      "pixels": 524,
+      "colors": 6,
+      "cars": 27,
+      "layers": [
+        {
+          "b": 100,
+          "y": 35,
+          "w": 31,
+          "p": 30,
+          "v": 47
+        },
+        {
+          "v": 81,
+          "b": 46,
+          "w": 78,
+          "p": 63
+        },
+        {
+          "k": 13
+        }
+      ],
+      "weakWinRate": 0.252,
+      "smartWinRate": 1,
+      "weakWins": 126,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 25.158333333333335,
+      "solution": [
+        1,
+        3,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        0,
+        2,
+        2
+      ],
+      "ticksByHz": [
+        3019,
+        3019,
+        3019
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        3,
+        3,
+        3,
+        2,
+        3,
+        3,
+        0,
+        0,
+        3,
+        1,
+        0
+      ],
+      "correction": {
+        "move": 9,
+        "lane": 3,
+        "car": {
+          "id": 6,
+          "hue": "y",
+          "ammo": 16
+        },
+        "avoid": 4,
+        "prefix": [
+          3,
+          3,
+          3,
+          2,
+          3,
+          3,
+          0,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        1131,
+        1131,
+        1131
+      ],
+      "pass": true
+    },
+    {
+      "level": 25,
+      "name": "Love Letter",
+      "waveTier": "breather",
+      "pixels": 553,
+      "colors": 4,
+      "cars": 26,
+      "layers": [
+        {
+          "v": 58,
+          "w": 66,
+          "r": 38,
+          "y": 24
+        },
+        {
+          "w": 184,
+          "r": 163,
+          "v": 6
+        },
+        {
+          "v": 14
+        }
+      ],
+      "weakWinRate": 0.544,
+      "smartWinRate": 1,
+      "weakWins": 272,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 24.425,
+      "solution": [
+        1,
+        3,
+        3,
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        3,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ticksByHz": [
+        2931,
+        2931,
+        2931
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        3,
+        2,
+        1
+      ],
+      "correction": {
+        "move": 9,
+        "lane": 4,
+        "car": {
+          "id": 7,
+          "hue": "w",
+          "ammo": 20
+        },
+        "avoid": 2,
+        "prefix": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        915,
+        915,
+        915
+      ],
+      "pass": true
+    },
+    {
+      "level": 26,
+      "name": "Penguin Ice",
+      "waveTier": "peaked",
+      "pixels": 548,
+      "colors": 6,
+      "cars": 28,
+      "layers": [
+        {
+          "k": 62,
+          "b": 28,
+          "r": 15,
+          "p": 2,
+          "y": 43
+        },
+        {
+          "k": 59,
+          "w": 212,
+          "r": 74,
+          "p": 2,
+          "y": 16
+        },
+        {
+          "k": 11,
+          "y": 18,
+          "p": 6
+        }
+      ],
+      "weakWinRate": 0.284,
+      "smartWinRate": 1,
+      "weakWins": 142,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 25.283333333333335,
+      "solution": [
+        1,
+        1,
+        2,
+        2,
+        0,
+        0,
+        2,
+        1,
+        0,
+        1,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        3,
+        3,
+        1,
+        3,
+        3,
+        1,
+        2,
+        1,
+        0,
+        3,
+        3,
+        3
+      ],
+      "ticksByHz": [
+        3034,
+        3034,
+        3034
+      ],
+      "peakBays": 1,
+      "failurePath": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "correction": {
+        "move": 6,
+        "lane": 3,
+        "car": {
+          "id": 2,
+          "hue": "k",
+          "ammo": 20
+        },
+        "avoid": 2,
+        "prefix": [
+          3,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "lossTicksByHz": [
+        857,
+        857,
+        857
+      ],
+      "pass": true
+    },
+    {
+      "level": 27,
+      "name": "Golden Crown",
+      "waveTier": "threshold",
+      "pixels": 530,
+      "colors": 4,
+      "cars": 25,
+      "layers": [
+        {
+          "y": 281
+        },
+        {
+          "y": 151,
+          "b": 54,
+          "w": 3
+        },
+        {
+          "r": 40
+        },
+        {
+          "w": 1
+        }
+      ],
+      "weakWinRate": 0.472,
+      "smartWinRate": 1,
+      "weakWins": 236,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 23.108333333333334,
+      "solution": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        0,
+        1,
+        1,
+        2,
+        2,
+        2,
+        3,
+        2,
+        3,
+        0,
+        1,
+        3,
+        3,
+        3,
+        3
+      ],
+      "ticksByHz": [
+        2773,
+        2773,
+        2773
+      ],
+      "peakBays": 3,
+      "failurePath": [
+        2,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3
+      ],
+      "correction": {
+        "move": 8,
+        "lane": 2,
+        "car": {
+          "id": 1,
+          "hue": "y",
+          "ammo": 25
+        },
+        "avoid": 4,
+        "prefix": [
+          2,
+          3,
+          3,
+          2,
+          2,
+          2,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        807,
+        807,
+        807
+      ],
+      "pass": true
+    },
+    {
+      "level": 28,
+      "name": "Matcha Frog",
+      "waveTier": "peaked",
+      "pixels": 548,
+      "colors": 6,
+      "cars": 26,
+      "layers": [
+        {
+          "g": 81,
+          "y": 8
+        },
+        {
+          "g": 287,
+          "w": 1,
+          "y": 1
+        },
+        {
+          "w": 40,
+          "k": 84,
+          "p": 20,
+          "r": 18
+        },
+        {
+          "w": 8
+        }
+      ],
+      "weakWinRate": 0.216,
+      "smartWinRate": 1,
+      "weakWins": 108,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 23.066666666666666,
+      "solution": [
+        2,
+        0,
+        2,
+        3,
+        0,
+        0,
+        0,
+        3,
+        3,
+        2,
+        3,
+        2,
+        0,
+        1,
+        1,
+        1,
+        1,
+        2,
+        3,
+        0,
+        3,
+        1,
+        0,
+        1,
+        2,
+        1
+      ],
+      "ticksByHz": [
+        2768,
+        2768,
+        2768
+      ],
+      "peakBays": 2,
+      "failurePath": [
+        0,
+        0,
+        2,
+        1,
+        2,
+        0,
+        1
+      ],
+      "correction": {
+        "move": 7,
+        "lane": 4,
+        "car": {
+          "id": 3,
+          "hue": "y",
+          "ammo": 9
+        },
+        "avoid": 2,
+        "prefix": [
+          0,
+          0,
+          2,
+          1,
+          2,
+          0
+        ]
+      },
+      "lossTicksByHz": [
+        699,
+        699,
+        699
+      ],
+      "pass": true
+    },
+    {
+      "level": 29,
+      "name": "Night Owl",
+      "waveTier": "threshold",
+      "pixels": 544,
+      "colors": 5,
+      "cars": 28,
+      "layers": [
+        {
+          "v": 149,
+          "w": 74,
+          "y": 46
+        },
+        {
+          "p": 8,
+          "k": 114,
+          "w": 67,
+          "v": 57
+        },
+        {
+          "w": 8,
+          "y": 9,
+          "p": 12
+        }
+      ],
+      "weakWinRate": 0.486,
+      "smartWinRate": 1,
+      "weakWins": 243,
+      "smartWins": 500,
+      "distinctSmartPaths": 500,
+      "seconds": 24.908333333333335,
+      "solution": [
+        1,
+        0,
+        1,
+        1,
+        3,
+        0,
+        0,
+        2,
+        2,
+        1,
+        2,
+        3,
+        0,
+        3,
+        0,
+        2,
+        2,
+        2,
+        1,
+        1,
+        0,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        0
+      ],
+      "ticksByHz": [
+        2989,
+        2989,
+        2989
+      ],
+      "peakBays": 1,
+      "failurePath": [
+        0,
+        3,
+        0,
+        3,
+        3,
+        0,
+        0,
+        3,
+        2,
+        3,
+        3,
+        3,
+        2
+      ],
+      "correction": {
+        "move": 12,
+        "lane": 2,
+        "car": {
+          "id": 1,
+          "hue": "y",
+          "ammo": 24
+        },
+        "avoid": 4,
+        "prefix": [
+          0,
+          3,
+          0,
+          3,
+          3,
+          0,
+          0,
+          3,
+          2,
+          3,
+          3
+        ]
+      },
+      "lossTicksByHz": [
+        1347,
+        1347,
+        1347
+      ],
+      "pass": true
+    },
+    {
+      "level": 30,
+      "name": "Rainbow Wish",
+      "waveTier": "peaked",
+      "pixels": 542,
+      "colors": 6,
+      "cars": 27,
+      "layers": [
+        {
+          "w": 83,
+          "p": 93,
+          "v": 17,
+          "y": 35,
+          "b": 10
+        },
+        {
+          "p": 68,
+          "w": 164,
+          "y": 19,
+          "b": 3,
+          "v": 13,
+          "k": 1
+        },
+        {
+          "b": 12,
+          "k": 15,
+          "w": 1,
+          "p": 8
+        }
+      ],
+      "weakWinRate": 0.192,
+      "smartWinRate": 0.996,
+      "weakWins": 96,
+      "smartWins": 498,
+      "distinctSmartPaths": 500,
+      "seconds": 23.925,
+      "solution": [
+        1,
+        0,
+        1,
+        1,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        1,
+        3,
+        3,
+        3,
+        1,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "ticksByHz": [
+        2871,
+        2871,
+        2871
+      ],
+      "peakBays": 3,
+      "failurePath": [
+        1,
+        2,
+        2,
+        3,
+        0,
+        0,
+        1,
+        2,
+        2,
+        2,
+        3
+      ],
+      "correction": {
+        "move": 11,
+        "lane": 2,
+        "car": {
+          "id": 9,
+          "hue": "y",
+          "ammo": 35
+        },
+        "avoid": 4,
+        "prefix": [
+          1,
+          2,
+          2,
+          3,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2
+        ]
+      },
+      "lossTicksByHz": [
+        1266,
+        1266,
+        1266
+      ],
+      "pass": true
+    }
+  ],
+  "maxResetMs": 13.472045999998954,
+  "deadlocks": 0,
+  "deterministicSolvable": 30,
+  "frameRateConsistent": true,
+  "lv2_10_weak_avg": 0.3866666666666667,
+  "weakWinRates": [
+    0.394,
+    0.264,
+    0.462,
+    0.254,
+    0.556,
+    0.244,
+    0.466,
+    0.598,
+    0.242,
+    0.412,
+    0.184,
+    0.588,
+    0.236,
+    0.456,
+    0.576,
+    0.228,
+    0.424,
+    0.202,
+    0.438,
+    0.562,
+    0.26,
+    0.402,
+    0.252,
+    0.544,
+    0.284,
+    0.472,
+    0.216,
+    0.486,
+    0.192
+  ],
+  "turningLevels": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "waveReversals": 24,
+  "totalTrials": 30000
+}

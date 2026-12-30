@@ -1,0 +1,48 @@
+// Test the self-contained desktop download with Chromium networking disabled.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'), path=require('node:path'),{pathToFileURL}=require('node:url')
+const report=require('./qa_report/solver_report.json')
+;(async()=>{
+const browser=await chromium.launch()
+try {
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,offline:true})
+ const errors=[],requests=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('request',r=>requests.push(r.url()))
+ const local=pathToFileURL(path.resolve('build/Pixel-Car-Peel.html')).href
+ await page.goto(local)
+ await page.waitForFunction(()=>window.__GAME_DEBUG__)
+ const state=()=>page.evaluate(()=>__GAME_DEBUG__.getState())
+ const level=id=>page.evaluate(n=>__GAME_DEBUG__.loadLevel(n),id)
+ const tap=async(i)=>{let target=await page.evaluate(n=>__GAME_DEBUG__.getInteractiveTargets().find(x=>+x.id===n),i);assert(target);await page.touchscreen.tap(target.x,target.y)}
+ assert.equal((await state()).level,1)
+ await tap(0)
+ await page.waitForFunction(()=>__GAME_DEBUG__.getState().score>=8)
+ console.log('Local level 1 playable', (await state()).score)
+ await page.locator('#skip').tap()
+ await level(2)
+ await tap(3)
+ await page.locator('#help').tap()
+ await page.locator('#tutorial').tap()
+ await page.locator('#skip').tap()
+ const resumed=await state()
+ assert.equal(resumed.level,2)
+ assert.equal(resumed.moves,1)
+ assert(resumed.tutorial)
+ await page.locator('#skip').tap()
+ await level(3)
+ const row=report.levels[2]
+ for(const i of row.failurePath)await tap(i)
+ await page.waitForSelector('#retry')
+ const recap=await page.textContent('#recap')
+ assert(recap.includes('tap '+row.correction.move))
+ console.log(recap)
+ await page.locator('#retry').tap()
+ for(const i of row.correction.prefix)await tap(i)
+ await page.waitForTimeout(450)
+ await page.screenshot({path:'node_modules/assist3.png'})
+ await tap(row.correction.lane-1)
+ assert.equal((await state()).moves,row.correction.move)
+ assert.deepEqual(requests,[local]);assert.deepEqual(errors,[])
+ console.log('offline file, no external assets, return to wave tutorial and loss retry passed')
+}finally{await browser.close()}
+})()

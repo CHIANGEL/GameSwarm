@@ -1,0 +1,2020 @@
+{
+  "recordedAt": "2026-12-30T17:12:58.004Z",
+  "playwright": "1.49.1",
+  "coverSha256": "d0499654f0df5e758cefd1fd93fbc1adafd783b6ea5b985b3da4440866ccc33d",
+  "jsSha256": {
+    "assets/index-CI6m_e8Z.js": "b007fae4d634e6438b52ba9d080578545671e66efd6c7e2496eeacd6f31479f7"
+  },
+  "videoDir": "/tmp/open_beta_023-pixel-car-peel",
+  "clock": "Fresh context per WebM. Uncut Playwright recordVideo from page creation. Input times since navigation. navigationInVideoMs is navigation start relative to the first video frame.",
+  "encoder": "25 fps by cumulative Chromium frame timestamps",
+  "telemetry": "getTelemetry() in ms and bins [s,s+1) for s=0..15. Missing bins are null. Audio peaks come from the game. The WebMs have no audio track.",
+  "sheets": "FFmpeg 1010 accurate seek from each WebM, Chromium Canvas labels and JPEG encoding.",
+  "seconds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "desktop": {
+    "name": "first_15s_desktop.webm",
+    "width": 1280,
+    "height": 720,
+    "videoMs": 16560,
+    "bytes": 2031582,
+    "sha256": "c2b229e21ea42e31b5ceae25a44f4438b98e4b053f97ca05522adff2cb590522",
+    "build": "assets/index-CI6m_e8Z.js",
+    "elapsedMs": 16573,
+    "navigationInVideoMs": 23,
+    "timeToInteractiveMs": 117,
+    "timeToFirstInputMs": 1456,
+    "timeToFirstDopamineHitMs": 2038,
+    "eventsPerSecond": [
+      0,
+      7,
+      32,
+      28,
+      36,
+      32,
+      31,
+      30,
+      30,
+      28,
+      23,
+      28,
+      29,
+      25,
+      31,
+      32
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.0943,
+      0.1372,
+      0.1286,
+      0.1376,
+      0.1358,
+      0.1576,
+      0.1514,
+      0.1367,
+      0.143,
+      0.1347,
+      0.1494,
+      0.1967,
+      0.1276,
+      0.1318,
+      0.1585
+    ],
+    "transitions": [
+      {
+        "ms": 232,
+        "level": 1,
+        "status": "playing",
+        "score": 0,
+        "combo": 0
+      }
+    ],
+    "finalState": {
+      "level": 1,
+      "status": "playing",
+      "score": 436,
+      "combo": 436
+    },
+    "inputs": [
+      {
+        "ms": 1263,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 2168,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 3064,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 3944,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 4824,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 5730,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 6614,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 7516,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 8397,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 9304,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 10176,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 11076,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 11939,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 12825,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 13731,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 14606,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 15480,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 16410,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      }
+    ],
+    "sheet": {
+      "name": "open_beta_10s_desktop.jpg",
+      "width": 1945,
+      "height": 1237,
+      "quality": 78,
+      "bytes": 385646,
+      "sha256": "8dda81c7a16a7b832f3d74809b834096302b5d0eb68be1e6bad00b5bf38fa6d4"
+    }
+  },
+  "build": "assets/index-CI6m_e8Z.js",
+  "sha256": "b007fae4d634e6438b52ba9d080578545671e66efd6c7e2496eeacd6f31479f7",
+  "mobile": {
+    "name": "first_15s_mobile.webm",
+    "width": 390,
+    "height": 844,
+    "videoMs": 16480,
+    "bytes": 1996695,
+    "sha256": "c8501180dc111e749f53e74caab676085a2cb242b618f41f8f5b7abdb3143a63",
+    "build": "assets/index-CI6m_e8Z.js",
+    "elapsedMs": 16504,
+    "navigationInVideoMs": 12,
+    "timeToInteractiveMs": 103,
+    "timeToFirstInputMs": 1297,
+    "timeToFirstDopamineHitMs": 1865,
+    "eventsPerSecond": [
+      0,
+      11,
+      28,
+      30,
+      35,
+      30,
+      33,
+      32,
+      30,
+      27,
+      25,
+      30,
+      29,
+      32,
+      24,
+      29
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.0777,
+      0.1439,
+      0.1598,
+      0.1396,
+      0.1347,
+      0.1512,
+      0.2009,
+      0.1298,
+      0.1789,
+      0.1436,
+      0.162,
+      0.1422,
+      0.156,
+      0.1398,
+      0.1554
+    ],
+    "transitions": [
+      {
+        "ms": 163,
+        "level": 1,
+        "status": "playing",
+        "score": 0,
+        "combo": 0
+      }
+    ],
+    "finalState": {
+      "level": 1,
+      "status": "playing",
+      "score": 434,
+      "combo": 434
+    },
+    "inputs": [
+      {
+        "ms": 1287,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 2206,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 3062,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 3962,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 4834,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 5724,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 6587,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 7473,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 8362,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 9248,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 10134,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 11004,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 11879,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 12769,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 13652,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 14540,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 15419,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 16296,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      }
+    ],
+    "sheet": {
+      "name": "open_beta_10s_mobile.jpg",
+      "width": 1773,
+      "height": 1015,
+      "quality": 78,
+      "bytes": 396174,
+      "sha256": "1192e6429bf77b0bcf79f6675edb22e9716d248a9137d6b57519f161a072c746"
+    }
+  },
+  "climax": {
+    "name": "full_round_climax.webm",
+    "width": 1280,
+    "height": 720,
+    "videoMs": 24840,
+    "bytes": 3025042,
+    "sha256": "1e2393f36ec7bb8b325bf8cf7b06da5209bc6c04b8d3d4739502bd14ce1c64d6",
+    "build": "assets/index-CI6m_e8Z.js",
+    "elapsedMs": 24858,
+    "navigationInVideoMs": 14,
+    "timeToInteractiveMs": 168,
+    "timeToFirstInputMs": 1328,
+    "timeToFirstDopamineHitMs": 1931,
+    "eventsPerSecond": [
+      0,
+      10,
+      28,
+      28,
+      35,
+      33,
+      28,
+      33,
+      30,
+      29,
+      22,
+      28,
+      28,
+      20,
+      39,
+      31
+    ],
+    "audioPeakPerSecond": [
+      0,
+      0.1216,
+      0.1462,
+      0.1596,
+      0.1483,
+      0.1406,
+      0.1574,
+      0.1381,
+      0.1336,
+      0.1345,
+      0.1487,
+      0.1356,
+      0.1357,
+      0.1342,
+      0.2144,
+      0.1297
+    ],
+    "transitions": [
+      {
+        "ms": 289,
+        "level": 1,
+        "status": "playing",
+        "score": 0,
+        "combo": 0
+      },
+      {
+        "ms": 17829,
+        "level": 1,
+        "status": "won",
+        "score": 463,
+        "combo": 463
+      },
+      {
+        "ms": 19339,
+        "level": 2,
+        "status": "playing",
+        "score": 0,
+        "combo": 0
+      }
+    ],
+    "finalState": {
+      "level": 2,
+      "status": "playing",
+      "score": 120,
+      "combo": 120
+    },
+    "inputs": [
+      {
+        "ms": 1265,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 2182,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 3095,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 4014,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 4882,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 5761,
+        "type": "mouse",
+        "x": 578.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "1"
+      },
+      {
+        "ms": 6669,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 7541,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 8423,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 9305,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 10206,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 11092,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 11996,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 12853,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 13740,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 14622,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "0"
+      },
+      {
+        "ms": 15515,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 16396,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 1,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 19223,
+        "type": "mouse",
+        "x": 640,
+        "y": 503.739990234375,
+        "level": 1,
+        "action": "next"
+      },
+      {
+        "ms": 20024,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 2,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 20925,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 2,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 21810,
+        "type": "mouse",
+        "x": 701.5,
+        "y": 594,
+        "level": 2,
+        "action": "car",
+        "id": "2"
+      },
+      {
+        "ms": 22684,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 2,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 23567,
+        "type": "mouse",
+        "x": 824.5,
+        "y": 594,
+        "level": 2,
+        "action": "car",
+        "id": "3"
+      },
+      {
+        "ms": 24454,
+        "type": "mouse",
+        "x": 455.5,
+        "y": 594,
+        "level": 2,
+        "action": "car",
+        "id": "0"
+      }
+    ]
+  },
+  "wave": {
+    "name": "wave_levels.webm",
+    "width": 390,
+    "height": 844,
+    "videoMs": 88080,
+    "bytes": 10717956,
+    "sha256": "9b69d971adb5f3e7c41195b27bd76abc95e3017db4c199a9fd2d2cebb60e98ba",
+    "build": "assets/index-CI6m_e8Z.js",
+    "elapsedMs": 88094,
+    "navigationInVideoMs": 8,
+    "timeToInteractiveMs": 114,
+    "timeToFirstInputMs": 916,
+    "timeToFirstDopamineHitMs": 1486,
+    "eventsPerSecond": [
+      0,
+      23,
+      39,
+      28,
+      35,
+      28,
+      37,
+      30,
+      19,
+      28,
+      30,
+      34,
+      29,
+      36,
+      30,
+      32
+    ],
+    "audioPeakPerSecond": [
+      0.0271,
+      0.1406,
+      0.1336,
+      0.1603,
+      0.1402,
+      0.1468,
+      0.1258,
+      0.1659,
+      0.1664,
+      0.3181,
+      0.1402,
+      0.1429,
+      0.1513,
+      0.1584,
+      0.1312,
+      0.1808
+    ],
+    "transitions": [
+      {
+        "ms": 177,
+        "level": 2,
+        "status": "playing",
+        "score": 0,
+        "combo": 0,
+        "moves": 0
+      },
+      {
+        "ms": 16840,
+        "level": 2,
+        "status": "won",
+        "score": 484,
+        "combo": 484,
+        "moves": 22,
+        "cardVisibleMs": 17789
+      },
+      {
+        "ms": 19175,
+        "level": 3,
+        "status": "playing",
+        "score": 0,
+        "combo": 0,
+        "moves": 0
+      },
+      {
+        "ms": 24599,
+        "level": 3,
+        "status": "lost",
+        "score": 81,
+        "combo": 0,
+        "moves": 7,
+        "cardVisibleMs": 24611
+      },
+      {
+        "ms": 25868,
+        "level": 3,
+        "status": "playing",
+        "score": 0,
+        "combo": 0,
+        "moves": 0
+      },
+      {
+        "ms": 42200,
+        "level": 3,
+        "status": "won",
+        "score": 472,
+        "combo": 472,
+        "moves": 22,
+        "cardVisibleMs": 43039
+      },
+      {
+        "ms": 44410,
+        "level": 4,
+        "status": "playing",
+        "score": 0,
+        "combo": 0,
+        "moves": 0
+      },
+      {
+        "ms": 64180,
+        "level": 4,
+        "status": "won",
+        "score": 544,
+        "combo": 544,
+        "moves": 26,
+        "cardVisibleMs": 65029
+      },
+      {
+        "ms": 66410,
+        "level": 5,
+        "status": "playing",
+        "score": 0,
+        "combo": 0,
+        "moves": 0
+      },
+      {
+        "ms": 85909,
+        "level": 5,
+        "status": "won",
+        "score": 540,
+        "combo": 540,
+        "moves": 26,
+        "cardVisibleMs": 86791
+      }
+    ],
+    "finalState": {
+      "level": 5,
+      "status": "won",
+      "score": 540,
+      "combo": 540
+    },
+    "inputs": [
+      {
+        "ms": 907,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 1627,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 2332,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 3045,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 3746,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 4449,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 5178,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 5859,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 6580,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 7271,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 7977,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 8694,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 9405,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 10108,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 10812,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 11524,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 12228,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 12959,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 13644,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 14357,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 15061,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 15767,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 2,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 19136,
+        "type": "touch",
+        "x": 195,
+        "y": 548.3499755859375,
+        "level": 2,
+        "action": "next"
+      },
+      {
+        "ms": 19893,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "failurePath"
+      },
+      {
+        "ms": 20611,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "failurePath"
+      },
+      {
+        "ms": 21305,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "failurePath"
+      },
+      {
+        "ms": 22032,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "failurePath"
+      },
+      {
+        "ms": 22742,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "failurePath"
+      },
+      {
+        "ms": 23439,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "failurePath"
+      },
+      {
+        "ms": 24139,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "failurePath"
+      },
+      {
+        "ms": 25852,
+        "type": "touch",
+        "x": 195,
+        "y": 525.3900146484375,
+        "level": 3,
+        "action": "retry"
+      },
+      {
+        "ms": 26606,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 27312,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 28013,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 28712,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 29417,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 30127,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 30829,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 31526,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 32227,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 32938,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 33619,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 34346,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 35063,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 35752,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 36453,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 37191,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 37875,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 38578,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 39276,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 39974,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 40692,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 41391,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 3,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 44386,
+        "type": "touch",
+        "x": 195,
+        "y": 548.3499755859375,
+        "level": 3,
+        "action": "next"
+      },
+      {
+        "ms": 45130,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 45868,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 46584,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 47280,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 47970,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 48674,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 49396,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 50097,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 50786,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 51510,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 52207,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 52914,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 53617,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 54312,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 55025,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 55719,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 56424,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 57126,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 57839,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 58543,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 59244,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 59947,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 60656,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 61377,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 62072,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 62774,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 4,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 66386,
+        "type": "touch",
+        "x": 195,
+        "y": 548.3499755859375,
+        "level": 4,
+        "action": "next"
+      },
+      {
+        "ms": 67123,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 67833,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 68541,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 69257,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 69959,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 70655,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 71363,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 72076,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 72777,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 73471,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 74192,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 74894,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 75584,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 76291,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 77007,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 77703,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 78429,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      },
+      {
+        "ms": 79125,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 79825,
+        "type": "touch",
+        "x": 333.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "3",
+        "path": "solution"
+      },
+      {
+        "ms": 80524,
+        "type": "touch",
+        "x": 241.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "2",
+        "path": "solution"
+      },
+      {
+        "ms": 81243,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 81937,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 82644,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 83360,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 84078,
+        "type": "touch",
+        "x": 56.25,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "0",
+        "path": "solution"
+      },
+      {
+        "ms": 84757,
+        "type": "touch",
+        "x": 148.75,
+        "y": 656.8800048828125,
+        "level": 5,
+        "action": "car",
+        "id": "1",
+        "path": "solution"
+      }
+    ],
+    "solverReportSha256": "af6e9db4017ba117dea5ce52dfd750a8dc1cc5fe7e11b4ff8d324652fe15fabb"
+  }
+}

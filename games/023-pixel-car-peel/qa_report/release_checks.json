@@ -1,0 +1,457 @@
+{
+  "offline": {
+    "font-licenses.txt": {
+      "bytes": 8780,
+      "sha256": "d98949d7d775feec7c4b6a3c634d98adc5efb25583c182706a0870b6407a3573"
+    },
+    "index.html": {
+      "bytes": 3181,
+      "sha256": "305b8632d97a8804baed12b714e257aa0babcd5db5744849e91081d52c313778"
+    },
+    "assets/index-CI6m_e8Z.js": {
+      "bytes": 96257,
+      "sha256": "b007fae4d634e6438b52ba9d080578545671e66efd6c7e2496eeacd6f31479f7"
+    },
+    "assets/index-jCDpewOx.css": {
+      "bytes": 5601,
+      "sha256": "b733f8e1d1bc1459e2c9056849cff605b90c77e38a5c899bd6bbf93e64409f5c"
+    }
+  },
+  "crazygames": {
+    "font-licenses.txt": {
+      "bytes": 8780,
+      "sha256": "d98949d7d775feec7c4b6a3c634d98adc5efb25583c182706a0870b6407a3573"
+    },
+    "index.html": {
+      "bytes": 3256,
+      "sha256": "ae5edcbf7e2b15d935bba9d5f608f2b5c32b087e4b8d27ab45c7c8c7e531d866"
+    },
+    "assets/index-CI6m_e8Z.js": {
+      "bytes": 96257,
+      "sha256": "b007fae4d634e6438b52ba9d080578545671e66efd6c7e2496eeacd6f31479f7"
+    },
+    "assets/index-jCDpewOx.css": {
+      "bytes": 5601,
+      "sha256": "b733f8e1d1bc1459e2c9056849cff605b90c77e38a5c899bd6bbf93e64409f5c"
+    }
+  },
+  "browser": [
+    {
+      "level": 1,
+      "mode": "touch",
+      "resetMs": 2.8,
+      "score": 463,
+      "taps": 18,
+      "burstMs": 3014,
+      "waveTier": "intro",
+      "seconds": 16.658333333333335,
+      "weakWinRate": 1,
+      "smartWinRate": 1
+    },
+    {
+      "level": 2,
+      "mode": "touch",
+      "resetMs": 3.5,
+      "score": 484,
+      "taps": 22,
+      "burstMs": 3654,
+      "waveTier": "threshold",
+      "seconds": 19.95,
+      "weakWinRate": 0.394,
+      "smartWinRate": 1
+    },
+    {
+      "level": 3,
+      "mode": "touch",
+      "resetMs": 4.3,
+      "score": 472,
+      "taps": 22,
+      "burstMs": 3977,
+      "waveTier": "peaked",
+      "seconds": 19.675,
+      "weakWinRate": 0.264,
+      "smartWinRate": 1
+    },
+    {
+      "level": 4,
+      "mode": "touch",
+      "resetMs": 3.8,
+      "score": 544,
+      "taps": 26,
+      "burstMs": 4682,
+      "waveTier": "threshold",
+      "seconds": 23.841666666666665,
+      "weakWinRate": 0.462,
+      "smartWinRate": 1
+    },
+    {
+      "level": 5,
+      "mode": "touch",
+      "resetMs": 4.3,
+      "score": 540,
+      "taps": 26,
+      "burstMs": 4642,
+      "waveTier": "peaked",
+      "seconds": 23.4,
+      "weakWinRate": 0.254,
+      "smartWinRate": 1
+    },
+    {
+      "level": 6,
+      "mode": "touch",
+      "resetMs": 3.6,
+      "score": 442,
+      "taps": 22,
+      "burstMs": 4047,
+      "waveTier": "breather",
+      "seconds": 20.425,
+      "weakWinRate": 0.556,
+      "smartWinRate": 1
+    },
+    {
+      "level": 7,
+      "mode": "touch",
+      "resetMs": 3.3,
+      "score": 466,
+      "taps": 21,
+      "burstMs": 4507,
+      "waveTier": "peaked",
+      "seconds": 19.925,
+      "weakWinRate": 0.244,
+      "smartWinRate": 1
+    },
+    {
+      "level": 8,
+      "mode": "touch",
+      "resetMs": 4.5,
+      "score": 512,
+      "taps": 23,
+      "burstMs": 4085,
+      "waveTier": "threshold",
+      "seconds": 20.283333333333335,
+      "weakWinRate": 0.466,
+      "smartWinRate": 1
+    },
+    {
+      "level": 9,
+      "mode": "touch",
+      "resetMs": 4,
+      "score": 449,
+      "taps": 21,
+      "burstMs": 3296,
+      "waveTier": "breather",
+      "seconds": 18.566666666666666,
+      "weakWinRate": 0.598,
+      "smartWinRate": 1
+    },
+    {
+      "level": 10,
+      "mode": "touch",
+      "resetMs": 4.7,
+      "score": 554,
+      "taps": 30,
+      "burstMs": 4484,
+      "waveTier": "peaked",
+      "seconds": 26.5,
+      "weakWinRate": 0.242,
+      "smartWinRate": 1
+    },
+    {
+      "level": 11,
+      "mode": "touch",
+      "resetMs": 2.5,
+      "score": 450,
+      "taps": 22,
+      "burstMs": 3673,
+      "waveTier": "threshold",
+      "seconds": 19.825,
+      "weakWinRate": 0.412,
+      "smartWinRate": 1
+    },
+    {
+      "level": 12,
+      "mode": "touch",
+      "resetMs": 16.2,
+      "score": 549,
+      "taps": 27,
+      "burstMs": 4616,
+      "waveTier": "peaked",
+      "seconds": 24.7,
+      "weakWinRate": 0.184,
+      "smartWinRate": 1
+    },
+    {
+      "level": 13,
+      "mode": "touch",
+      "resetMs": 5.7,
+      "score": 478,
+      "taps": 25,
+      "burstMs": 3897,
+      "waveTier": "breather",
+      "seconds": 21.916666666666668,
+      "weakWinRate": 0.588,
+      "smartWinRate": 1
+    },
+    {
+      "level": 14,
+      "mode": "touch",
+      "resetMs": 5,
+      "score": 551,
+      "taps": 26,
+      "burstMs": 4813,
+      "waveTier": "peaked",
+      "seconds": 24.466666666666665,
+      "weakWinRate": 0.236,
+      "smartWinRate": 1
+    },
+    {
+      "level": 15,
+      "mode": "touch",
+      "resetMs": 4.5,
+      "score": 512,
+      "taps": 25,
+      "burstMs": 4392,
+      "waveTier": "threshold",
+      "seconds": 22.75,
+      "weakWinRate": 0.456,
+      "smartWinRate": 1
+    },
+    {
+      "level": 16,
+      "mode": "mouse",
+      "resetMs": 4.9,
+      "score": 536,
+      "taps": 25,
+      "burstMs": 4356,
+      "waveTier": "breather",
+      "seconds": 22.9,
+      "weakWinRate": 0.576,
+      "smartWinRate": 1
+    },
+    {
+      "level": 17,
+      "mode": "mouse",
+      "resetMs": 3.9,
+      "score": 449,
+      "taps": 22,
+      "burstMs": 3852,
+      "waveTier": "peaked",
+      "seconds": 20.95,
+      "weakWinRate": 0.228,
+      "smartWinRate": 0.962
+    },
+    {
+      "level": 18,
+      "mode": "mouse",
+      "resetMs": 4.9,
+      "score": 536,
+      "taps": 25,
+      "burstMs": 4142,
+      "waveTier": "threshold",
+      "seconds": 22.5,
+      "weakWinRate": 0.424,
+      "smartWinRate": 1
+    },
+    {
+      "level": 19,
+      "mode": "mouse",
+      "resetMs": 4.9,
+      "score": 539,
+      "taps": 30,
+      "burstMs": 5351,
+      "waveTier": "peaked",
+      "seconds": 27.608333333333334,
+      "weakWinRate": 0.202,
+      "smartWinRate": 1
+    },
+    {
+      "level": 20,
+      "mode": "mouse",
+      "resetMs": 4.4,
+      "score": 534,
+      "taps": 28,
+      "burstMs": 4328,
+      "waveTier": "threshold",
+      "seconds": 24.991666666666667,
+      "weakWinRate": 0.438,
+      "smartWinRate": 1
+    },
+    {
+      "level": 21,
+      "mode": "mouse",
+      "resetMs": 4.7,
+      "score": 515,
+      "taps": 27,
+      "burstMs": 4183,
+      "waveTier": "breather",
+      "seconds": 23.841666666666665,
+      "weakWinRate": 0.562,
+      "smartWinRate": 1
+    },
+    {
+      "level": 22,
+      "mode": "mouse",
+      "resetMs": 4.5,
+      "score": 538,
+      "taps": 23,
+      "burstMs": 4134,
+      "waveTier": "peaked",
+      "seconds": 20.283333333333335,
+      "weakWinRate": 0.26,
+      "smartWinRate": 1
+    },
+    {
+      "level": 23,
+      "mode": "mouse",
+      "resetMs": 3.9,
+      "score": 555,
+      "taps": 27,
+      "burstMs": 4056,
+      "waveTier": "threshold",
+      "seconds": 23.758333333333333,
+      "weakWinRate": 0.402,
+      "smartWinRate": 1
+    },
+    {
+      "level": 24,
+      "mode": "mouse",
+      "resetMs": 4.7,
+      "score": 524,
+      "taps": 27,
+      "burstMs": 4593,
+      "waveTier": "peaked",
+      "seconds": 25.158333333333335,
+      "weakWinRate": 0.252,
+      "smartWinRate": 1
+    },
+    {
+      "level": 25,
+      "mode": "mouse",
+      "resetMs": 4.7,
+      "score": 553,
+      "taps": 26,
+      "burstMs": 4689,
+      "waveTier": "breather",
+      "seconds": 24.425,
+      "weakWinRate": 0.544,
+      "smartWinRate": 1
+    },
+    {
+      "level": 26,
+      "mode": "mouse",
+      "resetMs": 4.6,
+      "score": 548,
+      "taps": 28,
+      "burstMs": 4459,
+      "waveTier": "peaked",
+      "seconds": 25.283333333333335,
+      "weakWinRate": 0.284,
+      "smartWinRate": 1
+    },
+    {
+      "level": 27,
+      "mode": "mouse",
+      "resetMs": 5.2,
+      "score": 530,
+      "taps": 25,
+      "burstMs": 4342,
+      "waveTier": "threshold",
+      "seconds": 23.108333333333334,
+      "weakWinRate": 0.472,
+      "smartWinRate": 1
+    },
+    {
+      "level": 28,
+      "mode": "mouse",
+      "resetMs": 9.8,
+      "score": 548,
+      "taps": 26,
+      "burstMs": 4251,
+      "waveTier": "peaked",
+      "seconds": 23.066666666666666,
+      "weakWinRate": 0.216,
+      "smartWinRate": 1
+    },
+    {
+      "level": 29,
+      "mode": "mouse",
+      "resetMs": 3.7,
+      "score": 544,
+      "taps": 28,
+      "burstMs": 4351,
+      "waveTier": "threshold",
+      "seconds": 24.908333333333335,
+      "weakWinRate": 0.486,
+      "smartWinRate": 1
+    },
+    {
+      "level": 30,
+      "mode": "mouse",
+      "resetMs": 4.3,
+      "score": 542,
+      "taps": 27,
+      "burstMs": 4097,
+      "waveTier": "peaked",
+      "seconds": 23.925,
+      "weakWinRate": 0.192,
+      "smartWinRate": 0.996
+    }
+  ],
+  "lossChecks": [
+    {
+      "level": 3,
+      "mode": "touch",
+      "taps": 7,
+      "recap": "On tap 4, send the white 19 in lane 4 before lane 3.",
+      "retryMs": 25.4
+    },
+    {
+      "level": 6,
+      "mode": "touch",
+      "taps": 8,
+      "recap": "On tap 8, send the brown 21 in lane 1 before lane 2.",
+      "retryMs": 21.8
+    },
+    {
+      "level": 18,
+      "mode": "mouse",
+      "taps": 8,
+      "recap": "On tap 8, send the white 28 in lane 4 before lane 2.",
+      "retryMs": 11.6
+    },
+    {
+      "level": 30,
+      "mode": "mouse",
+      "taps": 11,
+      "recap": "On tap 11, send the gold 35 in lane 2 before lane 4.",
+      "retryMs": 9.6
+    }
+  ],
+  "solver": {
+    "deterministicSolvable": 30,
+    "deadlocks": 0,
+    "waveReversals": 24,
+    "lv2_10_weak_avg": 0.3866666666666667
+  },
+  "tutorialChecks": [
+    {
+      "level": 4,
+      "skip": true,
+      "finish": true,
+      "reload": true
+    },
+    {
+      "level": 7,
+      "skip": true,
+      "finish": true,
+      "reload": true
+    },
+    {
+      "level": 29,
+      "skip": true,
+      "finish": true,
+      "reload": true
+    }
+  ],
+  "cardBytes": 290519
+}

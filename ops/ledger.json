@@ -1471,8 +1471,8 @@
       "path": "games/023-pixel-car-peel",
       "brief": "ideation/pitches/023-pixel-car-peel/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "in_development",
-      "verdict": "PENDING",
+      "status": "published",
+      "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:10Z",
       "wave": "wave2_pure_decompression",
       "lead_agent": "codex",
@@ -1484,7 +1484,24 @@
       "worktree_id": "29e8e488-f7a3-4386-a4ea-a44520905ca4::/home/chiangel/orca/workspaces/GameSwarm/023-pixel-car-peel",
       "lead_session_id": "orca_session_id:c196669f-26bb-4497-ae8e-79ea596258e3",
       "levels_target": 30,
-      "dual_cert_required": true
+      "dual_cert_required": true,
+      "version": "v1.1-threshold-wave",
+      "levels": 30,
+      "threshold_wave_verified": true,
+      "wave_reversals": 24,
+      "lv2_10_weak_avg": 0.3867,
+      "playtest_score": 8.88,
+      "internal_playtest_score": 8.875,
+      "open_beta_score": 8.98,
+      "open_beta_status": "OPEN_BETA_CERTIFIED",
+      "time_to_first_dopamine_ms": {
+        "desktop": 2038,
+        "mobile": 1865
+      },
+      "bundle_bytes": 113819,
+      "bundle_kb": 111.15,
+      "live_url": "https://linjianghao.com/games/023-pixel-car-peel/",
+      "certified_at": "2026-12-30T17:43:00Z"
     },
     {
       "slug": "024-bolt-drop",

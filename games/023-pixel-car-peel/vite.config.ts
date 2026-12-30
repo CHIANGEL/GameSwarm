@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => ({
   server: { fs: { allow: ['.', '../../shared/save-sdk'] } },
   build: {
     assetsDir: 'assets',
+    assetsInlineLimit: 20000,
     sourcemap: false,
     target: 'es2020',
   },
