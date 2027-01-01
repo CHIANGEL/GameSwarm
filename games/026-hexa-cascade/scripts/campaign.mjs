@@ -38,9 +38,13 @@ try {
     const end=await state();
     assert.equal(end.status,'won');
     assert.equal(end.moves,solution.length);
+    assert.equal(end.remainingTiles,0);
+    assert.equal(end.score,end.goal);
+    assert(end.board.concat(end.tray,end.deck).every(pile=>!pile.length));
+    assert.equal(await p.locator('#heading').textContent(),'BOARD CLEARED!');
     assert.equal(end.score,score);
     assert.equal(end.bestChain,bestChain);
-    result.levels.push({level,moves:end.moves,score,flips:end.flips,bestChain,seconds:+end.elapsedSec.toFixed(2)});
+    result.levels.push({level,moves:end.moves,score,remainingTiles:end.remainingTiles,flips:end.flips,bestChain,seconds:+end.elapsedSec.toFixed(2)});
     console.log('PASS',level,end.moves,score,end.flips,bestChain);
     await p.tap('#next');
   }

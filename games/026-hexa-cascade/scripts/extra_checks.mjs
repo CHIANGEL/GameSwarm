@@ -62,9 +62,23 @@ try {
     await p.waitForFunction(()=>{const g=window.__GAME_DEBUG__.getState();return !g.busy || g.status==='won';});
     if((await state()).status==='won')break;
     await move();
+    const g=await state();
+    if(!g.tray.some(a=>a.length) && !g.deck.length){
+      await p.waitForFunction(()=>{
+        const s=window.__GAME_DEBUG__.getState();
+        return s.remainingTiles===0 && !s.animating && s.status==='playing';
+      });
+      const empty=await state();
+      assert(empty.board.every(a=>!a.length));
+      assert.equal(await p.locator('#next').count(),0);
+      await p.waitForTimeout(175);
+      await p.screenshot({path:'qa_report/empty.jpg',quality:92});
+    }
   }
   const win=await state();
   assert.equal(win.status,'won');
+  assert.equal(win.remainingTiles,0);
+  assert.equal(win.score,win.goal);
   const peak=await p.evaluate(()=>window.peak);
   assert(peak>0 && peak<1);
   const download=p.waitForEvent('download');
@@ -89,7 +103,7 @@ try {
   await p.waitForFunction(()=>window.__GAME_DEBUG__);
   assert.equal((await state()).level,2);
   assert((await state()).fast);
-  // The shipped 1.0 schema stores campaign progress, not a mid-level board.
+  // The shipped 1.1 schema stores campaign progress, not a mid-level board.
   const returning={currentLevel:30,highestUnlockedLevel:30,completed:29,bestScore:142,bestChain:5,
     soundEnabled:false,hapticsEnabled:false,tutorialCompleted:true,fast:true};
   await p.evaluate(data=>localStorage.setItem('gameswarm:026-hexa-cascade:save',
@@ -101,6 +115,8 @@ try {
   assert.equal(resumed.waveTier,'peaked');
   assert(!resumed.moves && !resumed.tutorial && resumed.fast);
   assert.deepEqual(await p.evaluate(()=>window.__GAME_DEBUG__.save.get()),returning);
+  await p.evaluate(()=>document.fonts.ready);
+  await p.screenshot({path:'qa_report/reef.jpg',quality:92});
   await p.tap('#level');
   assert.equal(await p.locator('[data-level]:enabled').count(),30);
   await p.tap('#close');

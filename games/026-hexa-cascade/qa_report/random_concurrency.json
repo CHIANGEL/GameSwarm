@@ -1,0 +1,70 @@
+{
+  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "solverSha256": "84e7f6ed4cb13f423c51f020ce6ed9a80039c316933e2107a495c38bf93aa50e",
+  "seed": 650829074,
+  "passes": 100,
+  "zenGames": 60,
+  "zenMoves": 100,
+  "method": "xorshift32. Each level has 10 scripted solution runs, 40 uniform random runs and 50 randomized matching runs. Zen mixes both random policies and chases the largest immediate match until a refill in every fifth run. Inputs every 12–85 ms with occasional same-frame bursts. Each frame advances 7–49 ms at 1x or 2x. Check each color, exact-ten events, score, rejected input immutability and ordered serial replay.",
+  "campaign": {
+    "games": 3000,
+    "won": 1145,
+    "lost": 1855,
+    "levelsWon": 30,
+    "levelsLost": 30,
+    "frames": 710278,
+    "accepted": {
+      "idle": 5061,
+      "drop": 2051,
+      "fly": 10069,
+      "clear": 4638,
+      "deal": 0
+    },
+    "rejected": {
+      "idle": 5704,
+      "drop": 3623,
+      "fly": 330016,
+      "clear": 19524,
+      "deal": 0
+    },
+    "overlap": 16758,
+    "sameFrame": 443,
+    "rejectedFlightSource": 164379,
+    "rejectedFlightTarget": 164379,
+    "transfers": 68037,
+    "exactTen": 23761,
+    "refills": 0,
+    "shuffles": 0
+  },
+  "zen": {
+    "games": 60,
+    "won": 0,
+    "lost": 0,
+    "levelsWon": 0,
+    "levelsLost": 0,
+    "frames": 97474,
+    "accepted": {
+      "idle": 217,
+      "drop": 81,
+      "fly": 4560,
+      "clear": 1130,
+      "deal": 12
+    },
+    "rejected": {
+      "idle": 244,
+      "drop": 178,
+      "fly": 83084,
+      "clear": 4262,
+      "deal": 44
+    },
+    "overlap": 5783,
+    "sameFrame": 90,
+    "rejectedFlightSource": 41243,
+    "rejectedFlightTarget": 41243,
+    "transfers": 9075,
+    "exactTen": 2350,
+    "refills": 12,
+    "shuffles": 24
+  },
+  "passed": true
+}

@@ -1,0 +1,38 @@
+{
+  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "checks": [
+    {
+      "level": 2,
+      "title": "BOARD CLEARED!",
+      "bounds": {
+        "x": 434,
+        "y": 127.71875,
+        "width": 412,
+        "height": 335.484375
+      },
+      "moves": 14,
+      "score": 180,
+      "remainingTiles": 0,
+      "visibleMs": 1349,
+      "next": 3,
+      "screenshotSha256": "bd78bd305ac17b4f1495bff9db2f4882062c0402fe04d0dbe050e06cf2541974"
+    },
+    {
+      "level": 3,
+      "title": "BOARD CLEARED!",
+      "bounds": {
+        "x": 434,
+        "y": 127.71875,
+        "width": 412,
+        "height": 335.484375
+      },
+      "moves": 15,
+      "score": 220,
+      "remainingTiles": 0,
+      "visibleMs": 1328,
+      "next": 4,
+      "screenshotSha256": "9b7e72e3b47883b1c9aab727c2f2bd3d290ace81610c3f14a746d3d96350e722"
+    }
+  ],
+  "errors": []
+}

@@ -56,8 +56,10 @@ export class ProceduralAudio {
     this.log.push({timeMs:Math.round(performance.now()+delay*1000),sound,freqHz:+hz.toFixed(2),combo,gain,muted:false});
     if(this.log.length>800)this.log.shift();
   }
-  play(kind:'tap'|'place'|'fail'|'flip'|'clear'|'win'|'snap',n=0){
-    if (kind==='flip') {
+  play(kind:'tap'|'place'|'fail'|'flip'|'clear'|'win'|'tick',n=0){
+    if(kind==='tick'){
+      this.note('tick',784,0,.046,.048);
+    } else if (kind==='flip') {
       // Cycle the voicing at the top of the audible register.
       const i=n<15?n:10+n%5;
       this.note(kind,220*2**(Math.floor(i/5)+scale[i%5]/12),n+1,.119,.175);
@@ -66,7 +68,7 @@ export class ProceduralAudio {
       const chord=kind==='win'?[0,4,7,12,16,19,24]:[0,7,12,16,19];
       chord.forEach((x,i)=>this.note(kind,root*2**(x/12),n,.098,.55,i*(kind==='win'?.076:.04)));
     } else {
-      this.note(kind,{tap:440,place:246.94,fail:155.56,snap:659.25}[kind],0,kind==='snap'?.041:.13,.135);
+      this.note(kind,{tap:440,place:246.94,fail:155.56}[kind],0,.13,.135);
     }
   }
 }

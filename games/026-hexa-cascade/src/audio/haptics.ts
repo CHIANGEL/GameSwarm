@@ -5,17 +5,24 @@
  */
 export interface HapticEvent {
   timeMs: number;
-  kind: 'tap' | 'charge' | 'hit' | 'combo' | 'win' | 'fail';
+  kind: 'tick' | 'tap' | 'charge' | 'hit' | 'combo' | 'win' | 'fail';
   pattern: number[];
   supported: boolean;
 }
 
 export class HapticsController {
   private enabled = true;
+  private last=-Infinity;
+  private queued?:number;
+  cancelPending(){
+    clearTimeout(this.queued);
+    this.queued=undefined;
+  }
   private log: HapticEvent[] = [];
 
   setEnabled(enabled: boolean): void {
     if (!enabled && this.enabled && this.log.length && navigator.userActivation?.hasBeenActive) { try { navigator.vibrate?.(0); } catch {} }
+    if(!enabled)this.cancelPending();
     this.enabled = enabled;
   }
 
@@ -33,7 +40,20 @@ export class HapticsController {
 
   trigger(kind: HapticEvent['kind'], pattern?: number[]): void {
     if (!this.enabled || document.hidden || !document.hasFocus()) return;
+    const now=performance.now();
+    const delay=52-(now-this.last);
+    if(delay>0){
+      // Only the final drop or outcome may displace a less important pulse.
+      if(kind==='charge'||kind==='win'||kind==='fail'||kind==='combo'){
+        this.cancelPending();
+        this.queued=window.setTimeout(()=>this.trigger(kind,pattern),Math.ceil(delay));
+      }
+      return;
+    }
+    this.cancelPending();
+    this.last=now;
     const defaultPatterns: Record<HapticEvent['kind'], number[]> = {
+      tick: [8],
       tap: [10],
       charge: [12, 24, 14],
       hit: [16],
@@ -52,7 +72,7 @@ export class HapticsController {
       // Ignore restricted environments
     }
     this.log.push({
-      timeMs: Math.round(typeof performance !== 'undefined' ? performance.now() : Date.now()),
+      timeMs: Math.round(now),
       kind,
       pattern: pat,
       supported,

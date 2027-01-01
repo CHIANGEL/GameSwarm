@@ -7,7 +7,7 @@ export function choices(s:CoreState,skip=-1) {
   const out:Choice[]=[];
   const {around}=field(s.level,s.zen);
   for(let slot=0;slot<3;slot++) {
-    if(slot===skip)continue;
+    if(slot===skip || !s.tray[slot].length)continue;
     const pile=s.tray[slot],c=top(pile);
     for(let at=0;at<s.board.length;at++){
       if(s.board[at].length)continue;
@@ -23,7 +23,7 @@ export function choices(s:CoreState,skip=-1) {
 }
 export const spaces=(s:CoreState)=>s.board.reduce((n,a)=>n+Number(!a.length),0);
 export function after(s:CoreState,m:Move) {
-  const copy={...s,board:s.board.map(a=>a.slice()),tray:s.tray.slice()};
+  const copy={...s,board:s.board.map(a=>a.slice()),tray:s.tray.slice(),deck:s.deck.slice()};
   place(copy,m.slot,m.at);
   return copy;
 }

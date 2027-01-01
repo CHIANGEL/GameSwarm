@@ -1,246 +1,276 @@
 {
-  "jsSha256": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367",
+  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
   "speed": 2,
   "levels": [
     {
       "level": 1,
-      "moves": 6,
-      "score": 79,
-      "flips": 75,
+      "moves": 11,
+      "score": 110,
+      "remainingTiles": 0,
+      "flips": 84,
       "bestChain": 4,
-      "seconds": 5.7
+      "seconds": 5.23
     },
     {
       "level": 2,
-      "moves": 10,
-      "score": 119,
-      "flips": 129,
-      "bestChain": 3,
-      "seconds": 9.17
+      "moves": 14,
+      "score": 180,
+      "remainingTiles": 0,
+      "flips": 158,
+      "bestChain": 5,
+      "seconds": 9.37
     },
     {
       "level": 3,
-      "moves": 8,
-      "score": 115,
-      "flips": 115,
-      "bestChain": 5,
-      "seconds": 8.25
+      "moves": 15,
+      "score": 220,
+      "remainingTiles": 0,
+      "flips": 190,
+      "bestChain": 7,
+      "seconds": 10.78
     },
     {
       "level": 4,
-      "moves": 7,
-      "score": 127,
-      "flips": 136,
-      "bestChain": 4,
-      "seconds": 9.7
+      "moves": 11,
+      "score": 190,
+      "remainingTiles": 0,
+      "flips": 180,
+      "bestChain": 5,
+      "seconds": 9.68
     },
     {
       "level": 5,
-      "moves": 7,
-      "score": 130,
-      "flips": 157,
-      "bestChain": 3,
-      "seconds": 10.73
+      "moves": 16,
+      "score": 190,
+      "remainingTiles": 0,
+      "flips": 189,
+      "bestChain": 4,
+      "seconds": 10.8
     },
     {
       "level": 6,
-      "moves": 9,
-      "score": 119,
-      "flips": 153,
-      "bestChain": 4,
-      "seconds": 9.95
+      "moves": 15,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 201,
+      "bestChain": 5,
+      "seconds": 11.52
     },
     {
       "level": 7,
-      "moves": 6,
-      "score": 113,
-      "flips": 148,
-      "bestChain": 3,
+      "moves": 13,
+      "score": 190,
+      "remainingTiles": 0,
+      "flips": 175,
+      "bestChain": 7,
       "seconds": 9.9
     },
     {
       "level": 8,
-      "moves": 8,
-      "score": 102,
-      "flips": 113,
-      "bestChain": 3,
-      "seconds": 8.33
+      "moves": 14,
+      "score": 180,
+      "remainingTiles": 0,
+      "flips": 175,
+      "bestChain": 4,
+      "seconds": 9.38
     },
     {
       "level": 9,
-      "moves": 7,
-      "score": 95,
-      "flips": 130,
-      "bestChain": 3,
-      "seconds": 8.85
+      "moves": 15,
+      "score": 220,
+      "remainingTiles": 0,
+      "flips": 219,
+      "bestChain": 5,
+      "seconds": 11.77
     },
     {
       "level": 10,
-      "moves": 11,
-      "score": 121,
-      "flips": 136,
-      "bestChain": 4,
-      "seconds": 9.65
+      "moves": 13,
+      "score": 180,
+      "remainingTiles": 0,
+      "flips": 188,
+      "bestChain": 5,
+      "seconds": 10.1
     },
     {
       "level": 11,
-      "moves": 10,
-      "score": 107,
-      "flips": 131,
-      "bestChain": 3,
-      "seconds": 8.93
+      "moves": 13,
+      "score": 170,
+      "remainingTiles": 0,
+      "flips": 179,
+      "bestChain": 5,
+      "seconds": 9.62
     },
     {
       "level": 12,
-      "moves": 6,
-      "score": 109,
-      "flips": 121,
+      "moves": 14,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 198,
       "bestChain": 4,
-      "seconds": 8.1
+      "seconds": 10.77
     },
     {
       "level": 13,
-      "moves": 10,
-      "score": 121,
-      "flips": 144,
-      "bestChain": 3,
-      "seconds": 10.25
+      "moves": 12,
+      "score": 150,
+      "remainingTiles": 0,
+      "flips": 136,
+      "bestChain": 5,
+      "seconds": 7.78
     },
     {
       "level": 14,
-      "moves": 7,
-      "score": 126,
-      "flips": 141,
-      "bestChain": 3,
-      "seconds": 9.42
+      "moves": 15,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 205,
+      "bestChain": 7,
+      "seconds": 11.53
     },
     {
       "level": 15,
-      "moves": 8,
-      "score": 133,
-      "flips": 163,
-      "bestChain": 4,
-      "seconds": 10.45
+      "moves": 13,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 180,
+      "bestChain": 7,
+      "seconds": 10.38
     },
     {
       "level": 16,
-      "moves": 7,
-      "score": 118,
-      "flips": 136,
+      "moves": 16,
+      "score": 200,
+      "remainingTiles": 0,
+      "flips": 200,
       "bestChain": 4,
-      "seconds": 9.17
+      "seconds": 11.4
     },
     {
       "level": 17,
-      "moves": 7,
-      "score": 109,
-      "flips": 125,
-      "bestChain": 3,
-      "seconds": 8.67
+      "moves": 13,
+      "score": 200,
+      "remainingTiles": 0,
+      "flips": 170,
+      "bestChain": 6,
+      "seconds": 9.78
     },
     {
       "level": 18,
-      "moves": 7,
-      "score": 124,
-      "flips": 153,
-      "bestChain": 4,
-      "seconds": 9.92
+      "moves": 16,
+      "score": 180,
+      "remainingTiles": 0,
+      "flips": 162,
+      "bestChain": 5,
+      "seconds": 9.55
     },
     {
       "level": 19,
-      "moves": 8,
-      "score": 106,
-      "flips": 124,
-      "bestChain": 4,
-      "seconds": 8.55
+      "moves": 14,
+      "score": 180,
+      "remainingTiles": 0,
+      "flips": 182,
+      "bestChain": 5,
+      "seconds": 9.98
     },
     {
       "level": 20,
-      "moves": 7,
-      "score": 104,
-      "flips": 119,
-      "bestChain": 3,
-      "seconds": 8.42
+      "moves": 14,
+      "score": 200,
+      "remainingTiles": 0,
+      "flips": 171,
+      "bestChain": 5,
+      "seconds": 10.02
     },
     {
       "level": 21,
-      "moves": 9,
-      "score": 116,
-      "flips": 162,
-      "bestChain": 4,
-      "seconds": 10.67
+      "moves": 14,
+      "score": 240,
+      "remainingTiles": 0,
+      "flips": 244,
+      "bestChain": 6,
+      "seconds": 13.27
     },
     {
       "level": 22,
-      "moves": 8,
-      "score": 101,
-      "flips": 150,
-      "bestChain": 3,
-      "seconds": 9.95
+      "moves": 16,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 217,
+      "bestChain": 8,
+      "seconds": 11.9
     },
     {
       "level": 23,
-      "moves": 8,
-      "score": 117,
-      "flips": 163,
-      "bestChain": 4,
-      "seconds": 10.6
+      "moves": 14,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 194,
+      "bestChain": 7,
+      "seconds": 10.97
     },
     {
       "level": 24,
-      "moves": 6,
-      "score": 106,
-      "flips": 141,
-      "bestChain": 4,
-      "seconds": 9.23
+      "moves": 13,
+      "score": 190,
+      "remainingTiles": 0,
+      "flips": 179,
+      "bestChain": 6,
+      "seconds": 9.88
     },
     {
       "level": 25,
-      "moves": 7,
-      "score": 113,
-      "flips": 149,
-      "bestChain": 4,
-      "seconds": 9.72
+      "moves": 16,
+      "score": 200,
+      "remainingTiles": 0,
+      "flips": 217,
+      "bestChain": 5,
+      "seconds": 11.83
     },
     {
       "level": 26,
-      "moves": 7,
-      "score": 130,
-      "flips": 173,
-      "bestChain": 4,
-      "seconds": 10.98
+      "moves": 12,
+      "score": 230,
+      "remainingTiles": 0,
+      "flips": 256,
+      "bestChain": 8,
+      "seconds": 13.22
     },
     {
       "level": 27,
       "moves": 13,
-      "score": 121,
-      "flips": 189,
-      "bestChain": 3,
-      "seconds": 12.78
+      "score": 270,
+      "remainingTiles": 0,
+      "flips": 294,
+      "bestChain": 6,
+      "seconds": 14.72
     },
     {
       "level": 28,
-      "moves": 10,
-      "score": 125,
-      "flips": 150,
-      "bestChain": 3,
-      "seconds": 10.62
+      "moves": 12,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 241,
+      "bestChain": 7,
+      "seconds": 12.33
     },
     {
       "level": 29,
-      "moves": 9,
-      "score": 125,
-      "flips": 195,
-      "bestChain": 5,
-      "seconds": 12.58
+      "moves": 15,
+      "score": 260,
+      "remainingTiles": 0,
+      "flips": 255,
+      "bestChain": 6,
+      "seconds": 13.47
     },
     {
       "level": 30,
-      "moves": 8,
-      "score": 121,
-      "flips": 143,
-      "bestChain": 4,
-      "seconds": 9.82
+      "moves": 15,
+      "score": 210,
+      "remainingTiles": 0,
+      "flips": 210,
+      "bestChain": 6,
+      "seconds": 11.5
     }
   ],
   "errors": [],

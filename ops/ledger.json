@@ -1050,7 +1050,7 @@
       "path": "games/001-alchemy-cannon-jam",
       "brief": "ideation/pitches/001-alchemy-cannon-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "edition": "v7.1-dual-certified",
       "version": "v7.1",
       "levels": 50,
@@ -1076,7 +1076,10 @@
       "time_to_first_dopamine_ms": {
         "desktop": 2307,
         "mobile": 1803
-      }
+      },
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "005-firefly-canals",
@@ -1084,7 +1087,7 @@
       "path": "games/005-firefly-canals",
       "brief": "ideation/pitches/005-firefly-canals/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "edition": "v3.1-dual-certified",
       "version": "v3.1-rule12",
       "levels": 40,
@@ -1110,7 +1113,10 @@
       "time_to_first_dopamine_ms": {
         "desktop": 4271,
         "mobile": 4380
-      }
+      },
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "006-pinwheel-harvest",
@@ -1131,7 +1137,7 @@
       "path": "games/012-dead-track-reload",
       "brief": "ideation/pitches/012-dead-track-reload/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-28T14:54:11Z",
       "branch": "game/012-dead-track-reload",
@@ -1157,7 +1163,10 @@
       "time_to_first_dopamine_ms": {
         "desktop": 4233,
         "mobile": 4347
-      }
+      },
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "013-voxel-gate-blitz",
@@ -1165,7 +1174,7 @@
       "path": "games/013-voxel-gate-blitz",
       "brief": "ideation/pitches/013-voxel-gate-blitz/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "edition": "v3.1-dual-certified",
       "version": "v3.1",
       "levels": 40,
@@ -1190,7 +1199,10 @@
       "time_to_first_dopamine_ms": {
         "desktop": 2204,
         "mobile": 2262
-      }
+      },
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "015-pinwheel-pack-jam",
@@ -1198,7 +1210,7 @@
       "path": "games/015-pinwheel-pack-jam",
       "brief": "ideation/pitches/015-pinwheel-pack-jam/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:32Z",
       "lead_agent": "codex",
@@ -1223,7 +1235,10 @@
       "version": "v3.1",
       "levels": 50,
       "save_sdk": true,
-      "cover": "cover.jpg"
+      "cover": "cover.jpg",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "016-amber-sand-gulp",
@@ -1231,7 +1246,7 @@
       "path": "games/016-amber-sand-gulp",
       "brief": "ideation/pitches/016-amber-sand-gulp/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:33Z",
       "lead_agent": "codex",
@@ -1256,7 +1271,10 @@
       "version": "v3.1",
       "levels": 50,
       "save_sdk": true,
-      "cover": "cover.jpg"
+      "cover": "cover.jpg",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "017-windup-camp-defense",
@@ -1264,7 +1282,7 @@
       "path": "games/017-windup-camp-defense",
       "brief": "ideation/pitches/017-windup-camp-defense/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:34Z",
       "lead_agent": "codex",
@@ -1290,7 +1308,10 @@
       "time_to_first_dopamine_ms": {
         "desktop": 5389,
         "mobile": 5926
-      }
+      },
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "018-sky-tether-survivors",
@@ -1298,7 +1319,7 @@
       "path": "games/018-sky-tether-survivors",
       "brief": "ideation/pitches/018-sky-tether-survivors/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:35Z",
       "lead_agent": "codex",
@@ -1323,7 +1344,10 @@
       "version": "v3.1",
       "levels": 40,
       "save_sdk": true,
-      "cover": "cover.jpg"
+      "cover": "cover.jpg",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "019-kite-harbor-clash",
@@ -1331,7 +1355,7 @@
       "path": "games/019-kite-harbor-clash",
       "brief": "ideation/pitches/019-kite-harbor-clash/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:35Z",
       "lead_agent": "codex",
@@ -1357,7 +1381,10 @@
       "time_to_first_dopamine_ms": {
         "desktop": 3029,
         "mobile": 3046
-      }
+      },
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "020-jelly-jukebox-ricochet",
@@ -1365,7 +1392,7 @@
       "path": "games/020-jelly-jukebox-ricochet",
       "brief": "ideation/pitches/020-jelly-jukebox-ricochet/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "PLAYTEST_CERTIFIED",
       "dispatched_at": "2026-12-29T04:59:37Z",
       "lead_agent": "codex",
@@ -1390,7 +1417,10 @@
       "version": "v3.1",
       "levels": 50,
       "save_sdk": true,
-      "cover": "cover.jpg"
+      "cover": "cover.jpg",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "021-boba-express",
@@ -1398,7 +1428,7 @@
       "path": "games/021-boba-express",
       "brief": "ideation/pitches/021-boba-express/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:09Z",
       "wave": "wave2_pure_decompression",
@@ -1428,7 +1458,10 @@
       "bundle_bytes": 263389,
       "bundle_kb": 257.22,
       "live_url": "https://linjianghao.com/games/021-boba-express/",
-      "certified_at": "2026-12-30T17:32:00Z"
+      "certified_at": "2026-12-30T17:32:00Z",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "022-paw-terminal",
@@ -1436,7 +1469,7 @@
       "path": "games/022-paw-terminal",
       "brief": "ideation/pitches/022-paw-terminal/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:09Z",
       "wave": "wave2_pure_decompression",
@@ -1466,7 +1499,10 @@
       "certified_at": "2026-12-30T18:01:00Z",
       "threshold_wave_verified": true,
       "wave_reversals": 24,
-      "lv2_10_weak_avg": 0.3684
+      "lv2_10_weak_avg": 0.3684,
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "023-pixel-car-peel",
@@ -1474,7 +1510,7 @@
       "path": "games/023-pixel-car-peel",
       "brief": "ideation/pitches/023-pixel-car-peel/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:10Z",
       "wave": "wave2_pure_decompression",
@@ -1504,7 +1540,10 @@
       "bundle_bytes": 113819,
       "bundle_kb": 111.15,
       "live_url": "https://linjianghao.com/games/023-pixel-car-peel/",
-      "certified_at": "2026-12-30T17:43:00Z"
+      "certified_at": "2026-12-30T17:43:00Z",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "024-bolt-drop",
@@ -1512,7 +1551,7 @@
       "path": "games/024-bolt-drop",
       "brief": "ideation/pitches/024-bolt-drop/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:10Z",
       "wave": "wave2_pure_decompression",
@@ -1542,7 +1581,10 @@
       "bundle_bytes": 119999,
       "bundle_kb": 117.19,
       "live_url": "https://linjianghao.com/games/024-bolt-drop/",
-      "certified_at": "2026-12-30T17:36:00Z"
+      "certified_at": "2026-12-30T17:36:00Z",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "025-sand-slide",
@@ -1550,7 +1592,7 @@
       "path": "games/025-sand-slide",
       "brief": "ideation/pitches/025-sand-slide/PITCH.md",
       "workspace_mode": "worktree",
-      "status": "published",
+      "status": "archived_failed",
       "verdict": "DUAL_CERTIFIED",
       "dispatched_at": "2026-12-30T15:51:10Z",
       "wave": "wave2_pure_decompression",
@@ -1580,7 +1622,10 @@
       "bundle_bytes": 97929,
       "bundle_kb": 95.63,
       "live_url": "https://linjianghao.com/games/025-sand-slide/",
-      "certified_at": "2026-12-30T18:03:00Z"
+      "certified_at": "2026-12-30T18:03:00Z",
+      "portal_section": "failed",
+      "archived_at": "2027-01-01T12:00:00Z",
+      "worktree_cleaned": true
     },
     {
       "slug": "026-hexa-cascade",
@@ -1602,23 +1647,24 @@
       "lead_session_id": "orca_session_id:abc386c5-14e1-4649-80bc-cb69ba43f0a7",
       "levels_target": 30,
       "dual_cert_required": true,
-      "version": "v1.1-threshold-wave",
+      "version": "v1.2.0-full-clear-concurrent",
       "levels": 30,
-      "playtest_score": 8.83,
-      "internal_playtest_score": 8.83,
-      "open_beta_score": 9.1,
+      "playtest_score": 8.92,
+      "internal_playtest_score": 8.92,
+      "open_beta_score": 9.0,
       "open_beta_status": "OPEN_BETA_CERTIFIED",
       "time_to_first_dopamine_ms": {
-        "desktop": 3021,
-        "mobile": 2702
+        "desktop": 2113,
+        "mobile": 2219
       },
-      "bundle_bytes": 98216,
-      "bundle_kb": 95.91,
+      "bundle_bytes": 104823,
+      "bundle_kb": 102.37,
       "live_url": "https://linjianghao.com/games/026-hexa-cascade/",
-      "certified_at": "2026-12-30T17:45:00Z",
+      "certified_at": "2027-01-01T11:56:00Z",
       "threshold_wave_verified": true,
       "wave_reversals": 23,
-      "lv2_10_weak_avg": 0.3898
+      "lv2_10_weak_avg": 0.3858,
+      "portal_section": "active"
     }
   ]
 }

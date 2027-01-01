@@ -1,212 +1,212 @@
 {
-  "jsSha256": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367",
+  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
   "measurement": "Touch pointerdown to first animation frame after retry renders, ms",
   "levels": [
     {
       "level": 2,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try red then purple on the stars to start a 3× cascade.",
-      "retryMs": 56
+      "hint": "Try blue then purple on the stars to start a 5× cascade.",
+      "retryMs": 19
     },
     {
       "level": 3,
-      "lossSteps": 2,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try yellow then blue on the stars to start a 5× cascade.",
-      "retryMs": 57
+      "hint": "Try blue then green on the stars to start a 5× cascade.",
+      "retryMs": 20
     },
     {
       "level": 4,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try purple then yellow on the stars to start a 4× cascade.",
-      "retryMs": 58
+      "hint": "Try red then blue on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 5,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try blue then red on the stars to start a 3× cascade.",
-      "retryMs": 48
+      "hint": "Try red then green on the stars to start a 4× cascade.",
+      "retryMs": 20
     },
     {
       "level": 6,
       "lossSteps": 3,
       "reviewMove": 1,
       "hint": "Try yellow then green on the stars to start a 4× cascade.",
-      "retryMs": 39
+      "retryMs": 18
     },
     {
       "level": 7,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try green then yellow on the stars to start a 3× cascade.",
-      "retryMs": 47
+      "hint": "Try yellow then blue on the stars to start a 4× cascade.",
+      "retryMs": 18
     },
     {
       "level": 8,
-      "lossSteps": 4,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try green then purple on the stars to start a 3× cascade.",
-      "retryMs": 30
+      "hint": "Try yellow then purple on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 9,
-      "lossSteps": 3,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try yellow then blue on the stars to start a 3× cascade.",
-      "retryMs": 53
+      "hint": "Try green then purple on the stars to start a 4× cascade.",
+      "retryMs": 21
     },
     {
       "level": 10,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try green then purple on the stars to start a 4× cascade.",
-      "retryMs": 45
+      "hint": "Try purple then red on the stars to start a 3× cascade.",
+      "retryMs": 17
     },
     {
       "level": 11,
-      "lossSteps": 2,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try green then blue on the stars to start a 3× cascade.",
-      "retryMs": 49
+      "hint": "Try purple then green on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 12,
-      "lossSteps": 2,
-      "reviewMove": 2,
-      "hint": "Try yellow then blue on the stars to make room.",
-      "retryMs": 63
+      "lossSteps": 3,
+      "reviewMove": 1,
+      "hint": "Try yellow then blue on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 13,
-      "lossSteps": 3,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try purple then yellow on the stars to start a 3× cascade.",
-      "retryMs": 40
+      "hint": "Try red then yellow on the stars to start a 5× cascade.",
+      "retryMs": 17
     },
     {
       "level": 14,
-      "lossSteps": 2,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try green then blue on the stars to start a 3× cascade.",
-      "retryMs": 39
+      "hint": "Try blue then purple on the stars to start a 5× cascade.",
+      "retryMs": 19
     },
     {
       "level": 15,
-      "lossSteps": 4,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try blue then green on the stars to start a 4× cascade.",
-      "retryMs": 49
+      "hint": "Try blue then purple on the stars to start a 4× cascade.",
+      "retryMs": 18
     },
     {
       "level": 16,
-      "lossSteps": 4,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try green then purple on the stars to start a 4× cascade.",
-      "retryMs": 37
+      "hint": "Try green then yellow on the stars to start a 4× cascade.",
+      "retryMs": 16
     },
     {
       "level": 17,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try purple then yellow on the stars to start a 3× cascade.",
-      "retryMs": 43
+      "hint": "Try yellow then blue on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 18,
-      "lossSteps": 4,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try blue then green on the stars to start a 4× cascade.",
-      "retryMs": 50
+      "hint": "Try yellow then purple on the stars to start a 5× cascade.",
+      "retryMs": 16
     },
     {
       "level": 19,
-      "lossSteps": 2,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try red then yellow on the stars to start a 4× cascade.",
-      "retryMs": 52
+      "hint": "Try red then green on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 20,
-      "lossSteps": 3,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try yellow then blue on the stars to start a 3× cascade.",
-      "retryMs": 42
+      "hint": "Try yellow then purple on the stars to start a 4× cascade.",
+      "retryMs": 18
     },
     {
       "level": 21,
-      "lossSteps": 4,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try green then blue on the stars to start a 4× cascade.",
-      "retryMs": 46
+      "hint": "Try blue then yellow on the stars to start a 5× cascade.",
+      "retryMs": 18
     },
     {
       "level": 22,
-      "lossSteps": 2,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try green then blue on the stars to start a 3× cascade.",
-      "retryMs": 41
+      "hint": "Try blue then red on the stars to start a 4× cascade.",
+      "retryMs": 18
     },
     {
       "level": 23,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try purple then blue on the stars to start a 4× cascade.",
-      "retryMs": 46
+      "hint": "Try red then blue on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 24,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try green then blue on the stars to start a 4× cascade.",
-      "retryMs": 47
+      "hint": "Try green then yellow on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 25,
-      "lossSteps": 4,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try purple then green on the stars to start a 4× cascade.",
-      "retryMs": 33
+      "hint": "Try blue then purple on the stars to start a 4× cascade.",
+      "retryMs": 18
     },
     {
       "level": 26,
       "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try green then red on the stars to start a 4× cascade.",
-      "retryMs": 38
+      "hint": "Try yellow then blue on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 27,
-      "lossSteps": 3,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try red then green on the stars to start a 3× cascade.",
-      "retryMs": 56
+      "hint": "Try purple then red on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 28,
-      "lossSteps": 2,
+      "lossSteps": 3,
       "reviewMove": 1,
-      "hint": "Try red then purple on the stars to start a 3× cascade.",
-      "retryMs": 79
+      "hint": "Try blue then purple on the stars to start a 4× cascade.",
+      "retryMs": 17
     },
     {
       "level": 29,
-      "lossSteps": 3,
-      "reviewMove": 2,
-      "hint": "Try blue then blue on the stars to make room.",
-      "retryMs": 45
+      "lossSteps": 2,
+      "reviewMove": 1,
+      "hint": "Try purple then blue on the stars to start a 3× cascade.",
+      "retryMs": 17
     },
     {
       "level": 30,
-      "lossSteps": 3,
+      "lossSteps": 2,
       "reviewMove": 1,
-      "hint": "Try blue then yellow on the stars to start a 4× cascade.",
-      "retryMs": 51
+      "hint": "Try yellow then green on the stars to start a 4× cascade.",
+      "retryMs": 17
     }
   ],
   "errors": [],
-  "maxMs": 79,
-  "medianMs": 47
+  "maxMs": 21,
+  "medianMs": 17
 }

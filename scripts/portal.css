@@ -127,3 +127,38 @@ h2 { font-size: clamp(17px, 1.58vw, 20px); letter-spacing: -.5px; margin: 0; fon
   *, .card, .cover img { transition: none }
   .card:hover, .card:hover .cover > img:not(.backdrop) { transform: none }
 }
+.zone { margin-top: 8px }
+.zone-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin: 4px 0 18px; padding-bottom: 12px; border-bottom: 1px solid #ffffff16;
+}
+.zone-head-failed { margin-top: 12px; border-bottom-color: #ff6b7a38 }
+.zone-pill {
+  display: inline-flex; align-items: center; padding: 5px 13px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; letter-spacing: .2px;
+}
+.zone-pill-active { background: linear-gradient(90deg, #ffe265, #ffc933); color: #1f1727 }
+.zone-pill-failed { background: #362230; color: #ff98a4; box-shadow: inset 0 0 0 1px #ff7b8b44 }
+.zone-note { font-size: 13px; color: #9c9ab5 }
+.zone-count {
+  margin-left: auto; font-size: 12px; font-weight: 800; color: #b9b7d4;
+  background: #23233a; padding: 4px 10px; border-radius: 999px;
+}
+.grid-featured { grid-template-columns: minmax(0, 560px); padding-bottom: 34px }
+.zone-failed .grid { padding-bottom: 64px }
+.failed-card {
+  background: #171726; opacity: .84;
+  box-shadow: 0 0 0 1px #ffffff10, 0 4px 14px #05050d40;
+}
+.failed-card .cover img { filter: saturate(.62) brightness(.9) }
+.failed-card:hover { opacity: 1; box-shadow: 0 0 0 2px #ff829299, 0 10px 28px #0004 }
+.failed-card:hover .cover img { filter: saturate(.95) brightness(1) }
+.failed-badge {
+  position: absolute; right: 12px; top: 12px; z-index: 2;
+  padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 800;
+  background: #331926e6; color: #ffa0ac; box-shadow: inset 0 0 0 1px #ff7a8a55;
+}
+.failed-card .play {
+  background: #2d2d46; color: #e2e0f5; box-shadow: 0 3px 0 #1b1b2d; font-size: 13px;
+}
+.failed-card:hover .play { background: #3b3b5a }

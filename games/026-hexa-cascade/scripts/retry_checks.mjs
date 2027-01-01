@@ -56,11 +56,13 @@ try {
     await p.tap('#retry');
     const retryMs=Math.round(await p.evaluate(()=>window.retryTiming));
     const fresh=await state();
-    assert(retryMs>=0 && retryMs<300);
+    assert(retryMs>=0 && retryMs<150);
     assert(!fresh.busy && fresh.level===level && !fresh.moves && fresh.status==='playing');
     assert.deepEqual(fresh.board,initial.board);
     assert.deepEqual(fresh.tray,initial.tray);
     assert.deepEqual(fresh.seed,initial.seed);
+    assert.deepEqual(fresh.deck,initial.deck);
+    assert.equal(fresh.remainingTiles,initial.goal);
     assert.deepEqual(await saved(),progress);
     report.levels.push({level,lossSteps:lost.moves,reviewMove:lost.reviewMove,
       hint:await p.locator('section p').textContent(),retryMs});

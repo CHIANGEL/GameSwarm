@@ -1,5 +1,6 @@
 import { colors, ellipse, box, hex, star, pool, gradient, tile, tau } from './art';
-import { field, flight, match, run, spacing, suggest, top, type Timeline } from '../core/simulation';
+import { field, flight, match, run, spacing, suggest, top } from '../core/simulation';
+import type {Cascade} from '../core/cascade';
 import type { CoreState, InteractiveTarget, Point, Stack } from '../core/types';
 
 type Particle={i:number;t:number;vx:number;vy:number;color:string;life:number;size:number;shape:number};
@@ -13,10 +14,10 @@ function surface(w:number,h:number,scale:number) {
   ctx.scale(scale,scale);
   return ctx;
 }
-export interface View {
-  piles: Stack[]; drag?:Point; selected:number; hover:number; track:Timeline;
+export interface View extends Cascade {
+  drag?:Point; selected:number; hover:number; dragTime:number; touch:boolean;
   reminder?:{at:number,slot:number};
-  tutorial:boolean; idle:number; chain:number;
+  tutorial:boolean; idle:number;
 }
 
 export class CanvasRenderer {
@@ -98,22 +99,38 @@ export class CanvasRenderer {
     bg.restore();
     this.back=bg.canvas;
   }
-  targets(s:CoreState,selected:number) {
+  targets(s:CoreState,v:View) {
     const make=(p:Point,i:number,slot:boolean):InteractiveTarget=>({
       ...p,id:(slot?'tray-':'cell-')+i,label:slot?'Pick stack':'Drop here',radius:(slot?this.rack*.6:this.u*.52)
     });
-    return selected<0?this.slots.map((p,i)=>make(p,i,true)):this.cells.flatMap((p,i)=>s.board[i].length?[]:[make(p,i,false)]);
+    return v.selected<0 ? this.slots.flatMap((p,i)=>s.tray[i].length?[make(p,i,true)]:[]) : v.available().map(i=>make(this.cells[i],i,false));
   }
   pick(x:number,y:number) {
     return this.slots.findIndex(p=>Math.abs(p.x-x)<=this.rack*.625 && y>p.y-this.rack*.94 && y<p.y+this.rack*.55);
   }
-  near(x:number,y:number,s:CoreState) {
-    let best=this.u*.69,at=-1;
+  near(x:number,y:number,v:View) {
+    let best=this.u*.68,at=-1;
     this.cells.forEach((p,i)=>{
       const d=Math.hypot(x-p.x,(y-p.y)*1.11);
-      if (!s.board[i].length && d<best) {best=d;at=i;}
+      // A committed pile or a reserved socket never redirects a precise hit.
+      if(!v.legal(i)){
+        if(d<this.u*.39){best=0;at=-1;}
+        return;
+      }
+      const distance=d-(v.hover===i ? .048*this.u : 0);
+      if(distance<best){best=distance;at=i;}
     });
     return at;
+  }
+  celebrate(){
+    const n=this.cells.length;
+    for(const [j,i] of [0,Math.floor(n/2),n-1].entries()){
+      for(let k=0;k<60;k++){
+        const a=tau*k/60;
+        this.bits.push({i,t:0,vx:Math.cos(a)*(1.5+Math.random()*3.6),vy:Math.sin(a)*3-2,
+          color:k%6?colors[(j+k)%5][1]:'white',life:.65+Math.random()*.55,size:.06+.05*Math.random(),shape:k%3});
+      }
+    }
   }
   burst(i:number,color:number,count=0,chain=0){
     this.bumps.set(i,.21);
@@ -191,7 +208,7 @@ export class CanvasRenderer {
     const assisted=s.zen||s.level===1;
     const hint=assisted && (guide || v.idle>1.65 || v.selected>=0);
     const retry=v.reminder && (v.selected<0 || v.selected===v.reminder.slot) ? v.reminder : undefined;
-    const best=step?undefined:hint?suggest(s,v.selected):retry;
+    const best=step||s.status!=='playing'?undefined:hint?suggest(s,v.selected):retry;
     const slot=v.selected<0?best?.slot:v.selected;
     const pulse=.5+.5*Math.sin(time*7);
     const from=step?.kind==='fly'?step:undefined;
@@ -204,8 +221,8 @@ export class CanvasRenderer {
         if(from.at===i && landed) a=a.concat(Array(landed).fill(from.color));
       }
       if(!a.length){
-        if(assisted && (v.hover===i||best?.at===i&&v.hover<0)) this.ring(p,u,true,v.hover===i);
-        else if(assisted && v.selected>=0 && match(s,v.selected,i)) this.ring(p,u);
+        if(v.legal(i) && assisted && (v.hover===i||best?.at===i&&v.hover<0)) this.ring(p,u,true,v.hover===i);
+        else if(v.legal(i) && assisted && v.selected>=0 && match(s,v.selected,i)) this.ring(p,u);
         continue;
       }
       const bump=this.bumps.get(i)||0;
@@ -220,8 +237,16 @@ export class CanvasRenderer {
       }
     }
     // On dense boards keep marked sockets visible above the front row.
-    if(!assisted && !step) this.cells.forEach((p,i)=>{
-      if(v.piles[i].length)return;
+    if(!assisted || step) this.cells.forEach((p,i)=>{
+      if(!v.legal(i)){
+        if(v.locked.has(i) && !v.piles[i].length){
+          c.save();c.globalAlpha=.42;
+          hex(c,p.x,p.y,u*.55,u*.51,'#47a8ae', 'white',u*.025);
+          for(let j=-1;j<=1;j++)ellipse(c,p.x+j*u*.105,p.y,.031*u,.031*u,'white');
+          c.restore();
+        }
+        return;
+      }
       const active=v.hover===i||best?.at===i&&v.hover<0;
       const matches=v.selected>=0 && match(s,v.selected,i)>0;
       this.ring({x:p.x,y:p.y-.11*u},u*(active ? .93 : matches ? .85 : .67),active,v.hover===i);
@@ -237,7 +262,7 @@ export class CanvasRenderer {
       const a=this.slots[best.slot],b=this.cells[best.at];
       c.save();
       const g=c.createRadialGradient(b.x,b.y,u*.76,b.x,b.y,Math.max(w,h)*.7);
-      g.addColorStop(0,'#042c4a00');g.addColorStop(1,'#003d592c');
+      g.addColorStop(0,'#042c4a00');g.addColorStop(1,'#003d5962');
       c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
       this.guide(a,b);
     }
@@ -257,11 +282,37 @@ export class CanvasRenderer {
     if(v.drag&&v.selected>=0){
       const a=s.tray[v.selected];
       const dest=this.cells[v.hover];
+      v.dragTime+=dt;
+      const target=top(a);
       if(dest){
-        c.save();c.globalAlpha=.48;this.pile(dest,a,u);c.restore();
+        const dy=dest.y-lift(a.length)*u;
+        this.ring(dest,u*1.11,true,true);
+        c.save();
+        c.globalAlpha=.62;this.pile(dest,a,u);c.globalAlpha=1;
+        c.shadowColor='#fff883';c.shadowBlur=u*.2;
+        hex(c,dest.x,dy,u*.95,u*.89,undefined,'#ffffeb',.046*u);
+        for(const i of field(s.level,s.zen).around[v.hover]){
+          if(top(s.board[i])!==target)continue;
+          const b=this.cells[i],by=b.y-u*lift(v.piles[i].length);
+          const mx=(b.x+dest.x)/2,my=(by+dy)/2-u*.24;
+          c.beginPath();c.moveTo(dest.x,dy);c.quadraticCurveTo(mx,my,b.x,by);
+          c.strokeStyle='#fffcaf';c.lineWidth=.042*u;c.setLineDash([u*.061,u*.065]);
+          c.lineDashOffset=-time*u*.55;c.stroke();c.setLineDash([]);
+          const w=u*(.96+.06*pulse);
+          hex(c,b.x,by,w,w*.93,'#ffffa025','#fff456',.067*u);
+          hex(c,b.x,by,w*.91,w*.85,undefined,'white',.025*u);
+          star(c,b.x+.32*u,by-.28*u,u*(.1+pulse*.07),'#ffffef');
+        }
+        c.restore();
       }
-      const p={x:v.drag.x,y:v.drag.y-(dest?.56:.48)*u};
-      this.pile(p,a,u,1.065);
+      const offset=v.touch?Math.max(u*1.16,66):u*1.06;
+      const p={x:v.drag.x,y:Math.max(u*.96,v.drag.y-offset)};
+      const spring=1+.09*Math.sin(23*v.dragTime)*Math.exp(-8*v.dragTime);
+      c.save();c.shadowColor='#05537572';c.shadowOffsetY=u*.1;c.shadowBlur=u*.19;
+      ellipse(c,p.x,p.y+.18*u,.44*u,.15*u,'#14597737');
+      c.shadowColor='transparent';
+      this.pile(p,a,u,(dest ? .94 : 1.05)*spring);
+      c.restore();
     }
     c.restore();
   }

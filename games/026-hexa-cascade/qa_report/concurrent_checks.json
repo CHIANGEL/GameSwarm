@@ -1,0 +1,791 @@
+{
+  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "views": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "input": "mouse",
+      "attempts": [
+        {
+          "flying": {
+            "slot": 0,
+            "at": 13,
+            "drag": true,
+            "event": {
+              "timeMs": 3444.099998474121,
+              "trusted": true,
+              "type": "mouse",
+              "step": "fly",
+              "animating": true,
+              "moves": 1,
+              "selected": 0,
+              "hover": 13,
+              "legal": [
+                0,
+                2,
+                7,
+                11,
+                13,
+                14
+              ],
+              "locked": [
+                9,
+                8,
+                10,
+                4,
+                12,
+                5,
+                15,
+                3,
+                1,
+                6
+              ]
+            }
+          },
+          "popping": {
+            "slot": 2,
+            "at": 14,
+            "drag": false,
+            "event": {
+              "timeMs": 3977.8999977111816,
+              "trusted": true,
+              "type": "mouse",
+              "step": "clear",
+              "animating": true,
+              "moves": 2,
+              "selected": 2,
+              "hover": -1,
+              "legal": [
+                0,
+                2,
+                7,
+                11,
+                14
+              ],
+              "locked": [
+                9,
+                8,
+                4,
+                12,
+                10,
+                5,
+                15,
+                3,
+                1,
+                6,
+                13,
+                16
+              ]
+            }
+          }
+        }
+      ],
+      "preview": {
+        "matches": [
+          8,
+          10
+        ],
+        "sound": [
+          {
+            "timeMs": 594,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 811,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 895,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 961,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          }
+        ],
+        "buzz": [
+          {
+            "timeMs": 594,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 811,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 895,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 961,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          }
+        ],
+        "cancelled": true
+      },
+      "blocked": {
+        "timeMs": 1222.1999969482422,
+        "trusted": true,
+        "type": "mouse",
+        "step": "fly",
+        "animating": true,
+        "moves": 1,
+        "selected": 0,
+        "hover": -1,
+        "legal": [
+          0,
+          2,
+          7,
+          11,
+          13,
+          14
+        ],
+        "locked": [
+          9,
+          8,
+          10,
+          4,
+          12,
+          5,
+          15,
+          3,
+          1,
+          6
+        ]
+      },
+      "hoverDuringCascade": {
+        "sounds": [
+          1261,
+          1345,
+          1428,
+          1511,
+          1594,
+          1678,
+          1782,
+          1884,
+          1978,
+          2078,
+          2161,
+          2244,
+          2344,
+          2429,
+          2534,
+          2647,
+          2744,
+          2827
+        ],
+        "limited": [
+          {
+            "time": 1261,
+            "precededBy": "fail",
+            "gapMs": 39
+          },
+          {
+            "time": 1678,
+            "precededBy": "hit",
+            "gapMs": 16
+          },
+          {
+            "time": 1782,
+            "precededBy": "hit",
+            "gapMs": 37
+          },
+          {
+            "time": 2078,
+            "precededBy": "hit",
+            "gapMs": 17
+          },
+          {
+            "time": 2534,
+            "precededBy": "combo",
+            "gapMs": 22
+          }
+        ],
+        "minimumGapMs": 57,
+        "pulses": [
+          {
+            "kind": "tap",
+            "timeMs": 443
+          },
+          {
+            "kind": "tick",
+            "timeMs": 594
+          },
+          {
+            "kind": "tick",
+            "timeMs": 811
+          },
+          {
+            "kind": "tick",
+            "timeMs": 895
+          },
+          {
+            "kind": "tick",
+            "timeMs": 961
+          },
+          {
+            "kind": "fail",
+            "timeMs": 1070
+          },
+          {
+            "kind": "charge",
+            "timeMs": 1127
+          },
+          {
+            "kind": "fail",
+            "timeMs": 1222
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1345
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1428
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1511
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1594
+          },
+          {
+            "kind": "hit",
+            "timeMs": 1662
+          },
+          {
+            "kind": "hit",
+            "timeMs": 1745
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1884
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1978
+          },
+          {
+            "kind": "hit",
+            "timeMs": 2061
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2161
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2244
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2344
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2429
+          },
+          {
+            "kind": "combo",
+            "timeMs": 2512
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2647
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2744
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2827
+          },
+          {
+            "kind": "fail",
+            "timeMs": 2925
+          }
+        ]
+      },
+      "serialReplay": {
+        "sequence": [
+          [
+            1,
+            9
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            2,
+            14
+          ]
+        ],
+        "positionSha256": "01a7d00e4c7bc3b8fe9064f30fb490fdf8e9cafac967a8102e5bf601577dd430",
+        "score": 40
+      },
+      "victory": {
+        "moves": 11,
+        "score": 110,
+        "remainingTiles": 0
+      },
+      "probe": {
+        "frames": 848,
+        "animationFrames": 648,
+        "phases": {
+          "drop": 32,
+          "fly": 524,
+          "clear": 92
+        },
+        "errors": []
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": "touch",
+      "attempts": [
+        {
+          "flying": {
+            "slot": 0,
+            "at": 13,
+            "drag": true,
+            "event": {
+              "timeMs": 4014.2000007629395,
+              "trusted": true,
+              "type": "touch",
+              "step": "fly",
+              "animating": true,
+              "moves": 1,
+              "selected": 0,
+              "hover": 13,
+              "legal": [
+                0,
+                2,
+                7,
+                11,
+                13,
+                14
+              ],
+              "locked": [
+                9,
+                8,
+                10,
+                4,
+                12,
+                5,
+                15,
+                3,
+                1,
+                6
+              ]
+            }
+          },
+          "popping": {
+            "slot": 2,
+            "at": 14,
+            "drag": false,
+            "event": {
+              "timeMs": 4549.200000762939,
+              "trusted": true,
+              "type": "touch",
+              "step": "clear",
+              "animating": true,
+              "moves": 2,
+              "selected": 2,
+              "hover": -1,
+              "legal": [
+                0,
+                2,
+                7,
+                11,
+                14
+              ],
+              "locked": [
+                9,
+                8,
+                4,
+                12,
+                10,
+                5,
+                15,
+                3,
+                1,
+                6,
+                13,
+                16
+              ]
+            }
+          }
+        }
+      ],
+      "preview": {
+        "matches": [
+          8,
+          10
+        ],
+        "sound": [
+          {
+            "timeMs": 488,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 737,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 804,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 904,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 1004,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 1104,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          }
+        ],
+        "buzz": [
+          {
+            "timeMs": 488,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 737,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 804,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 904,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 1004,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 1104,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          }
+        ],
+        "cancelled": true
+      },
+      "blocked": {
+        "timeMs": 1515.2000007629395,
+        "trusted": true,
+        "type": "touch",
+        "step": "fly",
+        "animating": true,
+        "moves": 1,
+        "selected": 0,
+        "hover": -1,
+        "legal": [
+          0,
+          2,
+          7,
+          11,
+          13,
+          14
+        ],
+        "locked": [
+          9,
+          8,
+          10,
+          4,
+          12,
+          5,
+          15,
+          3,
+          1,
+          6
+        ]
+      },
+      "hoverDuringCascade": {
+        "sounds": [
+          1605,
+          1704,
+          1804,
+          1904,
+          2004,
+          2104,
+          2204,
+          2304,
+          2404,
+          2504,
+          2604,
+          2704,
+          2804,
+          2904,
+          3004,
+          3104,
+          3204,
+          3304
+        ],
+        "limited": [
+          {
+            "time": 2804,
+            "precededBy": "combo",
+            "gapMs": 33
+          },
+          {
+            "time": 3104,
+            "precededBy": "hit",
+            "gapMs": 17
+          }
+        ],
+        "minimumGapMs": 59,
+        "pulses": [
+          {
+            "kind": "tap",
+            "timeMs": 299
+          },
+          {
+            "kind": "tick",
+            "timeMs": 488
+          },
+          {
+            "kind": "tick",
+            "timeMs": 737
+          },
+          {
+            "kind": "tick",
+            "timeMs": 804
+          },
+          {
+            "kind": "tick",
+            "timeMs": 904
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1004
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1104
+          },
+          {
+            "kind": "fail",
+            "timeMs": 1246
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1337
+          },
+          {
+            "kind": "charge",
+            "timeMs": 1396
+          },
+          {
+            "kind": "fail",
+            "timeMs": 1515
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1605
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1704
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1804
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1904
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2004
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2104
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2204
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2304
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2404
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2504
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2604
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2704
+          },
+          {
+            "kind": "combo",
+            "timeMs": 2771
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2904
+          },
+          {
+            "kind": "tick",
+            "timeMs": 3004
+          },
+          {
+            "kind": "hit",
+            "timeMs": 3087
+          },
+          {
+            "kind": "tick",
+            "timeMs": 3204
+          },
+          {
+            "kind": "tick",
+            "timeMs": 3304
+          },
+          {
+            "kind": "hit",
+            "timeMs": 3404
+          }
+        ]
+      },
+      "serialReplay": {
+        "sequence": [
+          [
+            1,
+            9
+          ],
+          [
+            0,
+            13
+          ],
+          [
+            2,
+            14
+          ]
+        ],
+        "positionSha256": "01a7d00e4c7bc3b8fe9064f30fb490fdf8e9cafac967a8102e5bf601577dd430",
+        "score": 40
+      },
+      "victory": {
+        "moves": 11,
+        "score": 110,
+        "remainingTiles": 0
+      },
+      "probe": {
+        "frames": 932,
+        "animationFrames": 664,
+        "phases": {
+          "drop": 32,
+          "fly": 540,
+          "clear": 92
+        },
+        "errors": []
+      }
+    }
+  ],
+  "errors": []
+}

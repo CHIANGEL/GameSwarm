@@ -33,17 +33,22 @@ async function swipe(page,session,mobile,i,move) {
   const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:1,radiusX:8,radiusY:8}]});
   if(mobile) await touch('touchStart',a.x,a.y);
   else {await page.mouse.move(a.x,a.y);await page.mouse.down();}
-  const start=Date.now(),total=i===0?440:345+(i%3)*40;
+  const start=Date.now(),total=i===0?485:345+(i%3)*40;
   for(let j=1;j<=11;j++) {
     const t=j/11;
     await sleep(Math.max(0,t*total-(Date.now()-start)));
-    const x=a.x+(b.x-a.x)*t+Math.sin(Math.PI*t)*13,y=a.y+(b.y-a.y)*t;
+    // The opening gesture passes over a nearby socket on the way to the bridge.
+    const bend=!i && g.level===1 ? (g.cells[9].x-g.cells[13].x)*1.25 : 13;
+    const x=a.x+(b.x-a.x)*t-Math.sin(Math.PI*t)*bend,y=a.y+(b.y-a.y)*t;
     if(mobile) await touch('touchMove',x,y);
     else await page.mouse.move(x,y);
   }
+  if(!i)await sleep(115);
   if(mobile) await touch('touchEnd');
   else await page.mouse.up();
-  assert.equal((await state(page)).moves,g.moves+1);
+  const after=await state(page);
+  assert.equal(after.moves,g.moves+1);
+  return after.overlaps>g.overlaps;
 }
 const names={desktop:'first_15s_desktop',mobile:'first_15s_mobile',climax:'full_round_climax',wave:'wave_2_5'};
 async function capture(label,mobile,round,audioOnly=false){
@@ -62,23 +67,27 @@ async function capture(label,mobile,round,audioOnly=false){
   const start=Date.now();
   const actions=[],results=[];
   // Deliberately fill the board once to capture the review and replay in context.
-  const wrong=JSON.parse(readFileSync(report+'/solver_report.json')).levels[2].weak.lossPath;
+  const levels=JSON.parse(readFileSync(report+'/solver_report.json')).levels;
+  const wrong=levels[2].weak.lossPath;
   // The debug log is a ring buffer. Read the first 16 seconds before the
   // rest of a long campaign can evict them, without pausing recording.
-  let earlyLog;
+  let earlyLog,earlyHaptics;
   let retryMs=0;
   let wins=0;
-  while (round?wins<(wave?4:2):Date.now()-start<16800){
+  while (round?wins<(wave?4:2):Date.now()-start<16000){
     if(!earlyLog && Date.now()-start>=16000){
+      earlyHaptics=await p.evaluate(()=>window.__GAME_DEBUG__.getHapticsLog());
       earlyLog=await p.evaluate(()=>window.__GAME_DEBUG__.getAudioLog());
       console.log(label,'early audio snapshot',earlyLog.length,earlyLog[0]);
     }
     const g=await state(p);
+    const mistake=wave && g.level===3 && !retryMs;
+    const next=(mistake?wrong:levels[g.level-1].solution)[g.moves];
     if(!g.busy && actions.length && !actions.at(-1).resolved){
       Object.assign(actions.at(-1),{resolved:true,chain:g.chain,spaces:g.spaces,score:g.score});
     }
     if(g.status!=='playing'){
-      results.push({level:g.level,status:g.status,score:g.score,bestChain:g.bestChain,moves:g.moves,ms:Math.round(await p.evaluate(()=>performance.now()))});
+      results.push({level:g.level,overlaps:g.overlaps,remainingTiles:g.remainingTiles,status:g.status,score:g.score,bestChain:g.bestChain,moves:g.moves,ms:Math.round(await p.evaluate(()=>performance.now()))});
       if(actions.length)Object.assign(actions.at(-1),{resolved:true,chain:g.chain,spaces:g.spaces,score:g.score});
     }
     if(g.status==='lost'){
@@ -92,21 +101,23 @@ async function capture(label,mobile,round,audioOnly=false){
       assert(!fresh.busy && !fresh.moves && fresh.level===3);
       retryMs=Date.now()-now;
     } else if (g.status==='won'){
+      assert(g.remainingTiles===0 && !g.board.concat(g.tray,g.deck).some(a=>a.length));
       wins++;
       await sleep(1200);
       await p.locator('#next').click();
       await sleep(310);
-    } else if(!g.busy){
-      await sleep(actions.length===0?720:420+actions.length%3*100);
-      const mistake=wave && g.level===3 && !retryMs;
-      const move=mistake?{slot:wrong[g.moves][0],at:wrong[g.moves][1]}:g.hint;
-      await swipe(p,session,mobile,actions.length,move);
-      actions.push({level:g.level,...move,mistake,ms:Math.round(await p.evaluate(()=>performance.now()))});
+    } else if(next && g.canPlace && g.legalCells.includes(next[1])){
+      // Choose moves from the replayable route, then use only real input. No
+      // waiting for animation when the next desired destination is available.
+      await sleep(actions.length===0?570:365+actions.length%3*85);
+      const move={slot:next[0],at:next[1]};
+      const concurrent=await swipe(p,session,mobile,actions.length,move);
+      actions.push({level:g.level,...move,concurrent,mistake,ms:Math.round(await p.evaluate(()=>performance.now()))});
     } else await sleep(65);
     assert(Date.now()-start<(wave?205000:110000));
   }
   if(round)await sleep(900);
-  const data=await p.evaluate(earlyLog=>{
+  const data=await p.evaluate(({earlyLog,earlyHaptics})=>{
     const debug=window.__GAME_DEBUG__,tail=debug.getAudioLog(),log=earlyLog||tail;
     const eventsPerSecond=[],audioPeakPerSecond=[];
     for(let i=0;i<=15;i++){
@@ -116,8 +127,10 @@ async function capture(label,mobile,round,audioOnly=false){
     }
     const {level,score}=debug.getState();
     return {...debug.getTelemetry(),eventsPerSecond,audioPeakPerSecond,level,score,elapsedMs:performance.now(),hapticEvents:debug.getHapticsLog().length,
+      hoverSounds:log.filter(a=>a.sound==='tick' && a.timeMs<16000),
+      hoverHaptics:(earlyHaptics||debug.getHapticsLog()).filter(a=>a.kind==='tick' && a.timeMs<16000),
       logSizeAtEnd:tail.length,oldestRetainedMs:tail[0]?.timeMs,firstNoteMs:log[0]?.timeMs};
-  },earlyLog);
+  },{earlyLog,earlyHaptics});
   await ctx.close();
   console.log(label,'first audio/input/clear, oldest still retained',data.firstNoteMs,data.timeToFirstInputMs,data.timeToFirstDopamineHitMs,data.oldestRetainedMs);
   assert(data.firstNoteMs>0 && data.firstNoteMs<=data.timeToFirstDopamineHitMs);
@@ -133,18 +146,64 @@ async function capture(label,mobile,round,audioOnly=false){
   }
   const dest=tmp+'/'+name+'.webm';
   renameSync(await video.path(),dest);
-  audit.recordings[label]={...data,size,wins,results,retryMs,actions,errors,name,videoSha256:sha256(dest)};
+  audit.recordings[label]={...data,jsSha256:audit.sha256,overlaps:actions.filter(a=>a.concurrent).length,size,wins,results,retryMs,actions,errors,name,videoSha256:sha256(dest)};
   console.log(label,JSON.stringify(audit.recordings[label]));
   writeFileSync(tmp+'/'+name+'.json',JSON.stringify(audit.recordings[label]));
   assert.deepEqual(errors,[]);
-  assert(data.timeToFirstDopamineHitMs>0 && data.timeToFirstDopamineHitMs<4000);
+  assert(data.timeToFirstDopamineHitMs>0 && data.timeToFirstDopamineHitMs<3500);
+  assert(audit.recordings[label].overlaps>0 && data.hoverSounds.length && data.hoverHaptics.length);
   if(!wave){
     assert(data.timeToFourthFlipMs>0 && data.timeToFourthFlipMs<4000);
-    assert(data.firstFourClearsMs>data.firstDropMs);
+    assert(data.firstFourClearsMs>data.firstDropMs && data.firstFourClearsMs-data.firstDropMs<3500);
   } else {
     assert(retryMs && retryMs<300);
     assert.equal(wins,4);
   }
+}
+// Check the two transitions where the wave recording skipped the still modal.
+// This replay is separate from the review footage and never overwrites it.
+async function cards(){
+  const p=await browser.newPage({viewport:{width:1280,height:720}});
+  const errors=[],checks=[];
+  p.on('pageerror',e=>errors.push(String(e)));
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  await p.goto(url);
+  await p.waitForFunction(()=>window.__GAME_DEBUG__);
+  await p.evaluate(()=>window.__GAME_DEBUG__.loadLevel(2));
+  const replay=JSON.parse(readFileSync(report+'/open_beta_audit.json'));
+  assert.equal(replay.sha256,audit.sha256);
+  for(const level of [2,3]){
+    const moves=replay.recordings.wave.actions.filter(a=>a.level===level && !a.mistake);
+    for(const [i,m] of moves.entries()){
+      await p.waitForFunction(at=>window.__GAME_DEBUG__.getState().legalCells.includes(at),m.at);
+      await sleep(i?360:570);
+      await swipe(p,null,false,i,m);
+    }
+    await p.waitForSelector('#card',{state:'visible'});
+    const start=await p.evaluate(()=>performance.now());
+    await sleep(600);
+    const bounds=await p.locator('#card').boundingBox();
+    assert(bounds.width>=380 && bounds.height>=300 && bounds.x>=0 && bounds.y>=0 &&
+      bounds.x+bounds.width<=1280 && bounds.y+bounds.height<=720);
+    const shot='node_modules/v12-level-'+level+'.jpg';
+    await p.screenshot({path:shot,quality:91});
+    await sleep(650);
+    const g=await state(p);
+    assert(g.status==='won' && g.level===level && g.remainingTiles===0 && g.moves===moves.length);
+    assert(await p.isVisible('#card') && await p.isVisible('#next'));
+    const title=await p.locator('#heading').textContent();
+    assert.equal(title,'BOARD CLEARED!');
+    const visibleMs=Math.round(await p.evaluate(()=>performance.now())-start);
+    assert(visibleMs>=1200);
+    await p.click('#next');
+    const next=(await state(p)).level;
+    assert.equal(next,level+1);
+    checks.push({level,title,bounds,moves:g.moves,score:g.score,remainingTiles:g.remainingTiles,visibleMs,next,screenshotSha256:sha256(shot)});
+  }
+  await p.close();
+  assert.deepEqual(errors,[]);
+  assert.equal(audit.sha256,sha256(file));
+  writeFileSync(report+'/card_check.json',JSON.stringify({jsSha256:audit.sha256,checks,errors},null,2)+'\n');
 }
 async function sheet(label){
   const mobile=label==='mobile',width=mobile?182:368,height=mobile?394:207;
@@ -203,12 +262,17 @@ async function screens(){
   await p.evaluate(()=>window.__GAME_DEBUG__.save.reset());
   await sleep(340);await shot('mobile');
   await p.click('#help');await shot('rules');
-  await p.evaluate(()=>window.__GAME_DEBUG__.loadLevel(30));
-  await shot('reef');
+  await p.click('#resume');
+  const g=await state(p),a=g.slots[1],b=g.cells[9];
+  await p.mouse.move(a.x,a.y);await p.mouse.down();
+  await p.mouse.move(b.x,b.y,{steps:10});
+  await sleep(220);await shot('preview');
+  await p.mouse.up();
   await p.close();
 }
 try{
   const mode=process.argv[2]||'all';
+  if(mode==='cards')await cards();
   if(mode==='wave-audio')await capture('wave',false,true,true);
   if(mode in names)await capture(mode,mode==='mobile',mode==='wave'||mode==='climax');
   if(mode==='all'||mode==='screens')await screens();
@@ -222,6 +286,7 @@ try{
     for(const [label,name] of Object.entries(names)) {
       const record=JSON.parse(readFileSync(tmp+'/'+name+'.json'));
       assert.equal(record.videoSha256,sha256(tmp+'/'+name+'.webm'));
+      assert.equal(record.jsSha256,audit.sha256);
       audit.recordings[label]=record;
       if(label==='desktop'||label==='mobile')await sheet(label);
     }

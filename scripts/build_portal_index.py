@@ -47,6 +47,8 @@ def collect_games(site_dir: str) -> List[Dict]:
             "level_count": (meta.get("level_count") or meta.get("levels") or meta.get("max_levels")
                             or fallback.get("level_count")),
             "score": 0,
+            "failed": (meta.get("portal_section") == "failed"
+                       or meta.get("status") in ("archived_failed", "fired", "failed")),
         }
         for field in ("playtest_score", "internal_playtest_score", "rating", "score"):
             try:
@@ -104,9 +106,12 @@ def card(game: Dict, genre_id: int, rank: int) -> str:
     genre = str(game.get("genre") or "Arcade")
     score = game.get("score")
     levels = game.get("level_count")
+    failed = bool(game.get("failed"))
     if isinstance(levels, list):
         levels = len(levels)
     badges = ""
+    if failed:
+        badges += '<span class="failed-badge" lang="zh-CN">失败归档</span>'
     if score:
         badges += f'<span class="rating" title="Playtest score">{icon("star")}{score:.2f}</span>'
     if str(levels).isdecimal() and int(levels) > 0:
@@ -121,15 +126,17 @@ def card(game: Dict, genre_id: int, rank: int) -> str:
         media = f'<span class="placeholder">{icon(genre)}</span>'
     cn = f'<span class="cn-title" lang="zh-CN">{text(game["cn_title"])}</span>' if game.get("cn_title") else ""
     tagline = f'<p class="tagline" lang="zh-CN">{text(game["tagline"])}</p>' if game.get("tagline") else ""
+    cls = f'card g{genre_id}{" failed-card" if failed else ""}'
+    play_label = "试玩归档" if failed else "Play"
     return f"""
-    <a class="card g{genre_id}" href="./{slug}/" style="--rank:{rank}">
+    <a class="{cls}" href="./{slug}/" style="--rank:{rank}">
       <div class="cover">{media}{badges}</div>
       <div class="details">
         <div class="titles"><h2>{title}</h2>{cn}</div>
         {tagline}
         <div class="actions">
           <span class="genre">{icon(genre)}{text(genre)}</span>
-          <span class="play">{icon("play")}Play</span>
+          <span class="play">{icon("play")}{play_label}</span>
         </div>
       </div>
     </a>"""
@@ -141,7 +148,8 @@ def render_html(games: List[Dict]) -> str:
     ranks = {i: pos for pos, i in enumerate(ranked)}
     colors = {"Puzzle": "#b199ff", "Action": "#ff8287", "Defense": "#52e3b1",
               "Strategy": "#76baff", "Arcade": "#ffa95e"}
-    filters, rules, cards = [], [], []
+    filters, rules = [], []
+    active_cards, failed_cards = [], []
     for i, genre in enumerate(["All"] + genres):
         label = "All games" if not i else text(genre)
         filters.append(f'<label class="chip g{i}"><input type="radio" name="genre" value="{i}"'
@@ -150,11 +158,36 @@ def render_html(games: List[Dict]) -> str:
             rules.append(f'.g{i}{{--tone:{colors.get(genre, "#96dcff")}}}'
                          f'body:has(.g{i} input:checked) .card:not(.g{i}){{display:none}}')
     for i, game in enumerate(games):
-        cards.append(card(game, 1 + genres.index(str(game.get("genre") or "Arcade")), ranks[i]))
+        rendered = card(game, 1 + genres.index(str(game.get("genre") or "Arcade")), ranks[i])
+        if game.get("failed"):
+            failed_cards.append(rendered)
+        else:
+            active_cards.append(rendered)
     symbols = "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items())
     style = (SCRIPTS / "portal.css").read_text(encoding="utf-8")
-    count = f'{len(games)} {"games" if len(games) != 1 else "game"}'
     empty = '<p class="empty">New games are on the way.</p>'
+    if failed_cards:
+        count = f'{len(active_cards)} active · {len(failed_cards)} archived'
+        active_grid_cls = "grid grid-featured" if len(active_cards) == 1 else "grid"
+        body_sections = f"""
+    <section class="zone zone-active" aria-label="Active Flagship">
+      <div class="zone-head">
+        <span class="zone-pill zone-pill-active" lang="zh-CN">主力保留 · ACTIVE</span>
+        <span class="zone-count">{len(active_cards)}</span>
+      </div>
+      <div class="{active_grid_cls}">{"".join(active_cards) or empty}</div>
+    </section>
+    <section class="zone zone-failed" aria-label="Failed Experiments Archive">
+      <div class="zone-head zone-head-failed">
+        <span class="zone-pill zone-pill-failed" lang="zh-CN">失败区 · 历史实验归档</span>
+        <span class="zone-note" lang="zh-CN">已终止迭代，源码与试玩构建完整保留供复盘</span>
+        <span class="zone-count">{len(failed_cards)}</span>
+      </div>
+      <div class="grid">{"".join(failed_cards)}</div>
+    </section>"""
+    else:
+        count = f'{len(games)} {"games" if len(games) != 1 else "game"}'
+        body_sections = f'<div class="grid">{"".join(active_cards) or empty}</div>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -173,7 +206,7 @@ def render_html(games: List[Dict]) -> str:
   </div></header>
   <main class="wrap">
     <div class="filters" role="radiogroup" aria-label="Game category">{"".join(filters)}</div>
-    <div class="grid">{"".join(cards) or empty}</div>
+    {body_sections}
   </main>
 </body>
 </html>
