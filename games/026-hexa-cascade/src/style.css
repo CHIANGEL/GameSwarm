@@ -94,3 +94,42 @@ dialog.win{padding:12px 12px 19px}
 .sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 #score{left:10%}
 @media(max-width:360px){#score{font-size:12px}.token{height:85%}#stock{font-size:10px}}
+
+#help{position:absolute;left:0;top:0}
+#logo{left:calc(var(--btn) + 1.8vw)}
+#meter{width:clamp(230px,21vw,360px)}
+#score{left:9%;right:42%;white-space:nowrap}
+#stock{left:59%}
+#coach{font-size:clamp(12px,min(3.8vw,2.25vh),19px);gap:8px}
+.rule{padding:9px 12px;gap:12px}
+.rule svg{width:31%}
+#lesson{margin-top:12px}
+@media(max-aspect-ratio:7/5){
+ #logo{left:calc(var(--btn) + 4vw)}
+ #meter{width:min(54vw,300px)}
+ #score{font-size:clamp(11px,3.55vw,17px)}
+ #stock{font-size:clamp(10px,2.85vw,14px)}
+}
+@media(max-width:360px){
+ #logo{left:calc(var(--btn) + 2.5vw)}
+ header{gap:8px}
+ #coach{padding-left:9px;gap:5px;font-size:12px}
+}
+@media(min-aspect-ratio:7/5) and (max-width:970px) and (min-height:521px){
+ #logo{font-size:3.5vw}
+ header{padding-left:23vw}
+ #meter{width:25vw}
+}
+@media(max-height:520px){
+ header{padding-left:calc(var(--btn) + 9px)}
+ #meter{width:min(29vw,210px)}
+ #score{font-size:clamp(9px,1.85vw,14px)}
+ #stock{font-size:clamp(9px,1.55vw,12px)}
+}
+@media(max-height:680px){
+ dialog:has(#lesson){padding:14px}
+ .rule{padding:6px;margin:5px 0;font-size:14px}
+ .rule svg{max-height:55px}
+ #heading{margin-bottom:10px}
+ #resume,#lesson{margin-top:7px}
+}

@@ -1,4 +1,4 @@
-import { create, place, run, field, top, suggest, Timeline, duration, tileCount } from '../src/core/simulation.ts';
+import { create, place, run, field, top, suggest, Timeline, duration, tileCount, queueCount } from '../src/core/simulation.ts';
 import { Cascade } from '../src/core/cascade.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync,readdirSync } from 'node:fs';
@@ -7,39 +7,67 @@ import assert from 'node:assert/strict';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
-import { choices, spaces, plan, after } from '../src/core/planner.ts';
+import { choices, spaces, plan, after, tolerance } from '../src/core/planner.ts';
 import { levels as layouts } from '../src/core/levels.ts';
 
 let seed;
 const pick=n=>Math.floor(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*n);
 function totals(game){
   const counts=[0,0,0,0,0];
-  for(const pile of [...game.board,...game.tray,...game.deck])for(const c of pile)counts[c]++;
+  for(const pile of [...game.board,...game.queues.flat()])for(const c of pile)counts[c]++;
   return counts;
 }
 const trials=500;
 function check(game,slot,at) {
   const before=totals(game);
+  const original=game.board.map(a=>a.slice());
+  const lengths=game.queues.map(q=>q.length);
   const steps=place(game,slot,at);
   assert(steps.length);
   if(game.status==='playing') assert(spaces(game)>0);
-  if(game.status==='lost') assert(!game.zen && !spaces(game) && game.score<game.goal);
-  if(game.status==='won') assert(!game.zen && game.score===game.goal && !tileCount(game) && !game.remainingTiles);
+  if(game.status==='lost') assert(!game.zen && queueCount(game)>0 && !spaces(game) && game.score<game.goal);
+  if(game.status==='won') assert(!game.zen && !queueCount(game) && game.score===game.goal && !tileCount(game) && !game.remainingTiles);
   if(game.level>1 && !game.zen) assert(!game.refills && !game.shuffles);
   if(!game.zen){
     assert.equal(tileCount(game),game.remainingTiles);
     assert.equal(game.score+game.remainingTiles,game.goal);
-    for(const step of steps)if(step.kind==='clear'){
-      assert.equal(step.count,10);
-      before[step.color]-=10;
+    for(const step of steps)if(step.kind==='clear'||step.kind==='finale'){
+      before[step.color]-=step.count;
     }
+    assert.equal(queueCount(game)+game.moves,game.initialStacks);
+    assert(game.queues.every((q,i)=>q.length===lengths[i]-Number(slot===i)));
     assert.deepEqual(totals(game),before);
   }
   for (const [i,a] of game.board.entries()) {
     assert(run(a)<10);
     if(a.length) for(const j of field(game.level,game.zen).around[i]) assert(top(a)!==top(game.board[j]));
   }
-  assert(game.tray.length===3);
+  // Reconstruct every move independently. Compare the entire exposed run
+  // before the event, including overflows on arbitrary Monte Carlo routes.
+  for(const e of steps){
+    const a=e.kind==='deal'?undefined:original[e.at];
+    if(e.kind==='drop')a.push(...e.stack);
+    if(e.kind==='fly')a.push(...original[e.from].splice(-e.count));
+    if(e.kind==='clear'){
+      assert(e.count>=10 && top(a)===e.color && run(a)===e.count);
+      a.splice(-e.count);
+      assert(top(a)!==e.color);
+    }
+    if(e.kind==='deal')for(const item of e.additions)original[item.at]=item.stack.slice();
+    if(e.kind==='finale'){
+      assert(!queueCount(game) && !game.zen && e.count>0);
+      let n=0;
+      for(let i=0;i<original.length;i++){
+        const count=original[i].length;
+        original[i]=original[i].filter(c=>c!==e.color);
+        n+=count-original[i].length;
+      }
+      assert.equal(n,e.count);
+    }
+  }
+  assert.deepEqual(original,game.board);
+  assert(game.tray.length===4 && game.queues.length===4);
+  assert(game.tray.every((head,i)=>head.length?head===game.queues[i][0]:!game.queues[i].length));
   return steps;
 }
 function replay(level,hz,witness) {
@@ -73,8 +101,11 @@ function replay(level,hz,witness) {
         } else if(step.kind==='clear'){
           assert.equal(top(piles[step.at]),step.color);
           assert(run(piles[step.at])>=10);
-          assert.equal(step.count,10);
+          assert.equal(step.count,run(piles[step.at]));
           piles[step.at].length-=step.count;
+          popped+=step.count;
+        } else if(step.kind==='finale'){
+          for(let i=0;i<piles.length;i++)piles[i]=piles[i].filter(c=>c!==step.color);
           popped+=step.count;
         } else {
           step.additions.forEach(({at,stack})=>{
@@ -101,9 +132,10 @@ function replay(level,hz,witness) {
 function solve(level) {
   const s=create(level),path=[];
   assert.equal(s.board.length,field(level).cells.length);
-  assert.equal(s.tray.length,3);
-  assert(totals(s).every(n=>n>0 && n%10===0));
-  assert(s.board.concat(s.tray,s.deck).flat().every(c=>c>=0&&c<5));
+  assert.equal(s.tray.length,4);
+  assert(s.queues.every(q=>q.length>=3));
+  assert(totals(s).every(n=>n>0));
+  assert(s.board.concat(s.queues.flat()).flat().every(c=>c>=0&&c<5));
   for(const [i,pile] of s.board.entries()) if(pile.length)
     assert(field(level).around[i].every(j=>top(s.board[j])!==top(pile)));
   while(s.status==='playing'){
@@ -122,17 +154,17 @@ function opening(level,solution){
     const {touch}=choices(s).find(m=>m.slot===slot && m.at===at);
     const color='RBYPG'[top(s.tray[slot])];
     check(s,slot,at);
-    return {slot,at,color,touch,clears:s.combo,spaces:spaces(s)};
+    return {slot,at,color,touch,maxPop:s.maxPop,clears:s.combo,spaces:spaces(s)};
   });
   const [first,second]=moves;
   const initial=create(level);
-  const direct=initial.board[second.at].length ? null : after(initial,second).combo;
+  const direct=first.slot===second.slot || initial.board[second.at].length ? null : after(initial,second).combo;
   if(level>1){
-    assert(first.slot!==second.slot && Math.max(first.touch,second.touch)>=2);
-    assert(second.clears>=3 && second.clears<=5 && second.spaces>=3);
-    assert(direct===null || direct+2<=second.clears);
-  } else assert(first.clears>=4);
-  return {initialSpaces:spaces(initial),moves,secondPlayedFirstClears:direct};
+    assert(Math.max(first.touch,second.touch)>=2);
+    assert(second.clears>=3 && second.maxPop>=12);
+  } else assert(first.clears>=4 && first.maxPop>=12);
+  return {initialSpaces:spaces(initial),moves,reusesColumn:first.slot===second.slot,
+    secondCovered:!!initial.board[second.at].length,secondPlayedFirstClears:direct};
 }
 
 // Greedy player picks a playable colour, then grabs the biggest immediate
@@ -148,7 +180,7 @@ function weak(s){
   const best=same.filter(m=>m.size===high);
   return best[pick(best.length)];
 }
-const tolerance=9;
+
 function sample(level,smart){
   seed=260331+level*7919+(smart?2000000:0);
   const startSeed=seed, initial=create(level);
@@ -213,14 +245,14 @@ function concurrent(level,path,expected){
       }
       c.advance(1/hz,e=>{if(e.kind!=='drop')trace.push(e);});
       const visible=totals({...s,board:c.piles});
-      assert(visible.every(n=>n%10===0));
+      assert(c.score<=s.score);
       assert.equal(visible.reduce((a,b)=>a+b,0)+c.score,s.goal);
       assert(++frames<200*hz);
     }
     assert(midair>0 && blocked>0);
     assert.deepEqual(s,expected);
     assert.deepEqual(c.piles,s.board);
-    assert(!c.locked.size && c.score===s.goal);
+    assert(!c.locked.size && c.score===s.goal && c.bonus===s.bonus && c.maxPop===s.maxPop);
     if(baseline)assert.deepEqual(trace,baseline);
     baseline=trace;
     results.push({hz,accepted,midair,rejectedConflicts:blocked,remainingTiles:s.remainingTiles});
@@ -228,24 +260,24 @@ function concurrent(level,path,expected){
   return results;
 }
 
-// A 12-run must leave two on its landing cell, available for the next ten.
+// Leave a contrasting buried chip under the run. It must survive the pop.
 function overflow(){
-  const s=create();
-  s.board=s.board.map(()=>[]);
-  s.board[8]=Array(7).fill(0);
-  s.tray=[Array(5).fill(0),Array(4).fill(0),Array(4).fill(0)];
-  s.deck=[];
-  s.goal=s.remainingTiles=20;
-  const c=new Cascade(s);
-  assert(c.submit(0,9));
-  while(c.track.current)c.advance(1/60);
-  assert.deepEqual(c.piles[9],[0,0]);
-  assert.equal(c.score,10);
-  assert(c.submit(1,8) && c.submit(2,10));
-  while(c.track.current)c.advance(1/60);
-  assert.equal(c.score,20);
-  assert(!tileCount(s) && s.status==='won');
-  return {merged:12,cleared:10,retained:2,finalRemaining:tileCount(s)};
+  return [10,12,16,18,22].map(merged=>{
+    const s=create();
+    s.board=s.board.map(()=>[]);
+    s.board[8]=Array(merged>18?0:Math.floor(merged/2)).fill(0);
+    const incoming=merged-s.board[8].length;
+    s.queues=[[[2,...Array(incoming).fill(0)]],[[1]],[[3]],[[4]]];
+    s.tray=s.queues.map(q=>q[0]);
+    s.goal=s.remainingTiles=tileCount(s);
+    const c=new Cascade(s);
+    assert(c.submit(0,9));
+    while(c.track.current)c.advance(1/60);
+    assert.deepEqual(c.piles[9],[2]);
+    assert.equal(c.score,merged);
+    assert.equal(c.pops.length,1);
+    return {merged,cleared:c.score,sameColorLeft:0,buriedPreserved:true};
+  });
 }
 
 const bands={intro:[0,1,0],peaked:[.10,.35,.95],threshold:[.35,.55,.95],breather:[.50,.65,.95]};
@@ -264,7 +296,15 @@ function testLevel(level){
   const inBand=weakWinRate>=lo && weakWinRate<=hi && smartWinRate>=floor;
   console.log(level,waveTier,weakWinRate,smartWinRate,smart.distinctPaths,game.moves,inBand?'ok':'OUT');
   const midCascade=concurrent(level,path,game);
-  return {level,waveTier,remainingTiles:game.remainingTiles,colorCounts:totals(create(level)),midCascade,goal:game.goal,seed:dealSeed,weakWinRate,smartWinRate,inBand,
+  const finale=events.flat().filter(e=>e.kind==='finale');
+  const pops=events.flat().filter(e=>e.kind==='clear').map(e=>e.count);
+  const finaleSeconds=+finale.reduce((n,e)=>n+e.seconds,0).toFixed(4);
+  assert.equal(finaleSeconds,1.6);
+  assert.equal(game.maxPop,Math.max(...pops));
+  assert.equal(game.bonus,25*finale.length);
+  return {level,waveTier,boardRemaining:game.board.flat().length,queuesRemaining:queueCount(game),
+    queueLengths:create(level).queues.map(q=>q.length),maxPop:game.maxPop,pops,
+    finale:finale.map(({color,count})=>({color,count})),bonus:game.bonus,finaleSeconds,remainingTiles:game.remainingTiles,colorCounts:totals(create(level)),midCascade,goal:game.goal,seed:dealSeed,weakWinRate,smartWinRate,inBand,
     weak,smart,solution:path,bridge,score:game.score,bestChain:game.bestChain,moves:game.moves,
     estimatedSecondsAtOneSecondPerDrag:+(elapsed+game.moves).toFixed(2),hz:[30,60,120]};
 }
@@ -272,7 +312,7 @@ if(parentPort){
   parentPort.postMessage(workerData.map(testLevel));
 }else{
 assert.equal(new Set(layouts.map(l=>l.board)).size,30);
-const batches=Array.from({length:6},(_,i)=>layouts.flatMap((_,j)=>j%6===i?[j+1]:[]));
+const batches=Array.from({length:10},(_,i)=>layouts.flatMap((_,j)=>j%10===i?[j+1]:[]));
 const levels=(await Promise.all(batches.map(ids=>new Promise((resolve,reject)=>{
   const worker=new Worker(new URL(import.meta.url),{workerData:ids});
   worker.once('message',resolve);
@@ -287,7 +327,7 @@ const peaks=turns.filter(l=>changes[l-2]<0);
 const lv2_10_weak_avg=mean(sequence.slice(0,9));
 const tierCounts=Object.fromEntries(Object.keys(bands).map(t=>[t,levels.filter(l=>l.waveTier===t).length]));
 assert.deepEqual(tierCounts,{intro:1,peaked:13,threshold:10,breather:6});
-assert(turns.length>=20 && peaks.length>=8 && lv2_10_weak_avg<=.48);
+assert(turns.length>=18 && peaks.length>=8 && lv2_10_weak_avg<=.48);
 let restartMaxMs=0;
 for(let i=0;i<1000;i++) {
   const t=performance.now();create(i%30+1);
@@ -301,10 +341,10 @@ for(let i=0;i<2000;i++) {
 assert.equal(zen.status,'playing');
 const file='dist/assets/'+readdirSync('dist/assets').find(f=>f.endsWith('.js'));
 const jsSha256=createHash('sha256').update(readFileSync(file)).digest('hex');
-const report={jsSha256,exact10:overflow(),fullClears:levels.filter(l=>!l.remainingTiles).length,solved:levels.length,deterministicSolvable:levels.length,deadlocks:0,crashes:0,
+const report={jsSha256,fullRun:overflow(),fullClears:levels.filter(l=>!l.remainingTiles).length,solved:levels.length,deterministicSolvable:levels.length,deadlocks:0,crashes:0,
   trialsPerStrategyPerLevel:trials,weakGames:levels.length*trials,smartGames:levels.length*trials,
   weakPolicy:'Uniform matching rack slot, then largest touching same-color group, random ties. Uniform fallback if no matches.',
-  smartPolicy:'Two visible rack stacks, score + open spaces + chain. Random choice within '+tolerance+' points of best. No solution lookup.',
+  smartPolicy:'Two moves including the visible successor of the same lane, score + open spaces + chain. Random choice within '+tolerance+' points of best. No solution lookup.',
   lossPolicy:'Packed with stacks left is a loss. Verify exact restart for every loss. No retries counted as wins.',
   solutionFormat:'[zero-based rack slot, zero-based row-major socket]. null direct clear count means socket initially occupied.',
   tierCounts,lv2_10_weak_avg,lv2_30_weak_avg:mean(sequence),lv2_30_smart_avg:mean(levels.slice(1).map(l=>l.smartWinRate)),

@@ -17,13 +17,19 @@ function stack(x:number,y:number,n:number,id:number) {
 }
 export function rules(){
   const arrow='<path d="M44 32Q52 13 68 21M65 14L70 22L61 24" fill="none" stroke="#157497" stroke-width="4" stroke-linecap="round"/>';
+  const sun='<path d="M88 4L96 23L114 31L96 40L88 60L80 40L61 31L80 23Z" fill="#ffb600" stroke="white" stroke-width="3"/>';
+  const lanes=[1,0,4,3].map((color,i)=>{
+    const x=16+i*28;
+    return '<g transform="translate('+x+' 0) scale(.71)">'+stack(0,74,2,(color+2)%5)+stack(0,40,4,color)+'</g>';
+  }).join('');
   const rows=[
-    [stack(20,53,4,0)+arrow+'<path d="M94 24L111 30V42L94 48L77 42V30Z" fill="#8ad0ca" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/>','Drag or tap into gaps, even mid-flip. A full board blocks the next stack.'],
-    [stack(21,53,2,3)+stack(21,45,3,1)+arrow+stack(94,53,5,1),'Join matching tops. Every 10 pop. Extras stay!'],
-    [stack(32,53,10,2)+'<path d="M80 1L86 23L109 29L86 35L80 57L74 35L51 29L74 23Z" fill="#ffb600" stroke="white" stroke-width="3"/>','Place every stack. The final cascade clears the board!']
+    [stack(20,53,4,0)+arrow+'<path d="M94 24L111 30V42L94 48L77 42V30Z" fill="#8ad0ca" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/><circle cx="94" cy="36" r="5" fill="#ff3262"/>','Center the stack on a gap, or tap both. Keep placing mid-flip!'],
+    [lanes,'Pick any front stack. Watch what’s next in each lane.'],
+    [stack(22,55,10,3)+arrow+sun+'<text x="88" y="37" font-size="18" text-anchor="middle" fill="#155575">14!</text>','Match neighboring tops. At 10 or more, the whole color pops!'],
+    [stack(17,26,3,0)+stack(27,55,2,4)+stack(50,37,2,1)+sun,'Leave room! Empty all four lanes and the rainbow sweeps up the rest.']
   ];
   return '<h1 id="heading">How to play</h1>'+rows.map(([art,text])=>'<div class="rule"><svg viewBox="0 0 116 68">'+art+'</svg><span>'+text+'</span></div>').join('')+
-    '<button class="action" id="resume">Got it!</button><button class="secondary" id="lesson">Replay tutorial</button>';
+    '<button class="action" id="resume">Got it!</button><button class="secondary" id="lesson">Replay Guide</button>';
 }
 export function chapters(s:CoreState,unlocked:number,completed:number){
   let html='<h1 id="heading">Choose a level</h1>';
@@ -35,7 +41,7 @@ export function chapters(s:CoreState,unlocked:number,completed:number){
   return html+'<button class="action" style="margin-top:0" id="zen">'+(s.zen?'Back to levels':'∞ Zen mode')+'</button>';
 }
 
-export function victory(s:CoreState,best:number) {
+export function victory(s:CoreState) {
   const canvas=$<HTMLCanvasElement>('#card');
   const c=canvas.getContext('2d')!;
   c.scale(2,2);
@@ -57,10 +63,12 @@ export function victory(s:CoreState,best:number) {
   star(c,69,66,16,'white');star(c,346,55,13,'#fff');
   text('BOARD CLEARED!',155,42,'#ff4671',true);
   box(c,32,175,356,119,24,gradient(c,0,175,0,294,'#ffffffef','#eafffae8'));
-  text(s.bestChain+'× Cascade',217,39,'#117899');
-  text(s.score+' tiles   •   0 left   •   '+s.flips+' flips',248,22,'#155575');
-  text(s.moves+' moves    /    '+s.elapsedSec.toFixed(1)+'s    /    Best '+best+'×',276,18,'#0f8886');
-  text('Can you beat my chain?',325,23,'#144e74');
+  const highChain=s.bestChain>=10;
+  const pop=s.maxPop+'× MAX POP',chain=s.bestChain+'× Cascade';
+  text(highChain?chain:pop,214,38,'#117899');
+  text((highChain?pop:chain)+'    /    '+s.elapsedSec.toFixed(1)+'s',246,23,'#155575');
+  text(s.score+' cleared   •   0 left   •   +'+s.bonus+' bonus',276,18,'#0f8886');
+  text('Can you beat my '+(highChain?chain:s.maxPop+'-tile pop')+'?',325,22,'#144e74');
 }
 
 export function recap({examples,outcome}:ReturnType<typeof review>){
@@ -75,7 +83,7 @@ export function recap({examples,outcome}:ReturnType<typeof review>){
         <path d="M0 -10L9 -5V5L0 10L-9 5V-5Z" fill="${fill}" stroke="${target?'#164361':'white'}" stroke-width="${target?2:1}" />
         ${target?'<path d="M0-7L2-2L7 0L2 2L0 7L-2 2L-7 0L-2-2Z" fill="white"/>':''}</g>`;
     }).join('');
-    const position=['Left','Middle','Right'][move.slot];
+    const position='Lane '+(move.slot+1);
     return `<div><b>Move ${state.moves+1}</b><svg viewBox="-2 -2 ${width*20+4} ${height*18+4}">${board}</svg>${position} · ${names[color]}</div>`;
   });
   const [a,b]=examples.map(({state,move})=>names[top(state.tray[move.slot])]);

@@ -1,5 +1,5 @@
 {
-  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
   "checks": [
     {
       "level": 2,
@@ -10,12 +10,14 @@
         "width": 412,
         "height": 335.484375
       },
-      "moves": 14,
-      "score": 180,
+      "moves": 12,
+      "score": 192,
       "remainingTiles": 0,
-      "visibleMs": 1349,
+      "bestChain": 5,
+      "maxPop": 18,
+      "visibleMs": 1355,
       "next": 3,
-      "screenshotSha256": "bd78bd305ac17b4f1495bff9db2f4882062c0402fe04d0dbe050e06cf2541974"
+      "screenshotSha256": "4037aa2545f69491929ebbbf80ffa05eaf4106c7049816eb209edc7ee2c095aa"
     },
     {
       "level": 3,
@@ -26,12 +28,14 @@
         "width": 412,
         "height": 335.484375
       },
-      "moves": 15,
-      "score": 220,
+      "moves": 16,
+      "score": 248,
       "remainingTiles": 0,
-      "visibleMs": 1328,
+      "bestChain": 17,
+      "maxPop": 17,
+      "visibleMs": 1317,
       "next": 4,
-      "screenshotSha256": "9b7e72e3b47883b1c9aab727c2f2bd3d290ace81610c3f14a746d3d96350e722"
+      "screenshotSha256": "1e3f3b664bf88f9dea115149608bffcf847114336615d7791e7f56b2e6575fc2"
     }
   ],
   "errors": []

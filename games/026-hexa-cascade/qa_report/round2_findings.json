@@ -1,0 +1,237 @@
+{
+  "version": "1.3.0",
+  "jsSha256": "e470c3fbe5bb52e16d4c841f508872f4be2c719896812d6361d1cdc6386567a6",
+  "js": "assets/index-B12HLuYI.js",
+  "verdict": "NOT_CERTIFIED",
+  "PLAYTEST_CERTIFIED": false,
+  "P0": 0,
+  "P1": 1,
+  "P2": 1,
+  "issues": [
+    "P1 iframe without initial focus ignores first mouse drag and all three consecutive touch drags. Tap then drag recovers.",
+    "P2 Small rear preview numerals on dense queues."
+  ],
+  "scores": [
+    [
+      8.9,
+      8.7,
+      8.1,
+      9,
+      8.7,
+      8.5,
+      8.3
+    ],
+    [
+      8.7,
+      8.6,
+      6.5,
+      8.9,
+      8.7,
+      8.6,
+      7.4
+    ],
+    [
+      8.9,
+      8.7,
+      8.8,
+      9.2,
+      8.8,
+      8.6,
+      8.6
+    ],
+    [
+      8.6,
+      8.5,
+      7.2,
+      8.8,
+      8.6,
+      8.5,
+      8
+    ]
+  ],
+  "means": [
+    8.6,
+    8.2,
+    8.8,
+    8.31
+  ],
+  "passing": 22,
+  "total": 28,
+  "buildEvidence": {
+    "log": "node_modules/check.log",
+    "bothPreflights": "0 errors, 0 warnings",
+    "save": [
+      "6/6",
+      "6/6"
+    ],
+    "shaMatchesBoth": true
+  },
+  "solverEvidence": {
+    "weak": 15000,
+    "smart": 15000,
+    "weak2_10Pct": 39.27,
+    "smart2_30Pct": 100,
+    "reversals": 24,
+    "counts": {
+      "intro": 1,
+      "threshold": 10,
+      "peaked": 13,
+      "breather": 6
+    },
+    "deadlocks": 0,
+    "crashes": 0
+  },
+  "browser": {
+    "chromium": "131.0.6778.33",
+    "wins": 30,
+    "placements": 448,
+    "pops": 455,
+    "allEmpty": true,
+    "finaleMs": [
+      1545,
+      1614
+    ],
+    "observedFinaleMs": [
+      1584.9,
+      1601.8
+    ],
+    "emptyToSavePngMs": [
+      837.7,
+      873.4
+    ],
+    "popFramesChecked": 92,
+    "wrongDeltaOrResidue": 0,
+    "lossRestarts": 12,
+    "readyMs": [
+      16.9,
+      28.7
+    ],
+    "nextFrameMs": [
+      26.3,
+      45.5
+    ],
+    "desktopProgress": [
+      1,
+      2,
+      3
+    ],
+    "desktop": {
+      "dragLevels": [
+        1,
+        6,
+        12,
+        18
+      ],
+      "hits": 61,
+      "firstPopMs": 2256,
+      "firstPop": 14,
+      "tip": [
+        [
+          [
+            594,
+            509
+          ],
+          [
+            636,
+            309
+          ],
+          9
+        ],
+        [
+          [
+            594,
+            510
+          ],
+          [
+            558,
+            198
+          ],
+          0
+        ]
+      ],
+      "offset": 49.43,
+      "ticksAudioVibration": [
+        18,
+        17
+      ],
+      "tickMinMs": [
+        63,
+        63
+      ],
+      "overlaps": 49,
+      "conflictRejections": 28,
+      "zen": 20,
+      "scheduledOscillatorPeak": 20,
+      "vibrateCalls": 36,
+      "migratedLevel": 3,
+      "guideVersion": 3,
+      "guideReplay": true,
+      "blurHiddenPauseMute": true,
+      "sandboxWin": true
+    },
+    "touch": {
+      "dragLevels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "hits": 82,
+      "firstPopMs": 2203.7,
+      "firstPop": 14,
+      "tip": [
+        [
+          [
+            145,
+            605
+          ],
+          [
+            192,
+            409
+          ],
+          9
+        ],
+        [
+          [
+            145,
+            605
+          ],
+          [
+            118,
+            306
+          ],
+          0
+        ]
+      ],
+      "offset": 77.43,
+      "ticksAudioVibration": [
+        22,
+        21
+      ],
+      "tickMinMs": [
+        66,
+        66
+      ],
+      "overlaps": 48,
+      "conflictRejections": 28,
+      "zen": 20,
+      "scheduledOscillatorPeak": 20,
+      "vibrateCalls": 38,
+      "migratedLevel": 2,
+      "guideVersion": 3,
+      "guideReplay": true,
+      "blurHiddenPauseMute": true,
+      "sandboxWin": true
+    }
+  },
+  "evidence": [
+    "portal.json",
+    "embed.json",
+    "portalTembedstuck.png",
+    "frameD.json",
+    "frameT.json",
+    "all-1.json … all-30.json"
+  ]
+}

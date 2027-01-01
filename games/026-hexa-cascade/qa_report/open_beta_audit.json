@@ -1,39 +1,40 @@
 {
-  "file": "dist/assets/index-m6nTIy0y.js",
-  "sha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "file": "dist/assets/index-DFl3zn6F.js",
+  "sha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
   "eventUnit": "Web Audio voices scheduled per second, peak is max envelope gain (not samples)",
   "recordings": {
     "desktop": {
-      "timeToInteractiveMs": 119.9000015258789,
-      "timeToFourthFlipMs": 2028.2000007629395,
-      "firstDropMs": 1495.7999992370605,
-      "firstFourClearsMs": 4962,
-      "timeToFirstInputMs": 855.6000022888184,
-      "timeToFirstDopamineHitMs": 2112.7999992370605,
-      "firstRewardSec": 1.7451000022888183,
+      "timeToInteractiveMs": 108.20000076293945,
+      "firstPopCount": 14,
+      "timeToFourthFlipMs": 2026.7000007629395,
+      "firstDropMs": 1659.2000007629395,
+      "firstFourClearsMs": 5043.700000762939,
+      "timeToFirstInputMs": 922.2999992370605,
+      "timeToFirstDopamineHitMs": 2412.2999992370605,
+      "firstRewardSec": 1.9105,
       "p50FrameMs": 16.699999999999818,
-      "p95FrameMs": 16.700000000000728,
+      "p95FrameMs": 16.799999999999272,
       "rollbacks": 0,
       "misdrops": 0,
       "muted": false,
       "haptics": true,
       "eventsPerSecond": [
         1,
-        6,
+        8,
+        28,
+        25,
+        15,
+        26,
         24,
         18,
         17,
-        23,
-        21,
-        18,
+        9,
+        22,
+        13,
+        10,
+        7,
         12,
-        14,
-        11,
-        14,
-        7,
-        7,
-        0,
-        2
+        8
       ],
       "audioPeakPerSecond": [
         0.13,
@@ -41,25 +42,458 @@
         0.13,
         0.13,
         0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
         0.119,
-        0.098,
-        0,
-        0.13
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.092,
+        0.092
       ],
-      "level": 2,
-      "score": 10,
-      "elapsedMs": 17050.90000152588,
-      "hapticEvents": 76,
+      "level": 1,
+      "score": 125,
+      "elapsedMs": 16548.40000152588,
+      "hapticEvents": 79,
+      "hapticTrace": [
+        [
+          925,
+          "tap",
+          10
+        ],
+        [
+          1244,
+          "tick",
+          8
+        ],
+        [
+          1377,
+          "tick",
+          8
+        ],
+        [
+          1659,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          1910,
+          "hit",
+          16
+        ],
+        [
+          2005,
+          "tap",
+          10
+        ],
+        [
+          2210,
+          "tick",
+          8
+        ],
+        [
+          2393,
+          "tick",
+          8
+        ],
+        [
+          2458,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          2524,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          2700,
+          "hit",
+          16
+        ],
+        [
+          2905,
+          "tap",
+          10
+        ],
+        [
+          2993,
+          "hit",
+          16
+        ],
+        [
+          3111,
+          "combo",
+          22
+        ],
+        [
+          3264,
+          "tick",
+          8
+        ],
+        [
+          3394,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          3676,
+          "tap",
+          10
+        ],
+        [
+          3839,
+          "combo",
+          22
+        ],
+        [
+          3970,
+          "tick",
+          8
+        ],
+        [
+          4088,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          4460,
+          "hit",
+          16
+        ],
+        [
+          4634,
+          "hit",
+          16
+        ],
+        [
+          4927,
+          "hit",
+          16
+        ],
+        [
+          5044,
+          "combo",
+          22
+        ],
+        [
+          5343,
+          "hit",
+          16
+        ],
+        [
+          5628,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          5926,
+          "hit",
+          16
+        ],
+        [
+          6101,
+          "combo",
+          22
+        ],
+        [
+          6393,
+          "tick",
+          8
+        ],
+        [
+          6460,
+          "tick",
+          8
+        ],
+        [
+          6545,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          6693,
+          "hit",
+          16
+        ],
+        [
+          6917,
+          "tap",
+          10
+        ],
+        [
+          7277,
+          "tick",
+          8
+        ],
+        [
+          7386,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          7643,
+          "hit",
+          16
+        ],
+        [
+          7777,
+          "tick",
+          8
+        ],
+        [
+          7893,
+          "tick",
+          8
+        ],
+        [
+          7960,
+          "tick",
+          8
+        ],
+        [
+          8022,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          8076,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          8260,
+          "hit",
+          16
+        ],
+        [
+          8768,
+          "tap",
+          10
+        ],
+        [
+          8890,
+          "tick",
+          8
+        ],
+        [
+          8963,
+          "tick",
+          8
+        ],
+        [
+          9026,
+          "tick",
+          8
+        ],
+        [
+          9093,
+          "tick",
+          8
+        ],
+        [
+          9193,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          9551,
+          "tap",
+          10
+        ],
+        [
+          9676,
+          "tick",
+          8
+        ],
+        [
+          9826,
+          "tick",
+          8
+        ],
+        [
+          9910,
+          "tick",
+          8
+        ],
+        [
+          10043,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          10296,
+          "hit",
+          16
+        ],
+        [
+          10610,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          10899,
+          "tap",
+          10
+        ],
+        [
+          11010,
+          "tick",
+          8
+        ],
+        [
+          11110,
+          "tick",
+          8
+        ],
+        [
+          11193,
+          "tick",
+          8
+        ],
+        [
+          11286,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          11543,
+          "hit",
+          16
+        ],
+        [
+          11662,
+          "hit",
+          16
+        ],
+        [
+          12051,
+          "tap",
+          10
+        ],
+        [
+          12160,
+          "tick",
+          8
+        ],
+        [
+          12277,
+          "tick",
+          8
+        ],
+        [
+          12376,
+          "tick",
+          8
+        ],
+        [
+          12443,
+          "tick",
+          8
+        ],
+        [
+          12501,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          12817,
+          "tap",
+          10
+        ],
+        [
+          12976,
+          "tick",
+          8
+        ],
+        [
+          13210,
+          "tick",
+          8
+        ],
+        [
+          13301,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          13560,
+          "hit",
+          16
+        ],
+        [
+          14427,
+          "combo",
+          22
+        ],
+        [
+          14700,
+          "combo",
+          22
+        ],
+        [
+          14876,
+          "combo",
+          22
+        ],
+        [
+          15093,
+          "combo",
+          22
+        ],
+        [
+          15327,
+          "combo",
+          22
+        ],
+        [
+          16161,
+          "win",
+          25,
+          45,
+          55
+        ]
+      ],
+      "earlyMegaVoices": 16,
+      "earlySlideVoices": 16,
       "hoverSounds": [
         {
-          "timeMs": 1195,
+          "timeMs": 1244,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -67,7 +501,7 @@
           "muted": false
         },
         {
-          "timeMs": 1312,
+          "timeMs": 1377,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -75,7 +509,7 @@
           "muted": false
         },
         {
-          "timeMs": 2215,
+          "timeMs": 2210,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -83,7 +517,7 @@
           "muted": false
         },
         {
-          "timeMs": 2385,
+          "timeMs": 2393,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -91,7 +525,7 @@
           "muted": false
         },
         {
-          "timeMs": 3830,
+          "timeMs": 3264,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -99,7 +533,7 @@
           "muted": false
         },
         {
-          "timeMs": 4678,
+          "timeMs": 3970,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -107,7 +541,7 @@
           "muted": false
         },
         {
-          "timeMs": 5578,
+          "timeMs": 6393,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -115,7 +549,7 @@
           "muted": false
         },
         {
-          "timeMs": 6631,
+          "timeMs": 6460,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -123,7 +557,7 @@
           "muted": false
         },
         {
-          "timeMs": 6778,
+          "timeMs": 7277,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -131,7 +565,7 @@
           "muted": false
         },
         {
-          "timeMs": 7361,
+          "timeMs": 7776,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -139,7 +573,7 @@
           "muted": false
         },
         {
-          "timeMs": 7495,
+          "timeMs": 7893,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -147,7 +581,7 @@
           "muted": false
         },
         {
-          "timeMs": 7611,
+          "timeMs": 7960,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -155,7 +589,7 @@
           "muted": false
         },
         {
-          "timeMs": 8245,
+          "timeMs": 8890,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -163,7 +597,7 @@
           "muted": false
         },
         {
-          "timeMs": 8328,
+          "timeMs": 8963,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -171,7 +605,7 @@
           "muted": false
         },
         {
-          "timeMs": 8428,
+          "timeMs": 9026,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -179,7 +613,7 @@
           "muted": false
         },
         {
-          "timeMs": 8528,
+          "timeMs": 9093,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -187,7 +621,7 @@
           "muted": false
         },
         {
-          "timeMs": 9311,
+          "timeMs": 9676,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -195,7 +629,7 @@
           "muted": false
         },
         {
-          "timeMs": 9428,
+          "timeMs": 9826,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -203,7 +637,7 @@
           "muted": false
         },
         {
-          "timeMs": 9545,
+          "timeMs": 9910,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -211,7 +645,7 @@
           "muted": false
         },
         {
-          "timeMs": 10111,
+          "timeMs": 11010,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -219,7 +653,7 @@
           "muted": false
         },
         {
-          "timeMs": 10245,
+          "timeMs": 11110,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -227,7 +661,7 @@
           "muted": false
         },
         {
-          "timeMs": 10361,
+          "timeMs": 11193,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -235,7 +669,7 @@
           "muted": false
         },
         {
-          "timeMs": 10978,
+          "timeMs": 12160,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -243,7 +677,7 @@
           "muted": false
         },
         {
-          "timeMs": 11095,
+          "timeMs": 12276,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -251,7 +685,7 @@
           "muted": false
         },
         {
-          "timeMs": 11194,
+          "timeMs": 12376,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -259,7 +693,23 @@
           "muted": false
         },
         {
-          "timeMs": 15978,
+          "timeMs": 12443,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 12976,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 13210,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -269,7 +719,7 @@
       ],
       "hoverHaptics": [
         {
-          "timeMs": 1195,
+          "timeMs": 1244,
           "kind": "tick",
           "pattern": [
             8
@@ -277,7 +727,7 @@
           "supported": true
         },
         {
-          "timeMs": 1312,
+          "timeMs": 1377,
           "kind": "tick",
           "pattern": [
             8
@@ -285,7 +735,7 @@
           "supported": true
         },
         {
-          "timeMs": 2215,
+          "timeMs": 2210,
           "kind": "tick",
           "pattern": [
             8
@@ -293,7 +743,7 @@
           "supported": true
         },
         {
-          "timeMs": 2385,
+          "timeMs": 2393,
           "kind": "tick",
           "pattern": [
             8
@@ -301,7 +751,7 @@
           "supported": true
         },
         {
-          "timeMs": 3830,
+          "timeMs": 3264,
           "kind": "tick",
           "pattern": [
             8
@@ -309,7 +759,7 @@
           "supported": true
         },
         {
-          "timeMs": 4678,
+          "timeMs": 3970,
           "kind": "tick",
           "pattern": [
             8
@@ -317,7 +767,7 @@
           "supported": true
         },
         {
-          "timeMs": 5578,
+          "timeMs": 6393,
           "kind": "tick",
           "pattern": [
             8
@@ -325,7 +775,7 @@
           "supported": true
         },
         {
-          "timeMs": 6631,
+          "timeMs": 6460,
           "kind": "tick",
           "pattern": [
             8
@@ -333,7 +783,7 @@
           "supported": true
         },
         {
-          "timeMs": 6778,
+          "timeMs": 7277,
           "kind": "tick",
           "pattern": [
             8
@@ -341,7 +791,7 @@
           "supported": true
         },
         {
-          "timeMs": 7361,
+          "timeMs": 7777,
           "kind": "tick",
           "pattern": [
             8
@@ -349,7 +799,7 @@
           "supported": true
         },
         {
-          "timeMs": 7611,
+          "timeMs": 7893,
           "kind": "tick",
           "pattern": [
             8
@@ -357,7 +807,7 @@
           "supported": true
         },
         {
-          "timeMs": 8245,
+          "timeMs": 7960,
           "kind": "tick",
           "pattern": [
             8
@@ -365,7 +815,7 @@
           "supported": true
         },
         {
-          "timeMs": 8328,
+          "timeMs": 8890,
           "kind": "tick",
           "pattern": [
             8
@@ -373,7 +823,7 @@
           "supported": true
         },
         {
-          "timeMs": 8428,
+          "timeMs": 8963,
           "kind": "tick",
           "pattern": [
             8
@@ -381,7 +831,7 @@
           "supported": true
         },
         {
-          "timeMs": 8528,
+          "timeMs": 9026,
           "kind": "tick",
           "pattern": [
             8
@@ -389,7 +839,7 @@
           "supported": true
         },
         {
-          "timeMs": 9311,
+          "timeMs": 9093,
           "kind": "tick",
           "pattern": [
             8
@@ -397,7 +847,7 @@
           "supported": true
         },
         {
-          "timeMs": 9428,
+          "timeMs": 9676,
           "kind": "tick",
           "pattern": [
             8
@@ -405,7 +855,7 @@
           "supported": true
         },
         {
-          "timeMs": 9545,
+          "timeMs": 9826,
           "kind": "tick",
           "pattern": [
             8
@@ -413,7 +863,7 @@
           "supported": true
         },
         {
-          "timeMs": 10111,
+          "timeMs": 9910,
           "kind": "tick",
           "pattern": [
             8
@@ -421,7 +871,7 @@
           "supported": true
         },
         {
-          "timeMs": 10245,
+          "timeMs": 11010,
           "kind": "tick",
           "pattern": [
             8
@@ -429,7 +879,7 @@
           "supported": true
         },
         {
-          "timeMs": 10361,
+          "timeMs": 11110,
           "kind": "tick",
           "pattern": [
             8
@@ -437,7 +887,7 @@
           "supported": true
         },
         {
-          "timeMs": 10978,
+          "timeMs": 11193,
           "kind": "tick",
           "pattern": [
             8
@@ -445,7 +895,7 @@
           "supported": true
         },
         {
-          "timeMs": 11095,
+          "timeMs": 12160,
           "kind": "tick",
           "pattern": [
             8
@@ -453,7 +903,7 @@
           "supported": true
         },
         {
-          "timeMs": 11194,
+          "timeMs": 12277,
           "kind": "tick",
           "pattern": [
             8
@@ -461,7 +911,31 @@
           "supported": true
         },
         {
-          "timeMs": 15978,
+          "timeMs": 12376,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 12443,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 12976,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 13210,
           "kind": "tick",
           "pattern": [
             8
@@ -469,10 +943,10 @@
           "supported": true
         }
       ],
-      "logSizeAtEnd": 208,
-      "oldestRetainedMs": 858,
-      "firstNoteMs": 858,
-      "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+      "logSizeAtEnd": 250,
+      "oldestRetainedMs": 925,
+      "firstNoteMs": 925,
+      "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
       "overlaps": 5,
       "size": {
         "width": 1280,
@@ -483,15 +957,33 @@
         {
           "level": 1,
           "overlaps": 5,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 14,
+          "bonus": 125,
+          "finaleMs": 1601,
+          "pops": [
+            14,
+            10,
+            10,
+            10,
+            12,
+            10,
+            14,
+            14,
+            10
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 110,
-          "bestChain": 7,
-          "moves": 11,
-          "ms": 13348
+          "score": 125,
+          "bestChain": 6,
+          "moves": 12,
+          "ms": 16211,
+          "nextClickMs": 16545
         }
       ],
       "retryMs": 0,
+      "retryDriverMs": 0,
       "actions": [
         {
           "level": 1,
@@ -499,7 +991,7 @@
           "at": 9,
           "concurrent": false,
           "mistake": false,
-          "ms": 1521
+          "ms": 1692
         },
         {
           "level": 1,
@@ -507,7 +999,15 @@
           "at": 0,
           "concurrent": true,
           "mistake": false,
-          "ms": 2456
+          "ms": 2540
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 14,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 3408
         },
         {
           "level": 1,
@@ -515,98 +1015,95 @@
           "at": 12,
           "concurrent": true,
           "mistake": false,
-          "ms": 3962
+          "ms": 4102
         },
         {
           "level": 1,
           "slot": 0,
-          "at": 14,
+          "at": 0,
           "concurrent": true,
           "mistake": false,
-          "ms": 4757
+          "ms": 6561
         },
         {
           "level": 1,
           "slot": 0,
           "at": 7,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 7400
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 1,
           "concurrent": true,
           "mistake": false,
-          "ms": 5788
-        },
-        {
-          "level": 1,
-          "slot": 0,
-          "at": 13,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 6842
-        },
-        {
-          "level": 1,
-          "slot": 0,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 7642
-        },
-        {
-          "level": 1,
-          "slot": 1,
-          "at": 2,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 8554
-        },
-        {
-          "level": 1,
-          "slot": 1,
-          "at": 3,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 9602
-        },
-        {
-          "level": 1,
-          "slot": 0,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 10390
-        },
-        {
-          "level": 1,
-          "slot": 2,
-          "at": 2,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 11287,
+          "ms": 8071,
           "resolved": true,
-          "chain": 2,
-          "spaces": 0,
-          "score": 110
+          "chain": 1,
+          "spaces": 16,
+          "score": 80
         },
         {
-          "level": 2,
+          "level": 1,
           "slot": 2,
-          "at": 8,
+          "at": 0,
           "concurrent": false,
           "mistake": false,
-          "ms": 16096
+          "ms": 9205
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 2,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 10054
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 1,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 11299
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 0,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 12472
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 9,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 13314,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 0,
+          "score": 125
         }
       ],
       "errors": [],
       "name": "first_15s_desktop",
-      "videoSha256": "437dcafe85f91f153e9d6ad60aa6b9548c65818158c9a164351484a0d9fa80cf"
+      "videoSha256": "0264a3ed488c5cb1557cc611f679f5bc9511a36a2c0e34cb01814a6ad463e095"
     },
     "mobile": {
-      "timeToInteractiveMs": 113.9000015258789,
-      "timeToFourthFlipMs": 2134.5,
-      "firstDropMs": 1592.2000007629395,
-      "firstFourClearsMs": 5068.100002288818,
-      "timeToFirstInputMs": 839.7000007629395,
-      "timeToFirstDopamineHitMs": 2219,
-      "firstRewardSec": 1.8522000007629396,
-      "p50FrameMs": 16.699999999999818,
+      "timeToInteractiveMs": 103.79999923706055,
+      "firstPopCount": 14,
+      "timeToFourthFlipMs": 2009.400001525879,
+      "firstDropMs": 1637.400001525879,
+      "firstFourClearsMs": 5026.900001525879,
+      "timeToFirstInputMs": 834.2999992370605,
+      "timeToFirstDopamineHitMs": 2394.5,
+      "firstRewardSec": 1.893,
+      "p50FrameMs": 16.69999999999891,
       "p95FrameMs": 16.700000000000728,
       "rollbacks": 0,
       "misdrops": 0,
@@ -614,21 +1111,21 @@
       "haptics": true,
       "eventsPerSecond": [
         1,
-        6,
-        21,
-        18,
-        15,
-        23,
-        21,
+        9,
+        26,
+        25,
         17,
-        6,
-        6,
-        15,
-        13,
+        26,
+        23,
+        3,
+        28,
+        8,
+        7,
+        22,
+        11,
+        10,
         4,
-        14,
-        6,
-        7
+        6
       ],
       "audioPeakPerSecond": [
         0.13,
@@ -636,25 +1133,441 @@
         0.13,
         0.13,
         0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
         0.119,
-        0.098
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.119
       ],
-      "level": 2,
-      "score": 0,
-      "elapsedMs": 16849.300003051758,
-      "hapticEvents": 75,
+      "level": 1,
+      "score": 109,
+      "elapsedMs": 16157.20000076294,
+      "hapticEvents": 76,
+      "hapticTrace": [
+        [
+          836,
+          "tap",
+          10
+        ],
+        [
+          1226,
+          "tick",
+          8
+        ],
+        [
+          1376,
+          "tick",
+          8
+        ],
+        [
+          1637,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          1893,
+          "hit",
+          16
+        ],
+        [
+          1983,
+          "tap",
+          10
+        ],
+        [
+          2226,
+          "hit",
+          16
+        ],
+        [
+          2395,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          2510,
+          "tick",
+          8
+        ],
+        [
+          2621,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          2676,
+          "hit",
+          16
+        ],
+        [
+          2976,
+          "hit",
+          16
+        ],
+        [
+          3094,
+          "combo",
+          22
+        ],
+        [
+          3393,
+          "hit",
+          16
+        ],
+        [
+          3526,
+          "tick",
+          8
+        ],
+        [
+          3639,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          3693,
+          "hit",
+          16
+        ],
+        [
+          3810,
+          "combo",
+          22
+        ],
+        [
+          3938,
+          "tap",
+          10
+        ],
+        [
+          4109,
+          "hit",
+          16
+        ],
+        [
+          4409,
+          "tick",
+          8
+        ],
+        [
+          4568,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          4909,
+          "hit",
+          16
+        ],
+        [
+          5027,
+          "combo",
+          22
+        ],
+        [
+          5326,
+          "hit",
+          16
+        ],
+        [
+          5611,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          5909,
+          "hit",
+          16
+        ],
+        [
+          6076,
+          "combo",
+          22
+        ],
+        [
+          6376,
+          "hit",
+          16
+        ],
+        [
+          6476,
+          "tick",
+          8
+        ],
+        [
+          6576,
+          "tick",
+          8
+        ],
+        [
+          6676,
+          "tick",
+          8
+        ],
+        [
+          6733,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          7114,
+          "tap",
+          10
+        ],
+        [
+          7593,
+          "tick",
+          8
+        ],
+        [
+          7750,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          8009,
+          "hit",
+          16
+        ],
+        [
+          8209,
+          "tick",
+          8
+        ],
+        [
+          8327,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          8409,
+          "tick",
+          8
+        ],
+        [
+          8509,
+          "tick",
+          8
+        ],
+        [
+          8609,
+          "tick",
+          8
+        ],
+        [
+          8667,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          8926,
+          "hit",
+          16
+        ],
+        [
+          9433,
+          "tap",
+          10
+        ],
+        [
+          9609,
+          "tick",
+          8
+        ],
+        [
+          9710,
+          "tick",
+          8
+        ],
+        [
+          9809,
+          "tick",
+          8
+        ],
+        [
+          9909,
+          "tick",
+          8
+        ],
+        [
+          10048,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          10413,
+          "tap",
+          10
+        ],
+        [
+          10593,
+          "tick",
+          8
+        ],
+        [
+          10793,
+          "tick",
+          8
+        ],
+        [
+          10893,
+          "tick",
+          8
+        ],
+        [
+          11037,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          11293,
+          "hit",
+          16
+        ],
+        [
+          11610,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          11898,
+          "tap",
+          10
+        ],
+        [
+          12076,
+          "tick",
+          8
+        ],
+        [
+          12226,
+          "tick",
+          8
+        ],
+        [
+          12376,
+          "tick",
+          8
+        ],
+        [
+          12519,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          12785,
+          "hit",
+          16
+        ],
+        [
+          12893,
+          "hit",
+          16
+        ],
+        [
+          13280,
+          "tap",
+          10
+        ],
+        [
+          13459,
+          "tick",
+          8
+        ],
+        [
+          13659,
+          "tick",
+          8
+        ],
+        [
+          13759,
+          "tick",
+          8
+        ],
+        [
+          13859,
+          "tick",
+          8
+        ],
+        [
+          13914,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          14263,
+          "tap",
+          10
+        ],
+        [
+          14492,
+          "tick",
+          8
+        ],
+        [
+          14776,
+          "tick",
+          8
+        ],
+        [
+          14865,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          15126,
+          "hit",
+          16
+        ],
+        [
+          15993,
+          "combo",
+          22
+        ]
+      ],
+      "earlyMegaVoices": 16,
+      "earlySlideVoices": 16,
       "hoverSounds": [
         {
-          "timeMs": 1285,
+          "timeMs": 1226,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -662,7 +1575,7 @@
           "muted": false
         },
         {
-          "timeMs": 1435,
+          "timeMs": 1376,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -670,7 +1583,7 @@
           "muted": false
         },
         {
-          "timeMs": 2418,
+          "timeMs": 2259,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -678,7 +1591,7 @@
           "muted": false
         },
         {
-          "timeMs": 2618,
+          "timeMs": 2510,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -686,7 +1599,7 @@
           "muted": false
         },
         {
-          "timeMs": 4169,
+          "timeMs": 3526,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -694,7 +1607,7 @@
           "muted": false
         },
         {
-          "timeMs": 5201,
+          "timeMs": 4409,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -702,7 +1615,7 @@
           "muted": false
         },
         {
-          "timeMs": 6318,
+          "timeMs": 6476,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -710,7 +1623,7 @@
           "muted": false
         },
         {
-          "timeMs": 7368,
+          "timeMs": 6576,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -718,7 +1631,7 @@
           "muted": false
         },
         {
-          "timeMs": 7517,
+          "timeMs": 6676,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -726,7 +1639,7 @@
           "muted": false
         },
         {
-          "timeMs": 8301,
+          "timeMs": 7593,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -734,7 +1647,7 @@
           "muted": false
         },
         {
-          "timeMs": 8451,
+          "timeMs": 8209,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -742,7 +1655,7 @@
           "muted": false
         },
         {
-          "timeMs": 8601,
+          "timeMs": 8409,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -750,7 +1663,7 @@
           "muted": false
         },
         {
-          "timeMs": 9418,
+          "timeMs": 8509,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -758,7 +1671,7 @@
           "muted": false
         },
         {
-          "timeMs": 9517,
+          "timeMs": 8609,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -766,7 +1679,7 @@
           "muted": false
         },
         {
-          "timeMs": 9617,
+          "timeMs": 9609,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -774,7 +1687,7 @@
           "muted": false
         },
         {
-          "timeMs": 9717,
+          "timeMs": 9709,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -782,7 +1695,7 @@
           "muted": false
         },
         {
-          "timeMs": 10634,
+          "timeMs": 9809,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -790,7 +1703,7 @@
           "muted": false
         },
         {
-          "timeMs": 10784,
+          "timeMs": 9909,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -798,7 +1711,7 @@
           "muted": false
         },
         {
-          "timeMs": 10934,
+          "timeMs": 10593,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -806,7 +1719,7 @@
           "muted": false
         },
         {
-          "timeMs": 11684,
+          "timeMs": 10793,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -814,7 +1727,7 @@
           "muted": false
         },
         {
-          "timeMs": 11834,
+          "timeMs": 10893,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -822,7 +1735,7 @@
           "muted": false
         },
         {
-          "timeMs": 11984,
+          "timeMs": 12076,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -830,7 +1743,7 @@
           "muted": false
         },
         {
-          "timeMs": 12801,
+          "timeMs": 12226,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -838,7 +1751,7 @@
           "muted": false
         },
         {
-          "timeMs": 12901,
+          "timeMs": 12376,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -846,7 +1759,47 @@
           "muted": false
         },
         {
-          "timeMs": 13051,
+          "timeMs": 13459,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 13659,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 13759,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 13859,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 14492,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 14776,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -856,7 +1809,7 @@
       ],
       "hoverHaptics": [
         {
-          "timeMs": 1285,
+          "timeMs": 1226,
           "kind": "tick",
           "pattern": [
             8
@@ -864,7 +1817,7 @@
           "supported": true
         },
         {
-          "timeMs": 1435,
+          "timeMs": 1376,
           "kind": "tick",
           "pattern": [
             8
@@ -872,7 +1825,7 @@
           "supported": true
         },
         {
-          "timeMs": 2418,
+          "timeMs": 2510,
           "kind": "tick",
           "pattern": [
             8
@@ -880,7 +1833,7 @@
           "supported": true
         },
         {
-          "timeMs": 2618,
+          "timeMs": 3526,
           "kind": "tick",
           "pattern": [
             8
@@ -888,7 +1841,7 @@
           "supported": true
         },
         {
-          "timeMs": 4169,
+          "timeMs": 4409,
           "kind": "tick",
           "pattern": [
             8
@@ -896,7 +1849,7 @@
           "supported": true
         },
         {
-          "timeMs": 5201,
+          "timeMs": 6476,
           "kind": "tick",
           "pattern": [
             8
@@ -904,7 +1857,7 @@
           "supported": true
         },
         {
-          "timeMs": 6318,
+          "timeMs": 6576,
           "kind": "tick",
           "pattern": [
             8
@@ -912,7 +1865,7 @@
           "supported": true
         },
         {
-          "timeMs": 7368,
+          "timeMs": 6676,
           "kind": "tick",
           "pattern": [
             8
@@ -920,7 +1873,7 @@
           "supported": true
         },
         {
-          "timeMs": 7518,
+          "timeMs": 7593,
           "kind": "tick",
           "pattern": [
             8
@@ -928,7 +1881,7 @@
           "supported": true
         },
         {
-          "timeMs": 8301,
+          "timeMs": 8209,
           "kind": "tick",
           "pattern": [
             8
@@ -936,7 +1889,7 @@
           "supported": true
         },
         {
-          "timeMs": 8451,
+          "timeMs": 8409,
           "kind": "tick",
           "pattern": [
             8
@@ -944,7 +1897,7 @@
           "supported": true
         },
         {
-          "timeMs": 8601,
+          "timeMs": 8509,
           "kind": "tick",
           "pattern": [
             8
@@ -952,7 +1905,7 @@
           "supported": true
         },
         {
-          "timeMs": 9418,
+          "timeMs": 8609,
           "kind": "tick",
           "pattern": [
             8
@@ -960,7 +1913,7 @@
           "supported": true
         },
         {
-          "timeMs": 9517,
+          "timeMs": 9609,
           "kind": "tick",
           "pattern": [
             8
@@ -968,7 +1921,7 @@
           "supported": true
         },
         {
-          "timeMs": 9617,
+          "timeMs": 9710,
           "kind": "tick",
           "pattern": [
             8
@@ -976,7 +1929,7 @@
           "supported": true
         },
         {
-          "timeMs": 9717,
+          "timeMs": 9809,
           "kind": "tick",
           "pattern": [
             8
@@ -984,7 +1937,7 @@
           "supported": true
         },
         {
-          "timeMs": 10634,
+          "timeMs": 9909,
           "kind": "tick",
           "pattern": [
             8
@@ -992,7 +1945,7 @@
           "supported": true
         },
         {
-          "timeMs": 10784,
+          "timeMs": 10593,
           "kind": "tick",
           "pattern": [
             8
@@ -1000,7 +1953,7 @@
           "supported": true
         },
         {
-          "timeMs": 10934,
+          "timeMs": 10793,
           "kind": "tick",
           "pattern": [
             8
@@ -1008,7 +1961,7 @@
           "supported": true
         },
         {
-          "timeMs": 11684,
+          "timeMs": 10893,
           "kind": "tick",
           "pattern": [
             8
@@ -1016,7 +1969,7 @@
           "supported": true
         },
         {
-          "timeMs": 11834,
+          "timeMs": 12076,
           "kind": "tick",
           "pattern": [
             8
@@ -1024,7 +1977,7 @@
           "supported": true
         },
         {
-          "timeMs": 11984,
+          "timeMs": 12226,
           "kind": "tick",
           "pattern": [
             8
@@ -1032,7 +1985,7 @@
           "supported": true
         },
         {
-          "timeMs": 12801,
+          "timeMs": 12376,
           "kind": "tick",
           "pattern": [
             8
@@ -1040,7 +1993,7 @@
           "supported": true
         },
         {
-          "timeMs": 12901,
+          "timeMs": 13459,
           "kind": "tick",
           "pattern": [
             8
@@ -1048,7 +2001,39 @@
           "supported": true
         },
         {
-          "timeMs": 13051,
+          "timeMs": 13659,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 13759,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 13859,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 14492,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 14776,
           "kind": "tick",
           "pattern": [
             8
@@ -1056,29 +2041,19 @@
           "supported": true
         }
       ],
-      "logSizeAtEnd": 193,
-      "oldestRetainedMs": 841,
-      "firstNoteMs": 841,
-      "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+      "logSizeAtEnd": 229,
+      "oldestRetainedMs": 836,
+      "firstNoteMs": 836,
+      "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
       "overlaps": 4,
       "size": {
         "width": 390,
         "height": 844
       },
-      "wins": 1,
-      "results": [
-        {
-          "level": 1,
-          "overlaps": 4,
-          "remainingTiles": 0,
-          "status": "won",
-          "score": 110,
-          "bestChain": 7,
-          "moves": 11,
-          "ms": 15213
-        }
-      ],
+      "wins": 0,
+      "results": [],
       "retryMs": 0,
+      "retryDriverMs": 0,
       "actions": [
         {
           "level": 1,
@@ -1086,7 +2061,7 @@
           "at": 9,
           "concurrent": false,
           "mistake": false,
-          "ms": 1599
+          "ms": 1652
         },
         {
           "level": 1,
@@ -1094,7 +2069,15 @@
           "at": 0,
           "concurrent": true,
           "mistake": false,
-          "ms": 2742
+          "ms": 2634
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 14,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 3649
         },
         {
           "level": 1,
@@ -1102,63 +2085,43 @@
           "at": 12,
           "concurrent": true,
           "mistake": false,
-          "ms": 4264
+          "ms": 4575
         },
         {
           "level": 1,
           "slot": 0,
-          "at": 14,
+          "at": 0,
           "concurrent": true,
           "mistake": false,
-          "ms": 5300
+          "ms": 6740
         },
         {
           "level": 1,
           "slot": 0,
           "at": 7,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 6417
-        },
-        {
-          "level": 1,
-          "slot": 0,
-          "at": 13,
           "concurrent": false,
           "mistake": false,
-          "ms": 7613
+          "ms": 7757
         },
         {
           "level": 1,
-          "slot": 0,
+          "slot": 3,
           "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 8644
+          "ms": 8674,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 16,
+          "score": 80
         },
         {
           "level": 1,
-          "slot": 1,
-          "at": 2,
+          "slot": 2,
+          "at": 0,
           "concurrent": false,
           "mistake": false,
-          "ms": 9765
-        },
-        {
-          "level": 1,
-          "slot": 1,
-          "at": 3,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 10989
-        },
-        {
-          "level": 1,
-          "slot": 0,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 12030
+          "ms": 10054
         },
         {
           "level": 1,
@@ -1166,74 +2129,1096 @@
           "at": 2,
           "concurrent": false,
           "mistake": false,
-          "ms": 13146,
-          "resolved": true,
-          "chain": 2,
-          "spaces": 0,
-          "score": 110
+          "ms": 11042
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 1,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 12524
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 0,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 13904
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 9,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 14870
         }
       ],
       "errors": [],
       "name": "first_15s_mobile",
-      "videoSha256": "a7c029a30e9f4de81e7fce1c9b003e600a8cf74a677c682cd568169d751a3221"
+      "videoSha256": "71a374a8b01efe404e46292c09f89720454d58e08c89b29ee00b52bf17b871ea"
     },
     "climax": {
-      "timeToInteractiveMs": 96.5,
-      "timeToFourthFlipMs": 2019.8999977111816,
-      "firstDropMs": 1485.7000007629395,
-      "firstFourClearsMs": 4953.399997711182,
-      "timeToFirstInputMs": 849.3999977111816,
-      "timeToFirstDopamineHitMs": 2103.8999977111816,
-      "firstRewardSec": 1.7368999977111816,
+      "timeToInteractiveMs": 101.29999923706055,
+      "firstPopCount": 14,
+      "timeToFourthFlipMs": 2672.599998474121,
+      "firstDropMs": 2317.7999992370605,
+      "firstFourClearsMs": 5773.400001525879,
+      "timeToFirstInputMs": 1549.2000007629395,
+      "timeToFirstDopamineHitMs": 3140.900001525879,
+      "firstRewardSec": 2.5560999984741213,
       "p50FrameMs": 16.69999999999709,
-      "p95FrameMs": 16.799999999999272,
+      "p95FrameMs": 16.700000000004366,
       "rollbacks": 0,
       "misdrops": 0,
       "muted": false,
       "haptics": true,
       "eventsPerSecond": [
-        1,
-        6,
-        24,
-        18,
-        18,
-        22,
+        0,
+        2,
+        10,
+        31,
         21,
+        20,
+        27,
+        15,
+        10,
+        23,
+        8,
+        7,
         19,
         13,
-        15,
-        9,
-        14,
-        7,
-        7,
-        0,
-        3
+        8,
+        6
       ],
       "audioPeakPerSecond": [
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
-        0.13,
+        0,
         0.13,
         0.13,
         0.13,
         0.13,
         0.13,
         0.119,
-        0.098,
-        0,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
         0.13
       ],
       "level": 3,
       "score": 0,
-      "elapsedMs": 40473.59999847412,
+      "elapsedMs": 45344,
       "hapticEvents": 120,
+      "hapticTrace": [
+        [
+          1552,
+          "tap",
+          10
+        ],
+        [
+          1875,
+          "tick",
+          8
+        ],
+        [
+          2008,
+          "tick",
+          8
+        ],
+        [
+          2318,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          2556,
+          "hit",
+          16
+        ],
+        [
+          2848,
+          "tap",
+          10
+        ],
+        [
+          3008,
+          "hit",
+          16
+        ],
+        [
+          3139,
+          "tick",
+          8
+        ],
+        [
+          3204,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          3323,
+          "tick",
+          8
+        ],
+        [
+          3426,
+          "hit",
+          16
+        ],
+        [
+          3488,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          3723,
+          "hit",
+          16
+        ],
+        [
+          3840,
+          "combo",
+          22
+        ],
+        [
+          4051,
+          "tap",
+          10
+        ],
+        [
+          4140,
+          "hit",
+          16
+        ],
+        [
+          4406,
+          "tick",
+          8
+        ],
+        [
+          4559,
+          "combo",
+          22
+        ],
+        [
+          4623,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          4858,
+          "hit",
+          16
+        ],
+        [
+          5035,
+          "tap",
+          10
+        ],
+        [
+          5189,
+          "hit",
+          16
+        ],
+        [
+          5359,
+          "tick",
+          8
+        ],
+        [
+          5470,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          5662,
+          "hit",
+          16
+        ],
+        [
+          5773,
+          "combo",
+          22
+        ],
+        [
+          6073,
+          "hit",
+          16
+        ],
+        [
+          6357,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          6656,
+          "hit",
+          16
+        ],
+        [
+          6823,
+          "combo",
+          22
+        ],
+        [
+          7017,
+          "tap",
+          10
+        ],
+        [
+          7122,
+          "hit",
+          16
+        ],
+        [
+          7272,
+          "tick",
+          8
+        ],
+        [
+          7356,
+          "tick",
+          8
+        ],
+        [
+          7423,
+          "hit",
+          16
+        ],
+        [
+          7483,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          8046,
+          "tap",
+          10
+        ],
+        [
+          8406,
+          "tick",
+          8
+        ],
+        [
+          8532,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          8789,
+          "hit",
+          16
+        ],
+        [
+          8950,
+          "tap",
+          10
+        ],
+        [
+          9056,
+          "tick",
+          8
+        ],
+        [
+          9119,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          9189,
+          "tick",
+          8
+        ],
+        [
+          9257,
+          "tick",
+          8
+        ],
+        [
+          9351,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          9606,
+          "hit",
+          16
+        ],
+        [
+          10379,
+          "tap",
+          10
+        ],
+        [
+          10489,
+          "tick",
+          8
+        ],
+        [
+          10572,
+          "tick",
+          8
+        ],
+        [
+          10639,
+          "tick",
+          8
+        ],
+        [
+          10706,
+          "tick",
+          8
+        ],
+        [
+          10817,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          11396,
+          "tap",
+          10
+        ],
+        [
+          11522,
+          "tick",
+          8
+        ],
+        [
+          11672,
+          "tick",
+          8
+        ],
+        [
+          11756,
+          "tick",
+          8
+        ],
+        [
+          11882,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          12139,
+          "hit",
+          16
+        ],
+        [
+          12457,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          12895,
+          "tap",
+          10
+        ],
+        [
+          13006,
+          "tick",
+          8
+        ],
+        [
+          13089,
+          "tick",
+          8
+        ],
+        [
+          13189,
+          "tick",
+          8
+        ],
+        [
+          13286,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          13539,
+          "hit",
+          16
+        ],
+        [
+          13656,
+          "hit",
+          16
+        ],
+        [
+          14212,
+          "tap",
+          10
+        ],
+        [
+          14322,
+          "tick",
+          8
+        ],
+        [
+          14439,
+          "tick",
+          8
+        ],
+        [
+          14539,
+          "tick",
+          8
+        ],
+        [
+          14605,
+          "tick",
+          8
+        ],
+        [
+          14662,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          15211,
+          "tap",
+          10
+        ],
+        [
+          15372,
+          "tick",
+          8
+        ],
+        [
+          15605,
+          "tick",
+          8
+        ],
+        [
+          15683,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          15939,
+          "hit",
+          16
+        ],
+        [
+          16806,
+          "combo",
+          22
+        ],
+        [
+          17024,
+          "combo",
+          22
+        ],
+        [
+          17256,
+          "combo",
+          22
+        ],
+        [
+          17472,
+          "combo",
+          22
+        ],
+        [
+          17706,
+          "combo",
+          22
+        ],
+        [
+          18540,
+          "win",
+          25,
+          45,
+          55
+        ],
+        [
+          21717,
+          "tap",
+          10
+        ],
+        [
+          22088,
+          "tick",
+          8
+        ],
+        [
+          22170,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          22422,
+          "hit",
+          16
+        ],
+        [
+          22622,
+          "hit",
+          16
+        ],
+        [
+          22702,
+          "tap",
+          10
+        ],
+        [
+          22839,
+          "hit",
+          16
+        ],
+        [
+          23072,
+          "tick",
+          8
+        ],
+        [
+          23183,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          23388,
+          "hit",
+          16
+        ],
+        [
+          23638,
+          "hit",
+          16
+        ],
+        [
+          23888,
+          "hit",
+          16
+        ],
+        [
+          24088,
+          "hit",
+          16
+        ],
+        [
+          24338,
+          "hit",
+          16
+        ],
+        [
+          24588,
+          "hit",
+          16
+        ],
+        [
+          24805,
+          "hit",
+          16
+        ],
+        [
+          25022,
+          "hit",
+          16
+        ],
+        [
+          25222,
+          "hit",
+          16
+        ],
+        [
+          25506,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          25805,
+          "hit",
+          16
+        ],
+        [
+          26139,
+          "hit",
+          16
+        ],
+        [
+          26438,
+          "hit",
+          16
+        ],
+        [
+          26523,
+          "combo",
+          22
+        ],
+        [
+          26772,
+          "hit",
+          16
+        ],
+        [
+          27188,
+          "hit",
+          16
+        ],
+        [
+          27356,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          27655,
+          "hit",
+          16
+        ],
+        [
+          27938,
+          "hit",
+          16
+        ],
+        [
+          28155,
+          "hit",
+          16
+        ],
+        [
+          28524,
+          "combo",
+          26,
+          24,
+          36
+        ],
+        [
+          28788,
+          "hit",
+          16
+        ],
+        [
+          29072,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          29169,
+          "tap",
+          10
+        ],
+        [
+          29522,
+          "tick",
+          8
+        ],
+        [
+          29655,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          29905,
+          "hit",
+          16
+        ],
+        [
+          30081,
+          "tap",
+          10
+        ],
+        [
+          30188,
+          "hit",
+          16
+        ],
+        [
+          30405,
+          "tick",
+          8
+        ],
+        [
+          30482,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          30738,
+          "hit",
+          16
+        ],
+        [
+          31021,
+          "hit",
+          16
+        ],
+        [
+          31105,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          31405,
+          "hit",
+          16
+        ],
+        [
+          31739,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          32038,
+          "hit",
+          16
+        ],
+        [
+          32232,
+          "tap",
+          10
+        ],
+        [
+          32322,
+          "combo",
+          22
+        ],
+        [
+          32555,
+          "tick",
+          8
+        ],
+        [
+          32649,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          32905,
+          "hit",
+          16
+        ],
+        [
+          33250,
+          "tap",
+          10
+        ],
+        [
+          33455,
+          "tick",
+          8
+        ],
+        [
+          33571,
+          "tick",
+          8
+        ],
+        [
+          33655,
+          "tick",
+          8
+        ],
+        [
+          33714,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          33971,
+          "hit",
+          16
+        ],
+        [
+          34130,
+          "tap",
+          10
+        ],
+        [
+          34288,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          34388,
+          "tick",
+          8
+        ],
+        [
+          34517,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          34588,
+          "hit",
+          16
+        ],
+        [
+          35004,
+          "hit",
+          16
+        ],
+        [
+          35138,
+          "tick",
+          8
+        ],
+        [
+          35197,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          35288,
+          "tick",
+          8
+        ],
+        [
+          35388,
+          "tick",
+          8
+        ],
+        [
+          35449,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          35722,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          36021,
+          "hit",
+          16
+        ],
+        [
+          36155,
+          "tick",
+          8
+        ],
+        [
+          36305,
+          "tick",
+          8
+        ],
+        [
+          36388,
+          "tick",
+          8
+        ],
+        [
+          36471,
+          "tick",
+          8
+        ],
+        [
+          36530,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          36755,
+          "hit",
+          16
+        ],
+        [
+          36911,
+          "tap",
+          10
+        ],
+        [
+          37038,
+          "tick",
+          8
+        ],
+        [
+          37102,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          37238,
+          "tick",
+          8
+        ],
+        [
+          37297,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          37555,
+          "hit",
+          16
+        ],
+        [
+          37797,
+          "tap",
+          10
+        ],
+        [
+          37849,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          37955,
+          "tick",
+          8
+        ],
+        [
+          38088,
+          "tick",
+          8
+        ],
+        [
+          38154,
+          "tick",
+          8
+        ],
+        [
+          38215,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          38471,
+          "hit",
+          16
+        ],
+        [
+          38796,
+          "tap",
+          10
+        ],
+        [
+          38921,
+          "tick",
+          8
+        ],
+        [
+          39088,
+          "tick",
+          8
+        ],
+        [
+          39188,
+          "tick",
+          8
+        ],
+        [
+          39260,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          40055,
+          "combo",
+          22
+        ],
+        [
+          40355,
+          "combo",
+          22
+        ],
+        [
+          40655,
+          "combo",
+          22
+        ],
+        [
+          40955,
+          "combo",
+          22
+        ],
+        [
+          41789,
+          "win",
+          25,
+          45,
+          55
+        ]
+      ],
+      "earlyMegaVoices": 16,
+      "earlySlideVoices": 16,
       "hoverSounds": [
         {
-          "timeMs": 1170,
+          "timeMs": 1875,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1241,7 +3226,7 @@
           "muted": false
         },
         {
-          "timeMs": 1303,
+          "timeMs": 2007,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1249,7 +3234,7 @@
           "muted": false
         },
         {
-          "timeMs": 2237,
+          "timeMs": 3139,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1257,7 +3242,7 @@
           "muted": false
         },
         {
-          "timeMs": 2403,
+          "timeMs": 3323,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1265,7 +3250,7 @@
           "muted": false
         },
         {
-          "timeMs": 3856,
+          "timeMs": 4406,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1273,7 +3258,7 @@
           "muted": false
         },
         {
-          "timeMs": 4686,
+          "timeMs": 5359,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1281,7 +3266,7 @@
           "muted": false
         },
         {
-          "timeMs": 5553,
+          "timeMs": 7272,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1289,7 +3274,7 @@
           "muted": false
         },
         {
-          "timeMs": 6586,
+          "timeMs": 7356,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1297,7 +3282,7 @@
           "muted": false
         },
         {
-          "timeMs": 6736,
+          "timeMs": 8406,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1305,7 +3290,7 @@
           "muted": false
         },
         {
-          "timeMs": 7332,
+          "timeMs": 9056,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1313,7 +3298,7 @@
           "muted": false
         },
         {
-          "timeMs": 7442,
+          "timeMs": 9189,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1321,7 +3306,7 @@
           "muted": false
         },
         {
-          "timeMs": 7509,
+          "timeMs": 9257,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1329,7 +3314,7 @@
           "muted": false
         },
         {
-          "timeMs": 7580,
+          "timeMs": 10489,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1337,7 +3322,7 @@
           "muted": false
         },
         {
-          "timeMs": 8220,
+          "timeMs": 10572,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1345,7 +3330,7 @@
           "muted": false
         },
         {
-          "timeMs": 8286,
+          "timeMs": 10639,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1353,7 +3338,7 @@
           "muted": false
         },
         {
-          "timeMs": 8386,
+          "timeMs": 10706,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1361,7 +3346,7 @@
           "muted": false
         },
         {
-          "timeMs": 8489,
+          "timeMs": 11522,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1369,7 +3354,7 @@
           "muted": false
         },
         {
-          "timeMs": 9270,
+          "timeMs": 11672,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1377,7 +3362,7 @@
           "muted": false
         },
         {
-          "timeMs": 9386,
+          "timeMs": 11756,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1385,7 +3370,7 @@
           "muted": false
         },
         {
-          "timeMs": 9503,
+          "timeMs": 13006,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1393,7 +3378,7 @@
           "muted": false
         },
         {
-          "timeMs": 10070,
+          "timeMs": 13089,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1401,7 +3386,7 @@
           "muted": false
         },
         {
-          "timeMs": 10203,
+          "timeMs": 13189,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1409,7 +3394,7 @@
           "muted": false
         },
         {
-          "timeMs": 10269,
+          "timeMs": 14322,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1417,7 +3402,7 @@
           "muted": false
         },
         {
-          "timeMs": 10919,
+          "timeMs": 14439,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1425,7 +3410,7 @@
           "muted": false
         },
         {
-          "timeMs": 11036,
+          "timeMs": 14539,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1433,7 +3418,7 @@
           "muted": false
         },
         {
-          "timeMs": 11136,
+          "timeMs": 14605,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1441,7 +3426,15 @@
           "muted": false
         },
         {
-          "timeMs": 15919,
+          "timeMs": 15372,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 15605,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1451,7 +3444,7 @@
       ],
       "hoverHaptics": [
         {
-          "timeMs": 1170,
+          "timeMs": 1875,
           "kind": "tick",
           "pattern": [
             8
@@ -1459,7 +3452,7 @@
           "supported": true
         },
         {
-          "timeMs": 1303,
+          "timeMs": 2008,
           "kind": "tick",
           "pattern": [
             8
@@ -1467,7 +3460,7 @@
           "supported": true
         },
         {
-          "timeMs": 2237,
+          "timeMs": 3139,
           "kind": "tick",
           "pattern": [
             8
@@ -1475,7 +3468,7 @@
           "supported": true
         },
         {
-          "timeMs": 2403,
+          "timeMs": 3323,
           "kind": "tick",
           "pattern": [
             8
@@ -1483,7 +3476,7 @@
           "supported": true
         },
         {
-          "timeMs": 3856,
+          "timeMs": 4406,
           "kind": "tick",
           "pattern": [
             8
@@ -1491,7 +3484,7 @@
           "supported": true
         },
         {
-          "timeMs": 4686,
+          "timeMs": 5359,
           "kind": "tick",
           "pattern": [
             8
@@ -1499,7 +3492,7 @@
           "supported": true
         },
         {
-          "timeMs": 5553,
+          "timeMs": 7272,
           "kind": "tick",
           "pattern": [
             8
@@ -1507,7 +3500,7 @@
           "supported": true
         },
         {
-          "timeMs": 6586,
+          "timeMs": 7356,
           "kind": "tick",
           "pattern": [
             8
@@ -1515,7 +3508,7 @@
           "supported": true
         },
         {
-          "timeMs": 6736,
+          "timeMs": 8406,
           "kind": "tick",
           "pattern": [
             8
@@ -1523,7 +3516,7 @@
           "supported": true
         },
         {
-          "timeMs": 7332,
+          "timeMs": 9056,
           "kind": "tick",
           "pattern": [
             8
@@ -1531,7 +3524,7 @@
           "supported": true
         },
         {
-          "timeMs": 7442,
+          "timeMs": 9189,
           "kind": "tick",
           "pattern": [
             8
@@ -1539,7 +3532,7 @@
           "supported": true
         },
         {
-          "timeMs": 7509,
+          "timeMs": 9257,
           "kind": "tick",
           "pattern": [
             8
@@ -1547,7 +3540,7 @@
           "supported": true
         },
         {
-          "timeMs": 7580,
+          "timeMs": 10489,
           "kind": "tick",
           "pattern": [
             8
@@ -1555,7 +3548,7 @@
           "supported": true
         },
         {
-          "timeMs": 8220,
+          "timeMs": 10572,
           "kind": "tick",
           "pattern": [
             8
@@ -1563,7 +3556,7 @@
           "supported": true
         },
         {
-          "timeMs": 8286,
+          "timeMs": 10639,
           "kind": "tick",
           "pattern": [
             8
@@ -1571,7 +3564,7 @@
           "supported": true
         },
         {
-          "timeMs": 8386,
+          "timeMs": 10706,
           "kind": "tick",
           "pattern": [
             8
@@ -1579,7 +3572,7 @@
           "supported": true
         },
         {
-          "timeMs": 8489,
+          "timeMs": 11522,
           "kind": "tick",
           "pattern": [
             8
@@ -1587,7 +3580,7 @@
           "supported": true
         },
         {
-          "timeMs": 9270,
+          "timeMs": 11672,
           "kind": "tick",
           "pattern": [
             8
@@ -1595,7 +3588,7 @@
           "supported": true
         },
         {
-          "timeMs": 9386,
+          "timeMs": 11756,
           "kind": "tick",
           "pattern": [
             8
@@ -1603,7 +3596,7 @@
           "supported": true
         },
         {
-          "timeMs": 9503,
+          "timeMs": 13006,
           "kind": "tick",
           "pattern": [
             8
@@ -1611,7 +3604,7 @@
           "supported": true
         },
         {
-          "timeMs": 10070,
+          "timeMs": 13089,
           "kind": "tick",
           "pattern": [
             8
@@ -1619,7 +3612,7 @@
           "supported": true
         },
         {
-          "timeMs": 10203,
+          "timeMs": 13189,
           "kind": "tick",
           "pattern": [
             8
@@ -1627,7 +3620,7 @@
           "supported": true
         },
         {
-          "timeMs": 10270,
+          "timeMs": 14322,
           "kind": "tick",
           "pattern": [
             8
@@ -1635,7 +3628,7 @@
           "supported": true
         },
         {
-          "timeMs": 10919,
+          "timeMs": 14439,
           "kind": "tick",
           "pattern": [
             8
@@ -1643,7 +3636,7 @@
           "supported": true
         },
         {
-          "timeMs": 11036,
+          "timeMs": 14539,
           "kind": "tick",
           "pattern": [
             8
@@ -1651,7 +3644,7 @@
           "supported": true
         },
         {
-          "timeMs": 11136,
+          "timeMs": 14605,
           "kind": "tick",
           "pattern": [
             8
@@ -1659,7 +3652,15 @@
           "supported": true
         },
         {
-          "timeMs": 15919,
+          "timeMs": 15372,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 15605,
           "kind": "tick",
           "pattern": [
             8
@@ -1667,10 +3668,10 @@
           "supported": true
         }
       ],
-      "logSizeAtEnd": 501,
-      "oldestRetainedMs": 852,
-      "firstNoteMs": 852,
-      "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+      "logSizeAtEnd": 619,
+      "oldestRetainedMs": 1552,
+      "firstNoteMs": 1552,
+      "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
       "overlaps": 7,
       "size": {
         "width": 1280,
@@ -1680,26 +3681,65 @@
       "results": [
         {
           "level": 1,
-          "overlaps": 5,
+          "overlaps": 4,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 14,
+          "bonus": 125,
+          "finaleMs": 1600,
+          "pops": [
+            14,
+            10,
+            10,
+            10,
+            12,
+            10,
+            14,
+            14,
+            10
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 110,
-          "bestChain": 7,
-          "moves": 11,
-          "ms": 13295
+          "score": 125,
+          "bestChain": 6,
+          "moves": 12,
+          "ms": 18599,
+          "nextClickMs": 20824
         },
         {
           "level": 2,
-          "overlaps": 2,
+          "overlaps": 3,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 18,
+          "bonus": 100,
+          "finaleMs": 1600,
+          "pops": [
+            15,
+            10,
+            13,
+            18,
+            15,
+            12,
+            11,
+            10,
+            13,
+            12,
+            13,
+            14,
+            11
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 180,
-          "bestChain": 6,
-          "moves": 14,
-          "ms": 37915
+          "score": 192,
+          "bestChain": 5,
+          "moves": 12,
+          "ms": 41819,
+          "nextClickMs": 44001
         }
       ],
       "retryMs": 0,
+      "retryDriverMs": 0,
       "actions": [
         {
           "level": 1,
@@ -1707,7 +3747,7 @@
           "at": 9,
           "concurrent": false,
           "mistake": false,
-          "ms": 1503
+          "ms": 2357
         },
         {
           "level": 1,
@@ -1715,7 +3755,15 @@
           "at": 0,
           "concurrent": true,
           "mistake": false,
-          "ms": 2515
+          "ms": 3469
+        },
+        {
+          "level": 1,
+          "slot": 1,
+          "at": 14,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 4607
         },
         {
           "level": 1,
@@ -1723,63 +3771,43 @@
           "at": 12,
           "concurrent": true,
           "mistake": false,
-          "ms": 3966
+          "ms": 5488
         },
         {
           "level": 1,
           "slot": 0,
-          "at": 14,
+          "at": 0,
           "concurrent": true,
           "mistake": false,
-          "ms": 4747
+          "ms": 7483
         },
         {
           "level": 1,
           "slot": 0,
           "at": 7,
-          "concurrent": true,
+          "concurrent": false,
           "mistake": false,
-          "ms": 5737
+          "ms": 8548
         },
         {
           "level": 1,
-          "slot": 0,
-          "at": 13,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 6800
-        },
-        {
-          "level": 1,
-          "slot": 0,
+          "slot": 3,
           "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 7610
+          "ms": 9371,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 16,
+          "score": 80
         },
         {
           "level": 1,
-          "slot": 1,
-          "at": 2,
+          "slot": 2,
+          "at": 0,
           "concurrent": false,
           "mistake": false,
-          "ms": 8507
-        },
-        {
-          "level": 1,
-          "slot": 1,
-          "at": 3,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 9566
-        },
-        {
-          "level": 1,
-          "slot": 0,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 10334
+          "ms": 10829
         },
         {
           "level": 1,
@@ -1787,11 +3815,59 @@
           "at": 2,
           "concurrent": false,
           "mistake": false,
-          "ms": 11228,
+          "ms": 11896
+        },
+        {
+          "level": 1,
+          "slot": 2,
+          "at": 1,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 13292
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 0,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 14644
+        },
+        {
+          "level": 1,
+          "slot": 3,
+          "at": 9,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 15693,
           "resolved": true,
-          "chain": 2,
+          "chain": 0,
           "spaces": 0,
-          "score": 110
+          "score": 125
+        },
+        {
+          "level": 2,
+          "slot": 1,
+          "at": 8,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 22187
+        },
+        {
+          "level": 2,
+          "slot": 1,
+          "at": 6,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 23198
+        },
+        {
+          "level": 2,
+          "slot": 2,
+          "at": 14,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 29682
         },
         {
           "level": 2,
@@ -1799,67 +3875,47 @@
           "at": 8,
           "concurrent": false,
           "mistake": false,
-          "ms": 15999,
-          "resolved": true,
-          "chain": 1,
-          "spaces": 2,
-          "score": 10
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 4,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 18762
+          "ms": 30497
         },
         {
           "level": 2,
           "slot": 0,
-          "at": 4,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 21229
-        },
-        {
-          "level": 2,
-          "slot": 0,
-          "at": 13,
+          "at": 12,
           "concurrent": false,
           "mistake": false,
-          "ms": 24714
+          "ms": 32664
         },
         {
           "level": 2,
-          "slot": 1,
-          "at": 14,
-          "concurrent": true,
+          "slot": 3,
+          "at": 8,
+          "concurrent": false,
           "mistake": false,
-          "ms": 25529
+          "ms": 33729
         },
         {
           "level": 2,
           "slot": 1,
           "at": 17,
-          "concurrent": false,
+          "concurrent": true,
           "mistake": false,
-          "ms": 27764
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 8,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 28810
+          "ms": 34532
         },
         {
           "level": 2,
           "slot": 0,
-          "at": 0,
+          "at": 2,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 35462
+        },
+        {
+          "level": 2,
+          "slot": 3,
+          "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 29576
+          "ms": 36504
         },
         {
           "level": 2,
@@ -1867,114 +3923,2398 @@
           "at": 10,
           "concurrent": false,
           "mistake": false,
-          "ms": 30518
-        },
-        {
-          "level": 2,
-          "slot": 0,
-          "at": 5,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 31550
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 0,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 32334
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 14,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 33225
+          "ms": 37311
         },
         {
           "level": 2,
           "slot": 2,
-          "at": 9,
+          "at": 5,
           "concurrent": false,
           "mistake": false,
-          "ms": 34259
+          "ms": 38228
         },
         {
           "level": 2,
-          "slot": 0,
+          "slot": 3,
           "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 35028,
+          "ms": 39267,
           "resolved": true,
-          "chain": 3,
+          "chain": 0,
           "spaces": 0,
-          "score": 180
+          "score": 192
         }
       ],
       "errors": [],
       "name": "full_round_climax",
-      "videoSha256": "5ccfb1628aa721b2870ccbd92eb9b8e3d587092a6c6374104ec6dd0ee8ae62de"
+      "videoSha256": "ea3c0e23991ed92ee766705815ff6ac39efe046dc4a622f666858232c0625ec0"
     },
     "wave": {
-      "timeToInteractiveMs": 101.39999771118164,
-      "timeToFourthFlipMs": 2114.5,
-      "firstDropMs": 1598.1999969482422,
-      "firstFourClearsMs": 8395.899997711182,
-      "timeToFirstInputMs": 886.5999984741211,
-      "timeToFirstDopamineHitMs": 2197,
-      "firstRewardSec": 1.8295999984741211,
+      "timeToInteractiveMs": 104.9000015258789,
+      "firstPopCount": 15,
+      "timeToFourthFlipMs": 2078.2000007629395,
+      "firstDropMs": 1589,
+      "firstFourClearsMs": 7895.700000762939,
+      "timeToFirstInputMs": 883.9000015258789,
+      "timeToFirstDopamineHitMs": 4912.5,
+      "firstRewardSec": 1.8312000007629394,
       "p50FrameMs": 16.69999999999709,
-      "p95FrameMs": 16.79999999998836,
+      "p95FrameMs": 16.70000000001164,
       "rollbacks": 0,
       "misdrops": 0,
       "muted": false,
       "haptics": true,
       "eventsPerSecond": [
         1,
-        5,
-        16,
         6,
-        7,
-        20,
-        13,
-        16,
-        15,
-        19,
-        19,
-        16,
-        13,
-        10,
+        17,
         12,
-        16
+        20,
+        17,
+        22,
+        22,
+        21,
+        15,
+        20,
+        29,
+        10,
+        25,
+        29,
+        24
       ],
       "audioPeakPerSecond": [
         0.13,
         0.13,
+        0.13,
+        0.119,
+        0.119,
+        0.119,
         0.119,
         0.119,
         0.13,
-        0.119,
-        0.13,
         0.13,
         0.119,
         0.13,
         0.13,
-        0.13,
-        0.119,
         0.13,
         0.13,
         0.13
       ],
       "level": 6,
       "score": 0,
-      "elapsedMs": 116310.69999694824,
+      "elapsedMs": 106030.59999847412,
       "hapticEvents": 120,
+      "hapticTrace": [
+        [
+          887,
+          "tap",
+          10
+        ],
+        [
+          1345,
+          "tick",
+          8
+        ],
+        [
+          1589,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          1831,
+          "hit",
+          16
+        ],
+        [
+          2028,
+          "hit",
+          16
+        ],
+        [
+          2125,
+          "tap",
+          10
+        ],
+        [
+          2245,
+          "hit",
+          16
+        ],
+        [
+          2507,
+          "tick",
+          8
+        ],
+        [
+          2612,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          2807,
+          "hit",
+          16
+        ],
+        [
+          3045,
+          "hit",
+          16
+        ],
+        [
+          3311,
+          "hit",
+          16
+        ],
+        [
+          3499,
+          "hit",
+          16
+        ],
+        [
+          3761,
+          "hit",
+          16
+        ],
+        [
+          3997,
+          "hit",
+          16
+        ],
+        [
+          4212,
+          "hit",
+          16
+        ],
+        [
+          4436,
+          "hit",
+          16
+        ],
+        [
+          4628,
+          "hit",
+          16
+        ],
+        [
+          4913,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          5211,
+          "hit",
+          16
+        ],
+        [
+          5545,
+          "hit",
+          16
+        ],
+        [
+          5845,
+          "hit",
+          16
+        ],
+        [
+          5911,
+          "combo",
+          22
+        ],
+        [
+          6180,
+          "hit",
+          16
+        ],
+        [
+          6604,
+          "hit",
+          16
+        ],
+        [
+          6770,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          7061,
+          "hit",
+          16
+        ],
+        [
+          7355,
+          "hit",
+          16
+        ],
+        [
+          7572,
+          "hit",
+          16
+        ],
+        [
+          7896,
+          "combo",
+          26,
+          24,
+          36
+        ],
+        [
+          8196,
+          "hit",
+          16
+        ],
+        [
+          8480,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          8904,
+          "tick",
+          8
+        ],
+        [
+          9080,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          9328,
+          "hit",
+          16
+        ],
+        [
+          9524,
+          "tap",
+          10
+        ],
+        [
+          9611,
+          "hit",
+          16
+        ],
+        [
+          9861,
+          "tick",
+          8
+        ],
+        [
+          9978,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          10228,
+          "hit",
+          16
+        ],
+        [
+          10511,
+          "hit",
+          16
+        ],
+        [
+          10596,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          10894,
+          "hit",
+          16
+        ],
+        [
+          11229,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          11528,
+          "hit",
+          16
+        ],
+        [
+          11755,
+          "tap",
+          10
+        ],
+        [
+          11812,
+          "combo",
+          22
+        ],
+        [
+          12078,
+          "tick",
+          8
+        ],
+        [
+          12189,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          12445,
+          "hit",
+          16
+        ],
+        [
+          12770,
+          "tap",
+          10
+        ],
+        [
+          12978,
+          "tick",
+          8
+        ],
+        [
+          13094,
+          "tick",
+          8
+        ],
+        [
+          13161,
+          "tick",
+          8
+        ],
+        [
+          13244,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          13495,
+          "hit",
+          16
+        ],
+        [
+          13674,
+          "tap",
+          10
+        ],
+        [
+          13812,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          13928,
+          "tick",
+          8
+        ],
+        [
+          14056,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          14111,
+          "hit",
+          16
+        ],
+        [
+          14528,
+          "hit",
+          16
+        ],
+        [
+          14662,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          14744,
+          "tick",
+          8
+        ],
+        [
+          14811,
+          "tick",
+          8
+        ],
+        [
+          14911,
+          "tick",
+          8
+        ],
+        [
+          14989,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          15245,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          15544,
+          "hit",
+          16
+        ],
+        [
+          15694,
+          "tick",
+          8
+        ],
+        [
+          15844,
+          "tick",
+          8
+        ],
+        [
+          15928,
+          "tick",
+          8
+        ],
+        [
+          16011,
+          "tick",
+          8
+        ],
+        [
+          16070,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          16294,
+          "hit",
+          16
+        ],
+        [
+          16439,
+          "tap",
+          10
+        ],
+        [
+          16578,
+          "tick",
+          8
+        ],
+        [
+          16640,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          16785,
+          "tick",
+          8
+        ],
+        [
+          16862,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          17111,
+          "hit",
+          16
+        ],
+        [
+          17395,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          17561,
+          "tick",
+          8
+        ],
+        [
+          17711,
+          "tick",
+          8
+        ],
+        [
+          17784,
+          "tick",
+          8
+        ],
+        [
+          17853,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          18111,
+          "hit",
+          16
+        ],
+        [
+          18417,
+          "tap",
+          10
+        ],
+        [
+          18549,
+          "tick",
+          8
+        ],
+        [
+          18694,
+          "tick",
+          8
+        ],
+        [
+          18811,
+          "tick",
+          8
+        ],
+        [
+          18890,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          19679,
+          "combo",
+          22
+        ],
+        [
+          20075,
+          "combo",
+          22
+        ],
+        [
+          20278,
+          "combo",
+          22
+        ],
+        [
+          20578,
+          "combo",
+          22
+        ],
+        [
+          21424,
+          "win",
+          25,
+          45,
+          55
+        ],
+        [
+          24942,
+          "tap",
+          10
+        ],
+        [
+          25277,
+          "tick",
+          8
+        ],
+        [
+          25442,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          25694,
+          "hit",
+          16
+        ],
+        [
+          25993,
+          "tap",
+          10
+        ],
+        [
+          26377,
+          "tick",
+          8
+        ],
+        [
+          26491,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          26744,
+          "hit",
+          16
+        ],
+        [
+          26832,
+          "fail",
+          40,
+          30,
+          40
+        ],
+        [
+          30042,
+          "tap",
+          10
+        ],
+        [
+          30446,
+          "tick",
+          8
+        ],
+        [
+          30590,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          30844,
+          "hit",
+          16
+        ],
+        [
+          31044,
+          "hit",
+          16
+        ],
+        [
+          31261,
+          "hit",
+          16
+        ],
+        [
+          31477,
+          "hit",
+          16
+        ],
+        [
+          31791,
+          "tap",
+          10
+        ],
+        [
+          32144,
+          "tick",
+          8
+        ],
+        [
+          32249,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          32499,
+          "hit",
+          16
+        ],
+        [
+          32744,
+          "hit",
+          16
+        ],
+        [
+          32828,
+          "hit",
+          16
+        ],
+        [
+          33127,
+          "hit",
+          16
+        ],
+        [
+          33332,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          33544,
+          "hit",
+          16
+        ],
+        [
+          33863,
+          "combo",
+          26,
+          24,
+          34
+        ],
+        [
+          34162,
+          "hit",
+          16
+        ],
+        [
+          34494,
+          "hit",
+          16
+        ],
+        [
+          34578,
+          "combo",
+          22
+        ],
+        [
+          34660,
+          "tap",
+          10
+        ],
+        [
+          34877,
+          "hit",
+          16
+        ],
+        [
+          35061,
+          "tick",
+          8
+        ],
+        [
+          35173,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          35462,
+          "hit",
+          16
+        ],
+        [
+          35546,
+          "combo",
+          22
+        ],
+        [
+          35843,
+          "hit",
+          16
+        ],
+        [
+          36060,
+          "hit",
+          16
+        ],
+        [
+          36315,
+          "hit",
+          16
+        ],
+        [
+          36644,
+          "hit",
+          16
+        ],
+        [
+          36761,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          37127,
+          "hit",
+          16
+        ],
+        [
+          37321,
+          "tap",
+          10
+        ],
+        [
+          37395,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          37595,
+          "tick",
+          8
+        ],
+        [
+          37759,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          37877,
+          "hit",
+          16
+        ],
+        [
+          38178,
+          "hit",
+          16
+        ],
+        [
+          38464,
+          "hit",
+          16
+        ],
+        [
+          38760,
+          "hit",
+          16
+        ],
+        [
+          38844,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          39143,
+          "hit",
+          16
+        ],
+        [
+          39372,
+          "tap",
+          10
+        ],
+        [
+          39478,
+          "hit",
+          16
+        ],
+        [
+          39539,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          39697,
+          "tick",
+          8
+        ],
+        [
+          39810,
+          "hit",
+          16
+        ],
+        [
+          39871,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          40061,
+          "combo",
+          22
+        ],
+        [
+          40360,
+          "hit",
+          16
+        ],
+        [
+          40454,
+          "tap",
+          10
+        ],
+        [
+          40610,
+          "hit",
+          16
+        ],
+        [
+          40810,
+          "tick",
+          8
+        ],
+        [
+          40941,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          41061,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          41360,
+          "hit",
+          16
+        ],
+        [
+          41538,
+          "tap",
+          10
+        ],
+        [
+          41827,
+          "tick",
+          8
+        ],
+        [
+          41911,
+          "combo",
+          22
+        ],
+        [
+          41974,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          42210,
+          "hit",
+          16
+        ],
+        [
+          42455,
+          "tap",
+          10
+        ],
+        [
+          42660,
+          "hit",
+          16
+        ],
+        [
+          42744,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          42873,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          43043,
+          "hit",
+          16
+        ],
+        [
+          43293,
+          "hit",
+          16
+        ],
+        [
+          43500,
+          "tap",
+          10
+        ],
+        [
+          43580,
+          "hit",
+          16
+        ],
+        [
+          43883,
+          "hit",
+          16
+        ],
+        [
+          44168,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          44396,
+          "tick",
+          8
+        ],
+        [
+          44475,
+          "hit",
+          16
+        ],
+        [
+          44624,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          44689,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          44975,
+          "hit",
+          16
+        ],
+        [
+          45203,
+          "tap",
+          10
+        ],
+        [
+          45620,
+          "tick",
+          8
+        ],
+        [
+          45786,
+          "tick",
+          8
+        ],
+        [
+          45932,
+          "tick",
+          8
+        ],
+        [
+          46020,
+          "tick",
+          8
+        ],
+        [
+          46153,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          46410,
+          "hit",
+          16
+        ],
+        [
+          46652,
+          "tap",
+          10
+        ],
+        [
+          46705,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          46843,
+          "tick",
+          8
+        ],
+        [
+          46993,
+          "hit",
+          16
+        ],
+        [
+          47077,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          47326,
+          "hit",
+          16
+        ],
+        [
+          47411,
+          "combo",
+          22
+        ],
+        [
+          47710,
+          "hit",
+          16
+        ],
+        [
+          48027,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          48193,
+          "tick",
+          8
+        ],
+        [
+          48276,
+          "tick",
+          8
+        ],
+        [
+          48376,
+          "tick",
+          8
+        ],
+        [
+          48593,
+          "tick",
+          8
+        ],
+        [
+          48669,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          48926,
+          "hit",
+          16
+        ],
+        [
+          49386,
+          "tap",
+          10
+        ],
+        [
+          49610,
+          "tick",
+          8
+        ],
+        [
+          49676,
+          "tick",
+          8
+        ],
+        [
+          49788,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          50043,
+          "hit",
+          16
+        ],
+        [
+          50284,
+          "tap",
+          10
+        ],
+        [
+          50443,
+          "tick",
+          8
+        ],
+        [
+          50576,
+          "tick",
+          8
+        ],
+        [
+          50643,
+          "tick",
+          8
+        ],
+        [
+          50719,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          50976,
+          "hit",
+          16
+        ],
+        [
+          51260,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          51559,
+          "hit",
+          16
+        ],
+        [
+          51626,
+          "tick",
+          8
+        ],
+        [
+          51767,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          52026,
+          "hit",
+          16
+        ],
+        [
+          52726,
+          "combo",
+          22
+        ],
+        [
+          52943,
+          "combo",
+          22
+        ],
+        [
+          53176,
+          "combo",
+          22
+        ],
+        [
+          53393,
+          "combo",
+          22
+        ],
+        [
+          53626,
+          "combo",
+          22
+        ],
+        [
+          54461,
+          "win",
+          25,
+          45,
+          55
+        ],
+        [
+          57489,
+          "tap",
+          10
+        ],
+        [
+          57809,
+          "tick",
+          8
+        ],
+        [
+          57897,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          58143,
+          "hit",
+          16
+        ],
+        [
+          58476,
+          "hit",
+          16
+        ],
+        [
+          58809,
+          "hit",
+          16
+        ],
+        [
+          59472,
+          "tap",
+          10
+        ],
+        [
+          59826,
+          "tick",
+          8
+        ],
+        [
+          59913,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          60160,
+          "hit",
+          16
+        ],
+        [
+          60442,
+          "hit",
+          16
+        ],
+        [
+          60496,
+          "hit",
+          16
+        ],
+        [
+          60799,
+          "hit",
+          16
+        ],
+        [
+          60926,
+          "tick",
+          8
+        ],
+        [
+          61023,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          61076,
+          "hit",
+          16
+        ],
+        [
+          61376,
+          "hit",
+          16
+        ],
+        [
+          61626,
+          "hit",
+          16
+        ],
+        [
+          61793,
+          "combo",
+          22
+        ],
+        [
+          62097,
+          "hit",
+          16
+        ],
+        [
+          62342,
+          "hit",
+          16
+        ],
+        [
+          62543,
+          "hit",
+          16
+        ],
+        [
+          62759,
+          "hit",
+          16
+        ],
+        [
+          63126,
+          "hit",
+          16
+        ],
+        [
+          63377,
+          "combo",
+          26,
+          24,
+          32
+        ],
+        [
+          63676,
+          "hit",
+          16
+        ],
+        [
+          63926,
+          "hit",
+          16
+        ],
+        [
+          64259,
+          "hit",
+          16
+        ],
+        [
+          64543,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          64849,
+          "hit",
+          16
+        ],
+        [
+          64972,
+          "tap",
+          10
+        ],
+        [
+          65060,
+          "hit",
+          16
+        ],
+        [
+          65120,
+          "combo",
+          22
+        ],
+        [
+          65209,
+          "tick",
+          8
+        ],
+        [
+          65309,
+          "tick",
+          8
+        ],
+        [
+          65387,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          65642,
+          "hit",
+          16
+        ],
+        [
+          65859,
+          "hit",
+          16
+        ],
+        [
+          66109,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          66259,
+          "tick",
+          8
+        ],
+        [
+          66340,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          66409,
+          "hit",
+          16
+        ],
+        [
+          66609,
+          "combo",
+          22
+        ],
+        [
+          66909,
+          "hit",
+          16
+        ],
+        [
+          67110,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          67409,
+          "hit",
+          16
+        ],
+        [
+          67742,
+          "combo",
+          22
+        ],
+        [
+          68042,
+          "hit",
+          16
+        ],
+        [
+          68292,
+          "hit",
+          16
+        ],
+        [
+          68609,
+          "combo",
+          26,
+          24,
+          36
+        ],
+        [
+          69366,
+          "tap",
+          10
+        ],
+        [
+          69525,
+          "tick",
+          8
+        ],
+        [
+          69609,
+          "tick",
+          8
+        ],
+        [
+          69692,
+          "tick",
+          8
+        ],
+        [
+          69759,
+          "tick",
+          8
+        ],
+        [
+          69837,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          70092,
+          "hit",
+          16
+        ],
+        [
+          70254,
+          "tap",
+          10
+        ],
+        [
+          70342,
+          "hit",
+          16
+        ],
+        [
+          70459,
+          "tick",
+          8
+        ],
+        [
+          70575,
+          "tick",
+          8
+        ],
+        [
+          70638,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          70893,
+          "hit",
+          16
+        ],
+        [
+          71138,
+          "tap",
+          10
+        ],
+        [
+          71359,
+          "tick",
+          8
+        ],
+        [
+          71425,
+          "tick",
+          8
+        ],
+        [
+          71488,
+          "combo",
+          26,
+          24,
+          32
+        ],
+        [
+          71588,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          71762,
+          "hit",
+          16
+        ],
+        [
+          71893,
+          "combo",
+          22
+        ],
+        [
+          72235,
+          "tap",
+          10
+        ],
+        [
+          72476,
+          "tick",
+          8
+        ],
+        [
+          72559,
+          "tick",
+          8
+        ],
+        [
+          72625,
+          "tick",
+          8
+        ],
+        [
+          72702,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          72959,
+          "hit",
+          16
+        ],
+        [
+          73118,
+          "tap",
+          10
+        ],
+        [
+          73259,
+          "tick",
+          8
+        ],
+        [
+          73325,
+          "tick",
+          8
+        ],
+        [
+          73409,
+          "tick",
+          8
+        ],
+        [
+          73508,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          73759,
+          "hit",
+          16
+        ],
+        [
+          74076,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          74784,
+          "tap",
+          10
+        ],
+        [
+          74942,
+          "tick",
+          8
+        ],
+        [
+          75009,
+          "tick",
+          8
+        ],
+        [
+          75109,
+          "tick",
+          8
+        ],
+        [
+          75205,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          75459,
+          "hit",
+          16
+        ],
+        [
+          75787,
+          "tap",
+          10
+        ],
+        [
+          76108,
+          "tick",
+          8
+        ],
+        [
+          76270,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          76525,
+          "hit",
+          16
+        ],
+        [
+          76682,
+          "tap",
+          10
+        ],
+        [
+          76975,
+          "tick",
+          8
+        ],
+        [
+          77075,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          77325,
+          "hit",
+          16
+        ],
+        [
+          78109,
+          "combo",
+          22
+        ],
+        [
+          78325,
+          "combo",
+          22
+        ],
+        [
+          78559,
+          "combo",
+          22
+        ],
+        [
+          78775,
+          "combo",
+          22
+        ],
+        [
+          79009,
+          "combo",
+          22
+        ],
+        [
+          79843,
+          "win",
+          25,
+          45,
+          55
+        ],
+        [
+          82973,
+          "tap",
+          10
+        ],
+        [
+          83358,
+          "tick",
+          8
+        ],
+        [
+          83439,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          83692,
+          "hit",
+          16
+        ],
+        [
+          84420,
+          "tap",
+          10
+        ],
+        [
+          84825,
+          "tick",
+          8
+        ],
+        [
+          84938,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          85192,
+          "hit",
+          16
+        ],
+        [
+          85525,
+          "hit",
+          16
+        ],
+        [
+          85759,
+          "combo",
+          26,
+          24,
+          30
+        ],
+        [
+          86058,
+          "hit",
+          16
+        ],
+        [
+          86359,
+          "hit",
+          16
+        ],
+        [
+          86476,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          86775,
+          "hit",
+          16
+        ],
+        [
+          87025,
+          "hit",
+          16
+        ],
+        [
+          87192,
+          "combo",
+          22
+        ],
+        [
+          87491,
+          "hit",
+          16
+        ],
+        [
+          87908,
+          "hit",
+          16
+        ],
+        [
+          88243,
+          "combo",
+          26,
+          24,
+          36
+        ],
+        [
+          88720,
+          "tap",
+          10
+        ],
+        [
+          88891,
+          "tick",
+          8
+        ],
+        [
+          88975,
+          "tick",
+          8
+        ],
+        [
+          89058,
+          "tick",
+          8
+        ],
+        [
+          89122,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          89375,
+          "hit",
+          16
+        ],
+        [
+          89663,
+          "combo",
+          26,
+          24,
+          28
+        ],
+        [
+          90174,
+          "tap",
+          10
+        ],
+        [
+          90346,
+          "tick",
+          8
+        ],
+        [
+          90408,
+          "tick",
+          8
+        ],
+        [
+          90545,
+          "tick",
+          8
+        ],
+        [
+          90626,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          90884,
+          "hit",
+          16
+        ],
+        [
+          91159,
+          "hit",
+          16
+        ],
+        [
+          91243,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          91436,
+          "tick",
+          8
+        ],
+        [
+          91531,
+          "tick",
+          8
+        ],
+        [
+          91594,
+          "tick",
+          8
+        ],
+        [
+          91689,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          92058,
+          "hit",
+          16
+        ],
+        [
+          92391,
+          "hit",
+          16
+        ],
+        [
+          92476,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          92686,
+          "tap",
+          10
+        ],
+        [
+          92774,
+          "hit",
+          16
+        ],
+        [
+          92891,
+          "tick",
+          8
+        ],
+        [
+          92974,
+          "tick",
+          8
+        ],
+        [
+          93068,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          93325,
+          "hit",
+          16
+        ],
+        [
+          93566,
+          "tap",
+          10
+        ],
+        [
+          93892,
+          "tick",
+          8
+        ],
+        [
+          93990,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          94247,
+          "hit",
+          16
+        ],
+        [
+          94524,
+          "hit",
+          16
+        ],
+        [
+          94584,
+          "tap",
+          10
+        ],
+        [
+          94659,
+          "combo",
+          26,
+          24,
+          26
+        ],
+        [
+          94725,
+          "tick",
+          8
+        ],
+        [
+          94791,
+          "tick",
+          8
+        ],
+        [
+          94858,
+          "tick",
+          8
+        ],
+        [
+          94991,
+          "tick",
+          8
+        ],
+        [
+          95070,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          95325,
+          "hit",
+          16
+        ],
+        [
+          95783,
+          "tap",
+          10
+        ],
+        [
+          95891,
+          "tick",
+          8
+        ],
+        [
+          95974,
+          "tick",
+          8
+        ],
+        [
+          96074,
+          "tick",
+          8
+        ],
+        [
+          96174,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          96424,
+          "hit",
+          16
+        ],
+        [
+          96625,
+          "combo",
+          26,
+          24,
+          24
+        ],
+        [
+          96924,
+          "hit",
+          16
+        ],
+        [
+          97208,
+          "combo",
+          26,
+          24,
+          22
+        ],
+        [
+          97297,
+          "tap",
+          10
+        ],
+        [
+          97491,
+          "tick",
+          8
+        ],
+        [
+          97558,
+          "tick",
+          8
+        ],
+        [
+          97658,
+          "tick",
+          8
+        ],
+        [
+          97718,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          98301,
+          "tap",
+          10
+        ],
+        [
+          98508,
+          "tick",
+          8
+        ],
+        [
+          98591,
+          "tick",
+          8
+        ],
+        [
+          98658,
+          "tick",
+          8
+        ],
+        [
+          98741,
+          "tick",
+          8
+        ],
+        [
+          98800,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          99024,
+          "hit",
+          16
+        ],
+        [
+          99549,
+          "tap",
+          10
+        ],
+        [
+          99708,
+          "tick",
+          8
+        ],
+        [
+          99774,
+          "tick",
+          8
+        ],
+        [
+          99874,
+          "tick",
+          8
+        ],
+        [
+          99933,
+          "charge",
+          12,
+          24,
+          14
+        ],
+        [
+          100708,
+          "combo",
+          22
+        ],
+        [
+          100925,
+          "combo",
+          22
+        ],
+        [
+          101158,
+          "combo",
+          22
+        ],
+        [
+          101379,
+          "combo",
+          22
+        ],
+        [
+          101618,
+          "combo",
+          22
+        ],
+        [
+          102442,
+          "win",
+          25,
+          45,
+          55
+        ]
+      ],
+      "earlyMegaVoices": 36,
+      "earlySlideVoices": 14,
       "hoverSounds": [
         {
-          "timeMs": 1346,
+          "timeMs": 1345,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1982,7 +6322,7 @@
           "muted": false
         },
         {
-          "timeMs": 4529,
+          "timeMs": 2507,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1990,7 +6330,7 @@
           "muted": false
         },
         {
-          "timeMs": 7045,
+          "timeMs": 8904,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -1998,7 +6338,7 @@
           "muted": false
         },
         {
-          "timeMs": 10212,
+          "timeMs": 9861,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2006,7 +6346,7 @@
           "muted": false
         },
         {
-          "timeMs": 11245,
+          "timeMs": 12078,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2014,7 +6354,7 @@
           "muted": false
         },
         {
-          "timeMs": 13379,
+          "timeMs": 12978,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2022,7 +6362,7 @@
           "muted": false
         },
         {
-          "timeMs": 14129,
+          "timeMs": 13094,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2030,7 +6370,7 @@
           "muted": false
         },
         {
-          "timeMs": 14295,
+          "timeMs": 13161,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2038,7 +6378,7 @@
           "muted": false
         },
         {
-          "timeMs": 15012,
+          "timeMs": 13928,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2046,7 +6386,7 @@
           "muted": false
         },
         {
-          "timeMs": 15129,
+          "timeMs": 14678,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2054,7 +6394,47 @@
           "muted": false
         },
         {
-          "timeMs": 15345,
+          "timeMs": 14744,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 14811,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 14911,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 15694,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 15844,
+          "sound": "tick",
+          "freqHz": 784,
+          "combo": 0,
+          "gain": 0.046,
+          "muted": false
+        },
+        {
+          "timeMs": 15928,
           "sound": "tick",
           "freqHz": 784,
           "combo": 0,
@@ -2064,7 +6444,7 @@
       ],
       "hoverHaptics": [
         {
-          "timeMs": 1346,
+          "timeMs": 1345,
           "kind": "tick",
           "pattern": [
             8
@@ -2072,7 +6452,7 @@
           "supported": true
         },
         {
-          "timeMs": 4529,
+          "timeMs": 2507,
           "kind": "tick",
           "pattern": [
             8
@@ -2080,7 +6460,7 @@
           "supported": true
         },
         {
-          "timeMs": 7045,
+          "timeMs": 8904,
           "kind": "tick",
           "pattern": [
             8
@@ -2088,7 +6468,7 @@
           "supported": true
         },
         {
-          "timeMs": 11246,
+          "timeMs": 9861,
           "kind": "tick",
           "pattern": [
             8
@@ -2096,7 +6476,7 @@
           "supported": true
         },
         {
-          "timeMs": 13379,
+          "timeMs": 12078,
           "kind": "tick",
           "pattern": [
             8
@@ -2104,7 +6484,7 @@
           "supported": true
         },
         {
-          "timeMs": 14129,
+          "timeMs": 12978,
           "kind": "tick",
           "pattern": [
             8
@@ -2112,7 +6492,7 @@
           "supported": true
         },
         {
-          "timeMs": 14295,
+          "timeMs": 13094,
           "kind": "tick",
           "pattern": [
             8
@@ -2120,7 +6500,7 @@
           "supported": true
         },
         {
-          "timeMs": 15129,
+          "timeMs": 13161,
           "kind": "tick",
           "pattern": [
             8
@@ -2128,7 +6508,55 @@
           "supported": true
         },
         {
-          "timeMs": 15345,
+          "timeMs": 13928,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 14744,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 14811,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 14911,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 15694,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 15844,
+          "kind": "tick",
+          "pattern": [
+            8
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 15928,
           "kind": "tick",
           "pattern": [
             8
@@ -2137,10 +6565,10 @@
         }
       ],
       "logSizeAtEnd": 800,
-      "oldestRetainedMs": 50219,
-      "firstNoteMs": 889,
-      "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
-      "overlaps": 12,
+      "oldestRetainedMs": 44808,
+      "firstNoteMs": 887,
+      "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+      "overlaps": 16,
       "size": {
         "width": 1280,
         "height": 720
@@ -2149,124 +6577,223 @@
       "results": [
         {
           "level": 2,
-          "overlaps": 2,
+          "overlaps": 3,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 18,
+          "bonus": 100,
+          "finaleMs": 1600,
+          "pops": [
+            15,
+            10,
+            13,
+            18,
+            15,
+            12,
+            11,
+            10,
+            13,
+            12,
+            13,
+            14,
+            11
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 180,
-          "bestChain": 6,
-          "moves": 14,
-          "ms": 23783
+          "score": 192,
+          "bestChain": 5,
+          "moves": 12,
+          "ms": 21493,
+          "nextClickMs": 23735
         },
         {
           "level": 3,
           "overlaps": 0,
-          "remainingTiles": 210,
+          "boardRemaining": 165,
+          "queuesRemaining": 14,
+          "maxPop": 0,
+          "bonus": 0,
+          "finaleMs": 0,
+          "pops": [],
+          "remainingTiles": 248,
           "status": "lost",
-          "score": 10,
-          "bestChain": 1,
-          "moves": 3,
-          "ms": 29440
+          "score": 0,
+          "bestChain": 0,
+          "moves": 2,
+          "ms": 26859
         },
         {
           "level": 3,
-          "overlaps": 6,
+          "overlaps": 9,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 17,
+          "bonus": 125,
+          "finaleMs": 1600,
+          "pops": [
+            10,
+            17,
+            10,
+            10,
+            13,
+            12,
+            11,
+            11,
+            10,
+            15,
+            10,
+            12,
+            11,
+            11,
+            11,
+            10,
+            15,
+            14
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 220,
-          "bestChain": 8,
-          "moves": 15,
-          "ms": 59595
+          "score": 248,
+          "bestChain": 14,
+          "moves": 16,
+          "ms": 54493,
+          "nextClickMs": 56676
         },
         {
           "level": 4,
-          "overlaps": 2,
+          "overlaps": 4,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 18,
+          "bonus": 125,
+          "finaleMs": 1600,
+          "pops": [
+            10,
+            10,
+            10,
+            16,
+            15,
+            10,
+            11,
+            10,
+            11,
+            10,
+            18,
+            16,
+            10,
+            12,
+            10
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 190,
-          "bestChain": 7,
-          "moves": 11,
-          "ms": 84979
+          "score": 217,
+          "bestChain": 10,
+          "moves": 13,
+          "ms": 79873,
+          "nextClickMs": 82053
         },
         {
           "level": 5,
-          "overlaps": 2,
+          "overlaps": 0,
+          "boardRemaining": 0,
+          "queuesRemaining": 0,
+          "maxPop": 18,
+          "bonus": 125,
+          "finaleMs": 1610,
+          "pops": [
+            15,
+            11,
+            10,
+            18,
+            14,
+            12,
+            11,
+            13,
+            12,
+            11
+          ],
           "remainingTiles": 0,
           "status": "won",
-          "score": 190,
+          "score": 177,
           "bestChain": 4,
-          "moves": 16,
-          "ms": 113761
+          "moves": 12,
+          "ms": 102494,
+          "nextClickMs": 104694
         }
       ],
-      "retryMs": 139,
+      "retryMs": 18,
+      "retryDriverMs": 76,
       "actions": [
+        {
+          "level": 2,
+          "slot": 1,
+          "at": 8,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 1625
+        },
+        {
+          "level": 2,
+          "slot": 1,
+          "at": 6,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 2657
+        },
+        {
+          "level": 2,
+          "slot": 2,
+          "at": 14,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 9108
+        },
         {
           "level": 2,
           "slot": 2,
           "at": 8,
           "concurrent": false,
           "mistake": false,
-          "ms": 1629,
-          "resolved": true,
-          "chain": 1,
-          "spaces": 2,
-          "score": 10
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 4,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 4618
+          "ms": 10006
         },
         {
           "level": 2,
           "slot": 0,
-          "at": 4,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 7143
-        },
-        {
-          "level": 2,
-          "slot": 0,
-          "at": 13,
+          "at": 12,
           "concurrent": false,
           "mistake": false,
-          "ms": 10409
+          "ms": 12202
         },
         {
           "level": 2,
-          "slot": 1,
-          "at": 14,
-          "concurrent": true,
+          "slot": 3,
+          "at": 8,
+          "concurrent": false,
           "mistake": false,
-          "ms": 11357
+          "ms": 13261
         },
         {
           "level": 2,
           "slot": 1,
           "at": 17,
-          "concurrent": false,
+          "concurrent": true,
           "mistake": false,
-          "ms": 13522
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 8,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 14362
+          "ms": 14069
         },
         {
           "level": 2,
           "slot": 0,
-          "at": 0,
+          "at": 2,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 15003
+        },
+        {
+          "level": 2,
+          "slot": 3,
+          "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 15410
+          "ms": 16051
         },
         {
           "level": 2,
@@ -2274,107 +6801,79 @@
           "at": 10,
           "concurrent": false,
           "mistake": false,
-          "ms": 16472
+          "ms": 16876
         },
         {
           "level": 2,
-          "slot": 0,
+          "slot": 2,
           "at": 5,
           "concurrent": false,
           "mistake": false,
-          "ms": 17322
+          "ms": 17859
         },
         {
           "level": 2,
-          "slot": 1,
-          "at": 0,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 18223
-        },
-        {
-          "level": 2,
-          "slot": 1,
-          "at": 14,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 19287
-        },
-        {
-          "level": 2,
-          "slot": 2,
-          "at": 9,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 20070
-        },
-        {
-          "level": 2,
-          "slot": 0,
+          "slot": 3,
           "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 20986,
+          "ms": 18904,
           "resolved": true,
-          "chain": 3,
+          "chain": 0,
           "spaces": 0,
-          "score": 180
+          "score": 192
         },
         {
           "level": 3,
-          "slot": 1,
-          "at": 1,
+          "slot": 0,
+          "at": 20,
           "concurrent": false,
           "mistake": true,
-          "ms": 26606
+          "ms": 25477
         },
         {
           "level": 3,
-          "slot": 2,
+          "slot": 0,
           "at": 4,
           "concurrent": false,
           "mistake": true,
-          "ms": 27667
-        },
-        {
-          "level": 3,
-          "slot": 0,
-          "at": 2,
-          "concurrent": false,
-          "mistake": true,
-          "ms": 28768,
+          "ms": 26506,
           "resolved": true,
           "chain": 0,
           "spaces": 0,
-          "score": 10
-        },
-        {
-          "level": 3,
-          "slot": 0,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 33231,
-          "resolved": true,
-          "chain": 0,
-          "spaces": 2,
           "score": 0
         },
         {
           "level": 3,
-          "slot": 1,
-          "at": 5,
+          "slot": 0,
+          "at": 4,
           "concurrent": false,
           "mistake": false,
-          "ms": 34592
+          "ms": 30624
         },
         {
           "level": 3,
-          "slot": 2,
-          "at": 15,
+          "slot": 0,
+          "at": 10,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 32283
+        },
+        {
+          "level": 3,
+          "slot": 0,
+          "at": 20,
           "concurrent": true,
           "mistake": false,
-          "ms": 38276
+          "ms": 33363
+        },
+        {
+          "level": 3,
+          "slot": 3,
+          "at": 10,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 35190
         },
         {
           "level": 3,
@@ -2382,231 +6881,275 @@
           "at": 20,
           "concurrent": true,
           "mistake": false,
-          "ms": 40106
-        },
-        {
-          "level": 3,
-          "slot": 0,
-          "at": 10,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 40978
+          "ms": 37777
         },
         {
           "level": 3,
           "slot": 2,
-          "at": 11,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 44075,
-          "resolved": true,
-          "chain": 1,
-          "spaces": 7,
-          "score": 90
-        },
-        {
-          "level": 3,
-          "slot": 1,
-          "at": 11,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 45823
-        },
-        {
-          "level": 3,
-          "slot": 1,
-          "at": 7,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 47151
-        },
-        {
-          "level": 3,
-          "slot": 1,
-          "at": 11,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 48123
-        },
-        {
-          "level": 3,
-          "slot": 1,
-          "at": 5,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 49207
-        },
-        {
-          "level": 3,
-          "slot": 2,
-          "at": 4,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 50106,
-          "resolved": true,
-          "chain": 4,
-          "spaces": 9,
-          "score": 140
-        },
-        {
-          "level": 3,
-          "slot": 1,
-          "at": 5,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 51420
-        },
-        {
-          "level": 3,
-          "slot": 1,
-          "at": 10,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 52492
-        },
-        {
-          "level": 3,
-          "slot": 0,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 53423
-        },
-        {
-          "level": 3,
-          "slot": 2,
-          "at": 5,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 54405,
-          "resolved": true,
-          "chain": 7,
-          "spaces": 0,
-          "score": 220
-        },
-        {
-          "level": 4,
-          "slot": 1,
-          "at": 6,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 62393,
-          "resolved": true,
-          "chain": 1,
-          "spaces": 2,
-          "score": 10
-        },
-        {
-          "level": 4,
-          "slot": 0,
-          "at": 11,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 64472
-        },
-        {
-          "level": 4,
-          "slot": 0,
-          "at": 14,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 65596
-        },
-        {
-          "level": 4,
-          "slot": 1,
           "at": 16,
           "concurrent": true,
           "mistake": false,
-          "ms": 70237
+          "ms": 39870
         },
         {
-          "level": 4,
-          "slot": 0,
-          "at": 8,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 72105
-        },
-        {
-          "level": 4,
-          "slot": 0,
-          "at": 5,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 73141
-        },
-        {
-          "level": 4,
-          "slot": 1,
-          "at": 1,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 75470,
-          "resolved": true,
-          "chain": 2,
-          "spaces": 13,
-          "score": 120
-        },
-        {
-          "level": 4,
-          "slot": 2,
-          "at": 0,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 77708
-        },
-        {
-          "level": 4,
-          "slot": 0,
+          "level": 3,
+          "slot": 3,
           "at": 7,
-          "concurrent": false,
+          "concurrent": true,
           "mistake": false,
-          "ms": 78642
+          "ms": 40971
         },
         {
-          "level": 4,
+          "level": 3,
           "slot": 1,
+          "at": 20,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 41960
+        },
+        {
+          "level": 3,
+          "slot": 1,
+          "at": 15,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 42888
+        },
+        {
+          "level": 3,
+          "slot": 3,
+          "at": 5,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 44680
+        },
+        {
+          "level": 3,
+          "slot": 0,
           "at": 6,
           "concurrent": false,
           "mistake": false,
-          "ms": 79690
+          "ms": 46169
+        },
+        {
+          "level": 3,
+          "slot": 1,
+          "at": 12,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 47103
+        },
+        {
+          "level": 3,
+          "slot": 1,
+          "at": 1,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 48685,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 14,
+          "score": 199
+        },
+        {
+          "level": 3,
+          "slot": 2,
+          "at": 2,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 49799
+        },
+        {
+          "level": 3,
+          "slot": 3,
+          "at": 7,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 50733
+        },
+        {
+          "level": 3,
+          "slot": 2,
+          "at": 19,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 51775,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 0,
+          "score": 248
         },
         {
           "level": 4,
           "slot": 2,
-          "at": 1,
+          "at": 6,
           "concurrent": false,
           "mistake": false,
-          "ms": 80508,
-          "resolved": true,
-          "chain": 5,
-          "spaces": 0,
-          "score": 190
-        },
-        {
-          "level": 5,
-          "slot": 0,
-          "at": 4,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 87606,
+          "ms": 57941,
           "resolved": true,
           "chain": 1,
           "spaces": 2,
           "score": 10
         },
         {
+          "level": 4,
+          "slot": 0,
+          "at": 11,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 59930
+        },
+        {
+          "level": 4,
+          "slot": 0,
+          "at": 14,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 61037
+        },
+        {
+          "level": 4,
+          "slot": 3,
+          "at": 16,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 65405
+        },
+        {
+          "level": 4,
+          "slot": 3,
+          "at": 5,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 66356,
+          "resolved": true,
+          "chain": 10,
+          "spaces": 15,
+          "score": 131
+        },
+        {
+          "level": 4,
+          "slot": 2,
+          "at": 5,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 69850
+        },
+        {
+          "level": 4,
+          "slot": 3,
+          "at": 6,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 70650
+        },
+        {
+          "level": 4,
+          "slot": 3,
+          "at": 10,
+          "concurrent": true,
+          "mistake": false,
+          "ms": 71645
+        },
+        {
+          "level": 4,
+          "slot": 0,
+          "at": 6,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 72717
+        },
+        {
+          "level": 4,
+          "slot": 1,
+          "at": 5,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 73534,
+          "resolved": true,
+          "chain": 1,
+          "spaces": 17,
+          "score": 169
+        },
+        {
+          "level": 4,
+          "slot": 1,
+          "at": 5,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 75216
+        },
+        {
+          "level": 4,
+          "slot": 1,
+          "at": 21,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 76283
+        },
+        {
+          "level": 4,
+          "slot": 2,
+          "at": 15,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 77087,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 0,
+          "score": 217
+        },
+        {
+          "level": 5,
+          "slot": 0,
+          "at": 5,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 83457,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 2,
+          "score": 0
+        },
+        {
+          "level": 5,
+          "slot": 0,
+          "at": 10,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 84957
+        },
+        {
+          "level": 5,
+          "slot": 0,
+          "at": 9,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 89139
+        },
+        {
+          "level": 5,
+          "slot": 1,
+          "at": 5,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 90641
+        },
+        {
+          "level": 5,
+          "slot": 2,
+          "at": 4,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 91694
+        },
+        {
           "level": 5,
           "slot": 2,
           "at": 5,
           "concurrent": false,
           "mistake": false,
-          "ms": 90468,
-          "resolved": true,
-          "chain": 4,
-          "spaces": 4,
-          "score": 50
+          "ms": 93084
         },
         {
           "level": 5,
@@ -2614,121 +7157,65 @@
           "at": 13,
           "concurrent": false,
           "mistake": false,
-          "ms": 96141
+          "ms": 94002
         },
         {
           "level": 5,
           "slot": 1,
-          "at": 14,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 97083
-        },
-        {
-          "level": 5,
-          "slot": 1,
-          "at": 4,
-          "concurrent": true,
-          "mistake": false,
-          "ms": 98573
-        },
-        {
-          "level": 5,
-          "slot": 1,
-          "at": 9,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 99490
-        },
-        {
-          "level": 5,
-          "slot": 1,
-          "at": 13,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 100406
-        },
-        {
-          "level": 5,
-          "slot": 1,
-          "at": 3,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 101458
-        },
-        {
-          "level": 5,
-          "slot": 1,
-          "at": 4,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 102318
-        },
-        {
-          "level": 5,
-          "slot": 1,
-          "at": 14,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 103227
-        },
-        {
-          "level": 5,
-          "slot": 0,
-          "at": 18,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 105034
-        },
-        {
-          "level": 5,
-          "slot": 0,
           "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 105839
+          "ms": 95085,
+          "resolved": true,
+          "chain": 0,
+          "spaces": 11,
+          "score": 104
         },
         {
           "level": 5,
-          "slot": 0,
-          "at": 9,
-          "concurrent": false,
-          "mistake": false,
-          "ms": 106736
-        },
-        {
-          "level": 5,
-          "slot": 0,
+          "slot": 1,
           "at": 0,
           "concurrent": false,
           "mistake": false,
-          "ms": 107785
+          "ms": 96188
         },
         {
           "level": 5,
-          "slot": 2,
-          "at": 10,
+          "slot": 3,
+          "at": 0,
           "concurrent": false,
           "mistake": false,
-          "ms": 108584
+          "ms": 97733
         },
         {
           "level": 5,
-          "slot": 1,
+          "slot": 3,
           "at": 1,
           "concurrent": false,
           "mistake": false,
-          "ms": 109482,
+          "ms": 98783,
           "resolved": true,
-          "chain": 4,
+          "chain": 0,
+          "spaces": 12,
+          "score": 127
+        },
+        {
+          "level": 5,
+          "slot": 3,
+          "at": 0,
+          "concurrent": false,
+          "mistake": false,
+          "ms": 99937,
+          "resolved": true,
+          "chain": 0,
           "spaces": 0,
-          "score": 190
+          "score": 177
         }
       ],
       "errors": [],
       "name": "wave_2_5",
-      "videoSha256": "e3aff7d8ab7738ca9d201e3c786ec836eaa937ac16e7ea7371f814e350547646"
+      "videoSha256": "806d5d7b6d3f2058b800fa093c236ee8e8666a92da997bb553ba866d69699f51"
     }
   },
-  "coverSha256": "153d8940c012c7c7be86a10e3adc283c2011a33b7684afd4fecfd0afc69f13bc"
+  "coverSha256": "a4e0c172d267dd1c4b675326e96323600a9599e0ae41f50228a57e4374814c2d"
 }

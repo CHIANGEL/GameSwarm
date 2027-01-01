@@ -23,16 +23,16 @@ function add(arr,pile){
 }
 function inventory(c){
   const seen=counts();
-  for(const lists of [c.piles,c.state.tray,c.state.deck])for(const pile of lists)add(seen,pile);
+  for(const lists of [c.piles,c.state.queues.flat()])for(const pile of lists)add(seen,pile);
   return seen;
 }
-const counter=()=>({idle:0,drop:0,fly:0,clear:0,deal:0});
+const counter=()=>({idle:0,drop:0,fly:0,clear:0,deal:0,finale:0});
 function stats(){return {games:0,won:0,lost:0,levelsWon:0,levelsLost:0,frames:0,accepted:counter(),rejected:counter(),overlap:0,
-  sameFrame:0,rejectedFlightSource:0,rejectedFlightTarget:0,transfers:0,exactTen:0,refills:0,shuffles:0};}
+  sameFrame:0,rejectedFlightSource:0,rejectedFlightTarget:0,transfers:0,fullPops:0,refills:0,shuffles:0};}
 const campaign=stats(),zen=stats();
 const passes=100,zenGames=60,zenMoves=100;
 const result={jsSha256,solverSha256:sha(solver),seed,passes,zenGames,zenMoves,
-  method:'xorshift32. Each level has 10 scripted solution runs, 40 uniform random runs and 50 randomized matching runs. Zen mixes both random policies and chases the largest immediate match until a refill in every fifth run. Inputs every 12–85 ms with occasional same-frame bursts. Each frame advances 7–49 ms at 1x or 2x. Check each color, exact-ten events, score, rejected input immutability and ordered serial replay.',
+  method:'xorshift32. Each level has 10 scripted solution runs, 40 uniform random runs and 50 randomized matching runs. Zen mixes both random policies and chases the largest immediate match until a refill in every fifth run. Inputs every 12–85 ms with occasional same-frame bursts. Each frame advances 7–49 ms at 1x or 2x. Check each color, whole-run pops and magnetic groups, score, rejected input immutability and ordered serial replay.',
   campaign,zen};
 const wins=new Set(),losses=new Set();
 let where,history;
@@ -94,7 +94,7 @@ function game(level,round,infinite){
       for(const i of slots)for(const cell of available)if(match(serial,i,cell))matching.push([i,cell]);
       if(matching.length)[s,a]=matching[rand(matching.length)];
     }
-    if(!rand(8))reject(3,a);
+    if(!rand(8))reject(4,a);
     assert(!c.locked.has(a) && !c.piles[a].length && !serial.board[a].length);
     history.push([frame,s,a]);
     const trace=place(serial,s,a);
@@ -103,7 +103,7 @@ function game(level,round,infinite){
     assert(c.submit(s,a));
     if(now){t.overlap++;overlap++;}
     t.accepted[now?.kind||'idle']++;
-    if(infinite)add(balance,serial.tray[s]);
+    if(infinite)add(balance,serial.queues[s].at(-1));
     assert.deepEqual(c.state,serial);
     assert.deepEqual(c.piles[a],trace[0].stack);
     audit();
@@ -130,17 +130,23 @@ function game(level,round,infinite){
       }
       c.advance(dt*(rand(4)===0?2:1)/1000,e=>{
         if(e.kind!=='drop')assert.deepEqual(e,events[processed++]);
+        if(e.kind==='finale'){
+          assert(!infinite && !c.state.tray.some(a=>a.length));
+          assert(!c.piles.some(a=>a.includes(e.color)));
+          balance[e.color]-=e.count;
+          cleared+=e.count;
+        }
         if(e.kind==='fly'){
           assert.equal(top(c.piles[e.at]),e.color);
           t.transfers++;
         }
       },e=>{
         if(e.kind==='clear'){
-          assert.equal(e.count,10);
-          balance[e.color]-=10;
+          assert(e.count>=10 && top(c.piles[e.at])!==e.color);
+          balance[e.color]-=e.count;
           assert(balance[e.color]>=0);
-          cleared+=10;
-          t.exactTen++;
+          cleared+=e.count;
+          t.fullPops++;
         }
         if(e.kind==='deal')for(const a of e.additions)add(balance,a.stack);
       });

@@ -1,0 +1,161 @@
+{
+  "game": "026-hexa-cascade",
+  "version": "1.3.0",
+  "dateUTC": "2027-01-01",
+  "jsSha256": "4ee6d0399f73c97a61cb56048e17e5be2ae687618781a7ecea56322c751d71db",
+  "chromium": "131.0.6778.33",
+  "verdict": "REJECTED",
+  "playtestCertified": false,
+  "issues": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 2
+  },
+  "passDimensions": 27,
+  "scoresInProtocolOrder": {
+    "new": [
+      9.0,
+      8.7,
+      8.8,
+      9.1,
+      8.7,
+      8.6,
+      8.6
+    ],
+    "commuter": [
+      8.9,
+      7.6,
+      8.7,
+      9.0,
+      8.7,
+      8.6,
+      8.5
+    ],
+    "enthusiast": [
+      8.9,
+      8.6,
+      8.9,
+      9.2,
+      8.8,
+      8.7,
+      8.7
+    ],
+    "qa": [
+      8.6,
+      8.5,
+      8.8,
+      8.6,
+      8.6,
+      8.6,
+      8.5
+    ]
+  },
+  "blocker": "Mobile Lv1 animated fingertip ends on the gap. Mirroring it missed 6/6 first drops and 3/3 second drops. At y=410 the lifted stack lands correctly.",
+  "mobileGuide": {
+    "contexts": 3,
+    "demonstratedRelease": [
+      200,
+      333
+    ],
+    "visualBase": [
+      200,
+      255.57
+    ],
+    "correctRelease": [
+      195,
+      410
+    ],
+    "firstPopMsAfterTwoMisses": [
+      5493,
+      5581,
+      5578
+    ]
+  },
+  "mouse": {
+    "cleared": 30,
+    "placements": 448,
+    "targetErrors": 0,
+    "laneErrors": 0,
+    "boardAndQueuesEmpty": 30,
+    "popHistogram": {
+      "10": 147,
+      "11": 96,
+      "12": 63,
+      "13": 46,
+      "14": 36,
+      "15": 24,
+      "16": 15,
+      "17": 12,
+      "18": 16
+    },
+    "residualTopErrors": 0,
+    "finaleMsOver1800": {
+      "14": 1826,
+      "23": 2082,
+      "24": 2231
+    },
+    "recheckMs": {
+      "14": 1537,
+      "23": 1584,
+      "24": 1602
+    }
+  },
+  "touch": {
+    "cleared": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "placements": 82,
+    "targetErrors": 0,
+    "laneErrors": 0
+  },
+  "alignedColdFirstPopMs": {
+    "D": 2610,
+    "M": 2441
+  },
+  "avLevels": [
+    1,
+    6,
+    12,
+    18
+  ],
+  "lossLevels": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "restarts": 12,
+  "maxPointerupToReadyMs": 39.1,
+  "migration": {
+    "oldSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+    "realMoves": 25,
+    "level": 3,
+    "skipAndFirstMove": true
+  },
+  "blurAndHidden": true,
+  "blockedStorage": true,
+  "saveTests": {
+    "dist": "6/6",
+    "crazygames": "6/6"
+  },
+  "solver": {
+    "source": "solver_report.json",
+    "solved": 30,
+    "trials": 30000,
+    "weakLv2to10": 0.39267,
+    "smartLv2to30": 1,
+    "reversals": 24,
+    "hz": [
+      30,
+      60,
+      120
+    ]
+  }
+}

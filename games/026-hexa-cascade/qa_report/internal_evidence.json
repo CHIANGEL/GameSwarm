@@ -1,750 +1,193 @@
 {
-  "date": "2027-01-01 UTC",
-  "game": "026-hexa-cascade",
-  "version": "1.2.0",
-  "jsSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
-  "solverSHA": "84e7f6ed4cb13f423c51f020ce6ed9a80039c316933e2107a495c38bf93aa50e",
-  "logSHA": "1daf49b7dcd104bc1242489381c1dba8f1d115b382df5ed40a2c7e101aada29f",
-  "build": {
-    "preflight": [
-      "0/0",
-      "0/0"
+  "version": "1.3.0",
+  "dateUTC": "2027-01-01",
+  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "verdict": "PLAYTEST_CERTIFIED",
+  "P0": 0,
+  "P1": 0,
+  "P2": 3,
+  "findings": [
+    "堵盘条件提示含蓄",
+    "手机后排异色边较窄",
+    "超量字效短暂遮格"
+  ],
+  "scores": {
+    "海外新客": [
+      9.1,
+      9.0,
+      9.2,
+      9.2,
+      8.9,
+      8.7,
+      8.6
     ],
-    "persistence": [
-      "6/6",
-      "6/6"
+    "单手通勤": [
+      8.8,
+      9.0,
+      9.2,
+      9.0,
+      8.8,
+      8.6,
+      8.8
     ],
-    "source": "node_modules/check.log",
-    "sameJS": true
-  },
-  "solver": {
-    "tierCounts": {
-      "intro": 1,
-      "peaked": 13,
-      "threshold": 10,
-      "breather": 6
-    },
-    "weak_2_10": 0.38578,
-    "weak_2_30": 0.38683,
-    "smart_2_30": 1,
-    "reversals": 23,
-    "deadlocks": 0,
-    "crashes": 0,
-    "eachHz": {
-      "accepted": 417,
-      "midair": 312,
-      "rejectedConflicts": 4280
-    }
-  },
-  "campaign": {
-    "won": 30,
-    "placements": 417,
-    "tiles": 6010,
-    "levels": [
-      {
-        "level": 1,
-        "tiles": 110,
-        "moves": 11,
-        "flips": 84,
-        "best": 4,
-        "remaining": 0
-      },
-      {
-        "level": 2,
-        "tiles": 180,
-        "moves": 14,
-        "flips": 158,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 3,
-        "tiles": 220,
-        "moves": 15,
-        "flips": 190,
-        "best": 7,
-        "remaining": 0
-      },
-      {
-        "level": 4,
-        "tiles": 190,
-        "moves": 11,
-        "flips": 180,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 5,
-        "tiles": 190,
-        "moves": 16,
-        "flips": 189,
-        "best": 4,
-        "remaining": 0
-      },
-      {
-        "level": 6,
-        "tiles": 210,
-        "moves": 15,
-        "flips": 201,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 7,
-        "tiles": 190,
-        "moves": 13,
-        "flips": 175,
-        "best": 7,
-        "remaining": 0
-      },
-      {
-        "level": 8,
-        "tiles": 180,
-        "moves": 14,
-        "flips": 175,
-        "best": 4,
-        "remaining": 0
-      },
-      {
-        "level": 9,
-        "tiles": 220,
-        "moves": 15,
-        "flips": 219,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 10,
-        "tiles": 180,
-        "moves": 13,
-        "flips": 188,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 11,
-        "tiles": 170,
-        "moves": 13,
-        "flips": 179,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 12,
-        "tiles": 210,
-        "moves": 14,
-        "flips": 198,
-        "best": 4,
-        "remaining": 0
-      },
-      {
-        "level": 13,
-        "tiles": 150,
-        "moves": 12,
-        "flips": 136,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 14,
-        "tiles": 210,
-        "moves": 15,
-        "flips": 205,
-        "best": 7,
-        "remaining": 0
-      },
-      {
-        "level": 15,
-        "tiles": 210,
-        "moves": 13,
-        "flips": 180,
-        "best": 7,
-        "remaining": 0
-      },
-      {
-        "level": 16,
-        "tiles": 200,
-        "moves": 16,
-        "flips": 200,
-        "best": 4,
-        "remaining": 0
-      },
-      {
-        "level": 17,
-        "tiles": 200,
-        "moves": 13,
-        "flips": 170,
-        "best": 6,
-        "remaining": 0
-      },
-      {
-        "level": 18,
-        "tiles": 180,
-        "moves": 16,
-        "flips": 162,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 19,
-        "tiles": 180,
-        "moves": 14,
-        "flips": 182,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 20,
-        "tiles": 200,
-        "moves": 14,
-        "flips": 171,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 21,
-        "tiles": 240,
-        "moves": 14,
-        "flips": 244,
-        "best": 6,
-        "remaining": 0
-      },
-      {
-        "level": 22,
-        "tiles": 210,
-        "moves": 16,
-        "flips": 217,
-        "best": 8,
-        "remaining": 0
-      },
-      {
-        "level": 23,
-        "tiles": 210,
-        "moves": 14,
-        "flips": 194,
-        "best": 7,
-        "remaining": 0
-      },
-      {
-        "level": 24,
-        "tiles": 190,
-        "moves": 13,
-        "flips": 179,
-        "best": 6,
-        "remaining": 0
-      },
-      {
-        "level": 25,
-        "tiles": 200,
-        "moves": 16,
-        "flips": 217,
-        "best": 5,
-        "remaining": 0
-      },
-      {
-        "level": 26,
-        "tiles": 230,
-        "moves": 12,
-        "flips": 256,
-        "best": 8,
-        "remaining": 0
-      },
-      {
-        "level": 27,
-        "tiles": 270,
-        "moves": 13,
-        "flips": 294,
-        "best": 6,
-        "remaining": 0
-      },
-      {
-        "level": 28,
-        "tiles": 210,
-        "moves": 12,
-        "flips": 241,
-        "best": 7,
-        "remaining": 0
-      },
-      {
-        "level": 29,
-        "tiles": 260,
-        "moves": 15,
-        "flips": 255,
-        "best": 6,
-        "remaining": 0
-      },
-      {
-        "level": 30,
-        "tiles": 210,
-        "moves": 15,
-        "flips": 210,
-        "best": 6,
-        "remaining": 0
-      }
+    "音画老手": [
+      9.0,
+      8.9,
+      9.1,
+      9.3,
+      8.8,
+      8.9,
+      8.6
+    ],
+    "破坏测试": [
+      8.7,
+      8.6,
+      9.3,
+      8.9,
+      8.9,
+      8.7,
+      8.6
     ]
   },
-  "desk": {
-    "drag": 34,
-    "tap": 6,
-    "won": 3,
-    "p95": [
-      16.7,
-      16.8
-    ],
-    "seconds": [
-      12.9,
-      22.7,
-      16.7
-    ]
-  },
-  "mob": {
-    "drag": 70,
-    "tap": 12,
-    "won": 6,
-    "p95": [
-      16.7,
-      16.8
-    ],
-    "seconds": [
-      14.6,
-      24.1,
-      17.5,
-      14.5,
-      18,
-      18.2
-    ]
-  },
-  "burst": {
-    "runs": [
-      [
-        "burstD12",
-        14,
-        10,
-        12
-      ],
-      [
-        "burstD18",
-        16,
-        9,
-        5
-      ],
-      [
-        "burstD20",
-        14,
-        11,
-        10
-      ],
-      [
-        "burstD30",
-        15,
-        13,
-        20
-      ],
-      [
-        "burstD6",
-        15,
-        13,
-        13
-      ],
-      [
-        "burstT1",
-        11,
-        10,
-        11
-      ],
-      [
-        "burstT18",
-        16,
-        9,
-        5
-      ],
-      [
-        "burstT30x",
-        15,
-        11,
-        9
-      ],
-      [
-        "rejectD1",
-        11,
-        10,
-        11
-      ]
-    ],
-    "frames": 8804,
-    "overlaps": 96,
-    "phases": {
-      "fly": 78,
-      "clear": 14,
-      "drop": 4
+  "scoreColumns": [
+    "审美",
+    "3秒理解",
+    "操作",
+    "解压动效",
+    "音效",
+    "触觉",
+    "复玩"
+  ],
+  "scoreCount": 28,
+  "minScore": 8.6,
+  "meanScore": 8.9,
+  "chromium": "131.0.6778.33",
+  "desktopBlind": [
+    1,
+    2,
+    3
+  ],
+  "touchWins": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "audioVisual": [
+    1,
+    6,
+    12,
+    18
+  ],
+  "lossRetry": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "web": {
+    "wins": 30,
+    "drags": 448,
+    "touchDrags": 82,
+    "boardRemaining": 0,
+    "queuesRemaining": 0,
+    "cleared": 6709,
+    "fullPops": 455,
+    "counts": {
+      "10": 147,
+      "11": 96,
+      "12": 63,
+      "13": 46,
+      "14": 36,
+      "15": 24,
+      "16": 15,
+      "17": 12,
+      "18": 16
     },
-    "midDrag": 75,
-    "placements": 127,
-    "conflicts": 4,
-    "anomalyCount": 0
+    "sameTopLeft": 0,
+    "absorbed": 1233,
+    "finaleMs": [
+      1582.7,
+      1603.1
+    ],
+    "emptyToCardMs": [
+      835.7,
+      842.2
+    ],
+    "maxAnchorErrorPx": 2.382455060786302e-05,
+    "first14Ms1x": [
+      1365.1,
+      1624.9
+    ],
+    "retryMs": [
+      30.6,
+      70.6,
+      31.1,
+      57.7,
+      46.3,
+      50
+    ],
+    "zenMoves": 27
   },
-  "hover": {
-    "Mouse": {
-      "ticks": 30,
-      "haptics": 30,
-      "minAudioMs": 64,
-      "minHapticMs": 64,
-      "fastTransitions": 45,
-      "throttledTicks": 24,
-      "allVibrationMinMs": 64.4
-    },
-    "Touch": {
-      "ticks": 36,
-      "haptics": 36,
-      "minAudioMs": 66,
-      "minHapticMs": 66,
-      "fastTransitions": 45,
-      "throttledTicks": 30,
-      "allVibrationMinMs": 66
-    }
+  "iframe": {
+    "first": 6,
+    "second": 6,
+    "resumedThird": 6,
+    "cases": 6,
+    "dpr": 2,
+    "sandbox": "allow-scripts, anonymous asset CORS, storage SecurityError",
+    "inputLog": "frame-{same,sandbox,cross}-{D,M}.json last.events + parentEvents"
   },
   "audio": [
     {
-      "level": 1,
-      "seconds": 13.72,
-      "best": 4,
-      "flips": 84,
-      "frames": 33,
-      "events": 186,
-      "sounds": {
-        "tap": 11,
-        "tick": 18,
-        "place": 11,
-        "flip": 84,
-        "clear": 55,
-        "win": 7
-      },
-      "maxGain": 0.13,
-      "peak": 0.2319,
-      "samples": 937,
-      "poly": 17,
-      "maxLayers": 11,
-      "physicalRequests": 67,
-      "minGap": 57.8,
-      "p50": 16.7,
-      "p95": 16.8
+      "device": "D",
+      "peak": 0.2458,
+      "blur": 0,
+      "mute": 0,
+      "voices": 34,
+      "vibrateCalls": 41
     },
     {
-      "level": 6,
-      "seconds": 28.42,
-      "best": 5,
-      "flips": 201,
-      "frames": 55,
-      "events": 368,
-      "sounds": {
-        "tap": 15,
-        "tick": 25,
-        "place": 15,
-        "flip": 201,
-        "clear": 105,
-        "win": 7
-      },
-      "maxGain": 0.13,
-      "peak": 0.2337,
-      "samples": 1840,
-      "poly": 16,
-      "maxLayers": 11,
-      "physicalRequests": 128,
-      "minGap": 54.1,
-      "p50": 16.7,
-      "p95": 16.8
-    },
-    {
-      "level": 12,
-      "seconds": 26.93,
-      "best": 4,
-      "flips": 198,
-      "frames": 42,
-      "events": 354,
-      "sounds": {
-        "tap": 14,
-        "tick": 16,
-        "place": 14,
-        "flip": 198,
-        "clear": 105,
-        "win": 7
-      },
-      "maxGain": 0.13,
+      "device": "M",
       "peak": 0.2464,
-      "samples": 1752,
-      "poly": 17,
-      "maxLayers": 11,
-      "physicalRequests": 112,
-      "minGap": 59,
-      "p50": 16.7,
-      "p95": 16.8
-    },
-    {
-      "level": 18,
-      "seconds": 24.45,
-      "best": 5,
-      "flips": 162,
-      "frames": 42,
-      "events": 319,
-      "sounds": {
-        "tap": 16,
-        "tick": 28,
-        "place": 16,
-        "flip": 162,
-        "clear": 90,
-        "win": 7
-      },
-      "maxGain": 0.13,
-      "peak": 0.233,
-      "samples": 1604,
-      "poly": 16,
-      "maxLayers": 11,
-      "physicalRequests": 113,
-      "minGap": 54.8,
-      "p50": 16.7,
-      "p95": 16.8
+      "blur": 0,
+      "mute": 0,
+      "voices": 36,
+      "vibrateCalls": 83
     }
   ],
-  "restart": {
-    "count": 18,
-    "readyMs": [
-      16.1,
-      23.4
-    ],
-    "nextFrameMs": [
-      28.7,
-      42.3
-    ]
-  },
-  "first": {
-    "n": 6,
-    "timeToInteractiveMs": [
-      71.5,
-      87.6
-    ],
-    "timeToFirstInputMs": [
-      657,
-      759
-    ],
-    "firstDropMs": [
-      1056,
-      1149.5
-    ],
-    "firstRewardSec": [
-      1.31,
-      1.4
-    ],
-    "timeToFourthFlipMs": [
-      1592.6,
-      1683
-    ],
-    "timeToFirstDopamineHitMs": [
-      1677,
-      1767.5
-    ],
-    "firstFourClearsMs": [
-      4526.2,
-      4616.5
-    ],
-    "fourAfterDropMs": [
-      3467,
-      3475.3
-    ]
-  },
-  "visibility": {
-    "background": [
-      true,
-      true,
-      0,
-      5,
-      4
-    ],
-    "held": [
-      true,
-      true,
-      0,
-      5,
-      4
-    ],
-    "foreground": [
-      false,
-      false,
-      0.124,
-      7,
-      5
-    ],
-    "blur": [
-      true,
-      true,
-      0,
-      7,
-      5
-    ],
-    "stillBlur": [
-      true,
-      true,
-      0,
-      7,
-      5
-    ],
-    "focus": [
-      false,
-      false,
-      0.15,
-      14,
-      6
-    ]
-  },
-  "compat": {
-    "previous": {
-      "currentLevel": 3,
-      "highestUnlockedLevel": 3,
-      "completed": 2,
-      "bestScore": 119,
-      "bestChain": 4,
-      "soundEnabled": false,
-      "hapticsEnabled": false,
-      "tutorialCompleted": true,
-      "fast": true
-    },
-    "restoredIdentically": true,
-    "afterReload": {
-      "currentLevel": 4,
-      "highestUnlockedLevel": 4,
-      "completed": 3,
-      "bestScore": 220,
-      "bestChain": 7,
-      "soundEnabled": false,
-      "hapticsEnabled": false,
-      "tutorialCompleted": true,
-      "fast": true
-    },
-    "oldDistSHA256": "3e9abdd781b1e15db68c5f0a356dd8711701d2310a6e6fa1fe3439fc5090a367"
-  },
-  "extras": {
-    "blockedStorageWin": true,
-    "offBoardRetractOccupiedPerDevice": 19,
-    "zenMoves": 15,
-    "zenScore": 120
-  },
-  "ratings": {
-    "scores": [
-      [
-        9.2,
-        9,
-        9.1,
-        9.3,
-        8.9,
-        8.7,
-        8.8
-      ],
-      [
-        9,
-        8.8,
-        9.2,
-        9.1,
-        8.9,
-        9,
-        8.9
-      ],
-      [
-        9.1,
-        8.7,
-        9,
-        9.2,
-        8.8,
-        8.9,
-        8.8
-      ],
-      [
-        8.8,
-        8.6,
-        9,
-        8.9,
-        8.8,
-        8.7,
-        8.6
-      ]
-    ],
-    "means": [
-      9,
-      8.99,
-      8.93,
-      8.77
-    ],
-    "columns": [
-      9.025,
-      8.775,
-      9.075,
-      9.125,
-      8.85,
-      8.825,
-      8.775
-    ],
-    "min": 8.6,
-    "mean": 8.9214,
-    "P0": 0,
-    "P1": 0,
-    "P2": 3,
-    "decision": "PLAYTEST_CERTIFIED",
-    "order": [
-      "visual",
-      "clarity",
-      "controls",
-      "juice",
-      "audio",
-      "haptics",
-      "replay"
-    ],
-    "notes": [
-      "Upper-edge +10 may pass behind the Level control",
-      "Tutorial hand overlaps the purple 8 on step two",
-      "Two- or three-move losses can precede the first clear on hard levels"
-    ]
-  },
-  "scope": "Playwright Chromium 131.0.6778.33, local dist, desktop 1280x720, CDP touch 390x844, no physical phone or speaker test",
-  "additionalTouchJoin": {
-    "rejected": 9,
-    "accepted": 13,
-    "matched": 16,
-    "mergedBlueStack": 9,
-    "won": true
-  },
+  "maxGain": 0.13,
+  "backgroundHidden": [
+    true,
+    true
+  ],
+  "legacyV12": [
+    "desktop alternate move",
+    "mobile skip"
+  ],
+  "upgradeVersion": 3,
+  "guideReplay": true,
+  "svgCards": 4,
   "evidence": {
-    "first": [
-      "blind0.png",
-      "blind1hover.png",
-      "blind1rest.png",
-      "blind2.png",
-      "rules.png",
-      "replay.png"
+    "solverSha256": "092c5945bf09c48e53d2a9ddba0a50a2047a4b1267b9641b301242a2f6656e25",
+    "checkLogSha256": "cc7f7ae4251d0ded9c04dd4fc6cb5f2bed4f1a3c6087e083a664e5883772e1ff",
+    "bundles": [
+      "0e/0w",
+      "0e/0w"
     ],
-    "mobile": [
-      "touchHover.png",
-      "edgeTrules.png",
-      "joinPreview.png",
-      "joinDrop.png",
-      "mob30end.png"
+    "sdkPass": [
+      6,
+      6
     ],
-    "AV": [
-      "review1.jpg",
-      "review6.jpg",
-      "review12.jpg",
-      "review18.jpg",
-      "shared.png"
-    ],
-    "QA": [
-      "loss15.png",
-      "newRestored.png",
-      "newReload.png",
-      "visibility.json",
-      "fails.json",
-      "noStorage.json"
-    ]
+    "weakWins": 6205,
+    "smartWins": 15000,
+    "trialsEach": 15000,
+    "waveReversals": 24,
+    "reportSha256": "a7722dc0517698c66c9aede92fd4393079af040efa3928377ca6a36a38b75dc7"
   },
-  "intervalMinMs": {
-    "haptic": 52,
-    "hoverHaptic": 64,
-    "hoverAudio": 55
-  }
+  "scope": "Chromium mobile emulation. Hardware haptics and speakers unverified. Bundle, SDK and Monte Carlo evidence reviewed from existing files."
 }

@@ -79,15 +79,20 @@ export function create(level=1, zen=false): CoreState {
   const spec=levels[level-1];
   const s: CoreState={level,zen,waveTier:zen?'zen':spec.waveTier,goal:0,maxLevels:levels.length,score:0,moves:0,combo:0,
     bestChain:0,flips:0,elapsedSec:0,refills:0,shuffles:0,seed:zen?0x2a13ff+30*7531+216:spec.seed,
-    status:'playing',board:field(level,zen).cells.map(()=>[]),tray:[],deck:[],remainingTiles:0};
+    status:'playing',board:field(level,zen).cells.map(()=>[]),tray:[],queues:[],initialStacks:0,maxPop:0,bonus:0,remainingTiles:0};
   if (!zen) {
     s.board=parseStacks(spec.board);
-    s.tray=parseStacks(spec.tray);
-    s.deck=parseStacks(spec.deck);
+    s.queues=spec.queues.map(parseStacks);
+    s.tray=s.queues.map(q=>q[0]);
+    s.initialStacks=queueCount(s);
     s.goal=s.remainingTiles=tileCount(s);
   } else {
     garden(s,20+level%6);
-    for(let i=0;i<3;i++) s.tray.push(deal(s));
+    for(let i=0;i<4;i++) {
+      const head=deal(s);
+      s.tray.push(head);
+      s.queues.push([head,deal(s),deal(s)]);
+    }
   }
   return s;
 }
@@ -113,31 +118,38 @@ export function suggest(s:CoreState,slot=-1) {
 }
 
 export function tileCount(s:CoreState) {
-  return [...s.board,...s.tray,...s.deck].reduce((sum,pile)=>sum+pile.length,0);
+  return [...s.board,...s.queues.flat()].reduce((sum,pile)=>sum+pile.length,0);
 }
 
-// With the last stack down, finish linking exposed tops across the whole
-// honeycomb. If all tops differ there are at most five piles, leaving ample
-// room to unfold a buried run. Each join reduces the number of colour runs,
-// and every unfold increases occupied cells until two tops agree.
-function finalePair(b:Stack[]) {
-  let from=-1, to=-1, best=-1;
-  for(let i=0;i<b.length;i++){
-    if(!b[i].length)continue;
-    for(let j=0;j<b.length;j++)if(i!==j && top(b[i])===top(b[j])){
-      const weight=(run(b[i])+run(b[j])>=10?100:0)+(run(b[i])<b[i].length?15:0)+run(b[j]);
-      if(weight>best){best=weight;from=i;to=j;}
-    }
+export const queueCount=(s:CoreState)=>s.queues.reduce((n,q)=>n+q.length,0);
+
+// The final magnet peels all stacks in parallel. Earlier groups land first
+// and clear individually. A color may have fewer than ten chips here.
+function harvest(s:CoreState,steps:Step[]){
+  const piles=s.board.map(a=>a.slice());
+  const groups=new Map<number,{at:number;color:number;count:number}>();
+  for(let layer=0; ;layer++){
+    let more=false;
+    piles.forEach((a,at)=>{
+      if(layer>=a.length)return;
+      more=true;
+      const color=a[a.length-layer-1];
+      if(!groups.has(color))groups.set(color,{color,at,count:0});
+      groups.get(color)!.count++;
+    });
+    if(!more)break;
   }
-  if(from<0){
-    from=b.findIndex(a=>a.length>run(a));
-    to=b.findIndex(a=>!a.length);
-    if(from<0 || to<0)throw new Error('Invalid colour total');
-  }
-  return {from,to};
+  const ordered=[...groups.values()],total=ordered.length;
+  ordered.forEach((g,index)=>{
+    steps.push({kind:'finale',...g,index,total,groups:ordered,piles,
+      seconds:total===1?1.6:index===0?.7:.9/(total-1)});
+    s.score+=g.count;
+    s.remainingTiles-=g.count;
+    s.bonus+=25;
+  });
+  s.board=s.board.map(()=>[]);
 }
 
-// Each transfer deletes a colour run. Rendering consumes the finite trace.
 export function place(s: CoreState, slot:number, at:number): Step[] {
   const b=s.board;
   if (s.status!=='playing' || !s.tray[slot]?.length || b[at]?.length!==0) return [];
@@ -145,13 +157,15 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
   b[at]=s.tray[slot].slice();
   const steps:Step[]=[{kind:'drop',at,stack:[...b[at]]}];
   s.moves++; s.combo=0;
-  if(!s.zen)s.tray[slot]=s.deck.shift()??[];
+  s.queues[slot].shift();
+  s.tray[slot]=s.queues[slot][0]??[];
   const last=!s.zen && !s.tray.some(a=>a.length);
   let focus=at;
   for (;;) {
     const full=b.findIndex(a=>a.length>=10 && run(a)>=10);
     if (full!==-1) {
-      const count=10,color=top(b[full]);
+      const count=run(b[full]),color=top(b[full]);
+      s.maxPop=Math.max(s.maxPop,count);
       steps.push({kind:'clear',at:full,count,color});
       b[full].length-=count;
       s.score+=count;
@@ -170,9 +184,6 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
         if (w>weight) {weight=w;from=i;to=j;}
       }
     }
-    if(from<0 && last && b.some(a=>a.length)){
-      ({from,to}=finalePair(b));
-    }
     if (from===-1) {
       if (!s.zen || b.some(a=>!a.length)) break;
       // A packed board always has two equal tops (19+ stacks, <=5 colours).
@@ -190,7 +201,10 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
     s.flips+=count;
   }
   if (!s.zen) {
-    if(last && s.remainingTiles===0 && !b.some(a=>a.length))s.status='won';
+    if(last){
+      if(s.remainingTiles)harvest(s,steps);
+      s.status='won';
+    }
     else if(b.every(a=>a.length))s.status='lost';
     return steps;
   }
@@ -201,19 +215,15 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
     const additions=b.flatMap((a,at)=>empty[at] && a.length?[{at,stack:a.slice()}]:[]);
     steps.push({kind:'deal',additions});
   }
-  s.tray[slot]=deal(s);
-  // Keep at least one playable match on the rack.
-  if (s.status==='playing' && !b.some((a,i)=>!a.length && match(s,slot,i))) {
-    const frontier=b.findIndex((a,i)=>a.length && around[i].some(j=>!b[j].length));
-    if (frontier>=0) s.tray[slot]=pieces(top(b[frontier]),4);
-  }
+  s.queues[slot].push(deal(s));
   return steps;
 }
 
-export const spacing = .047, flight = .178;
+export const spacing = .041, flight = .169;
 export function duration(step:Step) {
   switch(step.kind) {
     case 'drop': return .085;
+    case 'finale': return step.seconds;
     case 'fly': return flight+(step.count-1)*spacing;
     case 'clear': return .13;
     case 'deal': return .26;

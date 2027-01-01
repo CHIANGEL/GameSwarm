@@ -6,7 +6,7 @@ export interface Choice extends Move {touch:number; size:number}
 export function choices(s:CoreState,skip=-1) {
   const out:Choice[]=[];
   const {around}=field(s.level,s.zen);
-  for(let slot=0;slot<3;slot++) {
+  for(let slot=0;slot<s.tray.length;slot++) {
     if(slot===skip || !s.tray[slot].length)continue;
     const pile=s.tray[slot],c=top(pile);
     for(let at=0;at<s.board.length;at++){
@@ -23,13 +23,14 @@ export function choices(s:CoreState,skip=-1) {
 }
 export const spaces=(s:CoreState)=>s.board.reduce((n,a)=>n+Number(!a.length),0);
 export function after(s:CoreState,m:Move) {
-  const copy={...s,board:s.board.map(a=>a.slice()),tray:s.tray.slice(),deck:s.deck.slice()};
+  const copy={...s,board:s.board.map(a=>a.slice()),tray:s.tray.slice(),queues:s.queues.map(q=>q.slice())};
   place(copy,m.slot,m.at);
   return copy;
 }
 
-// Evaluate only the stacks already on the rack. Never inspect the card that
-// replaces the first stack. Leaving two sockets open is worth a short match.
+// Both the head and its immediate successor are visible. Reusing a column
+// on the second move can unlock a chain unavailable to the other heads.
+export const tolerance=8;
 function value(s:CoreState) {
   if(s.status==='lost')return -1e5;
   const space=spaces(s);
@@ -51,7 +52,7 @@ export function plan(s:CoreState) {
     let best=value(g);
     if(g.status==='playing'){
       best=-1e5;
-      for(const next of shortlist(g,m.slot)){
+      for(const next of shortlist(g)){
         const h=after(g,next);
         best=Math.max(best,value(h)+h.combo*2);
       }

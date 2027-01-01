@@ -1,0 +1,77 @@
+{
+  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "previousSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "errors": [],
+  "rules": [
+    "Center the stack on a gap, or tap both. Keep placing mid-flip!",
+    "Pick any front stack. Watch what’s next in each lane.",
+    "14!Match neighboring tops. At 10 or more, the whole color pops!",
+    "Leave room! Empty all four lanes and the rainbow sweeps up the rest."
+  ],
+  "fresh": {
+    "peak": 0.36849793791770935,
+    "card": [
+      "HEXA CASCADE!   •   LEVEL 1",
+      "BOARD CLEARED!",
+      "14× MAX POP",
+      "4× Cascade    /    6.8s",
+      "125 cleared   •   0 left   •   +125 bonus",
+      "Can you beat my 14-tile pop?"
+    ],
+    "mega": 24,
+    "slide": 20,
+    "finale": 20,
+    "overkillHaptics": 6,
+    "pngPixels": [
+      840,
+      684
+    ],
+    "pngBytes": 393974,
+    "download": "Hexa-Cascade-Level-1.png",
+    "score": 125,
+    "bonus": 125,
+    "maxPop": 14,
+    "remainingBeforeFinale": 21,
+    "finaleMs": 1600,
+    "fast": true,
+    "guideVersion": 3
+  },
+  "zen": {
+    "moves": 6,
+    "supply": [
+      3,
+      3,
+      3,
+      3
+    ]
+  },
+  "upgradeGuide": "4 lanes · Align stack center",
+  "migration": {
+    "before": {
+      "currentLevel": 2,
+      "highestUnlockedLevel": 2,
+      "completed": 1,
+      "bestScore": 110,
+      "bestChain": 4,
+      "soundEnabled": false,
+      "hapticsEnabled": false,
+      "tutorialCompleted": true,
+      "fast": true
+    },
+    "after": {
+      "currentLevel": 2,
+      "highestUnlockedLevel": 2,
+      "completed": 1,
+      "bestScore": 110,
+      "bestChain": 4,
+      "soundEnabled": false,
+      "hapticsEnabled": false,
+      "tutorialCompleted": true,
+      "tutorialVersion": 3,
+      "fast": true
+    },
+    "upgradeStep": 1,
+    "replayAt": 1
+  },
+  "skippedUpgradeLevel": 30
+}

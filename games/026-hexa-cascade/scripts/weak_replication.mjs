@@ -20,7 +20,7 @@ for (let level=2;level<=30;level++) {
   };
   const {around}=field(level);
   const initial=create(level), waveTier=initial.waveTier;
-  const moves=initial.deck.length+initial.tray.length;
+  const moves=initial.initialStacks;
   const [lo,hi]=bands[waveTier];
   let wins=0;
   for(let i=0;i<runs;i++){
@@ -30,7 +30,7 @@ for (let level=2;level<=30;level++) {
       const tray=[],open=[];
       for(let at=0;at<game.board.length;at++)if(!game.board[at].length)open.push(at);
       const viable=[];
-      for(let slot=0;slot<3;slot++){
+      for(let slot=0;slot<4;slot++){
         if(!game.tray[slot].length)continue;
         tray.push(slot);
         const color=top(game.tray[slot]);
@@ -56,7 +56,7 @@ for (let level=2;level<=30;level++) {
       }
       const steps=place(game,slot,at);
       assert(steps.length && steps[0].kind==='drop');
-      for(const step of steps)if(step.kind==='clear')assert.equal(step.count,10);
+      for(const step of steps)if(step.kind==='clear')assert(step.count>=10);
       assert.equal(game.remainingTiles,tileCount(game));
       assert.equal(game.remainingTiles+game.score,initial.goal);
     }
@@ -91,5 +91,5 @@ const data={jsSha256,description:'Additional headless campaign runs on the sourc
   games:levels.length*runs,lv2_10_weak_avg:mean(levels.slice(0,9)),lv2_30_weak_avg:mean(levels),tiers,minimumSwing,waveReversals:turningPoints.length,turningPoints,allInBand:levels.every(row=>row.inBand)};
 assert.equal(checksum(target),jsSha256);
 console.log(data);
-assert(data.allInBand && data.lv2_10_weak_avg<=.48 && data.waveReversals>=8);
+assert(data.allInBand && data.lv2_10_weak_avg<=.48 && data.waveReversals>=18);
 writeFileSync('qa_report/weak_replication.json',JSON.stringify({...data,levels},null,2)+'\n');

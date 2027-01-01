@@ -1,0 +1,77 @@
+{
+  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "speed": 2,
+  "levels": [
+    {
+      "level": 14,
+      "moves": 15,
+      "score": 238,
+      "remainingTiles": 0,
+      "boardRemaining": 0,
+      "queuesRemaining": 0,
+      "flips": 200,
+      "bestChain": 5,
+      "maxPop": 17,
+      "normal": 193,
+      "finale": 45,
+      "bonus": 100,
+      "probe": {
+        "frames": 235,
+        "pops": 17,
+        "finaleFrames": 24,
+        "error": null,
+        "finaleMs": 1600,
+        "fps": 15
+      },
+      "seconds": 14.4
+    },
+    {
+      "level": 23,
+      "moves": 14,
+      "score": 240,
+      "remainingTiles": 0,
+      "boardRemaining": 0,
+      "queuesRemaining": 0,
+      "flips": 179,
+      "bestChain": 4,
+      "maxPop": 16,
+      "normal": 177,
+      "finale": 63,
+      "bonus": 125,
+      "probe": {
+        "frames": 213,
+        "pops": 15,
+        "finaleFrames": 24,
+        "error": null,
+        "finaleMs": 1600,
+        "fps": 15
+      },
+      "seconds": 12.93
+    },
+    {
+      "level": 24,
+      "moves": 15,
+      "score": 210,
+      "remainingTiles": 0,
+      "boardRemaining": 0,
+      "queuesRemaining": 0,
+      "flips": 198,
+      "bestChain": 3,
+      "maxPop": 18,
+      "normal": 174,
+      "finale": 36,
+      "bonus": 125,
+      "probe": {
+        "frames": 222,
+        "pops": 14,
+        "finaleFrames": 24,
+        "error": null,
+        "finaleMs": 1601,
+        "fps": 15
+      },
+      "seconds": 13.53
+    }
+  ],
+  "errors": [],
+  "throttle": "One callback per four browser refreshes, native frame timestamps"
+}

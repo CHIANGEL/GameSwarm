@@ -1,0 +1,324 @@
+{
+  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "method": "Hand Path2D fill transform applied to (0,0), CSS coordinates. Replay the sampled curve without correcting either endpoint.",
+  "views": [
+    {
+      "mode": "mouse",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "level": 1,
+      "upgrade": false,
+      "steps": [
+        {
+          "from": {
+            "x": 596.8603515625,
+            "y": 510.52740478515625,
+            "ms": 118.39999771118164
+          },
+          "to": {
+            "x": 640,
+            "y": 309.8940124511719,
+            "ms": 1488.3999977111816
+          },
+          "frames": 76,
+          "durationMs": 1370,
+          "slot": 1,
+          "at": 9,
+          "goal": {
+            "x": 640,
+            "y": 260.4598331514453
+          },
+          "selected": 1,
+          "hover": 9,
+          "anchor": {
+            "x": 640,
+            "y": 260.4598178973386
+          },
+          "driftPx": 0.000015254106699558179,
+          "accepted": true,
+          "queuesLeft": 11,
+          "pops": [
+            {
+              "at": 9,
+              "color": 0,
+              "count": 14
+            },
+            {
+              "at": 8,
+              "color": 4,
+              "count": 10
+            },
+            {
+              "at": 10,
+              "color": 1,
+              "count": 10
+            },
+            {
+              "at": 5,
+              "color": 2,
+              "count": 10
+            }
+          ]
+        },
+        {
+          "from": {
+            "x": 596.8603515625,
+            "y": 510.52740478515625,
+            "ms": 6582
+          },
+          "to": {
+            "x": 562.7590942382812,
+            "y": 199.28501892089844,
+            "ms": 7882.899997711182
+          },
+          "frames": 68,
+          "durationMs": 1301,
+          "slot": 1,
+          "at": 0,
+          "goal": {
+            "x": 562.7590710096355,
+            "y": 149.85082283724338
+          },
+          "selected": 1,
+          "hover": 0,
+          "anchor": {
+            "x": 562.7590942382812,
+            "y": 149.85082436706517
+          },
+          "driftPx": 0.00002327896774242831,
+          "accepted": true,
+          "queuesLeft": 10,
+          "pops": [
+            {
+              "at": 0,
+              "color": 3,
+              "count": 12
+            }
+          ]
+        }
+      ],
+      "misdrops": 0,
+      "reloaded": {
+        "level": 1,
+        "tutorial": false,
+        "upgrade": false,
+        "version": 3
+      }
+    },
+    {
+      "mode": "touch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "level": 1,
+      "upgrade": false,
+      "steps": [
+        {
+          "from": {
+            "x": 149.67030334472656,
+            "y": 606.15380859375,
+            "ms": 85.70000076293945
+          },
+          "to": {
+            "x": 195,
+            "y": 409.9007263183594,
+            "ms": 1415.5
+          },
+          "frames": 81,
+          "durationMs": 1330,
+          "slot": 1,
+          "at": 9,
+          "goal": {
+            "x": 195,
+            "y": 332.4742485294118
+          },
+          "selected": 1,
+          "hover": 9,
+          "anchor": {
+            "x": 195,
+            "y": 332.47425573012407
+          },
+          "driftPx": 0.0000072007122753348085,
+          "accepted": true,
+          "queuesLeft": 11,
+          "pops": [
+            {
+              "at": 9,
+              "color": 0,
+              "count": 14
+            },
+            {
+              "at": 8,
+              "color": 4,
+              "count": 10
+            },
+            {
+              "at": 10,
+              "color": 1,
+              "count": 10
+            },
+            {
+              "at": 5,
+              "color": 2,
+              "count": 10
+            }
+          ]
+        },
+        {
+          "from": {
+            "x": 149.67030334472656,
+            "y": 606.15380859375,
+            "ms": 6431.700000762939
+          },
+          "to": {
+            "x": 123.30882263183594,
+            "y": 307.23895263671875,
+            "ms": 7748.700000762939
+          },
+          "frames": 80,
+          "durationMs": 1317,
+          "slot": 1,
+          "at": 0,
+          "goal": {
+            "x": 123.30882352941177,
+            "y": 229.81248382352945
+          },
+          "selected": 1,
+          "hover": 0,
+          "anchor": {
+            "x": 123.30882263183594,
+            "y": 229.81248204848345
+          },
+          "driftPx": 0.000001989077846610988,
+          "accepted": true,
+          "queuesLeft": 10,
+          "pops": [
+            {
+              "at": 0,
+              "color": 3,
+              "count": 12
+            }
+          ]
+        }
+      ],
+      "misdrops": 0,
+      "reloaded": {
+        "level": 1,
+        "tutorial": false,
+        "upgrade": false,
+        "version": 3
+      }
+    },
+    {
+      "mode": "mouse",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "level": 3,
+      "upgrade": true,
+      "steps": [
+        {
+          "from": {
+            "x": 510.5810852050781,
+            "y": 510.52740478515625,
+            "ms": 102.19999694824219
+          },
+          "to": {
+            "x": 509.377197265625,
+            "y": 248.59918212890625,
+            "ms": 1508.599998474121
+          },
+          "frames": 62,
+          "durationMs": 1406,
+          "slot": 0,
+          "at": 4,
+          "goal": {
+            "x": 509.3771891604676,
+            "y": 206.79987848565355
+          },
+          "selected": 0,
+          "hover": 4,
+          "anchor": {
+            "x": 509.377197265625,
+            "y": 206.7998826602559
+          },
+          "driftPx": 0.00000911706538614789,
+          "accepted": true,
+          "queuesLeft": 15,
+          "pops": []
+        }
+      ],
+      "misdrops": 0,
+      "reloaded": {
+        "level": 3,
+        "tutorial": false,
+        "upgrade": false,
+        "version": 3
+      }
+    },
+    {
+      "mode": "touch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "level": 3,
+      "upgrade": true,
+      "steps": [
+        {
+          "from": {
+            "x": 59.01089859008789,
+            "y": 606.15380859375,
+            "ms": 111.70000076293945
+          },
+          "to": {
+            "x": 54.57637023925781,
+            "y": 344.98321533203125,
+            "ms": 1492.099998474121
+          },
+          "frames": 84,
+          "durationMs": 1380,
+          "slot": 0,
+          "at": 4,
+          "goal": {
+            "x": 54.57637137989778,
+            "y": 269.1544609028961
+          },
+          "selected": 0,
+          "hover": 4,
+          "anchor": {
+            "x": 54.57637023925781,
+            "y": 269.154455877176
+          },
+          "driftPx": 0.000005153534908491401,
+          "accepted": true,
+          "queuesLeft": 15,
+          "pops": []
+        }
+      ],
+      "misdrops": 0,
+      "reloaded": {
+        "level": 3,
+        "tutorial": false,
+        "upgrade": false,
+        "version": 3
+      }
+    }
+  ],
+  "errors": [],
+  "upgradeFixture": {
+    "currentLevel": 3,
+    "highestUnlockedLevel": 3,
+    "completed": 2,
+    "bestScore": 180,
+    "bestChain": 5,
+    "soundEnabled": true,
+    "hapticsEnabled": true,
+    "tutorialCompleted": true,
+    "fast": false
+  }
+}
