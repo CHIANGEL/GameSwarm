@@ -5,6 +5,8 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {create,place as simulate} from '../src/core/simulation.ts';
+import {plan} from '../src/core/planner.ts';
 process.env.FONTCONFIG_FILE=resolve('scripts/fonts.conf');
 const {chromium}=createRequire(import.meta.url)('playwright');
 const bundle=resolve('dist/assets',readdirSync('dist/assets').find(f=>f.endsWith('.js')));
@@ -33,27 +35,47 @@ try {
   await press('#speed');
   const state=()=>p.evaluate(()=>window.__GAME_DEBUG__.getState());
   const saved=()=>p.evaluate(()=>window.__GAME_DEBUG__.save.get());
-  for(const {level,weak,solution} of solver.levels.slice(1)){
+  for(const {level,weak} of solver.levels.slice(1)){
     await p.evaluate(n=>window.__GAME_DEBUG__.loadLevel(n),level);
     const initial=await state(), progress=await saved();
     assert.equal(initial.queues.length,4);
-    assert(weak.lossPath.length>0 && weak.lossPath.length<initial.queuesRemaining);
+    assert.equal(initial.queuesRemaining,12);
+    assert(weak.lossPath.length>0 && weak.lossPath.length<initial.moveLimit);
+    const predicted=create(level);
+    let fork;
     for(const [i,[slot,at]] of weak.lossPath.entries()){
       await p.waitForFunction(()=>!window.__GAME_DEBUG__.getState().busy);
+      if(fork===undefined){
+        const choice=plan(predicted)[0];
+        if(slot!==choice.slot || at!==choice.at)fork=i;
+      }
+      assert(simulate(predicted,slot,at).length);
       const a=initial.slots[slot],b=initial.cells[at];
       await place(a);await place(b);
       assert.equal((await state()).moves,i+1);
     }
     await p.waitForSelector('#retry');
     const lost=await state();
-    assert(lost.busy && lost.status==='lost' && lost.spaces===0 && lost.score<lost.goal);
-    assert(lost.queuesRemaining>0 && !lost.animating && !lost.canPlace);
+    assert(lost.busy && lost.status==='lost' && lost.spaces===0 && lost.movesLeft>0);
+    assert.equal(lost.lossReason,'full');
+    assert.equal(lost.stars,0);
+    assert.equal(lost.earnedCoins,0);
+    assert(!lost.animating && !lost.canPlace);
     assert(lost.board.every(a=>a.length>0));
-    assert.equal(lost.queuesRemaining,initial.queuesRemaining-lost.moves);
-    const fork=weak.lossPath.findIndex(([slot,at],i)=>solution[i][0]!==slot || solution[i][1]!==at);
-    assert(fork>=0);
+    assert.equal(lost.queuesRemaining,12);
+    assert.equal(lost.movesLeft,initial.moveLimit-lost.moves);
+    assert.equal(lost.clearedTiles,lost.pops.reduce((sum,e)=>sum+e.count,0));
+    assert.equal(lost.score,predicted.score);
+    assert.deepEqual(lost.board,predicted.board);
+    assert.deepEqual(lost.queues,predicted.queues);
+    assert(fork!==undefined);
     assert.equal(lost.reviewMove,fork+1);
+    assert.match(await p.locator('#heading').textContent(),/board full!/i);
+    const progressAfterLoss=await saved();
+    for(const key of ['completed','highestUnlockedLevel','coins','bestStars'])assert.equal(progressAfterLoss[key],progress[key]);
+    assert.equal(progressAfterLoss.bestCleared.split(',').map(Number)[level-1],lost.score);
     const tip=await p.locator('.recap').innerText();
+    const hint=await p.locator('section p').last().textContent();
     assert(tip.includes('Move '+lost.reviewMove));
     if(level===3){
       await press('#all');
@@ -82,10 +104,13 @@ try {
     assert.equal(fresh.boardRemaining,initial.boardRemaining);
     assert.equal(fresh.score,0);
     assert.equal(fresh.pops.length,0);
-    assert.equal(fresh.remainingTiles,initial.goal);
-    assert.deepEqual(await saved(),progress);
-    report.levels.push({level,lossSteps:lost.moves,queuesLeft:lost.queuesRemaining,reviewMove:lost.reviewMove,
-      hint:await p.locator('section p').textContent(),retryMs,driverMs});
+    assert.equal(fresh.remainingTiles,initial.boardRemaining);
+    assert.equal(fresh.movesLeft,initial.moveLimit);
+    assert.equal(fresh.stars,0);
+    assert.deepEqual(await saved(),progressAfterLoss);
+    report.levels.push({level,lossSteps:lost.moves,lossReason:lost.lossReason,lossPathSource:weak.lossPathSource,score:lost.score,
+      movesLeft:lost.movesLeft,visibleStacks:lost.queuesRemaining,reviewMove:lost.reviewMove,
+      hint,retryMs,driverMs});
     console.log('RETRY',level,retryMs);
   }
   assert.deepEqual(report.errors,[]);

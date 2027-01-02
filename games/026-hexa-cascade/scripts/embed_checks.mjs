@@ -15,7 +15,7 @@ const files=readdirSync(resolve(dir,'assets')).filter(f=>f.endsWith('.js'));
 assert.equal(files.length,1);
 const digest=()=>createHash('sha256').update(readFileSync(resolve(dir,'assets',files[0]))).digest('hex');
 const report={jsSha256:digest(),browser:'Playwright Chromium',views:[],errors:[]};
-const output='node_modules/guide13/embed-'+report.jsSha256.slice(0,10);
+const output='node_modules/qa14/embed-'+report.jsSha256.slice(0,10);
 mkdirSync(output,{recursive:true});
 
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.woff2':'font/woff2','.ico':'image/x-icon'};
@@ -147,13 +147,15 @@ async function run(mode,touch){
       await frame.waitForFunction(n=>window.inputs.filter(e=>e.type==='pointerup').length===n+1,ups,{timeout:1500});
       const after=await state();
       const accepted=after.moves===before.moves+1;
-      view.gestures.push({from,to,slot,at,held,accepted,queuesLeft:after.queuesRemaining});
+      view.gestures.push({from,to,slot,at,held,accepted,visibleStacks:after.queuesRemaining,movesLeft:after.movesLeft});
       if(accepted){
         assert.equal(held.selected,slot);
         assert.equal(held.hover,at);
         assert(held.focus && !held.paused && !held.muted && held.haptics);
-        assert.deepEqual(after.queues[slot],before.queues[slot].slice(1));
-        assert.equal(after.queuesRemaining,before.queuesRemaining-1);
+        assert.deepEqual(after.queues[slot].slice(0,2),before.queues[slot].slice(1));
+        assert(after.queues[slot][2].length>0);
+        assert.equal(after.queuesRemaining,12);
+        assert.equal(after.movesLeft,before.movesLeft-1);
       }
       return accepted;
     };
@@ -227,7 +229,7 @@ async function run(mode,touch){
     await idle();
     view.after=await snap();
     assert.equal(view.after.moves,4);
-    assert.equal(view.after.queues,8);
+    assert.equal(view.after.queues,12);
     assert.equal(await frame.evaluate(()=>window.__GAME_DEBUG__.getTelemetry().misdrops),0);
     await p.screenshot({path:output+'/'+tag+'-final.jpg',quality:90});
     assert.deepEqual(view.errors,[]);

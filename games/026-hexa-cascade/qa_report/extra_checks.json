@@ -1,40 +1,266 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
-  "previousSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+  "previousSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
   "errors": [],
   "rules": [
-    "Center the stack on a gap, or tap both. Keep placing mid-flip!",
-    "Pick any front stack. Watch what’s next in each lane.",
-    "14!Match neighboring tops. At 10 or more, the whole color pops!",
-    "Leave room! Empty all four lanes and the rainbow sweeps up the rest."
+    "Drag to the glow or tap twice. No snap on filled spaces.",
+    "Pick any front stack. Lanes refill instantly. Keep placing mid-flip!",
+    "14!Match nearby tops. At 10+, all matching tiles pop and score!",
+    "100250500Finish your moves with a star. Don’t fill the board! More stars earn more coins."
   ],
+  "rulesPause": {
+    "muted": true,
+    "haptics": false,
+    "audio": 23,
+    "buzz": 5
+  },
   "fresh": {
-    "peak": 0.36849793791770935,
+    "peak": 0.36818426847457886,
     "card": [
       "HEXA CASCADE!   •   LEVEL 1",
-      "BOARD CLEARED!",
-      "14× MAX POP",
-      "4× Cascade    /    6.8s",
-      "125 cleared   •   0 left   •   +125 bonus",
-      "Can you beat my 14-tile pop?"
+      "PERFECT!",
+      "121 cleared   /   118 for 3 stars",
+      "14× MAX POP    •    4× Cascade",
+      "+500 COINS!",
+      "Can you beat my 121 tiles in 12 moves?"
     ],
     "mega": 24,
-    "slide": 20,
-    "finale": 20,
-    "overkillHaptics": 6,
+    "slide": 28,
+    "star": [
+      {
+        "timeMs": 10266,
+        "sound": "star",
+        "freqHz": 658.89,
+        "combo": 1,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 10318,
+        "sound": "star",
+        "freqHz": 987.21,
+        "combo": 1,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 10371,
+        "sound": "star",
+        "freqHz": 1317.77,
+        "combo": 1,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 10423,
+        "sound": "star",
+        "freqHz": 1660.29,
+        "combo": 1,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 11723,
+        "sound": "star",
+        "freqHz": 739.57,
+        "combo": 2,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 11775,
+        "sound": "star",
+        "freqHz": 1108.11,
+        "combo": 2,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 11827,
+        "sound": "star",
+        "freqHz": 1479.15,
+        "combo": 2,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 11880,
+        "sound": "star",
+        "freqHz": 1863.61,
+        "combo": 2,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 12255,
+        "sound": "star",
+        "freqHz": 879.51,
+        "combo": 3,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 12307,
+        "sound": "star",
+        "freqHz": 1317.77,
+        "combo": 3,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 12359,
+        "sound": "star",
+        "freqHz": 1759.01,
+        "combo": 3,
+        "gain": 0.076,
+        "muted": false
+      },
+      {
+        "timeMs": 12411,
+        "sound": "star",
+        "freqHz": 2216.22,
+        "combo": 3,
+        "gain": 0.076,
+        "muted": false
+      }
+    ],
+    "starVibrations": 3,
+    "overkillHaptics": 5,
+    "starPulses": [
+      {
+        "timeMs": 10231,
+        "kind": "star",
+        "pattern": [
+          18,
+          24,
+          28
+        ],
+        "supported": true
+      },
+      {
+        "timeMs": 11688,
+        "kind": "star",
+        "pattern": [
+          18,
+          24,
+          28
+        ],
+        "supported": true
+      },
+      {
+        "timeMs": 12253,
+        "kind": "star",
+        "pattern": [
+          18,
+          24,
+          28
+        ],
+        "supported": true
+      }
+    ],
     "pngPixels": [
       840,
       684
     ],
-    "pngBytes": 393974,
+    "pngBytes": 374312,
     "download": "Hexa-Cascade-Level-1.png",
-    "score": 125,
-    "bonus": 125,
+    "score": 121,
+    "stars": 3,
     "maxPop": 14,
-    "remainingBeforeFinale": 21,
-    "finaleMs": 1600,
+    "remainingTiles": 1,
+    "earnedCoins": 500,
     "fast": true,
-    "guideVersion": 3
+    "guideVersion": 4
+  },
+  "firstMap": {
+    "wallet": "500",
+    "total": "3/90"
+  },
+  "replay": [
+    {
+      "level": 2,
+      "moves": 18,
+      "stars": 0,
+      "score": 133,
+      "status": "lost",
+      "bestStars": 0,
+      "bestCleared": 133,
+      "earnedCoins": 0,
+      "coins": 500,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
+      "shortfall": 2,
+      "message": "133 / 135 · 2 more tiles for 1 star!",
+      "retryMs": 21
+    },
+    {
+      "level": 2,
+      "moves": 18,
+      "stars": 1,
+      "score": 135,
+      "status": "won",
+      "bestStars": 1,
+      "bestCleared": 135,
+      "earnedCoins": 100,
+      "coins": 600,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
+      "rewardLabel": "+100 COINS!"
+    },
+    {
+      "level": 2,
+      "moves": 18,
+      "stars": 2,
+      "score": 150,
+      "status": "won",
+      "bestStars": 2,
+      "bestCleared": 150,
+      "earnedCoins": 150,
+      "coins": 750,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
+      "rewardLabel": "+150 BONUS COINS!"
+    },
+    {
+      "level": 2,
+      "moves": 18,
+      "stars": 3,
+      "score": 174,
+      "status": "won",
+      "bestStars": 3,
+      "bestCleared": 174,
+      "earnedCoins": 250,
+      "coins": 1000,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
+      "rewardLabel": "+250 BONUS COINS!"
+    },
+    {
+      "level": 2,
+      "moves": 18,
+      "stars": 3,
+      "score": 174,
+      "status": "won",
+      "bestStars": 3,
+      "bestCleared": 174,
+      "earnedCoins": 0,
+      "coins": 1000,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
+      "rewardLabel": "Coins already collected"
+    },
+    {
+      "level": 2,
+      "moves": 18,
+      "stars": 1,
+      "score": 135,
+      "status": "won",
+      "bestStars": 3,
+      "bestCleared": 174,
+      "earnedCoins": 0,
+      "coins": 1000,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
+      "rewardLabel": "Coins already collected"
+    }
+  ],
+  "upgradedMap": {
+    "wallet": "1,000",
+    "total": "6/90"
   },
   "zen": {
     "moves": 6,
@@ -45,30 +271,34 @@
       3
     ]
   },
-  "upgradeGuide": "4 lanes · Align stack center",
+  "upgradeGuide": "Snap · Auto-refill · Limited moves for stars",
   "migration": {
     "before": {
       "currentLevel": 2,
       "highestUnlockedLevel": 2,
       "completed": 1,
-      "bestScore": 110,
-      "bestChain": 4,
-      "soundEnabled": false,
-      "hapticsEnabled": false,
-      "tutorialCompleted": true,
-      "fast": true
-    },
-    "after": {
-      "currentLevel": 2,
-      "highestUnlockedLevel": 2,
-      "completed": 1,
-      "bestScore": 110,
+      "bestScore": 125,
       "bestChain": 4,
       "soundEnabled": false,
       "hapticsEnabled": false,
       "tutorialCompleted": true,
       "tutorialVersion": 3,
       "fast": true
+    },
+    "after": {
+      "currentLevel": 2,
+      "highestUnlockedLevel": 2,
+      "completed": 1,
+      "bestScore": 125,
+      "bestChain": 4,
+      "soundEnabled": false,
+      "hapticsEnabled": false,
+      "tutorialCompleted": true,
+      "tutorialVersion": 4,
+      "fast": true,
+      "bestStars": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+      "bestCleared": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+      "coins": 0
     },
     "upgradeStep": 1,
     "replayAt": 1

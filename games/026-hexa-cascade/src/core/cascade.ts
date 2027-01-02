@@ -10,7 +10,6 @@ export class Cascade {
   track=new Timeline([]);
   locked=new Set<number>();
   score=0;
-  bonus=0;
   maxPop=0;
   pops:{at:number;color:number;count:number}[]=[];
   chain=0;
@@ -62,11 +61,6 @@ export class Cascade {
       if(event.kind==='fly'){
         const from=this.piles[event.from];
         this.piles[event.at].push(...from.splice(-event.count));
-      }
-      if(event.kind==='finale'){
-        this.piles=this.piles.map(a=>a.filter(c=>c!==event.color));
-        this.score+=event.count;
-        this.bonus+=25;
       }
       finish?.(event);
       this.reserve();

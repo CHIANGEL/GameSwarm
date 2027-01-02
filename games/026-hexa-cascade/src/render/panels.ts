@@ -1,5 +1,6 @@
 import { colors, gradient, pool, star, tile, box } from './art';
-import { field, top } from '../core/simulation';
+import type { ledger } from '../progress';
+import { field, stars, top } from '../core/simulation';
 import type { review } from '../core/planner';
 import type { CoreState } from '../core/types';
 export const $=<T extends HTMLElement=HTMLElement>(selector:string)=>document.querySelector<T>(selector)!;
@@ -15,36 +16,70 @@ export function setIcons(){
 function stack(x:number,y:number,n:number,id:number) {
   return Array.from({length:n},(_,j)=>'<path transform="translate('+x+' '+(y-j*4)+')" d="M0 -11L17 -5V5L0 11L-17 5V-5Z" fill="'+colors[id][2]+'" stroke="white" stroke-width="1.5"/>').join('');
 }
+const medal='<path d="M12 1 15.5 8 23 9 17.5 14.6 18.9 22 12 18.5 5.1 22 6.5 14.6 1 9 8.5 8Z"/>';
+const badge='<svg viewBox="-1 -1 26 26" aria-hidden="true">'+medal+'</svg>';
+const markers=[45,70,95];
+export function meter(s:CoreState,score:number){
+  const left=s.moveLimit-s.moves;
+  $('#moves b').textContent=s.zen?'∞':String(left);
+  $('#moves span').innerHTML=left===1?'Move<br>Left':'Moves<br>Left';
+  $('#moves').classList.toggle('low',!s.zen && left<=3);
+  $('#score').textContent=String(score);
+  const bar=$('#bar'),targets=[s.star1,s.star2,s.star3];
+  const n=stars(s,score);
+  $('#meter').classList.toggle('zen',s.zen);
+  let width=s.zen?score%100:100;
+  if(!s.zen && n<3){
+    // Give each late interval its own space even on narrow phone screens.
+    const from=markers[n-1]??0,start=targets[n-1]??0;
+    width=from+(markers[n]-from)*(score-start)/(targets[n]-start);
+  }
+  bar.style.width=width+'%';
+  document.querySelectorAll<HTMLElement>('.mark').forEach((el,i)=>{
+    if(!el.childElementCount){
+      el.innerHTML=badge+'<b>'+(i+1)+'</b><small></small>';
+      el.style.left=markers[i]+'%';
+    }
+    el.querySelector('small')!.textContent=String(targets[i]);
+    el.classList.toggle('lit',n>i);
+  });
+  $('#meter').setAttribute('aria-label',score+' cleared'+(!s.zen && n<3?', next star at '+targets[n]:''));
+}
 export function rules(){
   const arrow='<path d="M44 32Q52 13 68 21M65 14L70 22L61 24" fill="none" stroke="#157497" stroke-width="4" stroke-linecap="round"/>';
   const sun='<path d="M88 4L96 23L114 31L96 40L88 60L80 40L61 31L80 23Z" fill="#ffb600" stroke="white" stroke-width="3"/>';
   const lanes=[1,0,4,3].map((color,i)=>{
     const x=16+i*28;
-    return '<g transform="translate('+x+' 0) scale(.71)">'+stack(0,74,2,(color+2)%5)+stack(0,40,4,color)+'</g>';
+    return '<g transform="translate('+x+' 0) scale(.68)">'+stack(0,79,2,(color+2)%5)+stack(0,53,2,(color+3)%5)+stack(0,30,4,color)+'</g>';
   }).join('');
+  const medals=[100,250,500].map((n,i)=>'<g transform="translate('+(4+i*38)+' 11)"><g fill="#ffbf13" stroke="#ec8616" stroke-width="1.5" transform="translate(3,0)">'+medal+'</g><text x="15" y="45" text-anchor="middle" fill="#155575" font-size="16">'+n+'</text></g>').join('');
   const rows=[
-    [stack(20,53,4,0)+arrow+'<path d="M94 24L111 30V42L94 48L77 42V30Z" fill="#8ad0ca" stroke="#fff" stroke-width="3" stroke-dasharray="5 3"/><circle cx="94" cy="36" r="5" fill="#ff3262"/>','Center the stack on a gap, or tap both. Keep placing mid-flip!'],
-    [lanes,'Pick any front stack. Watch what’s next in each lane.'],
-    [stack(22,55,10,3)+arrow+sun+'<text x="88" y="37" font-size="18" text-anchor="middle" fill="#155575">14!</text>','Match neighboring tops. At 10 or more, the whole color pops!'],
-    [stack(17,26,3,0)+stack(27,55,2,4)+stack(50,37,2,1)+sun,'Leave room! Empty all four lanes and the rainbow sweeps up the rest.']
+    [stack(20,53,4,0)+arrow+'<path d="M94 19L114 28V44L94 53L74 44V28Z" fill="#49eccc" stroke="#118893" stroke-width="3"/><g opacity=".78">'+stack(94,42,3,0)+'</g>','Drag to the glow or tap twice. No snap on filled spaces.'],
+    [lanes,'Pick any front stack. Lanes refill instantly. Keep placing mid-flip!'],
+    [stack(22,55,10,3)+arrow+sun+'<text x="88" y="37" font-size="18" text-anchor="middle" fill="#155575">14!</text>','Match nearby tops. At 10+, all matching tiles pop and score!'],
+    [medals,'Finish your moves with a star. Don’t fill the board! More stars earn more coins.']
   ];
   return '<h1 id="heading">How to play</h1>'+rows.map(([art,text])=>'<div class="rule"><svg viewBox="0 0 116 68">'+art+'</svg><span>'+text+'</span></div>').join('')+
     '<button class="action" id="resume">Got it!</button><button class="secondary" id="lesson">Replay Guide</button>';
 }
-export function chapters(s:CoreState,unlocked:number,completed:number){
-  let html='<h1 id="heading">Choose a level</h1>';
+export function chapters(s:CoreState,p:ReturnType<typeof ledger>,completed:number){
+  let html=`<h1 id="heading">Choose a level</h1><div class="bank"><span id="starTotal">${badge} ${p.totalStars}/90</span>
+    <span id="wallet"><i></i> ${p.coins.toLocaleString('en-US')}</span></div>`;
   ['Mint Lagoon','Crystal Cove','Rainbow Reef'].forEach((name,j)=>{
-    html+='<h3 style="font:21px Bubble;margin:0">'+name+'</h3><div class="grid" style="grid-template-columns:repeat(5,1fr)">';
-    for(let i=j*10+1;i<=j*10+10;i++) html+='<button data-level="'+i+'" class="'+(!s.zen&&s.level===i?'here':i<=completed?'done':'')+'" '+(i>unlocked?'disabled':'')+'>'+i+'</button>';
+    html+='<h3>'+name+'</h3><div class="grid">';
+    for(let i=j*10+1;i<=j*10+10;i++){
+      const count=p.bestStars[i-1],state=!s.zen&&s.level===i?'here':i<=completed?'done':'';
+      const row=[1,2,3].map(k=>'<i class="'+(k<=count?'lit':'')+'">'+badge+'</i>').join('');
+      html+=`<button data-level="${i}" aria-label="Level ${i}, ${count} stars" class="${state}" ${i>p.highestUnlockedLevel?'disabled':''}>${i}<span>${row}</span></button>`;
+    }
     html+='</div>';
   });
   return html+'<button class="action" style="margin-top:0" id="zen">'+(s.zen?'Back to levels':'∞ Zen mode')+'</button>';
 }
 
-export function victory(s:CoreState) {
-  const canvas=$<HTMLCanvasElement>('#card');
-  const c=canvas.getContext('2d')!;
-  c.scale(2,2);
+export function victory(s:CoreState,award:{earnedCoins:number,upgraded:boolean},age:number) {
+  const c=$<HTMLCanvasElement>('#card').getContext('2d')!;
+  c.setTransform(2,0,0,2,0,0);
   pool(c,420,342);
   const text=(str:string,y:number,size:number,color:string,outline=false)=>{
     c.font=size+'px Bubble'; c.textAlign='center';c.lineJoin='round';
@@ -54,24 +89,46 @@ export function victory(s:CoreState) {
     }
     c.fillStyle=color;c.fillText(str,210,y);
   };
-  text('HEXA CASCADE!   •   LEVEL '+s.level,35,20,'#146388');
-  for(let i=-2;i<=2;i++){
-    c.save();c.translate(210+i*53,92+Math.abs(i)*5);c.rotate(i*.2);
-    c.scale(55,55);for(let j=0;j<3;j++){tile(c,[1,3,2,0,4][i+2],j===2);c.translate(0,-.095);}
+  const rank=stars(s);
+  text('HEXA CASCADE!   •   LEVEL '+s.level,31,20,'#146388');
+  for(let i=0;i<3;i++){
+    const hit=age-.2*i;
+    const lit=i<rank && hit>0;
+    const pulse=lit?Math.sin(Math.min(1,hit/.32)*Math.PI)*.25:0;
+    c.save();c.translate(210+(i-1)*83,i===1?78:90);c.rotate((i-1)*.18);
+    c.scale(1+pulse,1+pulse);
+    const r=i===1?45:39;
+    c.lineJoin='round';
+    star(c,0,4,r,'#166793',5);
+    c.lineWidth=9;c.strokeStyle='#166793';c.stroke();
+    star(c,0,0,r,'#93cacf',5);
+    c.lineWidth=6;c.strokeStyle='white';c.stroke();
+    if(lit){
+      c.fillStyle=gradient(c,0,-r,0,r,'#fff994','#ffd736','#ff9f00');c.fill();
+      c.strokeStyle='#ed8d08';c.lineWidth=2;c.stroke();
+      star(c,-10,-7,8,'white');
+      for(let j=0;j<6;j++){
+        c.rotate(Math.PI/3);star(c,0,52+pulse*90,2+26*pulse,'white');
+      }
+    }
     c.restore();
   }
-  star(c,69,66,16,'white');star(c,346,55,13,'#fff');
-  text('BOARD CLEARED!',155,42,'#ff4671',true);
-  box(c,32,175,356,119,24,gradient(c,0,175,0,294,'#ffffffef','#eafffae8'));
-  const highChain=s.bestChain>=10;
-  const pop=s.maxPop+'× MAX POP',chain=s.bestChain+'× Cascade';
-  text(highChain?chain:pop,214,38,'#117899');
-  text((highChain?pop:chain)+'    /    '+s.elapsedSec.toFixed(1)+'s',246,23,'#155575');
-  text(s.score+' cleared   •   0 left   •   +'+s.bonus+' bonus',276,18,'#0f8886');
-  text('Can you beat my '+(highChain?chain:s.maxPop+'-tile pop')+'?',325,22,'#144e74');
+  for(const i of [-1,1]){
+    c.save();c.translate(210+152*i,84);c.rotate(i*.23);c.scale(43,43);
+    for(let j=0;j<4;j++){tile(c,[1,3,2,0][j],j===3);c.translate(0,-.109);}
+    c.restore();
+  }
+  text(rank===3?'PERFECT!':'LEVEL COMPLETE!',165,rank===3?46:37,'#ff4671',true);
+  box(c,25,180,370,117,24,gradient(c,0,180,0,297,'#fffffffa','#eafffafa'));
+  const line=rank===3?s.star3+' for 3 stars':([0,s.star2,s.star3][rank]-s.score)+' to '+(rank+1)+' stars';
+  text(s.score+' cleared   /   '+line,214,24,'#117899');
+  text(s.maxPop+'× MAX POP    •    '+s.bestChain+'× Cascade',244,21,'#155575');
+  const bounce=Math.sin(Math.min(1,Math.max(0,age-.52)/.45)*Math.PI);
+  text(award.earnedCoins?'+'+award.earnedCoins+(award.upgraded?' BONUS':'')+' COINS!':'Coins already collected',280,25+4*bounce,'#b95a00');
+  text('Can you beat my '+s.score+' tiles in '+s.moves+' moves?',325,20,'#144e74');
 }
 
-export function recap({examples,outcome}:ReturnType<typeof review>){
+export function recap({examples,outcome}:ReturnType<typeof review>,s:CoreState){
   const names=['red','blue','yellow','purple','green'];
   const tips=examples.map(({state,move})=>{
     const {cells,width,height}=field(state.level);
@@ -88,7 +145,14 @@ export function recap({examples,outcome}:ReturnType<typeof review>){
   });
   const [a,b]=examples.map(({state,move})=>names[top(state.tray[move.slot])]);
   const benefit=outcome.status==='won'?'finish this level':outcome.combo>1?'start a '+outcome.combo+'× cascade':'make room';
-  return `<h1 id="heading">Board full!</h1><p>Try ${a}${b?' then '+b:''} on the stars to ${benefit}.</p>
+  const low=s.moves===s.moveLimit;
+  const advice=a?'Try '+a+(b?' then '+b:'')+' on the stars to '+benefit+'.':'Bridge matching tops for a bigger chain.';
+  const deficit=s.star1-s.score,left=s.moveLimit-s.moves;
+  const goal=low?s.score+' / '+s.star1+' · '+deficit+' more '+(deficit===1?'tile':'tiles')+' for 1 star!':
+    s.score+' cleared · '+left+' '+(left===1?'move':'moves')+' left';
+  return `<h1 id="heading">${low?'NOT ENOUGH CLEARED!':'Board Full!'}</h1>
+    <p>${goal}</p>
+    <p>${advice}</p>
     <div class="recap">${tips.join('')}</div>
     <button class="action" id="retry">Try again</button><button id="all" class="secondary">Levels</button>`;
 }

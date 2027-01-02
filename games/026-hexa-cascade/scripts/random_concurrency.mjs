@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
-import {create, place, top, run, match, suggest, tileCount} from '../src/core/simulation.ts';
+import {create, place, top, run, match, suggest, stars} from '../src/core/simulation.ts';
 import {Cascade} from '../src/core/cascade.ts';
 
 const sha=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
@@ -26,13 +26,13 @@ function inventory(c){
   for(const lists of [c.piles,c.state.queues.flat()])for(const pile of lists)add(seen,pile);
   return seen;
 }
-const counter=()=>({idle:0,drop:0,fly:0,clear:0,deal:0,finale:0});
-function stats(){return {games:0,won:0,lost:0,levelsWon:0,levelsLost:0,frames:0,accepted:counter(),rejected:counter(),overlap:0,
+const counter=()=>({idle:0,drop:0,fly:0,clear:0,deal:0});
+function stats(){return {games:0,won:0,lost:0,full:0,short:0,stars:[0,0,0,0],draws:0,levelsWon:0,levelsLost:0,frames:0,accepted:counter(),rejected:counter(),overlap:0,
   sameFrame:0,rejectedFlightSource:0,rejectedFlightTarget:0,transfers:0,fullPops:0,refills:0,shuffles:0};}
 const campaign=stats(),zen=stats();
 const passes=100,zenGames=60,zenMoves=100;
 const result={jsSha256,solverSha256:sha(solver),seed,passes,zenGames,zenMoves,
-  method:'xorshift32. Each level has 10 scripted solution runs, 40 uniform random runs and 50 randomized matching runs. Zen mixes both random policies and chases the largest immediate match until a refill in every fifth run. Inputs every 12–85 ms with occasional same-frame bursts. Each frame advances 7–49 ms at 1x or 2x. Check each color, whole-run pops and magnetic groups, score, rejected input immutability and ordered serial replay.',
+  method:'xorshift32, restarted with the same seed for Zen. Each level has 10 scripted solution runs, 40 uniform random runs and 50 randomized matching runs. Zen mixes both random policies and chases the largest immediate match until a refill in every fifth run. Inputs every 12–85 ms with occasional same-frame bursts. Each frame advances 7–49 ms at 1x or 2x. Check each color, whole-run pops, next draws, remaining moves, stars, score, rejected input immutability and ordered serial replay.',
   campaign,zen};
 const wins=new Set(),losses=new Set();
 let where,history;
@@ -50,7 +50,10 @@ function game(level,round,infinite){
     const seen=inventory(c);
     for(let i=0;i<5;i++)assert.equal(seen[i],balance[i]);
     assert.equal(c.score,cleared);
-    if(!infinite)assert.equal(seen[0]+seen[1]+seen[2]+seen[3]+seen[4]+cleared,serial.goal);
+    if(!infinite){
+      assert.equal(serial.remainingTiles,serial.board.reduce((sum,pile)=>sum+pile.length,0));
+      assert(serial.moves<=serial.moveLimit);
+    }
     assert.equal(c.overlapping,overlap);
     if(!c.track.current){
       assert.equal(c.locked.size,0);
@@ -97,13 +100,22 @@ function game(level,round,infinite){
     if(!rand(8))reject(4,a);
     assert(!c.locked.has(a) && !c.piles[a].length && !serial.board[a].length);
     history.push([frame,s,a]);
+    const before=serial.queues.map(q=>q.slice());
     const trace=place(serial,s,a);
     assert(trace.length && trace[0].kind==='drop');
     events.push(...trace.slice(1));
     assert(c.submit(s,a));
     if(now){t.overlap++;overlap++;}
     t.accepted[now?.kind||'idle']++;
-    if(infinite)add(balance,serial.queues[s].at(-1));
+    assert.equal(serial.queues.length,4);
+    serial.queues.forEach((q,i)=>{
+      assert(q.length===3 && q.every(p=>p.length));
+      assert.deepEqual(q[0],serial.tray[i]);
+      if(i===s)assert.deepEqual(q.slice(0,2),before[i].slice(1));
+      else assert.deepEqual(q,before[i]);
+    });
+    t.draws++;
+    add(balance,serial.queues[s].at(-1));
     assert.deepEqual(c.state,serial);
     assert.deepEqual(c.piles[a],trace[0].stack);
     audit();
@@ -130,12 +142,6 @@ function game(level,round,infinite){
       }
       c.advance(dt*(rand(4)===0?2:1)/1000,e=>{
         if(e.kind!=='drop')assert.deepEqual(e,events[processed++]);
-        if(e.kind==='finale'){
-          assert(!infinite && !c.state.tray.some(a=>a.length));
-          assert(!c.piles.some(a=>a.includes(e.color)));
-          balance[e.color]-=e.count;
-          cleared+=e.count;
-        }
         if(e.kind==='fly'){
           assert.equal(top(c.piles[e.at]),e.color);
           t.transfers++;
@@ -162,20 +168,33 @@ function game(level,round,infinite){
   if(infinite){
     assert.equal(serial.moves,zenMoves);assert.equal(serial.status,'playing');
   }else{
-    if(guided)assert.equal(serial.status,'won');
-    assert.equal(serial.remainingTiles,tileCount(serial));
-    if(serial.status==='won'){
-      assert.equal(serial.remainingTiles,0);assert.equal(serial.score,serial.goal);t.won++;wins.add(level);
-    }else{
-      assert.equal(serial.status,'lost');assert(serial.board.every(p=>p.length));t.lost++;losses.add(level);
+    const rating=[serial.star1,serial.star2,serial.star3].filter(n=>serial.score>=n).length;
+    assert.equal(stars(serial),rating);
+    const full=serial.moves<serial.moveLimit;
+    if(full)assert(serial.board.every(p=>p.length));
+    assert.equal(serial.status,!full && rating?'won':'lost');
+    if(guided){
+      assert.equal(serial.status,'won');
+      assert.equal(rating,3);
+      assert.equal(serial.score,routes.levels[level-1].optScore);
     }
+    if(serial.status==='won'){
+      t.won++;wins.add(level);t.stars[rating]++;
+    }else{
+      t.lost++;losses.add(level);t.stars[0]++;
+      if(full)t.full++;else t.short++;
+    }
+    reject(0,0);
   }
 }
 try{
   for(let l=1;l<=30;l++)for(let n=0;n<passes;n++)game(l,n,false);
+  // Keep Zen deal and shuffle coverage independent of campaign route edits.
+  r=seed;
   for(let n=0;n<zenGames;n++)game(30,n,true);
   campaign.levelsWon=wins.size;campaign.levelsLost=losses.size;
   assert.equal(wins.size,30);assert(losses.size>=29);
+  assert(campaign.full>0 && campaign.short>0 && campaign.stars[3]>=30*passes/10);
   for(const t of [campaign,zen]){
     for(const k of ['fly','clear'])assert(t.accepted[k]>0 && t.rejected[k]>0);
     assert(t.sameFrame>0);

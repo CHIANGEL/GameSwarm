@@ -1,14 +1,14 @@
 import { colors, ellipse, box, hex, star, pool, gradient, tile, tau } from './art';
 import { field, flight, match, run, spacing, suggest, top } from '../core/simulation';
 import type {Cascade} from '../core/cascade';
-import type { CoreState, InteractiveTarget, Point, Stack, Step } from '../core/types';
+import type { CoreState, InteractiveTarget, Point, Stack } from '../core/types';
 
 type Particle={i:number;t:number;vx:number;vy:number;color:string;life:number;size:number;shape:number};
-type Label={i:number;t:number;text:string;color:string;power?:number;gold?:boolean};
-type Finale=Extract<Step,{kind:'finale'}>;
+type Label={i:number;t:number;text:string;color:string;power?:number};
+type ReturnFlight={from:Point;stack:Stack;age:number};
 const queueSpan=1.18;
-const queueDepth=[0,.865,1.515,1.89];
-const queueScale=[1,.62,.49,.36];
+const queueDepth=[0,.65,1.255,1.56];
+const queueScale=[1,.6,.57,.41];
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const lift=(n:number)=>Math.min(.58,n*.082);
 function surface(w:number,h:number,scale:number) {
@@ -32,10 +32,12 @@ export class CanvasRenderer {
     const c=surface(1.2,1.2,220);
     c.translate(.6,.6);tile(c,i,face);return c.canvas;
   }));
+  private ghost?:{stack:Stack;image:HTMLCanvasElement};
   private bits:Particle[]=[];
   private labels:Label[]=[];
   private bumps=new Map<number,number>();
   private shake=0;
+  private returns=new Map<number,ReturnFlight>();
   private slides=[0,0,0,0];
   private hudEdge=0;
   private bannerY=0;
@@ -47,18 +49,25 @@ export class CanvasRenderer {
     this.ctx=canvas.getContext('2d',{alpha:false})!;
   }
   reset(){
-    this.bits=[];this.bumps.clear();this.labels=[];this.shake=0;this.slides.fill(0);this.clock=this.guideTime=0;
+    this.returns.clear();this.bits=[];this.bumps.clear();this.labels=[];this.shake=0;this.slides.fill(0);this.clock=this.guideTime=0;
   }
   dragOffset(touch:boolean) {
     return touch?Math.max(1.08*this.u,52):.64*this.u;
   }
   dragAnchor(x:number,y:number,touch:boolean):Point {
-    return {x,y:Math.max(this.u*.9,y-this.dragOffset(touch))};
+    // Keep the full displacement under pointer capture. Clamping here would
+    // pin a drag far outside an embedded game to a live first-row socket.
+    return {x,y:y-this.dragOffset(touch)};
   }
   advanceQueue(slot:number) {
+    this.returns.delete(slot);
     this.slides[slot]=.225;
   }
+  returnStack(slot:number,anchor:Point,stack:Stack) {
+    this.returns.set(slot,{from:anchor,stack:stack.slice(),age:0});
+  }
   resize(level:number,zen=false){
+    this.returns.clear();this.ghost=undefined;
     const {canvas,ctx:c}=this, w=this.w=canvas.clientWidth,h=this.h=canvas.clientHeight;
     const dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=w*dpr;canvas.height=h*dpr;
@@ -72,7 +81,7 @@ export class CanvasRenderer {
     const rack=this.rack=Math.min(w*.197,available*.122,126);
     const headY=h-hint-margin-1.82*rack;
     const topEdge=upper+Math.min(20,h*.028);
-    // The bottom hex, multiplier and tallest selectable stack each get a band.
+    // The bottom hex, cascade banner and tallest selectable stack each get a band.
     const bottom=headY-rack*1.06;
     const vertical=bottom-topEdge;
     const pitch=level===1 || zen ? .716 : portrait ? .905 : .849;
@@ -139,18 +148,23 @@ export class CanvasRenderer {
   pick(x:number,y:number) {
     return this.slots.findIndex(p=>Math.abs(p.x-x)<=this.rack*.57 && y>p.y-this.rack*.99 && y<p.y+this.rack*.43);
   }
-  near(x:number,y:number,v:View) {
-    let best=this.u*.68,at=-1;
-    this.cells.forEach((p,i)=>{
-      const d=Math.hypot(x-p.x,(y-p.y)*1.11);
-      // A committed pile or a reserved socket never redirects a precise hit.
+  // Drag coordinates are already lifted. Project the rack edge into that
+  // same space, leaving the last row reachable even on shallow screens.
+  near(x:number,y:number,v:View,tap=false) {
+    const {u,cells}=this;
+    if(x<0 || x>=this.w || y<0 || y>=this.h)return -1;
+    const rackEdge=this.slots[0].y-.69*this.rack-(tap?0:this.dragOffset(v.touch));
+    if(y>=Math.max(cells.at(-1)!.y+.34*u,rackEdge))return -1;
+    let best=(tap?.65:1.68)*u,at=-1;
+    for(const [i,p] of cells.entries()){
+      const d=Math.hypot(x-p.x,y-p.y);
       if(!v.legal(i)){
-        if(d<this.u*.39){best=0;at=-1;}
-        return;
+        // A direct hit on a pile or reserved cell always vetoes redirects.
+        if(d<.52*u)return -1;
+      }else if(d<best){
+        best=d;at=i;
       }
-      const distance=d-(v.hover===i ? .048*this.u : 0);
-      if(distance<best){best=distance;at=i;}
-    });
+    }
     return at;
   }
   celebrate(){
@@ -179,101 +193,30 @@ export class CanvasRenderer {
         life:(.62+.38*Math.random())*(count?.86:.38),shape:count?j%3:0,size:(.035+Math.random()*.082)*(count?Math.sqrt(power):.58)});
     }
   }
-  finaleBurst(at:number,color:number,count:number,index:number){
-    this.shake=.21;
-    // Different colours can emerge from exactly the same layered stack.
-    // Retire the previous number before the next one covers it.
-    const p=this.cells[at];
-    this.labels=this.labels.filter(b=>!b.gold ||
-      Math.abs(this.cells[b.i].x-p.x)>1.28*this.u ||
-      Math.abs(this.cells[b.i].y-p.y)>(.85+b.t)*this.u);
-    this.labels.push({i:at,t:0,text:'+'+count,color:colors[color][3],gold:true,power:1.38});
-    for(let j=0;j<72;j++){
-      const angle=j*tau/72+index;
-      const speed=1.8+Math.random()*3.4;
-      const spark=j%4;
-      this.bits.push({i:at,t:0,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-1,
-        color:spark===0?'white':spark===1?'#ffde31':colors[(j+index)%5][1],
-        life:.4+.36*Math.random(),shape:j%3,size:.06+.08*Math.random()});
-    }
+  chip(id:number,face:boolean,x=0,y=0,c=this.ctx){
+    c.drawImage(this.sprites[id][face?1:0],x-.6,y-.6,1.2,1.2);
   }
-  // The magnetic sweep peels each pile from the top down, then each colour
-  // converges along its own curved paths. A single clock spans all colour cuts.
-  private finale(step:Finale,age:number) {
-    const {ctx:c,u,cells}=this;
-    const first=step.total===1?1.6:.7;
-    const interval=step.total>1?.9/(step.total-1):0;
-    const elapsed=step.index===0?age:first+(step.index-1)*interval+age;
-    const start=clamp(elapsed/.18),end=clamp((1.6-elapsed)/.15);
-    c.save();
-    c.fillStyle='rgba(8,86,120,'+.19*start*end+')';
-    c.fillRect(0,0,this.w,this.h);
-    const indexOfColor:number[]=[];
-    step.groups.forEach((g,i)=>{indexOfColor[g.color]=i;});
-    const flights:{x:number;y:number;angle:number;size:number;color:number;phase:number}[]=[];
-    for(let i=0;i<step.piles.length;i++){
-      const pile=step.piles[i],p=cells[i];
-      if(!pile.length)continue;
-      for(let n=0;n<pile.length;n++){
-        const color=pile[n],k=indexOfColor[color];
-        if(k<step.index)continue;
-        const g=step.groups[k],target=cells[g.at];
-        const depth=(pile.length-1-n)/pile.length;
-        const arrive=first+k*interval-.035;
-        const launch=k===0?first*.18:arrive-interval-.22;
-        const peel=clamp((elapsed-.14*depth)/.22);
-        const phase=clamp((elapsed-launch-.085*depth)/(arrive-launch-.085*depth));
-        const travel=phase*phase*(3-2*phase);
-        const arc=Math.sin(phase*Math.PI);
-        const side=(i%2?1:-1);
-        const liftY=lift(pile.length)*(1-depth);
-        const x0=p.x+side*u*(.14+.12*(1-depth))*peel;
-        const y0=p.y-u*(liftY+peel*(.31-.26*depth));
-        const x=x0+(target.x-x0)*travel+side*arc*u*.32;
-        const y=y0+(target.y-u*lift(g.count)*(1-depth)-y0)*travel-arc*u*.52;
-        if(phase>0 && phase<1 && i!==g.at){
-          c.lineCap='round';c.globalAlpha=.56*arc;
-          c.beginPath();c.moveTo(x0,y0);
-          c.quadraticCurveTo((x0+x)/2+side*u*.19*phase,(y0+y)/2-.31*u*phase,x,y);
-          c.strokeStyle=colors[color][2];c.lineWidth=u*.112;c.stroke();
-          c.strokeStyle='#fffbbb';c.lineWidth=u*.03;c.stroke();
-          c.globalAlpha=1;
-        }
-        flights.push({x,y,color,angle:side*arc*.63,size:1-.2*peel-.32*arc,phase});
-      }
-    }
-    // Draw in-flight chips above the unpeeled piles, never behind a trail.
-    for(const f of flights){
-      c.save();c.translate(f.x,f.y);c.rotate(f.angle);
-      c.scale(u*f.size,u*f.size*(.2+.8*Math.abs(Math.cos(Math.PI*f.phase))));
-      this.chip(f.color,true);c.restore();
-    }
-    const target=cells[step.at],phase=clamp(age/step.seconds);
-    c.translate(target.x,target.y-u*.27);
-    c.lineCap='round';
-    for(let i=0;i<5;i++){
-      const a=i*tau/5+elapsed*6,r=u*(1.17-.55*phase);
-      c.strokeStyle=colors[i][1];c.lineWidth=u*.075;
-      c.beginPath();c.arc(0,0,r,a,a+tau*.16);c.stroke();
-      star(c,Math.cos(a)*r,Math.sin(a)*r,u*(.095+.065*phase),'#ffffa7');
-    }
-    c.restore();
-  }
-  chip(id:number,face:boolean,x=0,y=0){
-    this.ctx.drawImage(this.sprites[id][face?1:0],x-.6,y-.6,1.2,1.2);
-  }
-  private pile(p:Point,a:Stack,u:number,factor=1,offset=0){
+  private pile(p:Point,a:Stack,u:number,factor=1,offset=0,rear=0,c=this.ctx){
     if(!a.length)return;
-    const c=this.ctx;
-    c.save();c.translate(p.x,p.y+offset);c.scale(u*factor,u*factor);
-    hex(c,.03,.073,.927,.855,'#0653694d');
-    const height=lift(a.length);
-    for(let i=0;i<a.length;i++) this.chip(a[i],i===a.length-1,0,-height*(i+1)/a.length);
-    c.translate(0,-height);
+    // Rear rows align at the face, keeping the numbers clear of the pile
+    // ahead. Reserve a band for even a single chip of buried colour.
+    const n=run(a),under=a.length-n;
+    const front=lift(a.length)*(1-rear);
+    const band=under?.19*rear:0;
+    const height=rear*Math.min(under?.19:.30,n*.064);
+    const aspect=1-.2*rear;
+    c.save();c.translate(p.x,p.y+offset);c.scale(u*factor,u*factor*aspect);
+    hex(c,.03,.073+height+band,.927,.855,'#0653694d');
+    for(let i=0;i<a.length;i++){
+      const face=i===a.length-1;
+      const y=i<under?height+band*(under-i)/under:height*(a.length-i-1)/Math.max(1,n-1);
+      this.chip(a[i],face,0,y-front*(i+1)/a.length,c);
+    }
+    c.translate(0,-front);
     c.textAlign='center';c.textBaseline='middle';
-    c.scale(.01,.01);c.font=factor<.65?'40px Bubble':'32px Bubble';
+    c.scale(.01,.01/aspect);c.font=(32+11*rear)+'px Bubble';
     c.lineJoin='round';c.lineWidth=4.2;c.strokeStyle=colors[top(a)][3];c.fillStyle='white';
-    c.strokeText(String(run(a)),0,3);c.fillText(String(run(a)),0,2);
+    c.strokeText(String(n),0,3);c.fillText(String(n),0,2);
     c.restore();
   }
   private drawQueue(s:CoreState,v:View,i:number,active:boolean,pulse:number,dt:number) {
@@ -281,32 +224,29 @@ export class CanvasRenderer {
     const slide=(this.slides[i]/.225)**2;
     this.slides[i]=Math.max(0,this.slides[i]-dt);
     c.save();c.translate(p.x,p.y);
-    c.textAlign='center';c.textBaseline='middle';
-    if(!q.length){
-      c.strokeStyle='#f4fffb';c.lineWidth=.067*r;c.lineCap='round';c.lineJoin='round';
-      c.beginPath();c.moveTo(-.17*r,-.08*r);c.lineTo(-.045*r,.031*r);c.lineTo(.17*r,-.20*r);c.stroke();
-      c.font=Math.max(9,.21*r)+'px Bubble';c.fillStyle='#317b89';
-      c.fillText('DONE',0,.70*r);
-    } else {
-      for(let depth=Math.min(2,q.length-1);depth>=0;depth--){
-        if(depth===0 && i===v.selected && v.drag)continue;
-        const travel=queueDepth[depth]+(queueDepth[depth+1]-queueDepth[depth])*slide;
-        const size=queueScale[depth]+(queueScale[depth+1]-queueScale[depth])*slide;
-        const chosen=active && !depth;
-        c.globalAlpha=(depth===2?.88*(1-slide):depth?.93:1);
-        if(chosen) this.ring({x:0,y:-.14*r},r*(1.06+.13*pulse),true,true);
-        const scale=size*(chosen?1.015+.04*pulse:1);
-        this.pile({x:0,y:travel*r},q[depth],r,scale,-(chosen?.05+.055*pulse:0)*r);
-      }
-      c.globalAlpha=1;
-      const width=.46*r, height=.276*r;
-      box(c,.30*r-width/2,.185*r,width,height,.14*r,'#248199');
-      box(c,.30*r-width/2,.156*r,width,height,.14*r,'#fffef4');
-      box(c,.30*r-width/2+.024*r,.18*r,width-.048*r,height-.048*r,.11*r,'#16587a');
-      c.fillStyle='#fff7bf';c.font=Math.max(8,.191*r)+'px Bubble';
-      c.fillText('×'+q.length,.30*r,.302*r);
+    if(i===v.selected)this.returns.delete(i);
+    for(let depth=2;depth>=0;depth--){
+      if(!depth && (i===v.selected && v.drag || this.returns.has(i)))continue;
+      const travel=queueDepth[depth]+(queueDepth[depth+1]-queueDepth[depth])*slide;
+      const size=queueScale[depth]+(queueScale[depth+1]-queueScale[depth])*slide;
+      const chosen=active && !depth;
+      c.globalAlpha=depth===2?.96-.5*slide:1;
+      if(chosen)this.ring({x:0,y:-.14*r},r*(1.06+.13*pulse),true,true);
+      const scale=size*(chosen?1.015+.04*pulse:1);
+      this.pile({x:0,y:travel*r},q[depth],r,scale,-(chosen?.05+.055*pulse:0)*r,depth?1:slide);
     }
     c.restore();
+  }
+  private drawReturns(dt:number){
+    for(const [i,flight] of this.returns){
+      const a=flight.from,b=this.slots[i];
+      const t=clamp((flight.age+=dt)/.19);
+      const q=1-(1-t)**3;
+      const x=a.x+(b.x-a.x)*q;
+      const y=a.y+(b.y-a.y)*q-.31*this.u*Math.sin(q*Math.PI);
+      this.pile({x,y},flight.stack,this.u*(1-q)+this.rack*q);
+      if(t===1)this.returns.delete(i);
+    }
   }
   private ring(p:Point,unit:number,bright=false,active=false) {
     const c=this.ctx;
@@ -318,23 +258,89 @@ export class CanvasRenderer {
     if (bright) hex(c,0,0,w-.088,w*.93-.084,undefined,'white',.027);
     c.restore();
   }
-  private guide(a:Point,b:Point,stack:Stack,touch:boolean){
+  // The payload folds into the preview on close approach. Paint the locked
+  // ghost and its outline last, even above particles from a concurrent pop.
+  private preview(s:CoreState,slot:number,at:number,anchor?:Point,spring=1){
+    const {ctx:c,u,clock,cells}=this;
+    const dest=cells[at],stack=s.tray[slot];
+    const pop=run(stack)+match(s,slot,at)>=10;
+    const pulse=.5+.5*Math.sin(clock*9.5);
+    const rim=pop?'#ff9409':'#008bd9',glow=pop?'#ffdf21':'#35fffb';
+    const flash=pop?'#fff29b':'#a4ffff';
+    const width=u*(1.115+.046*pulse);
+    c.save();
+    c.lineJoin='round';c.lineCap='round';
+    for(const i of field(s.level,s.zen).around[at]){
+      if(top(s.board[i])!==top(stack))continue;
+      const b=cells[i],by=b.y-u*lift(s.board[i].length);
+      const w=u*(.94+.065*pulse);
+      hex(c,b.x,by,w,w*.93,'#ffffa02e',rim,.077*u);
+      hex(c,b.x,by,w,w*.93,undefined,flash,.05*u);
+      hex(c,b.x,by,w*.91,w*.85,undefined,'white',.021*u);
+      const side=b.x>dest.x?1:-1;
+      c.beginPath();c.moveTo(dest.x,dest.y);
+      c.quadraticCurveTo((b.x+dest.x)*.5+side*.17*u,(by+dest.y)*.5-.49*u,b.x,by-.18*u);
+      c.setLineDash([u*.067,u*.074]);c.lineDashOffset=-clock*u*.77;
+      c.strokeStyle=rim;c.lineWidth=.077*u;c.stroke();
+      c.strokeStyle='#fffdec';c.lineWidth=.044*u;c.stroke();c.setLineDash([]);
+      star(c,b.x+side*.31*u,by-.28*u,u*(.1+pulse*.07),'#ffffef');
+    }
+    if(anchor){
+      const dx=anchor.x-dest.x,dy=anchor.y-dest.y;
+      const separation=Math.hypot(dx,dy-.52*u)/u;
+      const spread=clamp((separation-.51)/.47);
+      // Keep the base centred at the same anchor that drives the hit test.
+      // The miniature floats above it, and the tether follows the base.
+      if(Math.hypot(dx,dy)>.25*u){
+        c.save();
+        c.shadowColor=glow;c.shadowBlur=.13*u;
+        c.beginPath();c.moveTo(dest.x,dest.y);
+        c.lineTo(anchor.x,anchor.y);
+        c.strokeStyle=rim;c.lineWidth=.111*u;c.stroke();
+        c.strokeStyle='white';c.lineWidth=.055*u;c.stroke();
+        c.shadowColor='transparent';
+        ellipse(c,anchor.x,anchor.y,.16*u,.103*u,rim);
+        ellipse(c,anchor.x,anchor.y,.112*u,.065*u,'white');
+        c.globalAlpha=spread;
+        this.pile(anchor,stack,u,(.46+.22*spread)*spring,-.31*u);
+        c.restore();
+      }
+    }
+    c.translate(dest.x,dest.y);
+    c.shadowColor=glow;c.shadowBlur=u*(.17+.12*pulse);
+    hex(c,0,0,width,width*.941,flash,pop?'#b6520c':'#0d5687',.161*u);
+    c.shadowColor='transparent';
+    hex(c,0,0,width,width*.941,undefined,rim,.129*u);
+    hex(c,0,0,width,width*.941,undefined,'white',.054*u);
+    hex(c,0,0,width*.87,width*.81,
+      gradient(c,0,-.4*u,0,.43*u,'#fff',flash,glow),glow,.058*u);
+    // Composite the stack once. Reducing alpha on every individual chip
+    // would turn an overlapping pile almost opaque.
+    if(this.ghost?.stack!==stack){
+      const layer=surface(1.2,1.8,200);
+      this.pile({x:.6,y:1.2},stack,1,1,0,0,layer);
+      this.ghost={stack,image:layer.canvas};
+    }
+    const size=.74*u;
+    c.globalAlpha=(anchor?.68:.4)+.085*pulse;
+    c.drawImage(this.ghost.image,-.6*size,.51*u*lift(stack.length)-1.2*size,1.2*size,1.8*size);
+    c.globalAlpha=1;
+    for(const side of [-1,1]){
+      const x=side*.485*width,y=-side*.213*width;
+      star(c,x,y,u*(.145+pulse*.051),rim);
+      star(c,x,y,u*(.113+pulse*.047),'white');
+    }
+    c.restore();
+  }
+  private guide(s:CoreState,v:View,slot:number,at:number){
+    const {touch}=v;
+    const a=this.slots[slot],b=this.cells[at],stack=s.tray[slot];
     const c=this.ctx,u=this.u;
     const t=clamp((this.guideTime%1.72-.15)/1.08);
     const q=.5-.5*Math.cos(t*Math.PI);
     const x=a.x,y=a.y-.32*this.rack;
     const side=b.x>this.w*.5?-1:1;
     const mid=(b.x+x)/2+side*.77*u;
-    const pulse=.5+.5*Math.sin(this.clock*9.5);
-    this.ring(b,u*(1+.12*pulse),true,true);
-    c.save();c.translate(b.x,b.y);c.scale(u,u);
-    c.shadowColor='#ffed2d';c.shadowBlur=u*.15;
-    hex(c,0,0,1.14+.12*pulse,1.07+.11*pulse,undefined,'#ffffed',.026+.015*pulse);
-    for(let i=0;i<3;i++){
-      c.rotate(tau/3);
-      star(c,0,-.56-.06*pulse,.075+.046*pulse,'#fff9ab');
-    }
-    c.restore();
     c.save();
     c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(mid,(y+b.y)/2,b.x,b.y);
     c.lineCap='round';c.lineWidth=.057*u;c.setLineDash([.051*u,.127*u]);
@@ -349,16 +355,18 @@ export class CanvasRenderer {
     // pointer following the fingertip must reproduce the illustrated move.
     const fingerX=x*(1-q)**2+2*q*(1-q)*mid+b.x*q*q;
     const fingerY=y+(b.y+this.dragOffset(touch)-y)*q;
+    const center=this.dragAnchor(fingerX,fingerY,touch);
+    const snapped=q>.3 && this.near(center.x,center.y,v)===at;
     if(Math.hypot(fingerX-x,fingerY-y)>5){
-      const center=this.dragAnchor(fingerX,fingerY,touch);
       c.save();
       c.globalAlpha=.82*clamp(q*8);
       c.beginPath();c.moveTo(center.x,center.y);c.lineTo(fingerX,fingerY);
       c.lineCap='round';c.lineWidth=.08*u;c.strokeStyle='#136787';c.stroke();
       c.lineWidth=.042*u;c.strokeStyle='#fff8a6';c.stroke();
-      this.pile(center,stack,u,.79);
+      if(!snapped)this.pile(center,stack,u,.79);
       c.restore();
     }
+    this.preview(s,slot,at,snapped?center:undefined);
     c.save();c.translate(fingerX,fingerY);
     const k=Math.max(.56,Math.min(1.23,this.rack/90))*(1+Math.sin(t*Math.PI)*.1);
     c.scale(fingerX<k*60?k:-k,k);c.rotate(-.28);
@@ -375,27 +383,26 @@ export class CanvasRenderer {
     c.save();
     if(!v.drag)c.translate(this.shake*9*Math.sin(85*time),this.shake*12*Math.cos(98*time));
     c.drawImage(this.back,0,0,w,h);
-    const guide=!step && s.status==='playing' && !v.drag && v.selected<0 && v.tutorial;
+    const guide=!step && !this.returns.size && s.status==='playing' && !v.drag && v.selected<0 && v.tutorial;
     this.guideTime=guide?this.guideTime+dt:0;
     const assisted=s.zen||s.level===1;
     const hint=assisted && (guide || v.idle>1.65 || v.selected>=0);
     const retry=v.reminder && (v.selected<0 || v.selected===v.reminder.slot) ? v.reminder : undefined;
-    const best=step||s.status!=='playing'?undefined:guide?v.guideMove??suggest(s):hint?suggest(s,v.selected):retry;
+    const best=v.drag||this.returns.size||step||s.status!=='playing'?undefined:guide?v.guideMove??suggest(s):hint?suggest(s,v.selected):retry;
     const slot=v.selected<0?best?.slot:v.selected;
     const pulse=.5+.5*Math.sin(time*7);
     const from=step?.kind==='fly'?step:undefined;
     const started=from?Math.min(from.count,1+Math.floor(age/spacing)):0;
     const landed=from?Math.max(0,Math.min(from.count,1+Math.floor((age-flight)/spacing))):0;
-    if(step?.kind==='finale')this.finale(step,age);
-    else for(const [i,p] of this.cells.entries()){
+    for(const [i,p] of this.cells.entries()){
       let a=v.piles[i];
       if (from) {
         if(from.from===i) a=a.slice(0,a.length-started);
         if(from.at===i && landed) a=a.concat(Array(landed).fill(from.color));
       }
       if(!a.length){
-        if(v.legal(i) && assisted && (v.hover===i||best?.at===i&&v.hover<0)) this.ring(p,u,true,v.hover===i);
-        else if(v.legal(i) && assisted && v.selected>=0 && match(s,v.selected,i)) this.ring(p,u);
+        if(v.legal(i) && best?.at===i && assisted && !guide) this.ring(p,u,true,true);
+        else if(!v.drag && v.legal(i) && assisted && v.selected>=0 && match(s,v.selected,i)) this.ring(p,u);
         continue;
       }
       const bump=this.bumps.get(i)||0;
@@ -410,7 +417,7 @@ export class CanvasRenderer {
       }
     }
     // On dense boards keep marked sockets visible above the front row.
-    if(step?.kind!=='finale' && (!assisted || step)) this.cells.forEach((p,i)=>{
+    if(!assisted || step) this.cells.forEach((p,i)=>{
       if(!v.legal(i)){
         if(v.locked.has(i) && !v.piles[i].length){
           c.save();c.globalAlpha=.42;
@@ -420,20 +427,21 @@ export class CanvasRenderer {
         }
         return;
       }
-      const active=v.hover===i||best?.at===i&&v.hover<0;
-      const matches=v.selected>=0 && match(s,v.selected,i)>0;
-      this.ring({x:p.x,y:p.y-.11*u},u*(active ? .93 : matches ? .85 : .67),active,v.hover===i);
+      const active=best?.at===i && !guide;
+      const matches=!v.drag && v.selected>=0 && match(s,v.selected,i)>0;
+      this.ring({x:p.x,y:p.y-.11*u},u*(active ? .93 : matches ? .85 : .67),active,active);
       if(matches || active) star(c,p.x,p.y-.11*u,.105*u,active?'#fff45c':'white');
     });
     for(let i=0;i<4;i++)if(!guide || i!==slot)this.drawQueue(s,v,i,slot===i,pulse,dt);
+    this.drawReturns(dt);
     if(guide && best){
-      const a=this.slots[best.slot],b=this.cells[best.at];
+      const b=this.cells[best.at];
       c.save();
       const g=c.createRadialGradient(b.x,b.y,u,b.x,b.y,Math.max(w,h)*.59);
       g.addColorStop(0,'#042c4a00');g.addColorStop(1,'#003d596a');
       c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();
       this.drawQueue(s,v,best.slot,true,pulse,dt);
-      this.guide(a,b,s.tray[best.slot],v.touch);
+      this.guide(s,v,best.slot,best.at);
     }
     if(from){
       const a=this.cells[from.from],b=this.cells[from.at];
@@ -447,41 +455,16 @@ export class CanvasRenderer {
         this.chip(from.color,true);c.restore();
       }
     }
-    this.effects(dt,step?.kind==='finale',v.drag?this.dragAnchor(v.drag.x,v.drag.y,v.touch):undefined);
-    if(v.drag&&v.selected>=0){
-      const a=s.tray[v.selected];
-      const dest=this.cells[v.hover];
+    const anchor=v.drag?this.dragAnchor(v.drag.x,v.drag.y,v.touch):undefined;
+    this.effects(dt,anchor,this.cells[v.hover]);
+    if(anchor && v.selected>=0){
       v.dragTime+=dt;
-      const target=top(a);
-      if(dest){
-        const dy=dest.y-lift(a.length)*u;
-        this.ring(dest,u*1.11,true,true);
-        c.save();
-        c.globalAlpha=.62;this.pile(dest,a,u);c.globalAlpha=1;
-        c.shadowColor='#fff883';c.shadowBlur=u*.2;
-        hex(c,dest.x,dy,u*.95,u*.89,undefined,'#ffffeb',.046*u);
-        for(const i of field(s.level,s.zen).around[v.hover]){
-          if(top(s.board[i])!==target)continue;
-          const b=this.cells[i],by=b.y-u*lift(v.piles[i].length);
-          const mx=(b.x+dest.x)/2,my=(by+dy)/2-u*.24;
-          c.beginPath();c.moveTo(dest.x,dy);c.quadraticCurveTo(mx,my,b.x,by);
-          c.strokeStyle='#fffcaf';c.lineWidth=.042*u;c.setLineDash([u*.061,u*.065]);
-          c.lineDashOffset=-time*u*.55;c.stroke();c.setLineDash([]);
-          const w=u*(.96+.06*pulse);
-          hex(c,b.x,by,w,w*.93,'#ffffa025','#fff456',.067*u);
-          hex(c,b.x,by,w*.91,w*.85,undefined,'white',.025*u);
-          star(c,b.x+.32*u,by-.28*u,u*(.1+pulse*.07),'#ffffef');
-        }
-        c.restore();
-      }
-      const p=this.dragAnchor(v.drag.x,v.drag.y,v.touch);
       const spring=1+.09*Math.sin(23*v.dragTime)*Math.exp(-8*v.dragTime);
-      c.save();c.shadowColor='#05537572';c.shadowOffsetY=u*.1;c.shadowBlur=u*.19;
-      ellipse(c,p.x,p.y+.18*u,.44*u,.15*u,'#14597737');
-      c.shadowColor='transparent';
-      if(dest)c.globalAlpha=.9;
-      this.pile(p,a,u,(dest ? .79 : 1.02)*spring);
-      c.restore();
+      if(v.hover>=0)this.preview(s,v.selected,v.hover,anchor,spring);
+      else{
+        ellipse(c,anchor.x,anchor.y+.18*u,.44*u,.15*u,'#14597737');
+        this.pile(anchor,s.tray[v.selected],u,1.02*spring);
+      }
     }
     c.restore();
   }
@@ -494,7 +477,7 @@ export class CanvasRenderer {
     c.strokeText(text,0,0);c.fillStyle=color;c.fillText(text,0,0);
     c.restore();
   }
-  private effects(dt:number,finale:boolean,drag?:Point) {
+  private effects(dt:number,drag?:Point,target?:Point) {
     const c=this.ctx,u=this.u;
     for (const b of this.bits) {
       b.t+=dt;const t=b.t;
@@ -512,16 +495,15 @@ export class CanvasRenderer {
       b.t+=dt;
       const banner=b.i===-1;
       const power=b.power??1;
-      const mega=!b.gold && power>1;
+      const mega=power>1;
       const p=banner?{x:this.w/2,y:this.bannerY}:this.cells[b.i];
-      if(banner && finale)continue;
       if(!banner && b.t<.47) {
         c.save();
         const wave=1-(1-b.t/.47)**3;
         c.translate(p.x,p.y-.38*u);
         c.globalAlpha=1-b.t/.47;
         c.scale(Math.sqrt(power),Math.sqrt(power));
-        c.strokeStyle=b.gold?'#ffde37':'#fffbc1';c.lineWidth=(1-wave*.75)*.09*u;
+        c.strokeStyle='#fffbc1';c.lineWidth=(1-wave*.75)*.09*u;
         c.beginPath();c.ellipse(0,0,u*wave*1.45,u*wave*1.17,0,0,tau);c.stroke();
         if(power>1){
           c.lineWidth=(1-wave*.75)*.057*u;
@@ -536,19 +518,24 @@ export class CanvasRenderer {
       }
       const font=(banner?Math.min(this.w/8,49,u*.48):.57*u*Math.sqrt(power))*Math.min(1,.52+b.t*5.3);
       const margin=font*(mega?1.26:1.02);
-      const x=Math.max(margin,Math.min(this.w-margin,p.x));
-      const y=banner?p.y:Math.max(this.hudEdge+font*.72+10,p.y-u*(.56+.93*b.t));
-      c.save();c.globalAlpha=clamp((.96-b.t)*4);
+      let x=Math.max(margin,Math.min(this.w-margin,p.x));
+      const y=banner?p.y:Math.max(this.hudEdge+font*.72+10,p.y-u*(.57+1.34*b.t));
+      c.save();c.globalAlpha=clamp(((banner?.94:.68)-b.t)*4);
+      // Keep the drop preview in front without burying the last score.
+      // A second stack can arrive while the previous MEGA label is rising.
+      if(!banner && target && Math.abs(target.y-y)<u*(mega?1.33:.97)){
+        const clearance=margin+.64*u;
+        if(Math.abs(target.x-x)<clearance){
+          const right=target.x+clearance,left=target.x-clearance;
+          x=(x>=target.x && right<=this.w-margin) || left<margin ? right : left;
+        }
+      }
       const underPointer=drag && Math.abs(drag.x-x)<u*2 && Math.abs(drag.y-y)<u*1.22;
       const shift=underPointer && banner ? (drag.y<y-.23*u ? .67 : -1.46)*u : 0;
       this.caption(b.text,x,y+shift,font,b.color,banner?-.035:-.12);
       if(mega)this.caption('MEGA!',x,y+font*.75,font*.68,'#ff9620',-.09);
       c.restore();
     }
-    this.labels=this.labels.filter(b=>b.t<.96);
-    if(finale){
-      const size=Math.min(this.w*.097,u*.52,49)*(1+.04*Math.sin(this.clock*15));
-      this.caption('FINALE CASCADE!',this.w/2,this.bannerY,size,'#ff9816',-.035);
-    }
+    this.labels=this.labels.filter(b=>b.t<(b.i<0?.94:.68));
   }
 }

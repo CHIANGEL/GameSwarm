@@ -72,20 +72,80 @@ function deal(s: CoreState) {
   return [...pieces((c+1+random(s,colors()-1))%colors(),buried),...pieces(c,n-buried)];
 }
 
-function parseStacks(code:string) {
-  return code.split(' ').map(word=>word==='-' ? [] : Array.from(word,c=>'RBYPG'.indexOf(c)));
+// One colour draw from the level palette excluding any neighbouring top.
+// Both board construction and later arrivals consume the same seeded stream.
+function chooseColor(s:CoreState,mask=0) {
+  const weights=levels[s.level-1].weights;
+  let sum=0;
+  for(let i=0;i<weights.length;i++)if(!(mask & (1<<i)))sum+=weights[i];
+  if(!sum)return -1;
+  let n=random(s,sum);
+  for(let i=0;i<weights.length;i++)if(!(mask & (1<<i)) && (n-=weights[i])<0)return i;
+  throw Error('Empty palette');
 }
+function pile(s:CoreState,color:number,initial=false) {
+  const spec=levels[s.level-1];
+  const n=spec.thickness+random(s,4);
+  const under=random(s,100)<(initial?spec.density:spec.mixture)?(1+random(s,3)):0;
+  if(!under)return pieces(color,n);
+  const mid=chooseColor(s,1<<color);
+  const base=initial&&random(s,100)<35?pieces(chooseColor(s,1<<mid),2+random(s,2)):[];
+  return [...base,...pieces(mid,under),...pieces(color,n)];
+}
+
+function opening(s:CoreState){
+  const {around,cells}=field(s.level);
+  if(s.level===1){
+    // The centre bridge is reserved for the tutorial. A red 4 joins two
+    // red 5s and exposes three more matching pairs, then a purple socket.
+    const [y,g,b]=shuffle(s,[2,4,1]);
+    const r=0,p=3;
+    const pair=(c:number,n:number,t:number,m:number)=>[...pieces(c,n),...pieces(t,m)];
+    s.board=[[],pieces(y,4),[],pieces(p,5),pair(p,2,g,4),pair(y,2,b,4),pieces(y,4),
+      [],pair(g,2,r,5),[],pair(b,2,r,5),[],pieces(g,4),[],[],pieces(b,4),pieces(b,5),pieces(p,4),pieces(g,5)];
+    for(const color of [b,r,g,y]){
+      const head=color===r?pair(p,1,r,4):pieces(color,4);
+      s.queues.push([head,color===r?pieces(p,4):arrival(s),arrival(s)]);
+    }
+  }else{
+    let count=cells.length-levels[s.level-1].holes;
+    for(const i of shuffle(s,cells.map((_,i)=>i))){
+      let mask=0;
+      for(const j of around[i])if(s.board[j].length)mask|=1<<top(s.board[j]);
+      const c=chooseColor(s,mask);
+      if(c<0)continue;
+      s.board[i]=pile(s,c,true);
+      if(!--count)break;
+    }
+    // Four different openers. Subsequent draws can repeat colours.
+    let mask=0;
+    for(let slot=0;slot<4;slot++){
+      const color=chooseColor(s,mask);
+      mask|=1<<color;
+      s.queues.push([pile(s,color),arrival(s),arrival(s)]);
+    }
+  }
+  s.tray=s.queues.map(q=>q[0]);
+}
+
+function arrival(s:CoreState){
+  return pile(s,chooseColor(s));
+}
+
+export function stars(s:CoreState,score=s.score){
+  return s.zen || score<s.star1?0:score<s.star2?1:score<s.star3?2:3;
+}
+
 export function create(level=1, zen=false): CoreState {
   const spec=levels[level-1];
   const s: CoreState={level,zen,waveTier:zen?'zen':spec.waveTier,goal:0,maxLevels:levels.length,score:0,moves:0,combo:0,
     bestChain:0,flips:0,elapsedSec:0,refills:0,shuffles:0,seed:zen?0x2a13ff+30*7531+216:spec.seed,
-    status:'playing',board:field(level,zen).cells.map(()=>[]),tray:[],queues:[],initialStacks:0,maxPop:0,bonus:0,remainingTiles:0};
+    status:'playing',board:field(level,zen).cells.map(()=>[]),tray:[],queues:[],maxPop:0,remainingTiles:0,
+    moveLimit:zen?0:spec.moveLimit,star1:zen?0:spec.star1,star2:zen?0:spec.star2,star3:zen?0:spec.star3,optScore:zen?0:spec.optScore};
   if (!zen) {
-    s.board=parseStacks(spec.board);
-    s.queues=spec.queues.map(parseStacks);
-    s.tray=s.queues.map(q=>q[0]);
-    s.initialStacks=queueCount(s);
-    s.goal=s.remainingTiles=tileCount(s);
+    opening(s);
+    s.goal=s.star1;
+    s.remainingTiles=s.board.reduce((n,a)=>n+a.length,0);
   } else {
     garden(s,20+level%6);
     for(let i=0;i<4;i++) {
@@ -123,33 +183,6 @@ export function tileCount(s:CoreState) {
 
 export const queueCount=(s:CoreState)=>s.queues.reduce((n,q)=>n+q.length,0);
 
-// The final magnet peels all stacks in parallel. Earlier groups land first
-// and clear individually. A color may have fewer than ten chips here.
-function harvest(s:CoreState,steps:Step[]){
-  const piles=s.board.map(a=>a.slice());
-  const groups=new Map<number,{at:number;color:number;count:number}>();
-  for(let layer=0; ;layer++){
-    let more=false;
-    piles.forEach((a,at)=>{
-      if(layer>=a.length)return;
-      more=true;
-      const color=a[a.length-layer-1];
-      if(!groups.has(color))groups.set(color,{color,at,count:0});
-      groups.get(color)!.count++;
-    });
-    if(!more)break;
-  }
-  const ordered=[...groups.values()],total=ordered.length;
-  ordered.forEach((g,index)=>{
-    steps.push({kind:'finale',...g,index,total,groups:ordered,piles,
-      seconds:total===1?1.6:index===0?.7:.9/(total-1)});
-    s.score+=g.count;
-    s.remainingTiles-=g.count;
-    s.bonus+=25;
-  });
-  s.board=s.board.map(()=>[]);
-}
-
 export function place(s: CoreState, slot:number, at:number): Step[] {
   const b=s.board;
   if (s.status!=='playing' || !s.tray[slot]?.length || b[at]?.length!==0) return [];
@@ -159,7 +192,10 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
   s.moves++; s.combo=0;
   s.queues[slot].shift();
   s.tray[slot]=s.queues[slot][0]??[];
-  const last=!s.zen && !s.tray.some(a=>a.length);
+  if(!s.zen){
+    s.queues[slot].push(arrival(s));
+    s.remainingTiles+=b[at].length;
+  }
   let focus=at;
   for (;;) {
     const full=b.findIndex(a=>a.length>=10 && run(a)>=10);
@@ -201,10 +237,7 @@ export function place(s: CoreState, slot:number, at:number): Step[] {
     s.flips+=count;
   }
   if (!s.zen) {
-    if(last){
-      if(s.remainingTiles)harvest(s,steps);
-      s.status='won';
-    }
+    if(s.moves===s.moveLimit)s.status=stars(s)?'won':'lost';
     else if(b.every(a=>a.length))s.status='lost';
     return steps;
   }
@@ -223,7 +256,6 @@ export const spacing = .041, flight = .169;
 export function duration(step:Step) {
   switch(step.kind) {
     case 'drop': return .085;
-    case 'finale': return step.seconds;
     case 'fly': return flight+(step.count-1)*spacing;
     case 'clear': return .13;
     case 'deal': return .26;

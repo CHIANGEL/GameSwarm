@@ -1,44 +1,46 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
-  "description": "Additional headless campaign runs on the source rules for this build. Excluded from the standard 500 + 500 trials.",
-  "policy": "Uniform matching tray slot. Among its legal sockets maximize the total adjacent same-color top run length. Break ties uniformly. With no match use one uniform draw over all legal slot and cell pairs. Enumerate slot and cell indices in ascending order. Singletons consume a draw.",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+  "description": "Additional headless campaign runs excluded from the standard 500 + 500 trials.",
+  "policy": "Pick a matching column uniformly, then the socket with the largest sum of matching exposed runs. Break ties uniformly. No match means a uniform draw over legal pairs. Singletons consume a draw.",
   "seed": "Mulberry32, one stream per level. Initial seed = (20270101 ^ Math.imul(level,2654435761)) >>> 0.",
   "games": 58000,
-  "lv2_10_weak_avg": 0.401111,
-  "lv2_30_weak_avg": 0.39481,
+  "lv2_10_weak_avg": 0.390944,
+  "lv2_30_weak_avg": 0.383172,
   "tiers": {
     "peaked": {
       "goal": [
-        0.1,
-        0.35
+        0.15,
+        0.32
       ],
       "count": 13,
-      "min": 0.1915,
-      "max": 0.3175,
-      "mean": 0.240962
+      "min": 0.2035,
+      "max": 0.2875,
+      "mean": 0.246615
     },
     "threshold": {
       "goal": [
         0.35,
-        0.55
+        0.5
       ],
       "count": 10,
-      "min": 0.4125,
-      "max": 0.5045,
-      "mean": 0.4679
+      "min": 0.4075,
+      "max": 0.4725,
+      "mean": 0.4454
     },
     "breather": {
       "goal": [
-        0.5,
-        0.65
+        0.52,
+        0.62
       ],
       "count": 6,
-      "min": 0.568,
-      "max": 0.635,
-      "mean": 0.606333
+      "min": 0.553,
+      "max": 0.5925,
+      "mean": 0.575333
     }
   },
   "minimumSwing": 0.07,
+  "lv2_30_weak_pass2_avg": 0.023568965517241375,
+  "lv2_30_weak_pass3_avg": 0.00020689655172413793,
   "waveReversals": 24,
   "turningPoints": [
     3,
@@ -72,262 +74,378 @@
       "level": 2,
       "waveTier": "threshold",
       "seed": 1029422967,
-      "wins": 908,
+      "wins": 945,
       "runs": 2000,
-      "rate": 0.454,
-      "inBand": true
+      "rate": 0.4725,
+      "inBand": true,
+      "mean": 132.922,
+      "pass2Rate": 0.08,
+      "pass3Rate": 0,
+      "packed": 0
     },
     {
       "level": 3,
       "waveTier": "peaked",
       "seed": 3683852550,
-      "wins": 440,
+      "wins": 492,
       "runs": 2000,
-      "rate": 0.22,
-      "inBand": true
+      "rate": 0.246,
+      "inBand": true,
+      "mean": 150.712,
+      "pass2Rate": 0.0025,
+      "pass3Rate": 0,
+      "packed": 12
     },
     {
       "level": 4,
       "waveTier": "threshold",
       "seed": 2045291217,
-      "wins": 986,
+      "wins": 892,
       "runs": 2000,
-      "rate": 0.493,
-      "inBand": true
+      "rate": 0.446,
+      "inBand": true,
+      "mean": 182.813,
+      "pass2Rate": 0.0215,
+      "pass3Rate": 0,
+      "packed": 0
     },
     {
       "level": 5,
       "waveTier": "peaked",
       "seed": 371207264,
-      "wins": 491,
+      "wins": 499,
       "runs": 2000,
-      "rate": 0.2455,
-      "inBand": true
+      "rate": 0.2495,
+      "inBand": true,
+      "mean": 180.894,
+      "pass2Rate": 0.0065,
+      "pass3Rate": 0.0005,
+      "packed": 5
     },
     {
       "level": 6,
       "waveTier": "breather",
       "seed": 3027867187,
-      "wins": 1242,
+      "wins": 1182,
       "runs": 2000,
-      "rate": 0.621,
-      "inBand": true
+      "rate": 0.591,
+      "inBand": true,
+      "mean": 141.453,
+      "pass2Rate": 0.0635,
+      "pass3Rate": 0.0005,
+      "packed": 2
     },
     {
       "level": 7,
       "waveTier": "peaked",
       "seed": 1387339714,
-      "wins": 519,
+      "wins": 561,
       "runs": 2000,
-      "rate": 0.2595,
-      "inBand": true
+      "rate": 0.2805,
+      "inBand": true,
+      "mean": 139.563,
+      "pass2Rate": 0.014,
+      "pass3Rate": 0,
+      "packed": 2
     },
     {
       "level": 8,
       "waveTier": "threshold",
       "seed": 4035871133,
-      "wins": 1009,
+      "wins": 900,
       "runs": 2000,
-      "rate": 0.5045,
-      "inBand": true
+      "rate": 0.45,
+      "inBand": true,
+      "mean": 196.945,
+      "pass2Rate": 0.015,
+      "pass3Rate": 0,
+      "packed": 8
     },
     {
       "level": 9,
       "waveTier": "breather",
       "seed": 2395343660,
-      "wins": 1172,
+      "wins": 1106,
       "runs": 2000,
-      "rate": 0.586,
-      "inBand": true
+      "rate": 0.553,
+      "inBand": true,
+      "mean": 185.779,
+      "pass2Rate": 0.0065,
+      "pass3Rate": 0,
+      "packed": 0
     },
     {
       "level": 10,
       "waveTier": "peaked",
       "seed": 790596863,
-      "wins": 453,
+      "wins": 460,
       "runs": 2000,
-      "rate": 0.2265,
-      "inBand": true
+      "rate": 0.23,
+      "inBand": true,
+      "mean": 133.414,
+      "pass2Rate": 0.0175,
+      "pass3Rate": 0,
+      "packed": 13
     },
     {
       "level": 11,
       "waveTier": "threshold",
       "seed": 3445061262,
-      "wins": 967,
+      "wins": 921,
       "runs": 2000,
-      "rate": 0.4835,
-      "inBand": true
+      "rate": 0.4605,
+      "inBand": true,
+      "mean": 175.148,
+      "pass2Rate": 0.035,
+      "pass3Rate": 0,
+      "packed": 1
     },
     {
       "level": 12,
       "waveTier": "peaked",
       "seed": 1806497881,
-      "wins": 383,
+      "wins": 575,
       "runs": 2000,
-      "rate": 0.1915,
-      "inBand": true
+      "rate": 0.2875,
+      "inBand": true,
+      "mean": 141.136,
+      "pass2Rate": 0.022,
+      "pass3Rate": 0,
+      "packed": 3
     },
     {
       "level": 13,
       "waveTier": "breather",
       "seed": 165962216,
-      "wins": 1247,
+      "wins": 1156,
       "runs": 2000,
-      "rate": 0.6235,
-      "inBand": true
+      "rate": 0.578,
+      "inBand": true,
+      "mean": 199.3505,
+      "pass2Rate": 0.024,
+      "pass3Rate": 0,
+      "packed": 14
     },
     {
       "level": 14,
       "waveTier": "peaked",
       "seed": 2789075899,
-      "wins": 405,
+      "wins": 474,
       "runs": 2000,
-      "rate": 0.2025,
-      "inBand": true
+      "rate": 0.237,
+      "inBand": true,
+      "mean": 142.736,
+      "pass2Rate": 0.006,
+      "pass3Rate": 0.0005,
+      "packed": 13
     },
     {
       "level": 15,
       "waveTier": "threshold",
       "seed": 1148546378,
-      "wins": 890,
+      "wins": 831,
       "runs": 2000,
-      "rate": 0.445,
-      "inBand": true
+      "rate": 0.4155,
+      "inBand": true,
+      "mean": 155.724,
+      "pass2Rate": 0.011,
+      "pass3Rate": 0,
+      "packed": 11
     },
     {
       "level": 16,
       "waveTier": "breather",
       "seed": 3796031237,
-      "wins": 1209,
+      "wins": 1185,
       "runs": 2000,
-      "rate": 0.6045,
-      "inBand": true
+      "rate": 0.5925,
+      "inBand": true,
+      "mean": 148.503,
+      "pass2Rate": 0.048,
+      "pass3Rate": 0,
+      "packed": 245
     },
     {
       "level": 17,
       "waveTier": "peaked",
       "seed": 2157598932,
-      "wins": 460,
+      "wins": 455,
       "runs": 2000,
-      "rate": 0.23,
-      "inBand": true
+      "rate": 0.2275,
+      "inBand": true,
+      "mean": 169.405,
+      "pass2Rate": 0.019,
+      "pass3Rate": 0.0005,
+      "packed": 75
     },
     {
       "level": 18,
       "waveTier": "threshold",
       "seed": 517194343,
-      "wins": 825,
+      "wins": 929,
       "runs": 2000,
-      "rate": 0.4125,
-      "inBand": true
+      "rate": 0.4645,
+      "inBand": true,
+      "mean": 118.3755,
+      "pass2Rate": 0.0365,
+      "pass3Rate": 0.0005,
+      "packed": 225
     },
     {
       "level": 19,
       "waveTier": "peaked",
       "seed": 3207283766,
-      "wins": 461,
+      "wins": 509,
       "runs": 2000,
-      "rate": 0.2305,
-      "inBand": true
+      "rate": 0.2545,
+      "inBand": true,
+      "mean": 165.05,
+      "pass2Rate": 0.005,
+      "pass3Rate": 0,
+      "packed": 30
     },
     {
       "level": 20,
       "waveTier": "threshold",
       "seed": 1566625217,
-      "wins": 831,
+      "wins": 815,
       "runs": 2000,
-      "rate": 0.4155,
-      "inBand": true
+      "rate": 0.4075,
+      "inBand": true,
+      "mean": 163.521,
+      "pass2Rate": 0.0145,
+      "pass3Rate": 0,
+      "packed": 155
     },
     {
       "level": 21,
       "waveTier": "breather",
       "seed": 4223252368,
-      "wins": 1136,
+      "wins": 1157,
       "runs": 2000,
-      "rate": 0.568,
-      "inBand": true
+      "rate": 0.5785,
+      "inBand": true,
+      "mean": 171.038,
+      "pass2Rate": 0.054,
+      "pass3Rate": 0.0015,
+      "packed": 0
     },
     {
       "level": 22,
       "waveTier": "peaked",
       "seed": 2582722851,
-      "wins": 459,
+      "wins": 407,
       "runs": 2000,
-      "rate": 0.2295,
-      "inBand": true
+      "rate": 0.2035,
+      "inBand": true,
+      "mean": 168.2625,
+      "pass2Rate": 0.0065,
+      "pass3Rate": 0,
+      "packed": 183
     },
     {
       "level": 23,
       "waveTier": "threshold",
       "seed": 936289010,
-      "wins": 960,
+      "wins": 939,
       "runs": 2000,
-      "rate": 0.48,
-      "inBand": true
+      "rate": 0.4695,
+      "inBand": true,
+      "mean": 230.993,
+      "pass2Rate": 0.0205,
+      "pass3Rate": 0,
+      "packed": 0
     },
     {
       "level": 24,
       "waveTier": "peaked",
       "seed": 3557172365,
-      "wins": 507,
+      "wins": 470,
       "runs": 2000,
-      "rate": 0.2535,
-      "inBand": true
+      "rate": 0.235,
+      "inBand": true,
+      "mean": 134.5205,
+      "pass2Rate": 0.0065,
+      "pass3Rate": 0,
+      "packed": 307
     },
     {
       "level": 25,
       "waveTier": "breather",
       "seed": 1918873180,
-      "wins": 1270,
+      "wins": 1118,
       "runs": 2000,
-      "rate": 0.635,
-      "inBand": true
+      "rate": 0.559,
+      "inBand": true,
+      "mean": 176.4115,
+      "pass2Rate": 0.061,
+      "pass3Rate": 0.001,
+      "packed": 1
     },
     {
       "level": 26,
       "waveTier": "peaked",
       "seed": 278337519,
-      "wins": 635,
+      "wins": 474,
       "runs": 2000,
-      "rate": 0.3175,
-      "inBand": true
+      "rate": 0.237,
+      "inBand": true,
+      "mean": 171.7125,
+      "pass2Rate": 0.0125,
+      "pass3Rate": 0,
+      "packed": 121
     },
     {
       "level": 27,
       "waveTier": "threshold",
       "seed": 2934741438,
-      "wins": 976,
+      "wins": 894,
       "runs": 2000,
-      "rate": 0.488,
-      "inBand": true
+      "rate": 0.447,
+      "inBand": true,
+      "mean": 165.4215,
+      "pass2Rate": 0.0225,
+      "pass3Rate": 0.0005,
+      "packed": 19
     },
     {
       "level": 28,
       "waveTier": "peaked",
       "seed": 1327760201,
-      "wins": 511,
+      "wins": 563,
       "runs": 2000,
-      "rate": 0.2555,
-      "inBand": true
+      "rate": 0.2815,
+      "inBand": true,
+      "mean": 159.004,
+      "pass2Rate": 0.0215,
+      "pass3Rate": 0.0005,
+      "packed": 144
     },
     {
       "level": 29,
       "waveTier": "threshold",
       "seed": 3984426264,
-      "wins": 1006,
+      "wins": 842,
       "runs": 2000,
-      "rate": 0.503,
-      "inBand": true
+      "rate": 0.421,
+      "inBand": true,
+      "mean": 172.622,
+      "pass2Rate": 0.0075,
+      "pass3Rate": 0,
+      "packed": 5
     },
     {
       "level": 30,
       "waveTier": "peaked",
       "seed": 2343898795,
-      "wins": 541,
+      "wins": 473,
       "runs": 2000,
-      "rate": 0.2705,
-      "inBand": true
+      "rate": 0.2365,
+      "inBand": true,
+      "mean": 150.7405,
+      "pass2Rate": 0.023,
+      "pass3Rate": 0,
+      "packed": 11
     }
   ]
 }

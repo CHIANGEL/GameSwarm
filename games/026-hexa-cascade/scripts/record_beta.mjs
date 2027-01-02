@@ -13,6 +13,7 @@ const tmp='/tmp/open_beta_026-hexa-cascade';
 const report='qa_report';
 mkdirSync(tmp,{recursive:true});
 mkdirSync(report,{recursive:true});
+mkdirSync('node_modules/v14',{recursive:true});
 const file='dist/assets/'+readdirSync('dist/assets').find(f=>f.endsWith('.js'));
 const sha256=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const mime={'.css':'text/css','.js':'text/javascript','.html':'text/html','.woff2':'font/woff2'};
@@ -24,7 +25,10 @@ const server=createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url='http://127.0.0.1:'+server.address().port+'/';
 const browser=await chromium.launch({args:['--no-sandbox']});
-const audit={file,sha256:sha256(file),eventUnit:'Web Audio voices scheduled per second, peak is max envelope gain (not samples)',recordings:{}};
+const audit={file,sha256:sha256(file),
+  clock:'Page performance.now() from navigation. WebM starts before navigation and uses its own presentation timestamps.',
+  firstFourClearsMsDefinition:'First time a single uninterrupted cascade reached four pops on this page. Not the fourth cumulative pop. See roundClocks for both events by attempt.',
+  eventUnit:'Web Audio voices scheduled per second, peak is max envelope gain (not samples)',recordings:{}};
 const state=page=>page.evaluate(()=>window.__GAME_DEBUG__.getState());
 async function swipe(page,session,mobile,i,move) {
   const g=await state(page);
@@ -35,8 +39,9 @@ async function swipe(page,session,mobile,i,move) {
   if(mobile) await touch('touchStart',a.x,a.y);
   else {await page.mouse.move(a.x,a.y);await page.mouse.down();}
   const start=Date.now(),total=i===0?485:345+(i%3)*40;
-  for(let j=1;j<=11;j++) {
-    const t=j/11;
+  const samples=9;
+  for(let j=1;j<=samples;j++) {
+    const t=j/samples;
     await sleep(Math.max(0,t*total-(Date.now()-start)));
     // The opening gesture passes over a nearby socket on the way to the bridge.
     const bend=!i && g.level===1 ? (g.cells[9].x-g.cells[13].x)*1.25 : 13;
@@ -44,7 +49,7 @@ async function swipe(page,session,mobile,i,move) {
     if(mobile) await touch('touchMove',x,y);
     else await page.mouse.move(x,y);
   }
-  if(!i)await sleep(155);
+  await sleep(!i?185:i%4===2?125:54);
   await page.waitForFunction(at=>window.__GAME_DEBUG__.getState().hover===at,at,{timeout:1500});
   const aligned=await state(page);
   assert(Math.hypot(aligned.dragAnchor.x-target.x,aligned.dragAnchor.y-target.y)<1);
@@ -52,7 +57,14 @@ async function swipe(page,session,mobile,i,move) {
   else await page.mouse.up();
   const after=await state(page);
   assert.equal(after.moves,g.moves+1);
-  assert.deepEqual(after.queues,g.queues.map((q,i)=>i===slot?q.slice(1):q));
+  for(const [i,q] of g.queues.entries()){
+    assert.equal(after.queues[i].length,3);
+    if(i===slot){
+      assert.deepEqual(after.queues[i].slice(0,2),q.slice(1));
+      assert(after.queues[i][2].length);
+    }else assert.deepEqual(after.queues[i],q);
+  }
+  assert.equal(after.movesLeft,g.movesLeft-1);
   return after.overlaps>g.overlaps;
 }
 const names={desktop:'first_15s_desktop',mobile:'first_15s_mobile',climax:'full_round_climax',wave:'wave_2_5'};
@@ -74,6 +86,34 @@ async function capture(label,mobile,round,audioOnly=false){
   const actions=[],results=[];
   await p.evaluate(()=>{
     window.pulses=[];
+    window.unlocks=[];
+    window.roundClocks=[];
+    new MutationObserver(()=>{
+      const {level,moves,score,chain,pops}=window.__GAME_DEBUG__.getState();
+      const ms=Math.round(performance.now());
+      let clock=window.roundClocks.at(-1);
+      if(!clock || level!==clock.level || moves<clock.moves){
+        clock={level,startMs:ms,moves,observedPops:0};
+        window.roundClocks.push(clock);
+      }
+      clock.moves=moves;
+      if(score && pops.length>clock.observedPops){
+        clock.observedPops=pops.length;
+        clock.firstPopMs??=ms;
+        if(pops.length>=4)clock.fourthPopMs??=ms;
+        if(chain>=4)clock.fourInOneChainMs??=ms;
+      }
+    }).observe(document.querySelector('#score'),{childList:true});
+    const init=window.__GAME_DEBUG__.getState();
+    window.roundClocks.push({level:init.level,startMs:Math.round(performance.now()),moves:init.moves,observedPops:0});
+    const meter=document.querySelector('#meter');
+    const watch=new MutationObserver(list=>{
+      for(const r of list)if(r.target.matches('.mark.lit')){
+        const {level,score,movesLeft}=window.__GAME_DEBUG__.getState();
+        window.unlocks.push({level,movesLeft,score,rank:Number(r.target.querySelector('b').textContent),ms:Math.round(performance.now())});
+      }
+    });
+    watch.observe(meter,{attributes:true,attributeFilter:['class'],subtree:true});
     let last=-1;
     setInterval(()=>{
       for(const entry of window.__GAME_DEBUG__.getHapticsLog()){
@@ -87,6 +127,7 @@ async function capture(label,mobile,round,audioOnly=false){
   // Deliberately fill the board once to capture the review and replay in context.
   const levels=JSON.parse(readFileSync(report+'/solver_report.json')).levels;
   const wrong=levels[2].weak.lossPath;
+  if(wave)assert(wrong.length>0);
   // The debug log is a ring buffer. Read the first 16 seconds before the
   // rest of a long campaign can evict them, without pausing recording.
   let earlyLog,earlyHaptics;
@@ -100,12 +141,17 @@ async function capture(label,mobile,round,audioOnly=false){
     }
     const g=await state(p);
     const mistake=wave && g.level===3 && !retryMs;
-    const next=(mistake?wrong:levels[g.level-1].solution)[g.moves];
+    const next=(mistake?wrong:levels[g.level-1].optRoute)[g.moves];
     if(!g.busy && actions.length && !actions.at(-1).resolved){
       Object.assign(actions.at(-1),{resolved:true,chain:g.chain,spaces:g.spaces,score:g.score});
     }
     if(g.status!=='playing'){
-      results.push({level:g.level,overlaps:g.overlaps,boardRemaining:g.boardRemaining,queuesRemaining:g.queuesRemaining,maxPop:g.maxPop,bonus:g.bonus,finaleMs:g.finaleMs,pops:g.pops.map(p=>p.count),remainingTiles:g.remainingTiles,status:g.status,score:g.score,bestChain:g.bestChain,moves:g.moves,ms:Math.round(await p.evaluate(()=>performance.now()))});
+      const {level,overlaps,boardRemaining,queuesRemaining,maxPop,remainingTiles,status,score,bestChain,moves,movesLeft,
+        stars,coins,earnedCoins,starThresholds,lossReason}=g;
+      const pops=g.pops.map(p=>p.count);
+      assert(pops.every(n=>n>=10) && pops.reduce((n,x)=>n+x,0)===score);
+      results.push({level,overlaps,boardRemaining,queuesRemaining,maxPop,pops,remainingTiles,status,score,bestChain,moves,
+        movesLeft,stars,coins,earnedCoins,starThresholds,lossReason,ms:Math.round(await p.evaluate(()=>performance.now()))});
       if(actions.length)Object.assign(actions.at(-1),{resolved:true,chain:g.chain,spaces:g.spaces,score:g.score});
     }
     if(g.status==='lost'){
@@ -127,22 +173,22 @@ async function capture(label,mobile,round,audioOnly=false){
       retryDriverMs=Date.now()-now;
       retryMs=await p.evaluate(()=>window.retryDuration);
     } else if (g.status==='won'){
-      assert(g.remainingTiles===0 && !g.board.concat(g.tray,g.deck).some(a=>a.length));
+      assert.equal(g.stars,3);
       wins++;
-      assert(g.finaleMs>=1200 && g.finaleMs<=1800 && g.queuesRemaining===0 && !g.boardRemaining);
+      assert(!g.movesLeft && g.queuesRemaining===12 && g.score===levels[g.level-1].optScore);
       assert(await p.isVisible('#card'));
       if(finish){
         // Explicitly capture the static modal in a separate real-time run.
         // A compositor recording may repeat the previous frame while idle.
-        await sleep(480);
+        await sleep(1030);
         await p.hover('#download');
-        await p.screenshot({path:'node_modules/v13/r2-first-win.jpg',quality:92});
+        await p.screenshot({path:'node_modules/v14/first-win.jpg',quality:92});
         await sleep(900);
         await p.hover('#next');
       }else if(round){
-        await sleep(420);
+        await sleep(1080);
         await p.hover('#next');
-        await p.screenshot({path:'node_modules/v13/'+label+'-card-'+g.level+'.jpg',quality:91});
+        await p.screenshot({path:'node_modules/v14/'+label+'-card-'+g.level+'.jpg',quality:91});
       }
       await sleep(round?1650:Math.max(300,Math.min(1230,16000-(Date.now()-start))));
       results.at(-1).nextClickMs=Math.round(await p.evaluate(()=>performance.now()));
@@ -152,7 +198,12 @@ async function capture(label,mobile,round,audioOnly=false){
     } else if(next && g.canPlace && g.legalCells.includes(next[1])){
       // Choose moves from the replayable route, then use only real input. No
       // waiting for animation when the next desired destination is available.
-      await sleep(actions.length===0?(label==='climax'?1220:570):round?365+actions.length%3*85:235+actions.length%3*45);
+      // Include real setup and inspection time in the initial reaction delay.
+      // No virtual time or gameplay clock changes are used for the footage.
+      const reaction=label==='climax'?810:645;
+      const delay=actions.length===0?Math.max(0,reaction-(Date.now()-start)):
+        round?365+actions.length%3*85:235+actions.length%3*45;
+      await sleep(delay);
       const move={slot:next[0],at:next[1]};
       const concurrent=await swipe(p,session,mobile,actions.length,move);
       actions.push({level:g.level,...move,concurrent,mistake,ms:Math.round(await p.evaluate(()=>performance.now()))});
@@ -170,7 +221,7 @@ async function capture(label,mobile,round,audioOnly=false){
     }
     const {level,score}=debug.getState();
     return {...debug.getTelemetry(),eventsPerSecond,audioPeakPerSecond,level,score,elapsedMs:performance.now(),hapticEvents:debug.getHapticsLog().length,
-      hapticTrace:window.pulses.map(({timeMs,kind,pattern})=>[timeMs,kind,...pattern]),
+      starUnlocks:window.unlocks,roundClocks:window.roundClocks,hapticTrace:window.pulses.map(({timeMs,kind,pattern})=>[timeMs,kind,...pattern]),
       earlyMegaVoices:log.filter(n=>n.sound==='mega'&&n.timeMs<16000).length,
       earlySlideVoices:log.filter(n=>n.sound==='slide'&&n.timeMs<16000).length,
       hoverSounds:log.filter(a=>a.sound==='tick' && a.timeMs<16000),
@@ -233,18 +284,18 @@ async function cards(){
     }
     await p.waitForSelector('#card',{state:'visible'});
     const start=await p.evaluate(()=>performance.now());
-    await sleep(600);
+    await sleep(1050);
     const bounds=await p.locator('#card').boundingBox();
     assert(bounds.width>=380 && bounds.height>=300 && bounds.x>=0 && bounds.y>=0 &&
       bounds.x+bounds.width<=1280 && bounds.y+bounds.height<=720);
-    const shot='node_modules/v13-level-'+level+'.jpg';
+    const shot='node_modules/v14/level-'+level+'.jpg';
     await p.screenshot({path:shot,quality:91});
     await sleep(650);
     const g=await state(p);
-    assert(g.status==='won' && g.level===level && g.remainingTiles===0 && g.moves===moves.length);
+    assert(g.status==='won' && g.level===level && g.stars===3 && g.moves===moves.length);
     assert(await p.isVisible('#card') && await p.isVisible('#next'));
     const title=await p.locator('#heading').textContent();
-    assert.equal(title,'BOARD CLEARED!');
+    assert.equal(title,'PERFECT!');
     const visibleMs=Math.round(await p.evaluate(()=>performance.now())-start);
     assert(visibleMs>=1200);
     await p.click('#next');
@@ -292,7 +343,7 @@ async function screens(){
   let p=await browser.newPage({viewport:{width:1280,height:720}});
   await p.goto(url);await p.waitForFunction(()=>window.__GAME_DEBUG__);
   await p.evaluate(()=>document.fonts.ready);
-  const shot=name=>p.screenshot({path:report+'/'+name+'.jpg',quality:92});
+  const shot=name=>p.screenshot({path:(['cascade','victory'].includes(name)?'node_modules/v14':report)+'/'+name+'.jpg',quality:92});
   await sleep(220);
   await p.click('#skip');
   await swipe(p,null,false,0);
@@ -303,17 +354,20 @@ async function screens(){
   await sleep(180);
   await shot('cascade');
   await p.click('#speed');
-  for(let i=0;i<16;i++){
+  const route=JSON.parse(readFileSync(report+'/solver_report.json')).levels[0].optRoute;
+  for(const [slot,at] of route.slice(1)){
     await p.waitForFunction(()=>{const g=window.__GAME_DEBUG__.getState();return !g.busy||g.status==='won';});
     if((await state(p)).status==='won')break;
-    await swipe(p,null,false,i);
+    await swipe(p,null,false,1,{slot,at});
   }
-  assert.equal((await state(p)).status,'won');
+  await p.waitForSelector('#card');
+  assert.equal((await state(p)).stars,3);
+  await sleep(1140);
   await shot('victory');
   await p.close();
   p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await p.goto(url);await p.waitForFunction(()=>window.__GAME_DEBUG__);
-  await sleep(540);await shot('mobile');
+  await sleep(810);await shot('mobile');
   await p.tap('#help');await shot('rules');
   await p.tap('#resume');
   const g=await state(p),a=g.slots[1],b=g.cells[9];

@@ -1,75 +1,234 @@
-import { create, place, run, field, top, suggest, Timeline, duration, tileCount, queueCount } from '../src/core/simulation.ts';
-import { Cascade } from '../src/core/cascade.ts';
-import { createHash } from 'node:crypto';
-import { readFileSync,readdirSync } from 'node:fs';
-import {Worker,parentPort,workerData} from 'node:worker_threads';
+import {create,place,run,field,top,suggest,stars,Timeline,duration,tileCount,queueCount} from '../src/core/simulation.ts';
+import {Cascade} from '../src/core/cascade.ts';
+import {choices,spaces,plan,after,tolerance,review} from '../src/core/planner.ts';
+import {levels as layouts} from '../src/core/levels.ts';
+import {bands,replicate,summarize,parallel} from './weak_replication.mjs';
+import {createHash} from 'node:crypto';
+import {readFileSync,readdirSync,writeFileSync,mkdirSync} from 'node:fs';
+import {parentPort,workerData} from 'node:worker_threads';
+import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { performance } from 'node:perf_hooks';
 
-import { choices, spaces, plan, after, tolerance } from '../src/core/planner.ts';
-import { levels as layouts } from '../src/core/levels.ts';
-
+const trials=500;
 let seed;
 const pick=n=>Math.floor(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*n);
+
+function weak(s){
+  const all=choices(s),matches=all.filter(m=>m.touch);
+  if(!matches.length)return all[pick(all.length)];
+  const slots=[...new Set(matches.map(m=>m.slot))];
+  const chosen=slots[pick(slots.length)];
+  const same=matches.filter(m=>m.slot===chosen);
+  const high=Math.max(...same.map(m=>m.size));
+  const best=same.filter(m=>m.size===high);
+  return best[pick(best.length)];
+}
+
+// Both policies see the same generated deal. Neither uses star targets, the
+// optimal route or an oracle for future arrivals. Run the two distributions
+// before picking thresholds. Cache only action rankings at identical prefixes.
+function sample(level,smart){
+  seed=260331+level*7919+(smart?2000000:0);
+  const startSeed=seed,cache=new Map(),distinct=new Set(),games=[];
+  for(let i=0;i<trials;i++){
+    const s=create(level),path=[];
+    let key='';
+    while(s.status==='playing'){
+      assert(spaces(s)>0 && s.moves<s.moveLimit);
+      let move;
+      if(!smart)move=weak(s);
+      else{
+        if(!cache.has(key)){
+          const ranked=plan(s);
+          cache.set(key,ranked.filter(x=>x.value>=ranked[0].value-tolerance));
+        }
+        const list=cache.get(key);
+        move=list[pick(list.length)];
+      }
+      const {slot,at}=move;
+      path.push([slot,at]);
+      key+=String.fromCharCode(1+slot*64+at);
+      check(s,slot,at);
+    }
+    distinct.add(key);
+    games.push({score:s.score,path,packed:s.moves<s.moveLimit});
+  }
+  return {startSeed,games,distinctPaths:distinct.size};
+}
+
+// Rank partial boards by real clears, how many exposed chips can be fed by
+// current heads, and space to manoeuvre. At budget exhaustion ONLY score counts.
+function rank(s,bias){
+  if(s.moves===s.moveLimit)return s.score;
+  const {around}=field(s.level);
+  let open=0,reachable=0,hidden=0;
+  const heads=s.tray.map(top);
+  for(let i=0;i<s.board.length;i++){
+    const a=s.board[i];
+    if(!a.length){open++;continue;}
+    const n=run(a);
+    hidden+=a.length-n;
+    if(heads.includes(top(a)) && around[i].some(j=>!s.board[j].length))reachable+=n;
+  }
+  return s.score+Math.min(open,5)*1.4+bias*reachable-.2*hidden;
+}
+
+// All nodes at one depth have consumed the same number of seeded arrivals.
+// Keep all layers, including covered colours, and order within each column.
+function key(s){
+  let result='';
+  for(const a of s.board)result+=String.fromCharCode(5,...a);
+  for(const q of s.queues)for(const a of q)result+=String.fromCharCode(6,...a);
+  return result;
+}
+function beam(level,width,bias,matchingOnly,prefix=[]){
+  const first=create(level);
+  for(const pair of prefix)assert(place(first,...pair).length);
+  let nodes=[{state:first,path:prefix}],expanded=0;
+  for(let step=prefix.length;step<first.moveLimit;step++){
+    const candidates=[];
+    for(const node of nodes){
+      const options=choices(node.state);
+      const matching=matchingOnly?options.filter(m=>m.touch):[];
+      for(const m of matching.length?matching:options){
+        const state=after(node.state,m);
+        expanded++;
+        if(state.status==='lost'&&state.moves<state.moveLimit)continue;
+        candidates.push({state,parent:node,m,value:rank(state,bias)});
+      }
+    }
+    candidates.sort((a,b)=>b.value-a.value);
+    const seen=new Set();
+    nodes=[];
+    for(const {state,m,parent} of candidates){
+      const hash=key(state);
+      if(seen.has(hash))continue;
+      seen.add(hash);
+      nodes.push({state,path:[...parent.path,[m.slot,m.at]]});
+      if(nodes.length===width)break;
+    }
+  }
+  const best=nodes[0];
+  return {width,bias,matchingOnly,fixedMoves:prefix.length,expanded,score:best?.state.score??0,path:best?.path};
+}
+
+function search(level,games){
+  const directed=create(level),path=[];
+  while(directed.status==='playing'){
+    const {slot,at}=plan(directed)[0];
+    path.push([slot,at]);
+    assert(place(directed,slot,at).length);
+  }
+  const route={score:directed.score,path,packed:path.length<directed.moveLimit};
+  const incumbent=[route,...games].filter(g=>!g.packed).sort((a,b)=>b.score-a.score)[0];
+  const guided=level===1?[[1,9],[1,0]]:[];
+  const beams=[
+    beam(level,48,.46,true,guided),
+    beam(level,96,.20,false,guided),
+    beam(level,64,.38,false,incumbent.path.slice(0,-6)),
+  ];
+  if(level===1)beams.push(beam(level,96,.32,false));
+  const best=[...beams,incumbent].sort((a,b)=>b.score-a.score)[0];
+  return {optScore:best.score,optRoute:best.path,planScore:route.packed?0:route.score,planningRoute:route.path,
+    bestBaseline:incumbent.score,beams:beams.map(({path,...stats})=>stats)};
+}
+
+const pass=(games,n)=>games.reduce((v,g)=>v+(!g.packed && g.score>=n?1:0),0)/games.length;
+function calibrate(level,opt,weak,smart){
+  const tier=layouts[level-1].waveTier;
+  const [lo,hi]=bands[tier];
+  const target=level===1?.965:(lo+hi)/2;
+  function choose(min,max,penalty){
+    let result,least=Infinity;
+    for(let n=Math.ceil(min*opt);n<=Math.floor(max*opt);n++){
+      const cost=penalty(n,pass(weak,n),pass(smart,n));
+      if(cost<least){result=n;least=cost;}
+    }
+    return result;
+  }
+  const star1=choose(level===1?.54:.68,level===1?.78:.8,(n,w,p)=>
+    Math.abs(w-target)+4*Math.max(0,.96-p));
+  const star2=choose(Math.max(.83,star1/opt+.065),.89,(n,w,p)=>
+    Math.abs(p-.55)+3*Math.max(0,w-.09));
+  const star3=choose(.94,.98,(n,w)=>Math.abs(n/opt-.96)+8*Math.max(0,w-.012));
+  return {star1,star2,star3,optScore:opt};
+}
+
+export function measure(level){
+  const weak=sample(level,false),smart=sample(level,true);
+  const result=search(level,[...weak.games,...smart.games]);
+  const thresholds=calibrate(level,result.optScore,weak.games,smart.games);
+  return {result,thresholds,weak,smart};
+}
+
 function totals(game){
   const counts=[0,0,0,0,0];
-  for(const pile of [...game.board,...game.queues.flat()])for(const c of pile)counts[c]++;
+  for(const pile of game.board)for(const c of pile)counts[c]++;
+  for(const q of game.queues)for(const pile of q)for(const c of pile)counts[c]++;
   return counts;
 }
-const trials=500;
-function check(game,slot,at) {
-  const before=totals(game);
+
+function check(game,slot,at){
+  const before=totals(game),score=game.score;
   const original=game.board.map(a=>a.slice());
-  const lengths=game.queues.map(q=>q.length);
+  const [head,second,third]=game.queues[slot];
   const steps=place(game,slot,at);
-  assert(steps.length);
-  if(game.status==='playing') assert(spaces(game)>0);
-  if(game.status==='lost') assert(!game.zen && queueCount(game)>0 && !spaces(game) && game.score<game.goal);
-  if(game.status==='won') assert(!game.zen && !queueCount(game) && game.score===game.goal && !tileCount(game) && !game.remainingTiles);
-  if(game.level>1 && !game.zen) assert(!game.refills && !game.shuffles);
-  if(!game.zen){
-    assert.equal(tileCount(game),game.remainingTiles);
-    assert.equal(game.score+game.remainingTiles,game.goal);
-    for(const step of steps)if(step.kind==='clear'||step.kind==='finale'){
-      before[step.color]-=step.count;
-    }
-    assert.equal(queueCount(game)+game.moves,game.initialStacks);
-    assert(game.queues.every((q,i)=>q.length===lengths[i]-Number(slot===i)));
-    assert.deepEqual(totals(game),before);
-  }
-  for (const [i,a] of game.board.entries()) {
-    assert(run(a)<10);
-    if(a.length) for(const j of field(game.level,game.zen).around[i]) assert(top(a)!==top(game.board[j]));
-  }
-  // Reconstruct every move independently. Compare the entire exposed run
-  // before the event, including overflows on arbitrary Monte Carlo routes.
+  assert(steps.length && steps[0].kind==='drop');
+  assert.deepEqual(steps[0].stack,head);
+  const queue=game.queues[slot];
+  assert(queue[0]===second && queue[1]===third);
+  assert(game.queues.length===4 && game.queues.every((q,i)=>q.length===3 && q[0]===game.tray[i] && q[2].length));
+  for(const c of queue[2])before[c]++;
+
+  // Replay the raw trace on a copy. Prove conservation per colour (including
+  // the generated tail), full-run pops and zero credit for anything else.
+  let cleared=0;
   for(const e of steps){
-    const a=e.kind==='deal'?undefined:original[e.at];
+    const a=original[e.at];
     if(e.kind==='drop')a.push(...e.stack);
-    if(e.kind==='fly')a.push(...original[e.from].splice(-e.count));
+    if(e.kind==='fly'){
+      assert.equal(e.count,run(original[e.from]));
+      assert.equal(e.color,top(original[e.from]));
+      assert.equal(e.color,top(a));
+      a.push(...original[e.from].splice(-e.count));
+    }
     if(e.kind==='clear'){
       assert(e.count>=10 && top(a)===e.color && run(a)===e.count);
       a.splice(-e.count);
       assert(top(a)!==e.color);
+      cleared+=e.count;
+      before[e.color]-=e.count;
     }
-    if(e.kind==='deal')for(const item of e.additions)original[item.at]=item.stack.slice();
-    if(e.kind==='finale'){
-      assert(!queueCount(game) && !game.zen && e.count>0);
-      let n=0;
-      for(let i=0;i<original.length;i++){
-        const count=original[i].length;
-        original[i]=original[i].filter(c=>c!==e.color);
-        n+=count-original[i].length;
+    if(e.kind==='deal'){
+      assert(game.zen);
+      for(const item of e.additions){
+        original[item.at]=item.stack.slice();
+        for(const c of item.stack)before[c]++;
       }
-      assert.equal(n,e.count);
     }
   }
-  assert.deepEqual(original,game.board);
-  assert(game.tray.length===4 && game.queues.length===4);
-  assert(game.tray.every((head,i)=>head.length?head===game.queues[i][0]:!game.queues[i].length));
+  assert.equal(score+cleared,game.score);
+  assert.deepEqual(totals(game),before);
+  assert.deepEqual(game.board,original);
+  const {around}=field(game.level,game.zen);
+  let mass=0;
+  for(let i=0;i<original.length;i++){
+    const pile=original[i];
+    if(!pile.length)continue;
+    mass+=pile.length;
+    assert(run(pile)<10);
+    for(const j of around[i])assert(top(original[j])!==top(pile));
+  }
+  if(!game.zen){
+    assert(!game.refills && !game.shuffles);
+    assert.equal(game.remainingTiles,mass);
+    assert(game.moves<=game.moveLimit);
+    const expected=game.moves===game.moveLimit?(game.score>=game.star1?'won':'lost'):spaces(game)?'playing':'lost';
+    assert.equal(game.status,expected);
+  }
   return steps;
 }
+
 function replay(level,hz,witness) {
   const game=create(level);
   let elapsed=0, error=0;
@@ -104,9 +263,6 @@ function replay(level,hz,witness) {
           assert.equal(step.count,run(piles[step.at]));
           piles[step.at].length-=step.count;
           popped+=step.count;
-        } else if(step.kind==='finale'){
-          for(let i=0;i<piles.length;i++)piles[i]=piles[i].filter(c=>c!==step.color);
-          popped+=step.count;
         } else {
           step.additions.forEach(({at,stack})=>{
             assert(!piles[at].length);
@@ -129,25 +285,6 @@ function replay(level,hz,witness) {
   assert.deepEqual(path,witness);
   return {game,path,events,elapsed,error};
 }
-function solve(level) {
-  const s=create(level),path=[];
-  assert.equal(s.board.length,field(level).cells.length);
-  assert.equal(s.tray.length,4);
-  assert(s.queues.every(q=>q.length>=3));
-  assert(totals(s).every(n=>n>0));
-  assert(s.board.concat(s.queues.flat()).flat().every(c=>c>=0&&c<5));
-  for(const [i,pile] of s.board.entries()) if(pile.length)
-    assert(field(level).around[i].every(j=>top(s.board[j])!==top(pile)));
-  while(s.status==='playing'){
-    assert(s.moves<100);
-    const {slot,at}=level===1?suggest(s):plan(s)[0];
-    path.push([slot,at]);
-    check(s,slot,at);
-  }
-  assert.equal(s.status,'won');
-  return path;
-}
-
 function opening(level,solution){
   const s=create(level);
   const moves=solution.slice(0,2).map(([slot,at])=>{
@@ -159,66 +296,13 @@ function opening(level,solution){
   const [first,second]=moves;
   const initial=create(level);
   const direct=first.slot===second.slot || initial.board[second.at].length ? null : after(initial,second).combo;
-  if(level>1){
-    assert(Math.max(first.touch,second.touch)>=2);
-    assert(second.clears>=3 && second.maxPop>=12);
-  } else assert(first.clears>=4 && first.maxPop>=12);
+  if(level===1){
+    assert.deepEqual(solution.slice(0,2),[[1,9],[1,0]]);
+    assert.equal(first.clears,4);
+    assert.equal(first.maxPop,14);
+  }
   return {initialSpaces:spaces(initial),moves,reusesColumn:first.slot===second.slot,
     secondCovered:!!initial.board[second.at].length,secondPlayedFirstClears:direct};
-}
-
-// Greedy player picks a playable colour, then grabs the biggest immediate
-// match for that stack. No simulation of newly uncovered chips.
-function weak(s){
-  const all=choices(s);
-  const matches=all.filter(m=>m.touch);
-  if(!matches.length)return all[pick(all.length)];
-  const slots=[...new Set(matches.map(m=>m.slot))];
-  const chosen=slots[pick(slots.length)];
-  const same=matches.filter(m=>m.slot===chosen);
-  const high=Math.max(...same.map(m=>m.size));
-  const best=same.filter(m=>m.size===high);
-  return best[pick(best.length)];
-}
-
-function sample(level,smart){
-  seed=260331+level*7919+(smart?2000000:0);
-  const startSeed=seed, initial=create(level);
-  let wins=0, total=0, lossPath;
-  const paths=new Set(),cache=new Map();
-  for(let i=0;i<trials;i++){
-    const s=create(level),path=[];
-    let key='';
-    while(s.status==='playing'){
-      assert(s.moves<500 && spaces(s)>0);
-      let move;
-      if(!smart)move=weak(s);
-      else {
-        // Cache only the action rankings for identical prefixes of this deal.
-        // The choice, state transitions and outcome are evaluated every run.
-        if(!cache.has(key)){
-          const ranked=plan(s);
-          cache.set(key,ranked.filter(x=>x.value>=ranked[0].value-tolerance));
-        }
-        const candidates=cache.get(key);
-        move=candidates[pick(candidates.length)];
-      }
-      const {slot,at}=move;
-      path.push([slot,at]);
-      key+=String.fromCharCode(1+slot*64+at);
-      check(s,slot,at);
-    }
-    paths.add(key);
-    total+=s.moves;
-    if(s.status==='won') wins++;
-    else {
-      assert.equal(s.status,'lost');
-      assert(!choices(s).length);
-      assert.deepEqual(create(level),initial);
-      if(!lossPath || path.length<lossPath.length) lossPath=path;
-    }
-  }
-  return {startSeed,wins,losses:trials-wins,distinctPaths:paths.size,meanMoves:total/trials,lossPath};
 }
 
 function concurrent(level,path,expected){
@@ -226,7 +310,7 @@ function concurrent(level,path,expected){
   const results=[];
   for(const hz of [30,60,120]){
     const s=create(level),c=new Cascade(s);
-    let frames=0,accepted=0,blocked=0,midair=0;
+    let frames=0,accepted=0,blocked=0,midair=0,issued=tileCount(s);
     const trace=[];
     // Offer the next solution move every 100 ms, including during flights.
     while(accepted<path.length || c.track.current){
@@ -240,19 +324,20 @@ function concurrent(level,path,expected){
         }
         if(c.submit(slot,at)){
           if(moving==='fly'||moving==='clear')midair++;
+          issued+=s.queues[slot][2].length;
           accepted++;
         }
       }
       c.advance(1/hz,e=>{if(e.kind!=='drop')trace.push(e);});
       const visible=totals({...s,board:c.piles});
       assert(c.score<=s.score);
-      assert.equal(visible.reduce((a,b)=>a+b,0)+c.score,s.goal);
+      assert.equal(visible.reduce((a,b)=>a+b,0)+c.score,issued);
       assert(++frames<200*hz);
     }
     assert(midair>0 && blocked>0);
     assert.deepEqual(s,expected);
     assert.deepEqual(c.piles,s.board);
-    assert(!c.locked.size && c.score===s.goal && c.bonus===s.bonus && c.maxPop===s.maxPop);
+    assert(!c.locked.size && c.score===s.score && c.maxPop===s.maxPop);
     if(baseline)assert.deepEqual(trace,baseline);
     baseline=trace;
     results.push({hz,accepted,midair,rejectedConflicts:blocked,remainingTiles:s.remainingTiles});
@@ -267,9 +352,9 @@ function overflow(){
     s.board=s.board.map(()=>[]);
     s.board[8]=Array(merged>18?0:Math.floor(merged/2)).fill(0);
     const incoming=merged-s.board[8].length;
-    s.queues=[[[2,...Array(incoming).fill(0)]],[[1]],[[3]],[[4]]];
+    s.queues[0][0]=[2,...Array(incoming).fill(0)];
     s.tray=s.queues.map(q=>q[0]);
-    s.goal=s.remainingTiles=tileCount(s);
+    s.remainingTiles=s.board[8].length;
     const c=new Cascade(s);
     assert(c.submit(0,9));
     while(c.track.current)c.advance(1/60);
@@ -280,79 +365,169 @@ function overflow(){
   });
 }
 
-const bands={intro:[0,1,0],peaked:[.10,.35,.95],threshold:[.35,.55,.95],breather:[.50,.65,.95]};
+// A stress path is useful for the browser test even if none of the 500 greedy
+// runs packed. Do not count stress play in either distribution.
+function fill(level){
+  seed=98701+level;
+  let result;
+  for(let trial=0;trial<100;trial++){
+    const s=create(level),path=[];
+    while(s.status==='playing'){
+      const options=choices(s);
+      const min=Math.min(...options.map(m=>m.touch));
+      const worst=options.filter(m=>m.touch===min);
+      const {slot,at}=worst[pick(worst.length)];
+      path.push([slot,at]);
+      place(s,slot,at);
+    }
+    if(path.length<s.moveLimit && (!result || path.length<result.length))result=path;
+    if(path.length===layouts[level-1].holes)break;
+  }
+  assert(result,'No packed route on '+level);
+  return result;
+}
+
+function stats(initial,data){
+  const {startSeed,games,distinctPaths}=data;
+  const mean=games.reduce((n,g)=>n+g.score,0)/trials;
+  const meanMoves=games.reduce((n,g)=>n+g.path.length,0)/trials;
+  const distribution=[0,0,0,0];
+  for(const g of games)distribution[g.packed?0:stars(initial,g.score)]++;
+  const wins=trials-distribution[0];
+  const packed=games.filter(g=>g.packed).sort((a,b)=>a.path.length-b.path.length);
+  const lossPath=packed[0]?.path??null;
+  return {startSeed,distinctPaths,meanMoves,wins,losses:trials-wins,packed:packed.length,
+    short:trials-wins-packed.length,mean,distribution,pass1Rate:wins/trials,pass2Rate:(distribution[2]+distribution[3])/trials,
+    pass3Rate:distribution[3]/trials,lossPath};
+}
+function witnesses(initial,weak,smart,optRoute){
+  const names=['short','one','two','three'];
+  const samples={};
+  for(const g of [...smart.games,...weak.games])if(!g.packed)samples[names[stars(initial,g.score)]]=g.path;
+  samples.three=optRoute;
+  const sampleScores={};
+  for(const [n,name] of names.entries()){
+    const s=create(initial.level);
+    for(const pair of samples[name])check(s,...pair);
+    assert.equal(s.moves,s.moveLimit);
+    assert.equal(stars(s),n);
+    assert.equal(s.status,n?'won':'lost');
+    assert.deepEqual(place(s,0,0),[]);
+    sampleScores[name]=s.score;
+  }
+  return {samples,sampleScores};
+}
+
+function validateReview(level,path){
+  const view=review(create(level),path.map(([slot,at])=>({slot,at})));
+  assert(view.examples.length>0 && view.examples.length<=2);
+  const game=create(level);
+  for(const {slot,at} of view.route)check(game,slot,at);
+  assert.deepEqual(game,view.outcome);
+  assert.notEqual(game.status,'lost');
+}
+
 function testLevel(level){
-  const {waveTier,seed:dealSeed}=layouts[level-1];
-  const solution=solve(level);
-  const {game,path,events,elapsed}=replay(level,30,solution);
+  const spec=layouts[level-1];
+  const {waveTier,seed:dealSeed,moveLimit,star1,star2,star3,optScore}=spec;
+  const initial=create(level);
+  assert.equal(initial.board.length,field(level).cells.length);
+  assert(initial.queues.every(q=>q.length===3) && initial.queues.length===4);
+  assert(totals(initial).every(n=>n>0));
+  assert(initial.board.concat(initial.queues.flat()).flat().every(c=>c>=0&&c<5));
+  for(const [i,pile] of initial.board.entries())if(pile.length)
+    assert(field(level).around[i].every(j=>top(initial.board[j])!==top(pile)));
+  assert(level===1?moveLimit>=12 && moveLimit<=14:moveLimit>=16 && moveLimit<=24);
+  const {result,thresholds,weak:rawWeak,smart:rawSmart}=measure(level);
+  assert.deepEqual(thresholds,{star1,star2,star3,optScore},'Stale calibration on '+level);
+  assert(result.planScore>=star1 && star1<star2 && star2<star3 && star3<=optScore);
+  const {game,path,events,elapsed}=replay(level,30,result.optRoute);
+  assert.equal(game.score,optScore);
+  assert.equal(stars(game),3);
   for(const hz of [60,120]){
-    const test=replay(level,hz,solution);
+    const test=replay(level,hz,path);
     assert.deepEqual([test.game,test.path,test.events],[game,path,events]);
   }
-  const bridge=opening(level,solution);
-  const weak=sample(level,false), smart=sample(level,true);
-  const weakWinRate=weak.wins/trials,smartWinRate=smart.wins/trials;
-  const [lo,hi,floor]=bands[waveTier];
-  const inBand=weakWinRate>=lo && weakWinRate<=hi && smartWinRate>=floor;
-  console.log(level,waveTier,weakWinRate,smartWinRate,smart.distinctPaths,game.moves,inBand?'ok':'OUT');
+  const bridge=opening(level,path);
+  const weak=stats(initial,rawWeak),smart=stats(initial,rawSmart);
+  weak.lossPathSource=weak.lossPath?'weak trial':'separate board-fill stress test';
+  if(!weak.lossPath)weak.lossPath=fill(level);
+  const packed=create(level);
+  for(const pair of weak.lossPath)check(packed,...pair);
+  assert.equal(packed.status,'lost');
+  assert(!spaces(packed) && packed.moves<moveLimit);
+  const {samples,sampleScores}=witnesses(initial,rawWeak,rawSmart,path);
+  validateReview(level,samples.short);
+  validateReview(level,weak.lossPath);
+  assert.deepEqual(initial,create(level));
+  const weakWinRate=weak.pass1Rate,smartWinRate=smart.pass1Rate;
+  const independentWeak=replicate(level);
+  const [lo,hi]=bands[waveTier];
+  const inBand=weakWinRate>=lo && weakWinRate<=hi && smartWinRate>=.92 && independentWeak.inBand;
   const midCascade=concurrent(level,path,game);
-  const finale=events.flat().filter(e=>e.kind==='finale');
   const pops=events.flat().filter(e=>e.kind==='clear').map(e=>e.count);
-  const finaleSeconds=+finale.reduce((n,e)=>n+e.seconds,0).toFixed(4);
-  assert.equal(finaleSeconds,1.6);
   assert.equal(game.maxPop,Math.max(...pops));
-  assert.equal(game.bonus,25*finale.length);
-  return {level,waveTier,boardRemaining:game.board.flat().length,queuesRemaining:queueCount(game),
-    queueLengths:create(level).queues.map(q=>q.length),maxPop:game.maxPop,pops,
-    finale:finale.map(({color,count})=>({color,count})),bonus:game.bonus,finaleSeconds,remainingTiles:game.remainingTiles,colorCounts:totals(create(level)),midCascade,goal:game.goal,seed:dealSeed,weakWinRate,smartWinRate,inBand,
-    weak,smart,solution:path,bridge,score:game.score,bestChain:game.bestChain,moves:game.moves,
-    estimatedSecondsAtOneSecondPerDrag:+(elapsed+game.moves).toFixed(2),hz:[30,60,120]};
+  assert.equal(game.score,pops.reduce((sum,n)=>sum+n,0));
+  console.log(level,waveTier,weakWinRate,smartWinRate,independentWeak.rate,star1,star2,star3,optScore,inBand?'ok':'OUT');
+  return {level,waveTier,seed:dealSeed,moveLimit,star1,star2,star3,...result,samples,sampleScores,
+    weakMean:weak.mean,weakPass1Rate:weakWinRate,weakPass2Rate:weak.pass2Rate,weakPass3Rate:weak.pass3Rate,
+    smartMean:smart.mean,smartPass1Rate:smartWinRate,smartPass2Rate:smart.pass2Rate,smartPass3Rate:smart.pass3Rate,
+    boardRemaining:game.remainingTiles,queuesRemaining:queueCount(game),queueLengths:game.queues.map(q=>q.length),
+    maxPop:game.maxPop,pops,remainingTiles:game.remainingTiles,colorCounts:totals(initial),midCascade,goal:game.goal,
+    weakWinRate,smartWinRate,inBand,weak,smart,independentWeak,solution:path,bridge,score:game.score,
+    bestChain:game.bestChain,moves:game.moves,estimatedSecondsAtOneSecondPerDrag:+(elapsed+game.moves).toFixed(2),hz:[30,60,120]};
 }
+
 if(parentPort){
   parentPort.postMessage(workerData.map(testLevel));
-}else{
-assert.equal(new Set(layouts.map(l=>l.board)).size,30);
-const batches=Array.from({length:10},(_,i)=>layouts.flatMap((_,j)=>j%10===i?[j+1]:[]));
-const levels=(await Promise.all(batches.map(ids=>new Promise((resolve,reject)=>{
-  const worker=new Worker(new URL(import.meta.url),{workerData:ids});
-  worker.once('message',resolve);
-  worker.once('error',reject);
-})))).flat().sort((a,b)=>a.level-b.level);
-const mean=a=>+(a.reduce((n,v)=>n+v,0)/a.length).toFixed(5);
-const sequence=levels.slice(1).map(l=>l.weakWinRate);
-const changes=sequence.map((x,i)=>x-sequence[i-1]);
-// Only count turning points where BOTH slopes exceed 7 percentage points.
-const turns=changes.flatMap((x,i)=>x*changes[i+1]<0 && Math.min(Math.abs(x),Math.abs(changes[i+1]))>=.07 ? [i+2]:[]);
-const peaks=turns.filter(l=>changes[l-2]<0);
-const lv2_10_weak_avg=mean(sequence.slice(0,9));
-const tierCounts=Object.fromEntries(Object.keys(bands).map(t=>[t,levels.filter(l=>l.waveTier===t).length]));
-assert.deepEqual(tierCounts,{intro:1,peaked:13,threshold:10,breather:6});
-assert(turns.length>=18 && peaks.length>=8 && lv2_10_weak_avg<=.48);
-let restartMaxMs=0;
-for(let i=0;i<1000;i++) {
-  const t=performance.now();create(i%30+1);
-  restartMaxMs=Math.max(restartMaxMs,performance.now()-t);
-}
-assert(restartMaxMs<150);
-const zen=create(30,true);
-for(let i=0;i<2000;i++) {
-  const {slot,at}=suggest(zen);check(zen,slot,at);
-}
-assert.equal(zen.status,'playing');
-const file='dist/assets/'+readdirSync('dist/assets').find(f=>f.endsWith('.js'));
-const jsSha256=createHash('sha256').update(readFileSync(file)).digest('hex');
-const report={jsSha256,fullRun:overflow(),fullClears:levels.filter(l=>!l.remainingTiles).length,solved:levels.length,deterministicSolvable:levels.length,deadlocks:0,crashes:0,
-  trialsPerStrategyPerLevel:trials,weakGames:levels.length*trials,smartGames:levels.length*trials,
-  weakPolicy:'Uniform matching rack slot, then largest touching same-color group, random ties. Uniform fallback if no matches.',
-  smartPolicy:'Two moves including the visible successor of the same lane, score + open spaces + chain. Random choice within '+tolerance+' points of best. No solution lookup.',
-  lossPolicy:'Packed with stacks left is a loss. Verify exact restart for every loss. No retries counted as wins.',
-  solutionFormat:'[zero-based rack slot, zero-based row-major socket]. null direct clear count means socket initially occupied.',
-  tierCounts,lv2_10_weak_avg,lv2_30_weak_avg:mean(sequence),lv2_30_smart_avg:mean(levels.slice(1).map(l=>l.smartWinRate)),
-  waveReversals:turns.length,turningPoints:turns,minimumSwing:.07,difficultyPeaks:peaks,
-  frameCheck:'identical move, trace and end state at 30/60/120 Hz, max one tick overshoot per move',
-  coreRestartMaxMs:restartMaxMs,zenMoves:zen.moves,levels};
-mkdirSync('qa_report',{recursive:true});
-writeFileSync('qa_report/solver_report.json',JSON.stringify(report,null,2)+'\n');
-console.log({lv2_10_weak_avg,waveReversals:turns.length,peaks});
-assert(levels.every(row=>row.inBand),'Tier violation');
+}else if(import.meta.url===pathToFileURL(process.argv[1]).href){
+  const dir=process.env.QA_OUT||'qa_report';
+  const js=readdirSync('dist/assets').filter(f=>f.endsWith('.js'));
+  assert.equal(js.length,1);
+  const checksum=()=>createHash('sha256').update(readFileSync('dist/assets/'+js[0])).digest('hex');
+  const jsSha256=checksum();
+  assert.equal(new Set(layouts.map(l=>l.seed)).size,30);
+  const levels=await parallel(import.meta.url,layouts.map((_,i)=>i+1));
+  const campaign=levels.slice(1);
+  const mean=a=>+(a.reduce((n,v)=>n+v,0)/a.length).toFixed(5);
+  const sequence=campaign.map(l=>l.weakWinRate);
+  const changes=campaign.map((row,i)=>row.weak.wins-campaign[i-1]?.weak.wins);
+  const turns=changes.flatMap((x,i)=>x*changes[i+1]<0 && Math.min(Math.abs(x),Math.abs(changes[i+1]))>=.07*trials?[i+2]:[]);
+  const peaks=turns.filter(l=>changes[l-2]<0);
+  const lv2_10_weak_avg=mean(sequence.slice(0,9));
+  const tierCounts=Object.fromEntries(Object.keys(bands).map(t=>[t,levels.filter(l=>l.waveTier===t).length]));
+  assert.deepEqual(tierCounts,{intro:1,peaked:13,threshold:10,breather:6});
+  assert(turns.length>=18 && peaks.length>=8 && lv2_10_weak_avg<=.45);
+  assert(levels.every(row=>row.inBand),'Tier violation');
+  const independentWeak=summarize(campaign.map(l=>l.independentWeak));
+  let restartMaxMs=0;
+  for(let i=0;i<1000;i++){
+    const t=performance.now();create(i%30+1);
+    restartMaxMs=Math.max(restartMaxMs,performance.now()-t);
+  }
+  assert(restartMaxMs<150);
+  const zen=create(30,true);
+  for(let i=0;i<2000;i++){
+    const {slot,at}=suggest(zen);check(zen,slot,at);
+  }
+  assert.equal(zen.status,'playing');
+  const report={jsSha256,fullRun:overflow(),solved:levels.length,deterministicSolvable:levels.length,deadlocks:0,crashes:0,
+    trialsPerStrategyPerLevel:trials,weakGames:levels.length*trials,smartGames:levels.length*trials,
+    weakPolicy:'Uniform matching column, then largest touching same-color group, random ties. Uniform fallback if no matches.',
+    smartPolicy:'Two moves including the visible successor of the same lane, score + open spaces + chain. Random choice within '+tolerance+' points of best. No solution lookup.',
+    search:'Best score found, not an exhaustive upper bound. Full budget beams of width 48 (matching moves) and 96 (all moves), width 64 last-six refinement of best sampled or planned route. Also run unrestricted and guided openings on level one.',
+    calibration:'Minimize distance to the midpoint of each weak band while protecting 96% smart wins. Two stars target 55% smart and penalize weak rates above 9%. Three stars target 96% of the best score. Search integer thresholds within the specified percentage bands.',
+    lossPolicy:'Board full before move budget expires, or insufficient real clears after the last move. No retries counted as wins.',
+    solutionFormat:'[zero-based column, zero-based row-major socket]. solution aliases optRoute. samples.short finishes below one star. weak.lossPath is the board-full witness with source specified separately.',
+    tierCounts,lv2_10_weak_avg,lv2_30_weak_avg:mean(sequence),lv2_30_smart_avg:mean(campaign.map(l=>l.smartWinRate)),
+    lv2_30_weak_pass2_avg:mean(campaign.map(l=>l.weakPass2Rate)),lv2_30_weak_pass3_avg:mean(campaign.map(l=>l.weakPass3Rate)),
+    lv2_30_smart_pass2_avg:mean(campaign.map(l=>l.smartPass2Rate)),lv2_30_smart_pass3_avg:mean(campaign.map(l=>l.smartPass3Rate)),
+    waveReversals:turns.length,turningPoints:turns,minimumSwing:.07,difficultyPeaks:peaks,independentWeak,
+    frameCheck:'identical moves, trace and end state at 30/60/120 Hz, max one tick overshoot per move',
+    coreRestartMaxMs:restartMaxMs,zenMoves:zen.moves,levels};
+  assert(report.lv2_30_weak_pass2_avg<.12 && report.lv2_30_weak_pass3_avg<=.02);
+  assert.equal(checksum(),jsSha256);
+  mkdirSync(dir,{recursive:true});
+  writeFileSync(dir+'/solver_report.json',JSON.stringify(report,null,2)+'\n');
+  console.log({lv2_10_weak_avg,waveReversals:turns.length,peaks});
 }

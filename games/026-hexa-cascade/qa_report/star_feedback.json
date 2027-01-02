@@ -1,0 +1,537 @@
+{
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+  "solverSha256": "0b1bc8d518357c0de6d8fd2b2f7114d5662bf3f9403ffc9b570ed5275cad7ef8",
+  "errors": [],
+  "runs": [
+    {
+      "level": 4,
+      "attempt": 1,
+      "crossings": [
+        {
+          "move": 12,
+          "score": 192,
+          "stars": 1
+        },
+        {
+          "move": 16,
+          "score": 213,
+          "stars": 2
+        },
+        {
+          "move": 17,
+          "score": 238,
+          "stars": 3
+        }
+      ],
+      "beforeLast": {
+        "text": "1 Move Left",
+        "low": true,
+        "score": 213,
+        "stars": 2
+      },
+      "lastPops": [
+        14,
+        11
+      ],
+      "result": {
+        "status": "won",
+        "score": 238,
+        "stars": 3,
+        "movesLeft": 0,
+        "earnedCoins": 500,
+        "heading": "PERFECT!"
+      },
+      "touches": 34,
+      "audioRanks": [
+        1,
+        2,
+        3
+      ],
+      "haptics": [
+        {
+          "timeMs": 9963,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 11179,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 12104,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 12244,
+          "kind": "win",
+          "pattern": [
+            25,
+            45,
+            55
+          ],
+          "supported": true
+        }
+      ],
+      "native": [
+        {
+          "kind": "star",
+          "timeMs": 9962.79999923706,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 142.1
+        },
+        {
+          "kind": "star",
+          "timeMs": 11179.099998474121,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 193.2
+        },
+        {
+          "kind": "star",
+          "timeMs": 12104.20000076294,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 139.8
+        },
+        {
+          "kind": "win",
+          "timeMs": 12244,
+          "pattern": [
+            25,
+            45,
+            55
+          ],
+          "accepted": true,
+          "nextCallGapMs": null
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "attempt": 2,
+      "crossings": [
+        {
+          "move": 12,
+          "score": 192,
+          "stars": 1
+        },
+        {
+          "move": 16,
+          "score": 213,
+          "stars": 2
+        },
+        {
+          "move": 17,
+          "score": 238,
+          "stars": 3
+        }
+      ],
+      "beforeLast": {
+        "text": "1 Move Left",
+        "low": true,
+        "score": 213,
+        "stars": 2
+      },
+      "lastPops": [
+        14,
+        11
+      ],
+      "result": {
+        "status": "won",
+        "score": 238,
+        "stars": 3,
+        "movesLeft": 0,
+        "earnedCoins": 0,
+        "heading": "PERFECT!"
+      },
+      "touches": 34,
+      "audioRanks": [
+        1,
+        2,
+        3
+      ],
+      "haptics": [
+        {
+          "timeMs": 22145,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 23312,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 24203,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 24317,
+          "kind": "win",
+          "pattern": [
+            25,
+            45,
+            55
+          ],
+          "supported": true
+        }
+      ],
+      "native": [
+        {
+          "kind": "star",
+          "timeMs": 22145,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 145.6
+        },
+        {
+          "kind": "star",
+          "timeMs": 23311.70000076294,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 160.1
+        },
+        {
+          "kind": "star",
+          "timeMs": 24203.39999771118,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 113.2
+        },
+        {
+          "kind": "win",
+          "timeMs": 24316.59999847412,
+          "pattern": [
+            25,
+            45,
+            55
+          ],
+          "accepted": true,
+          "nextCallGapMs": null
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "attempt": 3,
+      "crossings": [
+        {
+          "move": 12,
+          "score": 192,
+          "stars": 1
+        },
+        {
+          "move": 16,
+          "score": 213,
+          "stars": 2
+        },
+        {
+          "move": 17,
+          "score": 238,
+          "stars": 3
+        }
+      ],
+      "beforeLast": {
+        "text": "1 Move Left",
+        "low": true,
+        "score": 213,
+        "stars": 2
+      },
+      "lastPops": [
+        14,
+        11
+      ],
+      "result": {
+        "status": "won",
+        "score": 238,
+        "stars": 3,
+        "movesLeft": 0,
+        "earnedCoins": 0,
+        "heading": "PERFECT!"
+      },
+      "touches": 34,
+      "audioRanks": [
+        1,
+        2,
+        3
+      ],
+      "haptics": [
+        {
+          "timeMs": 34129,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 35279,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 36154,
+          "kind": "star",
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "supported": true
+        },
+        {
+          "timeMs": 36273,
+          "kind": "win",
+          "pattern": [
+            25,
+            45,
+            55
+          ],
+          "supported": true
+        }
+      ],
+      "native": [
+        {
+          "kind": "star",
+          "timeMs": 34128.5,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 140
+        },
+        {
+          "kind": "star",
+          "timeMs": 35278.89999771118,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 141.7
+        },
+        {
+          "kind": "star",
+          "timeMs": 36154.29999923706,
+          "pattern": [
+            18,
+            24,
+            28
+          ],
+          "accepted": true,
+          "nextCallGapMs": 118.3
+        },
+        {
+          "kind": "win",
+          "timeMs": 36272.59999847412,
+          "pattern": [
+            25,
+            45,
+            55
+          ],
+          "accepted": true,
+          "nextCallGapMs": null
+        }
+      ]
+    }
+  ],
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "speed": 2,
+  "method": "Chromium mobile, unlocked Level 4 fixture, real touch taps and Replay at 2x. Native vibrate forwarded unchanged. Times in ms from navigation.",
+  "starPulses": 9,
+  "nativeStars": 9,
+  "nearMiss": {
+    "level": 2,
+    "path": [
+      [
+        2,
+        17
+      ],
+      [
+        1,
+        13
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        2,
+        14
+      ],
+      [
+        0,
+        14
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        15
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        8
+      ]
+    ],
+    "crossings": [],
+    "beforeLast": {
+      "text": "1 Move Left",
+      "low": true,
+      "score": 123,
+      "stars": 0
+    },
+    "lastPops": [
+      11
+    ],
+    "result": {
+      "status": "lost",
+      "score": 134,
+      "stars": 0,
+      "movesLeft": 0,
+      "earnedCoins": 0,
+      "heading": "NOT ENOUGH CLEARED!"
+    },
+    "touches": 36,
+    "audioRanks": [],
+    "haptics": [
+      {
+        "timeMs": 46331,
+        "kind": "fail",
+        "pattern": [
+          40,
+          30,
+          40
+        ],
+        "supported": true
+      }
+    ],
+    "native": [
+      {
+        "kind": "fail",
+        "timeMs": 46331.09999847412,
+        "pattern": [
+          40,
+          30,
+          40
+        ],
+        "accepted": true,
+        "nextCallGapMs": null
+      }
+    ],
+    "copy": "134 / 135 · 1 more tile for 1 star!"
+  }
+}

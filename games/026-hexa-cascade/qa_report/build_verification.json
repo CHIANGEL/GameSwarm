@@ -1,30 +1,30 @@
 {
-  "checkLogSha256": "cc7f7ae4251d0ded9c04dd4fc6cb5f2bed4f1a3c6087e083a664e5883772e1ff",
-  "solverSha256": "092c5945bf09c48e53d2a9ddba0a50a2047a4b1267b9641b301242a2f6656e25",
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "checkLogSha256": "8a54a4d78951ff6f7d9d1d8edb490201c9a42800a132519d998596fe6bd24a55",
+  "solverSha256": "0b1bc8d518357c0de6d8fd2b2f7114d5662bf3f9403ffc9b570ed5275cad7ef8",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
   "targets": {
     "dist": {
-      "bytes": 115566,
+      "bytes": 113394,
       "sha256": {
-        "assets/index-B7JGVfZ5.css": "b4d6f6a9632ae71e2f4b47d83fcc1285943ab0fe2bc4b0708d1c6ced41ce7630",
-        "assets/index-DFl3zn6F.js": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+        "assets/index-C9ryPkgr.js": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+        "assets/index-CLeFpdHd.css": "85734601d452a9aa84d80acfb9a93d9d69b832167ccf37bbfc7f1b5d5d8abeb7",
         "assets/lilita-one-latin-400-normal-87r-Z-Re.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
         "assets/nunito-latin-900-normal-BVB1fGs6.woff2": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
         "favicon.ico": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
-        "index.html": "da80c8d26a13405f8ef41e9dd3737e699941e3ac56f648ca773e9f1e895748ad",
+        "index.html": "68a03b6bf7186035571280cef4a1f569bf67e7b4a469251c7a97e811b9cf1551",
         "licenses/lilita-one.txt": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
         "licenses/nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
       }
     },
     "dist-crazygames": {
-      "bytes": 115641,
+      "bytes": 113469,
       "sha256": {
-        "assets/index-B7JGVfZ5.css": "b4d6f6a9632ae71e2f4b47d83fcc1285943ab0fe2bc4b0708d1c6ced41ce7630",
-        "assets/index-DFl3zn6F.js": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+        "assets/index-C9ryPkgr.js": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+        "assets/index-CLeFpdHd.css": "85734601d452a9aa84d80acfb9a93d9d69b832167ccf37bbfc7f1b5d5d8abeb7",
         "assets/lilita-one-latin-400-normal-87r-Z-Re.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
         "assets/nunito-latin-900-normal-BVB1fGs6.woff2": "9ca32f5d8334579387361096944286df451272a557bb09bd906254a623aba99e",
         "favicon.ico": "05a54a4ccdf8126511900afdb819b9e73ac97e717719d1eb9bfaa46a4c05887c",
-        "index.html": "55b94fc693ff92bd02ca0285e38d7bb3db4fc9ba08fc0ec3e9f964a8769ffe6a",
+        "index.html": "7b6edb1c5d0593c62ea182f7ca48980235cbd1f91ce2a60934993519677024bc",
         "licenses/lilita-one.txt": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
         "licenses/nunito.txt": "40991bfa02ac620aae16dc527f3c47765a25e43f270d4c301ee6ab663a8d9015"
       }
@@ -78,5 +78,5 @@
       "passed": true
     }
   ],
-  "touchRestart": "PASS 25 consecutive touch drag and immediate corner tap resets. Single click each."
+  "touchRestart": 25
 }

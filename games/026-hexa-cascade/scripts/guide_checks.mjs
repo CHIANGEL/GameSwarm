@@ -17,7 +17,7 @@ const report={jsSha256:digest(),method:'Hand Path2D fill transform applied to (0
 const browser=await chromium.launch({args:['--no-sandbox']});
 const url='http://127.0.0.1/guides/';
 const legacy={currentLevel:3,highestUnlockedLevel:3,completed:2,bestScore:180,bestChain:5,
-  soundEnabled:true,hapticsEnabled:true,tutorialCompleted:true,fast:false};
+  soundEnabled:true,hapticsEnabled:true,tutorialCompleted:true,tutorialVersion:3,fast:false};
 
 // The hand is the only filled Path2D on the game canvas. Record the actual
 // matrix at fill time, forwarding the untouched path to the original method.
@@ -109,12 +109,14 @@ async function run(touch,upgrade){
       const {slot,at}=g.hint,goal=g.cells[at];
       const drift=preview.dragAnchor?Math.hypot(preview.dragAnchor.x-goal.x,preview.dragAnchor.y-goal.y):Infinity;
       Object.assign(log,{slot,at,goal,selected:preview.selected,hover:preview.hover,anchor:preview.dragAnchor,
-        driftPx:drift,accepted:dropped.moves===g.moves+1,queuesLeft:dropped.queuesRemaining});
+        driftPx:drift,accepted:dropped.moves===g.moves+1,visibleStacks:dropped.queuesRemaining,movesLeft:dropped.movesLeft});
       console.log(mode,g.level,i+1,JSON.stringify(log));
       assert(log.accepted && log.selected===slot && log.hover===at && drift<2,'Following fingertip missed target');
       assert.deepEqual(dropped.board[at],g.tray[slot]);
-      assert.deepEqual(dropped.queues[slot],g.queues[slot].slice(1));
-      assert.equal(dropped.queuesRemaining,g.queuesRemaining-1);
+      assert.deepEqual(dropped.queues[slot].slice(0,2),g.queues[slot].slice(1));
+      assert(dropped.queues[slot][2].length>0);
+      assert.equal(dropped.queuesRemaining,12);
+      assert.equal(dropped.movesLeft,g.movesLeft-1);
       if(upgrade)assert(!dropped.upgrade && !dropped.tutorial);
       await p.evaluate(()=>{window.handFrames=[];});
       await p.waitForFunction(()=>!window.__GAME_DEBUG__.getState().busy);
@@ -128,8 +130,12 @@ async function run(touch,upgrade){
     }
     assert(!(await state()).tutorial);
     const progress=await saved();
-    assert.equal(progress.tutorialVersion,3);
-    if(upgrade)assert.deepEqual(progress,{...legacy,tutorialVersion:3});
+    assert.equal(progress.tutorialVersion,4);
+    assert.equal(progress.coins,0);
+    if(upgrade){
+      const zero=Array(30).fill(0).join(',');
+      assert.deepEqual(progress,{...legacy,tutorialVersion:4,coins:0,bestStars:zero,bestCleared:zero});
+    }
     const telemetry=await p.evaluate(()=>window.__GAME_DEBUG__.getTelemetry());
     result.misdrops=telemetry.misdrops;
     await p.evaluate(()=>window.__GAME_DEBUG__.save.flush());

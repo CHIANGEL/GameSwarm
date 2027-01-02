@@ -1,28 +1,15 @@
 import './style.css';
-import { SaveManager } from '../../../shared/save-sdk';
+import { save, bound, ledger, recordResult } from './progress';
+export type { Progress } from './progress';
 import { HapticsController } from './audio/haptics';
 import { ProceduralAudio } from './audio/synth';
-import { create, queueCount, suggest, flight, spacing, top, field } from './core/simulation';
+import { create, stars, queueCount, suggest, flight, spacing, top, field } from './core/simulation';
 import { Cascade } from './core/cascade';
 import { plan, review, type Move } from './core/planner';
 import type { Step, Stack } from './core/types';
 import { attachDebugBridge } from './debug/debugBridge';
 import { CanvasRenderer, type View } from './render/canvasRenderer';
-import { $, setIcons, rules, chapters, victory, recap } from './render/panels';
-
-const defaults={currentLevel:1,highestUnlockedLevel:1,completed:0,bestScore:0,bestChain:0,
-  soundEnabled:true,hapticsEnabled:true,tutorialCompleted:false,tutorialVersion:0,fast:false};
-export type Progress=typeof defaults;
-const bound=(n:number)=>Number.isFinite(n)?Math.max(1,Math.min(30,Math.trunc(n))):1;
-const save=new SaveManager<Progress>({
-  gameId:'026-hexa-cascade',schemaVersion:1,defaults,
-  normalize(p){
-    p.currentLevel=bound(p.currentLevel);
-    p.highestUnlockedLevel=Math.max(p.currentLevel,bound(p.highestUnlockedLevel));
-    p.bestScore=Math.max(0,Math.floor(p.bestScore));
-    return p;
-  }
-});
+import { $, setIcons, rules, chapters, victory, recap, meter } from './render/panels';
 
 async function start(){
   await save.init();
@@ -48,9 +35,9 @@ async function start(){
     return suggestion;
   }
   let upgrade=false, replayFrom=0;
-  let finaleStart=0,finaleMs=0;
+  let award={earnedCoins:0,upgraded:false},cardAge=0;
   let activePointer=-1,origin={x:0,y:0}, source=-1;
-  let flips=0,played=0,finishWait=0,won=false,fast=false;
+  let flips=0,played=0,won=false,fast=false;
   let lastTime=performance.now();
   let lastDragSound=-Infinity;
   const copy=(b:Stack[])=>b.map(a=>a.slice());
@@ -66,33 +53,33 @@ async function start(){
     haptics.setEnabled(p.hapticsEnabled&&!inactive&&!modal.open);
   }
   function hud(){
-    const left=queueCount(s);
-    $('#score').textContent=s.zen?'Zen ∞':left+(left===1?' stack left':' stacks left');
-    $('#stock').textContent=v.score+' popped';
-    $('#bar').style.width=(s.zen?v.score%100:100*s.moves/s.initialStacks)+'%';
+    meter(s,v.score);
     $('#levelText').textContent=s.zen?'Zen ∞':'Level '+s.level;
   }
   function finishGuide(){
     upgrade=v.tutorial=false;
     v.guideMove=undefined;
-    save.patch({tutorialVersion:3,tutorialCompleted:true});
+    save.patch({tutorialVersion:4,tutorialCompleted:true});
   }
   function coach(){
-    const wave=!s.zen && s.level>1, gaps=v.available().length;
+    const gaps=v.available().length;
     const box=$('#coach'),label=$('#coach span');
-    const done=!s.zen && s.status==='won';
-    box.hidden=!done && !v.tutorial && (!wave || s.status!=='playing' || !gaps);
-    $('#skip').hidden=!v.tutorial || done;
-    box.className=done || !v.tutorial ? 'space':'';
-    if(done){
-      label.textContent=v.score===s.goal?'BOARD CLEARED!':v.track.current?.kind==='finale'?'Rainbow bonus  +'+(v.bonus+25):'Last stack!';
-    }else if(upgrade){
-      label.textContent='4 lanes · Align stack center';
+    box.hidden=s.status!=='playing' || s.zen || !v.tutorial && !gaps;
+    $('#skip').hidden=!v.tutorial;
+    box.className=v.tutorial?'':'space';
+    if(upgrade){
+      box.classList.add('upgrade');
+      label.textContent='Snap · Auto-refill · Limited moves for stars';
     }else if(v.tutorial){
-      label.textContent=v.track.current?'10+ matching tiles pop together!':v.score?'Drag the next stack':'Drag stack onto the ring';
-    }else if(wave){
-      box.classList.toggle('last',gaps===1);
-      label.textContent=gaps===1?'Last gap · Make room!':v.track.current?'Keep placing!':gaps+' gaps · Bridge matching tops';
+      label.textContent=v.track.current?'10+ pop! Earn stars in '+s.moveLimit+' moves':v.score?'Auto-refill! Drag the next stack':'Drag to the glowing ring';
+    }else if(gaps===1 && !v.track.current){
+      box.classList.add('last');
+      label.textContent='Last gap · Make room!';
+    }else if(s.level===1 || s.moveLimit-s.moves<=3){
+      const rank=stars(s,v.score),left=[s.star1,s.star2,s.star3][rank]-v.score;
+      label.textContent=rank===3?'Three stars! Keep going!':left+' more '+(left===1?'tile':'tiles')+' for '+(rank?'the next':'your first')+' star';
+    }else{
+      label.textContent=v.track.current?'Keep placing!':gaps+' gaps · Bridge matching tops';
     }
   }
   function cancel(){
@@ -110,21 +97,21 @@ async function start(){
     if(tutorial)replayFrom=progress.currentLevel;
     else if(level!==1 || zen)replayFrom=0;
     if (!zen && !replayFrom && progress.currentLevel!==level) save.patch({currentLevel:level});
-    upgrade=!zen && !tutorial && progress.tutorialVersion<3 &&
+    upgrade=!zen && !tutorial && progress.tutorialVersion<4 &&
       (progress.tutorialCompleted || progress.completed>0 || progress.highestUnlockedLevel>1);
-    finaleStart=finaleMs=0;
+    award={earnedCoins:0,upgraded:false};
     s=create(level,zen);
     v=Object.assign(new Cascade(s),{selected:-1,hover:-1,idle:0,dragTime:0,touch:matchMedia('(pointer: coarse)').matches,
       tutorial:upgrade||tutorial||level===1&&!zen&&!progress.tutorialCompleted});
     if(upgrade){
-      const {slot,at}=plan(s)[0];
+      const {slot,at}=level===1?suggest(s)!:plan(s)[0];
       v.guideMove={slot,at};
     }
     failed=suggestion=undefined;
     retry=advice;
     history=[];
     if(retry?.fork===0)v.reminder=retry.route[0];
-    flips=finishWait=played=0;won=false;firstMoveStarted=false;
+    flips=played=0;won=false;firstMoveStarted=false;
     cancel();close();hud();coach();renderer.reset();if(resize)renderer.resize(level,zen);renderer.render(s,v,0);
   }
   reset();
@@ -138,25 +125,20 @@ async function start(){
     if(!result) preferences();
   }
   function win(){
-    const replaying=won;
-    won=true;
-    s.bestChain=Math.max(s.bestChain,v.bestChain);
-    save.patch({highestUnlockedLevel:Math.max(save.get().highestUnlockedLevel,bound(s.level+1)),
-      completed:Math.max(s.level,save.get().completed),bestScore:Math.max(save.get().bestScore,s.score),
-      bestChain:Math.max(save.get().bestChain,s.bestChain),tutorialCompleted:true,tutorialVersion:3});
-    if(!replaying) {audio.play('win',s.bestChain);haptics.trigger('win');}
-    open('<h1 id="heading" class="sr-only">BOARD CLEARED!</h1><canvas id="card" width="840" height="684" aria-label="BOARD CLEARED! Victory card"></canvas><button id="next" class="action">'+
+    const title=stars(s)===3?'PERFECT!':'LEVEL COMPLETE!';
+    open('<h1 id="heading" class="sr-only">'+title+'</h1><canvas id="card" width="840" height="684" aria-label="'+
+      title+' '+stars(s)+(stars(s)===1?' star, ':' stars, ')+s.score+' cleared. Earned '+award.earnedCoins+' coins."></canvas><button id="next" class="action">'+
       (replayFrom>1?'Back to Level '+replayFrom:s.level===30?'Play Zen mode':'Next level')+'</button><div><button id="again" class="secondary">Replay</button>'+
       '<button id="download" class="secondary">Save PNG</button><button id="all" class="secondary">Levels</button></div>',true);
-    victory(s);
+    victory(s,award,cardAge);
   }
   function resume(){
     if(won)win();
-    else if(failed)open(recap(failed),true);
+    else if(failed)open(recap(failed,s),true);
     else close();
   }
   function levels(){
-    open(chapters(s,save.get().highestUnlockedLevel,save.get().completed));
+    open(chapters(s,ledger(),save.get().completed));
   }
   // In an iframe pointerdown can precede focus. Touch drags may never send
   // the compatibility click that would normally focus the frame.
@@ -207,6 +189,7 @@ async function start(){
       case 'resume': case 'close': resume();break;
       case 'next': reset(replayFrom>1?replayFrom:bound(s.level+1),s.level===30);break;
       case 'download': {
+        victory(s,award,cardAge=2);
         const link=document.createElement('a');
         link.download='Hexa-Cascade-Level-'+s.level+'.png';
         link.href=$<HTMLCanvasElement>('#card').toDataURL('image/png');link.click();break;
@@ -229,14 +212,20 @@ async function start(){
   function settled(){
     v.idle=0;
     if(v.drag)align(v.drag.x,v.drag.y,false);
-    if(s.status==='won'){
-      finishWait=.82;
-      renderer.celebrate();
-    }
-    if(s.status==='lost'){
-      failed=review(create(s.level),history);
-      audio.play('fail');haptics.trigger('fail');
-      open(recap(failed),true);
+    if(s.status!=='playing'){
+      s.bestChain=Math.max(s.bestChain,v.bestChain);
+      award=recordResult(s);
+      won=s.status==='won';
+      if(won){
+        cardAge=0;
+        audio.play('win',s.bestChain);haptics.trigger('win');
+        renderer.celebrate();
+        win();
+      }else{
+        failed=review(create(s.level),history);
+        audio.play('fail');haptics.trigger('fail');
+        open(recap(failed,s),true);
+      }
     }
     if(v.tutorial && s.moves>=2 && v.score) {
       finishGuide();
@@ -248,16 +237,20 @@ async function start(){
     if(step.kind==='clear'){
       renderer.burst(step.at,step.color,step.count,v.chain);
       audio.play('clear',v.chain);
-      if(step.count>10){
-        audio.play('mega',step.count);
-        haptics.trigger('combo',[26,24,Math.min(45,step.count*2)]);
-      }else haptics.trigger(v.chain===1?'hit':'combo');
+      if(step.count>10)audio.play('mega',step.count);
+      const before=stars(s,v.score-step.count),now=stars(s,v.score);
+      if(now>before){
+        for(let rank=before+1;rank<=now;rank++){
+          audio.play('star',rank);
+          haptics.trigger('star');
+        }
+      }else if(step.count>10)haptics.trigger('combo',[26,24,Math.min(45,step.count*2)]);
+      else haptics.trigger(v.chain===1?'hit':'combo');
       if(v.chain===4)firstFourClears ||= performance.now();
       firstHit ||= performance.now();
       firstPopCount ||= step.count;
       hud();
     }
-    if(step.kind==='finale' && step.index===0)finaleStart=performance.now();
     if(step.kind==='deal'){
       for(const item of step.additions)renderer.burst(item.at,top(item.stack));
     }
@@ -335,7 +328,7 @@ async function start(){
   canvas.onpointermove=e=>{
     const x=e.clientX,y=e.clientY;
     if(activePointer<0) {
-      canvas.style.cursor=!disabled()&&(!!s.tray[renderer.pick(x,y)]?.length||v.selected>=0&&renderer.near(x,y,v)>=0)?'grab':'default';return;
+      canvas.style.cursor=!disabled()&&(!!s.tray[renderer.pick(x,y)]?.length||v.selected>=0&&renderer.near(x,y,v,true)>=0)?'grab':'default';return;
     }
     if(e.pointerId!==activePointer||disabled())return;
     if(Math.hypot(x-origin.x,y-origin.y)>5||v.drag){
@@ -349,24 +342,28 @@ async function start(){
     activePointer=-1;
     if(source>=0&&!v.drag&&renderer.pick(x,y)===source){source=-1;return;}
     const dragged=!!v.drag || source>=0;
-    const at=dragged?align(x,y,true):renderer.near(x,y,v);
+    const at=dragged?align(x,y,true):renderer.near(x,y,v,true);
+    if(at<0 && dragged && !disabled())renderer.returnStack(slot,renderer.dragAnchor(x,y,v.touch),s.tray[slot]);
     cancel();
     if(disabled())return;
     if(at>=0)drop(slot,at);
-    else {misdrops++;rollbacks++;haptics.trigger('fail');audio.play('fail');}
+    else if(dragged)rollbacks++;
   };
   canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(e.pointerId===activePointer){rollbacks++;cancel();}
   };
   const timeToInteractiveMs=performance.now();
   attachDebugBridge({
-    version:'2.3',
+    version:'2.4',
     getState:()=>({...s,board:copy(v.piles),tray:copy(s.tray),deck:copy(s.queues.flatMap(q=>q.slice(1))),queues:s.queues.map(copy),
       queuesRemaining:queueCount(s),boardRemaining:v.piles.reduce((n,a)=>n+a.length,0),
-      pops:v.pops.map(p=>({...p})),bonus:v.bonus,maxPop:v.maxPop,upgrade,finaleMs,
+      pops:v.pops.map(p=>({...p})),maxPop:v.maxPop,upgrade,
+      ...ledger(),earnedCoins:award.earnedCoins,stars:failed?0:stars(s,v.score),
+      starThresholds:[s.star1,s.star2,s.star3],movesLeft:s.zen?0:s.moveLimit-s.moves,
+      lossReason:failed?(s.moves===s.moveLimit?'score':'full'):undefined,
       dragOffset:{mouse:renderer.dragOffset(false),touch:renderer.dragOffset(true)},
       dragAnchor:v.drag?renderer.dragAnchor(v.drag.x,v.drag.y,v.touch):null,
-      score:v.score,remainingTiles:s.zen?0:s.goal-v.score,bestChain:v.bestChain,
+      score:v.score,clearedTiles:v.score,remainingTiles:v.piles.reduce((n,a)=>n+a.length,0),bestChain:v.bestChain,
       animating:!!v.track.current,canPlace:!disabled()&&v.available().length>0,
       legalCells:disabled()?[]:v.available(),lockedCells:[...v.locked],matchCells:matches(),overlaps:v.overlapping,
       status:won?'won':failed?'lost':'playing',busy:busy(),paused:modal.open||inactive,
@@ -400,29 +397,26 @@ async function start(){
     lastTime=now;
     if(!inactive&&!modal.open){
       if(real>0){frames.push(real*1000);if(frames.length>1800)frames.shift();}
-      if(firstMoveStarted && !finishWait)s.elapsedSec+=real;
+      if(firstMoveStarted)s.elapsedSec+=real;
       v.idle+=dt;
-      if(finishWait>0){
-        finishWait-=dt;
-        if(finishWait<=0)win();
-      }
       if(v.track.current){
-        // The sweep is timed in active real seconds even at 2× or under load.
-        // Blur, help and background tabs reset the frame clock on resume.
-        const advance=v.track.current.kind==='finale'?Math.min(real,.25):dt*(fast?2:1);
-        v.advance(advance,step=>{
-          impacts(step,Infinity);
-          if(step.kind==='finale'){
-            renderer.finaleBurst(step.at,step.color,step.count,step.index);
-            audio.play('finale',step.index);haptics.trigger('combo');
-            if(step.index===step.total-1)finaleMs=Math.round(performance.now()-finaleStart);
-            hud();
-          }
-        },beginStep);
-        if(v.track.current)impacts(v.track.current,v.track.elapsed);
-        else settled();
+        // Let a dropped render frame catch up in bounded 50 ms slices.
+        // Never skip the pickup on the first tick or advance time after blur.
+        const started=v.track.index>0 || v.track.elapsed>0;
+        let budget=started?Math.min(real,.12):dt;
+        while(budget>0 && v.track.current){
+          const slice=Math.min(budget,.05);
+          v.advance(slice*(fast?2:1),step=>impacts(step,Infinity),beginStep);
+          if(v.track.current)impacts(v.track.current,v.track.elapsed);
+          budget-=slice;
+        }
+        if(!v.track.current)settled();
       }
       renderer.render(s,v,dt);
+    }else if(!inactive && won && cardAge<1.4 && document.getElementById('card')){
+      renderer.render(s,v,dt);
+      cardAge+=dt;
+      victory(s,award,cardAge);
     }else if(inactive && !document.hidden && !modal.open && !s.moves && v.tutorial){
       // A visible embed can demonstrate the first move while its host owns
       // focus. No simulation, game timer, audio or vibration runs here.

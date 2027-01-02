@@ -1,636 +1,1266 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
   "speed": 2,
   "levels": [
     {
       "level": 1,
       "moves": 12,
-      "score": 125,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 94,
+      "movesLeft": 0,
+      "score": 121,
+      "optScore": 121,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 500,
+      "totalStars": 3,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 7,
+          "score": 90
+        },
+        {
+          "star": 2,
+          "move": 11,
+          "score": 110
+        },
+        {
+          "star": 3,
+          "move": 12,
+          "score": 121
+        }
+      ],
+      "remainingTiles": 1,
+      "boardRemaining": 1,
+      "queuesRemaining": 12,
+      "draws": 12,
+      "drawsSha256": "03145450dda76242243ee234feb61eca5b8c1650480e23cce1c4a8976d8c7142",
+      "flips": 95,
       "bestChain": 4,
       "maxPop": 14,
-      "normal": 104,
-      "finale": 21,
-      "bonus": 125,
       "probe": {
-        "frames": 461,
-        "pops": 9,
-        "finaleFrames": 96,
+        "frames": 344,
+        "pops": 11,
         "error": null
       },
-      "seconds": 6.75
+      "seconds": 6.52
     },
     {
       "level": 2,
-      "moves": 12,
-      "score": 192,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 171,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 167,
-      "finale": 25,
-      "bonus": 100,
-      "probe": {
-        "frames": 639,
-        "pops": 13,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 9.77
-    },
-    {
-      "level": 3,
-      "moves": 16,
-      "score": 248,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 205,
-      "bestChain": 4,
-      "maxPop": 17,
-      "normal": 213,
-      "finale": 35,
-      "bonus": 125,
-      "probe": {
-        "frames": 774,
-        "pops": 18,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 12.05
-    },
-    {
-      "level": 4,
-      "moves": 13,
-      "score": 217,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 162,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 179,
-      "finale": 38,
-      "bonus": 125,
-      "probe": {
-        "frames": 639,
-        "pops": 15,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 9.77
-    },
-    {
-      "level": 5,
-      "moves": 12,
-      "score": 177,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 109,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 127,
-      "finale": 50,
-      "bonus": 125,
-      "probe": {
-        "frames": 494,
-        "pops": 10,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 7.33
-    },
-    {
-      "level": 6,
-      "moves": 17,
-      "score": 215,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 204,
-      "bestChain": 3,
-      "maxPop": 17,
-      "normal": 187,
-      "finale": 28,
-      "bonus": 100,
-      "probe": {
-        "frames": 750,
-        "pops": 16,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 11.58
-    },
-    {
-      "level": 7,
-      "moves": 15,
-      "score": 208,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 148,
-      "bestChain": 4,
-      "maxPop": 17,
-      "normal": 166,
-      "finale": 42,
-      "bonus": 125,
-      "probe": {
-        "frames": 621,
-        "pops": 14,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 9.52
-    },
-    {
-      "level": 8,
-      "moves": 17,
-      "score": 214,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 159,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 170,
-      "finale": 44,
-      "bonus": 125,
-      "probe": {
-        "frames": 645,
-        "pops": 14,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 9.87
-    },
-    {
-      "level": 9,
-      "moves": 16,
-      "score": 241,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 221,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 200,
-      "finale": 41,
-      "bonus": 100,
-      "probe": {
-        "frames": 772,
-        "pops": 16,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 11.97
-    },
-    {
-      "level": 10,
-      "moves": 15,
-      "score": 237,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 219,
-      "bestChain": 4,
-      "maxPop": 17,
-      "normal": 206,
-      "finale": 31,
-      "bonus": 125,
-      "probe": {
-        "frames": 759,
-        "pops": 17,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 11.78
-    },
-    {
-      "level": 11,
-      "moves": 16,
-      "score": 225,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 204,
-      "bestChain": 4,
-      "maxPop": 16,
-      "normal": 197,
-      "finale": 28,
-      "bonus": 100,
-      "probe": {
-        "frames": 743,
-        "pops": 17,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 11.48
-    },
-    {
-      "level": 12,
-      "moves": 17,
-      "score": 261,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 197,
-      "bestChain": 3,
-      "maxPop": 16,
-      "normal": 226,
-      "finale": 35,
-      "bonus": 125,
-      "probe": {
-        "frames": 740,
-        "pops": 20,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 11.45
-    },
-    {
-      "level": 13,
-      "moves": 16,
-      "score": 232,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 185,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 187,
-      "finale": 45,
-      "bonus": 125,
-      "probe": {
-        "frames": 703,
-        "pops": 15,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 10.83
-    },
-    {
-      "level": 14,
-      "moves": 15,
-      "score": 238,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 200,
-      "bestChain": 5,
-      "maxPop": 17,
-      "normal": 193,
-      "finale": 45,
-      "bonus": 100,
-      "probe": {
-        "frames": 748,
-        "pops": 17,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 11.58
-    },
-    {
-      "level": 15,
-      "moves": 17,
-      "score": 250,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 212,
-      "bestChain": 3,
-      "maxPop": 17,
-      "normal": 200,
-      "finale": 50,
-      "bonus": 125,
-      "probe": {
-        "frames": 778,
-        "pops": 17,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 12.08
-    },
-    {
-      "level": 16,
-      "moves": 16,
-      "score": 209,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 160,
-      "bestChain": 3,
-      "maxPop": 17,
-      "normal": 154,
-      "finale": 55,
-      "bonus": 125,
-      "probe": {
-        "frames": 629,
-        "pops": 13,
-        "finaleFrames": 96,
-        "error": null
-      },
-      "seconds": 9.6
-    },
-    {
-      "level": 17,
-      "moves": 12,
-      "score": 207,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 140,
-      "bestChain": 4,
-      "maxPop": 17,
-      "normal": 162,
-      "finale": 45,
-      "bonus": 125,
-      "probe": {
-        "frames": 578,
-        "pops": 14,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 8.7
-    },
-    {
-      "level": 18,
-      "moves": 15,
-      "score": 194,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 125,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 140,
-      "finale": 54,
-      "bonus": 125,
-      "probe": {
-        "frames": 565,
-        "pops": 12,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 8.53
-    },
-    {
-      "level": 19,
-      "moves": 15,
-      "score": 197,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 182,
-      "bestChain": 3,
-      "maxPop": 18,
-      "normal": 164,
-      "finale": 33,
-      "bonus": 100,
-      "probe": {
-        "frames": 680,
-        "pops": 13,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 10.45
-    },
-    {
-      "level": 20,
-      "moves": 17,
-      "score": 213,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 186,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 188,
-      "finale": 25,
-      "bonus": 125,
-      "probe": {
-        "frames": 704,
-        "pops": 15,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 10.87
-    },
-    {
-      "level": 21,
-      "moves": 14,
-      "score": 247,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 189,
-      "bestChain": 5,
-      "maxPop": 16,
-      "normal": 196,
-      "finale": 51,
-      "bonus": 125,
-      "probe": {
-        "frames": 724,
-        "pops": 17,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 11.17
-    },
-    {
-      "level": 22,
-      "moves": 17,
-      "score": 250,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 245,
-      "bestChain": 5,
-      "maxPop": 16,
-      "normal": 227,
-      "finale": 23,
-      "bonus": 125,
-      "probe": {
-        "frames": 856,
-        "pops": 19,
-        "finaleFrames": 95,
-        "error": null
-      },
-      "seconds": 13.42
-    },
-    {
-      "level": 23,
-      "moves": 14,
-      "score": 240,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
+      "moves": 18,
+      "movesLeft": 0,
+      "score": 174,
+      "optScore": 174,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 1000,
+      "totalStars": 6,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 16,
+          "score": 163
+        },
+        {
+          "star": 2,
+          "move": 16,
+          "score": 163
+        },
+        {
+          "star": 3,
+          "move": 18,
+          "score": 174
+        }
+      ],
+      "remainingTiles": 2,
+      "boardRemaining": 2,
+      "queuesRemaining": 12,
+      "draws": 18,
+      "drawsSha256": "fc5557aaf6c37a8c20dc20d7f8cfc1a8d079e649e8892a65c95dcbb375a0a67a",
       "flips": 179,
-      "bestChain": 4,
-      "maxPop": 16,
-      "normal": 177,
-      "finale": 63,
-      "bonus": 125,
+      "bestChain": 3,
+      "maxPop": 12,
       "probe": {
-        "frames": 679,
-        "pops": 15,
-        "finaleFrames": 95,
+        "frames": 553,
+        "pops": 16,
         "error": null
       },
       "seconds": 10.52
     },
     {
-      "level": 24,
-      "moves": 15,
-      "score": 210,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 198,
-      "bestChain": 3,
-      "maxPop": 18,
-      "normal": 174,
-      "finale": 36,
-      "bonus": 125,
+      "level": 3,
+      "moves": 16,
+      "movesLeft": 0,
+      "score": 208,
+      "optScore": 208,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 1500,
+      "totalStars": 9,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 11,
+          "score": 165
+        },
+        {
+          "star": 2,
+          "move": 15,
+          "score": 188
+        },
+        {
+          "star": 3,
+          "move": 16,
+          "score": 208
+        }
+      ],
+      "remainingTiles": 9,
+      "boardRemaining": 9,
+      "queuesRemaining": 12,
+      "draws": 16,
+      "drawsSha256": "4ec78724f7ed773c974a09dd1aad3a165318fe33938c241fae0b95cffe8823e7",
+      "flips": 244,
+      "bestChain": 4,
+      "maxPop": 15,
       "probe": {
-        "frames": 702,
-        "pops": 14,
-        "finaleFrames": 96,
+        "frames": 652,
+        "pops": 18,
         "error": null
       },
-      "seconds": 10.8
+      "seconds": 12.63
+    },
+    {
+      "level": 4,
+      "moves": 17,
+      "movesLeft": 0,
+      "score": 238,
+      "optScore": 238,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 2000,
+      "totalStars": 12,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 12,
+          "score": 192
+        },
+        {
+          "star": 2,
+          "move": 16,
+          "score": 213
+        },
+        {
+          "star": 3,
+          "move": 17,
+          "score": 238
+        }
+      ],
+      "remainingTiles": 7,
+      "boardRemaining": 7,
+      "queuesRemaining": 12,
+      "draws": 17,
+      "drawsSha256": "1d034448bfc613b32ddc2f535e3fb5c4148f820070e78b6c151d2a9a11d8b14c",
+      "flips": 204,
+      "bestChain": 3,
+      "maxPop": 15,
+      "probe": {
+        "frames": 602,
+        "pops": 21,
+        "error": null
+      },
+      "seconds": 11.9
+    },
+    {
+      "level": 5,
+      "moves": 19,
+      "movesLeft": 0,
+      "score": 241,
+      "optScore": 241,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 2500,
+      "totalStars": 15,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 14,
+          "score": 192
+        },
+        {
+          "star": 2,
+          "move": 17,
+          "score": 218
+        },
+        {
+          "star": 3,
+          "move": 19,
+          "score": 241
+        }
+      ],
+      "remainingTiles": 3,
+      "boardRemaining": 3,
+      "queuesRemaining": 12,
+      "draws": 19,
+      "drawsSha256": "42f9c2c14624513f08b95faab03ef35722ac7e5830a042cbbfb8e47ecf54d063",
+      "flips": 235,
+      "bestChain": 3,
+      "maxPop": 14,
+      "probe": {
+        "frames": 654,
+        "pops": 21,
+        "error": null
+      },
+      "seconds": 14.25
+    },
+    {
+      "level": 6,
+      "moves": 17,
+      "movesLeft": 0,
+      "score": 181,
+      "optScore": 181,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 3000,
+      "totalStars": 18,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 15,
+          "score": 150
+        },
+        {
+          "star": 2,
+          "move": 17,
+          "score": 181
+        },
+        {
+          "star": 3,
+          "move": 17,
+          "score": 181
+        }
+      ],
+      "remainingTiles": 0,
+      "boardRemaining": 0,
+      "queuesRemaining": 12,
+      "draws": 17,
+      "drawsSha256": "a2dfc225e1572a5d3c51f4c262e2d7975a2965d5851306319227d28d05a3cb11",
+      "flips": 211,
+      "bestChain": 5,
+      "maxPop": 14,
+      "probe": {
+        "frames": 585,
+        "pops": 16,
+        "error": null
+      },
+      "seconds": 11.43
+    },
+    {
+      "level": 7,
+      "moves": 18,
+      "movesLeft": 0,
+      "score": 192,
+      "optScore": 192,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 3500,
+      "totalStars": 21,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 15,
+          "score": 153
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 192
+        },
+        {
+          "star": 3,
+          "move": 18,
+          "score": 192
+        }
+      ],
+      "remainingTiles": 9,
+      "boardRemaining": 9,
+      "queuesRemaining": 12,
+      "draws": 18,
+      "drawsSha256": "0171e28d40d70d1bb78f4186fc5aeca45f26cd3f08ee72534a07e6891f948752",
+      "flips": 229,
+      "bestChain": 2,
+      "maxPop": 15,
+      "probe": {
+        "frames": 655,
+        "pops": 16,
+        "error": null
+      },
+      "seconds": 11.88
+    },
+    {
+      "level": 8,
+      "moves": 19,
+      "movesLeft": 0,
+      "score": 260,
+      "optScore": 260,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 4000,
+      "totalStars": 24,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 17,
+          "score": 238
+        },
+        {
+          "star": 2,
+          "move": 17,
+          "score": 238
+        },
+        {
+          "star": 3,
+          "move": 19,
+          "score": 260
+        }
+      ],
+      "remainingTiles": 0,
+      "boardRemaining": 0,
+      "queuesRemaining": 12,
+      "draws": 19,
+      "drawsSha256": "c5e24b182856c789e43f24b97df7321780115092468ed60191f30ce57a9caa86",
+      "flips": 251,
+      "bestChain": 4,
+      "maxPop": 18,
+      "probe": {
+        "frames": 759,
+        "pops": 22,
+        "error": null
+      },
+      "seconds": 13.18
+    },
+    {
+      "level": 9,
+      "moves": 17,
+      "movesLeft": 0,
+      "score": 239,
+      "optScore": 239,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 4500,
+      "totalStars": 27,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 11,
+          "score": 188
+        },
+        {
+          "star": 2,
+          "move": 16,
+          "score": 229
+        },
+        {
+          "star": 3,
+          "move": 16,
+          "score": 229
+        }
+      ],
+      "remainingTiles": 4,
+      "boardRemaining": 4,
+      "queuesRemaining": 12,
+      "draws": 17,
+      "drawsSha256": "62b2789ab738fa0481222d39432b29320de6f3945e884b22e6518f25731cbe9a",
+      "flips": 210,
+      "bestChain": 3,
+      "maxPop": 17,
+      "probe": {
+        "frames": 629,
+        "pops": 21,
+        "error": null
+      },
+      "seconds": 11.37
+    },
+    {
+      "level": 10,
+      "moves": 19,
+      "movesLeft": 0,
+      "score": 185,
+      "optScore": 185,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 5000,
+      "totalStars": 30,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 17,
+          "score": 154
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 165
+        },
+        {
+          "star": 3,
+          "move": 19,
+          "score": 185
+        }
+      ],
+      "remainingTiles": 2,
+      "boardRemaining": 2,
+      "queuesRemaining": 12,
+      "draws": 19,
+      "drawsSha256": "8e949bf5e7152ab39251d4d1e50752785f84fb105946efe73a5209abcf095d76",
+      "flips": 197,
+      "bestChain": 2,
+      "maxPop": 14,
+      "probe": {
+        "frames": 645,
+        "pops": 17,
+        "error": null
+      },
+      "seconds": 11.72
+    },
+    {
+      "level": 11,
+      "moves": 20,
+      "movesLeft": 0,
+      "score": 228,
+      "optScore": 228,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 5500,
+      "totalStars": 33,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 17,
+          "score": 191
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 203
+        },
+        {
+          "star": 3,
+          "move": 20,
+          "score": 228
+        }
+      ],
+      "remainingTiles": 13,
+      "boardRemaining": 13,
+      "queuesRemaining": 12,
+      "draws": 20,
+      "drawsSha256": "1d08f3b53d3392d96290d4f65fb230bd11320d81f526c731db1aa7a40c3342c6",
+      "flips": 259,
+      "bestChain": 4,
+      "maxPop": 15,
+      "probe": {
+        "frames": 777,
+        "pops": 20,
+        "error": null
+      },
+      "seconds": 13.75
+    },
+    {
+      "level": 12,
+      "moves": 18,
+      "movesLeft": 0,
+      "score": 188,
+      "optScore": 188,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 6000,
+      "totalStars": 36,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 15,
+          "score": 156
+        },
+        {
+          "star": 2,
+          "move": 17,
+          "score": 166
+        },
+        {
+          "star": 3,
+          "move": 18,
+          "score": 188
+        }
+      ],
+      "remainingTiles": 5,
+      "boardRemaining": 5,
+      "queuesRemaining": 12,
+      "draws": 18,
+      "drawsSha256": "fe6c983dd0a0ef906e6d5c7ea98193958ae9f48ccfe719a42893cdbacc3df253",
+      "flips": 210,
+      "bestChain": 2,
+      "maxPop": 17,
+      "probe": {
+        "frames": 636,
+        "pops": 16,
+        "error": null
+      },
+      "seconds": 11.15
+    },
+    {
+      "level": 13,
+      "moves": 19,
+      "movesLeft": 0,
+      "score": 252,
+      "optScore": 252,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 6500,
+      "totalStars": 39,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 14,
+          "score": 216
+        },
+        {
+          "star": 2,
+          "move": 16,
+          "score": 228
+        },
+        {
+          "star": 3,
+          "move": 19,
+          "score": 252
+        }
+      ],
+      "remainingTiles": 7,
+      "boardRemaining": 7,
+      "queuesRemaining": 12,
+      "draws": 19,
+      "drawsSha256": "ef5c57686662e089de5d073cfed2fe623001a1de368101e2cb413a72869b87ce",
+      "flips": 244,
+      "bestChain": 3,
+      "maxPop": 15,
+      "probe": {
+        "frames": 742,
+        "pops": 22,
+        "error": null
+      },
+      "seconds": 12.93
+    },
+    {
+      "level": 14,
+      "moves": 20,
+      "movesLeft": 0,
+      "score": 206,
+      "optScore": 206,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 7000,
+      "totalStars": 42,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 16,
+          "score": 163
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 193
+        },
+        {
+          "star": 3,
+          "move": 20,
+          "score": 206
+        }
+      ],
+      "remainingTiles": 7,
+      "boardRemaining": 7,
+      "queuesRemaining": 12,
+      "draws": 20,
+      "drawsSha256": "96e954e30f1680b869b4a086ddeb2aaf716e8ae732cff8b9400c45c74992d426",
+      "flips": 224,
+      "bestChain": 2,
+      "maxPop": 14,
+      "probe": {
+        "frames": 707,
+        "pops": 19,
+        "error": null
+      },
+      "seconds": 12.1
+    },
+    {
+      "level": 15,
+      "moves": 19,
+      "movesLeft": 0,
+      "score": 205,
+      "optScore": 205,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 7500,
+      "totalStars": 45,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 13,
+          "score": 160
+        },
+        {
+          "star": 2,
+          "move": 16,
+          "score": 182
+        },
+        {
+          "star": 3,
+          "move": 19,
+          "score": 205
+        }
+      ],
+      "remainingTiles": 13,
+      "boardRemaining": 13,
+      "queuesRemaining": 12,
+      "draws": 19,
+      "drawsSha256": "5c65246eb10f6c0fa166f55299338d30b44e6d8d324f857d3279c1fae8606240",
+      "flips": 217,
+      "bestChain": 2,
+      "maxPop": 16,
+      "probe": {
+        "frames": 688,
+        "pops": 18,
+        "error": null
+      },
+      "seconds": 11.47
+    },
+    {
+      "level": 16,
+      "moves": 20,
+      "movesLeft": 0,
+      "score": 212,
+      "optScore": 212,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 8000,
+      "totalStars": 48,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 14,
+          "score": 168
+        },
+        {
+          "star": 2,
+          "move": 17,
+          "score": 191
+        },
+        {
+          "star": 3,
+          "move": 20,
+          "score": 212
+        }
+      ],
+      "remainingTiles": 6,
+      "boardRemaining": 6,
+      "queuesRemaining": 12,
+      "draws": 20,
+      "drawsSha256": "0e84c2d750fb8379fb0e889992a18f90e5234e9657d36aac0380f469e43ad0cd",
+      "flips": 228,
+      "bestChain": 3,
+      "maxPop": 13,
+      "probe": {
+        "frames": 732,
+        "pops": 19,
+        "error": null
+      },
+      "seconds": 12.23
+    },
+    {
+      "level": 17,
+      "moves": 21,
+      "movesLeft": 0,
+      "score": 238,
+      "optScore": 238,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 8500,
+      "totalStars": 51,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 18,
+          "score": 206
+        },
+        {
+          "star": 2,
+          "move": 20,
+          "score": 216
+        },
+        {
+          "star": 3,
+          "move": 21,
+          "score": 238
+        }
+      ],
+      "remainingTiles": 11,
+      "boardRemaining": 11,
+      "queuesRemaining": 12,
+      "draws": 21,
+      "drawsSha256": "101aaf019fd87fef3c0701c75412e07917673071a2c9637aa97e55d907466a64",
+      "flips": 248,
+      "bestChain": 3,
+      "maxPop": 15,
+      "probe": {
+        "frames": 791,
+        "pops": 21,
+        "error": null
+      },
+      "seconds": 13.45
+    },
+    {
+      "level": 18,
+      "moves": 19,
+      "movesLeft": 0,
+      "score": 176,
+      "optScore": 176,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 9000,
+      "totalStars": 54,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 16,
+          "score": 139
+        },
+        {
+          "star": 2,
+          "move": 17,
+          "score": 153
+        },
+        {
+          "star": 3,
+          "move": 19,
+          "score": 176
+        }
+      ],
+      "remainingTiles": 5,
+      "boardRemaining": 5,
+      "queuesRemaining": 12,
+      "draws": 19,
+      "drawsSha256": "1a6e3258eaf6c17f0ec4fb786a83d6504ac244959d4a9f05b3dca19490105110",
+      "flips": 194,
+      "bestChain": 2,
+      "maxPop": 14,
+      "probe": {
+        "frames": 620,
+        "pops": 15,
+        "error": null
+      },
+      "seconds": 10.58
+    },
+    {
+      "level": 19,
+      "moves": 20,
+      "movesLeft": 0,
+      "score": 234,
+      "optScore": 234,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 9500,
+      "totalStars": 57,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 15,
+          "score": 189
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 213
+        },
+        {
+          "star": 3,
+          "move": 20,
+          "score": 234
+        }
+      ],
+      "remainingTiles": 6,
+      "boardRemaining": 6,
+      "queuesRemaining": 12,
+      "draws": 20,
+      "drawsSha256": "70c99742f9e8553fc271bd709b089ebd0abda93ebdd7e2254f279f7ac29e3226",
+      "flips": 237,
+      "bestChain": 4,
+      "maxPop": 13,
+      "probe": {
+        "frames": 776,
+        "pops": 22,
+        "error": null
+      },
+      "seconds": 13.03
+    },
+    {
+      "level": 20,
+      "moves": 22,
+      "movesLeft": 0,
+      "score": 235,
+      "optScore": 235,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 10000,
+      "totalStars": 60,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 16,
+          "score": 182
+        },
+        {
+          "star": 2,
+          "move": 22,
+          "score": 235
+        },
+        {
+          "star": 3,
+          "move": 22,
+          "score": 235
+        }
+      ],
+      "remainingTiles": 4,
+      "boardRemaining": 4,
+      "queuesRemaining": 12,
+      "draws": 22,
+      "drawsSha256": "663aa1125883e1c7a94114473e96231339c44aae445adaa96798f0bbddb9daa4",
+      "flips": 260,
+      "bestChain": 3,
+      "maxPop": 18,
+      "probe": {
+        "frames": 808,
+        "pops": 21,
+        "error": null
+      },
+      "seconds": 13.55
+    },
+    {
+      "level": 21,
+      "moves": 20,
+      "movesLeft": 0,
+      "score": 216,
+      "optScore": 216,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 10500,
+      "totalStars": 63,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 17,
+          "score": 181
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 192
+        },
+        {
+          "star": 3,
+          "move": 20,
+          "score": 216
+        }
+      ],
+      "remainingTiles": 5,
+      "boardRemaining": 5,
+      "queuesRemaining": 12,
+      "draws": 20,
+      "drawsSha256": "75168e717612a24c5dbe363a629eac8e29c3c0fce4319a2eccab1f79cbd75845",
+      "flips": 230,
+      "bestChain": 4,
+      "maxPop": 13,
+      "probe": {
+        "frames": 730,
+        "pops": 20,
+        "error": null
+      },
+      "seconds": 12.38
+    },
+    {
+      "level": 22,
+      "moves": 21,
+      "movesLeft": 0,
+      "score": 251,
+      "optScore": 251,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 11000,
+      "totalStars": 66,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 15,
+          "score": 206
+        },
+        {
+          "star": 2,
+          "move": 19,
+          "score": 239
+        },
+        {
+          "star": 3,
+          "move": 21,
+          "score": 251
+        }
+      ],
+      "remainingTiles": 11,
+      "boardRemaining": 11,
+      "queuesRemaining": 12,
+      "draws": 21,
+      "drawsSha256": "a75516ac4218902b96bf1d604d372f16449e844f285c5382b38b5df79b1254f9",
+      "flips": 276,
+      "bestChain": 2,
+      "maxPop": 16,
+      "probe": {
+        "frames": 835,
+        "pops": 22,
+        "error": null
+      },
+      "seconds": 14.02
+    },
+    {
+      "level": 23,
+      "moves": 22,
+      "movesLeft": 0,
+      "score": 296,
+      "optScore": 296,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 11500,
+      "totalStars": 69,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 16,
+          "score": 234
+        },
+        {
+          "star": 2,
+          "move": 19,
+          "score": 273
+        },
+        {
+          "star": 3,
+          "move": 22,
+          "score": 296
+        }
+      ],
+      "remainingTiles": 6,
+      "boardRemaining": 6,
+      "queuesRemaining": 12,
+      "draws": 22,
+      "drawsSha256": "dba38fcdc5e1b91dbd25a5e069a57b9407ecd4ac309568e6cd5bf9be9acf41aa",
+      "flips": 275,
+      "bestChain": 3,
+      "maxPop": 15,
+      "probe": {
+        "frames": 843,
+        "pops": 26,
+        "error": null
+      },
+      "seconds": 14.12
+    },
+    {
+      "level": 24,
+      "moves": 20,
+      "movesLeft": 0,
+      "score": 217,
+      "optScore": 217,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 12000,
+      "totalStars": 72,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 16,
+          "score": 168
+        },
+        {
+          "star": 2,
+          "move": 18,
+          "score": 196
+        },
+        {
+          "star": 3,
+          "move": 20,
+          "score": 217
+        }
+      ],
+      "remainingTiles": 10,
+      "boardRemaining": 10,
+      "queuesRemaining": 12,
+      "draws": 20,
+      "drawsSha256": "a39a7623b301f2424ca30ce89d8c7a8b93659240f81ad40254950a2ef540be73",
+      "flips": 227,
+      "bestChain": 2,
+      "maxPop": 17,
+      "probe": {
+        "frames": 736,
+        "pops": 19,
+        "error": null
+      },
+      "seconds": 12.28
     },
     {
       "level": 25,
-      "moves": 17,
-      "score": 221,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 209,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 190,
-      "finale": 31,
-      "bonus": 125,
+      "moves": 22,
+      "movesLeft": 0,
+      "score": 220,
+      "optScore": 220,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 12500,
+      "totalStars": 75,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 19,
+          "score": 185
+        },
+        {
+          "star": 2,
+          "move": 20,
+          "score": 195
+        },
+        {
+          "star": 3,
+          "move": 22,
+          "score": 220
+        }
+      ],
+      "remainingTiles": 8,
+      "boardRemaining": 8,
+      "queuesRemaining": 12,
+      "draws": 22,
+      "drawsSha256": "18660f13f9fb1717f8967615c84cb0bdeb08ad427f2a9458d42a486ac695e37f",
+      "flips": 242,
+      "bestChain": 2,
+      "maxPop": 16,
       "probe": {
-        "frames": 766,
-        "pops": 15,
-        "finaleFrames": 96,
+        "frames": 758,
+        "pops": 19,
         "error": null
       },
-      "seconds": 11.92
+      "seconds": 12.62
     },
     {
       "level": 26,
-      "moves": 12,
-      "score": 236,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 197,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 189,
-      "finale": 47,
-      "bonus": 125,
+      "moves": 23,
+      "movesLeft": 0,
+      "score": 248,
+      "optScore": 248,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 13000,
+      "totalStars": 78,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 18,
+          "score": 204
+        },
+        {
+          "star": 2,
+          "move": 21,
+          "score": 226
+        },
+        {
+          "star": 3,
+          "move": 23,
+          "score": 248
+        }
+      ],
+      "remainingTiles": 12,
+      "boardRemaining": 12,
+      "queuesRemaining": 12,
+      "draws": 23,
+      "drawsSha256": "fd4726b93cb75259041b84f0832197aca0cd552bbcd466adbec9adadda000659",
+      "flips": 246,
+      "bestChain": 3,
+      "maxPop": 14,
       "probe": {
-        "frames": 692,
-        "pops": 14,
-        "finaleFrames": 95,
+        "frames": 801,
+        "pops": 22,
         "error": null
       },
-      "seconds": 10.63
+      "seconds": 13.3
     },
     {
       "level": 27,
-      "moves": 16,
-      "score": 264,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 230,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 205,
-      "finale": 59,
-      "bonus": 125,
+      "moves": 21,
+      "movesLeft": 0,
+      "score": 224,
+      "optScore": 224,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 13500,
+      "totalStars": 81,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 18,
+          "score": 179
+        },
+        {
+          "star": 2,
+          "move": 19,
+          "score": 203
+        },
+        {
+          "star": 3,
+          "move": 21,
+          "score": 224
+        }
+      ],
+      "remainingTiles": 10,
+      "boardRemaining": 10,
+      "queuesRemaining": 12,
+      "draws": 21,
+      "drawsSha256": "f2d1662567f8d01df8fdc8730d7a8cd14e9c8b46ae21daa53e1855d799c1f6e2",
+      "flips": 268,
+      "bestChain": 2,
+      "maxPop": 17,
       "probe": {
-        "frames": 805,
-        "pops": 17,
-        "finaleFrames": 96,
+        "frames": 810,
+        "pops": 20,
         "error": null
       },
-      "seconds": 12.53
+      "seconds": 13.5
     },
     {
       "level": 28,
-      "moves": 15,
-      "score": 234,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 169,
-      "bestChain": 6,
-      "maxPop": 17,
-      "normal": 188,
-      "finale": 46,
-      "bonus": 125,
+      "moves": 22,
+      "movesLeft": 0,
+      "score": 222,
+      "optScore": 222,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 14000,
+      "totalStars": 84,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 17,
+          "score": 177
+        },
+        {
+          "star": 2,
+          "move": 21,
+          "score": 212
+        },
+        {
+          "star": 3,
+          "move": 22,
+          "score": 222
+        }
+      ],
+      "remainingTiles": 23,
+      "boardRemaining": 23,
+      "queuesRemaining": 12,
+      "draws": 22,
+      "drawsSha256": "00ff5662da4c0a24e6dd91d72b09f34f699cf2d04f03d7ee198832eff47750fc",
+      "flips": 216,
+      "bestChain": 2,
+      "maxPop": 16,
       "probe": {
-        "frames": 677,
-        "pops": 16,
-        "finaleFrames": 96,
+        "frames": 729,
+        "pops": 20,
         "error": null
       },
-      "seconds": 10.4
+      "seconds": 12.17
     },
     {
       "level": 29,
-      "moves": 14,
-      "score": 275,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 244,
+      "moves": 23,
+      "movesLeft": 0,
+      "score": 236,
+      "optScore": 236,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 14500,
+      "totalStars": 87,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 17,
+          "score": 189
+        },
+        {
+          "star": 2,
+          "move": 22,
+          "score": 222
+        },
+        {
+          "star": 3,
+          "move": 23,
+          "score": 236
+        }
+      ],
+      "remainingTiles": 3,
+      "boardRemaining": 3,
+      "queuesRemaining": 12,
+      "draws": 23,
+      "drawsSha256": "c7d9a8c155826f1199f422dbc9306c9ce9288792bfa7d06bebff5c584e5a9d5d",
+      "flips": 228,
       "bestChain": 3,
-      "maxPop": 16,
-      "normal": 211,
-      "finale": 64,
-      "bonus": 125,
+      "maxPop": 15,
       "probe": {
-        "frames": 804,
-        "pops": 17,
-        "finaleFrames": 95,
+        "frames": 763,
+        "pops": 21,
         "error": null
       },
-      "seconds": 12.52
+      "seconds": 12.68
     },
     {
       "level": 30,
-      "moves": 13,
-      "score": 232,
-      "remainingTiles": 0,
-      "boardRemaining": 0,
-      "queuesRemaining": 0,
-      "flips": 187,
-      "bestChain": 4,
-      "maxPop": 18,
-      "normal": 189,
-      "finale": 43,
-      "bonus": 100,
+      "moves": 22,
+      "movesLeft": 0,
+      "score": 203,
+      "optScore": 203,
+      "stars": 3,
+      "earnedCoins": 500,
+      "coins": 15000,
+      "totalStars": 90,
+      "milestones": [
+        {
+          "star": 1,
+          "move": 20,
+          "score": 171
+        },
+        {
+          "star": 2,
+          "move": 21,
+          "score": 193
+        },
+        {
+          "star": 3,
+          "move": 22,
+          "score": 203
+        }
+      ],
+      "remainingTiles": 16,
+      "boardRemaining": 16,
+      "queuesRemaining": 12,
+      "draws": 22,
+      "drawsSha256": "4ea37779ba7be2e1b19f91fa8bc44b1220335283e7246715cb127a25169cae4a",
+      "flips": 230,
+      "bestChain": 3,
+      "maxPop": 16,
       "probe": {
-        "frames": 705,
-        "pops": 16,
-        "finaleFrames": 96,
+        "frames": 750,
+        "pops": 18,
         "error": null
       },
-      "seconds": 10.87
+      "seconds": 12.45
     }
   ],
   "errors": [],

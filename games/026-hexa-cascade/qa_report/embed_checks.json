@@ -1,5 +1,5 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
   "browser": "Playwright Chromium",
   "views": [
     {
@@ -29,15 +29,16 @@
             "haptics": true,
             "moves": 0,
             "queues": 12,
-            "elapsed": 0.5498999999999999,
+            "elapsed": 0.8999000000000004,
             "score": 0,
             "selected": 1,
             "hover": 9,
-            "audio": 3,
-            "buzz": 3
+            "audio": 4,
+            "buzz": 4
           },
           "accepted": true,
-          "queuesLeft": 11
+          "visibleStacks": 12,
+          "movesLeft": 11
         },
         {
           "from": {
@@ -57,45 +58,17 @@
             "muted": false,
             "haptics": true,
             "moves": 1,
-            "queues": 11,
-            "elapsed": 4.5665000000000004,
+            "queues": 12,
+            "elapsed": 5.349700000000005,
             "score": 44,
             "selected": 1,
             "hover": 0,
-            "audio": 74,
-            "buzz": 22
+            "audio": 76,
+            "buzz": 24
           },
           "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 596.8603615625,
-            "y": 521.925183125
-          },
-          "to": {
-            "x": 678.6204644951822,
-            "y": 365.1985328623795
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.6804999992370755,
-            "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 96,
-            "buzz": 27
-          },
-          "accepted": true,
-          "queuesLeft": 9
+          "visibleStacks": 12,
+          "movesLeft": 10
         },
         {
           "from": {
@@ -114,17 +87,48 @@
             "paused": false,
             "muted": false,
             "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.906800003051787,
-            "score": 66,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 6.663299999237074,
+            "score": 56,
             "selected": 0,
             "hover": 12,
-            "audio": 113,
-            "buzz": 33
+            "audio": 98,
+            "buzz": 29
           },
           "accepted": true,
-          "queuesLeft": 8
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 683.1396384375,
+            "y": 521.925183125
+          },
+          "to": {
+            "x": 678.6204644951822,
+            "y": 365.1985328623795
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.879999999237076,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 109,
+            "buzz": 34
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 8
         }
       ],
       "pauses": [
@@ -137,13 +141,13 @@
             "muted": true,
             "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 5.3164000000000105,
+            "queues": 12,
+            "elapsed": 6.1164000000000085,
             "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 94,
-            "buzz": 25
+            "audio": 96,
+            "buzz": 27
           },
           "end": {
             "focus": false,
@@ -152,13 +156,13 @@
             "muted": true,
             "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 5.3164000000000105,
+            "queues": 12,
+            "elapsed": 6.1164000000000085,
             "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 94,
-            "buzz": 25
+            "audio": 96,
+            "buzz": 27
           }
         },
         {
@@ -170,14 +174,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 5.797199999237077,
+            "queues": 12,
+            "elapsed": 7.1465999992370755,
             "score": 56,
-            "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 97,
-            "buzz": 28
+            "audio": 106,
+            "buzz": 31
           },
           "end": {
             "focus": true,
@@ -186,14 +189,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 5.797199999237077,
+            "queues": 12,
+            "elapsed": 7.1465999992370755,
             "score": 56,
-            "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 97,
-            "buzz": 28
+            "audio": 106,
+            "buzz": 31
           }
         },
         {
@@ -205,12 +207,12 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.525600001525904,
-            "score": 66,
+            "queues": 12,
+            "elapsed": 7.1465999992370755,
+            "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 111,
+            "audio": 106,
             "buzz": 31
           },
           "end": {
@@ -220,12 +222,12 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.525600001525904,
-            "score": 66,
+            "queues": 12,
+            "elapsed": 7.1465999992370755,
+            "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 111,
+            "audio": 106,
             "buzz": 31
           }
         }
@@ -254,8 +256,8 @@
         "storage": "SecurityError",
         "dpr": 1,
         "adapter": "memory",
-        "tips": 57,
-        "travel": 183.04283628615866,
+        "tips": 36,
+        "travel": 195.24867367725162,
         "presses": 0
       },
       "pops": [
@@ -272,18 +274,18 @@
         "muted": false,
         "haptics": true,
         "moves": 4,
-        "queues": 8,
-        "elapsed": 7.340200003051793,
-        "score": 66,
+        "queues": 12,
+        "elapsed": 8.329999999237076,
+        "score": 56,
         "selected": -1,
         "hover": -1,
-        "audio": 121,
-        "buzz": 35
+        "audio": 117,
+        "buzz": 36
       },
       "events": [
         {
           "type": "pointerdown",
-          "ms": 1218,
+          "ms": 1623,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -301,7 +303,7 @@
         },
         {
           "type": "focus",
-          "ms": 1218,
+          "ms": 1623,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -313,7 +315,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 1810,
+          "ms": 2597,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -335,7 +337,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 1813,
+          "ms": 2602,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -353,7 +355,7 @@
         },
         {
           "type": "pointerdown",
-          "ms": 5395,
+          "ms": 6220,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -371,7 +373,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 5796,
+          "ms": 7049,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -393,7 +395,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 5797,
+          "ms": 7052,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -411,7 +413,7 @@
         },
         {
           "type": "blur",
-          "ms": 6543,
+          "ms": 7780,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -423,169 +425,7 @@
         },
         {
           "type": "pointerdown",
-          "ms": 6964,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            596.8603515625,
-            521.9251708984375
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 6965,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 7342,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 7343,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7457,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7459,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7898,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7899,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 8644,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9064,
+          "ms": 8206,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -603,7 +443,7 @@
         },
         {
           "type": "focus",
-          "ms": 9064,
+          "ms": 8206,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -615,7 +455,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 9459,
+          "ms": 8784,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -637,7 +477,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 9461,
+          "ms": 8844,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -650,6 +490,168 @@
           "pointer": "mouse",
           "position": [
             524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9246,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9266,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9724,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9726,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 9735,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 10222,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            683.1396484375,
+            521.9251708984375
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 10222,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 11022,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ],
+          "lastMove": [
+            678.6204833984375,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 11028,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
             365.19854736328125
           ]
         }
@@ -683,15 +685,16 @@
             "haptics": true,
             "moves": 0,
             "queues": 12,
-            "elapsed": 0.6166999999999997,
+            "elapsed": 0.6499999999999999,
             "score": 0,
             "selected": 1,
             "hover": 9,
-            "audio": 3,
-            "buzz": 3
+            "audio": 4,
+            "buzz": 4
           },
           "accepted": true,
-          "queuesLeft": 11
+          "visibleStacks": 12,
+          "movesLeft": 11
         },
         {
           "from": {
@@ -711,45 +714,17 @@
             "muted": false,
             "haptics": true,
             "moves": 1,
-            "queues": 11,
-            "elapsed": 4.7165,
+            "queues": 12,
+            "elapsed": 4.883200000000001,
             "score": 44,
             "selected": 1,
             "hover": 0,
-            "audio": 74,
-            "buzz": 22
+            "audio": 75,
+            "buzz": 23
           },
           "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 149.6703,
-            "y": 618.7394
-          },
-          "to": {
-            "x": 230.84558823529412,
-            "y": 461.23160147058826
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.9985999969482595,
-            "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 96,
-            "buzz": 27
-          },
-          "accepted": true,
-          "queuesLeft": 9
+          "visibleStacks": 12,
+          "movesLeft": 10
         },
         {
           "from": {
@@ -768,17 +743,48 @@
             "paused": false,
             "muted": false,
             "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 7.398099996185336,
-            "score": 66,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 6.144600002288829,
+            "score": 56,
             "selected": 0,
             "hover": 12,
-            "audio": 113,
+            "audio": 97,
+            "buzz": 28
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 240.3297,
+            "y": 618.7394
+          },
+          "to": {
+            "x": 230.84558823529412,
+            "y": 461.23160147058826
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.15700000305178,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 108,
             "buzz": 33
           },
           "accepted": true,
-          "queuesLeft": 8
+          "visibleStacks": 12,
+          "movesLeft": 8
         }
       ],
       "pauses": [
@@ -791,13 +797,13 @@
             "muted": true,
             "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 5.48310000000001,
+            "queues": 12,
+            "elapsed": 5.6832000000000065,
             "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 94,
-            "buzz": 25
+            "audio": 95,
+            "buzz": 26
           },
           "end": {
             "focus": false,
@@ -806,13 +812,13 @@
             "muted": true,
             "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 5.48310000000001,
+            "queues": 12,
+            "elapsed": 5.6832000000000065,
             "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 94,
-            "buzz": 25
+            "audio": 95,
+            "buzz": 26
           }
         },
         {
@@ -824,14 +830,14 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.1151999969482596,
+            "queues": 12,
+            "elapsed": 6.3113000022888315,
             "score": 56,
             "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 97,
-            "buzz": 28
+            "audio": 100,
+            "buzz": 29
           },
           "end": {
             "focus": true,
@@ -840,14 +846,14 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.1151999969482596,
+            "queues": 12,
+            "elapsed": 6.3113000022888315,
             "score": 56,
             "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 97,
-            "buzz": 28
+            "audio": 100,
+            "buzz": 29
           }
         },
         {
@@ -859,13 +865,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.87839999618533,
-            "score": 66,
+            "queues": 12,
+            "elapsed": 6.619400002288835,
+            "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 111,
-            "buzz": 31
+            "audio": 105,
+            "buzz": 30
           },
           "end": {
             "focus": false,
@@ -874,13 +880,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.87839999618533,
-            "score": 66,
+            "queues": 12,
+            "elapsed": 6.619400002288835,
+            "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 111,
-            "buzz": 31
+            "audio": 105,
+            "buzz": 30
           }
         }
       ],
@@ -908,8 +914,8 @@
         "storage": "SecurityError",
         "dpr": 1,
         "adapter": "memory",
-        "tips": 62,
-        "travel": 179.64509934066396,
+        "tips": 49,
+        "travel": 187.36653814272722,
         "presses": 0
       },
       "pops": [
@@ -926,18 +932,18 @@
         "muted": false,
         "haptics": true,
         "moves": 4,
-        "queues": 8,
-        "elapsed": 7.848099996185343,
-        "score": 66,
+        "queues": 12,
+        "elapsed": 7.607000003051785,
+        "score": 56,
         "selected": -1,
         "hover": -1,
-        "audio": 121,
+        "audio": 116,
         "buzz": 35
       },
       "events": [
         {
           "type": "pointerdown",
-          "ms": 1203,
+          "ms": 1445,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -955,7 +961,7 @@
         },
         {
           "type": "focus",
-          "ms": 1204,
+          "ms": 1446,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -967,7 +973,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 1840,
+          "ms": 2121,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -989,7 +995,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 1842,
+          "ms": 2123,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1007,7 +1013,7 @@
         },
         {
           "type": "pointerdown",
-          "ms": 5405,
+          "ms": 5789,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1025,7 +1031,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 5932,
+          "ms": 6365,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1047,7 +1053,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 5933,
+          "ms": 6366,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1065,7 +1071,7 @@
         },
         {
           "type": "blur",
-          "ms": 6681,
+          "ms": 7153,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1077,205 +1083,7 @@
         },
         {
           "type": "pointerdown",
-          "ms": 7091,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            149.67030334472656,
-            618.7393798828125
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 7092,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 7635,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            230.8455810546875,
-            461.2315979003906
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 7636,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7716,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7730,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 7731,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 8154,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 8158,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 8158,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 8930,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9337,
+          "ms": 7557,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1293,7 +1101,7 @@
         },
         {
           "type": "focus",
-          "ms": 9338,
+          "ms": 7558,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1305,7 +1113,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 9884,
+          "ms": 8044,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1327,7 +1135,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 9885,
+          "ms": 8046,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -1340,6 +1148,204 @@
           "pointer": "touch",
           "position": [
             87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 8181,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 8194,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 8194,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 8635,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 8638,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 8638,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 8976,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9398,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            240.32969665527344,
+            618.7393798828125
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 9399,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 9963,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            230.8455810546875,
+            461.2315979003906
+          ],
+          "lastMove": [
+            230.8455810546875,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 9966,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            230.8455810546875,
             461.2315979003906
           ]
         }
@@ -1373,15 +1379,16 @@
             "haptics": true,
             "moves": 0,
             "queues": 12,
-            "elapsed": 0.49989999999999984,
+            "elapsed": 0.8166,
             "score": 0,
             "selected": 1,
             "hover": 9,
-            "audio": 3,
-            "buzz": 3
+            "audio": 4,
+            "buzz": 4
           },
           "accepted": true,
-          "queuesLeft": 11
+          "visibleStacks": 12,
+          "movesLeft": 11
         },
         {
           "from": {
@@ -1401,45 +1408,17 @@
             "muted": false,
             "haptics": true,
             "moves": 1,
-            "queues": 11,
-            "elapsed": 4.549800000000005,
+            "queues": 12,
+            "elapsed": 5.749799999999999,
             "score": 44,
             "selected": 1,
             "hover": 0,
-            "audio": 74,
-            "buzz": 22
+            "audio": 76,
+            "buzz": 24
           },
           "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 596.8603615625,
-            "y": 521.925183125
-          },
-          "to": {
-            "x": 678.6204644951822,
-            "y": 365.1985328623795
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.696800000762957,
-            "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 96,
-            "buzz": 27
-          },
-          "accepted": true,
-          "queuesLeft": 9
+          "visibleStacks": 12,
+          "movesLeft": 10
         },
         {
           "from": {
@@ -1458,1314 +1437,29 @@
             "paused": false,
             "muted": false,
             "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.93650000228885,
-            "score": 66,
-            "selected": 0,
-            "hover": 12,
-            "audio": 113,
-            "buzz": 33
-          },
-          "accepted": true,
-          "queuesLeft": 8
-        }
-      ],
-      "pauses": [
-        {
-          "label": "host",
-          "begin": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 5.299800000000014,
-            "score": 56,
-            "selected": -1,
-            "hover": -1,
-            "audio": 94,
-            "buzz": 25
-          },
-          "end": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.299800000000014,
-            "score": 56,
-            "selected": -1,
-            "hover": -1,
-            "audio": 94,
-            "buzz": 25
-          }
-        },
-        {
-          "label": "rules",
-          "begin": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 5.780100000762959,
-            "score": 56,
-            "step": "drop",
-            "selected": -1,
-            "hover": -1,
-            "audio": 97,
-            "buzz": 28
-          },
-          "end": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 5.780100000762959,
-            "score": 56,
-            "step": "drop",
-            "selected": -1,
-            "hover": -1,
-            "audio": 97,
-            "buzz": 28
-          }
-        },
-        {
-          "label": "host",
-          "begin": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.556700001525907,
-            "score": 66,
-            "selected": -1,
-            "hover": -1,
-            "audio": 111,
-            "buzz": 31
-          },
-          "end": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.556700001525907,
-            "score": 66,
-            "selected": -1,
-            "hover": -1,
-            "audio": 111,
-            "buzz": 31
-          }
-        }
-      ],
-      "errors": [],
-      "before": {
-        "focus": false,
-        "visible": true,
-        "paused": true,
-        "muted": true,
-        "haptics": false,
-        "moves": 0,
-        "queues": 12,
-        "elapsed": 0,
-        "score": 0,
-        "selected": -1,
-        "hover": -1,
-        "audio": 0,
-        "buzz": 0
-      },
-      "hostInitial": {
-        "active": "BODY",
-        "focus": true
-      },
-      "initial": {
-        "storage": 0,
-        "dpr": 1,
-        "adapter": "local",
-        "tips": 60,
-        "travel": 190.89883328912788,
-        "presses": 0
-      },
-      "pops": [
-        14,
-        10,
-        10,
-        10,
-        12
-      ],
-      "after": {
-        "focus": true,
-        "visible": true,
-        "paused": false,
-        "muted": false,
-        "haptics": true,
-        "moves": 4,
-        "queues": 8,
-        "elapsed": 7.3697000022888535,
-        "score": 66,
-        "selected": -1,
-        "hover": -1,
-        "audio": 121,
-        "buzz": 35
-      },
-      "events": [
-        {
-          "type": "pointerdown",
-          "ms": 1248,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            594,
-            509
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 1248,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 1780,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            636,
-            309
-          ],
-          "lastMove": [
-            636,
-            309
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 1792,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            636,
-            309
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 5369,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            594,
-            509
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 5796,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            563,
-            199
-          ],
-          "lastMove": [
-            563,
-            199
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 5798,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            563,
-            199
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 6546,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 6967,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            596.8603515625,
-            521.9251708984375
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 6967,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 7380,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 7382,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7459,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7461,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7901,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7902,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 8692,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9117,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            510.5810852050781,
-            521.9251708984375
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 9118,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 9514,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            524.1386108398438,
-            365.19854736328125
-          ],
-          "lastMove": [
-            524.1386108398438,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 9515,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            524.1386108398438,
-            365.19854736328125
-          ]
-        }
-      ],
-      "trusted": true
-    },
-    {
-      "mode": "same",
-      "input": "touch",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "gestures": [
-        {
-          "from": {
-            "x": 145,
-            "y": 605
-          },
-          "to": {
-            "x": 192,
-            "y": 409
-          },
-          "slot": 1,
-          "at": 9,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 0,
             "queues": 12,
-            "elapsed": 0.7166,
-            "score": 0,
-            "selected": 1,
-            "hover": 9,
-            "audio": 3,
-            "buzz": 3
-          },
-          "accepted": true,
-          "queuesLeft": 11
-        },
-        {
-          "from": {
-            "x": 145,
-            "y": 605
-          },
-          "to": {
-            "x": 123,
-            "y": 307
-          },
-          "slot": 1,
-          "at": 0,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 1,
-            "queues": 11,
-            "elapsed": 5.183100000000005,
-            "score": 44,
-            "selected": 1,
-            "hover": 0,
-            "audio": 74,
-            "buzz": 22
-          },
-          "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 149.6703,
-            "y": 618.7394
-          },
-          "to": {
-            "x": 230.84558823529412,
-            "y": 461.23160147058826
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 6.730800000000019,
+            "elapsed": 7.259399996948249,
             "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 96,
-            "buzz": 27
-          },
-          "accepted": true,
-          "queuesLeft": 9
-        },
-        {
-          "from": {
-            "x": 59.01089999999999,
-            "y": 618.7394
-          },
-          "to": {
-            "x": 87.46323529411765,
-            "y": 461.23160147058826
-          },
-          "slot": 0,
-          "at": 12,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 8.356700000000032,
-            "score": 66,
             "selected": 0,
             "hover": 12,
-            "audio": 113,
-            "buzz": 33
-          },
-          "accepted": true,
-          "queuesLeft": 8
-        }
-      ],
-      "pauses": [
-        {
-          "label": "host",
-          "begin": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 6.066500000000013,
-            "score": 56,
-            "selected": -1,
-            "hover": -1,
-            "audio": 94,
-            "buzz": 25
-          },
-          "end": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 6.066500000000013,
-            "score": 56,
-            "selected": -1,
-            "hover": -1,
-            "audio": 94,
-            "buzz": 25
-          }
-        },
-        {
-          "label": "rules",
-          "begin": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 7.064100000000024,
-            "score": 56,
-            "step": "fly",
-            "selected": -1,
-            "hover": -1,
             "audio": 98,
             "buzz": 29
           },
-          "end": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 7.064100000000024,
-            "score": 56,
-            "step": "fly",
-            "selected": -1,
-            "hover": -1,
-            "audio": 98,
-            "buzz": 29
-          }
-        },
-        {
-          "label": "host",
-          "begin": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 7.692700000000031,
-            "score": 66,
-            "selected": -1,
-            "hover": -1,
-            "audio": 111,
-            "buzz": 31
-          },
-          "end": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 7.692700000000031,
-            "score": 66,
-            "selected": -1,
-            "hover": -1,
-            "audio": 111,
-            "buzz": 31
-          }
-        }
-      ],
-      "errors": [],
-      "before": {
-        "focus": false,
-        "visible": true,
-        "paused": true,
-        "muted": true,
-        "haptics": false,
-        "moves": 0,
-        "queues": 12,
-        "elapsed": 0,
-        "score": 0,
-        "selected": -1,
-        "hover": -1,
-        "audio": 0,
-        "buzz": 0
-      },
-      "hostInitial": {
-        "active": "BODY",
-        "focus": true
-      },
-      "initial": {
-        "storage": 0,
-        "dpr": 2,
-        "adapter": "local",
-        "tips": 37,
-        "travel": 199.0409314973159,
-        "presses": 0
-      },
-      "pops": [
-        14,
-        10,
-        10,
-        10,
-        12
-      ],
-      "after": {
-        "focus": true,
-        "visible": true,
-        "paused": false,
-        "muted": false,
-        "haptics": true,
-        "moves": 4,
-        "queues": 8,
-        "elapsed": 8.84000000000003,
-        "score": 66,
-        "selected": -1,
-        "hover": -1,
-        "audio": 121,
-        "buzz": 35
-      },
-      "events": [
-        {
-          "type": "pointerdown",
-          "ms": 1662,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            145,
-            605
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 1662,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 2530,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            192,
-            409
-          ],
-          "lastMove": [
-            192,
-            409
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 2532,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            192,
-            409
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 6203,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            145,
-            605
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 6910,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            123,
-            307
-          ],
-          "lastMove": [
-            123,
-            307
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 6910,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            123,
-            307
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 7727,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 8148,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            149.67030334472656,
-            618.7393798828125
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 8148,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 8880,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            230.8455810546875,
-            461.2315979003906
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 8881,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9113,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 9165,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 9166,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9597,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 9614,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 9614,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 10260,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 10681,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            59.01089859008789,
-            618.7393798828125
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 10681,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 11410,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            87.4632339477539,
-            461.2315979003906
-          ],
-          "lastMove": [
-            87.4632339477539,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 11411,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            87.4632339477539,
-            461.2315979003906
-          ]
-        }
-      ],
-      "trusted": true
-    },
-    {
-      "mode": "cross",
-      "input": "mouse",
-      "viewport": {
-        "width": 1280,
-        "height": 720
-      },
-      "gestures": [
-        {
-          "from": {
-            "x": 594,
-            "y": 509
-          },
-          "to": {
-            "x": 636,
-            "y": 309
-          },
-          "slot": 1,
-          "at": 9,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 0,
-            "queues": 12,
-            "elapsed": 0.5666999999999999,
-            "score": 0,
-            "selected": 1,
-            "hover": 9,
-            "audio": 3,
-            "buzz": 3
-          },
           "accepted": true,
-          "queuesLeft": 11
+          "visibleStacks": 12,
+          "movesLeft": 9
         },
         {
           "from": {
-            "x": 594,
-            "y": 509
-          },
-          "to": {
-            "x": 563,
-            "y": 199
-          },
-          "slot": 1,
-          "at": 0,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 1,
-            "queues": 11,
-            "elapsed": 4.616500000000001,
-            "score": 44,
-            "selected": 1,
-            "hover": 0,
-            "audio": 74,
-            "buzz": 22
-          },
-          "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 596.8603615625,
+            "x": 683.1396384375,
             "y": 521.925183125
           },
           "to": {
             "x": 678.6204644951822,
             "y": 365.1985328623795
           },
-          "slot": 1,
+          "slot": 2,
           "at": 14,
           "held": {
             "focus": true,
@@ -2773,700 +1467,18 @@
             "paused": false,
             "muted": false,
             "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.763100000762956,
-            "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 96,
-            "buzz": 27
-          },
-          "accepted": true,
-          "queuesLeft": 9
-        },
-        {
-          "from": {
-            "x": 510.58108468750004,
-            "y": 521.925183125
-          },
-          "to": {
-            "x": 524.1386065144533,
-            "y": 365.1985328623795
-          },
-          "slot": 0,
-          "at": 12,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 6.988999996948269,
-            "score": 66,
-            "selected": 0,
-            "hover": 12,
-            "audio": 113,
-            "buzz": 33
-          },
-          "accepted": true,
-          "queuesLeft": 8
-        }
-      ],
-      "pauses": [
-        {
-          "label": "host",
-          "begin": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.366500000000012,
-            "score": 56,
-            "selected": -1,
-            "hover": -1,
-            "audio": 94,
-            "buzz": 25
-          },
-          "end": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.366500000000012,
-            "score": 56,
-            "selected": -1,
-            "hover": -1,
-            "audio": 94,
-            "buzz": 25
-          }
-        },
-        {
-          "label": "rules",
-          "begin": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 5.863100000762956,
-            "score": 56,
-            "step": "fly",
-            "selected": -1,
-            "hover": -1,
-            "audio": 97,
-            "buzz": 28
-          },
-          "end": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 5.863100000762956,
-            "score": 56,
-            "step": "fly",
-            "selected": -1,
-            "hover": -1,
-            "audio": 97,
-            "buzz": 28
-          }
-        },
-        {
-          "label": "host",
-          "begin": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.624499998474144,
-            "score": 66,
-            "selected": -1,
-            "hover": -1,
-            "audio": 111,
-            "buzz": 31
-          },
-          "end": {
-            "focus": false,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.624499998474144,
-            "score": 66,
-            "selected": -1,
-            "hover": -1,
-            "audio": 111,
-            "buzz": 31
-          }
-        }
-      ],
-      "errors": [],
-      "before": {
-        "focus": false,
-        "visible": true,
-        "paused": true,
-        "muted": true,
-        "haptics": false,
-        "moves": 0,
-        "queues": 12,
-        "elapsed": 0,
-        "score": 0,
-        "selected": -1,
-        "hover": -1,
-        "audio": 0,
-        "buzz": 0
-      },
-      "hostInitial": {
-        "active": "BODY",
-        "focus": true
-      },
-      "initial": {
-        "storage": 0,
-        "dpr": 1,
-        "adapter": "local",
-        "tips": 62,
-        "travel": 188.44773192929446,
-        "presses": 0
-      },
-      "pops": [
-        14,
-        10,
-        10,
-        10,
-        12
-      ],
-      "after": {
-        "focus": true,
-        "visible": true,
-        "paused": false,
-        "muted": false,
-        "haptics": true,
-        "moves": 4,
-        "queues": 8,
-        "elapsed": 7.422299996948276,
-        "score": 66,
-        "selected": -1,
-        "hover": -1,
-        "audio": 121,
-        "buzz": 35
-      },
-      "events": [
-        {
-          "type": "pointerdown",
-          "ms": 1235,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            594,
-            509
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 1236,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 1850,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            636,
-            309
-          ],
-          "lastMove": [
-            636,
-            309
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 1860,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            636,
-            309
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 5443,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            594,
-            509
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 5857,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            563,
-            199
-          ],
-          "lastMove": [
-            563,
-            199
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 5859,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            563,
-            199
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 6610,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7043,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            596.8603515625,
-            521.9251708984375
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 7044,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 7456,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 7458,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7551,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7553,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7993,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7994,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 8764,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9192,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            510.5810852050781,
-            521.9251708984375
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 9192,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 9573,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            524.1386108398438,
-            365.19854736328125
-          ],
-          "lastMove": [
-            524.1386108398438,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 9574,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            524.1386108398438,
-            365.19854736328125
-          ]
-        }
-      ],
-      "trusted": true
-    },
-    {
-      "mode": "cross",
-      "input": "touch",
-      "viewport": {
-        "width": 390,
-        "height": 844
-      },
-      "gestures": [
-        {
-          "from": {
-            "x": 145,
-            "y": 605
-          },
-          "to": {
-            "x": 192,
-            "y": 409
-          },
-          "slot": 1,
-          "at": 9,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 0,
             "queues": 12,
-            "elapsed": 0.7333,
-            "score": 0,
-            "selected": 1,
-            "hover": 9,
-            "audio": 3,
-            "buzz": 3
-          },
-          "accepted": true,
-          "queuesLeft": 11
-        },
-        {
-          "from": {
-            "x": 145,
-            "y": 605
-          },
-          "to": {
-            "x": 123,
-            "y": 307
-          },
-          "slot": 1,
-          "at": 0,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 1,
-            "queues": 11,
-            "elapsed": 5.2164000000000055,
-            "score": 44,
-            "selected": 1,
-            "hover": 0,
-            "audio": 75,
-            "buzz": 23
-          },
-          "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 149.6703,
-            "y": 618.7394
-          },
-          "to": {
-            "x": 230.84558823529412,
-            "y": 461.23160147058826
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 6.847500000762963,
+            "elapsed": 8.405699994659434,
             "score": 56,
-            "selected": 1,
+            "selected": 2,
             "hover": 14,
-            "audio": 97,
-            "buzz": 28
-          },
-          "accepted": true,
-          "queuesLeft": 9
-        },
-        {
-          "from": {
-            "x": 59.01089999999999,
-            "y": 618.7394
-          },
-          "to": {
-            "x": 87.46323529411765,
-            "y": 461.23160147058826
-          },
-          "slot": 0,
-          "at": 12,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 8.50780000457766,
-            "score": 66,
-            "selected": 0,
-            "hover": 12,
-            "audio": 114,
+            "audio": 109,
             "buzz": 34
           },
           "accepted": true,
-          "queuesLeft": 8
+          "visibleStacks": 12,
+          "movesLeft": 8
         }
       ],
       "pauses": [
@@ -3479,13 +1491,13 @@
             "muted": true,
             "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 6.149700000000015,
+            "queues": 12,
+            "elapsed": 6.716400000000002,
             "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 95,
-            "buzz": 26
+            "audio": 96,
+            "buzz": 27
           },
           "end": {
             "focus": false,
@@ -3494,13 +1506,13 @@
             "muted": true,
             "haptics": false,
             "moves": 2,
-            "queues": 10,
-            "elapsed": 6.149700000000015,
+            "queues": 12,
+            "elapsed": 6.716400000000002,
             "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 95,
-            "buzz": 26
+            "audio": 96,
+            "buzz": 27
           }
         },
         {
@@ -3512,14 +1524,14 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 7.097400000762965,
+            "queues": 12,
+            "elapsed": 7.62609999694825,
             "score": 56,
             "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 98,
-            "buzz": 29
+            "audio": 104,
+            "buzz": 31
           },
           "end": {
             "focus": true,
@@ -3528,14 +1540,14 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 7.097400000762965,
+            "queues": 12,
+            "elapsed": 7.62609999694825,
             "score": 56,
             "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 98,
-            "buzz": 29
+            "audio": 104,
+            "buzz": 31
           }
         },
         {
@@ -3547,13 +1559,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 7.80930000305179,
-            "score": 66,
+            "queues": 12,
+            "elapsed": 7.792699996948249,
+            "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 112,
-            "buzz": 32
+            "audio": 106,
+            "buzz": 31
           },
           "end": {
             "focus": false,
@@ -3562,13 +1574,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 7.80930000305179,
-            "score": 66,
+            "queues": 12,
+            "elapsed": 7.792699996948249,
+            "score": 56,
             "selected": -1,
             "hover": -1,
-            "audio": 112,
-            "buzz": 32
+            "audio": 106,
+            "buzz": 31
           }
         }
       ],
@@ -3594,10 +1606,10 @@
       },
       "initial": {
         "storage": 0,
-        "dpr": 2,
+        "dpr": 1,
         "adapter": "local",
-        "tips": 37,
-        "travel": 197.95155624173043,
+        "tips": 36,
+        "travel": 200.37430152848532,
         "presses": 0
       },
       "pops": [
@@ -3614,642 +1626,88 @@
         "muted": false,
         "haptics": true,
         "moves": 4,
-        "queues": 8,
-        "elapsed": 8.991100004577657,
-        "score": 66,
+        "queues": 12,
+        "elapsed": 8.922399994659434,
+        "score": 56,
         "selected": -1,
         "hover": -1,
-        "audio": 122,
+        "audio": 117,
         "buzz": 36
       },
       "events": [
         {
           "type": "pointerdown",
-          "ms": 1541,
+          "ms": 1514,
           "trusted": true,
-          "dpr": 2,
+          "dpr": 1,
           "size": [
-            390,
-            844
+            1280,
+            720
           ],
           "focus": false,
           "paused": true,
           "target": "game-canvas",
-          "pointer": "touch",
+          "pointer": "mouse",
           "position": [
-            145,
-            605
+            594,
+            509
           ]
         },
         {
           "type": "focus",
-          "ms": 1542,
+          "ms": 1514,
           "trusted": true,
-          "dpr": 2,
+          "dpr": 1,
           "size": [
-            390,
-            844
+            1280,
+            720
           ],
           "focus": true,
           "paused": true
         },
         {
           "type": "pointerup",
-          "ms": 2422,
+          "ms": 2483,
           "trusted": true,
-          "dpr": 2,
+          "dpr": 1,
           "size": [
-            390,
-            844
+            1280,
+            720
           ],
           "focus": true,
           "paused": false,
           "target": "game-canvas",
-          "pointer": "touch",
+          "pointer": "mouse",
           "position": [
-            192,
-            409
+            636,
+            309
           ],
           "lastMove": [
-            192,
-            409
+            636,
+            309
           ]
         },
         {
           "type": "lostpointercapture",
-          "ms": 2425,
+          "ms": 2491,
           "trusted": true,
-          "dpr": 2,
+          "dpr": 1,
           "size": [
-            390,
-            844
+            1280,
+            720
           ],
           "focus": true,
           "paused": false,
           "target": "game-canvas",
-          "pointer": "touch",
+          "pointer": "mouse",
           "position": [
-            192,
-            409
+            636,
+            309
           ]
         },
         {
           "type": "pointerdown",
-          "ms": 6109,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            145,
-            605
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 6835,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            123,
-            307
-          ],
-          "lastMove": [
-            123,
-            307
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 6836,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            123,
-            307
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 7700,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 8133,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            149.67030334472656,
-            618.7393798828125
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 8133,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 8897,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            230.8455810546875,
-            461.2315979003906
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 8898,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9062,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 9096,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 9096,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "touch",
-          "position": [
-            30.7890625,
-            37.6015625
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 9532,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 9548,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ],
-          "lastMove": [
-            230.8455810546875,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 9549,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "touch",
-          "position": [
-            195,
-            617
-          ]
-        },
-        {
-          "type": "blur",
-          "ms": 10280,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": false
-        },
-        {
-          "type": "pointerdown",
-          "ms": 10699,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": false,
-          "paused": true,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            59.01089859008789,
-            618.7393798828125
-          ]
-        },
-        {
-          "type": "focus",
-          "ms": 10699,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": true
-        },
-        {
-          "type": "pointerup",
-          "ms": 11463,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            87.4632339477539,
-            461.2315979003906
-          ],
-          "lastMove": [
-            87.4632339477539,
-            461.2315979003906
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 11464,
-          "trusted": true,
-          "dpr": 2,
-          "size": [
-            390,
-            844
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "touch",
-          "position": [
-            87.4632339477539,
-            461.2315979003906
-          ]
-        }
-      ],
-      "trusted": true
-    },
-    {
-      "mode": "direct",
-      "input": "mouse",
-      "viewport": {
-        "width": 1280,
-        "height": 720
-      },
-      "gestures": [
-        {
-          "from": {
-            "x": 594,
-            "y": 509
-          },
-          "to": {
-            "x": 636,
-            "y": 309
-          },
-          "slot": 1,
-          "at": 9,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 0,
-            "queues": 12,
-            "elapsed": 0.44999999999999996,
-            "score": 0,
-            "selected": 1,
-            "hover": 9,
-            "audio": 3,
-            "buzz": 3
-          },
-          "accepted": true,
-          "queuesLeft": 11
-        },
-        {
-          "from": {
-            "x": 594,
-            "y": 509
-          },
-          "to": {
-            "x": 563,
-            "y": 199
-          },
-          "slot": 1,
-          "at": 0,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 1,
-            "queues": 11,
-            "elapsed": 4.4665,
-            "score": 44,
-            "selected": 1,
-            "hover": 0,
-            "audio": 74,
-            "buzz": 22
-          },
-          "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 596.8603615625,
-            "y": 521.925183125
-          },
-          "to": {
-            "x": 678.6204644951822,
-            "y": 365.1985328623795
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 5.633200000000015,
-            "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 96,
-            "buzz": 27
-          },
-          "accepted": true,
-          "queuesLeft": 9
-        },
-        {
-          "from": {
-            "x": 510.58108468750004,
-            "y": 521.925183125
-          },
-          "to": {
-            "x": 524.1386065144533,
-            "y": 365.1985328623795
-          },
-          "slot": 0,
-          "at": 12,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 6.894099998474151,
-            "score": 66,
-            "selected": 0,
-            "hover": 12,
-            "audio": 113,
-            "buzz": 33
-          },
-          "accepted": true,
-          "queuesLeft": 8
-        }
-      ],
-      "pauses": [
-        {
-          "label": "rules",
-          "begin": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 5.716500000000015,
-            "score": 56,
-            "step": "drop",
-            "selected": -1,
-            "hover": -1,
-            "audio": 97,
-            "buzz": 28
-          },
-          "end": {
-            "focus": true,
-            "visible": true,
-            "paused": true,
-            "muted": true,
-            "haptics": false,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 5.716500000000015,
-            "score": 56,
-            "step": "drop",
-            "selected": -1,
-            "hover": -1,
-            "audio": 97,
-            "buzz": 28
-          }
-        }
-      ],
-      "errors": [],
-      "before": {
-        "focus": true,
-        "visible": true,
-        "paused": false,
-        "muted": false,
-        "haptics": true,
-        "moves": 0,
-        "queues": 12,
-        "elapsed": 0,
-        "score": 0,
-        "selected": -1,
-        "hover": -1,
-        "audio": 0,
-        "buzz": 0
-      },
-      "hostInitial": {
-        "active": "BODY",
-        "focus": true
-      },
-      "initial": {
-        "storage": 0,
-        "dpr": 1,
-        "adapter": "local",
-        "tips": 61,
-        "travel": 185.83954343224514,
-        "presses": 0
-      },
-      "pops": [
-        14,
-        10,
-        10,
-        10,
-        12
-      ],
-      "after": {
-        "focus": true,
-        "visible": true,
-        "paused": false,
-        "muted": false,
-        "haptics": true,
-        "moves": 4,
-        "queues": 8,
-        "elapsed": 7.327299998474157,
-        "score": 66,
-        "selected": -1,
-        "hover": -1,
-        "audio": 121,
-        "buzz": 35
-      },
-      "events": [
-        {
-          "type": "pointerdown",
-          "ms": 1201,
+          "ms": 6303,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -4267,65 +1725,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 1689,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            636,
-            309
-          ],
-          "lastMove": [
-            636,
-            309
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 1698,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            636,
-            309
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 5287,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            594,
-            509
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 5666,
+          "ms": 7287,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -4347,7 +1747,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 5668,
+          "ms": 7290,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -4364,154 +1764,28 @@
           ]
         },
         {
-          "type": "pointerdown",
-          "ms": 6426,
+          "type": "blur",
+          "ms": 8280,
           "trusted": true,
           "dpr": 1,
           "size": [
             1280,
             720
           ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            596.8603515625,
-            521.9251708984375
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 6831,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "lostpointercapture",
-          "ms": 6833,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "game-canvas",
-          "pointer": "mouse",
-          "position": [
-            678.6204833984375,
-            365.19854736328125
-          ]
+          "focus": false,
+          "paused": false
         },
         {
           "type": "pointerdown",
-          "ms": 6911,
+          "ms": 8731,
           "trusted": true,
           "dpr": 1,
           "size": [
             1280,
             720
           ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 6912,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
-          "target": "help",
-          "pointer": "mouse",
-          "position": [
-            58.8671875,
-            44.6328125
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 7336,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
+          "focus": false,
           "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ]
-        },
-        {
-          "type": "pointerup",
-          "ms": 7338,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": true,
-          "target": "resume",
-          "pointer": "mouse",
-          "position": [
-            640,
-            554.171875
-          ],
-          "lastMove": [
-            678.6204833984375,
-            365.19854736328125
-          ]
-        },
-        {
-          "type": "pointerdown",
-          "ms": 8142,
-          "trusted": true,
-          "dpr": 1,
-          "size": [
-            1280,
-            720
-          ],
-          "focus": true,
-          "paused": false,
           "target": "game-canvas",
           "pointer": "mouse",
           "position": [
@@ -4520,8 +1794,20 @@
           ]
         },
         {
+          "type": "focus",
+          "ms": 8732,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
           "type": "pointerup",
-          "ms": 8531,
+          "ms": 9310,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -4543,7 +1829,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 8533,
+          "ms": 9313,
           "trusted": true,
           "dpr": 1,
           "size": [
@@ -4558,12 +1844,174 @@
             524.1386108398438,
             365.19854736328125
           ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9655,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9707,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 10273,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 10305,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 10515,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 10945,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            683.1396484375,
+            521.9251708984375
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 10945,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 11682,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ],
+          "lastMove": [
+            678.6204833984375,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 11687,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ]
         }
       ],
       "trusted": true
     },
     {
-      "mode": "direct",
+      "mode": "same",
       "input": "touch",
       "viewport": {
         "width": 390,
@@ -4589,15 +2037,16 @@
             "haptics": true,
             "moves": 0,
             "queues": 12,
-            "elapsed": 0.7331999999999999,
+            "elapsed": 1.5999999999999999,
             "score": 0,
             "selected": 1,
             "hover": 9,
-            "audio": 3,
-            "buzz": 3
+            "audio": 4,
+            "buzz": 4
           },
           "accepted": true,
-          "queuesLeft": 11
+          "visibleStacks": 12,
+          "movesLeft": 11
         },
         {
           "from": {
@@ -4617,45 +2066,17 @@
             "muted": false,
             "haptics": true,
             "moves": 1,
-            "queues": 11,
-            "elapsed": 5.23310000000001,
+            "queues": 12,
+            "elapsed": 7.083100000000005,
             "score": 44,
             "selected": 1,
             "hover": 0,
-            "audio": 75,
-            "buzz": 23
+            "audio": 76,
+            "buzz": 24
           },
           "accepted": true,
-          "queuesLeft": 10
-        },
-        {
-          "from": {
-            "x": 149.6703,
-            "y": 618.7394
-          },
-          "to": {
-            "x": 230.84558823529412,
-            "y": 461.23160147058826
-          },
-          "slot": 1,
-          "at": 14,
-          "held": {
-            "focus": true,
-            "visible": true,
-            "paused": false,
-            "muted": false,
-            "haptics": true,
-            "moves": 2,
-            "queues": 10,
-            "elapsed": 6.8331000000000275,
-            "score": 56,
-            "selected": 1,
-            "hover": 14,
-            "audio": 97,
-            "buzz": 28
-          },
-          "accepted": true,
-          "queuesLeft": 9
+          "visibleStacks": 12,
+          "movesLeft": 10
         },
         {
           "from": {
@@ -4674,20 +2095,84 @@
             "paused": false,
             "muted": false,
             "haptics": true,
-            "moves": 3,
-            "queues": 9,
-            "elapsed": 8.562200001525909,
-            "score": 66,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 9.795000001525892,
+            "score": 56,
             "selected": 0,
             "hover": 12,
-            "audio": 114,
+            "audio": 98,
+            "buzz": 29
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 240.3297,
+            "y": 618.7394
+          },
+          "to": {
+            "x": 230.84558823529412,
+            "y": 461.23160147058826
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 11.90880000152589,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 109,
             "buzz": 34
           },
           "accepted": true,
-          "queuesLeft": 8
+          "visibleStacks": 12,
+          "movesLeft": 8
         }
       ],
       "pauses": [
+        {
+          "label": "host",
+          "begin": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 8.383000000000006,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 96,
+            "buzz": 27
+          },
+          "end": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 8.383000000000006,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 96,
+            "buzz": 27
+          }
+        },
         {
           "label": "rules",
           "begin": {
@@ -4697,14 +2182,13 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 7.116300000000031,
+            "queues": 12,
+            "elapsed": 10.495000001525893,
             "score": 56,
-            "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 98,
-            "buzz": 29
+            "audio": 106,
+            "buzz": 31
           },
           "end": {
             "focus": true,
@@ -4713,24 +2197,56 @@
             "muted": true,
             "haptics": false,
             "moves": 3,
-            "queues": 9,
-            "elapsed": 7.116300000000031,
+            "queues": 12,
+            "elapsed": 10.495000001525893,
             "score": 56,
-            "step": "fly",
             "selected": -1,
             "hover": -1,
-            "audio": 98,
-            "buzz": 29
+            "audio": 106,
+            "buzz": 31
+          }
+        },
+        {
+          "label": "host",
+          "begin": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 10.863200001525893,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          },
+          "end": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 10.863200001525893,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
           }
         }
       ],
       "errors": [],
       "before": {
-        "focus": true,
+        "focus": false,
         "visible": true,
-        "paused": false,
-        "muted": false,
-        "haptics": true,
+        "paused": true,
+        "muted": true,
+        "haptics": false,
         "moves": 0,
         "queues": 12,
         "elapsed": 0,
@@ -4748,7 +2264,7 @@
         "storage": 0,
         "dpr": 2,
         "adapter": "local",
-        "tips": 38,
+        "tips": 28,
         "travel": 196.66235254192546,
         "presses": 0
       },
@@ -4766,26 +2282,26 @@
         "muted": false,
         "haptics": true,
         "moves": 4,
-        "queues": 8,
-        "elapsed": 9.045500001525903,
-        "score": 66,
+        "queues": 12,
+        "elapsed": 12.458800001525892,
+        "score": 56,
         "selected": -1,
         "hover": -1,
-        "audio": 122,
+        "audio": 117,
         "buzz": 36
       },
       "events": [
         {
           "type": "pointerdown",
-          "ms": 1516,
+          "ms": 2219,
           "trusted": true,
           "dpr": 2,
           "size": [
             390,
             844
           ],
-          "focus": true,
-          "paused": false,
+          "focus": false,
+          "paused": true,
           "target": "game-canvas",
           "pointer": "touch",
           "position": [
@@ -4794,8 +2310,20 @@
           ]
         },
         {
+          "type": "focus",
+          "ms": 2220,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
           "type": "pointerup",
-          "ms": 2367,
+          "ms": 4224,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4817,7 +2345,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 2369,
+          "ms": 4237,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4835,7 +2363,7 @@
         },
         {
           "type": "pointerdown",
-          "ms": 6051,
+          "ms": 8276,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4853,7 +2381,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 6793,
+          "ms": 9390,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4875,7 +2403,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 6794,
+          "ms": 9392,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4892,26 +2420,248 @@
           ]
         },
         {
-          "type": "pointerdown",
-          "ms": 7622,
+          "type": "blur",
+          "ms": 10609,
           "trusted": true,
           "dpr": 2,
           "size": [
             390,
             844
           ],
-          "focus": true,
-          "paused": false,
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 11046,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": true,
           "target": "game-canvas",
           "pointer": "touch",
           "position": [
-            149.67030334472656,
+            59.01089859008789,
             618.7393798828125
           ]
         },
         {
+          "type": "focus",
+          "ms": 11047,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
           "type": "pointerup",
-          "ms": 8374,
+          "ms": 12661,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            87.4632339477539,
+            461.2315979003906
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 12662,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 13102,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 13214,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 13214,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 13732,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 13747,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 13747,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 14183,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 14629,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            240.32969665527344,
+            618.7393798828125
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 14630,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 15855,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4933,7 +2683,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 8374,
+          "ms": 15857,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4948,10 +2698,1162 @@
             230.8455810546875,
             461.2315979003906
           ]
+        }
+      ],
+      "trusted": true
+    },
+    {
+      "mode": "cross",
+      "input": "mouse",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "gestures": [
+        {
+          "from": {
+            "x": 594,
+            "y": 509
+          },
+          "to": {
+            "x": 636,
+            "y": 309
+          },
+          "slot": 1,
+          "at": 9,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 0,
+            "queues": 12,
+            "elapsed": 0.6999999999999998,
+            "score": 0,
+            "selected": 1,
+            "hover": 9,
+            "audio": 4,
+            "buzz": 4
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 11
+        },
+        {
+          "from": {
+            "x": 594,
+            "y": 509
+          },
+          "to": {
+            "x": 563,
+            "y": 199
+          },
+          "slot": 1,
+          "at": 0,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 1,
+            "queues": 12,
+            "elapsed": 5.299800000000005,
+            "score": 44,
+            "selected": 1,
+            "hover": 0,
+            "audio": 76,
+            "buzz": 24
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 10
+        },
+        {
+          "from": {
+            "x": 510.58108468750004,
+            "y": 521.925183125
+          },
+          "to": {
+            "x": 524.1386065144533,
+            "y": 365.1985328623795
+          },
+          "slot": 0,
+          "at": 12,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 6.760500000762957,
+            "score": 56,
+            "selected": 0,
+            "hover": 12,
+            "audio": 98,
+            "buzz": 29
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 683.1396384375,
+            "y": 521.925183125
+          },
+          "to": {
+            "x": 678.6204644951822,
+            "y": 365.1985328623795
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.744100000762964,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 109,
+            "buzz": 34
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 8
+        }
+      ],
+      "pauses": [
+        {
+          "label": "host",
+          "begin": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 6.1997000000000115,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 96,
+            "buzz": 27
+          },
+          "end": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 6.1997000000000115,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 96,
+            "buzz": 27
+          }
+        },
+        {
+          "label": "rules",
+          "begin": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 6.843800000762958,
+            "score": 56,
+            "step": "drop",
+            "selected": -1,
+            "hover": -1,
+            "audio": 101,
+            "buzz": 30
+          },
+          "end": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 6.843800000762958,
+            "score": 56,
+            "step": "drop",
+            "selected": -1,
+            "hover": -1,
+            "audio": 101,
+            "buzz": 30
+          }
+        },
+        {
+          "label": "host",
+          "begin": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.247100000762959,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          },
+          "end": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.247100000762959,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          }
+        }
+      ],
+      "errors": [],
+      "before": {
+        "focus": false,
+        "visible": true,
+        "paused": true,
+        "muted": true,
+        "haptics": false,
+        "moves": 0,
+        "queues": 12,
+        "elapsed": 0,
+        "score": 0,
+        "selected": -1,
+        "hover": -1,
+        "audio": 0,
+        "buzz": 0
+      },
+      "hostInitial": {
+        "active": "BODY",
+        "focus": true
+      },
+      "initial": {
+        "storage": 0,
+        "dpr": 1,
+        "adapter": "local",
+        "tips": 35,
+        "travel": 188.4492702091861,
+        "presses": 0
+      },
+      "pops": [
+        14,
+        10,
+        10,
+        10,
+        12
+      ],
+      "after": {
+        "focus": true,
+        "visible": true,
+        "paused": false,
+        "muted": false,
+        "haptics": true,
+        "moves": 4,
+        "queues": 12,
+        "elapsed": 8.177400000762963,
+        "score": 56,
+        "selected": -1,
+        "hover": -1,
+        "audio": 117,
+        "buzz": 36
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "ms": 1448,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            594,
+            509
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 1448,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 2244,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            636,
+            309
+          ],
+          "lastMove": [
+            636,
+            309
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 2260,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            636,
+            309
+          ]
         },
         {
           "type": "pointerdown",
-          "ms": 8569,
+          "ms": 6031,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            594,
+            509
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 6784,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            563,
+            199
+          ],
+          "lastMove": [
+            563,
+            199
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 6786,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            563,
+            199
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 7684,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 8147,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            510.5810852050781,
+            521.9251708984375
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 8148,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 8723,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            524.1386108398438,
+            365.19854736328125
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 8725,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 8808,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 8811,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9281,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9285,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 9731,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 10161,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            683.1396484375,
+            521.9251708984375
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 10161,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 10690,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ],
+          "lastMove": [
+            678.6204833984375,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 10693,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ]
+        }
+      ],
+      "trusted": true
+    },
+    {
+      "mode": "cross",
+      "input": "touch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "gestures": [
+        {
+          "from": {
+            "x": 145,
+            "y": 605
+          },
+          "to": {
+            "x": 192,
+            "y": 409
+          },
+          "slot": 1,
+          "at": 9,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 0,
+            "queues": 12,
+            "elapsed": 1.4167,
+            "score": 0,
+            "selected": 1,
+            "hover": 9,
+            "audio": 4,
+            "buzz": 4
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 11
+        },
+        {
+          "from": {
+            "x": 145,
+            "y": 605
+          },
+          "to": {
+            "x": 123,
+            "y": 307
+          },
+          "slot": 1,
+          "at": 0,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 1,
+            "queues": 12,
+            "elapsed": 6.283100000000009,
+            "score": 44,
+            "selected": 1,
+            "hover": 0,
+            "audio": 76,
+            "buzz": 24
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 10
+        },
+        {
+          "from": {
+            "x": 59.01089999999999,
+            "y": 618.7394
+          },
+          "to": {
+            "x": 87.46323529411765,
+            "y": 461.23160147058826
+          },
+          "slot": 0,
+          "at": 12,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 8.299700000000017,
+            "score": 56,
+            "selected": 0,
+            "hover": 12,
+            "audio": 98,
+            "buzz": 29
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 240.3297,
+            "y": 618.7394
+          },
+          "to": {
+            "x": 230.84558823529412,
+            "y": 461.23160147058826
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 10.058199997711194,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 109,
+            "buzz": 34
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 8
+        }
+      ],
+      "pauses": [
+        {
+          "label": "host",
+          "begin": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 7.4664000000000135,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 96,
+            "buzz": 27
+          },
+          "end": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 7.4664000000000135,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 96,
+            "buzz": 27
+          }
+        },
+        {
+          "label": "rules",
+          "begin": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 8.966400000000018,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          },
+          "end": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 8.966400000000018,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          }
+        },
+        {
+          "label": "host",
+          "begin": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 9.060199999237076,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          },
+          "end": {
+            "focus": false,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 9.060199999237076,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          }
+        }
+      ],
+      "errors": [],
+      "before": {
+        "focus": false,
+        "visible": true,
+        "paused": true,
+        "muted": true,
+        "haptics": false,
+        "moves": 0,
+        "queues": 12,
+        "elapsed": 0,
+        "score": 0,
+        "selected": -1,
+        "hover": -1,
+        "audio": 0,
+        "buzz": 0
+      },
+      "hostInitial": {
+        "active": "BODY",
+        "focus": true
+      },
+      "initial": {
+        "storage": 0,
+        "dpr": 2,
+        "adapter": "local",
+        "tips": 26,
+        "travel": 193.4758033506037,
+        "presses": 0
+      },
+      "pops": [
+        14,
+        10,
+        10,
+        10,
+        12
+      ],
+      "after": {
+        "focus": true,
+        "visible": true,
+        "paused": false,
+        "muted": false,
+        "haptics": true,
+        "moves": 4,
+        "queues": 12,
+        "elapsed": 10.574899997711189,
+        "score": 56,
+        "selected": -1,
+        "hover": -1,
+        "audio": 117,
+        "buzz": 36
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "ms": 1904,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            145,
+            605
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 1905,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 3492,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            192,
+            409
+          ],
+          "lastMove": [
+            192,
+            409
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 3494,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            192,
+            409
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 7195,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            145,
+            605
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 8276,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            123,
+            307
+          ],
+          "lastMove": [
+            123,
+            307
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 8278,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            123,
+            307
+          ]
+        },
+        {
+          "type": "blur",
+          "ms": 9415,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9886,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            59.01089859008789,
+            618.7393798828125
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 9888,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 10920,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            87.4632339477539,
+            461.2315979003906
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 10925,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 11356,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4969,7 +3871,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 8604,
+          "ms": 11433,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -4985,13 +3887,13 @@
             37.6015625
           ],
           "lastMove": [
-            230.8455810546875,
+            87.4632339477539,
             461.2315979003906
           ]
         },
         {
           "type": "lostpointercapture",
-          "ms": 8604,
+          "ms": 11434,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5009,7 +3911,7 @@
         },
         {
           "type": "pointerdown",
-          "ms": 9055,
+          "ms": 11887,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5027,7 +3929,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 9071,
+          "ms": 11904,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5043,13 +3945,13 @@
             617
           ],
           "lastMove": [
-            230.8455810546875,
+            87.4632339477539,
             461.2315979003906
           ]
         },
         {
           "type": "lostpointercapture",
-          "ms": 9071,
+          "ms": 11904,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5066,8 +3968,954 @@
           ]
         },
         {
+          "type": "blur",
+          "ms": 12032,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": false
+        },
+        {
           "type": "pointerdown",
-          "ms": 9818,
+          "ms": 12454,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": false,
+          "paused": true,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            240.32969665527344,
+            618.7393798828125
+          ]
+        },
+        {
+          "type": "focus",
+          "ms": 12454,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true
+        },
+        {
+          "type": "pointerup",
+          "ms": 13562,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            230.8455810546875,
+            461.2315979003906
+          ],
+          "lastMove": [
+            230.8455810546875,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 13563,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            230.8455810546875,
+            461.2315979003906
+          ]
+        }
+      ],
+      "trusted": true
+    },
+    {
+      "mode": "direct",
+      "input": "mouse",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "gestures": [
+        {
+          "from": {
+            "x": 594,
+            "y": 509
+          },
+          "to": {
+            "x": 636,
+            "y": 309
+          },
+          "slot": 1,
+          "at": 9,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 0,
+            "queues": 12,
+            "elapsed": 1.0499000000000005,
+            "score": 0,
+            "selected": 1,
+            "hover": 9,
+            "audio": 4,
+            "buzz": 4
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 11
+        },
+        {
+          "from": {
+            "x": 594,
+            "y": 509
+          },
+          "to": {
+            "x": 563,
+            "y": 199
+          },
+          "slot": 1,
+          "at": 0,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 1,
+            "queues": 12,
+            "elapsed": 5.39980000000001,
+            "score": 44,
+            "selected": 1,
+            "hover": 0,
+            "audio": 76,
+            "buzz": 24
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 10
+        },
+        {
+          "from": {
+            "x": 510.58108468750004,
+            "y": 521.925183125
+          },
+          "to": {
+            "x": 524.1386065144533,
+            "y": 365.1985328623795
+          },
+          "slot": 0,
+          "at": 12,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 6.94970000000002,
+            "score": 56,
+            "selected": 0,
+            "hover": 12,
+            "audio": 98,
+            "buzz": 29
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 683.1396384375,
+            "y": 521.925183125
+          },
+          "to": {
+            "x": 678.6204644951822,
+            "y": 365.1985328623795
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 8.21640000000002,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 109,
+            "buzz": 34
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 8
+        }
+      ],
+      "pauses": [
+        {
+          "label": "rules",
+          "begin": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.38300000000002,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          },
+          "end": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 7.38300000000002,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          }
+        }
+      ],
+      "errors": [],
+      "before": {
+        "focus": true,
+        "visible": true,
+        "paused": false,
+        "muted": false,
+        "haptics": true,
+        "moves": 0,
+        "queues": 12,
+        "elapsed": 0,
+        "score": 0,
+        "selected": -1,
+        "hover": -1,
+        "audio": 0,
+        "buzz": 0
+      },
+      "hostInitial": {
+        "active": "BODY",
+        "focus": true
+      },
+      "initial": {
+        "storage": 0,
+        "dpr": 1,
+        "adapter": "local",
+        "tips": 38,
+        "travel": 198.85121661814898,
+        "presses": 0
+      },
+      "pops": [
+        14,
+        10,
+        10,
+        10,
+        12
+      ],
+      "after": {
+        "focus": true,
+        "visible": true,
+        "paused": false,
+        "muted": false,
+        "haptics": true,
+        "moves": 4,
+        "queues": 12,
+        "elapsed": 8.683000000000018,
+        "score": 56,
+        "selected": -1,
+        "hover": -1,
+        "audio": 117,
+        "buzz": 36
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "ms": 2037,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            594,
+            509
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 3091,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            636,
+            309
+          ],
+          "lastMove": [
+            636,
+            309
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 3096,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            636,
+            309
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 6729,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            594,
+            509
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 7422,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            563,
+            199
+          ],
+          "lastMove": [
+            563,
+            199
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 7428,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            563,
+            199
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 8379,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            510.5810852050781,
+            521.9251708984375
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 8928,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            524.1386108398438,
+            365.19854736328125
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 8930,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9357,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9396,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "mouse",
+          "position": [
+            58.8671875,
+            44.6328125
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 9916,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9933,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "mouse",
+          "position": [
+            640,
+            546.171875
+          ],
+          "lastMove": [
+            524.1386108398438,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 10117,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            683.1396484375,
+            521.9251708984375
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 10793,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ],
+          "lastMove": [
+            678.6204833984375,
+            365.19854736328125
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 10795,
+          "trusted": true,
+          "dpr": 1,
+          "size": [
+            1280,
+            720
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "mouse",
+          "position": [
+            678.6204833984375,
+            365.19854736328125
+          ]
+        }
+      ],
+      "trusted": true
+    },
+    {
+      "mode": "direct",
+      "input": "touch",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "gestures": [
+        {
+          "from": {
+            "x": 145,
+            "y": 605
+          },
+          "to": {
+            "x": 192,
+            "y": 409
+          },
+          "slot": 1,
+          "at": 9,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 0,
+            "queues": 12,
+            "elapsed": 1.6165999999999998,
+            "score": 0,
+            "selected": 1,
+            "hover": 9,
+            "audio": 4,
+            "buzz": 4
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 11
+        },
+        {
+          "from": {
+            "x": 145,
+            "y": 605
+          },
+          "to": {
+            "x": 123,
+            "y": 307
+          },
+          "slot": 1,
+          "at": 0,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 1,
+            "queues": 12,
+            "elapsed": 6.899700000000005,
+            "score": 44,
+            "selected": 1,
+            "hover": 0,
+            "audio": 76,
+            "buzz": 24
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 10
+        },
+        {
+          "from": {
+            "x": 59.01089999999999,
+            "y": 618.7394
+          },
+          "to": {
+            "x": 87.46323529411765,
+            "y": 461.23160147058826
+          },
+          "slot": 0,
+          "at": 12,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 2,
+            "queues": 12,
+            "elapsed": 8.883000000000003,
+            "score": 56,
+            "selected": 0,
+            "hover": 12,
+            "audio": 98,
+            "buzz": 29
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 9
+        },
+        {
+          "from": {
+            "x": 240.3297,
+            "y": 618.7394
+          },
+          "to": {
+            "x": 230.84558823529412,
+            "y": 461.23160147058826
+          },
+          "slot": 2,
+          "at": 14,
+          "held": {
+            "focus": true,
+            "visible": true,
+            "paused": false,
+            "muted": false,
+            "haptics": true,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 10.574899998474116,
+            "score": 56,
+            "selected": 2,
+            "hover": 14,
+            "audio": 109,
+            "buzz": 34
+          },
+          "accepted": true,
+          "visibleStacks": 12,
+          "movesLeft": 8
+        }
+      ],
+      "pauses": [
+        {
+          "label": "rules",
+          "begin": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 9.566300000000007,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          },
+          "end": {
+            "focus": true,
+            "visible": true,
+            "paused": true,
+            "muted": true,
+            "haptics": false,
+            "moves": 3,
+            "queues": 12,
+            "elapsed": 9.566300000000007,
+            "score": 56,
+            "selected": -1,
+            "hover": -1,
+            "audio": 106,
+            "buzz": 31
+          }
+        }
+      ],
+      "errors": [],
+      "before": {
+        "focus": true,
+        "visible": true,
+        "paused": false,
+        "muted": false,
+        "haptics": true,
+        "moves": 0,
+        "queues": 12,
+        "elapsed": 0,
+        "score": 0,
+        "selected": -1,
+        "hover": -1,
+        "audio": 0,
+        "buzz": 0
+      },
+      "hostInitial": {
+        "active": "BODY",
+        "focus": true
+      },
+      "initial": {
+        "storage": 0,
+        "dpr": 2,
+        "adapter": "local",
+        "tips": 25,
+        "travel": 195.1742799769247,
+        "presses": 0
+      },
+      "pops": [
+        14,
+        10,
+        10,
+        10,
+        12
+      ],
+      "after": {
+        "focus": true,
+        "visible": true,
+        "paused": false,
+        "muted": false,
+        "haptics": true,
+        "moves": 4,
+        "queues": 12,
+        "elapsed": 11.124899998474119,
+        "score": 56,
+        "selected": -1,
+        "hover": -1,
+        "audio": 117,
+        "buzz": 36
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "ms": 2153,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            145,
+            605
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 3878,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            192,
+            409
+          ],
+          "lastMove": [
+            192,
+            409
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 3881,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            192,
+            409
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 7892,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            145,
+            605
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 9146,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            123,
+            307
+          ],
+          "lastMove": [
+            123,
+            307
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 9151,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            123,
+            307
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 10103,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5085,7 +4933,7 @@
         },
         {
           "type": "pointerup",
-          "ms": 10587,
+          "ms": 11032,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5107,7 +4955,7 @@
         },
         {
           "type": "lostpointercapture",
-          "ms": 10588,
+          "ms": 11033,
           "trusted": true,
           "dpr": 2,
           "size": [
@@ -5120,6 +4968,180 @@
           "pointer": "touch",
           "position": [
             87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 11526,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 11631,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 11631,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "help",
+          "pointer": "touch",
+          "position": [
+            30.7890625,
+            37.6015625
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 12089,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 12106,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ],
+          "lastMove": [
+            87.4632339477539,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 12107,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": true,
+          "target": "resume",
+          "pointer": "touch",
+          "position": [
+            195,
+            617
+          ]
+        },
+        {
+          "type": "pointerdown",
+          "ms": 12324,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            240.32969665527344,
+            618.7393798828125
+          ]
+        },
+        {
+          "type": "pointerup",
+          "ms": 13284,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            230.8455810546875,
+            461.2315979003906
+          ],
+          "lastMove": [
+            230.8455810546875,
+            461.2315979003906
+          ]
+        },
+        {
+          "type": "lostpointercapture",
+          "ms": 13286,
+          "trusted": true,
+          "dpr": 2,
+          "size": [
+            390,
+            844
+          ],
+          "focus": true,
+          "paused": false,
+          "target": "game-canvas",
+          "pointer": "touch",
+          "position": [
+            230.8455810546875,
             461.2315979003906
           ]
         }

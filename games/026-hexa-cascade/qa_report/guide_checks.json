@@ -1,5 +1,5 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
   "method": "Hand Path2D fill transform applied to (0,0), CSS coordinates. Replay the sampled curve without correcting either endpoint.",
   "views": [
     {
@@ -15,15 +15,15 @@
           "from": {
             "x": 596.8603515625,
             "y": 510.52740478515625,
-            "ms": 118.39999771118164
+            "ms": 142
           },
           "to": {
             "x": 640,
             "y": 309.8940124511719,
-            "ms": 1488.3999977111816
+            "ms": 1522.6000022888184
           },
-          "frames": 76,
-          "durationMs": 1370,
+          "frames": 41,
+          "durationMs": 1381,
           "slot": 1,
           "at": 9,
           "goal": {
@@ -38,7 +38,8 @@
           },
           "driftPx": 0.000015254106699558179,
           "accepted": true,
-          "queuesLeft": 11,
+          "visibleStacks": 12,
+          "movesLeft": 11,
           "pops": [
             {
               "at": 9,
@@ -47,17 +48,17 @@
             },
             {
               "at": 8,
-              "color": 4,
+              "color": 2,
               "count": 10
             },
             {
               "at": 10,
-              "color": 1,
+              "color": 4,
               "count": 10
             },
             {
               "at": 5,
-              "color": 2,
+              "color": 1,
               "count": 10
             }
           ]
@@ -66,15 +67,15 @@
           "from": {
             "x": 596.8603515625,
             "y": 510.52740478515625,
-            "ms": 6582
+            "ms": 8679.20000076294
           },
           "to": {
             "x": 562.7590942382812,
             "y": 199.28501892089844,
-            "ms": 7882.899997711182
+            "ms": 10014.100002288818
           },
-          "frames": 68,
-          "durationMs": 1301,
+          "frames": 53,
+          "durationMs": 1335,
           "slot": 1,
           "at": 0,
           "goal": {
@@ -89,7 +90,8 @@
           },
           "driftPx": 0.00002327896774242831,
           "accepted": true,
-          "queuesLeft": 10,
+          "visibleStacks": 12,
+          "movesLeft": 10,
           "pops": [
             {
               "at": 0,
@@ -104,7 +106,7 @@
         "level": 1,
         "tutorial": false,
         "upgrade": false,
-        "version": 3
+        "version": 4
       }
     },
     {
@@ -120,15 +122,15 @@
           "from": {
             "x": 149.67030334472656,
             "y": 606.15380859375,
-            "ms": 85.70000076293945
+            "ms": 148.0999984741211
           },
           "to": {
             "x": 195,
             "y": 409.9007263183594,
-            "ms": 1415.5
+            "ms": 1585.3999977111816
           },
-          "frames": 81,
-          "durationMs": 1330,
+          "frames": 44,
+          "durationMs": 1437,
           "slot": 1,
           "at": 9,
           "goal": {
@@ -143,7 +145,8 @@
           },
           "driftPx": 0.0000072007122753348085,
           "accepted": true,
-          "queuesLeft": 11,
+          "visibleStacks": 12,
+          "movesLeft": 11,
           "pops": [
             {
               "at": 9,
@@ -152,17 +155,17 @@
             },
             {
               "at": 8,
-              "color": 4,
+              "color": 2,
               "count": 10
             },
             {
               "at": 10,
-              "color": 1,
+              "color": 4,
               "count": 10
             },
             {
               "at": 5,
-              "color": 2,
+              "color": 1,
               "count": 10
             }
           ]
@@ -171,15 +174,15 @@
           "from": {
             "x": 149.67030334472656,
             "y": 606.15380859375,
-            "ms": 6431.700000762939
+            "ms": 7058.599998474121
           },
           "to": {
             "x": 123.30882263183594,
             "y": 307.23895263671875,
-            "ms": 7748.700000762939
+            "ms": 8391.5
           },
-          "frames": 80,
-          "durationMs": 1317,
+          "frames": 53,
+          "durationMs": 1333,
           "slot": 1,
           "at": 0,
           "goal": {
@@ -194,7 +197,8 @@
           },
           "driftPx": 0.000001989077846610988,
           "accepted": true,
-          "queuesLeft": 10,
+          "visibleStacks": 12,
+          "movesLeft": 10,
           "pops": [
             {
               "at": 0,
@@ -209,7 +213,7 @@
         "level": 1,
         "tutorial": false,
         "upgrade": false,
-        "version": 3
+        "version": 4
       }
     },
     {
@@ -225,31 +229,43 @@
           "from": {
             "x": 510.5810852050781,
             "y": 510.52740478515625,
-            "ms": 102.19999694824219
+            "ms": 286.20000076293945
           },
           "to": {
-            "x": 509.377197265625,
+            "x": 705.3114013671875,
             "y": 248.59918212890625,
-            "ms": 1508.599998474121
+            "ms": 1789.2000007629395
           },
-          "frames": 62,
-          "durationMs": 1406,
+          "frames": 33,
+          "durationMs": 1503,
           "slot": 0,
-          "at": 4,
+          "at": 7,
           "goal": {
-            "x": 509.3771891604676,
+            "x": 705.3114054197662,
             "y": 206.79987848565355
           },
           "selected": 0,
-          "hover": 4,
+          "hover": 7,
           "anchor": {
-            "x": 509.377197265625,
+            "x": 705.3114013671875,
             "y": 206.7998826602559
           },
-          "driftPx": 0.00000911706538614789,
+          "driftPx": 0.000005818135319567225,
           "accepted": true,
-          "queuesLeft": 15,
-          "pops": []
+          "visibleStacks": 12,
+          "movesLeft": 15,
+          "pops": [
+            {
+              "at": 7,
+              "color": 0,
+              "count": 12
+            },
+            {
+              "at": 8,
+              "color": 2,
+              "count": 11
+            }
+          ]
         }
       ],
       "misdrops": 0,
@@ -257,7 +273,7 @@
         "level": 3,
         "tutorial": false,
         "upgrade": false,
-        "version": 3
+        "version": 4
       }
     },
     {
@@ -273,31 +289,43 @@
           "from": {
             "x": 59.01089859008789,
             "y": 606.15380859375,
-            "ms": 111.70000076293945
+            "ms": 196.4000015258789
           },
           "to": {
-            "x": 54.57637023925781,
+            "x": 265.2118225097656,
             "y": 344.98321533203125,
-            "ms": 1492.099998474121
+            "ms": 1660.3000030517578
           },
-          "frames": 84,
-          "durationMs": 1380,
+          "frames": 46,
+          "durationMs": 1464,
           "slot": 0,
-          "at": 4,
+          "at": 7,
           "goal": {
-            "x": 54.57637137989778,
+            "x": 265.2118143100511,
             "y": 269.1544609028961
           },
           "selected": 0,
-          "hover": 4,
+          "hover": 7,
           "anchor": {
-            "x": 54.57637023925781,
+            "x": 265.2118225097656,
             "y": 269.154455877176
           },
-          "driftPx": 0.000005153534908491401,
+          "driftPx": 0.000009617337490490381,
           "accepted": true,
-          "queuesLeft": 15,
-          "pops": []
+          "visibleStacks": 12,
+          "movesLeft": 15,
+          "pops": [
+            {
+              "at": 7,
+              "color": 0,
+              "count": 12
+            },
+            {
+              "at": 8,
+              "color": 2,
+              "count": 11
+            }
+          ]
         }
       ],
       "misdrops": 0,
@@ -305,7 +333,7 @@
         "level": 3,
         "tutorial": false,
         "upgrade": false,
-        "version": 3
+        "version": 4
       }
     }
   ],
@@ -319,6 +347,7 @@
     "soundEnabled": true,
     "hapticsEnabled": true,
     "tutorialCompleted": true,
+    "tutorialVersion": 3,
     "fast": false
   }
 }

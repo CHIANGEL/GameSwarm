@@ -1,0 +1,166 @@
+{
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+  "views": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "input": "mouse",
+      "previews": [
+        13,
+        13,
+        14,
+        9,
+        -1,
+        -1,
+        9,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        -1,
+        2
+      ],
+      "pixels": {
+        "occupied": {
+          "arcs": 0,
+          "rimPixels": 0,
+          "ghostPixels": 0,
+          "unitPx": 77
+        },
+        "edge": {
+          "arcs": 12,
+          "rimPixels": 602,
+          "ghostPixels": 1289,
+          "unitPx": 77,
+          "tetherPixels": 72
+        },
+        "bridge": {
+          "arcs": 12,
+          "rimPixels": 660,
+          "ghostPixels": 1288,
+          "unitPx": 77
+        }
+      },
+      "drops": [
+        {
+          "kind": "edge 1.46u",
+          "at": 0,
+          "concurrent": false
+        },
+        {
+          "kind": "centred bridge",
+          "at": 9,
+          "concurrent": false
+        },
+        {
+          "kind": "mid-cascade",
+          "at": 2,
+          "concurrent": true
+        },
+        {
+          "kind": "two taps",
+          "at": 9,
+          "concurrent": false
+        }
+      ],
+      "cancels": [
+        "occupied",
+        "rack",
+        "outside",
+        "reserved"
+      ],
+      "switchTicks": [
+        2,
+        2
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "input": "touch",
+      "previews": [
+        13,
+        13,
+        14,
+        9,
+        -1,
+        -1,
+        9,
+        -1,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        9,
+        -1,
+        2
+      ],
+      "pixels": {
+        "occupied": {
+          "arcs": 0,
+          "rimPixels": 0,
+          "ghostPixels": 0,
+          "unitPx": 143
+        },
+        "edge": {
+          "arcs": 12,
+          "rimPixels": 2635,
+          "ghostPixels": 4470,
+          "unitPx": 143,
+          "tetherPixels": 406
+        },
+        "bridge": {
+          "arcs": 12,
+          "rimPixels": 2640,
+          "ghostPixels": 4450,
+          "unitPx": 143
+        }
+      },
+      "drops": [
+        {
+          "kind": "edge 1.46u",
+          "at": 0,
+          "concurrent": false
+        },
+        {
+          "kind": "centred bridge",
+          "at": 9,
+          "concurrent": false
+        },
+        {
+          "kind": "mid-cascade",
+          "at": 2,
+          "concurrent": true
+        },
+        {
+          "kind": "two taps",
+          "at": 9,
+          "concurrent": false
+        }
+      ],
+      "cancels": [
+        "occupied",
+        "rack",
+        "outside",
+        "reserved"
+      ],
+      "switchTicks": [
+        2,
+        2
+      ]
+    }
+  ],
+  "errors": []
+}

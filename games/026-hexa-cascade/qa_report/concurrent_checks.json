@@ -1,5 +1,5 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
   "views": [
     {
       "viewport": {
@@ -14,7 +14,7 @@
             "at": 0,
             "drag": true,
             "event": {
-              "timeMs": 6345.299999237061,
+              "timeMs": 10389.399997711182,
               "trusted": true,
               "type": "mouse",
               "step": "fly",
@@ -57,7 +57,7 @@
             "at": 2,
             "drag": false,
             "event": {
-              "timeMs": 7013.200000762939,
+              "timeMs": 10903.29999923706,
               "trusted": true,
               "type": "mouse",
               "step": "clear",
@@ -214,7 +214,7 @@
         ],
         "sound": [
           {
-            "timeMs": 664,
+            "timeMs": 873,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -222,7 +222,7 @@
             "muted": false
           },
           {
-            "timeMs": 881,
+            "timeMs": 1257,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -230,7 +230,7 @@
             "muted": false
           },
           {
-            "timeMs": 964,
+            "timeMs": 1385,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -238,7 +238,7 @@
             "muted": false
           },
           {
-            "timeMs": 1031,
+            "timeMs": 1496,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -246,7 +246,15 @@
             "muted": false
           },
           {
-            "timeMs": 1098,
+            "timeMs": 1595,
+            "sound": "tick",
+            "freqHz": 784,
+            "combo": 0,
+            "gain": 0.046,
+            "muted": false
+          },
+          {
+            "timeMs": 1679,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -256,7 +264,7 @@
         ],
         "buzz": [
           {
-            "timeMs": 664,
+            "timeMs": 873,
             "kind": "tick",
             "pattern": [
               8
@@ -264,7 +272,7 @@
             "supported": true
           },
           {
-            "timeMs": 881,
+            "timeMs": 1257,
             "kind": "tick",
             "pattern": [
               8
@@ -272,7 +280,7 @@
             "supported": true
           },
           {
-            "timeMs": 964,
+            "timeMs": 1385,
             "kind": "tick",
             "pattern": [
               8
@@ -280,7 +288,7 @@
             "supported": true
           },
           {
-            "timeMs": 1031,
+            "timeMs": 1496,
             "kind": "tick",
             "pattern": [
               8
@@ -288,7 +296,15 @@
             "supported": true
           },
           {
-            "timeMs": 1098,
+            "timeMs": 1595,
+            "kind": "tick",
+            "pattern": [
+              8
+            ],
+            "supported": true
+          },
+          {
+            "timeMs": 1680,
             "kind": "tick",
             "pattern": [
               8
@@ -304,19 +320,19 @@
             "pointerdown",
             "restart",
             "svg",
-            1346.2000007629395
+            2302.599998474121
           ],
           [
             "pointerup",
             "restart",
             "path",
-            1346.5
+            2302.8999977111816
           ],
           [
             "click",
             "restart",
             "svg",
-            1346.5
+            2302.8999977111816
           ]
         ],
         [
@@ -324,19 +340,19 @@
             "pointerdown",
             "restart",
             "svg",
-            1746.599998474121
+            3128.7000007629395
           ],
           [
             "pointerup",
             "restart",
             "path",
-            1746.7000007629395
+            3129
           ],
           [
             "click",
             "restart",
             "svg",
-            1746.7999992370605
+            3129.099998474121
           ]
         ],
         [
@@ -344,19 +360,19 @@
             "pointerdown",
             "restart",
             "svg",
-            2179.8999977111816
+            3776.7999992370605
           ],
           [
             "pointerup",
             "restart",
             "path",
-            2180.2000007629395
+            3777
           ],
           [
             "click",
             "restart",
             "svg",
-            2180.2000007629395
+            3777
           ]
         ],
         [
@@ -364,19 +380,19 @@
             "pointerdown",
             "restart",
             "svg",
-            2627.2000007629395
+            4324
           ],
           [
             "pointerup",
             "restart",
             "path",
-            2628.2000007629395
+            4324.299999237061
           ],
           [
             "click",
             "restart",
             "svg",
-            2628.2000007629395
+            4324.299999237061
           ]
         ],
         [
@@ -384,19 +400,19 @@
             "pointerdown",
             "restart",
             "svg",
-            3046.2999992370605
+            4928.399997711182
           ],
           [
             "pointerup",
             "restart",
             "path",
-            3046.599998474121
+            4928.799999237061
           ],
           [
             "click",
             "restart",
             "svg",
-            3046.599998474121
+            4928.799999237061
           ]
         ],
         [
@@ -404,19 +420,19 @@
             "pointerdown",
             "restart",
             "svg",
-            3428
+            5773.399997711182
           ],
           [
             "pointerup",
             "restart",
             "path",
-            3428.5
+            5773.899997711182
           ],
           [
             "click",
             "restart",
             "svg",
-            3428.5
+            5773.899997711182
           ]
         ],
         [
@@ -424,19 +440,19 @@
             "pointerdown",
             "restart",
             "svg",
-            3811
+            6439
           ],
           [
             "pointerup",
             "restart",
             "path",
-            3811.2000007629395
+            6439.299999237061
           ],
           [
             "click",
             "restart",
             "svg",
-            3811.2999992370605
+            6439.5
           ]
         ],
         [
@@ -444,19 +460,19 @@
             "pointerdown",
             "restart",
             "svg",
-            5927.599998474121
+            9677.099998474121
           ],
           [
             "pointerup",
             "restart",
             "path",
-            5928
+            9677.399997711182
           ],
           [
             "click",
             "restart",
             "svg",
-            5928.099998474121
+            9677.399997711182
           ]
         ],
         [
@@ -464,19 +480,19 @@
             "pointerdown",
             "restart",
             "svg",
-            9845.099998474121
+            13901.599998474121
           ],
           [
             "pointerup",
             "restart",
             "path",
-            9845.29999923706
+            13901.899997711182
           ],
           [
             "click",
             "restart",
             "svg",
-            9845.29999923706
+            13901.899997711182
           ]
         ],
         [
@@ -484,24 +500,24 @@
             "pointerdown",
             "restart",
             "svg",
-            12229
+            16854.5
           ],
           [
             "pointerup",
             "restart",
             "path",
-            12229.29999923706
+            16855
           ],
           [
             "click",
             "restart",
             "svg",
-            12229.29999923706
+            16855
           ]
         ]
       ],
       "blocked": {
-        "timeMs": 4243.599998474121,
+        "timeMs": 7190,
         "trusted": true,
         "type": "mouse",
         "step": "fly",
@@ -540,218 +556,262 @@
       },
       "hoverDuringCascade": {
         "sounds": [
-          4280,
-          4364,
-          4447,
-          4531,
-          4631,
-          4714,
-          4814,
-          4897,
-          4981,
-          5064,
-          5148,
-          5231,
-          5315,
-          5414,
-          5497,
-          5581,
-          5664,
-          5764
+          7348,
+          7463,
+          7578,
+          7717,
+          7874,
+          7987,
+          8112,
+          8209,
+          8312,
+          8427,
+          8550,
+          8693,
+          8828,
+          8941,
+          9055,
+          9163,
+          9267,
+          9380
         ],
         "limited": [
           {
-            "time": 4280,
-            "precededBy": "fail",
-            "gapMs": 36
+            "time": 7348,
+            "precededBy": "tap",
+            "gapMs": 47
           },
           {
-            "time": 4981,
-            "precededBy": "combo",
-            "gapMs": 4
-          },
-          {
-            "time": 5497,
+            "time": 7987,
             "precededBy": "hit",
-            "gapMs": 17
+            "gapMs": 18
           },
           {
-            "time": 5664,
+            "time": 8312,
+            "precededBy": "hit",
+            "gapMs": 46
+          },
+          {
+            "time": 8427,
             "precededBy": "combo",
-            "gapMs": 20
+            "gapMs": 45
+          },
+          {
+            "time": 9163,
+            "precededBy": "combo",
+            "gapMs": 19
           }
         ],
-        "minimumGapMs": 52,
+        "minimumGapMs": 53,
         "pulses": [
           {
             "kind": "tap",
-            "timeMs": 510
+            "timeMs": 703
           },
           {
             "kind": "tick",
-            "timeMs": 664
+            "timeMs": 873
           },
           {
             "kind": "tick",
-            "timeMs": 881
+            "timeMs": 1257
           },
           {
             "kind": "tick",
-            "timeMs": 964
+            "timeMs": 1385
           },
           {
             "kind": "tick",
-            "timeMs": 1031
+            "timeMs": 1496
           },
           {
             "kind": "tick",
-            "timeMs": 1098
-          },
-          {
-            "kind": "fail",
-            "timeMs": 1159
+            "timeMs": 1595
           },
           {
             "kind": "tick",
-            "timeMs": 1231
-          },
-          {
-            "kind": "charge",
-            "timeMs": 1292
+            "timeMs": 1680
           },
           {
             "kind": "tap",
-            "timeMs": 1626
+            "timeMs": 1910
+          },
+          {
+            "kind": "tick",
+            "timeMs": 1997
           },
           {
             "kind": "charge",
-            "timeMs": 1678
+            "timeMs": 2052
           },
           {
             "kind": "tap",
-            "timeMs": 2024
+            "timeMs": 2694
+          },
+          {
+            "kind": "tick",
+            "timeMs": 2810
           },
           {
             "kind": "charge",
-            "timeMs": 2084
+            "timeMs": 2888
           },
           {
             "kind": "tap",
-            "timeMs": 2477
+            "timeMs": 3464
+          },
+          {
+            "kind": "tick",
+            "timeMs": 3588
           },
           {
             "kind": "charge",
-            "timeMs": 2530
+            "timeMs": 3647
           },
           {
             "kind": "tap",
-            "timeMs": 2910
+            "timeMs": 4074
           },
           {
             "kind": "charge",
-            "timeMs": 2977
+            "timeMs": 4177
           },
           {
             "kind": "tap",
-            "timeMs": 3324
+            "timeMs": 4626
+          },
+          {
+            "kind": "tick",
+            "timeMs": 4713
           },
           {
             "kind": "charge",
-            "timeMs": 3376
+            "timeMs": 4771
           },
           {
             "kind": "tap",
-            "timeMs": 3707
+            "timeMs": 5244
+          },
+          {
+            "kind": "tick",
+            "timeMs": 5453
           },
           {
             "kind": "charge",
-            "timeMs": 3761
+            "timeMs": 5518
           },
           {
             "kind": "tap",
-            "timeMs": 4091
+            "timeMs": 6111
+          },
+          {
+            "kind": "tick",
+            "timeMs": 6177
           },
           {
             "kind": "charge",
-            "timeMs": 4146
+            "timeMs": 6249
           },
           {
-            "kind": "fail",
-            "timeMs": 4244
-          },
-          {
-            "kind": "tick",
-            "timeMs": 4364
+            "kind": "tap",
+            "timeMs": 6768
           },
           {
             "kind": "tick",
-            "timeMs": 4447
+            "timeMs": 6868
           },
           {
-            "kind": "tick",
-            "timeMs": 4531
-          },
-          {
-            "kind": "tick",
-            "timeMs": 4631
-          },
-          {
-            "kind": "tick",
-            "timeMs": 4714
-          },
-          {
-            "kind": "tick",
-            "timeMs": 4814
-          },
-          {
-            "kind": "tick",
-            "timeMs": 4897
-          },
-          {
-            "kind": "combo",
-            "timeMs": 4977
-          },
-          {
-            "kind": "tick",
-            "timeMs": 5064
-          },
-          {
-            "kind": "tick",
-            "timeMs": 5148
-          },
-          {
-            "kind": "tick",
-            "timeMs": 5231
-          },
-          {
-            "kind": "tick",
-            "timeMs": 5315
-          },
-          {
-            "kind": "tick",
-            "timeMs": 5414
+            "kind": "charge",
+            "timeMs": 6930
           },
           {
             "kind": "hit",
-            "timeMs": 5480
+            "timeMs": 7175
+          },
+          {
+            "kind": "tap",
+            "timeMs": 7301
           },
           {
             "kind": "tick",
-            "timeMs": 5581
+            "timeMs": 7463
+          },
+          {
+            "kind": "tick",
+            "timeMs": 7578
           },
           {
             "kind": "combo",
-            "timeMs": 5644
+            "timeMs": 7664
           },
           {
             "kind": "tick",
-            "timeMs": 5764
+            "timeMs": 7717
           },
           {
-            "kind": "fail",
-            "timeMs": 5859
+            "kind": "tick",
+            "timeMs": 7874
+          },
+          {
+            "kind": "hit",
+            "timeMs": 7969
+          },
+          {
+            "kind": "tick",
+            "timeMs": 8112
+          },
+          {
+            "kind": "tick",
+            "timeMs": 8209
+          },
+          {
+            "kind": "hit",
+            "timeMs": 8266
+          },
+          {
+            "kind": "combo",
+            "timeMs": 8382
+          },
+          {
+            "kind": "tick",
+            "timeMs": 8550
+          },
+          {
+            "kind": "tick",
+            "timeMs": 8693
+          },
+          {
+            "kind": "tick",
+            "timeMs": 8828
+          },
+          {
+            "kind": "tick",
+            "timeMs": 8941
+          },
+          {
+            "kind": "tick",
+            "timeMs": 9055
+          },
+          {
+            "kind": "combo",
+            "timeMs": 9144
+          },
+          {
+            "kind": "tick",
+            "timeMs": 9267
+          },
+          {
+            "kind": "tick",
+            "timeMs": 9381
           }
         ]
+      },
+      "firstPop": {
+        "at": 9,
+        "color": 0,
+        "count": 14,
+        "before": 14,
+        "after": 0
       },
       "serialReplay": {
         "sequence": [
@@ -768,36 +828,28 @@
             2
           ]
         ],
-        "positionSha256": "a505dbb17d32d2311d7e6147ca44e46cabe8a65afc94a21549db005debfe37a1",
+        "positionSha256": "def132cc47472d0b29cdb259b5b13edee2144fa8701ec35359b29e3285ec314d",
         "score": 44
-      },
-      "firstPop": {
-        "at": 9,
-        "color": 0,
-        "count": 14,
-        "before": 17,
-        "after": 3
       },
       "victory": {
         "moves": 12,
-        "score": 125,
+        "score": 121,
         "maxPop": 14,
-        "bonus": 125,
-        "remainingTiles": 0,
-        "queuesRemaining": 0,
-        "boardRemaining": 0
+        "stars": 3,
+        "earnedCoins": 500,
+        "remainingTiles": 1,
+        "queuesRemaining": 12,
+        "boardRemaining": 1
       },
       "probe": {
-        "frames": 1438,
-        "animationFrames": 1058,
+        "frames": 1375,
+        "animationFrames": 885,
         "phases": {
-          "drop": 105,
-          "fly": 725,
-          "clear": 132,
-          "finale": 96
+          "drop": 90,
+          "fly": 678,
+          "clear": 117
         },
-        "errors": [],
-        "finaleMs": 1600.7999992370605
+        "errors": []
       }
     },
     {
@@ -813,7 +865,7 @@
             "at": 0,
             "drag": true,
             "event": {
-              "timeMs": 10275.599998474121,
+              "timeMs": 11094.599998474121,
               "trusted": true,
               "type": "touch",
               "step": "fly",
@@ -856,7 +908,7 @@
             "at": 2,
             "drag": false,
             "event": {
-              "timeMs": 10874.5,
+              "timeMs": 11714.899997711182,
               "trusted": true,
               "type": "touch",
               "step": "clear",
@@ -1013,7 +1065,7 @@
         ],
         "sound": [
           {
-            "timeMs": 548,
+            "timeMs": 870,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -1021,7 +1073,7 @@
             "muted": false
           },
           {
-            "timeMs": 798,
+            "timeMs": 1119,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -1029,7 +1081,7 @@
             "muted": false
           },
           {
-            "timeMs": 898,
+            "timeMs": 1186,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -1037,7 +1089,7 @@
             "muted": false
           },
           {
-            "timeMs": 998,
+            "timeMs": 1286,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -1045,7 +1097,7 @@
             "muted": false
           },
           {
-            "timeMs": 1098,
+            "timeMs": 1386,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -1053,7 +1105,7 @@
             "muted": false
           },
           {
-            "timeMs": 1198,
+            "timeMs": 1486,
             "sound": "tick",
             "freqHz": 784,
             "combo": 0,
@@ -1063,7 +1115,7 @@
         ],
         "buzz": [
           {
-            "timeMs": 548,
+            "timeMs": 870,
             "kind": "tick",
             "pattern": [
               8
@@ -1071,7 +1123,7 @@
             "supported": true
           },
           {
-            "timeMs": 798,
+            "timeMs": 1119,
             "kind": "tick",
             "pattern": [
               8
@@ -1079,7 +1131,7 @@
             "supported": true
           },
           {
-            "timeMs": 898,
+            "timeMs": 1186,
             "kind": "tick",
             "pattern": [
               8
@@ -1087,7 +1139,7 @@
             "supported": true
           },
           {
-            "timeMs": 998,
+            "timeMs": 1286,
             "kind": "tick",
             "pattern": [
               8
@@ -1095,7 +1147,7 @@
             "supported": true
           },
           {
-            "timeMs": 1098,
+            "timeMs": 1386,
             "kind": "tick",
             "pattern": [
               8
@@ -1103,7 +1155,7 @@
             "supported": true
           },
           {
-            "timeMs": 1198,
+            "timeMs": 1486,
             "kind": "tick",
             "pattern": [
               8
@@ -1119,19 +1171,19 @@
             "pointerdown",
             "restart",
             "svg",
-            1790.1999969482422
+            2161.8999977111816
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            1905.1999969482422
+            2278.2999992370605
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            1905.6999969482422
+            2278.699996948242
           ]
         ],
         [
@@ -1139,19 +1191,19 @@
             "pointerdown",
             "restart",
             "svg",
-            2606.699996948242
+            3014
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            2721.3999977111816
+            3133.7999992370605
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            2721.599998474121
+            3134.099998474121
           ]
         ],
         [
@@ -1159,19 +1211,19 @@
             "pointerdown",
             "restart",
             "svg",
-            3408.5
+            3847.8999977111816
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            3521.5
+            3964.7999992370605
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            3521.699996948242
+            3965.199996948242
           ]
         ],
         [
@@ -1179,19 +1231,19 @@
             "pointerdown",
             "restart",
             "svg",
-            4206.099998474121
+            4663.5
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            4321.299999237061
+            4778.899997711182
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            4321.5
+            4779.199996948242
           ]
         ],
         [
@@ -1199,19 +1251,19 @@
             "pointerdown",
             "restart",
             "svg",
-            5006.799999237061
+            5529.199996948242
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            5121.699996948242
+            5645.599998474121
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            5121.899997711182
+            5645.899997711182
           ]
         ],
         [
@@ -1219,19 +1271,19 @@
             "pointerdown",
             "restart",
             "svg",
-            5806
+            6414.099998474121
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            5923.099998474121
+            6533
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            5923.299999237061
+            6533.199996948242
           ]
         ],
         [
@@ -1239,19 +1291,19 @@
             "pointerdown",
             "restart",
             "svg",
-            6624.699996948242
+            7249.199996948242
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            6742.5
+            7361.899997711182
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            6742.699996948242
+            7362.199996948242
           ]
         ],
         [
@@ -1259,19 +1311,19 @@
             "pointerdown",
             "restart",
             "svg",
-            9555.5
+            10361.099998474121
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            9669.79999923706
+            10471.199996948242
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            9670.099998474121
+            10471.599998474121
           ]
         ],
         [
@@ -1279,19 +1331,19 @@
             "pointerdown",
             "restart",
             "svg",
-            13874
+            14693.599998474121
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            13985.899997711182
+            14807
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            13986.099998474121
+            14807.199996948242
           ]
         ],
         [
@@ -1299,24 +1351,24 @@
             "pointerdown",
             "restart",
             "svg",
-            16822.59999847412
+            17691.5
           ],
           [
             "pointerup",
             "restart",
             "svg",
-            16935.89999771118
+            17810
           ],
           [
             "click",
             "restart",
             "BUTTON",
-            16936.09999847412
+            17810.29999923706
           ]
         ]
       ],
       "blocked": {
-        "timeMs": 7358.099998474121,
+        "timeMs": 8001.5,
         "trusted": true,
         "type": "touch",
         "step": "fly",
@@ -1355,284 +1407,276 @@
       },
       "hoverDuringCascade": {
         "sounds": [
-          7448,
-          7548,
-          7647,
-          7747,
-          7847,
-          7947,
-          8048,
-          8147,
-          8247,
-          8347,
-          8447,
-          8547,
-          8647,
-          8747,
-          8847,
-          8947,
-          9048,
-          9147
+          8102,
+          8202,
+          8302,
+          8402,
+          8502,
+          8602,
+          8702,
+          8802,
+          8903,
+          9005,
+          9124,
+          9241,
+          9359,
+          9469,
+          9586,
+          9702,
+          9802,
+          9902
         ],
         "limited": [
           {
-            "time": 7448,
+            "time": 8402,
             "precededBy": "hit",
-            "gapMs": 17
+            "gapMs": 33
           },
           {
-            "time": 7947,
+            "time": 8602,
             "precededBy": "combo",
-            "gapMs": 15
+            "gapMs": 48
           },
           {
-            "time": 8247,
+            "time": 9586,
             "precededBy": "hit",
-            "gapMs": 16
-          },
-          {
-            "time": 8547,
-            "precededBy": "hit",
-            "gapMs": 31
-          },
-          {
-            "time": 8647,
-            "precededBy": "combo",
-            "gapMs": 16
-          },
-          {
-            "time": 8947,
-            "precededBy": "hit",
-            "gapMs": 16
+            "gapMs": 33
           }
         ],
-        "minimumGapMs": 58,
+        "minimumGapMs": 52,
         "pulses": [
           {
             "kind": "tap",
-            "timeMs": 359
+            "timeMs": 669
           },
           {
             "kind": "tick",
-            "timeMs": 548
+            "timeMs": 870
           },
           {
             "kind": "tick",
-            "timeMs": 798
+            "timeMs": 1119
           },
           {
             "kind": "tick",
-            "timeMs": 898
+            "timeMs": 1186
           },
           {
             "kind": "tick",
-            "timeMs": 998
+            "timeMs": 1286
           },
           {
             "kind": "tick",
-            "timeMs": 1098
+            "timeMs": 1386
           },
           {
             "kind": "tick",
-            "timeMs": 1198
-          },
-          {
-            "kind": "fail",
-            "timeMs": 1289
-          },
-          {
-            "kind": "tick",
-            "timeMs": 1431
-          },
-          {
-            "kind": "charge",
-            "timeMs": 1493
+            "timeMs": 1486
           },
           {
             "kind": "tap",
-            "timeMs": 2173
+            "timeMs": 1716
           },
           {
             "kind": "tick",
-            "timeMs": 2265
+            "timeMs": 1802
           },
           {
             "kind": "charge",
-            "timeMs": 2325
+            "timeMs": 1864
           },
           {
             "kind": "tap",
-            "timeMs": 2994
+            "timeMs": 2564
           },
           {
             "kind": "tick",
-            "timeMs": 3081
+            "timeMs": 2676
           },
           {
             "kind": "charge",
-            "timeMs": 3142
+            "timeMs": 2730
+          },
+          {
+            "kind": "tap",
+            "timeMs": 3399
+          },
+          {
+            "kind": "tick",
+            "timeMs": 3486
+          },
+          {
+            "kind": "charge",
+            "timeMs": 3546
           },
           {
             "kind": "hit",
-            "timeMs": 3381
+            "timeMs": 3809
           },
           {
             "kind": "tap",
-            "timeMs": 3788
+            "timeMs": 4229
           },
           {
             "kind": "tick",
-            "timeMs": 3881
+            "timeMs": 4319
           },
           {
             "kind": "charge",
-            "timeMs": 3940
+            "timeMs": 4380
           },
           {
             "kind": "tap",
-            "timeMs": 4588
+            "timeMs": 5061
           },
           {
             "kind": "tick",
-            "timeMs": 4681
+            "timeMs": 5152
           },
           {
             "kind": "charge",
-            "timeMs": 4740
+            "timeMs": 5213
           },
           {
             "kind": "hit",
-            "timeMs": 4998
+            "timeMs": 5469
           },
           {
             "kind": "tap",
-            "timeMs": 5387
+            "timeMs": 5929
           },
           {
             "kind": "tick",
-            "timeMs": 5481
+            "timeMs": 6019
           },
           {
             "kind": "charge",
-            "timeMs": 5540
+            "timeMs": 6097
           },
           {
             "kind": "hit",
-            "timeMs": 5781
+            "timeMs": 6353
           },
           {
             "kind": "tap",
-            "timeMs": 6211
+            "timeMs": 6811
           },
           {
             "kind": "tick",
-            "timeMs": 6298
+            "timeMs": 6902
           },
           {
             "kind": "charge",
-            "timeMs": 6359
+            "timeMs": 6964
           },
           {
             "kind": "hit",
-            "timeMs": 6614
+            "timeMs": 7219
           },
           {
             "kind": "tap",
-            "timeMs": 7026
+            "timeMs": 7636
           },
           {
             "kind": "tick",
-            "timeMs": 7114
+            "timeMs": 7735
           },
           {
             "kind": "charge",
-            "timeMs": 7176
-          },
-          {
-            "kind": "fail",
-            "timeMs": 7358
+            "timeMs": 7797
           },
           {
             "kind": "hit",
-            "timeMs": 7431
+            "timeMs": 8035
           },
           {
             "kind": "tick",
-            "timeMs": 7548
+            "timeMs": 8102
           },
           {
             "kind": "tick",
-            "timeMs": 7647
+            "timeMs": 8202
           },
           {
             "kind": "tick",
-            "timeMs": 7747
+            "timeMs": 8302
+          },
+          {
+            "kind": "hit",
+            "timeMs": 8369
           },
           {
             "kind": "tick",
-            "timeMs": 7847
+            "timeMs": 8502
           },
           {
             "kind": "combo",
-            "timeMs": 7932
+            "timeMs": 8554
           },
           {
             "kind": "tick",
-            "timeMs": 8048
+            "timeMs": 8702
           },
           {
             "kind": "tick",
-            "timeMs": 8148
-          },
-          {
-            "kind": "hit",
-            "timeMs": 8231
+            "timeMs": 8802
           },
           {
             "kind": "tick",
-            "timeMs": 8347
+            "timeMs": 8903
           },
           {
             "kind": "tick",
-            "timeMs": 8447
+            "timeMs": 9005
           },
           {
-            "kind": "hit",
-            "timeMs": 8516
+            "kind": "tick",
+            "timeMs": 9124
+          },
+          {
+            "kind": "tick",
+            "timeMs": 9241
           },
           {
             "kind": "combo",
-            "timeMs": 8631
+            "timeMs": 9299
           },
           {
             "kind": "tick",
-            "timeMs": 8747
+            "timeMs": 9359
           },
           {
             "kind": "tick",
-            "timeMs": 8847
+            "timeMs": 9469
           },
           {
             "kind": "hit",
-            "timeMs": 8931
+            "timeMs": 9553
           },
           {
             "kind": "tick",
-            "timeMs": 9048
+            "timeMs": 9702
           },
           {
             "kind": "tick",
-            "timeMs": 9147
+            "timeMs": 9802
           },
           {
-            "kind": "hit",
-            "timeMs": 9231
+            "kind": "tick",
+            "timeMs": 9902
           },
           {
-            "kind": "fail",
-            "timeMs": 9289
+            "kind": "combo",
+            "timeMs": 9966
           }
         ]
+      },
+      "firstPop": {
+        "at": 9,
+        "color": 0,
+        "count": 14,
+        "before": 14,
+        "after": 0
       },
       "serialReplay": {
         "sequence": [
@@ -1649,36 +1693,28 @@
             2
           ]
         ],
-        "positionSha256": "a505dbb17d32d2311d7e6147ca44e46cabe8a65afc94a21549db005debfe37a1",
+        "positionSha256": "def132cc47472d0b29cdb259b5b13edee2144fa8701ec35359b29e3285ec314d",
         "score": 44
-      },
-      "firstPop": {
-        "at": 9,
-        "color": 0,
-        "count": 14,
-        "before": 17,
-        "after": 3
       },
       "victory": {
         "moves": 12,
-        "score": 125,
+        "score": 121,
         "maxPop": 14,
-        "bonus": 125,
-        "remainingTiles": 0,
-        "queuesRemaining": 0,
-        "boardRemaining": 0
+        "stars": 3,
+        "earnedCoins": 500,
+        "remainingTiles": 1,
+        "queuesRemaining": 12,
+        "boardRemaining": 1
       },
       "probe": {
-        "frames": 1804,
-        "animationFrames": 1176,
+        "frames": 1735,
+        "animationFrames": 1115,
         "phases": {
-          "drop": 111,
-          "fly": 829,
-          "clear": 140,
-          "finale": 96
+          "drop": 110,
+          "fly": 854,
+          "clear": 151
         },
-        "errors": [],
-        "finaleMs": 1602.2000007629395
+        "errors": []
       }
     }
   ],

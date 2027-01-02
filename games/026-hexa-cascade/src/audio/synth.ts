@@ -56,16 +56,16 @@ export class ProceduralAudio {
     this.log.push({timeMs:Math.round(performance.now()+delay*1000),sound,freqHz:+hz.toFixed(2),combo,gain,muted:false});
     if(this.log.length>800)this.log.shift();
   }
-  play(kind:'tap'|'place'|'fail'|'flip'|'clear'|'win'|'tick'|'slide'|'mega'|'finale',n=0){
+  play(kind:'tap'|'place'|'fail'|'flip'|'clear'|'win'|'tick'|'slide'|'mega'|'star',n=0){
     if(kind==='slide'){
       this.note(kind,523,0,.048,.078,.012);
       this.note(kind,698,0,.036,.09,.062);
     } else if(kind==='mega'){
       const root=n>=16?880:660;
       for(const [i,k] of [0,4,7,12].entries())this.note(kind,root*2**(k/12),n,.072,.32,i*.024);
-    } else if(kind==='finale'){
-      const root=440*2**(scale[n%5]/12);
-      for(const [i,k] of [0,7,12,16].entries())this.note(kind,root*2**(k/12),n+1,.092,.44,i*.026);
+    } else if(kind==='star'){
+      const root=587*2**(scale[n]/12);
+      for(const [i,k] of [0,7,12,16].entries())this.note(kind,root*2**(k/12),n,.076,.52,.036+i*.052);
     } else if(kind==='tick'){
       this.note('tick',784,0,.046,.048);
     } else if (kind==='flip') {

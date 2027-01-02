@@ -30,12 +30,12 @@ export function after(s:CoreState,m:Move) {
 
 // Both the head and its immediate successor are visible. Reusing a column
 // on the second move can unlock a chain unavailable to the other heads.
-export const tolerance=8;
+export const tolerance=5;
 function value(s:CoreState) {
+  if(s.moves===s.moveLimit)return s.score*2;
   if(s.status==='lost')return -1e5;
   const space=spaces(s);
-  return s.score*2 + Math.min(5,space)*5 + Math.min(2,space)*5 + Math.min(space,9)
-    + (s.status==='won' ? 1000 : 0);
+  return s.score*2 + Math.min(5,space)*5 + Math.min(2,space)*5 + Math.min(space,9);
 }
 
 function shortlist(s:CoreState,skip=-1) {

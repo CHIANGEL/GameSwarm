@@ -1,0 +1,511 @@
+{
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
+  "views": [
+    {
+      "input": "mouse",
+      "width": 1280,
+      "height": 720,
+      "margin": 248,
+      "gestures": [
+        {
+          "edge": "top",
+          "reenter": false,
+          "move": {
+            "x": 562.7590942382812,
+            "y": -24,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 562.7590942382812,
+            "y": -24,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 562.7590942382812,
+            "y": -73.43419455383327
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "left",
+          "reenter": false,
+          "move": {
+            "x": -24,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": -24,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": -24,
+            "y": 260.45984841491673
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "right",
+          "reenter": false,
+          "move": {
+            "x": 1304,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 1304,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 1304,
+            "y": 260.45984841491673
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "bottom",
+          "reenter": false,
+          "move": {
+            "x": 596.8603515625,
+            "y": 744,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 596.8603515625,
+            "y": 744,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 596.8603515625,
+            "y": 694.5658054461667
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "top",
+          "reenter": true,
+          "move": {
+            "x": 562.7590942382812,
+            "y": -24,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 640,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 562.7590942382812,
+            "y": -73.43419455383327
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        },
+        {
+          "edge": "left",
+          "reenter": true,
+          "move": {
+            "x": -24,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 640,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": -24,
+            "y": 260.45984841491673
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        },
+        {
+          "edge": "right",
+          "reenter": true,
+          "move": {
+            "x": 1304,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 640,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 1304,
+            "y": 260.45984841491673
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        },
+        {
+          "edge": "bottom",
+          "reenter": true,
+          "move": {
+            "x": 596.8603515625,
+            "y": 744,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "up": {
+            "x": 640,
+            "y": 309.89404296875,
+            "trusted": true,
+            "type": "mouse"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 596.8603515625,
+            "y": 694.5658054461667
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        }
+      ],
+      "endgame": {
+        "exitY": -225,
+        "movesLeft": 1,
+        "score": 110,
+        "beforeCoins": 0,
+        "optScore": 121,
+        "stars": 3,
+        "earnedCoins": 500
+      }
+    },
+    {
+      "input": "touch",
+      "width": 390,
+      "height": 720,
+      "margin": 248,
+      "gestures": [
+        {
+          "edge": "top",
+          "reenter": false,
+          "move": {
+            "x": 130.72332763671875,
+            "y": -24,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 130.72332763671875,
+            "y": -24,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 130.72332763671875,
+            "y": -93.41880373093468
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "left",
+          "reenter": false,
+          "move": {
+            "x": -24,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": -24,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": -24,
+            "y": 289.2608227339091
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "right",
+          "reenter": false,
+          "move": {
+            "x": 414,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 414,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 414,
+            "y": 289.2608227339091
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "bottom",
+          "reenter": false,
+          "move": {
+            "x": 156.30331420898438,
+            "y": 744,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 156.30331420898438,
+            "y": 744,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            -1,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 156.30331420898438,
+            "y": 674.5811962690653
+          },
+          "moveDelta": 0,
+          "unchanged": true,
+          "landed": false,
+          "ok": true
+        },
+        {
+          "edge": "top",
+          "reenter": true,
+          "move": {
+            "x": 130.72332763671875,
+            "y": -24,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 195,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 130.72332763671875,
+            "y": -93.41880373093468
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        },
+        {
+          "edge": "left",
+          "reenter": true,
+          "move": {
+            "x": -24,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 195,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": -24,
+            "y": 289.2608227339091
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        },
+        {
+          "edge": "right",
+          "reenter": true,
+          "move": {
+            "x": 414,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 195,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 414,
+            "y": 289.2608227339091
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        },
+        {
+          "edge": "bottom",
+          "reenter": true,
+          "move": {
+            "x": 156.30331420898438,
+            "y": 744,
+            "trusted": true,
+            "type": "touch"
+          },
+          "up": {
+            "x": 195,
+            "y": 358.67962646484375,
+            "trusted": true,
+            "type": "touch"
+          },
+          "hover": [
+            9,
+            -1,
+            9,
+            -1
+          ],
+          "outsideAnchor": {
+            "x": 156.30331420898438,
+            "y": 674.5811962690653
+          },
+          "moveDelta": 1,
+          "unchanged": false,
+          "landed": true,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

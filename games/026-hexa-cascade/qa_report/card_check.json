@@ -1,27 +1,27 @@
 {
-  "jsSha256": "6d92197702a0017bc10e454e24eb092c51c0b363833aa01b3cfd1a6977a9f6a7",
+  "jsSha256": "b95fc976ce0754dc51ba42fad976eae88e858d86d5d1ade39249316a9bc206ef",
   "checks": [
     {
       "level": 2,
-      "title": "BOARD CLEARED!",
+      "title": "PERFECT!",
       "bounds": {
         "x": 434,
         "y": 127.71875,
         "width": 412,
         "height": 335.484375
       },
-      "moves": 12,
-      "score": 192,
-      "remainingTiles": 0,
-      "bestChain": 5,
-      "maxPop": 18,
-      "visibleMs": 1355,
+      "moves": 18,
+      "score": 174,
+      "remainingTiles": 2,
+      "bestChain": 3,
+      "maxPop": 12,
+      "visibleMs": 1836,
       "next": 3,
-      "screenshotSha256": "4037aa2545f69491929ebbbf80ffa05eaf4106c7049816eb209edc7ee2c095aa"
+      "screenshotSha256": "2e2c86c964b63698db2e6f10b73d3c0df9375a9f619d6384d08c143994a9e996"
     },
     {
       "level": 3,
-      "title": "BOARD CLEARED!",
+      "title": "PERFECT!",
       "bounds": {
         "x": 434,
         "y": 127.71875,
@@ -29,13 +29,13 @@
         "height": 335.484375
       },
       "moves": 16,
-      "score": 248,
-      "remainingTiles": 0,
-      "bestChain": 17,
-      "maxPop": 17,
-      "visibleMs": 1317,
+      "score": 208,
+      "remainingTiles": 9,
+      "bestChain": 7,
+      "maxPop": 15,
+      "visibleMs": 2114,
       "next": 4,
-      "screenshotSha256": "1e3f3b664bf88f9dea115149608bffcf847114336615d7791e7f56b2e6575fc2"
+      "screenshotSha256": "3596974c4bbff321e7fa0fddcec8634e0373898def845faeeb2e4daa19f4aae4"
     }
   ],
   "errors": []

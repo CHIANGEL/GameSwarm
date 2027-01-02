@@ -14,32 +14,30 @@ const solver=JSON.parse(readFileSync('qa_report/solver_report.json'));
 assert.equal(solver.jsSha256,report.jsSha256);
 const browser=await chromium.launch({args:['--no-sandbox']});
 const route=solver.levels[0].solution;
-const position=({board,queues,score,remainingTiles,moves,maxPop})=>({board,queues,score,remainingTiles,moves,maxPop});
+const position=({board,queues,seed,score,remainingTiles,moves,movesLeft,stars,maxPop})=>
+  ({board,queues,seed,score,remainingTiles,moves,movesLeft,stars,maxPop});
 
 // Capture the phase *before* the game's pointerup handler. A sample taken after
 // Playwright returns could already be in the next transfer, especially on touch.
 function observe(){
   const read=()=>window.__GAME_DEBUG__.getState();
-  const initial=read();
-  const probe={frames:0,animationFrames:0,phases:{},errors:[],last:null,popIndex:0,finaleStart:0,finaleMs:0};
+  const probe={frames:0,animationFrames:0,phases:{},errors:[],last:null,popIndex:0};
   const check=g=>{
     const count=g.board.flat().length;
     const supply=g.queues.flat();
     const locked=g.legalCells.some(i=>g.board[i].length || g.lockedCells.includes(i));
-    const total=count+supply.flat().length;
-    if(locked || count!==g.boardRemaining || total!==g.remainingTiles || total+g.score!==initial.goal ||
-       g.moves+supply.length!==initial.queuesRemaining || supply.length!==g.queuesRemaining ||
-       g.status==='won' && total!==0 || g.step==='finale' && (supply.length || g.canPlace)){
-      if(probe.errors.length<4)probe.errors.push({count,total,locked,moves:g.moves,score:g.score,step:g.step});
+    const cleared=g.pops.reduce((n,p)=>n+p.count,0);
+    if(locked || count!==g.boardRemaining || count!==g.remainingTiles ||
+       g.moves+g.movesLeft!==g.moveLimit || supply.length!==12 || g.queuesRemaining!==12 ||
+       g.queues.some(q=>q.length!==3) || supply.some(p=>!p.length) ||
+       cleared!==g.score || cleared!==g.clearedTiles || !g.movesLeft && g.canPlace ||
+       g.status==='won' && (g.movesLeft || g.stars===0 || g.animating)){
+      if(probe.errors.length<4)probe.errors.push({count,cleared,locked,moves:g.moves,score:g.score,step:g.step});
     }
     for(const {at,color,count} of g.pops.slice(probe.popIndex)){
       if(count<10 || g.board[at].at(-1)===color)probe.errors.push({at,color,count,after:g.board[at]});
     }
     probe.popIndex=g.pops.length;
-    if(g.step==='finale' && !probe.finaleStart)probe.finaleStart=performance.now();
-    if(probe.finaleStart && !probe.finaleMs && g.step!=='finale'){
-      probe.finaleMs=performance.now()-probe.finaleStart;
-    }
   };
   const frame=()=>{
     const g=read();
@@ -94,20 +92,26 @@ async function run(mobile){
   const start=await read();
   const {slots,cells}=start;
   assert.equal(start.level,1);
-  const [firstSlot,bridge]=route[0];
+  const firstSlot=1,bridge=9;
   assert(start.legalCells.includes(bridge) && start.canPlace);
   assert.equal(start.slots.length,4);
-  assert(start.queues.length===4 && start.queues.every(q=>q.length>=2));
-  assert.equal(start.queuesRemaining,route.length);
+  assert(start.queues.length===4 && start.queues.every(q=>q.length===3));
+  assert.equal(start.queuesRemaining,12);
+  assert.equal(start.movesLeft,route.length);
   const offset=start.dragOffset[result.input];
   assert(offset>0 && start.dragOffset.touch>start.dragOffset.mouse);
   const pointer=({x,y})=>({x,y:y+offset});
   const aligned=(a,b)=>assert(a && Math.hypot(a.x-b.x,a.y-b.y)<2,JSON.stringify({a,b}));
   const advanced=(before,after,slot)=>{
-    const q=before.queues.map((column,i)=>i===slot?column.slice(1):column);
-    assert.deepEqual(after.queues,q);
-    assert.deepEqual(after.tray,q.map(column=>column[0]??[]));
-    assert.equal(after.queuesRemaining,before.queuesRemaining-1);
+    assert.equal(after.movesLeft,before.movesLeft-1);
+    assert.equal(after.queuesRemaining,12);
+    assert.deepEqual(after.tray,after.queues.map(column=>column[0]));
+    for(const [i,column] of after.queues.entries()){
+      if(i===slot){
+        assert.deepEqual(column.slice(0,2),before.queues[slot].slice(1));
+        assert(column[2].length);
+      }else assert.deepEqual(column,before.queues[i]);
+    }
   };
   assert(slots.every((a,i)=>a.y>cells.at(-1).y && a.y<viewport.height && (!i || a.x-slots[i-1].x>44)));
   result.anchor={offset,slots,cells:[]};
@@ -313,7 +317,16 @@ async function run(mobile){
   await restart();
   await button('#speed');
   for(const [slot,at] of sequence){
-    await tap(slots[slot]);await tap(cells[at]);await settle();
+    await tap(slots[slot]);await tap(cells[at]);
+    const step=await settle();
+    if(step.moves===1){
+      const pop=step.pops[0];
+      assert(pop && pop.count===14 && pop.at===bridge);
+      const ofColor=tiles=>tiles.filter(c=>c===pop.color).length;
+      const before=ofColor([...start.board.flat(),...start.tray[slot]]),after=ofColor(step.board.flat());
+      assert.equal(before-after,step.pops.filter(p=>p.color===pop.color).reduce((sum,p)=>sum+p.count,0));
+      result.firstPop={...pop,before,after};
+    }
   }
   const serial=await read();
   assert.deepEqual(position(serial),position(concurrent));
@@ -334,32 +347,22 @@ async function run(mobile){
     assert.equal(next.moves,i+1);
     advanced(end,next,slot);
     end=next;
-    if(!i){
-      const pop=end.pops[0];
-      assert(pop && pop.count>=12 && pop.count<=18);
-      assert.equal(pop.at,bridge);
-      const inventory=g=>[...g.board,...g.queues.flat()].flat().filter(c=>c===pop.color).length;
-      const before=inventory(start),after=inventory(end);
-      assert.equal(before-after,end.pops.filter(p=>p.color===pop.color).reduce((sum,p)=>sum+p.count,0));
-      result.firstPop={...pop,before,after};
-    }
   }
   assert.equal(end.status,'won');
   assert.equal(end.moves,route.length);
-  assert.equal(end.remainingTiles,0);
-  assert.equal(end.queuesRemaining,0);
-  assert.equal(end.boardRemaining,0);
-  assert.equal(end.score,start.goal);
-  assert(end.board.every(pile=>!pile.length) && end.queues.every(q=>!q.length));
-  assert(end.bonus>0);
+  assert.equal(end.movesLeft,0);
+  assert.equal(end.queuesRemaining,12);
+  assert.equal(end.remainingTiles,end.board.flat().length);
+  assert.equal(end.score,solver.levels[0].optScore);
+  assert.equal(end.stars,3);
+  assert.equal(end.earnedCoins,500);
   assert.equal(end.maxPop,Math.max(...end.pops.map(pop=>pop.count)));
   await p.waitForSelector('#next');
-  result.victory={moves:end.moves,score:end.score,maxPop:end.maxPop,bonus:end.bonus,
+  result.victory={moves:end.moves,score:end.score,maxPop:end.maxPop,stars:end.stars,earnedCoins:end.earnedCoins,
     remainingTiles:end.remainingTiles,queuesRemaining:end.queuesRemaining,boardRemaining:end.boardRemaining};
-  result.probe=await probe.evaluate(({frames,animationFrames,phases,errors,finaleMs})=>({frames,animationFrames,phases,errors,finaleMs}));
+  result.probe=await probe.evaluate(({frames,animationFrames,phases,errors})=>({frames,animationFrames,phases,errors}));
   assert.deepEqual(result.probe.errors,[]);
-  assert(result.probe.phases.fly>0 && result.probe.phases.clear>0 && result.probe.phases.finale>0);
-  assert(result.probe.finaleMs>=1200 && result.probe.finaleMs<=1800,'Unexpected finale duration '+result.probe.finaleMs);
+  assert(result.probe.phases.fly>0 && result.probe.phases.clear>0);
   report.views.push(result);
   console.log('PASS',result.input,result.serialReplay,result.victory,result.probe);
   await p.close();

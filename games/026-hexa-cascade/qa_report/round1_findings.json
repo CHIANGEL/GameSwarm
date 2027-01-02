@@ -1,161 +1,60 @@
 {
-  "game": "026-hexa-cascade",
-  "version": "1.3.0",
-  "dateUTC": "2027-01-01",
-  "jsSha256": "4ee6d0399f73c97a61cb56048e17e5be2ae687618781a7ecea56322c751d71db",
-  "chromium": "131.0.6778.33",
-  "verdict": "REJECTED",
-  "playtestCertified": false,
-  "issues": {
-    "P0": 0,
-    "P1": 1,
-    "P2": 2
-  },
-  "passDimensions": 27,
-  "scoresInProtocolOrder": {
-    "new": [
-      9.0,
-      8.7,
+  "rejectedJsSha256": "c9c06918c1ef4f385f13c4baf26809af6f6d56a5a4aaa0dfce7d9e91acf9f07a",
+  "internalReviewSha256": "d230878daedf4faa725d49c6f28ac837105b9b3fff72911affd99824e975000b",
+  "openBetaReportSha256": "35dc317d8649326f7770a94571295f31fb2c7f659bd94bc674fca2df0796e3e7",
+  "oldBetaScore": 9.05,
+  "verdict": "PLAYTEST_REJECTED",
+  "scores": {
+    "P1": [
+      9,
       8.8,
+      8.7,
       9.1,
       8.7,
       8.6,
-      8.6
-    ],
-    "commuter": [
-      8.9,
-      7.6,
-      8.7,
-      9.0,
-      8.7,
-      8.6,
       8.5
     ],
-    "enthusiast": [
-      8.9,
-      8.6,
-      8.9,
-      9.2,
-      8.8,
+    "P2": [
+      9.1,
       8.7,
+      9,
+      9,
+      8.8,
+      8.5,
       8.7
     ],
-    "qa": [
+    "P3": [
+      8.9,
+      8.6,
+      8.8,
+      9.1,
+      8.9,
+      8.7,
+      8.6
+    ],
+    "P4": [
+      8.7,
+      8.5,
+      7.5,
+      8.7,
       8.6,
       8.5,
-      8.8,
-      8.6,
-      8.6,
-      8.6,
       8.5
     ]
   },
-  "blocker": "Mobile Lv1 animated fingertip ends on the gap. Mirroring it missed 6/6 first drops and 3/3 second drops. At y=410 the lifted stack lands correctly.",
-  "mobileGuide": {
-    "contexts": 3,
-    "demonstratedRelease": [
-      200,
-      333
-    ],
-    "visualBase": [
-      200,
-      255.57
-    ],
-    "correctRelease": [
-      195,
-      410
-    ],
-    "firstPopMsAfterTwoMisses": [
-      5493,
-      5581,
-      5578
-    ]
-  },
-  "mouse": {
-    "cleared": 30,
-    "placements": 448,
-    "targetErrors": 0,
-    "laneErrors": 0,
-    "boardAndQueuesEmpty": 30,
-    "popHistogram": {
-      "10": 147,
-      "11": 96,
-      "12": 63,
-      "13": 46,
-      "14": 36,
-      "15": 24,
-      "16": 15,
-      "17": 12,
-      "18": 16
-    },
-    "residualTopErrors": 0,
-    "finaleMsOver1800": {
-      "14": 1826,
-      "23": 2082,
-      "24": 2231
-    },
-    "recheckMs": {
-      "14": 1537,
-      "23": 1584,
-      "24": 1602
-    }
-  },
-  "touch": {
-    "cleared": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
-    "placements": 82,
-    "targetErrors": 0,
-    "laneErrors": 0
-  },
-  "alignedColdFirstPopMs": {
-    "D": 2610,
-    "M": 2441
-  },
-  "avLevels": [
-    1,
-    6,
-    12,
-    18
+  "P0": 0,
+  "P1": 1,
+  "P2": 2,
+  "findings": [
+    "A captured drag could spend the last move above the iframe and change the result from 121 to 110. A separate test reproduced analogous side exits on mobile.",
+    "Singular move counter and one-tile shortfall used plural labels.",
+    "A hit and win at double speed could crowd out a star pulse.",
+    "Preview occasionally covered the preceding pop label. The one-star card lacked the next target. Wave cumulative and chain timings needed distinct fields."
   ],
-  "lossLevels": [
-    15,
-    16,
-    17,
-    18,
-    19,
-    20
-  ],
-  "restarts": 12,
-  "maxPointerupToReadyMs": 39.1,
-  "migration": {
-    "oldSha256": "f98a819dff08b141e8f5b2e7ebbffd4599641d8b63f441812fe96aaea4955e2d",
-    "realMoves": 25,
-    "level": 3,
-    "skipAndFirstMove": true
-  },
-  "blurAndHidden": true,
-  "blockedStorage": true,
-  "saveTests": {
-    "dist": "6/6",
-    "crazygames": "6/6"
-  },
-  "solver": {
-    "source": "solver_report.json",
-    "solved": 30,
-    "trials": 30000,
-    "weakLv2to10": 0.39267,
-    "smartLv2to30": 1,
-    "reversals": 24,
-    "hz": [
-      30,
-      60,
-      120
-    ]
-  }
+  "repairs": [
+    "Use an unclamped lifted anchor, veto out-of-view anchors and retest each edge plus the final move at -225px.",
+    "Use singular for one move and one missing tile.",
+    "Prioritize each star and schedule the win after the last pulse.",
+    "Move burst text away from the active preview, give the next target deficit and record both timestamps per round."
+  ]
 }
